@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Calling other services is new here, so guess; the next activities explain.
+
 Your service calls a partner API. The partner stops responding, and there is no timeout configured. Your endpoint keeps calling it.
 
 Boot auto-configures a prototype `RestClient.Builder`. Inject it, and set a base URL from configuration so each environment can point somewhere different.
@@ -44,7 +46,7 @@ You want to test `PartnerClient` with no partner running, with no network and no
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Build from the auto-configured `RestClient.Builder`, with a base URL from configuration.
 - Set connect and read timeouts, and translate failures into your own errors.
@@ -76,7 +78,7 @@ Printed alternative: Read timeout or connection refused: ResourceAccessException
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/external-config.html
 - https://docs.spring.io/spring-boot/reference/io/rest-client.html
@@ -89,10 +91,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A call with no timeout can wait a long time, tying up a thread.
-- **B. Not this one:** Do not assume a short default. Set timeouts deliberately.
-- **C. Not this one:** Nothing restarts it for you.
-- **D. Not this one:** That behavior needs explicit code or a library.
+- **A. Not this one:** Do not assume a short default. Set timeouts deliberately.
+- **B. Not this one:** Nothing restarts it for you.
+- **C. Not this one:** That behavior needs explicit code or a library.
+- **D. Correct answer:** Right. A call with no timeout can wait a long time, tying up a thread.
 
 ### terminal
 

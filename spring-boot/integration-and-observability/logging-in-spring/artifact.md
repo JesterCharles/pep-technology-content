@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Log levels are new here, so guess; the next activity explains.
+
 A class has `log.debug("Loaded {} rows", rows.size());` and the app runs with default logging settings.
 
 Use the SLF4J API. A `{}` placeholder is filled in only if the line is actually logged.
@@ -41,7 +43,7 @@ Production shows no debug output from your package. You need more detail about o
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Use SLF4J with `{}` placeholders, at the level that matches the meaning.
 - Set levels per package with `logging.level.*`.
@@ -62,7 +64,7 @@ Next step: Ask whether the value could harm someone if the log were shared.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/logging.html
 - https://docs.spring.io/spring-boot/appendix/application-properties/index.html
@@ -73,9 +75,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Levels below the threshold are dropped.
-- **B. Not this one:** Levels exist so that you can filter.
-- **C. Not this one:** Logging is not rate-limited this way by default.
+- **A. Not this one:** Levels exist so that you can filter.
+- **B. Not this one:** Logging is not rate-limited this way by default.
+- **C. Correct answer:** Right. Levels below the threshold are dropped.
 - **D. Not this one:** A filtered line is simply ignored.
 
 ### drag
@@ -100,7 +102,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A property sets the level for one package, and an environment variable or argument can supply it.
-- **B. Not this one:** That makes normal detail look like failures.
+- **A. Not this one:** That makes normal detail look like failures.
+- **B. Correct answer:** Right. A property sets the level for one package, and an environment variable or argument can supply it.
 - **C. Not this one:** That floods the logs and may expose data.
 - **D. Not this one:** That bypasses levels and structure, and it needs a rebuild.

@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Actuator is new here, so guess; the next activity explains.
+
 You add `spring-boot-starter-actuator` to a service with a database, and call `GET /actuator/health`.
 
 To see which component is down, turn on component visibility:
@@ -34,7 +36,7 @@ A teammate sets `management.endpoints.web.exposure.include=*` on a public port "
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `/actuator/health` shows the aggregate; turn on `show-components` to see contributors.
 - Only health is exposed by default, so add others deliberately.
@@ -60,7 +62,7 @@ Printed alternative: Database check in readiness only: traffic stops, with no re
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html
 - https://docs.spring.io/spring-boot/4.1/reference/actuator/enabling.html
@@ -89,7 +91,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. These can leak secrets or change behavior. Keep the list minimal, and behind authentication.
-- **B. Not this one:** Some values are masked by default, but a heap dump can contain anything in memory.
-- **C. Not this one:** The problem here is exposure, not speed.
-- **D. Not this one:** It starts normally, which is why the risk is easy to miss.
+- **A. Not this one:** Some values are masked by default, but a heap dump can contain anything in memory.
+- **B. Not this one:** The problem here is exposure, not speed.
+- **C. Not this one:** It starts normally, which is why the risk is easy to miss.
+- **D. Correct answer:** Right. These can leak secrets or change behavior. Keep the list minimal, and behind authentication.
