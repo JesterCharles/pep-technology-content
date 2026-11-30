@@ -76,6 +76,39 @@ non-recurring correct-answer positions for topic banks. Banks unchanged from `HE
 that appends questions yields any collision and, where possible, keeps its existing questions' positions; once every
 candidate of a length is in use, a valid duplicate keeps its sequence.
 
+#### Reviewed GIFT corrections
+
+`authoring/tests/gift-answer-order.test.mjs` freezes every topic bank's questions at the commit before the
+answer-order permutation: a baseline question keeps its title, position, stem, options, feedback and correct
+option. When critic review finds a baseline question factually wrong (two correct answers, a false claim in an
+option or its feedback), the fix is recorded rather than reverted:
+
+1. Correct the question in `artifact.gift` and run `npm test`. The failure names each changed question and its
+   current semantic digest.
+2. Add `authoring/tests/gift-reviewed-changes/<bank path without .gift, "/" as "__">.json`, one file per bank:
+
+   ```json
+   {
+     "schemaVersion": 1,
+     "bank": "python/python-fundamentals/slicing-and-comprehensions/artifact.gift",
+     "changes": [
+       {
+         "title": "o1 last items",
+         "digest": "<the 64-hex digest from the failure>",
+         "reason": "Two options gave \"1234\"; code[4:] is also correct.",
+         "evidence": "authoring/evidence/python/python-fundamentals/slicing-and-comprehensions/reconciliation.json#<finding-id>"
+       }
+     ]
+   }
+   ```
+
+`evidence` names a file in the repo, with an optional `#finding-id`, where review accepted the correction. A
+record accepts only the exact recorded content: any later edit to that question fails until its digest is
+re-recorded, and a record whose question matches the baseline again, or names no baseline question, fails too.
+Answer-order moves, appended questions and the per-bank file name keep working as before. Wording-only changes
+that critics did not find wrong (length cues, style) still belong in appended questions or a later
+baseline refresh, not in this list.
+
 ### Solved-run evidence
 
 `authoring/schemas/solved-run.schema.json` owns JSON files named `lab-run.json` or `<scope>-solved-run.json` under

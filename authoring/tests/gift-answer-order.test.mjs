@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
@@ -26,10 +27,47 @@ function git(...args) {
   return spawnSync("git", args, { cwd: repo, encoding: "buffer" });
 }
 
+// Reviewed semantic corrections to baseline questions (a factual fix found by
+// critic review). One JSON file per bank, named after the bank path, so
+// module branches never edit the same file. See
+// authoring/docs/tools/evidence.md, "Reviewed GIFT corrections".
+const reviewedDir = "authoring/tests/gift-reviewed-changes";
+
+function reviewedFileName(bankPath) {
+  return `${bankPath.replace(/\.gift$/, "").replaceAll("/", "__")}.json`;
+}
+
+function loadReviewedChanges() {
+  const byBank = new Map();
+  const dir = path.join(repo, reviewedDir);
+  if (!existsSync(dir)) return byBank;
+  for (const name of readdirSync(dir).filter((entry) => entry.endsWith(".json")).sort()) {
+    const where = `${reviewedDir}/${name}`;
+    const record = JSON.parse(readFileSync(path.join(dir, name), "utf8"));
+    assert.equal(record.schemaVersion, 1, `${where}: schemaVersion`);
+    assert.equal(typeof record.bank, "string", `${where}: bank`);
+    assert.equal(name, reviewedFileName(record.bank), `${where}: file name must follow the bank path`);
+    assert.ok(Array.isArray(record.changes) && record.changes.length > 0, `${where}: changes`);
+    const changes = new Map();
+    for (const change of record.changes) {
+      assert.equal(typeof change.title, "string", `${where}: title`);
+      assert.ok(!changes.has(change.title), `${where}: ${change.title} recorded twice`);
+      assert.match(change.digest ?? "", /^[0-9a-f]{64}$/, `${where}: ${change.title} digest`);
+      assert.ok(typeof change.reason === "string" && change.reason.trim(), `${where}: ${change.title} reason`);
+      const evidence = typeof change.evidence === "string" ? change.evidence.split("#")[0] : "";
+      assert.ok(evidence && existsSync(path.join(repo, evidence)), `${where}: ${change.title} evidence must name a file in the repo`);
+      changes.set(change.title, change.digest);
+    }
+    byBank.set(record.bank, changes);
+  }
+  return byBank;
+}
+
 // Baseline questions are matched by durable identity (title) at their
 // original positions and must keep their full semantics and correct option;
-// a bank may only grow by appending questions with new titles.
-function baselineProblems(before, after) {
+// a bank may only grow by appending questions with new titles. A baseline
+// question may change only to the exact content a reviewed record names.
+function baselineProblems(before, after, reviewed = new Map()) {
   const problems = [];
   if (after.length < before.length) problems.push(`${before.length - after.length} baseline question(s) removed`);
   for (const [index, question] of before.entries()) {
@@ -38,11 +76,21 @@ function baselineProblems(before, after) {
       problems.push(`${question.title} is not at position ${index + 1}`);
       continue;
     }
-    if (semanticDigest([current]) !== semanticDigest([question])) problems.push(`${question.title} changed`);
+    const digest = semanticDigest([current]);
+    if (digest !== semanticDigest([question])) {
+      const accepted = reviewed.get(question.title);
+      if (accepted === undefined) problems.push(`${question.title} changed (semantic digest ${digest})`);
+      else if (accepted !== digest) problems.push(`${question.title} differs from its reviewed correction (now ${digest})`);
+      continue;
+    }
+    if (reviewed.has(question.title)) problems.push(`${question.title} has a reviewed correction but matches the baseline`);
     const correct = (entry) => JSON.stringify(entry.options.find((option) => option.correct));
     if (correct(current) !== correct(question)) problems.push(`${question.title} changed its correct option`);
   }
   const titles = new Set(before.map((question) => question.title));
+  for (const title of reviewed.keys()) {
+    if (!titles.has(title)) problems.push(`reviewed correction ${title} names no baseline question`);
+  }
   for (const question of after.slice(before.length)) {
     if (titles.has(question.title)) problems.push(`appended ${question.title} reuses a baseline title`);
   }
@@ -180,6 +228,26 @@ test("baseline comparison lets a bank append questions but not change, drop or r
   assert.notDeepEqual(baselineProblems(before, parse(appendQuestion(bank.text, "C", before[0].title))), []);
 });
 
+test("a reviewed correction accepts exactly its recorded content and nothing else", async () => {
+  const bank = (await loadBanks(repo)).find((entry) => entry.path === agilePath);
+  assert.ok(bank, agilePath);
+  const parse = (text) => parseGift(Buffer.from(text, "ascii"));
+  const before = parse(bank.text);
+  const index = before.findIndex((question) => question.stem.includes("Which Scrum event comes next?"));
+  assert.ok(index >= 0);
+  const title = before[index].title;
+  const corrected = parse(bank.text.replace("Which Scrum event comes next?", "Which event comes next?"));
+  const digest = semanticDigest([corrected[index]]);
+  assert.deepEqual(baselineProblems(before, corrected, new Map([[title, digest]])), []);
+  assert.notDeepEqual(baselineProblems(before, corrected, new Map([[title, "0".repeat(64)]])), []);
+  const editedAgain = parse(bank.text.replace("Which Scrum event comes next?", "Which meeting comes next?"));
+  assert.notDeepEqual(baselineProblems(before, editedAgain, new Map([[title, digest]])), []);
+  assert.notDeepEqual(baselineProblems(before, before, new Map([[title, digest]])), [], "a stale record fails");
+  assert.notDeepEqual(baselineProblems(before, before, new Map([["no such title", digest]])), []);
+  assert.notDeepEqual(baselineProblems(before, [corrected[1], corrected[0], ...corrected.slice(2)], new Map([[title, digest]])), []);
+  assert.equal(reviewedFileName(agilePath), "git-linux-ai-foundations__ai-foundations__agile-scrum-user-stories__artifact.json");
+});
+
 test("growing the Agile bank by one question keeps every other bank's plan byte-for-byte", async () => {
   const banks = await loadBanks(repo);
   const agile = banks.find((bank) => bank.path === agilePath);
@@ -244,11 +312,19 @@ test("topic GIFT banks keep the semantics they had before the answer-order permu
     t.skip(`baseline ${baseline} is not in this clone`);
     return;
   }
+  const reviewed = loadReviewedChanges();
+  const checked = new Set();
+  const problems = [];
   for (const bank of await loadBanks(repo)) {
     const shown = git("show", `${baseline}:${bank.path}`);
     if (shown.status !== 0) continue;
+    checked.add(bank.path);
     const before = parseGift(shown.stdout);
     const after = parseGift(Buffer.from(bank.text, "ascii"));
-    assert.deepEqual(baselineProblems(before, after), [], bank.path);
+    for (const problem of baselineProblems(before, after, reviewed.get(bank.path))) problems.push(`${bank.path}: ${problem}`);
   }
+  for (const bankPath of reviewed.keys()) {
+    if (!checked.has(bankPath)) problems.push(`${reviewedDir}/${reviewedFileName(bankPath)} names no baseline bank`);
+  }
+  assert.deepEqual(problems, []);
 });
