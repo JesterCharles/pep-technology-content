@@ -12,7 +12,7 @@ Profiles are new here, so guess; the next activities explain.
 
 `application.properties` has `app.greeting=hello`. `application-dev.properties` has `app.greeting=hi from dev`. You start the app with `spring.profiles.active=dev`.
 
-Two ways to read settings: `@Value("${app.greeting}")` injects a single value, and `@ConfigurationProperties` binds a whole group into a typed object, which suits several related settings.
+Two ways to read settings: `@Value("${app.title}")` injects a single value, and `@ConfigurationProperties` binds a whole group into a typed object, which suits several related settings.
 
 ```
 @ConfigurationProperties("app.mail")
@@ -29,7 +29,7 @@ Boot merges many property sources. Later, more specific sources override earlier
 
 - `application.properties`
 - The profile file, such as `application-dev.properties`
-- OS environment variables
+- OS environment variables (`SERVER_PORT` sets `server.port`: uppercase, dots become underscores)
 - Command-line arguments
 
 So the jar can carry safe defaults, while each environment overrides what it needs. A profile file joins only when its profile is active: set `spring.profiles.active=dev` in `application.properties`, as `SPRING_PROFILES_ACTIVE` or as a command-line argument.

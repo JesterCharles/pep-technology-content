@@ -40,7 +40,7 @@ Err notFound(ItemNotFound e) { return new Err(e.getMessage()); }
 
 A non-numeric id fails path-variable conversion with `MethodArgumentTypeMismatchException`, which a 400 handler catches. Handlers in a controller cover only that controller.
 
-A port is finished only when clients see the same responses, errors included: send the same request to both versions and compare the status code and JSON body.
+A port is finished only when clients see the same responses, errors included: send the same request to both versions and compare the status code and JSON body; `curl -i` prints the status line before the body.
 
 After your port, a missing item returns status 200 with `{"error":"item 99 not found"}`. The old version returned 404 with the same body.
 
@@ -50,7 +50,6 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 - The web edge moves to annotations; the service and repository logic stays.
 - `app.exception` becomes `@ExceptionHandler` with the same status and body.
-- Verify a port by comparing status codes and bodies across both versions.
 
 ## Cheat sheet
 
@@ -68,7 +67,7 @@ Printed alternative: Register the repository and service with constructor inject
 
 Where to act: Use the command box under the log.
 
-Next step: Use `curl -i` so you can compare status lines. Run each path against both ports.
+Next step: Only the port differs between the two versions. What must stay the same in your two commands?
 
 Printed alternative: Run curl -i for /items/abc on both ports. Both answer 400 with the same error JSON.
 

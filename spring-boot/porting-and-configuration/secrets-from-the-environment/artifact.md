@@ -19,10 +19,12 @@ Keep the key in configuration but not the value. Boot maps environment variables
 | `spring.mail.password` | `SPRING_MAIL_PASSWORD` |
 | `app.jwt.secret-key` | `APP_JWT_SECRETKEY` |
 
-To fail fast, also reference that variable in a placeholder with no default. The environment still supplies the value, and if it is missing, startup stops.
+To fail fast, reference that variable in a placeholder with no default, for a key your code reads with `@Value`: if the variable is missing, startup stops. Settings Boot binds into `@ConfigurationProperties` classes, such as `spring.datasource.password`, keep an unresolved placeholder as plain text instead.
 
 ```
-spring.mail.password=${SPRING_MAIL_PASSWORD}
+app.jwt.secret-key=${APP_JWT_SECRETKEY}
+
+@Value("${app.jwt.secret-key}") String key;
 ```
 
 Set the variable for one process when you start it. In a Unix shell:
@@ -31,7 +33,7 @@ Set the variable for one process when you start it. In a Unix shell:
 APP_JWT_SECRETKEY=dev-only java -jar app.jar
 ```
 
-Locally, keep real values in an untracked file and list it in `.gitignore`. In production, a platform secret store injects the variable.
+Locally, keep real values in an untracked file and list it in `.gitignore`, as in the Git foundations course. In production, a platform secret store injects the variable.
 
 A value that was ever committed stays in Git history and every clone, so it must be rotated: replaced at its source, not only deleted from the file. Secrets must also stay out of logs and error bodies. Never log the raw value, and never return it in an error response.
 
@@ -42,25 +44,25 @@ An endpoint logs each request with `log.info("login {} {}", username, password);
 Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Configuration holds keys; the environment holds secret values.
-- A placeholder with no default stops startup if the secret is missing.
+- A placeholder with no default, for a key read with `@Value`, stops startup if the secret is missing.
 - A committed secret must be rotated, not just deleted, and secrets never belong in logs.
 
 ## Cheat sheet
 
-Where to act: Work on the line that holds the password.
+Where to act: Work on the line that holds the key.
 
-Next step: A placeholder keeps the key, but the value must come from outside the file.
+Next step: Write the key in capitals: what does each dot become, what happens to the dash, and which case are the letters in?
 
-Printed alternative: Replace the literal password with a placeholder, with no default, for the environment variable that relaxed binding maps to spring.datasource.password. Starter file: `application.properties`.
+Printed alternative: Replace the literal API key with a placeholder, with no default, for the environment variable that relaxed binding maps to app.payment.api-key, which code reads with @Value. Starter file: `application.properties`.
 
 Where to act: Use the command box under the log.
 
 Next step: The teaching panel shows the form that sets a variable for one process.
 
-Printed alternative: java -jar app.jar fails: could not resolve the placeholder. SPRING_DATASOURCE_PASSWORD=dev-only java -jar app.jar starts normally.
+Printed alternative: java -jar app.jar fails: could not resolve the placeholder. APP_PAYMENT_APIKEY=dev-only java -jar app.jar starts normally.
 
-- `spring.datasource.password` maps to `SPRING_DATASOURCE_PASSWORD`.
-- Required: `${SPRING_DATASOURCE_PASSWORD}`. Optional with default: `${SPRING_DATASOURCE_PASSWORD:fallback}`.
+- `app.payment.api-key` maps to `APP_PAYMENT_APIKEY`.
+- Required, when read with `@Value`: `${APP_PAYMENT_APIKEY}`. Optional with default: `${APP_PAYMENT_APIKEY:fallback}`.
 
 ## Sources
 
@@ -69,6 +71,7 @@ Status: Sources checked on 30 November 2026.
 - https://docs.spring.io/spring-boot/reference/features/external-config.html
 - https://docs.spring.io/spring-boot/reference/features/logging.html
 - https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html
 
 ## Static interaction alternatives
 
@@ -83,11 +86,11 @@ Status: Sources checked on 30 November 2026.
 
 ### terminal
 
-**Printed alternative:** Replace the literal password with a placeholder, with no default, for the environment variable that relaxed binding maps to spring.datasource.password. Starter file: `application.properties`.
+**Printed alternative:** Replace the literal API key with a placeholder, with no default, for the environment variable that relaxed binding maps to app.payment.api-key, which code reads with @Value. Starter file: `application.properties`.
 
 ### terminal
 
-**Printed alternative:** java -jar app.jar fails: could not resolve the placeholder. SPRING_DATASOURCE_PASSWORD=dev-only java -jar app.jar starts normally.
+**Printed alternative:** java -jar app.jar fails: could not resolve the placeholder. APP_PAYMENT_APIKEY=dev-only java -jar app.jar starts normally.
 
 ### drag
 
