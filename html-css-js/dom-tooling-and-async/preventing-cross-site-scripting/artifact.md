@@ -83,9 +83,9 @@ Next step: Ask what could happen if a visitor supplies the whole URL, including 
 
 What is the best response?
 
-- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss payloads.
+- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss attack strings.
 - Keep it: a CSP stops all cross-site scripting: not correct. CSP is a valuable second layer, but policies can be weak, and it is not the primary fix.
-- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Encoding for the output context is the primary defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
+- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Inserting data as text, never as HTML, is the main defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
 - Replace `<` with an empty string before using `innerHTML`: not correct. Hand-written filters are fragile, and they also corrupt legitimate text.
 
 ```
@@ -148,7 +148,7 @@ Create the paragraph with createElement, set its class, assign the comment with 
 
 What is the best response?
 
-- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss payloads.
+- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss attack strings.
 - Keep it: a CSP stops all cross-site scripting: not correct. CSP is a valuable second layer, but policies can be weak, and it is not the primary fix.
-- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Encoding for the output context is the primary defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
+- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Inserting data as text, never as HTML, is the main defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
 - Replace `<` with an empty string before using `innerHTML`: not correct. Hand-written filters are fragile, and they also corrupt legitimate text.

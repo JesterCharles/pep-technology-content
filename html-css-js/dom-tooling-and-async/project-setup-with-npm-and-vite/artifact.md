@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Each command does one job: create files, enter the folder, install dependencies, start the server. This terminal only rehearses them. You will run them for real as the first step of the browser-client project.
+Each command does one job: create files, enter the folder, install dependencies, start the server. This terminal only rehearses them. On your own machine, if the scaffolder asks “Install with npm and start now?”, answer No and run each step yourself. You will run them for real as the first step of the browser-client project.
 
 Three things are easy to confuse. `package.json` plays the part `pom.xml` played in your Maven projects.
 

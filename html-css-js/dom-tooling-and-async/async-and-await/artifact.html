@@ -825,7 +825,7 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);</code></pre>
 </div>
 <section data-pep-activity-checks aria-labelledby="checks-5">
 <h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
-<ul><li>You rated your confidence before feedback.</li><li>You can state the one-word fix and why it works.</li></ul>
+<ul><li>You rated your confidence before feedback.</li><li>You can state the fix and why it works.</li></ul>
 </section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
@@ -926,9 +926,10 @@ setup: (ctx) => ({
   a3: { check: async (r) => {
         if (r.err) return { ok: false, msg: `A rejection escaped: ${r.fmt(r.err)}. Keep the \`await\` inside the \`try\`.` };
         const f = r.vars.loadName;
-        if (!/\bawait\b/.test(f.toString()) || !/\bcatch\b/.test(f.toString())) return { ok: false, msg: 'Use `await` with `try` and `catch` in this activity.' };
         if (await f(2) !== 'Grace') return { ok: false, msg: '`loadName(2)` should give `Grace`.' };
         if (await f(99) !== 'Unknown') return { ok: false, msg: '`loadName(99)` should give `Unknown`.' };
+        const s = f.toString();
+        if (!/\bawait\b/.test(s) || !/\btry\b/.test(s) || !/\bcatch\b/.test(s)) return { ok: false, near: true, msg: 'Your fallback works, but this activity practises `try` and `catch`: in `loadName`, put the `await` inside a `try` block and return `"Unknown"` from its `catch` block.' };
         return { ok: true, msg: 'A rejected `await` became an ordinary caught exception.' };
       },
 setup: (ctx) => ({

@@ -911,25 +911,26 @@ window.PEP_FN = {
         [inner, side, middle, outer].forEach(listen);
         return { reset: () => { lines = []; sawInner = false; sawSide = false; sawStop = false; clearing = false; out.textContent = 'No clicks yet.'; } };
       } },
-  a3: { check: (r) => {
-        if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
+  a3: { setup: (ctx) => { const st = ctx.stage; (st.pepAdded || []).forEach((a) => EventTarget.prototype.removeEventListener.call(st, ...a)); st.pepAdded = []; st.pepLoaded = []; st.addEventListener = (...a) => { if (a[0] === 'DOMContentLoaded') st.pepLoaded.push(a[1]); else { st.pepAdded.push(a); EventTarget.prototype.addEventListener.call(st, ...a); } }; return {}; }, check: (r) => {
+        if (r.err) { const m = r.fmt(r.err); return { ok: false, msg: /undefined/.test(m) && /\b(target|currentTarget)\b/.test(m) ? 'Your function ran once, straight away, with no event. Pass it to `addEventListener` without `()` after its name.' : `The run stopped: ${m}.` }; }
         const code = r.sources['save.js'];
-        if (!/addEventListener\s*\(/.test(code)) return { ok: false, msg: 'This task practises `addEventListener`: register your function with it rather than an `onclick` property, then run again.' };
+        (r.stage.pepLoaded || []).forEach((fn) => fn(new Event('DOMContentLoaded')));
         const before = r.logs.length;
         r.stage.querySelector('#save').click();
         const logged = r.logs.slice(before).map((l) => l.text);
         if (r.stage.querySelector('#msg').textContent !== 'Saved') return { ok: false, msg: 'After a click, `#msg` should read `Saved`.' };
         if (!logged.includes('save')) return { ok: false, msg: 'After a click, the listener should log `event.target.id`, which is `save`.' };
+        if (!/addEventListener\s*\(/.test(code)) return { ok: false, near: true, msg: 'This task practises `addEventListener`: register your function with it rather than an `onclick` property, then run again.' };
         return { ok: true, msg: 'The check clicked the button, and your listener changed the page. Try the real button too.' };
       } },
-  a4: { check: (r) => {
+  a4: { setup: (ctx) => { const st = ctx.stage; (st.pepAdded || []).forEach((a) => EventTarget.prototype.removeEventListener.call(st, ...a)); st.pepAdded = []; st.pepLoaded = []; st.addEventListener = (...a) => { if (a[0] === 'DOMContentLoaded') st.pepLoaded.push(a[1]); else { st.pepAdded.push(a); EventTarget.prototype.addEventListener.call(st, ...a); } }; return {}; }, check: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
-        const code = r.sources['todos.js'];
         const stage = r.stage;
-        let prevented = false;
-        const guard = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };
+        let prevented = false; let reached = false;
+        const guard = (e) => { reached = true; prevented = e.defaultPrevented; e.preventDefault(); };
+        (stage.pepLoaded || []).forEach((fn) => fn(new Event('DOMContentLoaded')));
         stage.addEventListener('click', guard);
-        const fire = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        const fire = (el) => { reached = false; const ev = new MouseEvent('click', { bubbles: true, cancelable: true }); el.dispatchEvent(ev); if (!reached) prevented = ev.defaultPrevented; };
         try {
           const first = stage.querySelector('#todos li a.remove');
           fire(first);
@@ -945,7 +946,6 @@ window.PEP_FN = {
           names = [...stage.querySelectorAll('#todos li')].map((x) => x.firstChild.textContent.trim());
           if (names.includes('Jam')) return { ok: false, msg: 'A newly added item did not respond. Put one listener on the list, not one on each link.' };
           fire(stage.querySelector('#todos'));
-          if (!/closest|parentElement|parentNode/.test(code)) return { ok: false, msg: 'It works, but find the item by walking up from the target, so it still works if the link is nested deeper.' };
           return { ok: true, msg: 'One listener handles every item, now and later, and the links stay on the page.' };
         } finally {
           stage.removeEventListener('click', guard);

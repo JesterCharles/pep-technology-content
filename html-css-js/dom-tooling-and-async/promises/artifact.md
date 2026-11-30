@@ -18,7 +18,7 @@ console.log("after");
 
 A promise stands for a result that may not exist yet. It starts pending, then settles (finishes) once as either fulfilled with a value or rejected with a reason. Once settled, it never changes.
 
-`then` registers what to do on fulfilment, and `catch` what to do on rejection. A Java developer can think of `CompletableFuture`, without blocking `get()` calls.
+`then` registers what to do on fulfilment, and `catch` what to do on rejection.
 
 `then` returns a new promise, so calls chain. Whatever a callback returns becomes the next value; if it returns a promise, the chain waits for it.
 

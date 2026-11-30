@@ -64,7 +64,7 @@ Line 1 logs 1. setTimeout puts callback 2 in the task queue. then puts callback 
 
 Where to act: The space between the two `console.log` lines.
 
-Next step: One callback goes through `setTimeout`, the other through `Promise.resolve().then(...)`. The order of your two lines will not change their result.
+Next step: For each callback, ask which queue it must wait in, and which queue the loop empties first. The order of your two lines will not change their result.
 
 console.log("start"); // Add your two callbacks here. console.log("end");
 

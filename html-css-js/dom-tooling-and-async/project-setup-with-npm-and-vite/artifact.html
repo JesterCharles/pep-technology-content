@@ -619,7 +619,7 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 cd my-app
 npm install
 npm run dev</code></pre>
-<p>Each command does one job: create files, enter the folder, install dependencies, start the server. This terminal only rehearses them. You will run them for real as the first step of the browser-client project.</p>
+<p>Each command does one job: create files, enter the folder, install dependencies, start the server. This terminal only rehearses them. On your own machine, if the scaffolder asks “Install with npm and start now?”, answer No and run each step yourself. You will run them for real as the first step of the browser-client project.</p>
 
 </div>
 <section data-pep-activity-checks aria-labelledby="checks-2">
@@ -630,7 +630,7 @@ npm run dev</code></pre>
 <div class="pep-region pep-region--workspace" data-pep-workspace="terminal">
 <div id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<p class="pep-task-lead">Your first ticket: get the team's starter app running on your machine. Rehearse the four setup commands here.</p>
+<p class="pep-task-lead">Your first ticket: start a new Vite project for a team prototype. Rehearse the four setup commands here.</p>
 <ol class="pep-task-steps"><li>In the practice terminal, scaffold a project called <code>my-app</code> with the <code>vanilla</code> template.</li><li>Enter the folder, and use <code>ls</code> to see what was created.</li><li>Install dependencies, then use <code>ls</code> again to see what appeared.</li><li>Start the dev server. The activity completes when it reports a local address. Wrong-order commands fail as they would for real.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary>
@@ -737,7 +737,7 @@ npm run dev</code></pre>
 <p data-pep-fit-decision><strong>Decision:</strong> Does this package go in <code>dependencies</code> or <code>devDependencies</code>?</p>
 <p data-pep-fit-good><strong>Use it when:</strong> Code that runs in the user's browser imports the package, such as a library that draws charts; plain <code>npm install name</code> puts it in <code>dependencies</code>.</p>
 <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The package only builds, tests or checks your code and never ships to users; install it with <code>npm install --save-dev name</code> so it lands in <code>devDependencies</code> instead.</p>
-<p data-pep-fit-work><strong>At work:</strong> Tickets that add a library start with this choice, and reviewers ask you to move a build or test tool out of <code>dependencies</code>. Every new clone you set up runs <code>npm install</code> or <code>npm ci</code> first.</p>
+<p data-pep-fit-work><strong>At work:</strong> Tickets that add a library start with this choice, and reviewers ask you to move a build or test tool out of <code>dependencies</code>. Every new clone you set up runs <code>npm install</code> or <code>npm ci</code> (a clean install from the lockfile) first.</p>
 <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the difference between <code>dependencies</code> and <code>devDependencies</code>?”, often followed by “when would you run <code>npm ci</code> instead of <code>npm install</code>?”, which the last activity practises.</p>
 </section>
 <section data-pep-activity-checks aria-labelledby="checks-4">
@@ -881,12 +881,12 @@ run: (cmd, s) => {
         if (c === 'node --version' || c === 'node -v') return { out: ['v22.12.0 (practice value)'] };
         if (c === 'npm --version' || c === 'npm -v') return { out: ['10.9.0 (practice value)'] };
         if (c === 'pwd') return { out: [s.inside ? '/home/you/my-app' : '/home/you'] };
-        if (/^npm create vite(@latest)? my-app -- --template vanilla$/.test(c)) {
+        if (/^npm (create|init) vite(@latest)? my-app -- --template vanilla$/.test(c)) {
           if (s.made) return { err: ['my-app already exists in this practice terminal. Continue from the next step.'] };
           s.made = true;
           return { out: ['Scaffolding project in /home/you/my-app...', 'Done. Now run:', '  cd my-app', '  npm install', '  npm run dev'] };
         }
-        if (/^npm create vite/.test(c)) return { err: ['This practice terminal models one form: npm create vite@latest my-app -- --template vanilla'], note: 'Check the project name, the double dash and the template.' };
+        if (/^npm (create|init) vite/.test(c)) return { err: ['This practice terminal models one form: npm create vite@latest my-app -- --template vanilla'], note: 'Check the project name, the double dash and the template.' };
         if (/^cd (\.\/)?my-app\/?$/.test(c)) { if (!s.made) return { err: ['cd: my-app: No such file or directory'] }; s.inside = true; return {}; }
         if (c === 'cd ..') { s.inside = false; return {}; }
         if (c === 'ls') {
@@ -909,6 +909,7 @@ run: (cmd, s) => {
           s.running = true;
           return { out: ['VITE ready (practice output)', '  Local:   http://localhost:5173/', '  press h + enter to show help'] };
         }
+        if (/^npm\b/.test(c)) return { out: ['This practice terminal models only the setup commands on this page.'], note: 'Use the commands shown in the reading column.' };
         return { unsupported: true };
       },
 goal: (s) => (s.running ? 'The practice dev server is running. On your own machine, the same commands open a real page at that address.' : '') }
