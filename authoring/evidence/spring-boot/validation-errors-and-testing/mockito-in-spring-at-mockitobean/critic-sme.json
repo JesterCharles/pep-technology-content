@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-valid-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html",
+  "reviewedSha256": "7280f3a797d0a0f0224d3bc616f6eb54e5f5cd4d4334d8b0a24b9dada69d44f5",
+  "artifactHashes": {
+    "artifact.html": "7280f3a797d0a0f0224d3bc616f6eb54e5f5cd4d4334d8b0a24b9dada69d44f5"
+  },
+  "findings": [
+    {
+      "id": "C2S-VAL-mock-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace]"
+      },
+      "claim": "E7: the stub rule requires 'new Workshop(7, \"Intro\")' written inline as the thenReturn/willReturn/doReturn argument. It refuses 'var workshop = new Workshop(7, \"Intro\"); when(service.get(7L)).thenReturn(workshop);' (a valid local variable) and 'when(service.get(eq(7L))).thenReturn(new Workshop(7, \"Intro\"));' (an argument matcher). Both get 'near-miss (Almost) | The call to get with id 7 is not stubbed to return the workshop named in the task.', a false reason. Run against the page's own check code (mockito-in-spring-at-mockitobean.cases.json). These pass: canonical, Mockito.when with get(7) and a private field, BDD given/willReturn, doReturn().when(), and the annotation on its own line. The core misconception, '@Mock' instead of '@MockitoBean', is caught, and so is the removed Boot '@MockBean'.",
+      "evidence": [
+        {
+          "url": "https://javadoc.io/static/org.mockito/mockito-core/5.24.0/org.mockito/org/mockito/Mockito.html",
+          "section": "Mockito 5.24.0 javadoc, class Mockito, section 2 'How about some stubbing?' and section 3 'Argument matchers': when(...).thenReturn(value) with any expression, and eq()/anyInt() matchers in stubbing",
+          "retrievedAt": "2026-11-30T15:29:01Z",
+          "textSha256": "2032a7f35d315973ce97b4f08a1ba1f219ae30d4a9a243a68c6b7afd7f17a124"
+        }
+      ],
+      "recommendation": "Split the rule in two: (a) '(when|given)\\s*\\(\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*get\\s*\\(\\s*(eq\\s*\\(\\s*)?7L?\\s*\\)?\\s*\\)\\s*\\)\\s*\\.\\s*(thenReturn|willReturn)\\s*\\(|doReturn\\s*\\(' and (b) 'new\\s+Workshop\\s*\\(\\s*7L?\\s*,\\s*\"Intro\"\\s*\\)' anywhere. Add both refused inputs to the cases.",
+      "reviewedSha256": "7280f3a797d0a0f0224d3bc616f6eb54e5f5cd4d4334d8b0a24b9dada69d44f5"
+    },
+    {
+      "id": "C2S-VAL-mock-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html",
+        "selector": "#activity-4 [data-pep-task]"
+      },
+      "claim": "Over-absolute feedback: the keyed option's explanation says 'Only @MockitoBean registers the mock in the application context.' A @TestConfiguration @Bean method that returns 'mock(WorkshopService.class)' also registers a mock bean, and the module's MockMvc topic teaches the @TestConfiguration route for supplying the service. Option C's feedback ('That would not put it in the context') is accurate.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/testing/annotations/integration-spring/annotation-mockitobean.html",
+          "section": "Spring Framework 7.0.11, @MockitoBean and @MockitoSpyBean: '@MockitoBean … can be used in test classes to override a bean in the test's ApplicationContext with a Mockito mock' (one mechanism among the context's bean-definition sources)",
+          "retrievedAt": "2026-11-30T15:33:51Z",
+          "textSha256": "e9e3fac44aba3cc7616ed5d19b0430af95c68970ea73bd54f3903c5ae0fae809"
+        }
+      ],
+      "recommendation": "Reword the explanation: 'Right. @Mock is not a bean, so the context still has no WorkshopService; @MockitoBean registers one.'",
+      "reviewedSha256": "7280f3a797d0a0f0224d3bc616f6eb54e5f5cd4d4334d8b0a24b9dada69d44f5"
+    }
+  ]
+}

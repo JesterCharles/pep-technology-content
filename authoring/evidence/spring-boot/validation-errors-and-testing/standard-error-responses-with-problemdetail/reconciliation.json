@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-valid-reconciler (independent non-author reconciliation subagent, read-only; round 1 on f23f29db)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html",
+  "reviewedSha256": "79a483d0cac352538fd777765a6e4d07a70a0d88a83050d09ecb7463f86b3388",
+  "decisions": [
+    {
+      "findingId": "C2E-VAL-PD-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-pd-01; both decided accept. Rule 2 requires `ProblemDetail full(...)` but the starter declares `Object full(WorkshopFull e)` and the task never asks to change it (only hint 1 does); keeping the starter signature gets \"Almost | The method should return ProblemDetail.\" although the method returns a ProblemDetail and Spring renders it by its runtime value (Spring Framework 7.0 Error Responses > Render: \"You can return ProblemDetail or ErrorResponse from any @ExceptionHandler\"). The rule also hard-codes the parameter name `e`. Reproduced in round1/reconcile-cases/pd.before.out. With the change in round1/reconcile-cases/pd.patch.cjs (after: round1/reconcile-cases/pd.after.out) the new starter signature with forStatusAndDetail(CONFLICT), forStatus(409)+setDetail with a renamed parameter, setType added, HttpStatusCode.valueOf(409) and a kept Object signature all pass; the core misconception (workshopId folded into detail, no setProperty) and status 400 still fail. Fix: change the starter to `ProblemDetail full(WorkshopFull e)` in PEP_CONFIG, the editor markup and the noscript/printed starter, delete rule 2, accept `HttpStatusCode\\s*\\.\\s*valueOf\\s*\\(\\s*409\\s*\\)` in both factory alternatives, change hint 1's \"Where to act\" to \"Replace the ___.\", number the task (1. Replace ___ with a 409 problem detail that has a detail message. 2. Set the title Workshop full. 3. Add the extra property workshopId.), ship round1/reconcile-cases/pd.cases.json, and rerun the private success proof because qa-paths.json declares answerSafety.privateSuccessProof for #a2-editor.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-PD-02",
+      "decision": "accept",
+      "rationale": "D3 holds: Activity 4's key (\"detail text is for people\") rests on a role distinction the reading column never states; the teaching only lists the member names. Fix: add one sentence to Activity 2's teaching: \"type is a URI that names the kind of problem, so programs can branch on it; title is a short summary; detail explains this occurrence for people.\"",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-PD-03",
+      "decision": "accept",
+      "rationale": "Objective o2 says \"predict the body of a validation failure\", but Activity 3's teaching prints the exact body before the terminal produces it, so the step is copy-and-compare. module.json records that the module lab does not claim this objective (coverage gap), so the page is where the prediction must happen. Fix: in Activity 3's teaching replace the literal body with its rules (\"The body then uses the problem detail members; there is no type member, so the type is about:blank, and the default body names no fields.\"), and add a task step before the second curl: \"Before you send it again, predict the status, the Content-Type and which members the body will have.\" Keep the literal body where it already is, in the printed alternative and the simulated terminal output.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-PD-04",
+      "decision": "accept",
+      "rationale": "A5 holds: java-foundations/http-and-javalin/http-methods-status-codes-and-json has \"Activity 4: Write a JSON body\" and \"Activity 5: Pick the status code\", and Activity 1's three ad hoc shapes are the natural link. The critic's suggested cut is not safe: spring-boot/validation-errors-and-testing/coding-lab/README.md (Task 6, step 3) says \"The ProblemDetail page shows another route, extending ResponseEntityExceptionHandler\", so that sentence must stay. Fix: add to Activity 1's scenario \"You chose status codes and wrote JSON bodies by hand in Java Foundations; here every error body gets one shape.\" and keep the ResponseEntityExceptionHandler sentence.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-PD-05",
+      "decision": "accept",
+      "rationale": "D5 holds: the hint \"Keep the order in the task: start, send the POST, restart with the property on, send the POST again.\" repeats the numbered steps. Fix: change the step to \"After each POST, compare the Content-Type header and the member names in the body; the status is the same both times.\"",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-PD-06",
+      "decision": "accept",
+      "rationale": "Shared module-wide finding the author is already fixing in this loop (topic-bar \"about N min\" text must equal topic.json minutes.aboutLabel and data-pep-required-minutes). Verified: the bar says \"about 12 min\" while topic.json aboutLabel/budget and data-pep-required-minutes are 14. Fix: make the topic-bar text \"about 14 min\" (or the re-measured value after this loop, kept equal in all three places).",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-pd-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-PD-01, decided the same way (accept); variant results recorded there (round1/reconcile-cases/pd.before.out, round1/reconcile-cases/pd.after.out). The SME's HttpStatusCode.valueOf(409) note is folded into the same fix so that form passes rather than getting a near-miss. Fix: apply round1/reconcile-cases/pd.patch.cjs (ProblemDetail starter signature, rule 2 removed, factory rule widened) with the task, hint and noscript wording from C2E-VAL-PD-01.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-pd-02",
+      "decision": "accept",
+      "rationale": "Verified 2026-11-30: the unversioned https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html now serves Spring Framework 7.1.0 and says \"As of version 7.1, the ProblemDetail instance field is no longer set to the path\", while the 7.0 page (7.0.11) says \"The instance property of ProblemDetail is set from the current URL path, if not already set.\" The course pins Spring Boot 4.1.x (authoring/evidence/spring-boot/intake.md), so the page's bodies are right for the course but its unversioned Sources links contradict them. Fix: pin the Sources links on the page and the matching url/finalUrl entries in authoring/evidence/spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/sources.json (refresh retrieval data with authoring/tools/net/check-links.mjs; the 4.1 servlet URL answered HTTP 200 on 2026-11-30) to https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-ann-rest-exceptions.html and https://docs.spring.io/spring-boot/4.1/reference/web/servlet.html, and, because C2E-VAL-PD-03 removes the literal body from the teaching, put the version clause in Activity 3's worked explanation: \"With Spring Boot 4.1, instance is the request path; from Spring Framework 7.1 it is left out.\"",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-pd-03",
+      "decision": "reject-with-evidence",
+      "rationale": "The task scripts the exact command (`java -jar app.jar --spring.mvc.problemdetails.enabled=true`) and the terminal answers other commands with \"not available\", which is an honest unsupported report, not a failure or near-miss verdict. The -D system property and environment-variable forms are valid but are not the form the step teaches, so authoring/docs/html-artifact-contract.md §5 (Good-enough practice checks) rule 2 allows reporting them as unsupported; the SME rated it low and called the widening optional. No change required; widening the \"on\" regex remains an author option.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-pd-04",
+      "decision": "reject-with-evidence",
+      "rationale": "The finding asks the check to reject a wrong variant, `ProblemDetail.forStatusAndDetail(409, ...)` (no int overload; it does not compile), that is not the topic's core misconception. Under authoring/docs/html-artifact-contract.md §5 (Good-enough practice checks) rule 4 and authoring/docs/workflow.md §2.4, a wrong variant outside the core misconception that passes is a known limit of the checker. Known limit: the factory rule accepts the non-compiling `forStatusAndDetail(409, ...)`; it is recorded as such in round1/reconcile-cases/pd.cases.json. The core misconception (no workshopId extra property) is caught.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-pd-05",
+      "decision": "accept",
+      "rationale": "RFC 9457 §3.1.1 makes type the primary identifier consumers MUST use, and §3.1.2 calls status \"only advisory\"; in this scenario a 409 alone cannot tell \"workshop full\" from another conflict, so the keyed option \"A stable type URI or status\" overstates status while its feedback is right. The GIFT bank has no matching item. Fix: change option B to \"A stable type URI, because detail text is for people.\" and rerun authoring/tools/html/answer-order.mjs so the correct option is not the longest.",
+      "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/artifact.html"
+    }
+  ]
+}

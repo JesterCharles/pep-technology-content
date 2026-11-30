@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-valid-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+  "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e",
+  "artifactHashes": {
+    "artifact.html": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+  },
+  "findings": [
+    {
+      "id": "C2E-VAL-BV-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "C2/G3: Activity 3 asks the learner to classify five bodies, but the record they are checked against is not shown anywhere in Activity 3. The answer for {\"title\":\"Spring Boot Advanced\",\"capacity\":5} is \"400 title\" because \"The title is over 10 characters\", and the hint says \"Remember the size limit\", yet the only records on the page are Activity 1's `record NewWorkshop(@NotBlank String title, @Positive int capacity)` (no @Size) and the table row `@Size(max = 80)`. A learner reasoning from the page picks 200 for that row and is marked wrong; the row cannot be derived.",
+      "evidence": [],
+      "recommendation": "Put the record in Activity 3's reading column before the method-validation paragraph: `record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}` with one line \"The bodies below are sent to this record.\" Keep the hint's \"Remember the size limit\", which then points at visible data.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2E-VAL-BV-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-2 .pep-editor (PEP_CONFIG activities[1].rules[2])"
+      },
+      "claim": "E7: correct code is rejected with a false reason. Renaming the handler parameter, `Booking create(@Valid @RequestBody NewBooking request) { return service.book(request); }`, gets \"One requirement is left: Trigger validation with @Valid on the request body parameter.\" although @Valid is present (the rule hard-codes `NewBooking\\s+body`). Also `@Min(1) int seats`, which is equivalent to @Positive for an int and satisfies step 2 \"Make seats positive\", gets \"One requirement is left: seats needs @Positive.\" Variants run against the page's own checks: passed = canonical; @Email @NotBlank order with @RequestBody @Valid and Integer; annotations on their own lines with @NotBlank(message = \"required\"), public and final; @Validated. Core misconception (constraints but no @Valid) correctly fails. Cases file: cases/bean.json, output cases/bean.out.",
+      "evidence": [],
+      "recommendation": "In rule 3 replace `NewBooking\\s+body` with `NewBooking\\s+\\w+` (both alternatives). In rule 2 accept `@Min\\s*\\(\\s*(value\\s*=\\s*)?1L?\\s*\\)` as an alternative to @Positive, or, if only @Positive is wanted, change step 2 to \"Make seats positive with the constraint from the table\" so the requirement is explicit.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2E-VAL-BV-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "A5: the page never links back to earlier-course work. Learners chose 400 versus 500 by hand in Java Foundations \"HTTP methods, status codes and JSON\" (Activity 5 \"Pick the status code\") and wrote NOT NULL/CHECK constraints in SQL \"CREATE TABLE: data types and constraints\"; Bean Validation is the request-side version of both. (The checklist's HTML-forms example does not apply: html-css-js comes after spring-boot.)",
+      "evidence": [],
+      "recommendation": "Add one clause to Activity 2's teaching, e.g. \"Like NOT NULL and CHECK in your SQL tables, these constraints state the rule once; a failure becomes the 400 you chose by hand in Java Foundations.\" No cut needed (worst path 12.22 min).",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2E-VAL-BV-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#pep-objectives-body li:nth-child(3)"
+      },
+      "claim": "Objective alignment (workflow 2.3): objective o3 \"Validate a path variable or query parameter with a constraint on the method parameter\" has no activity or check. It appears only as one example in Activity 3's teaching (`@PathVariable @Positive long id`), and none of the five classify rows, the code task or the MCQ involves a parameter constraint.",
+      "evidence": [],
+      "recommendation": "Smallest fix: replace the row {\"title\":\"\",\"capacity\":5} (it repeats what the whitespace row already tests) with `GET /workshops/0` against the shown `@PathVariable @Positive long id`, and add a chip such as \"400 id\". Otherwise reword o3 to \"Recognise that a constraint on a path variable also returns 400\".",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2E-VAL-BV-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#task-2 details[data-pep-hint-order=\"2\"] [data-pep-hint-step]"
+      },
+      "claim": "D5: Hint 2 \"Constraints do nothing for a request body until something triggers them.\" restates the teaching sentence \"With no @Valid, annotations are ignored for a request body\" and adds no reasoning step.",
+      "evidence": [],
+      "recommendation": "Replace the step with a location step that does not name the annotation, e.g. \"Find the parameter Spring builds from the JSON; the trigger goes right beside @RequestBody.\"",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2E-VAL-BV-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#a1-why li:nth-child(2) (PEP_CONFIG activities[0].why.a)"
+      },
+      "claim": "B1: the correct-option feedback \"@Valid triggers validation during argument binding\" uses \"argument binding\", which is not defined on this page or in the prerequisite DTO topic.",
+      "evidence": [],
+      "recommendation": "Say \"while Spring turns the JSON into the method's parameter\" instead of \"during argument binding\".",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    }
+  ]
+}

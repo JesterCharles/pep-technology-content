@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-valid-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/debugging-a-failing-request/artifact.html",
+  "reviewedSha256": "65aa85f76ff3d780f75170113b909660c49e4872ca95d0d7db584308f3838912",
+  "artifactHashes": {
+    "artifact.html": "65aa85f76ff3d780f75170113b909660c49e4872ca95d0d7db584308f3838912"
+  },
+  "findings": [
+    {
+      "id": "C2S-VAL-dbg-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/debugging-a-failing-request/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace]"
+      },
+      "claim": "E7: the status rule '\\.andExpect\\s*\\(\\s*status\\s*\\(\\s*\\)\\s*\\.\\s*(isNotFound\\s*\\(\\s*\\)|is\\s*\\(\\s*404\\s*\\))\\s*\\)' refuses 'status().is(HttpStatus.NOT_FOUND.value())' and the non-static-import 'MockMvcResultMatchers.status().isNotFound()'. Both get 'near-miss (Almost) | The expectation should demand the status you want after the fix.', a false reason, since both demand exactly 404. Run against the page's own check code (debugging-a-failing-request.cases.json). These pass: isNotFound(), is(404), and isNotFound() with an extra jsonPath expectation. The core misconception, asserting today's 500 with isInternalServerError() or is(500), is caught, and so is is4xxClientError().",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc/hamcrest/requests.html",
+          "section": "Spring Framework 7.0.11, MockMvc > Hamcrest Integration > Performing Requests: examples are written with '// static import of MockMvcRequestBuilders.*', i.e. the static import is a convenience over the same MockMvcRequestBuilders/MockMvcResultMatchers API",
+          "retrievedAt": "2026-11-30T15:33:49Z",
+          "textSha256": "c4c2dd6bcc21eabe355ae690164c4a63d773894035a119b74250f5223bb3e0af"
+        }
+      ],
+      "recommendation": "Change the rule to '\\.andExpect\\s*\\(\\s*(MockMvcResultMatchers\\s*\\.\\s*)?status\\s*\\(\\s*\\)\\s*\\.\\s*(isNotFound\\s*\\(\\s*\\)|is\\s*\\(\\s*(404|HttpStatus\\s*\\.\\s*NOT_FOUND\\s*\\.\\s*value\\s*\\(\\s*\\))\\s*\\))\\s*\\)'. Add both inputs to the cases.",
+      "reviewedSha256": "65aa85f76ff3d780f75170113b909660c49e4872ca95d0d7db584308f3838912"
+    }
+  ]
+}

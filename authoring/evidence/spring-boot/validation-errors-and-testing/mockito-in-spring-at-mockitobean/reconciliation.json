@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-valid-reconciler (independent non-author reconciliation subagent, read-only; round 1 on f23f29db)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html",
+  "reviewedSha256": "7280f3a797d0a0f0224d3bc616f6eb54e5f5cd4d4334d8b0a24b9dada69d44f5",
+  "decisions": [
+    {
+      "findingId": "C2E-VAL-MB-01",
+      "decision": "accept",
+      "rationale": "B1/B2 hold on Standard: topicOrder places this page before web-layer-tests-with-mockmvc, yet Activity 1's code uses @WebMvcTest and MockMvc and the page uses \"slice\" undefined. Topic order is outside a page re-authoring, and on Fast (FT4 then FT6) the order is reversed, so the fix is a track-neutral definition at first use, which is Activity 1's example, not Activity 2. Fix: add to Activity 1's teaching, before the code: \"@WebMvcTest starts only the web layer for one controller, a slice of the app, and MockMvc sends that controller requests without a server; the topic Web-layer tests with MockMvc covers both.\" Do not say whether that topic comes earlier or later.",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-MB-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-mock-01; both decided accept. The stub rule requires `new Workshop(7, \"Intro\")` written inline; a local variable (`var workshop = new Workshop(7, \"Intro\"); when(service.get(7L)).thenReturn(workshop);`) and an `eq(7L)` matcher get \"Almost\" with a false reason (Mockito 5 javadoc §2-3: thenReturn takes any expression; eq() matchers are valid in stubbing). Reproduced in round1/reconcile-cases/mockito.before.out. Split rules in round1/reconcile-cases/mockito.patch.cjs (after: round1/reconcile-cases/mockito.after.out): canonical, Mockito.when/get(7)/private field, given/willReturn, doReturn().when(), local variable and eq(7L) pass; @Mock (core misconception), @MockBean, no stub and a stub returning another workshop fail. Fix: replace rule 3 with (a) a stub-call rule `(when|given)\\s*\\(\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*get\\s*\\(\\s*(eq\\s*\\(\\s*7L?\\s*\\)|7L?)\\s*\\)\\s*\\)\\s*\\.\\s*(thenReturn|willReturn)\\s*\\(|doReturn\\s*\\([\\s\\S]*?\\)\\s*\\.\\s*when\\s*\\(\\s*(this\\s*\\.\\s*)?service\\s*\\)\\s*\\.\\s*get\\s*\\(...\\)` and (b) `new\\s+Workshop\\s*\\(\\s*7L?\\s*,\\s*\"Intro\"\\s*\\)` anywhere, exactly as in round1/reconcile-cases/mockito.patch.cjs, and ship round1/reconcile-cases/mockito.cases.json.",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-MB-03",
+      "decision": "accept",
+      "rationale": "o2 starts \"Verify an interaction on a @MockitoBean\", but verify appears only as two fragments in Activity 3's teaching (an activity about choosing a test style) and nothing on the page asks the learner to write it (D2). Rewording o2 is not the smaller fix here: the frozen GIFT bank tags two items o2 (\"o2 verifying\", \"o2 plain mock\") and coding-lab/lab.json claims mockito#o2. Fast learners skip the lab, so the page needs the do-step. The added rule in round1/reconcile-cases/mockito.patch.cjs was run with the page's own check code (round1/reconcile-cases/mockito.after.out): verify(service).get(7L), verify(service, times(1)), verify(service, atLeastOnce()), verify(service).get(anyLong()), eq(7L), then(service).should().get(7L) and should(times(1)) pass; leaving the step undone fails. Fix: move the verify sentence (keep the never() example) from Activity 3's teaching into Activity 2's teaching; add task step \"3. After the request, check that get(7L) was called.\" with a \"// TODO: check that get(7L) was called\" line after the perform line in the starter (PEP_CONFIG and editor markup); add the rule from round1/reconcile-cases/mockito.patch.cjs; update hint 2, the noscript/printed readings (without naming the method) and the simulated output; ship round1/reconcile-cases/mockito.cases.json.",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-MB-04",
+      "decision": "accept",
+      "rationale": "A5 holds. Verified: the prerequisite java-foundations/testing-and-java-review/mocking-with-mockito has \"Activity 2 of 3: Stub a result, then verify a call\" and \"Activity 3 of 3: Choose between a mock and a fake\"; the page does not link back. Fix: add to Activity 2's teaching \"You stubbed and verified plain Mockito mocks in Java Foundations; @MockitoBean puts the same kind of mock into Spring's context.\"",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-MB-05",
+      "decision": "accept",
+      "rationale": "B2 holds: spring-boot course.json moduleOrder puts api-security last, after this module, so \"security\" in the Activity 3 row names a later topic. Fix: change the row to \"A request flowing through the controller, service and an H2 database\" (row label, answer-and-reason list and printed alternative).",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-MB-06",
+      "decision": "accept",
+      "rationale": "Shared module-wide finding the author is already fixing in this loop (topic-bar \"about N min\" text must equal topic.json minutes.aboutLabel and data-pep-required-minutes). Verified: the bar says \"about 12 min\" while topic.json aboutLabel/budget and data-pep-required-minutes are 13. Fix: make the topic-bar text match the (re-measured) aboutLabel.",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-mock-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-MB-02, decided the same way (accept); variant results recorded there (round1/reconcile-cases/mockito.before.out, round1/reconcile-cases/mockito.after.out). Fix: apply the split stub rules from round1/reconcile-cases/mockito.patch.cjs; the local-variable and eq(7L) inputs must pass and @Mock must fail.",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-mock-02",
+      "decision": "accept",
+      "rationale": "Over-absolute and contradicted inside the module: a @TestConfiguration @Bean method returning mock(WorkshopService.class) also registers a mock bean, and the MockMvc topic teaches the @TestConfiguration route. The GIFT bank has no matching item. Fix: change option D's feedback to \"Right. @Mock is not a bean, so the context still has no WorkshopService; @MockitoBean registers one.\"",
+      "file": "spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/artifact.html"
+    }
+  ]
+}

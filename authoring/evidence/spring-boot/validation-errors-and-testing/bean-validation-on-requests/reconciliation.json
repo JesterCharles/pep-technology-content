@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-valid-reconciler (independent non-author reconciliation subagent, read-only; round 1 on f23f29db)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+  "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e",
+  "decisions": [
+    {
+      "findingId": "C2E-VAL-BV-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-bean-01; both decided accept. Verified on the bytes: the only record on the page is Activity 1's `record NewWorkshop(@NotBlank String title, @Positive int capacity)` (no @Size), and the teaching table shows only `@Size(max = 80)`. Row 3 ({\"title\":\"Spring Boot Advanced\",\"capacity\":5}, 20 characters) is keyed `400 title` because \"The title is over 10 characters\". Under the data the learner can see, the true answer is 200, so a learner who reasons correctly is marked wrong (C2, G3, answer-key truth). Fix: in Activity 3's reading column, before the method-validation paragraph, show `record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}` with the line \"The bodies below are sent to this record.\", and keep the existing key and the hint \"Remember the size limit\".",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-BV-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-bean-03; both decided accept. Reproduced with the page's own check code (round1/reconcile-cases/bean.cases.json, before: round1/reconcile-cases/bean.before.out): `@Min(1) int seats` and `@Min(value = 1, message = ...) Integer seats` get \"Almost | seats needs @Positive.\" (false reason: for int/Integer, at least 1 is the same as greater than 0, Jakarta Validation 3.1 §8 @Min/@Positive), and renaming the handler parameter (`NewBooking request`) gets \"Almost | Trigger validation with @Valid...\" although @Valid is present (rule hard-codes `NewBooking\\s+body`). On this engine \"Almost\" spends a try, so §5 rule 1 is broken. The proposed rules in round1/reconcile-cases/bean.patch.cjs were run against the page's own check code (after: round1/reconcile-cases/bean.after.out): canonical, own-line/@Email-first/@RequestBody @Valid/public, messages/Integer/final/@Validated, @Min(1), @Min(value = 1, message), and renamed parameter all pass; the core misconception (constraints but no @Valid, also with a renamed parameter) still fails, as do @Email-only and @Min(0). Fix: change rule 2 to `(@Positive(\\s*\\([^)]*\\))?|@Min\\s*\\(\\s*(value\\s*=\\s*)?1L?\\s*(,[^)]*)?\\))\\s+(int|Integer)\\s+seats`, change `NewBooking\\s+body` to `NewBooking\\s+\\w+` in both alternatives of rule 3, add limits entry `@jakarta\\.` (\"fully qualified annotation names; write the short names, such as @NotBlank.\") so that uncommon form is reported unsupported instead of failed, and ship round1/reconcile-cases/bean.cases.json (canonical, own-line order, @Min(1), renamed parameter must pass; no-@Valid must fail).",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-BV-03",
+      "decision": "accept",
+      "rationale": "A5 holds. Verified: spring-boot course.json lists java-foundations and sql-jdbc-foundations as prerequisites; java-foundations/http-and-javalin/http-methods-status-codes-and-json has \"Activity 5: Pick the status code\", and sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints teaches NOT NULL, UNIQUE and CHECK. The page links back to neither. Worst path 12.22 min leaves room. Fix: add one clause to Activity 2's teaching: \"Like NOT NULL and CHECK in your SQL tables, these constraints state the rule once; a failure becomes the 400 you chose by hand in Java Foundations.\"",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-BV-04",
+      "decision": "accept",
+      "rationale": "Objective o3 (constraint on a path variable or query parameter) appears only in Activity 3's teaching example; no page activity exercises it. The topic GIFT has an o3 item and the module lab claims bean#o3, but the HTML is the primary artifact and the critic's fix costs no time: it replaces row {\"title\":\"\",\"capacity\":5}, which repeats what the whitespace row already tests. Fix: after the C2E-VAL-BV-01 record fix, replace that row with `GET /workshops/0` (checked against the shown `@PathVariable @Positive long id`), add the chip \"400 id\" and key that row to it, change the task lead from \"Classify each request body\" to \"Classify each request\" and the success line to \"Each request has the status and failing fields it would produce.\", update the answer-and-reason list and printed alternative, and rerun authoring/tools/html/answer-order.mjs.",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-BV-05",
+      "decision": "accept",
+      "rationale": "D5 holds: hint 2's step \"Constraints do nothing for a request body until something triggers them.\" restates the teaching sentence \"With no @Valid, annotations are ignored for a request body\" and adds no reasoning step. Fix: replace the step with \"Find the parameter Spring builds from the JSON; the trigger goes right beside @RequestBody.\"",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-BV-06",
+      "decision": "accept",
+      "rationale": "B1 holds: \"argument binding\" is not defined on this page or in the prerequisite DTO topic. Fix: in Activity 1's option B feedback (PEP_CONFIG why text and the static alternative) say \"@Valid triggers validation while Spring turns the JSON into the method's parameter, so the service is never called.\"",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-bean-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-BV-01, decided the same way (accept): the size limit of 10 that the row-3 key depends on is not shown anywhere on the page. Fix: as for C2E-VAL-BV-01, show `record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}` in Activity 3's reading column and keep the key and hint.",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-bean-02",
+      "decision": "accept",
+      "rationale": "Technically correct. I fetched https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html (2026-11-30): spring.web.error.include-binding-errors default `never`, spring.web.error.include-message default `never`, spring.mvc.problemdetails.enabled default `false`. So the default 400 body for a MethodArgumentNotValidException is {timestamp,status,error,path} and names no fields, which this module's own ProblemDetail page states (\"The default body names no fields\") and its simulated terminal shows. The page's \"one response can name several fields\", the recap's \"and name every failing field\", the At work row and the Activity 2 output \"-> 400, fields failing: ...\" teach a false default. (The module lab's \"Task 3: problem details for validation failures\" in coding-lab/README.md has the learner write a handler that names the fields, which is the true route.) Fix: Activity 3 teaching -> \"Validation checks every constraint and collects every failure, so the exception lists every failing field; an error handler (later in this module) can return them in the 400 body.\"; recap -> \"...before the handler body runs, and the exception lists every failing field.\"; At work row on the page and topic.json career.atWork -> \"Front-end teammates rely on clear 400 responses that name the bad fields once an error handler returns them, and validation rules are common early tickets.\"; Activity 2 PEP_CONFIG output -> \"-> 400 (validation failed: email must be a well-formed email address; seats must be greater than 0)\".",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-bean-03",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-BV-02, decided the same way (accept); variant results and the verified rule set are recorded there (round1/reconcile-cases/bean.before.out, round1/reconcile-cases/bean.after.out). The fully qualified `@jakarta.validation.constraints.*` form the SME noted is uncommon, so it is reported as unsupported via a limits entry rather than accepted (§5 rule 2). Fix: apply the rule 2 and rule 3 changes and the `@jakarta\\.` limits entry from round1/reconcile-cases/bean.patch.cjs and ship round1/reconcile-cases/bean.cases.json; @Min(1), renamed parameter, canonical and own-line order must pass and constraints-without-@Valid must fail.",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-bean-04",
+      "decision": "accept",
+      "rationale": "html-artifact-contract.md (Editor workspace) says the noscript reading \"does not reveal a graded answer\"; \"Add @NotBlank and @Email to email, @Positive to seats, and @Valid to the handler parameter\" lists every graded token and is effectively the answer, while the same text claims it does not include one. Low impact, cheap fix. Fix: in both the Without JavaScript and Printed alternative readings, restate the visible task instead: \"Make email non-blank and a valid email, make seats positive, and trigger validation on the request body; the constraint table in the teaching panel names the annotations.\"",
+      "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html"
+    }
+  ]
+}
