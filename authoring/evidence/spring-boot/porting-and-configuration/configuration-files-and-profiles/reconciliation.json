@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-porting-reconciler (independent non-author reconciliation subagent, read-only; round 1 on cc4bafa4)",
+  "reviewedPath": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+  "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56",
+  "decisions": [
+    {
+      "findingId": "C2E-POR-cfg-01",
+      "decision": "accept",
+      "rationale": "Confirmed. Reconciler runs on cc4bafa4 with the page's own check code (scratchpad c2/variants.mjs, and round1/recon/check.mjs, the same harness with a trial-patch hook; trial patches are feasibility checks, not prescribed regexes): cases/cfg-final.json gives \"record FeedProperties(String url, Integer limit)\" Almost with the false reason \"The record needs an int limit component\", and @Value(\"${app.greeting:hello}\") Almost with \"The greeting parameter is not bound with @Value to app.greeting\". Both are correct: Boot coerces external properties to the component type when binding @ConfigurationProperties (Boot 4.1 external-config, Properties Conversion), and Spring Framework's @Value page shows the \":default\" form. html-artifact-contract.md section 5 (Good-enough practice checks) rule 1 makes this a false reject, so it is fixed in this loop. Same defect as C2S-POR-cfg-01, decided the same way. The task names no component types, so the reconciler chose widening the rules over naming types in the task. Trial recon/cfg.json with recon/cfg-patch.mjs: all 11 cases behave (7 pass, 4 must-fail cases still refused). Fix: In PEP_CONFIG activities[1], widen the url and limit component rules and rewrite the @Value rule together with C2E-POR-cfg-03, so that these pass: the canonical answer, Integer limit, long limit, URI url, @Value(\"${app.greeting:hello}\"), prefix = \"app.feed\" with the components swapped, and a final greeting parameter. These must still fail: @Value(\"app.greeting\") (core misconception, as a near-miss naming the missing ${...}), @ConfigurationProperties(\"app.feed.url\") (core misconception), and components named feedUrl and max. Reword the component messages so they no longer demand \"int\" or \"String\" only, and rerun recon/cfg.json and both critics' case files before and after.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2S-POR-cfg-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-POR-cfg-01, decided the same way. Reproduced with the SME's own cases (configuration-files-and-profiles.sme-cases.json): 4 BAD, which are Integer limit, long limit and URI url (each Almost with a false \"needs an int/String\" reason) and the @Value default (Almost). The SME's evidence is consistent with the Boot 4.1 external-config page the reconciler fetched (2026-11-30T15:31Z, text sha256 86b095fd9afe417cff5fe90036db5d1d39fa483e053fc430d0d7042bce2f4545) and the Spring Framework @Value page (text sha256 b0ade805ca0acddc9f2a31a701e7580fcea027c2568955f856869342557f9a28). Of the SME's two options, the reconciler chose widening the rules over naming the types in the task, so long and URI/URL pass too. Fix: Apply the merged rule change described under C2E-POR-cfg-01 and C2E-POR-cfg-03; the pass set includes long limit and URI url, and the core misconceptions (full key as prefix, @Value without ${...}, component names that do not match the keys) still fail.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-cfg-02",
+      "decision": "accept",
+      "rationale": "Confirmed in the Activity 2 reading column: the inline example is @Value(\"${app.greeting}\"), which is character for character the text step 2's rule requires, with the same key. The workflow (section 2.3) requires the education critic to judge semantic answer disclosure; this step becomes copying. The @ConfigurationProperties example already uses another group (app.mail), which shows the right pattern. Fix: Change the inline @Value example to a key the task does not use, for example @Value(\"${app.title}\"), word-neutral, and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-cfg-03",
+      "decision": "accept",
+      "rationale": "Confirmed: the core misconception @Value(\"app.greeting\") gets \"The greeting parameter is not bound with @Value to app.greeting.\", which neither names the missing ${...} nor says what to do (checklist E1/E3). The engine gives a near-miss only when exactly one rule fails, so a naive split would turn this input into a two-message \"Try again\". The reconciler's trial split (recon/cfg-patch.mjs) has rule (a) require the ${ opening and rule (b) accept the key with or without ${...} and an optional :default. It gives @Value(\"app.greeting\") a near-miss with only the ${...} message, and @Value(\"${greeting}\") a near-miss with only the key message. This is a feedback fix for the core misconception, not a request to grade another wrong variant. Fix: Split the @Value rule as above, together with C2E-POR-cfg-01. Rule (a)'s message: \"@Value reads a setting only when the key is inside ${...}; without it, Spring injects the text itself.\" Rule (b)'s message: \"The @Value placeholder should name app.greeting.\" Verify that @Value(\"app.greeting\") fails only rule (a) and that the cfg-01 pass set still passes.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-cfg-04",
+      "decision": "accept",
+      "rationale": "Confirmed. Activity 3 has a SERVER_PORT=9090 control for server.port, and Activity 4 asks the learner to reason that APP_LIMIT=50 is app.limit, but the page never says how a variable name maps to a property. Relaxed binding is taught in the next topic, secrets-from-the-environment (Activity 2), which lists this topic as its prerequisite, so checklist B2 fails. Cost: +9 words (+0.045 min); the worst path moves from 13.2 to about 13.25 and the label stays 14. Fix: After the list item \"OS environment variables\" in Activity 3's teaching, add \"(SERVER_PORT sets server.port: uppercase, dots become underscores)\", and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-cfg-05",
+      "decision": "accept",
+      "rationale": "Confirmed. The lead line is two sentences, and joining \"Production must take its port from the environment\" with \"turn on the dev profile\" can read as enabling dev in production (checklist G2 and D1: one-sentence real-work goal). The recommended line is one sentence (+1 word). Fix: Replace the Activity 3 lead line with \"Make the port come from an environment variable, then pick the line that turns on the dev profile.\", and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-cfg-06",
+      "decision": "accept",
+      "rationale": "Confirmed against DESIGN.md \"On the job (path anatomy)\": the two career rows \"place that choice at work and in an interview\". This card's choice is @Value or @ConfigurationProperties, but the In interviews row asks about dev and production settings (profiles), which is Activities 3 and 4, not the card's decision. The proposed probe names the question, not its solution, so it carries no activity answer (+1 word). Fix: Replace the In interviews row with \"Expect “when would you bind settings to a record instead of using @Value?”; Activity 2 practises it.\", and mirror it exactly in topic.json career.interviewProbe and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html"
+    }
+  ]
+}

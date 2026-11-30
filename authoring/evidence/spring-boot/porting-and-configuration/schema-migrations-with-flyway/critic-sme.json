@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-porting-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/porting-and-configuration/schema-migrations-with-flyway/artifact.html",
+  "reviewedSha256": "3a1bf72fc444a1e46a3cdf92a6d35bc8f9088e3cee29d8db8a5529f8dd2f172d",
+  "artifactHashes": {
+    "artifact.html": "3a1bf72fc444a1e46a3cdf92a6d35bc8f9088e3cee29d8db8a5529f8dd2f172d"
+  },
+  "findings": [
+    {
+      "id": "C2S-POR-fly-01",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/schema-migrations-with-flyway/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "Technical accuracy: 'set spring.jpa.hibernate.ddl-auto to validate or none, so Hibernate checks the schema but never changes it' implies that 'none' checks the schema. Only 'validate' checks it; 'none' does nothing, as the page's own activity 4 feedback says ('none leaves it alone'). The sentence also omits that Boot already defaults ddl-auto to none when Flyway is detected. Other claims verified against the Boot 4.1 page: spring-boot-starter-flyway, classpath:db/migration, and Flyway running before JPA (Flyway is a detected database initializer, and the EntityManagerFactory depends on it). The checksum-mismatch claim was not verified in this review. In activity 2, these check variants pass: with or without COLUMN, INT or INTEGER, DEFAULT before or after NOT NULL, multi-line, no semicolon, and lowercase. The core misconceptions fail: editing V1 instead of adding an ALTER, and NOT NULL without a default. 'ADD COLUMN IF NOT EXISTS' gets 'Almost', but it is uncommon and low at most.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/how-to/data-initialization.html",
+          "section": "Initialize a Database Using Hibernate: 'If an embedded database is identified and no schema manager (Flyway or Liquibase) has been detected, ddl-auto defaults to create-drop. In all other cases, it defaults to none.'; Execute Flyway Database Migrations on Startup: spring-boot-starter-flyway, classpath:db/migration; Detect a Database Initializer: Flyway, and the EntityManagerFactory that depends on it (page served as Spring Boot 4.1.3)",
+          "retrievedAt": "2026-11-30T15:23:54Z",
+          "textSha256": "d94331674702f9cd0cbc1f675065de30c68a60927635e7ea7b8bdfc69fccb3d5"
+        }
+      ],
+      "recommendation": "Reword to: 'Once Flyway owns the schema, keep spring.jpa.hibernate.ddl-auto at none (Boot's default when Flyway is present) or set it to validate, so Hibernate never changes the schema. validate also checks the schema against the entities.'",
+      "reviewedSha256": "3a1bf72fc444a1e46a3cdf92a6d35bc8f9088e3cee29d8db8a5529f8dd2f172d"
+    }
+  ]
+}

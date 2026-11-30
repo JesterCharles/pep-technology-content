@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-porting-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+  "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56",
+  "artifactHashes": {
+    "artifact.html": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+  },
+  "findings": [
+    {
+      "id": "C2S-POR-cfg-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: the task says only 'complete ... the record components' and names no types, but rules 3 and 4 (PEP_CONFIG activities[1]) accept only 'String url' and 'int limit'. Components that Boot binds through type conversion get 'Almost' with false reasons. 'record FeedProperties(String url, Integer limit)' and 'long limit' get 'The record needs an int limit component', and 'URI url' gets 'The record needs a String url component.' Rule 5 also refuses the valid default form '@Value(\"${app.greeting:hello}\")' ('Almost': 'not bound with @Value to app.greeting'). These variants pass: the prefix = and value = attributes, swapped component order, and a final parameter. The core misconceptions are caught: the full key as the prefix, @Value without ${...}, and component names that do not match the keys. These claims were verified against the Boot 4.1 external-config page: the order of the source list, a profile file overriding the base file, spring.config.activate.on-profile as a document activation property, and --app.limit outranking APP_LIMIT.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/features/external-config.html",
+          "section": "Properties Conversion: 'Spring Boot attempts to coerce the external application properties to the right type when it binds to the @ConfigurationProperties beans'; Externalized Configuration source order; Profile Specific Files ('profile-specific files always overriding the non-specific ones'); Activation Properties (on-profile) (page served as Spring Boot 4.1.3)",
+          "retrievedAt": "2026-11-30T15:22:56Z",
+          "textSha256": "522feca42ec39bd246d7b6daeda80ca3ed8ff3f790fd93f09a19a8ea025fe584"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html",
+          "section": "@Value: 'It is possible to provide a default value' (example @Value(\"${catalog.name:defaultCatalog}\")) (page served as Spring Framework 7.1.0)",
+          "retrievedAt": "2026-11-30T15:15:09Z",
+          "textSha256": "c9d823e2584e3e3536445caa1cfe7385a746899cfd3f94dec2acce354b703898"
+        }
+      ],
+      "recommendation": "Smallest fix: in rule 4 accept '\\b(int|Integer|long|Long)\\s+limit\\b', in rule 3 accept '\\b(String|URI|URL)\\s+url\\b', and in rule 5 accept an optional default with '\\$\\{app\\.greeting(:[^}]*)?\\}'. Alternatively, name the types in the task ('a String url and an int limit') and still accept Integer. Rerun the cases file.",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    }
+  ]
+}

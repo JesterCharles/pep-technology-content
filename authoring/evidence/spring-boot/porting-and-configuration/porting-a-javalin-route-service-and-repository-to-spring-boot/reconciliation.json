@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-porting-reconciler (independent non-author reconciliation subagent, read-only; round 1 on cc4bafa4)",
+  "reviewedPath": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+  "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1",
+  "decisions": [
+    {
+      "findingId": "C2E-POR-port-01",
+      "decision": "accept",
+      "rationale": "Confirmed. Reconciler runs on cc4bafa4 with the page's own check code (scratchpad c2/variants.mjs, and round1/recon/check.mjs, the same harness with a trial-patch hook; trial patches are feasibility checks, not prescribed regexes): cases/porting-final.json gives \"Item item = service.get(id); return item;\" Almost with the false reason \"The method should return the result of the service call\", and gives '@PathVariable(\"id\") long itemId' with service.get(itemId) a two-reason fail. Both are correct. The Spring MVC request-mapping page says \"You can explicitly name URI variables (for example, @PathVariable(\"customId\"))\" (fetched 2026-11-30T15:41Z, text sha256 c53f73a0beedba7d275f923696d0e206880492f17669ee56e6d23123a2bb1bf8). The named-variable part is the same defect as C2S-POR-port-02, and both are decided the same way. Trial recon/porting.json with recon/port-patch.mjs shows both forms pass while the core misconceptions still fail. Fix: Change the route rule and the return rule in activities[1] so that these pass: the canonical method, a local variable then return, @PathVariable(\"id\") long itemId with service.get(itemId), and a class-level @RequestMapping(\"/items\") with @GetMapping(\"/{id}\"). These must still fail: a service that still builds its repository with new, and handlers without @ResponseStatus. A bare \"@PathVariable long itemId\" with no name stays non-pass, because the variable name does not match {id}.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-port-02",
+      "decision": "accept",
+      "rationale": "Confirmed: \"@ExceptionHandler(value = ItemNotFound.class)\" and \"@ExceptionHandler({ItemNotFound.class})\" each get Almost with the false reason \"No @ExceptionHandler for ItemNotFound answers 404\". The same gap exists for MethodArgumentTypeMismatchException. The Spring MVC exception-handler page shows the array form (fetched 2026-11-30T15:41Z, text sha256 2caf34e1596fc338ddc722a2b2338ed9a6dd75083079933e5ba4a9237f1f3f56). Same defect as C2S-POR-port-01, decided the same way. That decision also passes the bare @ExceptionHandler form. Fix: Apply the handler-rule change under C2S-POR-port-01; the value= and array forms pass for both handlers.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-port-03",
+      "decision": "accept",
+      "rationale": "Confirmed. Reconciler runs on cc4bafa4 with the page's own check code (scratchpad c2/variants.mjs, and round1/recon/check.mjs, the same harness with a trial-patch hook; trial patches are feasibility checks, not prescribed regexes): cases/porting-term-final.json gives \"curl localhost:8080/items/abc -i\", \"curl -si ...\" and \"curl -is ...\" the response \"not available in this practice terminal\". The curl man page says that text not starting with a dash is a URL, and that short options without values can be bundled (fetched 2026-11-30T15:41Z, text sha256 d360d564141cf7db6b7ec9e9b197e0c236f1ef97f47b58fd955329f64b352ac5). html-artifact-contract.md section 5 (Good-enough practice checks) rule 2 says \"not supported\" is never the response to a common form of the taught command. Same defect as C2S-POR-port-03, decided the same way. Trial recon/port-patch.mjs: all terminal cases behave. Fix: Make all six command patterns in activities[2] accept the include flag before or after the URL and inside a short-flag bundle, with or without -s, quotes or http://. These must match: curl -i, curl -si, curl -is, curl -s -i, curl --include, and \"-i\" after the URL, on both ports. \"curl -s localhost:8080/items/abc\" and plain curl without -i stay not available.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-port-04",
+      "decision": "accept",
+      "rationale": "Confirmed. The task tells the learner to run \"curl -i\", but the only explanation of -i is inside the optional hint, and the earlier course used plain curl (checklist B1). The hint step mostly repeats the task (D5). Timing: +9 words in the teaching, -12 words from the third Recap bullet, net -3. Together with C2E-POR-port-05 (+3) the net is 0, and the page stays at 14.99. Fix: Append \"; curl -i prints the status line before the body.\" to Activity 3's teaching. Replace the hint step with \"Next step: Only the port differs between the two versions. What must stay the same in your two commands?\" Delete the Recap bullet \"Verify a port by comparing status codes and bodies across both versions.\" in the page and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-port-05",
+      "decision": "accept",
+      "rationale": "Accepted at low. The \"Use it when\" row states a benefit, not the situation in which to choose one route at a time, and the boundary row's \"a clean rewrite can be simpler\" does not plainly name the alternative (DESIGN.md On the job: the boundary names what to reach for instead). The reconciler counts +1 word in the first row (13 to 14) and +2 in the boundary (14 to 16), +3 in total, paid for by C2E-POR-port-04's cut. Fix: Use \"Clients still call the old version, so each route must answer exactly as before.\" and \"The old app is retiring with no clients; port everything at once as a clean rewrite.\" in the page and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-port-06",
+      "decision": "accept",
+      "rationale": "Confirmed at artifact.html line 348: Activity 1's teaching ends with an empty \"<p></p>\" after the code block. Fix: Delete the empty paragraph.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2S-POR-port-01",
+      "decision": "accept",
+      "rationale": "Confirmed with the SME's cases (porting-a-javalin-route-service-and-repository-to-spring-boot.sme-cases.json). The bare \"@ExceptionHandler\" with the exception declared as the method argument gets a fail verdict with two false reasons, and the value= and array forms get Almost. The Spring MVC page says \"preferably declare the target exception as a method argument\" (reconciler fetch above), so the bare form is a documented, correct form and must pass. Same defect as C2E-POR-port-02, decided the same way. On the NumberFormatException handler, the critics differ. The education critic treats it as the core misconception that must fail. The SME notes that Spring matches handlers \"at arbitrary cause levels\" (quoted on the same page), so it may work in real Spring, and declines to assert either way. The reconciler cannot run Spring here (no JDK), so it uses neither critic's must-fail set for that input. It takes the SME's optional route: report it as unsupported, which is honest under html-artifact-contract.md section 5 (Good-enough practice checks) rule 2 and is still not a pass. Annotated handlers with no exception parameter, such as a 400 handler \"Err badId()\", pass today and are valid Spring, so the change must not tighten them. Trial recon/porting.json (23 cases, 9 BAD before) with recon/port-patch.mjs gives these results. The bare, value= and array forms pass for both handlers. Annotated handlers with no parameter still pass. Handlers without @ResponseStatus (bare or not) and a service that builds its repository still fail. The NumberFormatException handler is reported unsupported. Fix: Change the 404 and 400 handler rules so that @ExceptionHandler is accepted bare, as (X.class), as (value = X.class) or as ({X.class}), with @ResponseStatus before or after it. Require the handler's parameter type X only when the annotation is bare, and keep annotated handlers with no parameter passing. Add a limits entry, like the existing ResponseEntity one, that reports a NumberFormatException handler as unsupported, saying this activity checks the MethodArgumentTypeMismatchException handler the teaching names. Add that the NumberFormatException behaviour in real Spring is unverified to topic.json freshness.unverifiedItems.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2S-POR-port-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-POR-port-01 (named path variable), decided the same way. Reproduced: '@PathVariable(\"id\") long itemId' with service.get(itemId) gets a fail with two false reasons. The SME's quoted request-mapping text matches the reconciler's fetch. Fix: Apply the route-rule and return-rule change under C2E-POR-port-01.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    },
+    {
+      "findingId": "C2S-POR-port-03",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-POR-port-03, decided the same way. Reproduced with the SME's cases: the bundled -si and -is forms and -i after the URL are not available. The SME's other refused forms, 127.0.0.1 and \"-X GET\", are uncommon ways to write the taught command, and the SME itself rated them low at most. Under html-artifact-contract.md section 5 (Good-enough practice checks) rule 2 they may stay \"not available\", so they are not part of the fix. Fix: Apply the terminal-pattern change under C2E-POR-port-03.",
+      "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html"
+    }
+  ]
+}

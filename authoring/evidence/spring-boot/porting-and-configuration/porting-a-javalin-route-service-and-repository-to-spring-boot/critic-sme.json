@@ -1,12 +1,69 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Claude subagent acting as sme critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed git diff 75245ee4~1..75245ee4 for this topic: the owner-approved retitle changes only the <title>, the pep:topic meta and the <h1> in artifact.html, the practice-quiz header comment in artifact.gift, and the matching heading in artifact.md, from 'Porting a Javalin route, service and repository to Spring Boot' to 'Applying Spring MVC: Controllers and Error Handling'. No body text, activity, terminal output or quiz question changed. No technical claim changed, so the Spring content is as previously reviewed; the title's 'Spring MVC: Controllers and Error Handling' describes what the page's code does (@RestController plus @ExceptionHandler). No findings on the reviewed bytes.",
+  "author": "c2-sb-porting-sme-critic (independent sme critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
-  "reviewedSha256": "b5542eb16de97899f37f80d3404018bb8c9bd11a1997f1266cd8a96d2ae206dd",
+  "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1",
   "artifactHashes": {
-    "artifact.html": "b5542eb16de97899f37f80d3404018bb8c9bd11a1997f1266cd8a96d2ae206dd",
-    "artifact.gift": "6bb4497fce277bd9c0fa5294216126647b19f0eb952ece900333c339b802bbbc"
+    "artifact.html": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2S-POR-port-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: the 404 and 400 handler rules (PEP_CONFIG activities[1] rules 11 and 12) accept only @ExceptionHandler(X.class), so they refuse correct handler forms. Run against the page's own check code (cases file porting-a-javalin-route-service-and-repository-to-spring-boot.sme-cases.json in this folder): (a) The Spring docs' preferred form gets a fail verdict. That form is a bare @ExceptionHandler with the exception declared as the method argument: '@ExceptionHandler @ResponseStatus(HttpStatus.NOT_FOUND) Err notFound(ItemNotFound e)'. The fail gives the false reasons 'No @ExceptionHandler for ItemNotFound answers 404' and 'No @ExceptionHandler for MethodArgumentTypeMismatchException answers 400'. (b) '@ExceptionHandler(value = ItemNotFound.class)' and the array form '@ExceptionHandler({ItemNotFound.class})' each get 'Almost' with the same false reason. Related, but not asserted: Spring matches handlers against nested causes at any depth. A '@ExceptionHandler(NumberFormatException.class)' handler (the Javalin habit) may therefore work in real Spring if the conversion failure carries a NumberFormatException cause. The docs fetched do not state that cause chain, so this review does not claim it; the page currently gives that handler 'Almost'.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+          "section": "Exception Mapping: 'preferably declare the target exception as a method argument'; 'the annotation declaration may narrow the exception types', shown with the array form @ExceptionHandler({FileSystemException.class, RemoteException.class}); cause matching 'at arbitrary cause levels' as of 5.3 (page served as Spring Framework 7.1.0)",
+          "retrievedAt": "2026-11-30T15:15:04Z",
+          "textSha256": "e0a94d71e765f215b7b13e0a1cae113f61c52b43b1ab782005660ba5cc1fd4ed"
+        }
+      ],
+      "recommendation": "In rules 11 and 12, accept a bare '@ExceptionHandler', '(ItemNotFound.class)', '(value = ItemNotFound.class)' and '({ItemNotFound.class})', with @ResponseStatus before or after. The annotation part can be '@ExceptionHandler(\\s*\\(\\s*(value\\s*=\\s*)?\\{?\\s*ItemNotFound\\.class\\s*\\}?\\s*\\))?'. When the bare form is used, require the method parameter type instead ('\\(\\s*(final\\s+)?ItemNotFound\\s+\\w+'). Do the same for MethodArgumentTypeMismatchException. Optionally report a NumberFormatException or TypeMismatchException handler as unsupported (a limit) rather than 'Almost'. Rerun the cases file before and after the change.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2S-POR-port-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: the route rule (PEP_CONFIG activities[1] rule 8) and the return rule (rule 9) require the Java parameter to be named 'id'. The valid explicit-name form '@GetMapping(\"/items/{id}\") Item get(@PathVariable(\"id\") long itemId) { return service.get(itemId); }' gets a fail verdict with two false reasons: 'No @GetMapping(\"/items/{id}\") method returning Item with @PathVariable long id was found' and 'The method should return the result of the service call.' Naming the URI variable explicitly is the documented way to use a different parameter name, and the page's own rule already allows @PathVariable(\"id\"). The other variants pass: public constructors, final parameters, a class-level @RequestMapping(\"/items\") with @GetMapping(\"/{id}\"), Long, this.service, and @ResponseStatus(code = ...) before @ExceptionHandler. The core misconceptions fail: a handler with no status, and a service that still builds its repository.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html",
+          "section": "URI patterns: 'You can explicitly name URI variables (for example, @PathVariable(\"customId\")), but you can leave that detail out if the names are the same and your code is compiled with the -parameters compiler flag' (page served as Spring Framework 7.1.0)",
+          "retrievedAt": "2026-11-30T15:22:55Z",
+          "textSha256": "7d75c6cf23908e758ad6148fd52e67ec46717d581e3a9699bf45accc542bde49"
+        }
+      ],
+      "recommendation": "In rule 8, change '(long|Long)\\s+id\\s*\\)' to '(long|Long)\\s+\\w+\\s*\\)', at least when @PathVariable carries the explicit \"id\" name. In rule 9, change 'get\\s*\\(\\s*id\\s*\\)' to 'get\\s*\\(\\s*\\w+\\s*\\)'. Rerun the cases file.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2S-POR-port-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "line": 453
+      },
+      "claim": "E7: the activity 3 terminal patterns ('^curl( -s)? (-i|--include)( -s)? ...$') refuse common correct curl commands with 'Not available in this practice terminal'. The refused commands are 'curl -si localhost:8080/items/abc' and 'curl -is localhost:8080/items/abc' (combined short flags), and 'curl localhost:8080/items/abc -i' (flag after the URL). Real curl accepts all three, and they print the same status line, so the learner is told that a correct form of the taught command is unsupported. These forms pass: 'curl -i localhost:7070/items/abc', 'curl -i http://localhost:8080/items/abc' and 'curl --include localhost:8080/items/abc'. Rarer forms such as '-X GET' or 127.0.0.1 are also refused; those are low at most.",
+      "evidence": [
+        {
+          "url": "https://curl.se/docs/manpage.html",
+          "section": "Options: 'If provided text does not start with a dash, it is presumed to be and treated as a URL' and 'Short version options that do not need any additional values can be used immediately next to each other, like ... -OLv'; -i, --include (man page for curl 8.23.1)",
+          "retrievedAt": "2026-11-30T15:15:08Z",
+          "textSha256": "e83a269e678fe82415599929e1b8d3ae5b2bcd3b6b4ad67ec3bed87f05e420d3"
+        }
+      ],
+      "recommendation": "For each of the six commands, match the URL and the include flag regardless of order and bundling. Either split the line into tokens and check for one URL token plus a token that is --include or a single-dash bundle containing i (with only s or v besides), or use a lookahead such as '^curl(?=.*\\s(-[sv]*i[sv]*|--include)(\\s|$))(\\s+(-[siv]+|--include|--silent))*\\s+[\"']?(http://)?localhost:8080/items/abc[\"']?(\\s+(-[siv]+|--include|--silent))*$'. Rerun the cases file.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    }
+  ]
 }

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-porting-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html",
+  "reviewedSha256": "d502d5567b3e8e0e6550a78c68e9ec9eeaf840ce5981a68d04ad2b4e80cb8976",
+  "artifactHashes": {
+    "artifact.html": "d502d5567b3e8e0e6550a78c68e9ec9eeaf840ce5981a68d04ad2b4e80cb8976"
+  },
+  "findings": [
+    {
+      "id": "C2S-POR-ci-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html",
+        "selector": "#activity-3 #a3-editor"
+      },
+      "claim": "E7: the assertion rule (PEP_CONFIG activities[2] rule 3) does not allow JUnit's failure-message argument. 'assertEquals(1, result.size(), \"one workshop expected\");' is correct and passes in real JUnit, but the page gives it 'Almost' with the false reason 'The test does not yet assert the size of the result, with the expected value first.' Other variants pass: new WorkshopService(new FakeRepo()), a fake held in a local or var variable, Assertions.assertEquals and assertThat(result).hasSize(1). The core misconceptions are caught: using a real InMemoryWorkshopRepository, and @SpringBootTest with an @Autowired service. In activity 2, all variants pass (public constructors, final parameters, @Autowired on the constructor, other field names), and the concrete-type and @Autowired-field misconceptions fail.",
+      "evidence": [
+        {
+          "url": "https://docs.junit.org/current/writing-tests/assertions.html",
+          "section": "Assertions: AssertionsDemo.standardAssertions shows assertEquals(4, calculator.multiply(2, 2), \"The optional failure message is now the last parameter\") (JUnit 6.1 user guide)",
+          "retrievedAt": "2026-11-30T15:19:22Z",
+          "textSha256": "a7988f6e8364b85856e522ee30d271c484cb2e693f84c1b352ac48484d109ee9"
+        }
+      ],
+      "recommendation": "In rule 3, allow an optional message argument before the closing parenthesis: 'assertEquals\\s*\\(\\s*1\\s*,\\s*result\\s*\\.\\s*size\\s*\\(\\s*\\)\\s*(,[^;]*)?\\)'. Rerun the cases file.",
+      "reviewedSha256": "d502d5567b3e8e0e6550a78c68e9ec9eeaf840ce5981a68d04ad2b4e80cb8976"
+    }
+  ]
+}
