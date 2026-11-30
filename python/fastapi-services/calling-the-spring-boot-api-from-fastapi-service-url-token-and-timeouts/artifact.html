@@ -603,9 +603,11 @@ client = httpx.Client(
         if (T.placeholder()) return T.stop();
         const c = T.clean;
         if (/except\s*:/.test(c) || /except\s+(Exception|BaseException)\b/.test(c)) T.bad('Catch specific httpx exceptions, not everything.', /except/);
-        if (!/([A-Za-z_]\w*)\s*=\s*client\.get\s*\(/.test(c)) T.bad('Call client.get(...) and keep the response in a variable.', /try/);
+        /* The response may have any name: the status check and the return must use the name client.get(...) was bound to. */
+        const got = /([A-Za-z_]\w*)\s*=\s*client\.get\s*\(/.exec(c), rn = got ? got[1] : 'response';
+        if (!got) T.bad('Call client.get(...) and keep the response in a variable.', /try/);
         else if (!/\/customers\//.test(c)) T.bad('Request the /customers/{customer_id} path.', /client\.get/);
-        if (!/\.raise_for_status\s*\(\s*\)/.test(c)) T.bad('Call response.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
+        if (!new RegExp('\\b' + rn + '\\.raise_for_status\\s*\\(\\s*\\)').test(c)) T.bad('Call ' + rn + '.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
         /* Parse every except clause with its body, then decide each outcome the way Python does: the first clause, in source
            order, whose exception types include the raised exception or one of its bases handles it. */
         const readArgs = (s, at) => { let d = 1, q = '', out = ''; for (let k = at; k < s.length; k++) { const ch = s[k]; if (q) { out += ch; if (ch === '\\') { out += s[++k] || ''; continue; } if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") { q = ch; out += ch; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) { d--; if (!d) return out; } out += ch; } return null; };
@@ -639,7 +641,7 @@ client = httpx.Client(
         else if (hu.status !== 502) at('Use 502 for an upstream error status.', hu.line);
         const echo = clauses.find(cl => /\.text\b|\.content\b|\.json\s*\(|settings\.spring_token/.test(cl.args));
         if (echo) at('Do not echo the upstream body or your token to the client.', echo.line);
-        if (!/return\s+response\.json\s*\(\s*\)/.test(c)) T.bad('Keep return response.json() after the try block.', /return/);
+        if (!new RegExp('return\\s+' + rn + '\\.json\\s*\\(\\s*\\)').test(c)) T.bad(rn === 'response' ? 'Keep return response.json() after the try block.' : 'Return ' + rn + '.json() after the try block: your response is in ' + rn + '.', /return/);
         const pass = !T.hard();
         return {
           problems: T.problems, pass,
