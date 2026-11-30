@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-sql-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.html",
+  "reviewedSha256": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e",
+  "artifactHashes": {
+    "artifact.html": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e",
+    "artifact.gift": "d754073982b48c0526891e77561271c9dd1e5c4de28d5993f166a69cade9eca6",
+    "artifact.md": "3975496d8ff9bf1f55a5861d2f6c6d3835a70c8747e6887c25d46b270dbc9f3a"
+  },
+  "findings": [
+    {
+      "id": "C2L5-SME-ANTI-01",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.html",
+        "line": 1210
+      },
+      "claim": "The new self-join limit wrapper relabels some genuine PostgreSQL ERRORs as practice-editor limits. twice() collects FROM items from every nesting level of the statement, so an aliased copy in one scope is paired with an unaliased copy that the failing reference cannot see. Headless repro in the Activity 3 editor: SELECT instructors.name FROM instructors AS e WHERE e.lead_id IN (SELECT instructor_id FROM instructors). PostgreSQL raises 'invalid reference to FROM-clause entry for table \"instructors\"' here, because the outer alias hides the table name and the inner FROM item is not visible to the outer select list. Before this diff the simulator showed that same ERROR. It now shows 'Not in this practice editor: This practice editor cannot run this statement...' and does not spend a try. The page's source note says limits mark statements as 'not available in this practice editor, not as invalid PostgreSQL'. Two weaker cases are masked the same way: a self-join whose SELECT list uses an undefined qualifier x. (PostgreSQL: missing FROM-clause entry for table \"x\"), and one that also writes courses.instructor_id after aliasing courses AS c. In both, the engine fails on the self-join reference first. The taught path is unaffected, the advice given (alias each copy) leads to a statement that runs, and no try is lost, so the impact is low.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+          "section": "PostgreSQL current: 7.2.1.2 Table and Column Aliases: 'The alias becomes the new name of the table reference so far as the current query is concerned'; 7.2.1.3 subquery scope: 'the column naming scope of an outer query extends into its inner queries' (not the reverse)",
+          "retrievedAt": "2026-11-30T16:25:37Z",
+          "textSha256": "f3d49820c0644f84da3265d0362726571243ac8f7e29537c72a158ba9ee5fc9a"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-select.html",
+          "section": "PostgreSQL current: SELECT, FROM Clause, alias: 'When an alias is provided, it completely hides the actual name of the table or function'",
+          "retrievedAt": "2026-11-30T16:25:37Z",
+          "textSha256": "5d4676a94144973703c7de581af6d2690c66d8c81ef3789d14fc6e35a065116c"
+        }
+      ],
+      "recommendation": "Pair an aliased copy only with an unaliased copy that the reference can see. Use the same SELECT's FROM list, or the FROM list of an enclosing SELECT for a correlated reference, never a nested subquery's FROM. Alternatively, convert to a limit only after confirming the engine's error comes from the reference that the unaliased copy would satisfy. Keep the current behaviour for the Activity 3 shape (FROM instructors LEFT JOIN instructors AS manager ... instructors.col), which is verified correct.",
+      "reviewedSha256": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-ANTI-01",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.html",
+        "reviewedSha256": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e",
+        "note": "Loop 5 wraps the adapter's check() in topic.js. Headless Playwright on file://, Activity 3 reached via the qa-paths success route. No false ERROR line remains for the finding's shape, and the PostgreSQL-valid statements below no longer cost a try. FROM instructors LEFT JOIN instructors AS manager with instructors.col references, the mirror form (FROM instructors AS employee LEFT JOIN instructors), and a correlated EXISTS whose inner copy is aliased m and refers to outer instructors.lead_id are all valid PostgreSQL (alias hides only its own FROM item: SELECT alias text and 7.2.1.2, fetched 2026-11-30). Each now shows 'Not in this practice editor: ... one copy of instructors keeps the table name, another copy has an alias, and a column is written with the table name in front. Give each copy its own alias...', which is true. attempts stayed 0, the feedback says the run did not use up a try, and the same statement run twice still left attempts at 0. Then the two-alias form completed (credit 1, attempts 1). The two-alias requirement stays as a lesson rule. Genuine errors still behave as PostgreSQL: unqualified lead_id gives 'column reference \"lead_id\" is ambiguous'; FROM instructors JOIN instructors gives 'table name \"instructors\" specified more than once'; both-aliased with instructors.lead_id gives the invalid-reference ERROR; each spends a try. An aliased outer copy with an unaliased inner copy qualified by the table name runs. Residual, outside this finding's SELECT self-join scope: the adapter's resolve() is unchanged, so a correlated UPDATE ... WHERE EXISTS (SELECT 1 FROM instructors AS m WHERE m.instructor_id = instructors.lead_id) still prints the false invalid-reference ERROR. The wrapper's over-reach across subquery scopes is recorded as C2L5-SME-ANTI-01 (low)."
+      },
+      {
+        "findingId": "C2S-ANTI-02",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.html",
+        "reviewedSha256": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e",
+        "note": "Re-read on the current bytes. The Activity 3 data-static-alt and the topic.js fallback describe the task without the ON condition: aliases employee and manager, LEFT JOIN, and the expected rows. The condition appears only in the Recap cheat sheet, in both html and artifact.md, which is shown after the activities and is acceptable. Loop 5 does not touch these surfaces."
+      },
+      {
+        "findingId": "C2S-ANTI-03",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.html",
+        "reviewedSha256": "b603c6ef2cb385e32fbcd242ef06c3cee5e282069d9bb08265351aed1b161e0e",
+        "note": "Loop 5 now credits an unqualified right-side key when only the enrollments FROM item has that column, as PostgreSQL resolves it (2.6 Joins Between Tables). Headless Activity 2, completed=true, credit=1, Output exactly 6 | Femi: WHERE course_id IS NULL with aliases s/e; the same with unaliased table names; course_id IS NULL AND another condition; grade IS NULL AND course_id IS NULL; the qualified e.course_id control. Ambiguity behaves as PostgreSQL: unqualified student_id IS NULL gives 'column reference \"student_id\" is ambiguous', and course_id IS NULL with courses also joined gives the course_id ambiguity ERROR; both spend a try. The core check stays: Femi found by name, by NOT EXISTS, or by a NOT IN subquery whose course_id test sits inside the subquery (not searched, as intended) still gets 'find it with a LEFT JOIN to enrollments and an IS NULL test on that right-side key'. USING and NATURAL JOIN remain practice-editor limits, as before."
+      },
+      {
+        "findingId": "C2S-ANTI-04",
+        "status": "open",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/anti-joins-and-self-joins/artifact.gift",
+        "reviewedSha256": "d754073982b48c0526891e77561271c9dd1e5c4de28d5993f166a69cade9eca6",
+        "note": "Unchanged by loop 5; the bytes match the loop-3 hash. The 'o2 self-join condition' distractor feedback still says 'so each occurrence needs its own alias'. PostgreSQL needs only distinct reference names, so one occurrence may keep the table name (SELECT alias text, 7.2.1.2; not executed). This matches the Activity 3 limit message, which now calls such a statement a practice-editor limit, not invalid. Low; the GIFT semantics freeze still applies."
+      }
+    ]
+  }
+}

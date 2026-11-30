@@ -267,7 +267,7 @@ Next step: In the Ken example, one copy's lead_id was compared with the other co
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-11-25. The practice editor runs only the subset listed under it; anything else is marked as not available in this practice editor, not as invalid PostgreSQL.
+Checked against current official PostgreSQL documentation on 2026-11-30. The practice editor runs only the subset listed under it; anything else is marked as not available in this practice editor, not as invalid PostgreSQL.
 
 - Joined tables and aliases
 - EXISTS and NOT IN

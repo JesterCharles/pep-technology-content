@@ -14,6 +14,20 @@ var SQL_TABLES={tables:[
  rows:[[1,101,82],[1,102,null],[2,101,67],[2,103,74],[3,101,null],[3,102,58],[4,102,91],[4,103,null],[5,101,45]]}
 ]};
 var STUDENTS0=[['1','Ana','ana@example.com','Leeds'],['2','Ben','ben@example.com','York'],['3','Chen','chen@example.com',null],['4','Dina','dina@example.com','Leeds'],['5','Eli','eli@example.com','Bristol'],['6','Femi','femi@example.com',null]];
+/* Self-join limit. The practice engine stops a statement that joins a table to itself with one copy left without an
+   alias, for example FROM instructors LEFT JOIN instructors AS manager, with an ERROR as soon as a column is written as
+   instructors.name, although that name still refers to the copy without an alias. Such a statement is reported as a
+   limit of this practice editor instead, so the run does not use up a try. Statements without that ERROR are unchanged. */
+(function(base){var orig=base.check;
+  function froms(n,acc){if(n&&typeof n==='object'){if(Array.isArray(n)){n.forEach(function(y){froms(y,acc);});}
+      else{if(n.type==='select'){(n.from||[]).forEach(function(f){if(!f.fn){acc.push(f);}});}Object.keys(n).forEach(function(k){if(k!=='lit'){froms(n[k],acc);}});}}return acc;}
+  function twice(st){var fs=froms(st,[]);return fs.filter(function(f){return f.alias&&fs.some(function(g){return g!==f&&(g.alias||g.name)===f.name;});}).map(function(f){return f.name;});}
+  base.check=function(src){var a=orig.call(this,src),ran=null;
+    a.program.forEach(function(st,i){var names=twice(st);if(!names.length){return;}
+      ran=ran||base.run(a.program,SQL_TABLES);
+      var o=ran.outcomes[i],m=o&&o.error&&/^invalid reference to FROM-clause entry for table "([^"]+)"/.exec(o.error);
+      if(m&&names.indexOf(m[1])>=0){a.problems.push({line:st.line,col:1,kind:'limit',msg:'This practice editor cannot run this statement: one copy of '+m[1]+' keeps the table name, another copy has an alias, and a column is written with the table name in front. Give each copy its own alias, as in the example, and write that alias in front of each column.'});}});
+    return a;};})(LESSON_EDITOR_SQL);
 var TOPIC={
 predict:{correct:'c',
  job:'NOT IN over a list that can contain NULL is a well-known trap: the query runs without any ERROR and simply returns nothing, so a follow-up list comes back empty.',
@@ -31,8 +45,12 @@ sql:{
     else{notes.push('Only Femi has no enrollment in the sample rows.');}
     var lj=(o.st.from||[]).filter(function(f){return f.kind==='left'&&f.name==='enrollments';})[0],rq=lj&&(lj.alias||lj.name);
     var anti=!!lj&&H.nodes(o.st.where,function(x){return x.op==='isnull'&&x.a&&x.a.qual===rq&&(x.a.col==='student_id'||x.a.col==='course_id');}).length>0;
-    var unq=!!lj&&H.nodes(o.st.where,function(x){return x.op==='isnull'&&x.a&&!x.a.qual&&(x.a.col==='student_id'||x.a.col==='course_id');}).length>0;
-    if(done.rows&&!anti){done.rows=false;notes.push(unq?'The row is right. This practice check looks for the IS NULL test written with the enrollments alias and a dot in front of the column; add the alias there.':'The row is right, but find it with a LEFT JOIN to enrollments and an IS NULL test on that right-side key.');}
+    /* An unqualified key counts when, as in PostgreSQL, it can only name the enrollments column: no other table in this
+       FROM has a column of that name. Subqueries are not searched, because there the name can mean an inner table. */
+    var top=function(n,acc){if(n&&typeof n==='object'){if(Array.isArray(n)){n.forEach(function(y){top(y,acc);});}else if(n.type!=='select'){acc.push(n);Object.keys(n).forEach(function(k){if(k!=='lit'){top(n[k],acc);}});}}return acc;};
+    var owners=function(c){return (o.st.from||[]).filter(function(f){var t=!f.fn&&rep.db&&rep.db[f.name];return t&&t.def.cols.some(function(k){return k.name===c;});});};
+    var unq=!!lj&&top(o.st.where,[]).some(function(x){if(x.op!=='isnull'||!x.a||x.a.qual||(x.a.col!=='student_id'&&x.a.col!=='course_id')){return false;}var w=owners(x.a.col);return w.length===1&&w[0]===lj;});
+    if(done.rows&&!anti&&!unq){done.rows=false;notes.push('The row is right, but find it with a LEFT JOIN to enrollments and an IS NULL test on that right-side key.');}
     if(done.rows&&H.sameList(o.res.cols,['student_id','name'])){done.anti=true;}
     else if(done.rows){near=true;notes.push('The row is right. In your SELECT line, show exactly the columns student_id and name.');}
     return {done:done,notes:notes,near:near};}},

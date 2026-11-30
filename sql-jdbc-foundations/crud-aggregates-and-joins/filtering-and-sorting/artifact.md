@@ -219,7 +219,7 @@ Next step: After fee, write a direction word, then the words from the reading co
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-11-25. The practice editor runs only the subset listed under it; anything else is marked as not available in this practice editor, not as invalid PostgreSQL.
+Checked against current official PostgreSQL documentation on 2026-11-30. The practice editor runs only the subset listed under it; anything else is marked as not available in this practice editor, not as invalid PostgreSQL.
 
 - WHERE clause
 - Sorting Rows
