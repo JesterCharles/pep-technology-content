@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Web-layer tests are new here, so guess; the next activity explains.
+
 A test performs a request with no server running:
 
 ```
@@ -42,7 +44,7 @@ You need a test that a controller returns 404 when `service.get(99)` finds nothi
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@WebMvcTest` loads the web layer for a controller; you supply its collaborators.
 - Assert status, headers and JSON with `andExpect`.
@@ -66,7 +68,7 @@ Next step: Is the failure about the status code or about a JSON value?
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
 - https://docs.spring.io/spring-framework/reference/testing/mockmvc.html
@@ -78,8 +80,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. It is a slice: the service must be supplied by a fake or mock bean.
-- **B. Not this one:** That is `@SpringBootTest`.
+- **A. Not this one:** That is `@SpringBootTest`.
+- **B. Correct answer:** Right. It is a slice: the service must be supplied by a fake or mock bean.
 - **C. Not this one:** It does start a Spring context, limited to the web layer.
 - **D. Not this one:** MockMvc calls the MVC layer directly with no real network.
 
@@ -99,7 +101,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A simple fake in the slice proves the mapping, with no real service or database.
-- **B. Not this one:** That turns a focused web test into a far heavier one.
-- **C. Not this one:** The slice does not load services, so startup fails without a bean.
+- **A. Not this one:** That turns a focused web test into a far heavier one.
+- **B. Not this one:** The slice does not load services, so startup fails without a bean.
+- **C. Correct answer:** Right. A simple fake in the slice proves the mapping, with no real service or database.
 - **D. Not this one:** That is not how controllers work.

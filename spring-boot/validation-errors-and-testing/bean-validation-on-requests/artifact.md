@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Request validation is new here, so guess; the next activity explains.
+
 A request record has constraints, and a handler accepts it:
 
 ```
@@ -45,7 +47,7 @@ A record has `@NotBlank String title`, and the handler is `create(@RequestBody N
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Constraints describe the rule; `@Valid` on a request body triggers it.
 - Failures produce 400 before the handler body runs, and name every failing field.
@@ -75,7 +77,7 @@ Next step: Check the title rule first, then the capacity rule. Remember the size
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/io/validation.html
 - https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
@@ -88,8 +90,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `@Valid` triggers validation during argument binding, so the service is never called.
-- **B. Not this one:** Parsing and validating are separate steps.
+- **A. Not this one:** Parsing and validating are separate steps.
+- **B. Correct answer:** Right. `@Valid` triggers validation during argument binding, so the service is never called.
 - **C. Not this one:** The service never runs.
 - **D. Not this one:** `@NotBlank` rejects blank strings, so both fields fail.
 
@@ -111,7 +113,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `@Valid` is what triggers validation here, so the blank title reaches your code.
-- **B. Not this one:** Constraints need a trigger, such as `@Valid` here.
-- **C. Not this one:** A record has no such behavior of its own.
+- **A. Not this one:** Constraints need a trigger, such as `@Valid` here.
+- **B. Not this one:** A record has no such behavior of its own.
+- **C. Correct answer:** Right. `@Valid` is what triggers validation here, so the blank title reaches your code.
 - **D. Not this one:** It compiles normally, which is why this mistake is easy to miss.

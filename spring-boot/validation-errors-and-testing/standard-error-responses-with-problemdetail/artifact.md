@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Problem details are new here, so guess; the next activity explains.
+
 One service returns `{"error":"nope"}`, another `{"message":"bad","code":12}`, and a third `{"errors":["x"]}`. A client calls all three.
 
 Spring's `ProblemDetail` models RFC 9457. Its media type is `application/problem+json`. Standard members are `type`, `title`, `status`, `detail` and `instance`, and extra properties are allowed.
@@ -36,7 +38,7 @@ A mobile client must show a special message when a booking fails because a works
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `ProblemDetail` models RFC 9457 with `type`, `title`, `status`, `detail` and `instance`.
 - `spring.mvc.problemdetails.enabled=true` covers framework exceptions.
@@ -68,7 +70,7 @@ Printed alternative: Setting off: 400 with application/json and the default Boot
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/web/servlet.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
@@ -80,9 +82,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A client can parse every error the same way.
-- **B. Not this one:** It changes how failures are described, not how often they occur.
-- **C. Not this one:** Retries are a client decision.
+- **A. Not this one:** It changes how failures are described, not how often they occur.
+- **B. Not this one:** Retries are a client decision.
+- **C. Correct answer:** Right. A client can parse every error the same way.
 - **D. Not this one:** Problem details is a format with no encryption in it.
 
 ### terminal
@@ -97,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `type` identifies the problem kind; `detail` can be reworded or translated.
-- **B. Not this one:** Wording can change at any time.
+- **A. Not this one:** Wording can change at any time.
+- **B. Correct answer:** Right. `type` identifies the problem kind; `detail` can be reworded or translated.
 - **C. Not this one:** Length has no meaning.
 - **D. Not this one:** JSON field order has no contract.

@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Reading stack traces is new here, so guess; the next activity explains.
+
 `POST /bookings` returns 500. The log shows:
 
 ```
@@ -42,7 +44,7 @@ A client reports intermittent 500s. The log shows `ConstraintViolationException`
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Status, then log, then stack trace: suspect, what, where.
 - 4xx points to input or route; 5xx points to a server-side layer.
@@ -65,7 +67,7 @@ Printed alternative: Complete the expectation so that the test demands a 404 for
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/logging.html
 - https://docs.spring.io/spring-boot/reference/web/servlet.html
@@ -78,10 +80,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The first frame in your own code is where the failure surfaced.
-- **B. Not this one:** 5xx means the server failed. A bad request would be 4xx.
-- **C. Not this one:** The message is a null reference in Java code.
-- **D. Not this one:** That frame is the caller. The failure is deeper, at line 31.
+- **A. Not this one:** 5xx means the server failed. A bad request would be 4xx.
+- **B. Not this one:** The message is a null reference in Java code.
+- **C. Not this one:** That frame is the caller. The failure is deeper, at line 31.
+- **D. Correct answer:** Right. The first frame in your own code is where the failure surfaced.
 
 ### drag
 

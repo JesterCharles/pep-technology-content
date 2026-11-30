@@ -8,6 +8,8 @@
 
 ## Teaching
 
+`@MockitoBean` is new here, so guess; the next activity explains.
+
 A test replaces a bean in the context:
 
 ```
@@ -46,7 +48,7 @@ A test has `@Mock WorkshopService service;` on a `@WebMvcTest` class. Startup fa
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@MockitoBean` puts a mock into the Spring test context.
 - Stub with `when(...).thenReturn(...)`, and check with `verify`.
@@ -75,7 +77,7 @@ Next step: Does the test need Spring at all? If so, how much of it?
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/testing/index.html
 - https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
@@ -109,7 +111,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Only `@MockitoBean` registers the mock in the application context.
-- **B. Not this one:** Slices commonly use `@MockitoBean`.
-- **C. Not this one:** Controllers are ordinary instances.
-- **D. Not this one:** That would not put it in the context.
+- **A. Not this one:** Slices commonly use `@MockitoBean`.
+- **B. Not this one:** Controllers are ordinary instances.
+- **C. Not this one:** That would not put it in the context.
+- **D. Correct answer:** Right. Only `@MockitoBean` registers the mock in the application context.

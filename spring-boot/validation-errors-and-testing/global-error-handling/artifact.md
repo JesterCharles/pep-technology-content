@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Shared error handling is new here, so guess; the next activities explain.
+
 A controller has its own handler, and so does a global advice class:
 
 ```
@@ -56,7 +58,7 @@ A generic handler returns `e.toString()` and `e.getStackTrace()` to the client "
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@RestControllerAdvice` shares handlers across all controllers.
 - A local handler outranks advice, and the closest exception type wins.
@@ -87,7 +89,7 @@ Printed alternative: Local handler present: local answers. No local handler: the
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/web/servlet.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
@@ -99,10 +101,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A controller's own `@ExceptionHandler` is checked before any advice.
-- **B. Not this one:** Advice is the fallback for controllers with no match of their own.
-- **C. Not this one:** One handler runs for one exception.
-- **D. Not this one:** Having both is allowed. There is a defined order.
+- **A. Not this one:** Advice is the fallback for controllers with no match of their own.
+- **B. Not this one:** One handler runs for one exception.
+- **C. Not this one:** Having both is allowed. There is a defined order.
+- **D. Correct answer:** Right. A controller's own `@ExceptionHandler` is checked before any advice.
 
 ### terminal
 
