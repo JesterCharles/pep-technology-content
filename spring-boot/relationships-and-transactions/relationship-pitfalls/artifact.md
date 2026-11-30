@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Here, `Session.workshop` holds the `workshop_id` foreign key, so it is the owning side; `mappedBy = "workshop"` on the list points at that field. Cascade and orphan removal are new, so guess; the next activity explains.
+A `Workshop` has many `Session`s, an association mapped with `@OneToMany` on the list. Here, `Session.workshop` holds the `workshop_id` foreign key, so it is the owning side; `mappedBy = "workshop"` on the list points at that field. Cascade and orphan removal are new, so guess; the next activity explains.
 
 A mapping uses cascade and orphan removal:
 
@@ -27,11 +27,13 @@ Cascade passes an operation from parent to child: `PERSIST` saves new children w
 
 Use these only for children that truly belong to one parent, such as an order and its lines. Cascading `REMOVE` from a child to a shared parent, such as `Session` to `Workshop`, can delete far more than you meant.
 
-Bidirectional entities point at each other, so serializing one directly loops: workshop, sessions, workshop, and so on, until a `StackOverflowError` or a JSON failure. Return DTOs, and the cycle never reaches JSON.
+Bidirectional entities point at each other, so serializing one directly loops: workshop, sessions, workshop, until a `StackOverflowError` or a JSON failure. Return DTOs (plain records holding only the fields the response needs; DTOs and mapping covers them), and the cycle never reaches JSON.
 
-The same trap hides in `toString`, `equals` and `hashCode`: if they touch a lazy collection (one Hibernate loads only when it is first read), they run SQL, and a logging line can load half the database or throw once the entity is detached (no longer tracked by Hibernate). A collection that changes also makes `equals` answer differently as items are added and changes `hashCode`, so a `HashSet` can lose the entity. Keep these methods to simple fields, and never include associations.
+The same trap hides in `toString`, `equals` and `hashCode`: if they touch a lazy collection (one Hibernate loads only when it is first read), they run SQL, and a logging line can load half the database or throw once the entity is detached (no longer tracked by Hibernate).
 
-An API returns a `Workshop` entity directly. It works in a small test, but in production the endpoint throws a `StackOverflowError` when writing JSON.
+A collection that changes also makes `equals` answer differently as items are added and changes `hashCode`, so a `HashSet` can lose the entity. Keep these methods to simple fields, and never include associations.
+
+An API returns a `Workshop` entity directly. It works in a small test, but in production the endpoint fails while writing JSON with `Document nesting depth (501) exceeds the maximum allowed (500, ...)` (older Jackson versions threw `StackOverflowError`).
 
 ## Recap
 
@@ -97,7 +99,7 @@ Status: Sources checked on 30 November 2026.
 
 **Why each option is right or wrong**
 
-- **A. Not this one:** An infinite cycle overflows any stack size.
+- **A. Not this one:** A cycle exceeds any limit.
 - **B. Correct answer:** Right. It also stops leaks and hidden lazy loads.
 - **C. Not this one:** The cycle remains, and now more data loads.
 - **D. Not this one:** An entity needs an id, and this does not touch the cycle.

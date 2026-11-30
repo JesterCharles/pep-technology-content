@@ -26,11 +26,11 @@ The listing maps each workshop's sessions to a DTO, with 3 workshops in the tabl
 List<Workshop> findByOpenTrue();
 ```
 
-Both give the one use case what it needs while the mapping stays LAZY for everyone else. Workshops with no sessions need `left join fetch`, or an inner join drops them. Hibernate 6 and later deduplicate root entities automatically, so `distinct` is no longer needed for that.
+Both give the one use case what it needs while the mapping stays LAZY (loaded only when first read) for everyone else. Workshops with no sessions need `left join fetch`, or an inner join drops them, as with `LEFT JOIN` in the SQL course (Inner and left joins). You no longer need `distinct` for this: Hibernate 6 and later return each workshop once.
 
 Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows.
 
-Paging needs care. A collection fetch join multiplies rows, so a plain database `LIMIT` would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, such as Sybase ASE, it warns and applies the limit in memory, or fails if `hibernate.query.fail_on_pagination_over_collection_fetch` is set.
+Paging needs care. A collection fetch join multiplies rows, so a plain database `LIMIT` would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, it warns and applies the limit in memory.
 
 The portable choice for paged lists, which pages in the database on any database: page the parents, then load the children with a second query, or set `spring.jpa.properties.hibernate.default_batch_fetch_size` so lazy loads run in batches.
 
@@ -48,7 +48,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Replace the `___` in the annotation.
 
-Next step: Which join keeps a parent that has no children, and which keyword makes it initialize the collection?
+Next step: The query has two jobs: keep every workshop, and fill each one's sessions. Which word in the join does each job?
 
 Printed alternative: Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
 
@@ -60,6 +60,7 @@ Printed alternative: Unpaged with join fetch: 1 query. Paged with join fetch: wi
 
 - `left join fetch` keeps parents with no children.
 - `hibernate.default_batch_fetch_size` batches lazy loads.
+- `hibernate.query.fail_on_pagination_over_collection_fetch=true` makes that in-memory fallback fail instead.
 
 ## Sources
 

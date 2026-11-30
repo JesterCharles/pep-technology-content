@@ -39,7 +39,7 @@ A this-call inside the bean skips the proxy.
 
 Two surprises follow. By default, rollback happens for unchecked exceptions and errors, not for checked exceptions. And a self-invocation through `this` skips the proxy, so its annotation has no effect. Setting `rollbackFor = Exception.class` makes checked exceptions roll back too.
 
-A class has `public void a() { this.b(); }` and `@Transactional public void b() { ... }`. A controller calls `a()`.
+A class has `public void a() { this.b(); }` and `@Transactional public void b() { repo.save(seat); throw new IllegalStateException(); }`. A controller calls `a()`.
 
 ## Recap
 
@@ -57,9 +57,9 @@ Next step: One method writes twice; the other only reads. Which attribute expres
 
 Printed alternative: Make move a single transaction and countOpen a read-only transaction. Starter file: `SeatService.java`.
 
-Where to act: Set the exception to checked, then try each way of calling the method.
+Where to act: Change one control at a time and read the result line.
 
-Next step: What extra attribute tells Spring that a checked exception should roll back too? Also look at how the method is called.
+Next step: Two separate things can stop this rollback. Which change starts a transaction at all, and which one changes the commit rule for checked exceptions?
 
 Printed alternative: Through the proxy, unchecked: rollback. Through the proxy, checked: commit, unless rollbackFor is set. Self-invocation: no transaction.
 
@@ -98,7 +98,7 @@ Status: Sources checked on 30 November 2026.
 
 **Why each option is right or wrong**
 
-- **A. Not this one:** The annotation only works through the proxy.
-- **B. Not this one:** Attributes do not change whether the proxy is involved.
+- **A. Not this one:** The annotation only works through the proxy, and <code>this.b()</code> never reaches it.
+- **B. Not this one:** <code>rollbackFor</code> changes which exceptions roll back, not whether the proxy is involved.
 - **C. Not this one:** It compiles normally, which is why this is easy to miss.
-- **D. Correct answer:** Right. Move `b` to another bean, or annotate the method the proxy actually receives.
+- **D. Correct answer:** Right. With no transaction around `b()`, the repository's save runs in its own transaction and has already committed. Move `b()` to another bean so the call goes through the proxy.

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Counting the queries behind one request is new here, so guess; the next activity explains.
+In Seeing the generated SQL you traced extra selects to a lazy association (one loaded only when the code first reads it). Counting them for a whole listing is new, so guess; the next activity explains.
 
 A listing endpoint loads 3 workshops, then reads each one's lazy sessions while mapping to DTOs:
 
@@ -31,15 +31,16 @@ The statement is identical each time. Only the bound value changes.
 
 With 3 rows, N+1 costs four quick queries, and tests pass. With 1,000 rows, it costs 1,001 round trips (a request to the database and its reply) per request, so the time grows with the data.
 
-Count queries rather than guess: read the SQL log, or turn on Hibernate statistics:
+Count queries rather than guess: read the SQL log you turned on in Seeing the generated SQL, or turn on Hibernate statistics and their per-session log:
 
 ```
 spring.jpa.properties.hibernate.generate_statistics=true
+logging.level.org.hibernate.session.metrics=debug
 ```
 
 Statistics report `JDBC statements` per unit of database work, which makes a clear before-and-after number.
 
-An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging, with 8,000 rows, the same endpoint times out.
+An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging (the shared test server that runs the app with real-sized data), with 8,000 rows, the same endpoint times out.
 
 ## Recap
 
@@ -61,7 +62,7 @@ Next step: Compare the total with the row count for two settings. What do you ad
 
 Printed alternative: 3 rows: 4 queries. 50 rows: 51 queries. 1,000 rows: 1,001 queries. 5,000 rows: 5,001 queries.
 
-- Statistics: `spring.jpa.properties.hibernate.generate_statistics=true`.
+- Statistics: `spring.jpa.properties.hibernate.generate_statistics=true` plus `logging.level.org.hibernate.session.metrics=debug`.
 - Total queries equal parents plus one.
 
 ## Sources

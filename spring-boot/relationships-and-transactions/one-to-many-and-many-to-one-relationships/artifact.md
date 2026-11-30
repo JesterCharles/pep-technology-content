@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Relationship mappings are new here, so guess. `workshop_id` is a foreign key, as in SQL; a transaction is one unit of database work, saved when it ends.
+Relationship mappings are new here, so guess. `workshop_id` is a foreign key, as in the SQL course (Tables, keys and relationships); a transaction is one unit of database work, saved when it ends.
 
 A `Workshop` has many `Session`s, mapped on both sides. The `sessions` table holds a `workshop_id` foreign key. Code runs inside a transaction:
 
@@ -19,7 +19,7 @@ w.getSessions().add(s);   // only this side is set
 sessions.save(s);
 ```
 
-A relationship is one foreign key, mapped from two Java sides. The side holding the foreign key is the owning side: `@ManyToOne`. The other side uses `mappedBy` to point at the owning field, and is the inverse side.
+A relationship is one foreign key, mapped from two Java sides. The side holding the foreign key is the owning side: `@ManyToOne`, with `@JoinColumn` naming its column. The other side uses `mappedBy` to point at the owning field, and is the inverse side.
 
 ```
 // in OrderLine
@@ -38,9 +38,11 @@ A `@OneToMany` on its own, with no `mappedBy`, is mapped through a separate join
 
 Java objects do not update each other. After `w.getSessions().add(s)`, `s.getWorkshop()` is still `null`, and code reading either side in the same transaction can see stale data.
 
-A helper method on the parent keeps both sides right, in one place: it adds the child to the collection and points the child back at the parent.
+A helper on the parent keeps both sides right in one place, as on `Order`:
 
-Use the helper everywhere.
+```
+void addLine(OrderLine line) { lines.add(line); line.setOrder(this); }
+```
 
 A teammate writes `@OneToMany` on `Workshop.sessions` with no `mappedBy`, and also `@ManyToOne` on `Session.workshop`.
 
@@ -90,7 +92,7 @@ Status: Sources checked on 30 November 2026.
 **Why each option is right or wrong**
 
 - **A. Not this one:** That updates your Java object, but the inverse side does not drive the foreign key.
-- **B. Correct answer:** Right. Hibernate writes the foreign key from the owning side only. The collection is the inverse side.
+- **B. Correct answer:** Right. Hibernate writes the foreign key from the owning side only (the field mapped to that column). The collection is the inverse side.
 - **C. Not this one:** Collections can change. The problem here is which side was changed.
 - **D. Not this one:** Hibernate does not fix your object graph. Keeping both sides in sync is your job.
 
