@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "education-loop4 (independent education critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+  "artifactHashes": {
+    "artifact.html": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "artifact.md": "e68cd597724f1681eb7009633b06a58b94dd7a1d5a5e3cf890456230537cdd20"
+  },
+  "findings": [
+    {
+      "id": "C2L4-EDU-STR-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[4].test (post-loop branch: o = sv[0]==='String' ? 1 : 0, then sv[o+1]==='=' && sv[o+2]===name && toString, then 'return '+sv[o]+' ;')"
+      },
+      "claim": "E3/policy 1.1, introduced by this diff: widening check 5 to accept 'assign toString() to an existing variable, then return that variable' never checks that the variable is a declared String other than the builder, so it now credits code javac rejects, and one of those shapes is the exact misconception this lesson targets. (a) Builder self-assignment: after a correct loop, the learner assigns the builder's own toString() back to the builder variable and returns the builder variable. In Java that is 'incompatible types: String cannot be converted to StringBuilder'. The page now answers 'All 5 checks pass.' with the done text 'a single toString() at the end produces the finished String', and Problems says 'No problems found'. At HEAD the same code got 'The method promises a String, but sb is a StringBuilder. Turn its contents into a String before you return them.', which is true and on target. This shape is predictable: it is the String habit the page itself teaches ('keep one with an assignment such as s = s.trim()'), and a learner who first returns the builder and reads the HEAD-era message is nudged straight into it. The same holds when the learner names the builder after the old String variable. (b) Dropped declaration: a learner who follows hint 1 ('Replace the empty string with a new builder') removes the old String declaration, then assigns toString() to that now-undeclared name and returns it; javac says 'cannot find symbol', the page says 'All 5 checks pass.'. At HEAD this got the generic 'After the loop, return the builder's contents as a String' Not yet. Neither shape is one of the two accepted limits (comma before the number; a piece appended twice); those are wrong output, these are code that does not compile, and (a) affirms the immutability misconception the activity exists to correct. Observed headless on the current bytes and on HEAD bytes (git show HEAD), Activities 1 and 2 completed by the given route; the intended widening (a declared String local, e.g. the starter's old variable, assigned toString() after the loop and returned) does pass all five, as the diff intends.",
+      "evidence": [],
+      "recommendation": "Accept the bare-assignment form only when the assigned name is a String local declared in the method body (the names scan check 4 already builds is reusable) and is not the builder's name. Let a self-assignment of the builder fall through to the existing 'The method promises a String, but <name> is a StringBuilder' message, which already says why; for an undeclared name, the generic 'return the builder's contents as a String' Not yet is enough. Do not write the finished return into any message.",
+      "reviewedSha256": "e16090d748b523ec431cc46cce0ff9e1b6883a636dc1c63a4e8a766b73608c09"
+    },
+    {
+      "id": "C2L4-EDU-STR-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[1].test (new line: J.has(J.block(x.body,'for'),['new','StringBuilder'])>=0)"
+      },
+      "claim": "E3/policy 1.1, introduced by this diff: the new refusal fires on any 'new StringBuilder' token inside the loop, not only on replacing the outer builder, so it also refuses correct code with an untrue reason and spends a checked try. (a) A second, per-pass helper builder declared inside the loop, filled with the number and comma, and then appended to the outer builder; (b) a fresh builder created inline as an append argument. Both return \"1,2,3,\" in Java, both passed all five checks at HEAD, and both now get 'Almost: 4 of 5 checks pass. Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.' The earlier numbers are not lost: the outer builder keeps them. A refusal itself is arguable because the ticket says 'Make it use one StringBuilder', but the stated reason is false, which conflicts with the direction this pass was scoped to ('never reject correct code'). Rated low rather than medium (unlike C2L3-EDU-STR-01, the same class) because a per-pass helper builder is an unlikely shape for this learner, whereas a self-assignment was predicted by the page's own String habit. The message is accurate and clear where it was aimed: the outer builder reassigned to a new builder inside the loop, before or after the appends, gets it, and the learner's code does lose the earlier numbers there. Minor, same row: in that targeted case the learner did create a builder before the loop, yet sees 'Not yet' beside the label 'A StringBuilder is created with new before the loop.'; the message's 'once' resolves it, so this is not raised separately. The message exposes no finished code.",
+      "evidence": [],
+      "recommendation": "Prefer narrowing the test to an assignment to the outer builder's own name inside the loop (name '=' 'new' 'StringBuilder'); a builder declared and created only inside the loop is already caught by the existing 'not on every pass' branch (nb > f). That keeps correct code credited, which matches the user's direction. If a second builder should be steered away instead, give a true reason tied to the ticket, for example that the task asks for one builder and a second one made on every pass is the extra work the ticket removes, without saying earlier numbers are lost. Optionally relabel check 2 to 'One StringBuilder is created with new before the loop, and only there.' so the Not yet row matches.",
+      "reviewedSha256": "e16090d748b523ec431cc46cce0ff9e1b6883a636dc1c63a4e8a766b73608c09"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2L3-EDU-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Confirmed on a75b48eb. The check-3 statement scan that produced the false 'Giving sb a new value inside the loop throws away ...' message stays reverted. Re-run headless: the builder variable assigned its own append chain inside the loop, otherwise correct, gets 'All 5 checks pass.'. The narrowed check-2 refusal (the outer builder's name assigned a new builder inside the loop) does not fire on it, and check 4 only scans String locals."
+      },
+      {
+        "findingId": "C2L3-EDU-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Confirmed on a75b48eb. The not-supported limits stay reverted ('a loop statement other than', 'an append argument other than' and 'Start the builder empty' occur 0 times). Re-run: (a) appends added but the old String reassignment left in the loop gets 'Almost: 4 of 5 checks pass. Reassigning line inside the loop still builds a new String each pass; append to the builder instead.'; (b) an append of the number joined to the comma with +, and an append of String.valueOf of the number followed by a comma append, both get 'All 5 checks pass.' (correct Java, credited per the accepted 'never reject correct code' scope); (c) a capacity argument of 16 and a builder seeded with text both get 'All 5 checks pass.'."
+      },
+      {
+        "findingId": "C2L3-EDU-STR-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Confirmed on a75b48eb. Checks 2 and 3 test what their labels say: comma-first order, a repeated number, setLength after the loop and a seeded builder all get 'All 5 checks pass.' (the first two are the accepted limits). The check-4 wording is equal in both reading versions ('no String variable reassigned inside the loop', matching what check 4 tests); artifact.md line 92 carries the same wording. Residuals present at HEAD and not introduced here: check 3's label 'The loop body calls append on the builder.' shows Not yet with 'Each pass must add the number and then a comma ...' for a loop that appends only the number (accurate and kind); the data-static-alt five-checks sentence ends '... a return of the builder's toString() .' without the noscript's 'after the loop'. The check-2 label fit noted in C2L4-EDU-STR-02 now arises only when the outer builder is really replaced inside the loop, where the message's 'once' resolves it."
+      },
+      {
+        "findingId": "C2L3-EDU-STR-04",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Confirmed on a75b48eb: the append-argument J.limit stays reverted (0 occurrences), so no misplaced not-supported line remains. Of all probed Activity 3 shapes, only the missing-semicolon case produced a Problems entry, the parser error on the right line."
+      },
+      {
+        "findingId": "C2-EDU-STR-01",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb): the diff hunks vs HEAD are only at lines 464 (data-static-alt), 517 and 534 (acts[2].checks[1] and checks[4]). acts[1] still holds the same seven scenarios, and six of them can still be sorted by their s. or sb. prefix (sb.toString() is the one exception)."
+      },
+      {
+        "findingId": "C2-EDU-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Re-run on a75b48eb. Storing toString() in a new String local and returning it passes all five; assigning it to a String declared earlier in the body (the starter's variable, or one declared without a value) and returning it passes; returning the builder itself, and assigning the builder's toString() back to the builder, both get 'The method promises a String, but sb is a StringBuilder. Turn its contents into a String before you return them.', with no finished clause. Pre-existing at HEAD, not introduced by this work: declaring the result with var in the same statement as the toString() call and returning it is refused with 'After the loop, return the builder's contents as a String, using the method from the teaching.', though it is correct Java; recorded here for the author, not raised as a new finding."
+      },
+      {
+        "findingId": "C2-EDU-STR-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Re-run on a75b48eb: with the semicolon missing after the append chain inside the loop, Problems shows 'Error, line 5: ';' expected. Add a semicolon (;) at the end of line 5.' and the feedback says it does not count as a try; no check runs. The starter is outside the diff; the 570 px fit was not re-measured in this loop."
+      },
+      {
+        "findingId": "C2-EDU-STR-04",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb). The Activity 1 lead 'The strings topic said a String never changes. Predict what this program prints, then read why.' and the shared prediction feedback 'Your prediction differs from the answer. That is expected before the teaching, and nothing is lost.' are both still in the bytes, so the loop-2 residuals remain."
+      },
+      {
+        "findingId": "C2-EDU-STR-05",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.gift",
+        "reviewedSha256": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+        "note": "Untouched by this change: artifact.gift hashes to 3cae8c47..., the same bytes loops 2 and 3 reviewed, and git status shows it unmodified. Re-confirmed: unchanged by the a75b48eb edit."
+      },
+      {
+        "findingId": "C2-EDU-STR-06",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb): the Activity 2 teaching still glosses append, insert, reverse and toString(), and the Activity 3 teaching still says 'append returns the same builder, so calls can be chained'. The new check-2 message ('a new builder inside the loop starts empty on every pass') is consistent with the teaching's 'one piece of text that grows in place'."
+      },
+      {
+        "findingId": "C2-EDU-STR-07",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb): the acts[*].label values and the lesson path titles are outside the three diff hunks. Not re-observed in the browser this loop."
+      },
+      {
+        "findingId": "C2-EDU-STR-08",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.md",
+        "reviewedSha256": "e68cd597724f1681eb7009633b06a58b94dd7a1d5a5e3cf890456230537cdd20",
+        "note": "The regeneration changed only line 92 (the reading-version check-4 wording). The three 'Where to act' hints still sit between '## Cheat sheet' and '## Sources', the stray 'Another hint Another hint, 2 of 2' label occurs once, and there is no On the job card. Still deferred to a tooling branch. Re-confirmed: unchanged by the a75b48eb edit."
+      },
+      {
+        "findingId": "C2-EDU-STR-09",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb): #task-3 still has the numbered three-step list (create one builder before the loop; append inside the loop; return its contents as a String after the loop). The check-2 message and the check-5 assignment path are consistent with steps 1 and 3; the dropped-declaration shape that hint 1 can lead to is refused again (see C2L4-EDU-STR-01)."
+      },
+      {
+        "findingId": "C2-EDU-STR-10",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Untouched by this change (re-confirmed on a75b48eb): objective o3 and #mf-4 are outside the diff; Activity 4 still asks only what each program prints. Still deferred to a course-level objective review."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "The page engine is outside the diff (hunks vs HEAD only at lines 464, 517 and 534), so the loop-3 observation stands on unchanged engine bytes. Recap visibility at 570 px, completion, Restart, print and no-JavaScript behaviour were not re-run in this loop."
+      },
+      {
+        "findingId": "C2L4-EDU-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Finding recorded at e16090d7; fix confirmed on a75b48eb. Check 5's assignment path now accepts the toString() target only if it is declared as String or var in the body and is not the builder's name. Re-run headless: the builder assigned its own toString() and returned (named sb, and named after the old String variable) both get 'Almost: 4 of 5 checks pass. The method promises a String, but <name> is a StringBuilder. Turn its contents into a String before you return them.', as at HEAD; toString() assigned to an undeclared name and returned gets 'After the loop, return the builder's contents as a String, using the method from the teaching.'. The intended shapes still pass: the starter's existing String, and a String declared without a value earlier in the body."
+      },
+      {
+        "findingId": "C2L4-EDU-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "a75b48ebe72fb943ce4be1334869665cda698a5d8d3dde457f5b4715d4d83822",
+        "note": "Finding recorded at e16090d7; fix confirmed on a75b48eb. Check 2 now refuses only the outer builder's own name assigned a new StringBuilder inside the loop. Re-run headless: a per-pass helper builder appended to the outer one, and a fresh builder used inline as an append argument, both get 'All 5 checks pass.' again (correct Java, as at HEAD). The outer builder replaced inside the loop, before or after the appends, still gets the accurate 'Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.'; a builder created only inside the loop still gets 'Create the builder once, before the loop, not on every pass.'; 'new StringBuilder' inside a comment is ignored."
+      }
+    ]
+  }
+}

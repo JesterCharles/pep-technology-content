@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-loop3 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+  "artifactHashes": {
+    "artifact.html": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "artifact.md": "5df7ddd9fcadc69cb530b9851ecb82f83b22a13904bea42a5c86acef64206e64"
+  },
+  "findings": [
+    {
+      "id": "C2L3-SME-STR-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[4] (J.has(S[q].toks, ret)===0 is a prefix match on return name.toString()) and checks[2] (the outside-loop scan refuses only name = / name += after the loop and name.<m> for m in MUT = append, insert, reverse, delete, deleteCharAt, setLength, setCharAt, replace)"
+      },
+      "claim": "Code that does not return \"1,2,3,\" still earns 5 of 5, completed=true, credit 1 and the done text, as long as the loop itself is the correct builder version. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Each repro below is the correct builder version (builder declared empty before the unchanged loop, the number then the comma appended inside it, return of the builder's toString() after it) plus one change: (a) the return extended past toString(), e.g. .substring(0, sb.length() - 1) to strip the trailing comma (returns \"1,2,3\"), + \"!\" (returns \"1,2,3,!\") or .replace(\",\", \"\") (returns \"123\"); (b) the toString() result stored in a String local that is then reassigned with line = line.substring(1); before return line; (returns \",2,3,\"); (c) after the loop, sb.repeat(\",\", 1); (StringBuilder.repeat, since Java 21) or sb.appendCodePoint(33); (returns \"1,2,3,,\" or \"1,2,3,!\"), because neither name is in MUT; (d) after the loop, an alias StringBuilder t = sb; then t.append(\"!\"); , or a call to a static helper in Report that appends to its StringBuilder parameter (both return \"1,2,3,!\"); (e) before the loop, n = n - 1; or n++; (returns \"1,2,\" or \"1,2,3,4,\"), which changes how many passes the unchanged header makes; (f) an early if (n > 0) return \"\"; before or after the loop (returns \"\"). The asymmetry shows the gap: stripping the trailing comma with sb.setLength(sb.length() - 1); after the loop is refused (\"Change sb only inside the loop: calling setLength outside it changes the text numbers(3) returns.\"), but stripping it with substring in the return statement is credited. Rated medium rather than high (the harm is the same kind as C2-SME-STR-01) because each repro adds code beyond translating the old line into calls and departs from the target the starter comment states, whereas C2-SME-STR-01(a) was the likeliest slip of the translation itself; (a) with substring is the most plausible of them.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html",
+          "section": "StringBuilder (Java SE 25 API), repeat(int, int) and repeat(CharSequence, int) (Since 21), appendCodePoint(int)",
+          "retrievedAt": "2026-11-30T14:10:34Z",
+          "textSha256": "d5e86ecb1c899bc66518cebc0d551a902e2356672999fb56a2c43099842b02cf"
+        },
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html",
+          "section": "String (Java SE 25 API), substring(int) and substring(int, int)",
+          "retrievedAt": "2026-11-30T14:10:34Z",
+          "textSha256": "ae76c80ede2549d5d96c64a1ead6af474d2ff94d238329aecb357f4667ac5142"
+        }
+      ],
+      "recommendation": "Replace the outside-loop blacklist with an allowlist: outside the for loop, accept only the builder declaration (and, if kept, an unused String line = \"\"; declaration), the loop, and exactly one of the two return forms already recognised (return name.toString(); ending at its ;, or String x = name.toString(); immediately followed by return x;), and route any other top-level statement to J.limit (not supported, not a try). In checks[4], require the matched return statement to end right after toString ( ) with ; instead of accepting it as a prefix. Re-run (a) to (f) and the correct versions.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    },
+    {
+      "id": "C2L3-SME-STR-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[4] (after the loop only return name.toString() or a String x = name.toString() declaration followed by return x is recognised; builder found only as StringBuilder|var name = new StringBuilder) and checks[2] (name taken from the first = new StringBuilder; outside-loop MUT scan)"
+      },
+      "claim": "Correct, javac-valid code that returns \"1,2,3,\" is refused as a counted try (attempts 1, \"Almost: 4 of 5\" or \"Not yet: 3 of 5\"), with messages that are false for the code shown; a second such try settles the activity at zero credit. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Each is the correct builder version with one change: (f) [checks[4], pre-existing, unchanged by this diff] the minimal edit that keeps the starter's String line = \"\"; declaration and return line; and, after the loop, assigns the builder's toString() to line (an assignment, not a declaration): \"Almost: 4 of 5 ... After the loop, return the builder's contents as a String, using the method from the teaching.\", although it does exactly that; observed both with and without the two starter comment lines. This shape follows the starter's own structure, so it is the likeliest of these, hence medium; (a) [checks[2], introduced by this diff] sb.append(\"\"); before the loop: \"Change sb only inside the loop: calling append outside it changes the text numbers(3) returns.\", which is false for an empty string; (b) [checks[2] line pre-existing, unchanged by this diff] an alias StringBuilder t = sb; before the loop with the loop appending to t: \"Append to the builder you created before the loop, sb, so every pass adds to the same text.\", although t refers to that same builder, which is the point Activity 4 teaches; (c) [checks[2] line pre-existing, unchanged by this diff] an unused second StringBuilder declared first: the page names the unused one as \"the builder you created before the loop\" and checks[4] also fails; (d) [checks[4], pre-existing, unchanged by this diff] the declaration split as StringBuilder sb; then sb = new StringBuilder(); : \"Declare the builder as StringBuilder name = new StringBuilder();\"; (e) [checks[4], pre-existing] StringBuilder t = sb; after the loop then return t.toString(); : \"After the loop, return the builder's contents as a String, using the method from the teaching.\", although it does. (a) to (e) are unusual shapes on their own and would rate low.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html",
+          "section": "StringBuilder (Java SE 25 API), class description and append(String)",
+          "retrievedAt": "2026-11-30T14:10:34Z",
+          "textSha256": "d5e86ecb1c899bc66518cebc0d551a902e2356672999fb56a2c43099842b02cf"
+        }
+      ],
+      "recommendation": "In checks[4], also accept an assignment of name.toString() after the loop to a String local declared before it, followed by returning that local (the starter's own line variable), provided nothing changes that local in between. Route (a) to (e) to J.limit (not supported, not a try) rather than a Not yet message: any declaration or assignment that copies the builder reference, any second StringBuilder declaration, a split declaration, and any append outside the loop. The allowlist recommended in C2L3-SME-STR-01 would cover (a) to (e) once (f) is in it.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. The reconciler's closure condition is met on these bytes. (a) the loop appending only the number: refused, counted (\"Almost: 4 of 5 ... Each pass must add the number and then a comma, as the old line did, so numbers(3) still returns \"1,2,3,\".\"), completed=false, credit 0; a second such try settles at credit 0. (b) sb = new StringBuilder(); inside the loop before the chain: refused, counted, with an accurate message that reassigning throws away earlier passes. (c) appending to a second builder while returning the first: refused, counted (\"Append to the builder you created before the loop, sb, ...\"). (d) for (int i = 0; i < n; i++) and for (int i = 1; i < n; i++): not credited; both are routed as Not supported (\"a changed loop header\"), not counted, rather than as the Not yet the reconciler recommended. Two other wrong-output shapes are likewise uncounted Not supported rather than refused: appending n instead of i (\"an append argument other than the loop variable i or a comma literal\") and a return statement inside the loop (\"a loop statement other than append calls on sb\"); neither is credited. The loop-2 leftovers are now refused: comma before number (\"Append the number first and the comma after it; the other order makes numbers(3) return \",1,2,3\".\"), number appended twice, a comma literal with a space, a \";\" literal, a literal 1, and comma only; sb.reverse(), sb.setLength(...) and sb = new StringBuilder() after the loop, and a non-empty constructor argument, are refused. Correct versions credited 5 of 5, completed=true, credit 1: the chained two-piece form, two separate calls, a char comma, var, final, another builder name (including reusing the name line), new StringBuilder(\"\"), a String local then return, kept starter comments with inline comments, a chain split over three lines, extra whitespace, an unused String line = \"\"; kept, an added main method, and public class/method. Valid shapes outside the reader go to Not supported, not counted: capacity constructors (16 and a char), a single append whose argument concatenates the number and the comma, a String.valueOf argument, an int statement or an empty statement in the loop, an unbraced body. No message writes out a finished body. Resolved for the named repros and the loop-2 leftovers only: wrong output reached outside the loop or in the return expression is still credited; see C2L3-SME-STR-01 (medium); and the starter-shaped minimal edit that assigns the builder's toString() to line is falsely refused; see C2L3-SME-STR-02 (medium). Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      },
+      {
+        "findingId": "C2-SME-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Only the loop's append lacking ; gives \"Error, line 5: ';' expected. Add a semicolon (;) at the end of line 5.\"; the declaration, append and return all lacking ; give \"Error, line 3: ';' expected\" (the first); both say \"This does not count as a try\", attempts are not counted and nothing is credited. My lines are 5 and 3 where loop-2 reported 7 and 5 because my wrapper omits the two starter comment lines; the same statements are flagged. Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      },
+      {
+        "findingId": "C2-SME-STR-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Changed by this diff, still resolved: var sb = new StringBuilder(); passes 5 of 5 with credit; int next = i + 0; in the loop is no longer credited 5 of 5 as in loop 2 but is now Not supported, not counted (\"a loop statement other than append calls on sb. Keep the loop body to append calls on the builder.\"), which is accurate and is the route the finding recommended; the unbraced body is a not-counted limit (wording tracked in C2-SME-STR-05). Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      },
+      {
+        "findingId": "C2-SME-STR-04",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Read on 2026-11-30 from the current files: the page's Sources block says the claims were checked against the live official pages on 26 November 2026 (UTC); sources.json checkedAt and every retrievedAt are 2026-11-26T05:17:56.562Z; topic.json freshness.checkedAt is 2026-11-26 (status verified, no unverifiedItems). They agree. The Sources block bytes are not in this diff. Note for the author: sources.json (as committed in 1a2b2609) has reviewedSha256 974bd95e... (the HEAD bytes), not the current fc7343aa...; the evidence refresh must rebind it. Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Completed all four activities with the correct builder version in Activity 3 (page data-pep-complete=true), opened Activity 3 from the lesson path (#tl-3) and pressed Restart activity: Activity 3 attempts 0, completed=false, credit 0, page data-pep-complete=false; after the same code passed again, completed=true, credit 1 and data-pep-complete=true. No page errors. Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      },
+      {
+        "findingId": "C2-SME-STR-05",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current bytes after Activities 1 and 2 were completed, with the whole class typed into #ed-3 (my wrapper omits the two starter comment lines unless stated); javac was not run (no JDK in this environment), so every \"returns ...\" value below is by reading the code against the Java SE 25 API, not by execution. Still open, re-observed: the unchanged header with a single unbraced body statement gives \"Not supported, line 4: not supported in this practice editor: a changed loop header. Keep the loop exactly as it was: for (int i = 1; i <= n; i++) with its body in braces.\" The header-comparison line in checks[2] is unchanged by this diff. Basis: the correction is uncommitted over 1a2b2609, whose artifact.html hashes to 974bd95e... (the loop-2 reviewed bytes); git diff -U0 shows two hunks, both inside window.PEP_PAGE.acts[2].checks (checks[1] and checks[2]), so no engine, reader, markup or other activity bytes changed; artifact.md and artifact.gift are unchanged."
+      }
+    ]
+  }
+}
