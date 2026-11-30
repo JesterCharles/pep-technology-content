@@ -597,9 +597,9 @@ print(add_record(&quot;b&quot;))
         const T = PEP_TOOLS.start(code);
         if (T.placeholder()) return T.stop();
         const c = T.clean;
-        const def = /def\s+add_record\s*\(\s*record\s*(?::[^,=)]*)?,\s*seen\s*(?::[^=)]*)?(=\s*([^)]*))?\)/.exec(c);
+        const def = /def\s+add_record\s*\(\s*record\s*(?::(?:[^,=()\[\]]|\[[^\]]*\])*)?,\s*seen\s*(?::[^=)]*)?(=\s*([^)]*))?\)/.exec(c);
         if (!def) { T.bad('Keep the function name and parameters: add_record(record, seen=...).'); return T.stop('The function header does not match.'); }
-        const dflt = (def[2] || '').trim();
+        const dflt = (def[2] || '').trim().replace(/\s*,$/, '');
         if (dflt === '[]' || dflt === 'list()') T.bad('This default is still one list shared across calls.', /def\s+add_record/);
         else if (dflt !== 'None') T.bad('Use None as the default, so each call can make its own list.', /def\s+add_record/);
         const check = /if\s*\(?\s*seen\s*(?:is\s+None|==\s*None)\s*\)?\s*:\s*(?:\n\s+)?(?:seen\s*=\s*(?:\[\s*\]|list\(\s*\)|\[\s*record\s*\])|return\s+\[\s*record\s*\])/.test(c) || /seen\s*=\s*\(?\s*(\[\s*\]|list\(\s*\))\s+if\s+seen\s*(?:is\s+None|==\s*None)\s+else\s+seen/.test(c) || /seen\s*=\s*\(?\s*seen\s+if\s+seen\s*(?:is\s+not\s+None|!=\s*None)\s+else\s+(\[\s*\]|list\(\s*\))/.test(c) || /if\s*\(?\s*seen\s*(?:is\s+not\s+None|!=\s*None)\s*\)?\s*:[\s\S]*?\n\s*else\s*:\s*(?:\n\s+)?seen\s*=\s*(?:\[\s*\]|list\(\s*\)|\[\s*record\s*\])/.test(c);

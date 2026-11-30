@@ -604,10 +604,10 @@ client = httpx.Client(
         const c = T.clean;
         if (/except\s*:/.test(c) || /except\s+(Exception|BaseException)\b/.test(c)) T.bad('Catch specific httpx exceptions, not everything.', /except/);
         /* The response may have any name: the status check and the return must use the name client.get(...) was bound to. */
-        const got = /([A-Za-z_]\w*)\s*=\s*client\.get\s*\(/.exec(c), rn = got ? got[1] : 'response';
+        const got = /([A-Za-z_]\w*)\s*(?::[^=\n]*)?=\s*client\.get\s*\(/.exec(c), rn = got ? got[1] : 'response';
         if (!got) T.bad('Call client.get(...) and keep the response in a variable.', /try/);
         else if (!/\/customers\//.test(c)) T.bad('Request the /customers/{customer_id} path.', /client\.get/);
-        if (!new RegExp('\\b' + rn + '\\.raise_for_status\\s*\\(\\s*\\)').test(c)) T.bad('Call ' + rn + '.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
+        if (!new RegExp('\\b' + rn + '\\.raise_for_status\\s*\\(\\s*\\)').test(c) && !/client\.get\s*\([\s\S]*?\)\s*\.raise_for_status\s*\(\s*\)/.test(c)) T.bad('Call ' + rn + '.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
         /* Parse every except clause with its body, then decide each outcome the way Python does: the first clause, in source
            order, whose exception types include the raised exception or one of its bases handles it. */
         const readArgs = (s, at) => { let d = 1, q = '', out = ''; for (let k = at; k < s.length; k++) { const ch = s[k]; if (q) { out += ch; if (ch === '\\') { out += s[++k] || ''; continue; } if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") { q = ch; out += ch; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) { d--; if (!d) return out; } out += ch; } return null; };
