@@ -8,22 +8,33 @@
 
 ## Teaching
 
-Submissions fail. What happens next decides whether people fix it or give up. Predict this one before any teaching.
+Submissions fail. What happens next decides whether people fix it or give up. Handling a failed submit is new here, so make a guess; Activity 2 explains.
 
 Different failures belong in different places:
 
 - Field errors: a 400 with per-field messages. Show each one next to its field.
-- Form-level message: a 5xx or network failure. It is not about any one field, so show one message for the form.
+- Form-level message: a 5xx status (a server error) or a network failure. It is not about any one field, so show one message for the form.
 
 Either way, keep what the user typed. Only clear the form after success. In this page's example API, a 400 body looks like `{"errors": {"email": "..."}}`. Your API contract decides the real shape.
 
-Check required fields on the client first, for a quick answer without a round trip. That is only a convenience: the server remains the authority, because client checks can be bypassed, and only the server knows things such as whether an email is already taken.
+Check required fields in the browser first, for a quick answer without waiting for the server, as the `required` attribute did in the html-css-js course's Forms and HTML5 validation page. That is only a convenience: the server remains the authority, because browser checks can be bypassed, and only the server knows things such as whether an email is already taken.
 
 ```
 if (!values.email) return { fieldErrors: { email: '...' } };
 ```
 
-Then send the request, and handle a 400 body, other failures, and a rejected `fetch` separately.
+Then send the request and sort what comes back. This example, for a different API, returns one result for each outcome:
+
+```
+try {
+  const res = await fetch('/api/orders', options);
+  if (res.ok) return { ok: true };
+  if (res.status === 409) return { conflict: true };
+  return { problem: 'Something went wrong. Try again.' };
+} catch {
+  return { problem: 'No connection. Try again.' };
+}
+```
 
 Treat client checks as a courtesy and server checks as the rule. The client catches obvious slips quickly. The server catches everything, including requests that never came through your form. Always handle server validation, even if the client check has passed.
 
@@ -70,7 +81,7 @@ fetch rejected       -> form-level message, keep typed text
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/Response/ok: Value
 - www.rfc-editor.org/rfc/rfc9110.html: 15.5.1 400 Bad Request; 15.6 Server Error 5xx

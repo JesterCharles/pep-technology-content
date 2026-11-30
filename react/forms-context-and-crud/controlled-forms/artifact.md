@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Forms are where React state meets what the user types. Predict this one before any teaching.
+Forms are where React state meets what the user types. Controlled inputs are new here, so make a guess; Activity 2 explains what happens.
 
 A controlled input gets its value from state and reports changes through `onChange`. Your state is then the single source of truth, and each keystroke goes through it.
 
@@ -29,6 +29,13 @@ function handleSubmit(event) {
 ```
 
 Use a `button` inside the form so that both clicking and pressing Enter submit it.
+
+A checkbox and a select connect the same way, each with its own property. This example uses other names:
+
+```
+<input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+<select value={size} onChange={e => setSize(e.target.value)}>...</select>
+```
 
 An uncontrolled input keeps its own value in the DOM. `defaultValue` sets only the starting text, and the browser handles the rest. You read the value later, such as on submission.
 
@@ -77,7 +84,7 @@ function handleSubmit(event) { event.preventDefault(); save(name); }
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/reference/react-dom/components/form: Usage
 - react.dev/reference/react-dom/components/input: Usage (controlling an input with a state variable); Troubleshooting

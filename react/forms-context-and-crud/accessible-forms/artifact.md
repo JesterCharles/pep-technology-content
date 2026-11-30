@@ -8,7 +8,7 @@
 
 ## Teaching
 
-A form works only if everyone can tell what each field is for. Predict this common case before any teaching.
+A form works only if everyone, including people using a screen reader (software that reads the page aloud), can tell what each field is for. Labels in React forms are new here, so make a guess; Activity 2 explains.
 
 Every control needs a visible label that is programmatically associated with it. Then screen readers announce it, and clicking the label focuses the field. There are two ways:
 
@@ -19,7 +19,7 @@ Every control needs a visible label that is programmatically associated with it.
 <label>Email <input /></label>
 ```
 
-`htmlFor` must match the input's `id` exactly. In JSX, the attribute is `htmlFor`, not `for`.
+`htmlFor` must match the input's `id` exactly. It is the `for` attribute from the html-css-js course's Forms and HTML5 validation page; in JSX it is spelled `htmlFor`.
 
 Show required fields in the visible label text, and add the `required` attribute. When a field has an error, connect the message to its field:
 
@@ -28,10 +28,19 @@ Show required fields in the visible label text, and add the `required` attribute
 
 Add both only when there is an error, because `aria-describedby` must point at an element that exists.
 
+This example, for a different field, adds both attributes and the message only while `problem` has text:
+
+```
+<input id="phone"
+  aria-invalid={problem ? 'true' : undefined}
+  aria-describedby={problem ? 'phone-help' : undefined} />
+{problem && <p id="phone-help">{problem}</p>}
+```
+
 After submitting, a screen reader user must learn the outcome. Text that silently appears elsewhere goes unnoticed. Two reliable patterns:
 
 - Live region: keep an element with `role="status"` (or `role="alert"` for urgent problems) on the page, and put the message in it. It gets announced without moving focus.
-- Move focus: send keyboard focus to an error summary, using a ref and `tabIndex={-1}`.
+- Move focus: send keyboard focus to an error summary. In React you reach that element through a ref, a handle made with the `useRef` Hook, call its `focus()` method, and give it `tabIndex={-1}` so it can take focus.
 
 Use one, and make sure the message itself is clear.
 
@@ -82,7 +91,7 @@ Static version: compare four password fields: a full set of label, invalid and d
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - html.spec.whatwg.org/multipage/forms.html: The label element
 - www.w3.org/TR/WCAG22/: 1.3.1 Info and Relationships; 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 4.1.3 Status Messages

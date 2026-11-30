@@ -8,9 +8,9 @@
 
 ## Teaching
 
-So far data has flowed from the server to the screen. Now the screen changes the server. Predict this request before any teaching.
+So far data has flowed from the server to the screen. Now the screen changes the server. Sending data from a React screen is new here, so make a guess; Activity 2 explains.
 
-Mutations use `fetch` with options:
+Requests that change data on the server are often called mutations. They use `fetch` with options, as in the POST you sent in the html-css-js course's Calling your Spring Boot API from the browser page:
 
 ```
 fetch('/api/items', {
@@ -20,7 +20,7 @@ fetch('/api/items', {
 });
 ```
 
-- POST to the collection creates an item.
+- POST to the collection, the URL for the whole list such as `/api/items`, creates an item.
 - PUT to one item replaces it; PATCH changes part of it.
 - DELETE to one item removes it, with no body needed.
 
@@ -33,9 +33,18 @@ A successful mutation changes the server, so the screen must catch up. Two optio
 
 Only update after success: check `res.ok` first, or the screen will claim something that did not happen. A DELETE often returns 204 with no body, so do not parse JSON there.
 
+For example, after creating a note, where `options` holds the method, header and body as in Activity 2:
+
+```
+const reply = await fetch('/api/notes', options);
+if (!reply.ok) throw new Error('Save failed: ' + reply.status);
+const saved = await reply.json();
+return [...notes, saved];
+```
+
 Requests take time, and people double-click. Without protection, two identical POST requests create two records.
 
-Track an in-flight status and disable the submit control while it is true:
+Keep a state value that is true while a request is in flight (sent but not yet answered), and disable the submit control while it is true:
 
 ```
 <button disabled={saving}>Save</button>
@@ -97,7 +106,7 @@ try {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Making a request
 - developer.mozilla.org/en-US/docs/Web/API/RequestInit: Instance properties (method, headers, body)

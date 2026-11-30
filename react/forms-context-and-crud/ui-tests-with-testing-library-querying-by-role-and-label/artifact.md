@@ -8,17 +8,17 @@
 
 ## Teaching
 
-Tests that look at a screen the way a person does survive refactors. Predict this one before any teaching.
+Tests that look at a screen the way a person does keep working when the code behind it changes. Testing Library queries are new here, so make a guess; Activity 2 explains.
 
-React Testing Library renders your component into a test DOM, and you query it the way a user finds things: by role and accessible name, or by label.
+React Testing Library renders your component into a test DOM, and you query it the way a user finds things: by role (what kind of thing it is, such as a button or a heading) and accessible name (what a screen reader announces, such as a button's text), or by label.
 
 ```
-render(<Signup />);
-screen.getByRole('button', { name: 'Join' });
-screen.getByLabelText('Email');
+render(<Login />);
+screen.getByRole('button', { name: 'Sign in' });
+screen.getByLabelText('Password');
 ```
 
-Tests that use these queries keep working when class names or markup change, and they fail if the UI is not accessible. Use Vitest with a jsdom environment to run them outside a browser.
+Tests that use these queries keep working when class names or markup change, and they fail if the UI is not accessible. Run them with Vitest, the test runner from the html-css-js course's Testing a plain function with Vitest page, set to a jsdom environment: a browser-like page that runs inside Node, so no real browser is needed.
 
 `user-event` simulates what people do: `await user.type(el, 'text')`, `await user.click(el)`. Its calls are async. Assert on what the user can see, not on state.
 
@@ -27,6 +27,15 @@ Choose the query by when the element is there:
 - getBy when it is present now; throws if missing.
 - queryBy to assert absence; returns `null`.
 - findBy when it appears asynchronously; returns a promise, so `await` it.
+
+This test, for a different form, types, clicks, waits for a message and checks that a spinner text has gone:
+
+```
+await user.type(screen.getByLabelText('Name'), 'Lin');
+await user.click(screen.getByRole('button', { name: 'Save' }));
+expect(await screen.findByText('Saved')).toBeInTheDocument();
+expect(screen.queryByText('Saving...')).toBeNull();
+```
 
 The variant answers one question: when is it there? Present now: `getBy`. Should be absent: `queryBy`. Appears later: `findBy`, with `await`. A loading indicator that must have gone is a `queryBy`; data that arrives after a fetch is a `findBy`.
 
@@ -72,7 +81,7 @@ expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - registry.npmjs.org/@testing-library/react/latest: version 16.3.3 (npm registry metadata)
 - registry.npmjs.org/@testing-library/user-event/latest: version 14.6.7 (npm registry metadata)

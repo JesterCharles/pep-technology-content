@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Some data is needed by many components at many depths. Predict what this reader gets before any teaching.
+Some data is needed by many components at many depths. React's context, read here with `useContext`, is new, so make a guess; Activity 2 explains.
 
 Passing props through many layers is called prop drilling. Context lets a component read a value from far above, without the middle layers passing it.
 
@@ -22,13 +22,28 @@ const UserContext = createContext(null);
 const user = useContext(UserContext);
 ```
 
-`useContext` reads from the nearest provider above. Combine it with state to change the value, as a provider's value can come from `useState`. Code written before React 19 uses `<UserContext.Provider>` for the same thing.
+The `<UserContext value={user}>` element is the provider: it supplies the value to every component inside it. `useContext` reads from the nearest provider above. Combine it with state to change the value, as a provider's value can come from `useState`. Code written before React 19 uses `<UserContext.Provider>` for the same thing.
 
-Three steps:
+Context takes three steps, shown here with other names. Keep the value in state in the component that renders the provider, so it can change:
 
-1. Create it outside any component: `const Ctx = createContext(defaultValue);` 2. Provide a value around a subtree: `<Ctx value={x}>`, typically near the top. 3. Read it with `useContext(Ctx)` at any depth.
+```
+// 1. Create it outside any component.
+const SizeContext = createContext('small');
 
-To change the value over time, keep it in state in the component that renders the provider, and pass that state as `value`. When it changes, readers re-render.
+// 2. Provide state around the components that need it.
+function Shop() {
+  const [size, setSize] = useState('large');
+  return <SizeContext value={size}><Shelf /></SizeContext>;
+}
+
+// 3. Read it at any depth.
+function Tag() {
+  const size = useContext(SizeContext);
+  return <p>Size: {size}</p>;
+}
+```
+
+When the state changes, the components that read the context re-render.
 
 Start with props: they make data flow visible. Reach for context when many components at different depths need the same thing, and passing it through layers that do not use it hurts. Good fits include the signed-in user, the theme and the locale.
 
@@ -83,7 +98,7 @@ const locale = useContext(LocaleContext);
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/passing-data-deeply-with-context: Context: an alternative to passing props; Before you use context; Use cases for context
 - react.dev/reference/react/useContext: Reference; Usage
