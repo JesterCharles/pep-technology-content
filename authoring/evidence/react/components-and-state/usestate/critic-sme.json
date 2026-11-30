@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-react-cas-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "react/components-and-state/usestate/artifact.html",
+  "reviewedSha256": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9",
+  "artifactHashes": {
+    "artifact.html": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9",
+    "artifact.gift": "e7743a02d93ee8b98485b495f5946970970b73c064ce257532f98a9e24880d80",
+    "video-artifact.md": "efa776d9b806691a22716a6df906f0e06afd04b97d2b78aa93999f012189d369"
+  },
+  "findings": [
+    {
+      "id": "C2S-CAS-usestate-01",
+      "severity": "medium",
+      "location": {
+        "file": "react/components-and-state/usestate/artifact.html",
+        "selector": "#activity-4 #editor-task-4"
+      },
+      "claim": "E7/E3: Activity 4 counts setter calls by matching setScore( in the source text, so correct code that calls the updater three times at run time gets 'Almost' with the false reason 'The setter is called 1 times in the code': a one-line helper wrapping the updater call and invoked three times, or a counted loop. The task's 'keeping all three calls' makes these departures from the instruction rather than common forms, so not high, but the reason given is false. Four common correct variants (s => s + 1, a shadowing 'score =>' parameter, a block-body updater, one shared updater function passed three times) pass, and the core misconception fails.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/queueing-a-series-of-state-updates",
+          "section": "Updating the same state multiple times before the next render",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "0054be5f79d91fdf4afb18eeb2ac370da956dd968ee98c8a1bf71688c2609a97"
+        }
+      ],
+      "recommendation": "Count setter invocations at run time: kit.app accepts an env that overrides useState, so wrap the setter it returns to count calls during the click, and give the near-miss only when the runtime count is not 3.",
+      "reviewedSha256": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9"
+    },
+    {
+      "id": "C2S-CAS-usestate-02",
+      "severity": "medium",
+      "location": {
+        "file": "react/components-and-state/usestate/artifact.html",
+        "selector": "#activity-3 #editor-task-3"
+      },
+      "claim": "E1: the pitfall the page teaches ('not onClick={handleClick()}, which would run during render') produces the raw engine message 'Maximum call stack size exceeded' as a not-run problem, in Activity 3 (onClick={setLikes(likes + 1)}) and Activity 4 (onClick={addThree()}). React reports this as 'Too many re-renders' and its Troubleshooting entry explains the cause; the page gives the learner no translation or next step.",
+      "evidence": [
+        {
+          "url": "https://react.dev/reference/react/useState",
+          "section": "Troubleshooting: I'm getting an error: Too many re-renders",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "087a5b1333b804684f1efecc51ce9624e93e26cdf57927577f9c2c5317bf49a8"
+        }
+      ],
+      "recommendation": "Catch the RangeError (or the render-loop guard) in both evaluates and say: 'Your onClick calls the function while rendering, which sets state on every render. Pass the function itself, without parentheses.'",
+      "reviewedSha256": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9"
+    },
+    {
+      "id": "C2S-CAS-usestate-03",
+      "severity": "low",
+      "location": {
+        "file": "react/components-and-state/usestate/artifact.html",
+        "selector": "#activity-4 #editor-task-4"
+      },
+      "claim": "E7 known limit: three calls that each pass score + 3 (no updater) pass Activity 4, because the check probes only the value after one click. This is behaviourally correct code, not the core misconception, but it meets the task without the updater the objective names.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/queueing-a-series-of-state-updates",
+          "section": "Updating the same state multiple times before the next render",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "0054be5f79d91fdf4afb18eeb2ac370da956dd968ee98c8a1bf71688c2609a97"
+        }
+      ],
+      "recommendation": "Optional: also probe that each call receives the queued value (for example, run with a wrapped setter and check that the arguments are functions), or accept as a known limit.",
+      "reviewedSha256": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9"
+    }
+  ]
+}

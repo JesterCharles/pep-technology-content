@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-react-cas-reconciler (independent non-author reconciliation subagent, read-only)",
+  "reviewedPath": "react/components-and-state/components-and-jsx/artifact.html",
+  "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94",
+  "decisions": [
+    {
+      "findingId": "C2E-CAS-jsx-01",
+      "decision": "accept",
+      "rationale": "Verified on the current bytes with rvariants.mjs and recon/components-and-jsx.recon-cases.json: Activity 2 compares the h2 with main's firstElementChild, so three correct components get near-miss \"Almost\" with a false reason (before: \"Welcome wraps h2 in header\", \"App wraps Welcome above main in a fragment\", \"App wraps Welcome above main in a div\" all near-miss). Merged fix for C2E-CAS-jsx-01 and C2S-CAS-components-and-jsx-01 (same defect, one change). Fix in PEP_ACTIVITIES[1].evaluate (spec engine entry for Activity 2): replace the line `const first = preview.querySelector('main')?.firstElementChild;` with the two lines `const para = preview.querySelector('p');` and `const above = Boolean(h2 && para && (h2.compareDocumentPosition(para) & Node.DOCUMENT_POSITION_FOLLOWING));`; in the order line replace `else if (first !== h2)` with `else if (!above)` and change its message to 'The heading renders, but it should come above the paragraph. Move the Welcome tag before the p.' (drop 'inside main', since a wrapper above main is also correct); in the return replace `near: problems.length === 1 && Boolean(h2) && first !== h2` with `near: problems.length === 1 && Boolean(h2) && !above`. After the change on a patched copy: the five correct variants (Welcome above p inside main; arrow Welcome defined after App with an explicit closing tag; h2 wrapped in a header; Welcome above main in a fragment; Welcome above main in a div) pass; the core misconception (lowercase welcome) fails; Welcome below the paragraph stays near-miss \"Almost\"; Welcome defined but not rendered fails; the three QA fill values from qa-paths.json keep their non-passing verdicts.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-components-and-jsx-01",
+      "decision": "accept",
+      "rationale": "Verified on the current bytes with rvariants.mjs and recon/components-and-jsx.recon-cases.json: Activity 2 compares the h2 with main's firstElementChild, so three correct components get near-miss \"Almost\" with a false reason (before: \"Welcome wraps h2 in header\", \"App wraps Welcome above main in a fragment\", \"App wraps Welcome above main in a div\" all near-miss). Merged fix for C2E-CAS-jsx-01 and C2S-CAS-components-and-jsx-01 (same defect, one change). Fix in PEP_ACTIVITIES[1].evaluate (spec engine entry for Activity 2): replace the line `const first = preview.querySelector('main')?.firstElementChild;` with the two lines `const para = preview.querySelector('p');` and `const above = Boolean(h2 && para && (h2.compareDocumentPosition(para) & Node.DOCUMENT_POSITION_FOLLOWING));`; in the order line replace `else if (first !== h2)` with `else if (!above)` and change its message to 'The heading renders, but it should come above the paragraph. Move the Welcome tag before the p.' (drop 'inside main', since a wrapper above main is also correct); in the return replace `near: problems.length === 1 && Boolean(h2) && first !== h2` with `near: problems.length === 1 && Boolean(h2) && !above`. After the change on a patched copy: the five correct variants (Welcome above p inside main; arrow Welcome defined after App with an explicit closing tag; h2 wrapped in a header; Welcome above main in a fragment; Welcome above main in a div) pass; the core misconception (lowercase welcome) fails; Welcome below the paragraph stays near-miss \"Almost\"; Welcome defined but not rendered fails; the three QA fill values from qa-paths.json keep their non-passing verdicts.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-jsx-02",
+      "decision": "accept",
+      "rationale": "Verified: with the root fixed and the input left unclosed, Problems shows \"error@8: Expected the closing tag </input> but found </div>.\" (line 8 is the closing div; the input to change is on line 7) and gives no next step. Merged fix for C2E-CAS-jsx-02 and C2S-CAS-components-and-jsx-02. Fix in Activity 3's evaluate only (PEP_ACTIVITIES[2]; the shared runtime is unchanged): replace `try { app = kit.app(code, ['Signup']); } catch (e) { return kit.compileError(e); }` with a catch block that (1) matches e.message against `/^Expected the closing tag <\\/(input|img|br|hr)> /` and otherwise returns kit.compileError(e) unchanged; (2) on a match, splits code on newlines, starts at e.line and walks up while the line does not include '<' + the tag name, to find the opening tag's line; (3) returns `{ incomplete: true, ok: false, problems: [{ kind: 'error', line: at, msg: 'The <' + m[1] + '> tag on this line is never closed. A tag that wraps no content ends with a slash, like <br />.' }] }`. After the change on a patched copy: the unclosed-input case reports error@7 with that message (not run, as before); a mismatched closing tag on a wrapping element (h2 closed as h3) keeps the parser's own message at its line; the three correct variants (fragment root, div root, form root with the input closed by </input>) still pass; keeping class and for still fails.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-components-and-jsx-02",
+      "decision": "accept",
+      "rationale": "Verified: with the root fixed and the input left unclosed, Problems shows \"error@8: Expected the closing tag </input> but found </div>.\" (line 8 is the closing div; the input to change is on line 7) and gives no next step. Merged fix for C2E-CAS-jsx-02 and C2S-CAS-components-and-jsx-02. Fix in Activity 3's evaluate only (PEP_ACTIVITIES[2]; the shared runtime is unchanged): replace `try { app = kit.app(code, ['Signup']); } catch (e) { return kit.compileError(e); }` with a catch block that (1) matches e.message against `/^Expected the closing tag <\\/(input|img|br|hr)> /` and otherwise returns kit.compileError(e) unchanged; (2) on a match, splits code on newlines, starts at e.line and walks up while the line does not include '<' + the tag name, to find the opening tag's line; (3) returns `{ incomplete: true, ok: false, problems: [{ kind: 'error', line: at, msg: 'The <' + m[1] + '> tag on this line is never closed. A tag that wraps no content ends with a slash, like <br />.' }] }`. After the change on a patched copy: the unclosed-input case reports error@7 with that message (not run, as before); a mismatched closing tag on a wrapping element (h2 closed as h3) keeps the parser's own message at its line; the three correct variants (fragment root, div root, form root with the input closed by </input>) still pass; keeping class and for still fails.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-jsx-03",
+      "decision": "accept",
+      "rationale": "Verified: the page never mentions the learner's earlier HTML forms work, though Activity 3's camelCase rule (for becomes htmlFor) is exactly the label-to-input pairing taught there. Cross-course references are plain text, not links. Fix (applied together with C2S-CAS-components-and-jsx-04 in the same bullet), in the Activity 3 teaching's camelCase bullet: replace \"so they become <code>className</code> and <code>htmlFor</code>; <code>onclick</code>\" with \"so they become <code>className</code> and <code>htmlFor</code> (the label-to-input link from the Forms and HTML5 validation topic); <code>onclick</code>\". Mirror the same words in artifact.md. Paid for by the Activity 5 cut named in C2S-CAS-components-and-jsx-03; measured with the frozen estimator on a patched copy carrying every accepted text fix on this page: 954 words before and after, P50 unchanged at 9.82, so the modeled worst path stays 13.99 under the 14 label.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-jsx-04",
+      "decision": "accept",
+      "rationale": "Verified: \"qty changed to let, braces\" (a correct paragraph) fails with \"The number is typed in, not computed\", because the recheck rewrites only a const qty line. Fix in Activity 4's evaluate: replace `code.replace(/const\\s+qty\\s*=\\s*3/, 'const qty = 5')` with `code.replace(/\\b(const|let|var)(\\s+qty\\s*=\\s*)3\\b/, (m, kw, mid) => kw + mid + '5')` (a function replacer, not a $-pattern). After the change on a patched copy: braces around the product, qty declared with let, and a local total variable shown in braces all pass; the typed-in 36 and the literal text left in place both still fail with their current messages.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-jsx-05",
+      "decision": "accept",
+      "rationale": "Verified: while Activity 1 asks what happens when pasted HTML is built, the visible path row 3 (also Activity 3's heading) \"Turn pasted HTML into JSX\" implies that pasted HTML must be converted before it works, which rules out the \"same as HTML\" option. Activity 1's teaching already says JSX has rules, but it does not say this snippet breaks them; the same test was applied to the matching row-title findings on usestate, conditional-display and rendering-lists-with-keys, which were all accepted. Fix (zero words added): replace \"Turn pasted HTML into JSX\" with \"Fix the signup form markup\" in both places (path row and h2; ids unchanged) and in the spec titles. Measured with all accepted text fixes on this page: 954 words, P50 9.82, worst path 13.99, unchanged.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-components-and-jsx-03",
+      "decision": "accept",
+      "rationale": "Verified against react.dev Writing markup with JSX (rule 3): class and for compile and render; React prints a console correction, and this page's check reports them as warnings that block a pass (\"Invalid DOM property class...\"), so the lead's \"compile\" understates the goal and disagrees with the check. Fix: in Activity 3's lead replace \"Make <code>Signup</code> compile.</p>\" with \"Make <code>Signup</code> compile and render without React warnings.</p>\" (about 110 characters, within the G2 limit). Pay for these added words, and those of C2E-CAS-jsx-03 and C2S-CAS-components-and-jsx-04, by deleting the second sentence of the Activity 5 teaching: replace \"</strong>. A component is a function and braces mix in values, which is why the rules are stricter than HTML.</p>\" with \"</strong>.</p>\" (the recap already restates the rules), and in the Activity 3 teaching replace \"<p>One conversion: two lines of HTML, then the same markup as JSX.</p>\" with \"<p>Two lines of HTML, then the same markup as JSX.</p>\". Mirror all of these in artifact.md. Measured with the frozen estimator on a patched copy carrying every accepted text fix on this page: 954 words before and after, P50 9.82 unchanged, so the modeled worst path stays 13.99 under the 14 label.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-components-and-jsx-04",
+      "decision": "accept",
+      "rationale": "Verified against react.dev Writing markup with JSX, Pitfall under \"camelCase most of the things\": aria-* and data-* attributes are written with dashes. The page's rule states no exception. Fix in the Activity 3 teaching's camelCase bullet: replace \"with a capital for each later word. <code>class</code>\" with \"with a capital for each later word; <code>aria-*</code> and <code>data-*</code> attributes keep their dashes. <code>class</code>\". Mirror in artifact.md. Cost is covered by the Activity 5 cut in C2S-CAS-components-and-jsx-03 (measured: word count and modeled time unchanged).",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-components-and-jsx-05",
+      "decision": "accept",
+      "rationale": "Verified: the Sources list reads \"registry.npmjs.org/react/latest: version 19.3.0\" and the same for react-dom, while the critic's 30 November fetch returned 19.3.1 with a body hash equal to the frozen one, so the label mislabels the recorded bytes. The date part is covered by the planned 2026-11-30 re-fetch of every sources.json bound to the final bytes, which makes \"checked on 30 November 2026\" true. Fix: at that re-fetch, set each registry entry's version label in sources.json sectionsUsed and in the page's Sources list (and artifact.md) to the version actually fetched (19.3.1 at the critic's fetch), and keep the react.dev/versions label consistent with it.",
+      "file": "react/components-and-state/components-and-jsx/artifact.html"
+    }
+  ]
+}

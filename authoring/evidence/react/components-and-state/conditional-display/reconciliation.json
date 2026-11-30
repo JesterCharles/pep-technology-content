@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-react-cas-reconciler (independent non-author reconciliation subagent, read-only)",
+  "reviewedPath": "react/components-and-state/conditional-display/artifact.html",
+  "reviewedSha256": "04cc999ce7388e768f0820df0f1ece29d551542d6e45159892374014a1feba7d",
+  "decisions": [
+    {
+      "findingId": "C2E-CAS-cond-01",
+      "decision": "accept",
+      "rationale": "Verified: while Activity 1 asks what an inbox with count 0 shows, the visible path row 3 (also Activity 3's heading) reads \"Fix the stray zero in the inbox\", which states the answer (a stray 0). Fix: replace \"Fix the stray zero in the inbox\" with \"Fix the inbox for an empty mailbox\" in both places (path row and h2; ids unchanged) and in the spec titles.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-02",
+      "decision": "accept",
+      "rationale": "Verified: Activity 3's teaching shows the task's first fix with the task's own variable (the count comparison on the left of &&), so the editor's first step is a copy. Fix: in the Activity 3 teaching replace \"<code>{count &gt; 0 &amp;&amp; &lt;Badge /&gt;}</code>\" with \"<code>{tasks.length &gt; 0 &amp;&amp; &lt;TaskList /&gt;}</code>\" (a length is the same falsy-number trap on different data); for the same reason, in the cheat sheet (shown in the no-JavaScript view) replace the line \"{count &gt; 0 &amp;&amp; &lt;Badge /&gt;}              // boolean left side\" with \"{tasks.length &gt; 0 &amp;&amp; &lt;TaskList /&gt;}   // boolean left side\". Mirror in artifact.md. The return null example stays. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 839 to 847 words, P50 8.04 to 8.09, interaction counts unchanged, so the modeled worst path moves from 11.54 to about 11.59, under the 12 label; refresh topic.json minutes basis.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-03",
+      "decision": "accept",
+      "rationale": "Verified: the three Activity 2 panels show only outputs under the labels \"if statement\", \"ternary (? :)\" and \"logical &&\"; the code each runs is not on screen (C2/G3). The code below matches what setup() draws for each panel at every count 0 to 3. Fix: after each label span add a second span with the same class holding the panel's one-line code: after the \"if statement\" label add <span class=\"pep-panel__label\"><code>if (count === 0) return &lt;p&gt;Empty&lt;/p&gt;;</code></span>; after \"ternary (? :)\" add <span class=\"pep-panel__label\"><code>{count &gt; 0 ? &lt;p&gt;{count} new&lt;/p&gt; : &lt;p&gt;Empty&lt;/p&gt;}</code></span>; after \"logical &&\" add <span class=\"pep-panel__label\"><code>{count &amp;&amp; &lt;p&gt;{count} new&lt;/p&gt;}</code></span>. No new CSS (the label class is display:block). Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 839 to 847 words, P50 8.04 to 8.09, interaction counts unchanged, so the modeled worst path moves from 11.54 to about 11.59, under the 12 label; refresh topic.json minutes basis.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-04",
+      "decision": "accept",
+      "rationale": "Verified: o1 promises rendering with the conditional (? :) operator, but the learner only recognises it (Activity 4); no task asks them to write one. Narrow the objective to what is practised and checked rather than adding a step: replace o1 \"Render different JSX with if statements, the conditional (? :) operator and logical &&\" with \"Render different JSX with an if statement or logical &&, and choose when the conditional (? :) operator fits better\" in the page objectives, topic.json objectives[0].text (id o1 unchanged) and artifact.md. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 839 to 847 words, P50 8.04 to 8.09, interaction counts unchanged, so the modeled worst path moves from 11.54 to about 11.59, under the 12 label; refresh topic.json minutes basis.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-05",
+      "decision": "accept",
+      "rationale": "Verified with rvariants.mjs and recon/conditional-display.recon-cases.json: handling hidden with a bare return is reported as not run with \"Inbox returned nothing. Return JSX or null.\" (before), while React 18 and later render nothing for an undefined return (react.dev React v18 changelog: \"Allow components to render undefined\"), so the practice runtime invents an error for code the real tool accepts. Merged fix for C2E-CAS-cond-05 and C2S-CAS-conditional-display-01. Fix in Activity 3's evaluate only (the shared runtime keeps its message for other pages): in the render helper replace \"a.mount(box, a.el(a.exports.Inbox, props));\" with three lines: \"const Written = a.exports.Inbox;\", \"const Shown = function Inbox(p) { const out = Written(p); if (out === undefined && !p.hidden) emptyReturn = true; return out === undefined ? null : out; };\" and \"a.mount(box, a.el(Shown, props));\" (the inner binding must not be called Inbox, or the named function expression calls itself); change \"let zero, some, gone;\" to \"let zero, some, gone, emptyReturn = false;\"; and before the line \"if (zero.textContent.trim() !== '')\" add: if (emptyReturn) push { kind: 'error', msg: 'Inbox returned nothing for a visible inbox. Only the hidden case should render nothing; every other path still returns the div.' }, so a forgotten return keeps a specific nudge. Keep return null as the taught form in the reveal. After the change on a patched copy: early return null with count > 0, nested ternaries, props.count !== 0 with an if block, and the bare return all pass; the core misconception (count && left in place) fails with its current message; an empty div for hidden fails; a component with no return, and one whose visible path forgets return, fail with the new nudge first; the qa-paths.json fill value keeps its non-passing verdict.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2S-CAS-conditional-display-01",
+      "decision": "accept",
+      "rationale": "Verified with rvariants.mjs and recon/conditional-display.recon-cases.json: handling hidden with a bare return is reported as not run with \"Inbox returned nothing. Return JSX or null.\" (before), while React 18 and later render nothing for an undefined return (react.dev React v18 changelog: \"Allow components to render undefined\"), so the practice runtime invents an error for code the real tool accepts. Merged fix for C2E-CAS-cond-05 and C2S-CAS-conditional-display-01. Fix in Activity 3's evaluate only (the shared runtime keeps its message for other pages): in the render helper replace \"a.mount(box, a.el(a.exports.Inbox, props));\" with three lines: \"const Written = a.exports.Inbox;\", \"const Shown = function Inbox(p) { const out = Written(p); if (out === undefined && !p.hidden) emptyReturn = true; return out === undefined ? null : out; };\" and \"a.mount(box, a.el(Shown, props));\" (the inner binding must not be called Inbox, or the named function expression calls itself); change \"let zero, some, gone;\" to \"let zero, some, gone, emptyReturn = false;\"; and before the line \"if (zero.textContent.trim() !== '')\" add: if (emptyReturn) push { kind: 'error', msg: 'Inbox returned nothing for a visible inbox. Only the hidden case should render nothing; every other path still returns the div.' }, so a forgotten return keeps a specific nudge. Keep return null as the taught form in the reveal. After the change on a patched copy: early return null with count > 0, nested ternaries, props.count !== 0 with an if block, and the bare return all pass; the core misconception (count && left in place) fails with its current message; an empty div for hidden fails; a component with no return, and one whose visible path forgets return, fail with the new nudge first; the qa-paths.json fill value keeps its non-passing verdict.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-06",
+      "decision": "accept",
+      "rationale": "Verified: the page names no earlier work. A search of the html-css-js companions finds no topic that teaches falsy values or && short-circuiting, so a link to filter would be thin; the honest link is the comparison itself, which the let, const and === topic (javascript-fundamentals) taught. Fix (plain text, no link): in the Activity 3 teaching replace \"A comparison gives <code>true</code> or <code>false</code>, and React renders neither.</p>\" with \"A comparison gives <code>true</code> or <code>false</code>, like <code>===</code> in the let, const and === topic, and React renders neither.</p>\"; mirror in artifact.md. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 839 to 847 words, P50 8.04 to 8.09, interaction counts unchanged, so the modeled worst path moves from 11.54 to about 11.59, under the 12 label; refresh topic.json minutes basis.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    },
+    {
+      "findingId": "C2E-CAS-cond-07",
+      "decision": "accept",
+      "rationale": "Verified: Activity 2's teaching ends \"That one fact causes the stray zero.\", which answers the stepper question before the learner steps it (Activity 1's feedback is the predict step and may explain). Fix: delete \" That one fact causes the stray zero.\" from the Activity 2 teaching (and artifact.md); the rule sentence before it stays, so the learner still has to find the count and the form. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 839 to 847 words, P50 8.04 to 8.09, interaction counts unchanged, so the modeled worst path moves from 11.54 to about 11.59, under the 12 label; refresh topic.json minutes basis.",
+      "file": "react/components-and-state/conditional-display/artifact.html"
+    }
+  ]
+}

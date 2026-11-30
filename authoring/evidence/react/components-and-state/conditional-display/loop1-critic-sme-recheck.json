@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-react-cas-sme-critic (independent sme critic subagent, recheck after loop 1 on 61599eb3)",
+  "reviewedPath": "react/components-and-state/conditional-display/artifact.html",
+  "reviewedSha256": "e3ea5c579e66957723ebe88c05c9384e2825a2f0bfa73880b97ba8356a9fe91f",
+  "artifactHashes": {
+    "artifact.html": "e3ea5c579e66957723ebe88c05c9384e2825a2f0bfa73880b97ba8356a9fe91f",
+    "artifact.gift": "e45104caddab3fc1b712e7c34772ffb044938ad5f2d00498217464be70336eb5",
+    "video-artifact.md": "147153fea845ce40c6e7abe725ff1a118e9017a6600b3570eb44bc3285b269d9"
+  },
+  "findings": [
+    {
+      "id": "C2S-CAS-conditional-display-L1-01",
+      "severity": "medium",
+      "location": {
+        "file": "react/components-and-state/conditional-display/artifact.html",
+        "selector": "#activity-3 #editor-task-3"
+      },
+      "claim": "E7 (introduced by the fix for C2S-CAS-conditional-display-01): the new wrapper treats an undefined return like null only when hidden is true, and otherwise fails the code with 'Inbox returned nothing for a visible inbox. Only the hidden case should render nothing; every other path still returns the div.' So two equivalent components get different verdicts: one that returns null when the count is 0 passes, while the same component that simply returns nothing for a count of 0 fails with that reason. React 18 and later render nothing for both, and the task only asks that a count of 0 shows nothing. Uncommon form, so medium, matching the round-1 calibration.",
+      "evidence": [
+        {
+          "url": "https://react.dev/blog/2022/03/29/react-v18",
+          "section": "Changelog: React - Allow components to render undefined (#21869)",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "acccfce209486bc958b9a7cd3df351ee296553941ade13da5efd036a14842f49"
+        }
+      ],
+      "recommendation": "Treat an undefined return exactly like null on every path (drop the emptyReturn problem), and let the existing text checks judge the result; if the page wants to keep the div, say so in the task and apply the same rule to null.",
+      "reviewedSha256": "e3ea5c579e66957723ebe88c05c9384e2825a2f0bfa73880b97ba8356a9fe91f"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/react/components-and-state/conditional-display/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CAS-conditional-display-01",
+        "status": "resolved",
+        "file": "react/components-and-state/conditional-display/artifact.html",
+        "reviewedSha256": "e3ea5c579e66957723ebe88c05c9384e2825a2f0bfa73880b97ba8356a9fe91f",
+        "note": "Re-ran my round-1 cases (round1/sme/<topic>.sme-cases.json), the reconciler's recon-cases and new probes (loop1/sme/<topic>.sme-recheck-cases.json) with rvariants.mjs on the loop-1 bytes. Handling hidden with a bare return now passes (a positive if that falls through for hidden also passes); the four round-1 correct variants and a component with a state hook pass; count && left in place still fails with the stray-0 reason. A related new problem on the visible path is recorded as C2S-CAS-conditional-display-L1-01."
+      }
+    ]
+  }
+}
