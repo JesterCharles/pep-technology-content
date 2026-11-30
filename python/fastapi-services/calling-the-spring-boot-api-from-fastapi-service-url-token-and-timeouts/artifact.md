@@ -62,7 +62,7 @@ A waiter asks the kitchen about a dish. If the kitchen goes quiet, the waiter do
 
 Set a waiting limit, then give the caller a clear answer.
 
-Where to act: The two timing lists in the model.
+Where to act: The two timing lists in the simulator.
 
 Next step: Set the upstream slower than the timeout and press Call, then reverse them.
 

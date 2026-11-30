@@ -28,7 +28,7 @@ A default value is evaluated once, when `def` runs, and a list default is then s
 
 ## Cheat sheet
 
-Where to act: The Trace output in the model.
+Where to act: The Trace output in the simulator.
 
 Next step: Start from the missing validation defect, and look at the first stage where bad data could have been refused.
 
