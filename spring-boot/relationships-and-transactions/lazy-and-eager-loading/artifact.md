@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Fetch types are new here, so guess both the log and the two defaults; each is explained right after.
+
 A `Workshop` has `@OneToMany(mappedBy = "workshop") List<Session> sessions`. You call `workshops.findById(1L)` with SQL logging on, and do not touch `sessions`.
 
 JPA has two fetch types. LAZY loads an association when it is first read; EAGER loads it before the owner is returned, by a join or an immediate second select.
@@ -19,7 +21,7 @@ JPA has two fetch types. LAZY loads an association when it is first read; EAGER 
 | `@OneToMany` | LAZY |
 | `@ManyToMany` | LAZY |
 
-A lazy read needs an open persistence context. Many teams set `@ManyToOne(fetch = FetchType.LAZY)` too, so loading stays explicit and predictable.
+A lazy read needs an open persistence context: the set of entities Hibernate tracks during a transaction, with its database connection. Hibernate's own name for it is the Session, not to be confused with the workshop sessions here. Many teams set `@ManyToOne(fetch = FetchType.LAZY)` too, so loading stays explicit and predictable.
 
 If a lazy association is read after the persistence context has closed, Hibernate cannot query, so it throws:
 
@@ -36,7 +38,7 @@ An endpoint throws `LazyInitializationException` when reading `workshop.getSessi
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@ManyToOne` defaults to EAGER, and `@OneToMany` to LAZY.
 - A lazy read after the session closes throws `LazyInitializationException`.
@@ -59,7 +61,7 @@ Next step: Look for the line that commits, and then for the code that runs after
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://jakarta.ee/specifications/persistence/3.2/
 - https://docs.hibernate.org/orm/7.4/introduction/html_single/
@@ -71,10 +73,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `@OneToMany` defaults to LAZY, so sessions load only when first read.
-- **B. Not this one:** That would be eager behavior, which is not the default for a collection.
-- **C. Not this one:** A join happens only if you ask for one, for example with a fetch join.
-- **D. Not this one:** The workshop itself must be loaded, because you asked for it.
+- **A. Not this one:** That would be eager behavior, which is not the default for a collection.
+- **B. Not this one:** A join happens only if you ask for one, for example with a fetch join.
+- **C. Not this one:** The workshop itself must be loaded, because you asked for it.
+- **D. Correct answer:** Right. `@OneToMany` defaults to LAZY, so sessions load only when first read.
 
 ### drag
 

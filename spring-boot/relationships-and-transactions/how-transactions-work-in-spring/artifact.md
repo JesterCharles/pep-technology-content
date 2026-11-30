@@ -8,6 +8,8 @@
 
 ## Teaching
 
+You met transactions in the SQL course (Transactions and ACID); how Spring applies them is new here, so guess, and the next activity explains. An unchecked exception is one that extends `RuntimeException`.
+
 A service method moves a seat between two workshops:
 
 ```
@@ -22,7 +24,7 @@ The `increase` call throws an unchecked exception.
 
 Put `@Transactional` on the service method that represents one business operation, so that its repository calls commit or roll back together.
 
-Use `@Transactional(readOnly = true)` on read paths. It states intent and lets Hibernate skip work such as dirty checking, and some databases can optimize for it.
+Use `@Transactional(readOnly = true)` on read paths. It states intent and lets Hibernate skip work such as dirty checking (comparing each loaded entity with its original state at commit), and some databases can optimize for it.
 
 ```
 @Transactional(readOnly = true)
@@ -41,7 +43,7 @@ A class has `public void a() { this.b(); }` and `@Transactional public void b() 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@Transactional` on a service method groups writes into one commit or rollback.
 - A proxy applies it, so a self-invocation through `this` skips it.
@@ -53,9 +55,9 @@ Where to act: Add one annotation above each method.
 
 Next step: One method writes twice; the other only reads. Which attribute expresses the second case?
 
-Printed alternative: Add @Transactional to move, and @Transactional(readOnly = true) to countOpen. Starter file: `SeatService.java`.
+Printed alternative: Make move a single transaction and countOpen a read-only transaction. Starter file: `SeatService.java`.
 
-Where to act: Start with the exception control set to checked.
+Where to act: Set the exception to checked, then try each way of calling the method.
 
 Next step: What extra attribute tells Spring that a checked exception should roll back too? Also look at how the method is called.
 
@@ -66,7 +68,7 @@ Printed alternative: Through the proxy, unchecked: rollback. Through the proxy, 
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
 - https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html
@@ -86,7 +88,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 ### terminal
 
-**Printed alternative:** Add @Transactional to move, and @Transactional(readOnly = true) to countOpen. Starter file: `SeatService.java`.
+**Printed alternative:** Make move a single transaction and countOpen a read-only transaction. Starter file: `SeatService.java`.
 
 ### explore
 
@@ -96,7 +98,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Move `b` to another bean, or annotate the method the proxy actually receives.
-- **B. Not this one:** The annotation only works through the proxy.
-- **C. Not this one:** Attributes do not change whether the proxy is involved.
-- **D. Not this one:** It compiles normally, which is why this is easy to miss.
+- **A. Not this one:** The annotation only works through the proxy.
+- **B. Not this one:** Attributes do not change whether the proxy is involved.
+- **C. Not this one:** It compiles normally, which is why this is easy to miss.
+- **D. Correct answer:** Right. Move `b` to another bean, or annotate the method the proxy actually receives.

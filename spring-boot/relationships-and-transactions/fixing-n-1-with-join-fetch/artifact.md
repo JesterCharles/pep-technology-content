@@ -8,6 +8,8 @@
 
 ## Teaching
 
+`join fetch` is new here, so guess; the next activity explains.
+
 A repository method is changed to:
 
 ```
@@ -36,7 +38,7 @@ Your application runs on a database that does not support limits in subqueries. 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `join fetch` or `@EntityGraph` loads an association in one statement.
 - Prove the fix by counting statements before and after.
@@ -48,7 +50,7 @@ Where to act: Replace the `___` in the annotation.
 
 Next step: Which join keeps a parent that has no children, and which keyword makes it initialize the collection?
 
-Printed alternative: Write a JPQL query with a left join fetch on the sessions association. Starter file: `WorkshopRepository.java`.
+Printed alternative: Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
 
 Where to act: Set the listing to paged first.
 
@@ -61,7 +63,7 @@ Printed alternative: Unpaged with join fetch: 1 query. Paged with join fetch: wi
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
 - https://docs.hibernate.org/orm/7.4/introduction/html_single/
@@ -75,14 +77,14 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The association is initialized by the same query.
-- **B. Not this one:** The collection is already initialized, so it needs no extra query.
-- **C. Not this one:** It loads both in one statement.
-- **D. Not this one:** The first load still has to reach the database.
+- **A. Not this one:** The collection is already initialized, so it needs no extra query.
+- **B. Not this one:** It loads both in one statement.
+- **C. Not this one:** The first load still has to reach the database.
+- **D. Correct answer:** Right. The association is initialized by the same query.
 
 ### terminal
 
-**Printed alternative:** Write a JPQL query with a left join fetch on the sessions association. Starter file: `WorkshopRepository.java`.
+**Printed alternative:** Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
 
 ### explore
 
