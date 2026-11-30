@@ -1,11 +1,84 @@
 {
   "schemaVersion": 1,
   "role": "education",
-  "author": "Claude subagent acting as education critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed: 36a0daaa: probe wording replaced with the coordinator-approved text; option A text and the terminal outputs now match what the learner will see; cheat sheet says how to turn probes off. Activity answers are unchanged. No findings on the reviewed bytes.",
+  "author": "c2-sb-integ-edu-critic (independent education critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/integration-and-observability/health-checks/artifact.html",
-  "reviewedSha256": "7486ac7953608032c0d56f2f148db9bfbeed17c73cd8e35fe90724e863f8dd9c",
+  "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e",
   "artifactHashes": {
-    "artifact.html": "7486ac7953608032c0d56f2f148db9bfbeed17c73cd8e35fe90724e863f8dd9c"
+    "artifact.html": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2E-INT-health-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "Semantic answer disclosure: the On the job card in Activity 3's reading column states the activity's goal outright. The goal in PEP_CONFIG is s.ready && !s.live: 'Readiness includes the database' on and 'Liveness includes the database' off. The card says: Decision 'Should the readiness check include the database?'; 'Use it when: Yes, ...'; '→ Choose something else when: Keep the database out of liveness'. The activity checks then restate the target state ('Readiness reports down. Liveness reports up.'). DESIGN.md says the section 'contains no answer to the activity'. The teaching alone is enough to reason to the goal (liveness answers 'should this process be restarted?', readiness answers 'should it receive traffic?'), so the card turns the activity into copying.",
+      "evidence": [],
+      "recommendation": "Reframe the card so it states the reasoning, not the setting. Decision: 'Which failures should restart a service, and which should only stop its traffic?' Use it when: 'Restart only for problems inside the process, such as a stuck thread.' Choose something else when: 'A dependency is down; restarting cannot bring it back, so stop traffic and wait instead.' Reword the checks as outcomes: 'Traffic stops.' and 'The platform does not restart the process.'",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2E-INT-health-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching]"
+      },
+      "claim": "B1/B2: Core terms are used but never defined. The page says 'Actuator is new here' but never says what Actuator is. 'Platforms', 'probes' (card 'At work: Ops teams wire their platform's probes'; hint 'Which probe causes a restart') and 'Kubernetes' (Activity 3 teaching: 'In Spring Boot 3.x they were on automatically only on Kubernetes') are never explained. Kubernetes and platforms belong to the containers-cicd course, which comes later and lists spring-boot as a prerequisite.",
+      "evidence": [],
+      "recommendation": "Activity 1: add 'Actuator is a Spring Boot module that adds ready-made endpoints for checking a running app.' Activity 3: add 'A platform (the system that starts, restarts and routes traffic to your service) calls these URLs regularly; each call is a probe.' Delete the Spring Boot 3.x/Kubernetes sentence, which also saves reading time.",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2E-INT-health-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#task-2 [data-pep-hint-order=\"1\"]"
+      },
+      "claim": "D5: Activity 2's hint repeats the task. 'Run both starts from the task, then read the health endpoint once; its two labelled lines show what each start returns' restates the task's numbered steps and its line 'The response has one labelled line for each start; compare them.' 'Use the command box under the log' adds only a location.",
+      "evidence": [],
+      "recommendation": "Make the next step a reasoning step: 'In the second labelled line, find the key the first line does not have, and look inside it for db.'",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2E-INT-health-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#pep-position"
+      },
+      "claim": "Honest timing: the topic bar shows '4 activities · about 9 min', but data-pep-required-minutes and topic.json minutes.aboutLabel are 11, and modeledWorstPath is 10.83. The visible label understates the worst required path by about two minutes.",
+      "evidence": [],
+      "recommendation": "Change the visible label to 'about 11 min'.",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2E-INT-health-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "G3/E6, cognitive load: Activity 3's reading column carries two unrelated lessons: endpoint exposure, which only Activity 4 needs, and liveness/readiness, which Activity 3 needs. Activity 4's column holds only the one-line scenario. The exposure teaching therefore arrives one activity early, beside an unrelated task. Activity 4's confidence calibration reply ('the teaching on this activity is the place to look') points at a column with nothing to look at. Activity 4's correct option also repeats that teaching word for word ('env, heapdump and loggers'), which tests recognition rather than understanding.",
+      "evidence": [],
+      "recommendation": "Move the two exposure paragraphs ('By default, only health is exposed ...' through '... let callers change behavior.') from Activity 3's teaching to Activity 4's teaching, before the teammate scenario. Optionally, reword option D to 'Endpoints that show configuration or memory become reachable; expose only what is needed.'",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2E-INT-health-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-2 .pep-terminal"
+      },
+      "claim": "E7: Run against the page's own command patterns (edu-cases/edu-cases-health-checks.json), these pass: the listed commands, curl with http:// and quotes, and curl -i. A misspelled property is not matched. curl -v ..., curl -X GET ... and the system-property form java -Dmanagement.endpoint.health.show-components=always -jar app.jar get 'Not available in this practice terminal. Supported here: ...'. That is the honest unsupported reply, and the task gives the exact commands, so this is a known limit and not a false failure.",
+      "evidence": [],
+      "recommendation": "Optionally, widen the curl pattern to accept -v and -X GET: ^curl( -s| -i| -sS| -v| --include| -X GET)* ...",
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    }
+  ]
 }

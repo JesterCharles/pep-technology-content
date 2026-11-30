@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-integ-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+  "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac",
+  "artifactHashes": {
+    "artifact.html": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+  },
+  "findings": [
+    {
+      "id": "C2S-INT-it-01",
+      "severity": "high",
+      "claim": "E7: the third rule of Activity 2 requires the exact chain mvc.perform(get(\"/workshops\")).andExpect(status().isOk()) with nothing between perform and andExpect and only static-import forms, so three common correct tests get a near-miss 'Almost' with the false reason 'The test should perform the listing request and expect a successful status.': (1) mvc.perform(get(\"/workshops\")).andDo(print()).andExpect(status().isOk()); (2) mvc.perform(MockMvcRequestBuilders.get(\"/workshops\")).andExpect(MockMvcResultMatchers.status().isOk()); (3) mvc.perform(get(\"/workshops\").accept(APPLICATION_JSON)).andExpect(status().isOk()). All three are forms the Spring Framework MockMvc reference shows. The core misconceptions are caught: @WebMvcTest in place of @SpringBootTest fails, and @SpringBootTest without @AutoConfigureMockMvc gets the right near-miss. Variants that pass: canonical, this.mvc, is(200), webEnvironment = MOCK, public modifiers. Cases run with variants.mjs against the page's own check code; cases file C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/integration-and-observability/round1/cases-an-integration-test.json.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/testing/mockmvc/hamcrest/expectations.html",
+          "section": "Defining Expectations: mockMvc.perform(...).andDo(print()).andExpect(...) with print() a static import from MockMvcResultHandlers",
+          "retrievedAt": "2026-11-30T15:36:53Z",
+          "textSha256": "b619458dbc84d389803afff1ea9e65ef52cb9e5739a0eb3d764dc33969895b0f"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/testing/mockmvc/hamcrest/requests.html",
+          "section": "Performing Requests: mockMvc.perform(post(\"/hotels/{id}\", 42).accept(MediaType.APPLICATION_JSON))",
+          "retrievedAt": "2026-11-30T15:36:52Z",
+          "textSha256": "c7cba9f21b7757d460e99623f7ea2eaa5c2ae847ce43e039141d66147130f586"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/testing/mockmvc/hamcrest/static-imports.html",
+          "section": "Static Imports: MockMvcBuilders.*, MockMvcRequestBuilders.*, MockMvcResultMatchers.* (the classes behind get() and status(); the qualified form is equivalent)",
+          "retrievedAt": "2026-11-30T15:41:33Z",
+          "textSha256": "7887ce9d4573beca65687a824eb924698d3b56abbcfde4d55cdae218a78e350a"
+        }
+      ],
+      "recommendation": "Loosen rule 3 in place (same rule count, so near-miss behaviour is unchanged) to: mvc\\s*\\.\\s*perform\\s*\\(\\s*(MockMvcRequestBuilders\\s*\\.\\s*)?get\\s*\\(\\s*\"\\/workshops\"\\s*\\)[^;]*?\\.\\s*andExpect\\s*\\(\\s*(MockMvcResultMatchers\\s*\\.\\s*)?status\\s*\\(\\s*\\)\\s*\\.\\s*(isOk\\s*\\(\\s*\\)|is\\s*\\(\\s*200\\s*\\))\\s*\\). Tested on a temp copy: all six correct variants pass; @WebMvcTest, missing @AutoConfigureMockMvc, isCreated() and a different path still do not pass.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG.activities[1].rules[2])"
+      },
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2S-INT-it-02",
+      "severity": "high",
+      "claim": "SME technical claim (§2.3): the explanation for option D says 'The default uses a mock web environment, and H2 here. It never picks production.' The first half is true (MOCK is the default and starts no server), but 'It never picks production' is false. @SpringBootTest builds the context through SpringApplication with the application's own external properties, and Boot auto-configures an embedded database only when no spring.datasource.url is set. Replacing the datasource with an embedded one is @DataJpaTest slice behaviour, not @SpringBootTest. A learner who believes this will run full-context tests against whatever database application.properties names, including a shared or production one.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html",
+          "section": "Testing Spring Boot Applications: '@SpringBootTest ... works by creating the ApplicationContext used in your tests through SpringApplication'; 'External properties, logging, and other features of Spring Boot are installed in the context by default only if you use SpringApplication'; webEnvironment MOCK (Default)",
+          "retrievedAt": "2026-11-30T15:29:00Z",
+          "textSha256": "9153d3752ff203810421c2a57abdbe27968c9cf080c7cebf96a29c3821d67ee7"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html",
+          "section": "Auto-configured Data JPA Tests: 'If an embedded database is available on the classpath, it configures one' (slice behaviour)",
+          "retrievedAt": "2026-11-30T15:29:00Z",
+          "textSha256": "9153d3752ff203810421c2a57abdbe27968c9cf080c7cebf96a29c3821d67ee7"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/data/sql.html",
+          "section": "Connection to a Production Database: 'You should at least specify the URL by setting the spring.datasource.url property. Otherwise, Spring Boot tries to auto-configure an embedded database.'",
+          "retrievedAt": "2026-11-30T15:31:35Z",
+          "textSha256": "197757e495a90af7bba4f17f6e59398eeb1b1e16f770b5dc22eb56c50c6948dc"
+        }
+      ],
+      "recommendation": "Two edits together: (1) in the Activity 1 teaching change 'H2 is on the classpath' to 'H2 is on the classpath and no datasource URL is configured', so option B is strictly true; (2) replace the last sentence of why.d (PEP_CONFIG, the fieldset data-static-alt and the visible #a1-why list) with: 'It uses whatever database your configuration names; with no URL set, as here, Boot starts the embedded H2.'",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-1 #a1-why li:nth-child(4) (PEP_CONFIG.activities[0].why.d)"
+      },
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2S-INT-it-03",
+      "severity": "low",
+      "claim": "Source freshness (workflow §2.3, gate 11): the page's Sources disclosure says 'Sources checked on 30 November 2026', but the frozen authoring/evidence/.../sources.json for this topic records checkedAt and every retrievedAt as 2026-11-08T05:18Z, with sectionsUsed noting the claim-to-section mapping was not independently reviewed. The learner-visible date is not backed by the source record.",
+      "evidence": [],
+      "recommendation": "Re-fetch the listed sources and update sources.json (retrievedAt, sha256, sectionsUsed mapped to the page's claims), or change the page's status line to the date in sources.json.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "details[data-pep-sources]"
+      },
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    }
+  ]
+}

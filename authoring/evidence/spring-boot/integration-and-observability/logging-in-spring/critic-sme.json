@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-integ-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/integration-and-observability/logging-in-spring/artifact.html",
+  "reviewedSha256": "28fac6f354fd8e23ca06c70e5eb3f5e9b1edcc78a97f16784a5ecf133b7c53ae",
+  "artifactHashes": {
+    "artifact.html": "28fac6f354fd8e23ca06c70e5eb3f5e9b1edcc78a97f16784a5ecf133b7c53ae"
+  },
+  "findings": [
+    {
+      "id": "C2S-INT-lg-01",
+      "severity": "medium",
+      "claim": "SME technical claim (§2.3): the heading 'Get more detail without a deploy' and the task 'in production, briefly, without changing code' are keyed to 'Set logging.level.com.acme.booking=debug in config, then remove it', explained as 'an environment variable or argument can supply it'. A logging.level property, environment variable or command-line argument is part of the Environment the application reads when it starts. It takes effect only on the next start (the reviewer's inference from how the Environment is built at launch; no fetched page states the restart in so many words), and on most platforms changing an environment variable or config file triggers a restart or rollout. The page never says a restart is needed, so a learner will expect the level to change live. Changing a level at runtime without a restart is the Actuator loggers endpoint, which this module reaches only in the next topic.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html",
+          "section": "Log Levels: 'logging.level.<logger-name>=<level>' in the Spring Environment; 'LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=DEBUG will set org.springframework.web to DEBUG'",
+          "retrievedAt": "2026-11-30T15:29:01Z",
+          "textSha256": "81b1fdbcf9c9536dd2c3fbfbe09fb204d57d884abbe08a3412fd22b181aeb1e9"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "section": "Accessing Command Line Properties: SpringApplication converts command line option arguments to properties in the Spring Environment",
+          "retrievedAt": "2026-11-30T15:29:03Z",
+          "textSha256": "92d4adf55fa6e3dbb468bf657cb49923637f209d849ed54f965b0a78997c5119"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/api/rest/actuator/loggers.html",
+          "section": "Loggers (loggers) > Setting a Log Level: 'To set the level of a logger, make a POST request to /actuator/loggers/{logger.name} with a JSON body that specifies the configured level' ({\"configuredLevel\":\"debug\"})",
+          "retrievedAt": "2026-11-30T15:29:06Z",
+          "textSha256": "67ca51e33d5cd7ee9d0331661eae235551a8e6e0c971b18860e41ae570d726fa"
+        }
+      ],
+      "recommendation": "Rename the activity to 'Get more detail without changing code', and append to why.a: 'It takes effect when the app restarts with the new setting.' Keep the key.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/logging-in-spring/artifact.html",
+        "selector": "#activity-4-title; #activity-4 #a4-why (PEP_CONFIG.activities[3].why.a)"
+      },
+      "reviewedSha256": "28fac6f354fd8e23ca06c70e5eb3f5e9b1edcc78a97f16784a5ecf133b7c53ae"
+    },
+    {
+      "id": "C2S-INT-lg-02",
+      "severity": "low",
+      "claim": "SME technical claim (§2.3): 'That is the time, level, process id, application name, thread, logger and message' presents the bracketed application name as a fixed part of every default line. Boot logs it by default only when spring.application.name is set, so a learner's own console may lack [shop]. The sample line itself matches the current Boot format.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html",
+          "section": "Log Format: 'Application name: Enclosed in square brackets (logged by default only if spring.application.name is set)'",
+          "retrievedAt": "2026-11-30T15:29:01Z",
+          "textSha256": "81b1fdbcf9c9536dd2c3fbfbe09fb204d57d884abbe08a3412fd22b181aeb1e9"
+        }
+      ],
+      "recommendation": "Change 'application name' to 'application name (when spring.application.name is set)'.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/logging-in-spring/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:nth-of-type(2)"
+      },
+      "reviewedSha256": "28fac6f354fd8e23ca06c70e5eb3f5e9b1edcc78a97f16784a5ecf133b7c53ae"
+    },
+    {
+      "id": "C2S-INT-lg-03",
+      "severity": "low",
+      "claim": "Source freshness (workflow §2.3, gate 11): the page's Sources disclosure says 'Sources checked on 30 November 2026', but the frozen authoring/evidence/.../sources.json for this topic records checkedAt and every retrievedAt as 2026-11-08T05:18Z, with sectionsUsed noting the claim-to-section mapping was not independently reviewed. The learner-visible date is not backed by the source record.",
+      "evidence": [],
+      "recommendation": "Re-fetch the listed sources and update sources.json (retrievedAt, sha256, sectionsUsed mapped to the page's claims), or change the page's status line to the date in sources.json.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/logging-in-spring/artifact.html",
+        "selector": "details[data-pep-sources]"
+      },
+      "reviewedSha256": "28fac6f354fd8e23ca06c70e5eb3f5e9b1edcc78a97f16784a5ecf133b7c53ae"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-integ-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+  "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588",
+  "artifactHashes": {
+    "artifact.html": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+  },
+  "findings": [
+    {
+      "id": "C2E-INT-rest-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: Activity 2's @Value rule (@Value\\s*\\(\\s*\"\\$\\{partner\\.base-url...) rejects the annotation attribute form @Value(value = \"${partner.base-url}\") String baseUrl. It gives an 'Almost' near-miss and the false reason 'The base URL should be read from the configuration key named in the task.' Run against the page's own check code (edu-cases/edu-cases-calling-another-service.json), these pass: the canonical form; reversed parameters with final and a multi-line chain without this.; and a placeholder default (${partner.base-url:http://localhost:9090}). The hardcoded URL fails, and RestClient.create(url) gets a near-miss. Separately, at low severity: this.client = RestClient.builder().baseUrl(baseUrl).build() ignores the injected auto-configured builder but passes every rule, although 'What the requirements protect' says the point is to keep Boot's settings. That is a known checker limit, not what this rule targets.",
+      "evidence": [],
+      "recommendation": "Allow the attribute form: @Value\\s*\\(\\s*(value\\s*=\\s*)?\"\\$\\{partner\\.base-url(:[^}]*)?\\}\"\\s*\\)\\s+(final\\s+)?String\\s+\\w+. Optionally, add a 'no' rule RestClient\\s*\\.\\s*builder\\s*\\( with the message 'Use the builder Boot passes to the constructor; a new RestClient.builder() skips Boot's settings.' Rerun the variant file before and after.",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2E-INT-rest-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "C1/B1: Activity 3 grades the 503 state, and its hint asks 'Which failures say the partner could not be reached at all?'. No reading column says what 502 and 503 mean or which failure maps to which. The teaching says only 'your API answers clearly, such as 502 or 503'. The 502/503 rule appears only in the simulated output labels, the 'settled' string and the post-answer Worked explanation, and a grep finds no earlier spring-boot page that teaches 502 or 503. The learner can find the 503 setting by reading the output but cannot reason to it, and the interview probe this activity claims to practise depends on that rule.",
+      "evidence": [],
+      "recommendation": "Add one clause to the Activity 3 teaching after 'such as 502 or 503': '502 Bad Gateway when the partner answered with an error, 503 Service Unavailable when it could not be reached or did not answer in time.' This adds about 20 words. If time is tight, cut 'without passing on partner details' from the same sentence, since the simulated output already shows it.",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2E-INT-rest-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks]"
+      },
+      "claim": "B4: The Activity 3 check reads 'The model reports your API answering 503.' 'The model' is a listed grader word (practice-feedback-policy §1.2) in page-owned text. The second check, 'The answer contains no partner internals.', is true for every setting, because the simulated output always prints 'Partner internals sent to the client: no'. It is therefore not something the learner achieves (G5).",
+      "evidence": [],
+      "recommendation": "Reword the first check to 'The simulated output shows your API answering 503.' Drop the second check, or reword it as a fact to notice: 'Notice that no partner details reach your client.'",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2E-INT-rest-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "A1/B1: The On the job rows use two opposite, undefined words for the same partner service. 'Use it when' says 'A clear 502 or 503 tells clients the problem is upstream'; 'In interviews' says 'Expect \"how do you handle a slow or failing downstream service?\"'. Neither word is taught, and the page otherwise says 'partner', so a beginner reads them as two different things. The career rows are otherwise concrete, specific to this topic and answer-free: 'At work' names payment, stock or email calls and reviewers asking about a slow service. Smaller B1/B2 slips elsewhere: 'no container engine' in Activity 4's teaching (containers are taught only in the later containers-cicd course), and 'onStatus' (Activity 3 teaching) and 'message converters' (Activity 2 'What the requirements protect'), which are never explained.",
+      "evidence": [],
+      "recommendation": "Use the page's own word: 'tells clients the problem is with the partner, not their request', and 'how do you handle a slow or failing service you call (often called a downstream service)?'. Cut 'and no container engine' from Activity 4. After onStatus, add 'a method that lets you handle chosen statuses yourself', or cut the onStatus clause.",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2E-INT-rest-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#task-2"
+      },
+      "claim": "D1: Activity 2's task puts three actions in one paragraph: 'In PartnerClient.java, inject the auto-configured RestClient.Builder, read partner.base-url from configuration, and build the client with that base URL. Then press Run.' The code activity on this module's first page numbers its steps, but this one does not, so the learner cannot tick off one action at a time.",
+      "evidence": [],
+      "recommendation": "Turn the paragraph into a numbered list: 1. Add a RestClient.Builder constructor parameter. 2. Add a String parameter read from partner.base-url. 3. Replace the RestClient.create line so the client is built from the builder with that base URL. 4. Press Run.",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2E-INT-rest-06",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#pep-position"
+      },
+      "claim": "Honest timing: the topic bar shows '4 activities · about 12 min', but data-pep-required-minutes and topic.json minutes.aboutLabel are 13, and modeledWorstPath is 12.58. The visible label understates the worst required path.",
+      "evidence": [],
+      "recommendation": "Change the visible label to 'about 13 min'.",
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    }
+  ]
+}

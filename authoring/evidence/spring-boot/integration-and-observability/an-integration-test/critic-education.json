@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-integ-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+  "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac",
+  "artifactHashes": {
+    "artifact.html": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+  },
+  "findings": [
+    {
+      "id": "C2E-INT-ait-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: Activity 2's third rule (mvc.perform(get(\"/workshops\")) immediately followed by .andExpect(status().isOk()|is(200))) rejects common correct tests with an 'Almost' near-miss and a false reason: 'The test should perform the listing request and expect a successful status.' Run against the page's own check code (edu-cases/edu-cases-an-integration-test.json), these pass: the canonical form; this.mvc with a multi-line chain and is(200); and @SpringBootTest(webEnvironment = MOCK). These get the near-miss, although each performs GET /workshops and expects 200: get(\"/workshops\").accept(APPLICATION_JSON); get(\"/workshops\").contentType(APPLICATION_JSON), the builder style the worked example itself uses on post; .andDo(print()) before .andExpect; and MockMvcRequestBuilders.get(\"/workshops\"). The core misconceptions are caught (@WebMvcTest instead of @SpringBootTest; a missing @AutoConfigureMockMvc). Both still get the warning-tone 'Almost' verdict rather than a failure, although a slice test is not 'right in substance' (E3).",
+      "evidence": [],
+      "recommendation": "Loosen rule 3 to allow anything between the request and the status matcher, for example: mvc\\s*\\.\\s*perform\\s*\\(\\s*(MockMvcRequestBuilders\\s*\\.\\s*)?get\\s*\\(\\s*\"/workshops\"\\s*\\)[\\s\\S]*?\\.\\s*andExpect\\s*\\(\\s*status\\s*\\(\\s*\\)\\s*\\.\\s*(isOk\\s*\\(\\s*\\)|is\\s*\\(\\s*200\\s*\\)). Rerun the variant file before and after. Optionally, make the @SpringBootTest rule's message say why a slice is not enough: '@WebMvcTest loads only the web layer; this test needs the whole app'.",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2E-INT-ait-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#task-2 [data-pep-hint-order=\"1\"]"
+      },
+      "claim": "D5: Activity 2's only hint repeats the teaching and helps only with the easy step. 'One annotation loads everything; another supplies MockMvc' restates the Activity 2 teaching ('@SpringBootTest starts the full context. @AutoConfigureMockMvc then gives you MockMvc'). Nothing helps with step 2, the perform/expect line, which is where the checker is strictest and where a learner stalls.",
+      "evidence": [],
+      "recommendation": "Replace the 'Next step' text with a reasoning step for step 2 that does not give the line: 'Step 1 is the two annotations from Activity 1's code. For step 2, reuse the shape of the worked example's mvc.perform line, and change only the request method and the status matcher to fit a list request that succeeds.'",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2E-INT-ait-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "A5: The page never links back to work the learner has already done. MockMvc, @WebMvcTest, get(...) and status().isOk() were practised in the prerequisite 'Web-layer tests with MockMvc'. @BeforeEach, named as the fix in Activity 3 and in Activity 4's correct option, comes from Java Foundations 'JUnit test-first' (java-foundations/testing-and-java-review/junit-test-first). The teaching says only 'Compare it with a slice test'.",
+      "evidence": [],
+      "recommendation": "Make two clause-level edits. Activity 2 teaching: 'Compare it with the @WebMvcTest slice you wrote in Web-layer tests with MockMvc: ...'. Activity 3 teaching: 'clear in @BeforeEach (the JUnit setup method from Java Foundations)'. Neither adds meaningful time.",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2E-INT-ait-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#pep-position"
+      },
+      "claim": "Honest timing: the topic bar shows '4 activities · about 12 min', but data-pep-required-minutes and topic.json minutes.aboutLabel are 13, and modeledWorstPath is 12.86. The visible label understates the worst required path.",
+      "evidence": [],
+      "recommendation": "Change the visible label to 'about 13 min' so it matches aboutLabel and covers the modeled worst path.",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2E-INT-ait-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-1 #a1-why"
+      },
+      "claim": "B1: 'mock web environment' (Activity 1 option D feedback: 'The default uses a mock web environment') and 'mock-environment test' (Activity 3 teaching: 'mark it @Transactional so a mock-environment test rolls back at the end') are never defined. No prerequisite or earlier topic uses the term; a grep finds it only on this page. The Activity 3 sentence is also the only place the page explains when @Transactional rollback applies, so the undefined term hides that condition.",
+      "evidence": [],
+      "recommendation": "Define it once in Activity 2's teaching with a clause: '@SpringBootTest uses a mock web environment by default: no real server starts, and MockMvc calls your controllers directly.' Activity 3 can then say 'so a test in that default mock environment rolls back at the end'.",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    },
+    {
+      "id": "C2E-INT-ait-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/artifact.html",
+        "selector": "#activity-4 [data-pep-instructions]"
+      },
+      "claim": "E6/E1: When confidence and correctness disagree on Activity 4, the engine's calibration reply says 'something in the teaching on this activity differs from what you expected' or 'the teaching on this activity is the place to look'. Activity 4's reading column holds only the scenario sentence; the isolation teaching that Activity 4 grades is in Activity 3. The reply therefore sends a 'certain but wrong' learner to a column with nothing relevant. The other three pages in this module have the same pattern.",
+      "evidence": [],
+      "recommendation": "Add one sentence to Activity 4's teaching that points back without giving the answer: 'Activity 3's teaching on tests that share a context applies here.' Keep it under 15 words.",
+      "reviewedSha256": "241ae5e36327dc96b75317cc574c2fb3192903f985b85305e6aa53f62bc3e9ac"
+    }
+  ]
+}
