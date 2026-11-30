@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME recheck critic (Java and JDBC) for the loosen-over-strict practice-checks change; did not author the change",
+  "reviewedPath": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+  "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb",
+  "artifactHashes": {
+    "artifact.html": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb",
+    "artifact.md": "8cbcdad77dd289d85d51ec5306a529fd603e2ba225a78061c50b5170a9f69bca"
+  },
+  "findings": [
+    {
+      "id": "LC-SME-TX-001",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "line": 493
+      },
+      "claim": "The new tip ('pass e itself into the new exception as its cause ... so the caller keeps the original error') also shows when the cause is kept through initCause: 'RuntimeException failure = new RuntimeException(\"Transfer failed\"); failure.initCause(e); throw failure;' passes with that tip, which implies the cause was lost. Throwable documents two equal ways to set a cause, a constructor or initCause. The form is uncommon and the tip is ungraded. The dd228138 page rejected this correct code outright, so the change is a net improvement.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html",
+          "section": "Java SE 25 API Throwable, class description (chained exception facility: constructor or initCause)",
+          "retrievedAt": "2026-11-30T16:01:19Z",
+          "textSha256": "76a6c92583e053ca905c5531bce97bf4daa788d378d756275dca1da5985cadb9"
+        },
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html",
+          "section": "Java SE 25 API Throwable.initCause(Throwable cause)",
+          "retrievedAt": "2026-11-30T16:01:19Z",
+          "textSha256": "6acd2f47fd23cd95e28ae222bbefd314505515e44b323ced37efdcd23ab2ff84"
+        }
+      ],
+      "recommendation": "Optional: suppress the tip when the text after rollback contains '.initCause(' + the catch variable, or soften it to 'if the new exception does not already carry e as its cause, pass e ...'.",
+      "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb"
+    },
+    {
+      "id": "LC-SME-TX-002",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "line": 492
+      },
+      "claim": "Recheck of the variant in tx-sme-002 (critic-sme.json): the exact example 'throw new RuntimeException(e.getMessage());' now passes, with the cause tip, where the dd228138 page rejected it, so that problem is present again as a pass plus an ungraded tip. A second newly passing variant: rollback in its own try whose inner catch alone throws ('try { conn.rollback(); } catch (SQLException ex) { throw new RuntimeException(ex); }' with no throw after it). When rollback succeeds, that catch block completes normally, so by JLS 14.20.1 the try statement completes normally and the failure is swallowed. The simulated timeline still prints 'The failure is rethrown to the caller.' The commented-out '// throw e;' also passes, as it did on dd228138. I treat the page's core misconception as a half-applied transfer: auto-commit left on, commit before the debit, or no rollback in the catch. All of those still fail (also the public edge 'committing between the updates'). So under contract rule 4 these rethrow slips are known limits, low at most.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html",
+          "section": "JLS SE 25 14.20.1 Execution of try-catch",
+          "retrievedAt": "2026-11-30T16:01:19Z",
+          "textSha256": "14a77bacd45d705f5fd95eaca173dbe8d64c3a22e9766f92754bd40c773a017a"
+        }
+      ],
+      "recommendation": "No grading change required (known limit, rule 4). If the author wants a cheap tightening, accept a throw only when it sits outside any nested catch that follows the rollback; the cause-dropping wrap can keep its tip. The reconciler should close tx-sme-002 against rule 4 explicitly, not leave it accepted-and-silently-reopened.",
+      "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb"
+    },
+    {
+      "id": "LC-SME-TX-003",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "line": 493
+      },
+      "claim": "The new tip's code is technically correct: IllegalStateException(String message, Throwable cause) exists and keeps the cause. But the Java SE API defines IllegalStateException as signalling that a method was invoked at an illegal or inappropriate time. A check-constraint violation during the debit is not that. The model example therefore teaches a misleading exception choice, and transfer already declares throws SQLException, so 'throw e;' needs no wrapper at all.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html",
+          "section": "Java SE 25 API IllegalStateException, class description",
+          "retrievedAt": "2026-11-30T16:01:19Z",
+          "textSha256": "cabceb73ac57adbf2bee107d60782326e27e54df575cca9e3b60adafa18f1cb1"
+        },
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html",
+          "section": "Java SE 25 API IllegalStateException, Constructor Summary: IllegalStateException(String message, Throwable cause)",
+          "retrievedAt": "2026-11-30T16:01:19Z",
+          "textSha256": "c8f76b7ffc998d887a06eb4418c0903b8990c0cbde07ddee697636c7836545ef"
+        }
+      ],
+      "recommendation": "Use a neutral example such as new RuntimeException(\"Transfer failed\", e), or say 'for example throw e; or new RuntimeException(\"Transfer failed\", e)'.",
+      "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/critic-sme.json",
+    "items": []
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "claude independent education recheck critic for the loosen-over-strict-checks change (2026-11-30)",
+  "reviewedPath": "authoring/catalog/java-foundations/methods-and-recursion/module.json",
+  "reviewedSha256": "062af840e5c422a226766ae4d47241b3e326fe89a6730c25ab03b18a1333387b",
+  "artifactHashes": {
+    "two-pointers-reversing-and-counting/artifact.html": "6fd7448bbe1208c28305c9cd2fc37f33e11f5c3cd462e872b7971ae3cd6b79d7",
+    "recursion-and-the-call-stack/artifact.html": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0"
+  },
+  "findings": [
+    {
+      "id": "LC-EDU-001",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "line": 720
+      },
+      "claim": "The new changed-argument rule rejects correct recursion that lowers the parameter before the self-call. Three versions compile, run in the page, reach n == 0 and finish: \"n--; countdown(n);\" (prints 3 2 1 Liftoff), \"n = n - 1; countdown(n);\" (same output) and \"int total = n; n -= 1; return total + sum(n);\" (prints 10). All three fail with \"Missing: a static method with one int parameter calls itself with a changed argument, such as n - 1\". That reason is false, because the argument did change. My judgment is that decrement-then-pass is a plausible beginner form carried over from loops, and the task step \"call the same method with n - 1\" does not rule it out by value. This is not a regression, because dd228138 also rejected all three (through its old n - 1 text rule). In the new bytes, though, this rule is the only cause. The rule also does not reliably do the job it was added for: f(n + 0) stopped by a static call counter passes.",
+      "evidence": [],
+      "recommendation": "Drop the bare-parameter text rule and let the run decide. An unchanged argument with no other exit overflows, and the StackOverflowError line already catches it. Record counter-stopped recursion as a known limit. If the rule stays, apply it only when the parameter is never assigned, incremented or decremented in the method body. Add \"n--; countdown(n);\", \"n = n - 1; countdown(n);\" and \"n -= 1; ... sum(n)\" as must-pass cases.",
+      "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0"
+    },
+    {
+      "id": "LC-EDU-002",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "line": 605
+      },
+      "claim": "The Activity 3 \"What success looks like\" list was not updated with the check. It still says the method \"returns as the first statement of its n == 0 branch\", that \"every recursive call passes n - 1\", that \"A call from main starts at 3 or more\", and that \"the trace takes that base-case return with n equal to 0\". The new check verifies none of these. A base of n <= 0, a variable start in main, and the author's n <= 1 base case all pass. The new explain text and the Done/Missing notes describe different criteria: a changed argument, main calls the method, at least 3 calls deep, no StackOverflowError, prints output. So the page gives learners two different definitions of success. A learner who wrote a correct n <= 1 base may think they must rewrite it, and the criteria a learner reads do not match what the check grades.",
+      "evidence": [],
+      "recommendation": "Rewrite the list in beginner language to match the check and the new explain text. For example: \"A method other than main has one int parameter, stops at a base case such as n == 0, and otherwise calls itself with a smaller argument such as n - 1.\" and \"main calls it; the run goes at least 3 calls deep, finishes without StackOverflowError and prints output.\" The task steps can keep n == 0 and n - 1 as the taught form.",
+      "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0"
+    },
+    {
+      "id": "LC-EDU-003",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "line": 723
+      },
+      "claim": "The one shape rule left on this page is inconsistent. twoIndexes counts any loop whose condition compares two different names as \"two indexes\". A single-index reverse with the bound in a variable (\"int n = s.length(); for (int i = 0; i < n; i++) r = s.charAt(i) + r;\") therefore passes. The same algorithm written with \"i < s.length()\" (the author's own must-fail case tp/9) fails with \"Missing: a called static String method reverses with two indexes, one starting at each end\". This is outside the core misconception, which the behaviour probe still catches: counting under <= gives 3 for \"level\", != throws on \"drawer\", and a nested all-pairs count gives 1 for \"drawer\"; all of these fail. Under contract rule 4 it is a known limit.",
+      "evidence": [],
+      "recommendation": "Either record it as a known limit, or make the pair-loop shortcut count only when both compared names are also used as character positions in the loop body. The core misconception needs no change.",
+      "reviewedSha256": "6fd7448bbe1208c28305c9cd2fc37f33e11f5c3cd462e872b7971ae3cd6b79d7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/module-critic-education.json",
+    "items": [
+      {
+        "findingId": "EDU-003",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "6fd7448bbe1208c28305c9cd2fc37f33e11f5c3cd462e872b7971ae3cd6b79d7",
+        "note": "Ran the page's own PepJava.run and PEP_PAGE.checks['activity-3'] headless (scratchpad pepjava-run.cjs) on the author's cases and my own critic-edu cases, against these bytes and against the dd228138 bytes. Each wrong count the finding describes is still rejected by the behaviour probe, which calls the learner's methods itself: (1) <= with an unconditional count++, plus a main that prints 42 instead of calling the method; (2) the author's tp/6, <= with the pair comparison, which gives 3 for \"level\". The probe output for the cases above must be exactly reward/level/0/2, so an unrelated printed value earns nothing. Correct variants pass: left/right names, String.valueOf, labelled output, for loops with two variables, a count over a char array, a ternary count, the count method declared first, a[i++] = a[j] moves, <= in the reverse only, and the author's eight correct tp cases. 12 of those 13 correct forms failed on dd228138. A StringBuilder.setCharAt version does not compile in the practice subset, on both versions; that is an engine subset limit, not this check. Known limit (low at most, not a misconception): a count method that hard-codes s.equals(\"level\") ? 2 : 0 next to a dummy two-index loop passes. QA route wrongTwice types the unchanged starter twice and still fails, so credit stays 0."
+      },
+      {
+        "findingId": "EDU-009",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "6fd7448bbe1208c28305c9cd2fc37f33e11f5c3cd462e872b7971ae3cd6b79d7",
+        "note": "Ran the page's own PepJava.run and PEP_PAGE.checks['activity-3'] headless (scratchpad pepjava-run.cjs) on the author's cases and my own critic-edu cases, against these bytes and against the dd228138 bytes. Both no-real-exchange versions fail the probe on the even input. A one-way overwrite (a[i] = a[j]; a[j] = a[i];) gives \"rewwer\". Moving both indexes without any assignment leaves \"drawer\" unchanged. The Missing note names the visible even and odd results. The palindrome \"level\" alone would not catch either, but the probe always includes \"drawer\"."
+      },
+      {
+        "findingId": "EDU-004",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0",
+        "note": "Ran the page's own PepJava.run and PEP_PAGE.checks['activity-3'] headless (scratchpad pepjava-run.cjs) on the author's cases and my own critic-edu cases, against these bytes and against the dd228138 bytes. The literal non-progressing case f(n) stopped by a static counter (the author's rec/9) is still rejected, by the changed-argument rule. But f(n + 0) stopped by a static call counter passes and prints 0. So does f(n + 1), which moves away from n == 0 and is stopped by a counter (prints 25). So the described wrong code now passes. My judgment: termination through shared state is contrived and outside the core misconception. A missing base case and a wrong-direction step with no other exit still overflow and fail: n + 1, no base, f(n) and f(n--) all fail on the StackOverflowError line. Under contract rule 4 this is a known limit, recorded at low at most. QA route wrongTwice (unchanged starter) still fails with credit 0."
+      },
+      {
+        "findingId": "EDU-010",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0",
+        "note": "Ran the page's own PepJava.run and PEP_PAGE.checks['activity-3'] headless (scratchpad pepjava-run.cjs) on the author's cases and my own critic-edu cases, against these bytes and against the dd228138 bytes. \"if (n == 0) return 0; if (n > 8) return 0; return n + f(n + 1);\" called as f(3) passes and prints 33. The step moves away from the n == 0 base and stops at a second exit. The new check no longer relates the step to the n == 0 base. My judgment: this is a terminating recursion with a different effective base, not the topic's core misconception. The plain n + 1 version still fails on StackOverflowError. Known limit, low at most."
+      },
+      {
+        "findingId": "EDU-013",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0",
+        "note": "Ran the page's own PepJava.run and PEP_PAGE.checks['activity-3'] headless (scratchpad pepjava-run.cjs) on the author's cases and my own critic-edu cases, against these bytes and against the dd228138 bytes. The base-case-return goal has been removed, so nothing checks that the n == 0 return runs. Two cases pass: an n == 0 branch that only prints, followed by \"if (n < 1) return 0;\" (prints \"reached zero\" then 10); and \"if (n <= 1) return n;\" placed before \"if (n == 0) return 0;\" (prints 10). Both are correct terminating recursions. Under the owner's rule, passing them is intended, not a defect. The stale success list that still promises this check is raised as LC-EDU-002."
+      }
+    ]
+  }
+}

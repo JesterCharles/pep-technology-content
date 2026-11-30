@@ -604,7 +604,7 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 </div>
 <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
 <h3 id="checks-3">What success looks like</h3>
-<ul><li>The program compiles with no Problems.</li><li>A method other than <code>main</code> has one <code>int</code> parameter, returns as the first statement of its <code>n == 0</code> branch, and every recursive call passes <code>n - 1</code>.</li><li>A call from <code>main</code> starts at 3 or more; the trace takes that base-case return with <code>n</code> equal to 0, goes at least 3 calls deep, finishes without <code>StackOverflowError</code>, and prints output.</li></ul>
+<ul><li>The program compiles with no Problems.</li><li>A method other than <code>main</code> has one <code>int</code> parameter and calls itself with a changed argument, such as <code>n - 1</code>.</li><li>The call from <code>main</code> goes at least 3 calls deep, finishes without <code>StackOverflowError</code>, and prints output.</li></ul>
 </section>
 <div class="pep-editor" data-interaction="explore" data-static-alt="Code editor task: Write a static method with one int n parameter that calls itself. Return directly when n == 0, recurse with n - 1, then call it from main with a whole-number literal of 3 or more and print the result. Compare: the trace reaches n equal to 0 and the program finishes; changing the step to n + 1 produces java.lang.StackOverflowError. Starter code: public class Main { // Write your recursive method here. // Base case first: when should it stop calling itself? public static void main(String[] args) { // Call your method with a small value and print the result. } }">
 <div class="pep-editor__bar">
@@ -707,80 +707,35 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 </section>
 </main>
 <script>
-window.PEP_PAGE = {"correct":{"activity-1":"a","activity-2":"c"},"explain":{"activity-3":"A passing version tests its int parameter with <code>n == 0</code> and returns directly there. Every recursive call passes <code>n - 1</code>; a printed call from <code>main</code> starts at a literal of 3 or more, and the trace actually reaches the base with <code>n</code> equal to 0."},"maxDepth":600};
+window.PEP_PAGE = {"correct":{"activity-1":"a","activity-2":"c"},"explain":{"activity-3":"A passing version has a method with one int parameter that stops at a base case such as <code>n == 0</code> and otherwise calls itself with a smaller argument such as <code>n - 1</code>. The call from <code>main</code> goes at least 3 calls deep, finishes without StackOverflowError and prints output."},"maxDepth":600};
 window.PEP_PAGE.checks = {
   'activity-3': function (res, src) {
     if (!res.compiled) return { pass: false, notes: ['<strong>Missing:</strong> the program must compile first. Open Problems and fix the line it names.'] };
-    var traced = PepJava.run(src, { maxDepth: 600, trace: true, maxTrace: 4000, returnMarks: true });
-    if (!traced.compiled) return { pass: false, notes: ['<strong>Missing:</strong> the program must compile first. Open Problems and fix the line it names.'] };
-    var a = traced.analysis, notes = [];
-    var candidate = null, base = null, selfCalls = [];
-    a.methods.forEach(function (m) {
-      if (candidate || m.cls !== 'Main' || m.name === 'main' || !m.stat || m.params.length !== 1 || m.params[0] !== 'int') return;
-      var calls = a.calls.filter(function (c) { return c.fromNode === m.node && c.toNode === m.node; });
-      if (!calls.length) return;
-      var param = m.node.params[0].name;
-      var bases = [];
-      PepJava.walk(m.node.body, function (node) {
-        if (!node || node.k !== 'if' || !node.cond || node.cond.k !== 'bin' || node.cond.op !== '==') return;
-        var left = node.cond.a, right = node.cond.b;
-        var matches = left && left.k === 'name' && left.name === param && right && right.k === 'lit' && Number(right.v) === 0;
-        matches = matches || (right && right.k === 'name' && right.name === param && left && left.k === 'lit' && Number(left.v) === 0);
-        if (!matches) return;
-        var first = node.then && node.then.k === 'block' ? node.then.body[0] : node.then;
-        var directReturn = !!first && first.k === 'return', recursiveInside = false;
-        PepJava.walk(node.then, function (part) {
-          if (part.k === 'call' && part.target === m) recursiveInside = true;
-        });
-        if (directReturn && !recursiveInside) { node.pepReturn = first; bases.push(node); }
-      });
-      if (!bases.length) return;
-      var everyStep = calls.every(function (call) {
-        var arg = call.args[0];
-        return arg && arg.k === 'bin' && arg.op === '-' && arg.a && arg.a.k === 'name' && arg.a.name === param && arg.b && arg.b.k === 'lit' && Number(arg.b.v) === 1;
-      });
-      if (!everyStep) return;
-      candidate = m; base = bases[0]; selfCalls = calls;
+    var a = res.analysis, notes = [];
+    /* Good-enough emulation: the run decides correctness, so any base-case shape is accepted; a step that moves away from the base overflows the stack. */
+    var selfCalls = function (m) { return a.calls.filter(function (c) { return c.fromNode === m.node && c.toNode === m.node; }); };
+    var fromMain = function (m) { return a.calls.some(function (c) { return c.from === 'main' && c.toNode === m.node; }); };
+    var recursive = a.methods.filter(function (m) { return m.cls === 'Main' && m.name !== 'main' && m.stat && m.params.length === 1 && m.params[0] === 'int' && selfCalls(m).length > 0; });
+    var candidate = recursive.filter(fromMain)[0] || recursive[0] || null;
+    var param = candidate && candidate.node.params[0].name, reassigned = false;
+    if (candidate) PepJava.walk(candidate.node.body, function (node) {
+      if ((node.k === 'assign' || node.k === 'incdec') && node.target && node.target.k === 'name' && node.target.name === param) reassigned = true;
     });
-    var canonical = !!candidate;
-    notes.push((canonical ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'one static recursive method has one int parameter, returns as the first statement of its equality-with-zero branch, and every self-call passes that parameter minus 1.');
-    var calledFromMain = candidate && a.calls.some(function (call) {
-      if (call.from !== 'main' || call.toNode !== candidate.node || !call.args.length) return false;
-      var arg = call.args[0];
-      return arg.k === 'lit' && arg.type === 'int' && Number(arg.v) >= 3;
+    var changes = !!candidate && selfCalls(candidate).every(function (c) {
+      var arg = c.args[0];
+      while (arg && arg.k === 'paren') arg = arg.e;
+      return !!arg && (reassigned || !(arg.k === 'name' && arg.name === param));
     });
-    notes.push((calledFromMain ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'main calls the recursive method with a whole-number literal of 3 or more.');
-    var reachedBase = false;
-    if (candidate && traced.trace && traced.returnMarks) {
-      var label = candidate.cls + '.' + candidate.name, events = traced.trace;
-      var k = -1;
-      for (var e = 0; e < events.length && k < 0; e++) {
-        var ev = events[e], top = ev.frames[ev.frames.length - 1];
-        if (ev.kind === 'line' && ev.line === base.line && top && top.name === label && top.vars.some(function (v) { return v.name === candidate.node.params[0].name && v.value === '0'; })) k = e;
-      }
-      reachedBase = k >= 0 && (function (event) {
-        var mark = traced.returnMarks.filter(function (r) { return r.depth === event.depth && r.at > k; })[0];
-        if (!mark || mark.node !== base.pepReturn) return false;
-        var ownTicks = 0;
-        for (var j = k + 1; j < mark.at; j++) {
-          var between = events[j];
-          if (between.kind === 'exception') return false;
-          if (between.depth > event.depth) continue;
-          if (between.depth === event.depth && between.kind === 'line' && between.line === base.pepReturn.line && ++ownTicks === 1) continue;
-          return false;
-        }
-        var after = events[mark.at];
-        return !!after && after.kind === 'return' && after.depth === event.depth && after.frames[after.frames.length - 1].name === label;
-      })(events[k]);
-    }
-    notes.push((reachedBase ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'the execution trace takes the base-case return when the recursive parameter equals 0, before any further call or other exit.');
+    notes.push((changes ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'a static method with one int parameter calls itself with a changed argument, such as <code>n - 1</code>.');
+    var calledFromMain = !!candidate && fromMain(candidate);
+    notes.push((calledFromMain ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'main calls the recursive method.');
     var noOverflow = res.exception !== 'StackOverflowError' && !res.stopped;
     notes.push((noOverflow ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'the run finishes without StackOverflowError or a practice-editor stop.');
-    var deep = candidate && (res.depthMax[candidate.cls + '.' + candidate.name] || 0) >= 3;
+    var deep = !!candidate && (res.depthMax[candidate.cls + '.' + candidate.name] || 0) >= 3;
     notes.push((deep ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'the method goes at least 3 calls deep.');
     var printed = !!(res.out && res.out.trim()) && !res.exception;
     notes.push((printed ? '<strong>Done:</strong> ' : '<strong>Missing:</strong> ') + 'the program prints output.');
-    return { pass: canonical && calledFromMain && reachedBase && noOverflow && !!deep && printed, notes: notes };
+    return { pass: changes && calledFromMain && noOverflow && deep && printed, notes: notes };
   }
 };
 </script>

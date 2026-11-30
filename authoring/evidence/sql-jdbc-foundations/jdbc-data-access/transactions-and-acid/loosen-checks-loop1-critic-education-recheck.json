@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "claude independent education recheck critic for the loosen-over-strict-checks change (2026-11-30)",
+  "reviewedPath": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+  "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb",
+  "artifactHashes": {
+    "artifact.html": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb",
+    "artifact.md": "8cbcdad77dd289d85d51ec5306a529fd603e2ba225a78061c50b5170a9f69bca"
+  },
+  "findings": [
+    {
+      "id": "LC-EDU-004",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "line": 493
+      },
+      "claim": "The new tip shows on correct code. Its cause test (throw new ...[^;]*[(,] e [,)]) stops at the first semicolon, including one inside a string. So throw new IllegalStateException(\"Transfer failed; rolled back\", e); passes, because it does keep e as the cause, yet it is told \"Tip: pass e itself into the new exception as its cause\". The same false tip appears for \"IllegalStateException failure = new IllegalStateException(\\\"Transfer failed\\\"); failure.initCause(e); throw failure;\". Both forms are uncommon and the tip is ungraded. Both are an improvement on dd228138, which rejected them with the rethrow Problem. The tip's vocabulary (\"cause\", \"stack trace\") is taught in the prerequisite java-foundations exceptions topics.",
+      "evidence": [],
+      "recommendation": "Mask string literals before testing the throw statement, and treat \"<var>.initCause(e)\" followed by \"throw <var>;\" as keeping the cause. Alternatively, soften the tip so it does not assert a fault: \"If you wrap e in a new exception, pass e as its cause ...\".",
+      "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb"
+    },
+    {
+      "id": "LC-EDU-005",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "line": 492
+      },
+      "claim": "The relaxed rethrow test (\\bthrow\\b[^;]*; anywhere after rollback()) also matches comments. A catch that rolls back and only contains \"// TODO: throw it later;\" therefore passes. Its Output then says \"The failure is rethrown to the caller\", although the exception is swallowed. This is new in these bytes: dd228138 rejected it. A commented-out \"// throw e;\" passes on both dd228138 and these bytes (pre-existing). Swallowing is named in the static alt, but this activity's core misconception is the half-committed transfer, and that still fails with correct messages: no setAutoCommit(false), commit between the updates, no rollback, and print-only or return-only catches. So this is low, a known limit.",
+      "evidence": [],
+      "recommendation": "Strip // and /* */ comments from the text after rollback() before both the rethrow test and the tip test.",
+      "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/critic-education.json",
+    "items": [
+      {
+        "findingId": "tx-edu-003",
+        "status": "open",
+        "file": "sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/artifact.html",
+        "reviewedSha256": "627a87df878f4dc2b77c3702ffefc620098feb1fca280870c417a06e5e4f95fb",
+        "note": "Ran the page's own global t3Check headless (copy of tx-run.cjs at scratchpad critic-edu/tx-run-edu.cjs) on these bytes and the dd228138 bytes. throw new RuntimeException(e.getMessage()); now passes (dd228138 rejected it), so the finding as worded is open. It now shows an ungraded tip: \"pass e itself into the new exception as its cause, for example new IllegalStateException(\\\"Transfer failed\\\", e) ...\". My judgment: this is exactly the pattern in contract rule 4, a wrong variant outside the core misconception that passes with an ungraded note pointing to the expected form. It is acceptable, low at most. The static alt, the noscript and the Problems message still describe \"rethrow e or wrap it as the cause\", which matches the tip. These still pass: throw e;, a wrapped cause under another catch name, a multi-line constructor, a nested try with addSuppressed, a finally restore, and a custom exception with a cause. The core cases still fail. The QA routes success, wrongFirst and wrongTwice each type the canonical \"conn.rollback(); throw e;\" body, which passes with no tip, so their \" · 3 done\" expectation holds."
+      }
+    ]
+  }
+}
