@@ -30,7 +30,7 @@ ResponseEntity.notFound().build()   // 404
 
 A `Location` header on 201 tells the client where the new resource lives. Build it from the new id, for example `URI.create("/workshops/" + saved.id())`.
 
-Pick the status from what happened, not from what is convenient:
+Pick the status by what happened:
 
 | Outcome | Status |
 | --- | --- |
@@ -44,6 +44,8 @@ A 200 whose body says `error` hides failure from clients, proxies and monitoring
 
 A handler runs: `return ResponseEntity.status(HttpStatus.ACCEPTED).header("X-Queue", "bulk").body("queued");`
 
+`HttpStatus.ACCEPTED` is 202: the request was accepted to finish later.
+
 ## Recap
 
 Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
@@ -56,13 +58,13 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Start at the `___` in `create`.
 
-Next step: Which factory on `ResponseEntity` takes a URI? It still needs a body after that.
+Next step: Which `ResponseEntity` method takes a URI? It still needs a body after that.
 
 Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Move on to `remove`.
 
-Next step: Both branches return no body, so each factory needs a call that finishes the response.
+Next step: Both branches return no body, so each one needs a call that finishes the response.
 
 Printed alternative: Replace each placeholder with a `ResponseEntity` expression: 404 when nothing was found and 200 with the found workshop, 201 with the location and body, 204 for a delete that succeeded, and 404 for one that found nothing. Starter file: `WorkshopController.java`.
 

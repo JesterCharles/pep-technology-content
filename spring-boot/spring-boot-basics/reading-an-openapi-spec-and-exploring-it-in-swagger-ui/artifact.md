@@ -17,9 +17,7 @@ paths:
   /workshops/{id}:
     get:
       parameters:
-        - name: id
-          in: path
-          required: true
+        - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
         "200": { description: found }
         "404": { description: missing }
@@ -41,7 +39,7 @@ The third-party `springdoc-openapi` library generates the document from your con
 
 A Spring MVC app on Boot 4.0 adds `org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0` (group:artifact:version).
 
-The document is at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`, where Try it out and Execute send a real request and show its response beside the documented ones.
+The document is at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`, where Try it out and Execute send a real request and show its response beside the documented ones. This controller declares its 404 with an `@ApiResponse` annotation, so the generated document lists it.
 
 Swagger UI documents `POST /workshops` as returning 201. You press Try it out with valid input and see 200.
 
@@ -57,7 +55,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Use the teaching panel to find each section name.
 
-Next step: Decide whether the question is about input, output or a JSON shape.
+Next step: Decide whether the question is about a value in the URL, the request body, the possible status codes or the fields of a named type.
 
 Where to act: Start with the dependency list above the Swagger UI panel.
 
@@ -92,7 +90,7 @@ Status: Sources checked on 30 November 2026.
 **Answer and reason for each row**
 
 - **Is `min` a required query value?: parameters.** Query and path values are listed in parameters.
-- **What JSON does a create call send?: requestBody.** The operation names the body content type and schema there.
+- **Which body does a create call take?: requestBody.** The operation names the body content type and schema there.
 - **Can this call answer 404?: responses.** Responses are keyed by status code.
 - **Which fields does `NewWorkshop` have?: components/schemas.** The named shape is defined under components.
 

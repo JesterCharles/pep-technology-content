@@ -10,13 +10,13 @@
 
 Boot is new here, so guess; the next activity explains.
 
-A team has a working Spring MVC application. Today they configure the servlet setup by hand, pick every library version themselves and copy a WAR file into a separately installed Tomcat.
+A team has a working Spring MVC application. Today they wire the web layer by hand, pick every library version themselves and copy the packaged app into a separately installed Tomcat server.
 
 They add a Spring Boot starter, inherit the Boot parent and add a `main` method that calls `SpringApplication.run`.
 
 Spring Framework is the engine: the IoC container, which creates your objects (called beans) and wires them together; and Spring MVC, which maps requests to controller methods like Javalin routes in Java Foundations.
 
-Spring Boot sits on top and removes setup work. It gives you curated dependency management through the `spring-boot-dependencies` BOM (a list of compatible versions) or the starter parent, starters that bundle sets of managed dependencies, auto-configured beans based on what is on the classpath, and an embedded server started from `main`.
+Spring Boot sits on top and removes setup work. It gives you curated dependency management through the `spring-boot-dependencies` BOM (a list of compatible versions) or the starter parent, starters that bundle sets of managed dependencies, auto-configured beans based on the libraries your build includes (the classpath), and an embedded server started from `main`.
 
 A useful test: if the feature describes what your running code does, it is usually the framework. If it describes what you no longer have to set up, it is usually Boot.
 
@@ -31,7 +31,7 @@ java -jar target/demo-0.0.1-SNAPSHOT.jar
 
 Inside the jar, dependencies sit in `BOOT-INF/lib`, and `META-INF/MANIFEST.MF` names a launcher as `Main-Class` and your class as `Start-Class`. `jar tf` lists a jar; `unzip -p` prints one file from it.
 
-A colleague is writing a new service and asks where a decision belongs.
+A colleague asks you where this belongs.
 
 ## Recap
 
@@ -49,11 +49,11 @@ The framework does the cooking; Boot delivers a kitchen that is already set up.
 
 Where to act: Start with the rows that mention beans or request mapping.
 
-Next step: Ask whether the row describes running behavior or removed setup work.
+Next step: For the server row, ask who had to install the server before Boot.
 
-Where to act: Use the command box under the terminal log.
+Where to act: The four findings fields.
 
-Next step: The task lists the five commands in the order you need them; type each one exactly as shown.
+Next step: Each field names the output that holds it: the jar listing for the library, the printed manifest for the two classes, your last command for the program.
 
 Printed alternative: Package with `mvn -q package`, list the jar with `jar tf`, print `META-INF/MANIFEST.MF` with `unzip -p`, try running the file directly, then run it with `java -jar`. Your findings come from that output.
 
@@ -82,7 +82,7 @@ Status: Sources checked on 30 November 2026.
 **Why each option is right or wrong**
 
 - **A. Not this one:** Boot does not replace Spring MVC. The same annotated controllers keep working; Boot configures the framework around them.
-- **B. Not this one:** Generating a skeleton is Spring Initializr. Boot also acts at runtime by auto-configuring beans and starting the embedded server.
+- **B. Not this one:** Generating a skeleton is a separate tool, Spring Initializr. Boot also acts at runtime by auto-configuring beans and starting the embedded server.
 - **C. Not this one:** The opposite: the server is embedded in the application, so no separate install is required.
 - **D. Correct answer:** Right. Boot adds managed dependency versions, auto-configuration and an embedded server, while Spring Framework still does the work underneath.
 

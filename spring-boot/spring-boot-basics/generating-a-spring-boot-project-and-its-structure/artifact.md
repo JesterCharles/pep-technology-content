@@ -21,7 +21,7 @@ src/main/resources/application.properties
 src/test/java/com/acme/workshops/WorkshopsApplicationTests.java
 ```
 
-The main class carries `@SpringBootApplication` and calls `SpringApplication.run`. `pom.xml` names the Boot parent and starters. In current Boot the web starter is `spring-boot-starter-webmvc`; the older `spring-boot-starter-web` name is deprecated but still appears in many projects.
+The main class carries `@SpringBootApplication` and calls `SpringApplication.run`. At startup, Spring searches the main class's package and every package below it for your classes; this is component scanning. `pom.xml` names the Boot parent and starters. In current Boot the web starter is `spring-boot-starter-webmvc`; the older `spring-boot-starter-web` name is deprecated but still appears in many projects. Initializr lists the web starter as Spring Web; Spring Reactive Web is a different, non-MVC stack (WebFlux).
 
 The generated project includes the Maven wrapper, so `./mvnw` works even when Maven is not installed. Two commands prove the project is healthy.
 
@@ -50,7 +50,7 @@ Next step: Ask whether the item is build setup, Java source, a setting or a test
 
 Where to act: Use the command box under the log.
 
-Next step: Run the command that checks the project before the command that starts it.
+Next step: The teaching panel shows two wrapper commands; the Maven goal named after tests comes first.
 
 Printed alternative: Run `./mvnw test` and see the test pass. Run `./mvnw spring-boot:run` and find the log line that shows port 8080.
 

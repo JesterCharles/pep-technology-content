@@ -32,7 +32,7 @@ Singleton is the default: one instance per container, shared by every injection 
 
 Because singletons are shared, instance fields act as shared memory. Two requests running at once can overwrite each other, so keep per-request data in local variables or parameters.
 
-Two requests reach the one shared `CartService` in the editor at once: A starts with alice, B with bob, and A's greeting then says Hello bob.
+Two requests reach `CartService` in the editor at once: A starts with alice, B with bob, and A's greeting then says Hello bob.
 
 ## Recap
 
@@ -50,11 +50,15 @@ Next step: You cannot put `@Service` on `Clock`, because you do not own that cla
 
 Printed alternative: Register a `Clock` bean with a method in a configuration class, because `Clock` is a class you do not own. Register `PriceFormatter`, a class you own, with a stereotype annotation so component scanning finds it. Starter file: `TimeConfig.java`.
 
-Where to act: Change one control at a time and read the output.
+Where to act: The second output line, about which user each request reads.
 
 Next step: Look at what happens to the username when the data is held in an instance field.
 
-Printed alternative: Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections.
+Printed alternative: Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
+
+Where to act: The `start` and `greeting` methods.
+
+Next step: If `greeting` receives the user, nothing needs to remember it between calls.
 
 - `@Scope("prototype")` asks for a new instance per container lookup.
 - A prototype injected into a singleton is created only once.
@@ -85,7 +89,7 @@ Status: Sources checked on 30 November 2026.
 
 ### explore
 
-**Printed alternative:** Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections.
+**Printed alternative:** Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
 
 ### terminal
 

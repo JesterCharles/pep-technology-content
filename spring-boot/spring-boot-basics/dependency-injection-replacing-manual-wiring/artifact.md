@@ -40,11 +40,9 @@ The container resolves each constructor parameter by type at startup, so wiring 
 - Two matching beans: startup fails because the injection point is ambiguous.
 - Fix for ambiguity: mark one bean `@Primary`, or name the wanted bean with `@Qualifier` at the injection point.
 
-A startup failure is good news: the mistake is found before any learner or customer sends a request.
-
 JPA is taught in a later module; here it is just a second repository.
 
-A class uses field injection with `@Autowired`. A colleague wants to unit-test it without starting Spring, using a fake repository.
+A class uses field injection: Spring sets a field directly, as in `@Autowired private ReportRepository repo;`, so no constructor takes it. A colleague wants to unit-test it without starting Spring, using a fake repository.
 
 A plain unit test builds the object itself: `new ReportService(new FakeReportRepository())`.
 
@@ -75,6 +73,10 @@ Where to act: Change the Beans present control first.
 Next step: Decide how many repository beans exist; with two, you must also pick a resolution.
 
 Printed alternative: None present fails: no qualifying bean. Both present with no resolution fails: expected single matching bean but found 2. Both present with @Primary on the JPA bean or a @Qualifier naming it succeeds. Only the JPA bean present succeeds.
+
+Where to act: The `___` line.
+
+Next step: The constructor you wrote in Activity 2 is how the fake gets in.
 
 - One constructor needs no `@Autowired`.
 - Ambiguity: `@Primary` for a default, `@Qualifier` at the injection point.

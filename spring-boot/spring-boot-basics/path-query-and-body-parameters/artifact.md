@@ -22,7 +22,7 @@ A client sends `GET /workshops/abc`.
 Each annotation reads a different part of the request:
 
 - `@PathVariable` reads a named `{segment}` from the path.
-- `@RequestParam` reads a query parameter. It is required by default, and `required = false` or `defaultValue` relaxes that.
+- `@RequestParam` reads a query parameter. It is required by default: if it is missing, Spring answers 400 before your method runs, and `required = false` or `defaultValue` relaxes that.
 - `@RequestBody` converts the JSON body to a Java type.
 
 ```
@@ -69,7 +69,7 @@ Printed alternative: Replace each placeholder with an annotated parameter: `id` 
 
 Where to act: Read each row and ask what the value does.
 
-Next step: Does it identify one thing, refine a list or carry new data?
+Next step: Ask whether the request would still point at the same thing if you removed this value.
 
 - Optional: `@RequestParam(required = false)` or `@RequestParam(defaultValue = "1")`.
 - Never put secrets in URLs.
@@ -103,9 +103,9 @@ Status: Sources checked on 30 November 2026.
 **Answer and reason for each row**
 
 - **The id of the workshop being fetched: Path.** The id identifies one resource.
-- **A page number for a listing: Query string.** It refines what the listing returns.
+- **Show the second screen of results: Query string.** It refines what the listing returns.
 - **Title and capacity for a new workshop: Body.** It is structured data the client sends to create something.
-- **A filter that returns only open workshops: Query string.** Optional filters belong in the query string.
+- **Only workshops that still have free seats: Query string.** Optional filters belong in the query string.
 
 ### mcq
 

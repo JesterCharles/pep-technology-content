@@ -4,7 +4,7 @@
 
 - Write a @RestController with @GetMapping and @PostMapping methods that return Java records serialized as JSON
 - Map a Javalin route and handler from Java Foundations to the equivalent Spring MVC controller method and request mapping
-- Send requests to a running controller with curl and match each response to the handler method that produced it
+- Send GET and POST requests to a running controller with curl and read each response
 
 ## Teaching
 
@@ -27,11 +27,13 @@ class WorkshopController {
 
 A Java record makes a concise response shape, and Spring serializes its components to JSON fields.
 
-Put this record and this POST method beside the GET method from Activity 1, and the workshop controller is complete:
+The workshop controller's record and methods:
 
 ```
 record Workshop(long id, String title) {}
 
+@GetMapping("/workshops")
+List<Workshop> all() { return service.all(); }
 @PostMapping("/workshops")
 Workshop add(@RequestBody Workshop workshop) { return service.add(workshop); }
 ```
