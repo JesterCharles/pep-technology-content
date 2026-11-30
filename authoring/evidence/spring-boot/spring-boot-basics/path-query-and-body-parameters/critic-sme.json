@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-basics-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/path-query-and-body-parameters/artifact.html",
+  "reviewedSha256": "25375fb519f64c590382627770d6e7ea6aafc21cd386c07b4a49058bbf23d888",
+  "artifactHashes": {
+    "artifact.html": "25375fb519f64c590382627770d6e7ea6aafc21cd386c07b4a49058bbf23d888"
+  },
+  "findings": [
+    {
+      "id": "C2S-BAS-params-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/path-query-and-body-parameters/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[2], rules[3])"
+      },
+      "claim": "Checks reject correct Java: (1) the sort rule allows final nowhere, so \"@RequestParam(required = false) final String sort\" fails \"sort is optional\" although the id, min and seat rules all accept final; (2) the min rule allows only a bare name attribute, so the explicit \"@RequestParam(required = true) int min\" and \"@RequestParam(name = \\\"min\\\", required = true) int min\" fail \"min is a required query parameter\". Each input was run through the page's rule logic. required is a documented attribute whose default is true.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RequestParam.html",
+          "section": "Element required: \"Whether the parameter is required.\" (default true)",
+          "retrievedAt": "2026-11-30T15:15:09Z",
+          "textSha256": "b3ff48a092c7e0f46fb79e73ea3cde715c89c7a9b0d64118106e281b9d0ce772"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.1.1.2 final Classes; 8.4.1 Formal Parameters (VariableModifier final); 8.8.9 Default Constructor (\"If a class contains no constructor declarations, then a default constructor is implicitly declared\")",
+          "retrievedAt": "2026-11-30T15:06:34Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        }
+      ],
+      "recommendation": "sort: insert (final\\s+)? before String and before Optional. min: use \\bseats\\s*\\([^{]*@RequestParam(\\s*\\((?![^)]*(required\\s*=\\s*false|defaultValue))[^)]*\\))?\\s+(final\\s+)?(int|Integer)\\s+min\\b, which accepts the bare form, required = true, name = \"min\" and final, and still rejects required = false or defaultValue on min (tested against all six cases).",
+      "reviewedSha256": "25375fb519f64c590382627770d6e7ea6aafc21cd386c07b4a49058bbf23d888"
+    }
+  ]
+}

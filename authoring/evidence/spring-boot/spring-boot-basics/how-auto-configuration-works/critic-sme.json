@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-basics-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/how-auto-configuration-works/artifact.html",
+  "reviewedSha256": "1106f04c984b2ef658335c53c820c74ac42659cb9e1584b7ca279a4cb9da00a6",
+  "artifactHashes": {
+    "artifact.html": "1106f04c984b2ef658335c53c820c74ac42659cb9e1584b7ca279a4cb9da00a6"
+  },
+  "findings": [
+    {
+      "id": "C2S-BAS-autoconf-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/how-auto-configuration-works/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Type name does not match the pinned Boot line: Activity 4 says \"You define your own ObjectMapper bean\" and keys \"It backs off, so your bean is used\". The Spring Boot 4.1 reference says Jackson 3 is the default, that the auto-configured bean is a JsonMapper, and that to replace it you define a @Bean of type JsonMapper (or a JsonMapper.Builder @Bean), recommended @Primary; an auto-configured ObjectMapper appears only in the deprecated Jackson 2 module (spring-boot-jackson2). The back-off principle the activity teaches is right, but the bean type a learner would copy into a Boot 4.1 project is not the one the documentation names.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/features/json.html",
+          "section": "JSON > Jackson 3: \"When Jackson is on the classpath a JsonMapper bean is automatically configured.\" (page banner: \"For the latest stable version, please use Spring Boot 4.2.0\")",
+          "retrievedAt": "2026-11-30T15:14:56Z",
+          "textSha256": "424f3f581129595b726ee966ef345df6f15d6f4012dd3d2b53f6ae8c1829c139"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/how-to/spring-mvc.html",
+          "section": "Customize the Jackson JsonMapper: \"If you want to replace the default JsonMapper completely, either define a @Bean of that type or ... define a JsonMapper.Builder @Bean\"",
+          "retrievedAt": "2026-11-30T15:14:57Z",
+          "textSha256": "118906595cc85bfbcb5b164bc70a1b405c317a8cb35885fae955185868c3568a"
+        }
+      ],
+      "recommendation": "Replace ObjectMapper with JsonMapper in the Activity 4 teaching and task (\"You define your own JsonMapper bean, the object that turns Java objects into JSON\"); the options and feedback can stay.",
+      "reviewedSha256": "1106f04c984b2ef658335c53c820c74ac42659cb9e1584b7ca279a4cb9da00a6"
+    },
+    {
+      "id": "C2S-BAS-autoconf-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/how-auto-configuration-works/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].parts[0].rules[5], rules[6])"
+      },
+      "claim": "Check rejects correct Java: the two scanning rules require quoted package strings, so \"@ComponentScan(basePackageClasses = {ShopApplication.class, OrderController.class})\", the documented type-safe alternative that covers both com.acme.shop and com.acme.web, fails both \"scanning reaches com.acme.web\" and \"scanning still covers com.acme.shop\" (verified with the page's rule logic).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html",
+          "section": "basePackageClasses: \"Type-safe alternative to basePackages() for specifying the packages to scan\"; class description on the default package",
+          "retrievedAt": "2026-11-30T15:15:00Z",
+          "textSha256": "66779fbe24e3981e993c24d71ca8c0cb245eab5ebaf98990857ce0465dec0b97"
+        }
+      ],
+      "recommendation": "Add an alternative to each rule: @ComponentScan\\s*\\([^)]*basePackageClasses[^)]*\\bOrderController\\.class for web and ...\\bShopApplication\\.class for shop, or say in the task \"list the two packages as strings\".",
+      "reviewedSha256": "1106f04c984b2ef658335c53c820c74ac42659cb9e1584b7ca279a4cb9da00a6"
+    }
+  ]
+}

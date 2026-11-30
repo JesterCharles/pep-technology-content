@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-basics-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 0d91ebb9)",
+  "reviewedPath": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+  "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c",
+  "decisions": [
+    {
+      "findingId": "C2E-BAS-di-01",
+      "decision": "accept",
+      "rationale": "True and verified (reconciler-work/di.cases.json): '@RestController @RequestMapping(\"/workshops\") class WorkshopController', '@RestController public final class WorkshopController' and 'this.service = Objects.requireNonNull(service);' each get a near-miss with a false reason (html-artifact-contract.md section 5 'Good-enough practice checks' (on main; it postdates this worktree) rule 1). It covers the same defects as C2S-BAS-di-01 (rule 1) and C2S-BAS-di-02 (rule 3); all three ids get this one fix. Fix: rules[0].re '@RestController\\s+(@\\w+(\\s*\\([^)]*\\))?\\s+)*(public\\s+)?(final\\s+)?class WorkshopController' (the rest-controllers form plus final); rules[2].re 'WorkshopController\\s*\\(\\s*(final\\s+)?WorkshopService\\s+(\\w+)\\s*\\)\\s*\\{[^}]*=[^;]*\\b\\2\\b[^;]*;' (the parameter must be used in an assignment). Verified on a patched copy (reconciler-work/di.patch.json): before 4 of 13 cases wrong, after all 13 right. Must pass: the taught form, a class-level @RequestMapping, public final class with a public constructor and final parameter, Objects.requireNonNull(service), different field and parameter names without this; must fail: keeping 'new WorkshopService(...)', field injection with @Autowired, and a constructor that ignores its parameter and builds its own service."
+    },
+    {
+      "findingId": "C2E-BAS-di-02",
+      "decision": "accept",
+      "rationale": "True and verified: declaring the fake as a test field before @Test ('private final WorkshopService fake = new FakeWorkshopService();') is a correct test layout but gets 'Keep the @Test method listsWorkshopsWithoutSpring from the starter', a false reason pointing at the wrong place. Fix: set activities[3].parts[0].rules[1].re to 'class\\s+WorkshopControllerTest\\s*\\{[\\s\\S]*@Test\\s+(public\\s+)?void\\s+listsWorkshopsWithoutSpring\\s*\\(\\s*\\)\\s*\\{' (verified on the patched copy). Must pass: the fake built inline, as a local, and as a test field; must fail: the core misconceptions @SpringBootTest with @Autowired, and 'new WorkshopController()' with no fake (the field-injection shape)."
+    },
+    {
+      "findingId": "C2E-BAS-di-03",
+      "decision": "accept",
+      "rationale": "True (B1, C1). Objective o3, the Activity 4 teaching and lead, and the In interviews row all turn on 'field injection', which the page never shows or defines; the learner cannot picture the class the colleague cannot test. The page is at a 14.99 worst path, so the fix is paid for by a cut; applied to a patched copy and measured: P50 12.47, worst path 14.97. Fix: replace 'A class uses field injection with @Autowired.' with 'A class uses field injection: Spring sets a field directly, as in @Autowired private ReportRepository repo;, so no constructor takes it.' and delete the Activity 3 sentence 'A startup failure is good news: the mistake is found before any learner or customer sends a request.'; mirror both in artifact.md and re-measure minutes."
+    },
+    {
+      "findingId": "C2E-BAS-di-04",
+      "decision": "accept",
+      "rationale": "Accepted for the misleading message and the missing hint; the separate Run button is declined. True (E1, D5): the engine returns an incomplete part before a wrong one, so with failing test code and an empty Consequence the feedback reads 'Not checked yet. Consequence: fill in every finding first.', a next step the learner cannot take until the code passes; and the editor has no hint. Declined part: giving the editor its own Run button, which changes how the engine combines parts and is beyond what the C2 layout needs. The engine builds that message as label + ': fill in every finding first.', so a config-only change fixes the wording. Fix: set activities[3].parts[1].label to a phrase that says where the value comes from, for example 'Consequence (it appears in Output once your test meets every requirement)', with no engine change; add a hint inside #task-4: 'Where to act: the ___ line. Next step: the constructor you wrote in Activity 2 is how the fake gets in.'"
+    },
+    {
+      "findingId": "C2E-BAS-di-05",
+      "decision": "accept",
+      "rationale": "True (E1). For 'Only InMemoryWorkshopRepository' and for both beans with '@Primary on InMemoryWorkshopRepository', the output shows a successful start with the wrong repository, so the nudge 'it names what is missing or ambiguous' gives no next step. Fix: set activities[2].nudge to 'Read the last output line: if startup failed, it names what is missing or ambiguous; if it started, check which repository the service received.' (PEP_CONFIG, not timed). This also covers the new failure shape from C2S-BAS-di-04."
+    },
+    {
+      "findingId": "C2E-BAS-di-06",
+      "decision": "accept",
+      "rationale": "True (B4; practice-feedback-policy.md section 1 covers aria-label and 'the model'). Fix: change #a3-model aria-label to 'Simulated startup output'."
+    },
+    {
+      "findingId": "C2S-BAS-di-01",
+      "decision": "accept",
+      "rationale": "Same defect as the rule 1 half of C2E-BAS-di-01 (class-level @RequestMapping and 'final class' refused), decided the same way. Fix: the single rules[0].re recorded under C2E-BAS-di-01, '@RestController\\s+(@\\w+(\\s*\\([^)]*\\))?\\s+)*(public\\s+)?(final\\s+)?class WorkshopController', with the same cases."
+    },
+    {
+      "findingId": "C2S-BAS-di-02",
+      "decision": "accept",
+      "rationale": "Same defect as the rule 3 half of C2E-BAS-di-01 (Objects.requireNonNull(service) refused), decided the same way. Fix: the single rules[2].re recorded under C2E-BAS-di-01 (the SME's form, verified: 'WorkshopController\\s*\\(\\s*(final\\s+)?WorkshopService\\s+(\\w+)\\s*\\)\\s*\\{[^}]*=[^;]*\\b\\2\\b[^;]*;'), with the same cases."
+    },
+    {
+      "findingId": "C2S-BAS-di-03",
+      "decision": "accept",
+      "rationale": "True (simulator fidelity; the contract says a simulator never shows behaviour the real tool would not show). A field-injected class with no declared constructor has only the implicit no-argument constructor (JLS 8.8.9), so 'the same test' calling new WorkshopController(new FakeWorkshopService()) would not compile; the NullPointerException belongs to a test that calls new WorkshopController() and then list(). Fix: in activities[3].parts[0].output replace 'Same test against the field-injected WorkshopController:' with 'A test that builds the field-injected WorkshopController with new WorkshopController() and calls list():'; keep the FAILED line, so the Consequence regex and the record are unaffected."
+    },
+    {
+      "findingId": "C2S-BAS-di-04",
+      "decision": "accept",
+      "rationale": "True (simulator fidelity). Confirmed in PEP_CONFIG activities[2].model: beans = 'mem' with fix = 'qualifier' prints 'Started ... received: InMemoryWorkshopRepository'. A @Qualifier naming an absent bean narrows the candidates to none, so the required dependency cannot be satisfied and startup fails; the simulator teaches that a wrong qualifier is harmless. Fix: in the model, return the 'required a bean of type WorkshopRepository that could not be found' failure when s.fix === 'qualifier' and s.beans is neither 'jpa' nor 'both'; the goal function is unchanged."
+    }
+  ]
+}

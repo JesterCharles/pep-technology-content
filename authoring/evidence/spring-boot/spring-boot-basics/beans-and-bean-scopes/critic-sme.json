@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-basics-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+  "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916",
+  "artifactHashes": {
+    "artifact.html": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+  },
+  "findings": [
+    {
+      "id": "C2S-BAS-scopes-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-3 #a3-why"
+      },
+      "claim": "False technical claim: the worked explanation says \"Prototype also avoids the overlap but creates a new instance per lookup\", and the model prints 'Request 1 reads \"ana\", request 2 reads \"bo\"' for prototype plus an instance field. A prototype bean injected into a singleton (the controller here) is created once, when the singleton is built, and that one instance then serves every request through that controller, so concurrent requests still overwrite the field. The page's own cheat sheet says \"A prototype injected into a singleton is created only once\", which contradicts the activity. A learner would reach for @Scope(\"prototype\") to fix shared request state, the exact misconception Activity 4 later forbids.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/core/beans/factory-scopes.html",
+          "section": "Singleton Beans with Prototype-bean Dependencies: \"The prototype instance is the sole instance that is ever supplied to the singleton-scoped bean.\"",
+          "retrievedAt": "2026-11-30T15:15:17Z",
+          "textSha256": "568237fe18318dd18edae58ddee0fb6692d2cc6a3155514b4e2a5d94983c5a22"
+        }
+      ],
+      "recommendation": "Make the model print the overwrite line for prototype + field as well (only singleton/prototype + local is safe), and change the explanation to \"Prototype does not fix this: a prototype injected into a singleton controller is created once and shared by every request through it.\"",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2S-BAS-scopes-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-4 #a4-editor (PEP_CONFIG activities[3].parts[0].rules[1])"
+      },
+      "claim": "Check rejects correct Java: the no-match rule \\bcurrentUser\\b fails any code containing that word, so the stateless fix \"@Service class CartService { String greeting(String currentUser) { return \\\"Hello \\\" + currentUser; } }\" is told \"The class still stores the current user.\" A parameter named currentUser is not stored state; renaming the field into the parameter is a natural edit.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.1.1.2 final Classes; 8.4.1 Formal Parameters (VariableModifier final); 8.8.9 Default Constructor (\"If a class contains no constructor declarations, then a default constructor is implicitly declared\")",
+          "retrievedAt": "2026-11-30T15:06:34Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/core/beans/factory-scopes.html",
+          "section": "Singleton Beans with Prototype-bean Dependencies: \"The prototype instance is the sole instance that is ever supplied to the singleton-scoped bean.\"",
+          "retrievedAt": "2026-11-30T15:15:17Z",
+          "textSha256": "568237fe18318dd18edae58ddee0fb6692d2cc6a3155514b4e2a5d94983c5a22"
+        }
+      ],
+      "recommendation": "Match only a field declaration: change the no-match rule to \\bString\\s+currentUser\\s*[;=] (a parameter is followed by \")\" so it no longer trips the rule; the existing no-match rule on this.<field> = still catches a stored user).",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2S-BAS-scopes-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[2])"
+      },
+      "claim": "Check rejects correct Java and names the answer: return\\s+(java\\.time\\.)?Clock\\.systemUTC\\(\\) rejects \"@Bean Clock clock() { return Clock.system(ZoneOffset.UTC); }\", which the Java API documents as equivalent to systemUTC(). Its failure text, \"The method does not return Clock.systemUTC().\", also hands over the exact call; neither the task (\"the system UTC clock\") nor the teaching shows Clock.systemUTC().",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Clock.html",
+          "section": "systemUTC(): \"It is equivalent to system(ZoneOffset.UTC).\"",
+          "retrievedAt": "2026-11-30T15:06:28Z",
+          "textSha256": "70d6a97164f45bf8fa44d236598d98cf55adfd8ba5a242fed58ec6f94ccb3e5f"
+        }
+      ],
+      "recommendation": "Accept both forms: return\\s+(java\\.time\\.)?Clock\\s*\\.\\s*(systemUTC\\s*\\(\\s*\\)|system\\s*\\(\\s*(java\\.time\\.)?ZoneOffset\\s*\\.\\s*UTC\\s*\\)), and change bad to \"The method does not return a system clock in the UTC zone; look at the static factory methods on java.time.Clock.\"",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2S-BAS-scopes-04",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[0], rules[1], rules[3])"
+      },
+      "claim": "Checks reject correct annotation attribute forms: \"@Configuration(proxyBeanMethods = false) class TimeConfig\" fails rule 0; \"@Bean(\\\"utcClock\\\") Clock clock()\" fails rule 1; \"@Component(\\\"priceFormatter\\\") class PriceFormatter\" fails rule 3 (each verified with the page's rule logic). All three attributes are documented and common in team code.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html",
+          "section": "Optional Element Summary: proxyBeanMethods",
+          "retrievedAt": "2026-11-30T15:15:00Z",
+          "textSha256": "4e490d370169e735d78ca9c4797e180bed8a719f984c0ed7c73170471136fd0d"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html",
+          "section": "Bean Names: \"name attribute (or its alias value()) may be used\"",
+          "retrievedAt": "2026-11-30T15:15:01Z",
+          "textSha256": "ee32aab277937e850ce57dc8f91a3e9362c18f1a747ca6634453c2b14082b890"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html",
+          "section": "@Component value(): \"A component may optionally specify a logical component name\"",
+          "retrievedAt": "2026-11-30T15:15:01Z",
+          "textSha256": "f732080a13b5a91b94531562501c1902ae56a1615770aace601b91521c356e02"
+        }
+      ],
+      "recommendation": "Allow an optional attribute list after each annotation, as rest-controllers does: @Configuration(\\s*\\([^)]*\\))?\\s+..., @Bean(\\s*\\([^)]*\\))?\\s+..., @(Component|Service|Repository|Controller|RestController)(\\s*\\([^)]*\\))?\\s+...",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    }
+  ]
+}

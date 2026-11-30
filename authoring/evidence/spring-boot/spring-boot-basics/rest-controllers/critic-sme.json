@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-basics-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/rest-controllers/artifact.html",
+  "reviewedSha256": "51258b126aa4b309c9b2d9168b064dc22f27b19d679573100a99c3ccc415e894",
+  "artifactHashes": {
+    "artifact.html": "51258b126aa4b309c9b2d9168b064dc22f27b19d679573100a99c3ccc415e894"
+  },
+  "findings": [
+    {
+      "id": "C2S-BAS-rest-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/rest-controllers/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[5])"
+      },
+      "claim": "Check rejects correct Java: the POST rule requires the body to be exactly \"return service.save(<param>);\", so \"@PostMapping(\\\"/bookings\\\") Booking create(@RequestBody Booking booking) { Booking saved = service.save(booking); return saved; }\" fails \"The POST handler should return service.save(...) of its request-body parameter.\" (verified with the page's rule logic). The task wording, \"passes it to service.save(...) and returns the result\", invites exactly this two-line form.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html",
+          "section": "14.17 The return Statement",
+          "retrievedAt": "2026-11-30T15:16:21Z",
+          "textSha256": "4ab826cd0c501f7e85f3931daec684f1061ee49d94b3fc41cec522b18402a222"
+        }
+      ],
+      "recommendation": "Accept an optional local: \\{\\s*(return\\s+(this\\s*\\.\\s*)?service\\s*\\.\\s*save\\s*\\(\\s*\\2\\s*\\)\\s*;|(final\\s+)?(Booking|var)\\s+(\\w+)\\s*=\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*save\\s*\\(\\s*\\2\\s*\\)\\s*;\\s*return\\s+\\w+\\s*;)\\s*\\}",
+      "reviewedSha256": "51258b126aa4b309c9b2d9168b064dc22f27b19d679573100a99c3ccc415e894"
+    },
+    {
+      "id": "C2S-BAS-rest-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/rest-controllers/artifact.html",
+        "selector": "#activity-3 [data-interaction=\"terminal\"] (PEP_CONFIG activities[2].commands[1])"
+      },
+      "claim": "Terminal coverage: the POST pattern requires -H/--header with a Content-Type and -d/--data/--data-raw, so curl's own shortcut \"curl --json '{\\\"id\\\":2,\\\"title\\\":\\\"Advanced\\\"}' localhost:8080/workshops\", which sends the JSON content type and POSTs, gets \"Not available in this practice terminal\". Rated low because the message lists the supported form and no attempt is used.",
+      "evidence": [
+        {
+          "url": "https://curl.se/docs/manpage.html",
+          "section": "--json <data>: \"Send the specified JSON data in a POST request to the HTTP server\"",
+          "retrievedAt": "2026-11-30T15:06:32Z",
+          "textSha256": "e83a269e678fe82415599929e1b8d3ae5b2bcd3b6b4ad67ec3bed87f05e420d3"
+        }
+      ],
+      "recommendation": "Add (?=.* --json ) as an alternative to the header-and-data lookaheads, or name --json in the supported text as not simulated.",
+      "reviewedSha256": "51258b126aa4b309c9b2d9168b064dc22f27b19d679573100a99c3ccc415e894"
+    }
+  ]
+}
