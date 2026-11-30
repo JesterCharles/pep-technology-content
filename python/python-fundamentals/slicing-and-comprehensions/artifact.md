@@ -40,7 +40,7 @@ Decision: A slice, or a loop over index numbers?
 
 Use it when: You need one stretch of a list or string by position, such as the last ten log lines or the first page of results.
 
-→ Choose something else when: You need the items that match a condition, not a position, such as every failed order; keep them by value with a comprehension, which Activity 3 teaches.
+→ Choose something else when: You need the items that match a condition, not a position, such as every failed order; keep them with a comprehension, one expression that builds a new list from the items that pass a test (Activity 3).
 
 At work: Scripts that page through results or show the last few log lines use slices every day, and reviewers flag hand-written index loops that a slice would replace.
 

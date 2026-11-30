@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-petrel (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+  "reviewedSha256": "f1453dafbb44ceb83df5872ded25e37e31ccdb44d6ff5f8bbdfe089dab9513ac",
+  "reviewedCommit": "1990d31a",
+  "artifactHashes": {
+    "artifact.html": "f1453dafbb44ceb83df5872ded25e37e31ccdb44d6ff5f8bbdfe089dab9513ac",
+    "artifact.md": "2468d2c87358790f9e4cd9c39f1244574afe018f3e548e90dc6e4861d2dcb83c",
+    "artifact.gift": "b163a744e6899663875a1f400909a0c7cc0c196b77771352c971e620aacc53d3"
+  },
+  "findings": [
+    {
+      "id": "C2L1-SME-EXC-PLURAL",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "selector": "inline LESSON_EDITOR_SCAFFOLD make().notRun (python-scaffold@3; same bytes in authoring/evidence/python/python-fundamentals/lesson-editor/scaffold-adapter.js and on functions-and-arguments, exceptions-and-logging, writing-and-running-script-files, testing-with-pytest)"
+      },
+      "claim": "Introduced by this loop (polish, shared adapter): notRun builds \"'Not run: '+n+' thing to fix'+(n===1?'':'s')+' still open.'\", so the editor Output reads \"Not run: 4 thing to fixs still open.\" on the first Run of the unchanged starter (seen in headless Chromium on #pted and via make().notRun on this page), and the summary line always says \"things\" (\"Not run. 1 things to fix.\"). The second Output line also repeats itself: \"This practice editor checks only the parts of the supplied <lesson> file; this practice editor checks its structure and does not run it.\" No technical claim is wrong; the wording is ungrammatical on a line every learner sees.",
+      "evidence": [],
+      "recommendation": "In the shared adapter source and all four inline copies, pluralise the noun, not the phrase: n===1 ? \"1 thing to fix\" : n+\" things to fix\", in both the Output line and the summary; and say the second line once, for example \"This practice editor checks the structure of the marked parts of this <lesson> file; it does not run it.\" One change, restamped on all four pages.",
+      "reviewedSha256": "f1453dafbb44ceb83df5872ded25e37e31ccdb44d6ff5f8bbdfe089dab9513ac"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/exceptions-and-logging/c2-critic-sme-recheck.json",
+    "items": [
+      {
+        "findingId": "C2-SME-EXC-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "reviewedSha256": "f1453dafbb44ceb83df5872ded25e37e31ccdb44d6ff5f8bbdfe089dab9513ac",
+        "note": "Ran 24 completed files through the page's own LESSON_EDITOR_SCAFFOLD.validate(src,'exceptions') in headless Chromium. Must pass, now passing: the taught plain literal; the f-string raise; logger.exception('... %r', requested) and ('... %d', requested); logger.info('reserved %d', requested); logger.debug('reserve done for %d', requested); the concatenation raise; the '%d' % left raise; logger.error('...', exc_info=True); 'except OutOfStock as e:'. Also passing, my own: a .format() raise; two %-args; 'except OutOfStock as err:' with logger.exception('reserve failed: %s', err); logger.error('... %d', requested, exc_info=True); single quotes; f-string logger calls; and a raise split over three lines. Must fail, still failing: bare except:, except Exception:, logger.error without exc_info, print in the handler, raise OutOfStock() and return OutOfStock(...). A failing line now gets the honest 'Expected here: <part>. If this line already does that another valid way, this practice editor does not recognise that form.' CPython 3.14 confirms %-args logging works (logging merges msg % args)."
+      },
+      {
+        "findingId": "C2-SME-EXC-02",
+        "status": "resolved",
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "reviewedSha256": "f1453dafbb44ceb83df5872ded25e37e31ccdb44d6ff5f8bbdfe089dab9513ac",
+        "note": "#activity-3 [data-pep-anecdote-map] now reads 'A logging level is that threshold, set once at startup; messages below it are dropped, not stored.', and the story's minor items are binned unread, not kept. artifact.md lines 135 and 137 match. Checked on CPython 3.14: with basicConfig(level=WARNING), a handler on the logger receives only the warning record; debug and info never reach it."
+      }
+    ]
+  }
+}

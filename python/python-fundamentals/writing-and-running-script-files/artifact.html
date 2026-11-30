@@ -9,10 +9,10 @@
 <meta name="pep:topic-id" content="writing-and-running-script-files">
 <meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/python/python-fundamentals/writing-and-running-script-files/sources.json">
-<meta name="lesson-editor-source" content="python-scaffold@3 sha256:6a25d82c18743f3411d42e5c91ec8a5d336a24997bef6d2545c68f768d691f9d">
+<meta name="lesson-editor-source" content="python-scaffold@3 sha256:565fff35eb3a79b8ccf6edfc5627c494befa1862ce7f662c78a08ec1839301a9">
 <meta name="lesson-editor-fragment" content="shell.css sha256:ee38fa200aa22d7d8b322615c82781eb3751bda99921985b5146184a13198bb8">
 <meta name="lesson-editor-fragment" content="shell.js sha256:9a94f105183cb5076a43caf858ca3e270dc515e6e4e48cc9bdf1d999506d3702">
-<meta name="lesson-editor-fragment" content="scaffold-adapter.js sha256:5df3ad2580a826e98241f04f6fdeadfeb3563a1fa0ef6146c23a2f19006055f2">
+<meta name="lesson-editor-fragment" content="scaffold-adapter.js sha256:c94f76b8e62a81f282cccc7369a90174789c78d374e71550851d7d5093cc53c4">
 <title>Writing and running script files · Python Fundamentals for Java Developers</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -529,7 +529,7 @@ html:not(.pep-js) .pep-js-only, html:not(.pep-js) [data-region="current-control"
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="1"><h2 class="ws-h vh" id="ws-1-h">Workspace: Start with a guess</h2>
-  <p id="task-1">The file and commands are below.</p></div>
+  <p id="task-1">What do the two commands below print?</p></div>
       </div>
       <figure class="model" data-pep-model data-region="live-model" aria-labelledby="model-cap-1"><figcaption id="model-cap-1">Sam's script files. The terminal is a simulation; outputs and exit statuses match real Python 3.</figcaption>
 <div data-step="1"><p class="simnote">hello.py</p><pre class="code">print("hi")</pre><pre class="code">$ python3 hello.py
@@ -992,10 +992,10 @@ function scan(src){
   if(stack.length)errors.push(problem(stack[stack.length-1].line,'error','Close each bracket and parenthesis you open.'));
   return {lines:lines,errors:errors};
 }
-function rule(indent,re,label,strings){return {indent:indent,re:re,label:label,strings:strings};}
+function rule(indent,re,label,strings,nudge){return {indent:indent,re:re,label:label,strings:strings,nudge:nudge};}
 var SHAPES={
   functions:[
-    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts(?:\s*:\s*[^,()]+)?\s*,\s*\*\*fields(?:\s*:\s*[^,()]+)?\s*,?\s*\)\s*->\s*(?:tuple|Tuple)(?:\[[^:]*\])?\s*:$/,'the annotated describe signature at top level'),
+    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts(?:\s*:\s*[^,()]+)?\s*,\s*\*\*fields(?:\s*:\s*[^,()]+)?\s*,?\s*\)\s*->\s*(?:tuple|Tuple)(?:\[[^:]*\])?\s*:$/,'the annotated describe signature at top level',null,function(c){if(!/->/.test(c)){return 'Add a return type hint after the closing parenthesis, before the colon.';}if(!/\*\s*parts/.test(c)||!/\*\*\s*fields/.test(c)){return 'Add the two collecting parameters that the return line names.';}if(!/room\s*:/.test(c)||!/nights\s*:/.test(c)){return 'Add a type hint on room and on nights; for nights, the hint goes before its default.';}return null;}),
     rule(4,/^return\s+room\s*,\s*nights\s*,\s*parts\s*,\s*fields$/,'the supplied return inside describe'),
     rule(0,/^values\s*=\s*\[[^\]]+\]$/,'the supplied values list at top level'),
     rule(0,/^options\s*=\s*\{[^}]+\}$/,'the supplied options dict at top level'),
@@ -1010,8 +1010,8 @@ var SHAPES={
     rule(4,/^try\s*:$/,'try inside reserve'),
     rule(8,/^if\s+requested\s*>\s*left\s*:$/,'the stock check inside try'),
     rule(12,/^raise\s+OutOfStock\s*\(.*S.*\)$/,'raise OutOfStock with a message',function(s){return s.length>=1&&s.some(function(x){return x.trim().length>0;});}),
-    rule(4,/^except\s+OutOfStock(?:\s+as\s+[A-Za-z_]\w*)?\s*:$/,'except OutOfStock aligned with try'),
-    rule(8,/^logger\.(?:exception\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*\)|error\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*,\s*exc_info\s*=\s*True\s*\))$/,'logger.exception inside the handler',function(s){return s.length>=1&&s[0].length>0;}),
+    rule(4,/^except\s+OutOfStock(?:\s+as\s+[A-Za-z_]\w*)?\s*:$/,'except OutOfStock aligned with try',null,function(c){if(/^except\s*(?:\(?\s*(?:Exception|BaseException)\b[^:]*)?:$/.test(c)){return 'Catch OutOfStock by name here: a bare except or except Exception would also hide unrelated bugs.';}return null;}),
+    rule(8,/^logger\.(?:exception\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*\)|error\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*,\s*exc_info\s*=\s*True\s*\))$/,'logger.exception inside the handler',function(s){return s.length>=1&&s[0].length>0;},function(c){if(/^logger\.error\s*\(/.test(c)&&!/exc_info/.test(c)){return 'logger.error on its own leaves out the traceback: use logger.exception here, or pass exc_info=True.';}return null;}),
     rule(4,/^else\s*:$/,'else aligned with try'),
     rule(8,/^logger\.info\s*\(\s*S(?:\s*,\s*.+?)?\s*\)$/,'the supplied success action inside else'),
     rule(4,/^finally\s*:$/,'finally aligned with try'),
@@ -1055,7 +1055,8 @@ function validate(src,lesson){
   for(var i=0;i<shape.length;i++){
     var got=lines[i],want=shape[i];
     if(got.indent!==want.indent||!want.re.test(got.code)||(want.strings&&!want.strings(got.strings))){
-      return [problem(got.line,'limit','Expected here: '+want.label+'. If this line already does that another valid way, this practice editor does not recognise that form.')];
+      var nd=want.nudge?want.nudge(got.code):null;
+      return [problem(got.line,'limit',nd||('Expected here: '+want.label+'. If this line already does that another valid way, this practice editor does not recognise that form.'))];
     }
   }
   return [];
@@ -1066,8 +1067,8 @@ function make(spec){
     id:'python-scaffold',version:'3',language:'Python',
     kindLabels:{error:'Error',limit:'Still needed',hint:'Hint'},
     check:function(src){var problems=validate(src,lesson);return {problems:problems,program:String(src)};},
-    notRun:function(problems){return {status:problems.some(function(p){return p.kind==='error';})?'syntax':'limit',lines:['Not run: '+problems.length+' thing to fix'+(problems.length===1?'':'s')+' still open.','This practice editor checks only the parts of the supplied '+lesson+' file; this practice editor checks its structure and does not run it.'],summary:'Not run. '+problems.length+' things to fix.'};},
-    run:function(program,calls){var lines=['Your file has every required part, in the right place.','This practice editor checks the structure of your file; it does not run it.'].concat((calls&&calls.successLines)||[]);return {status:'pass',lines:lines,results:[],summary:'Scaffold complete. '+((calls&&calls.summary)||'Required Python structures found.')};}
+    notRun:function(problems){return {status:problems.some(function(p){return p.kind==='error';})?'syntax':'limit',lines:['Not run: '+problems.length+(problems.length===1?' thing to fix.':' things to fix.'),'This practice editor checks the structure of '+({functions:'functions.py',exceptions:'inventory.py',scripts:'summary.py',pytest:'test_seats.py'}[lesson]||'this file')+'; it does not run it.'],summary:'Not run. '+problems.length+(problems.length===1?' thing to fix.':' things to fix.')};},
+    run:function(program,calls){var lines=['Your file has every required part, in the right place.','This practice editor checks the structure of your file; it does not run it.'].concat((calls&&calls.successLines)||[]);return {status:'pass',lines:lines,results:[],summary:'File complete. '+((calls&&calls.summary)||'Required Python structures found.')};}
   };
 }
 return {id:'python-scaffold',version:'3',make:make,validate:validate};
@@ -1099,7 +1100,7 @@ run:function(line,term,S,api){var t=S.t,out=[],g=null,msg='';function o(c,s){out
  else if(cmd==='ls'){o('','greet.py  hello.py  summary.py');}
  else if(cmd==='cat'&&w[1]==='summary.py'){o('',api.$('sum-src').textContent);}
  else if(cmd==='cat'){o('e','cat: '+(w[1]||'')+': not available in this practice terminal (try summary.py)');}
- else if(cmd==='echo'&&w[1]==='$?'&&w.length===2){if(t.st===null){o('','0');msg='No script has run yet; the last command succeeded, so 0.';}else{o('',String(t.st));if(t.st!==0&&t.failed){g='st';msg='Status '+t.st+': the script reported failure. 0 would mean success.';}else{msg='Status '+t.st+': success.';}}t.st=0;t.failed=false;}
+ else if(cmd==='echo'&&w[1]==='$?'&&w.length===2){if(t.st===null){o('','0');msg='No script has run yet; the last command succeeded, so 0.';}else{o('',String(t.st));if(t.st!==0&&t.failed){g='st';msg='Status '+t.st+': the script reported failure. 0 would mean success.';}else if(t.st===0){msg='Status 0: success.';}else{msg='Status '+t.st+': not 0, so the last command failed.';}}t.st=0;t.failed=false;}
  else if(cmd==='echo'){o('e','Only echo $? is available in this practice terminal.');}
  else if(cmd==='py'||cmd==='$LASTEXITCODE'){o('e',cmd+': not available in this practice terminal');o('h','This terminal simulates bash on Linux. On Windows run py summary.py general, then $LASTEXITCODE in PowerShell.');}
  else if(cmd==='python'){o('e','bash: python: command not found');o('h','On this system, as on many Linux and macOS machines, the command is python3 (inside an active venv, python also works).');}

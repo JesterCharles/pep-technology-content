@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-petrel (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+  "reviewedSha256": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295",
+  "reviewedCommit": "1990d31a",
+  "artifactHashes": {
+    "artifact.html": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295",
+    "artifact.md": "ce9f9ff31dc29b974cc643131b228f945eaf1b6906a091b2c17e05397d0faf6f",
+    "artifact.gift": "ea789014a49ea58bb42ae1efb3521e1a5fa9bd55e39b8aa57aba5ef1fcf592a1"
+  },
+  "findings": [
+    {
+      "id": "C2L1-SME-SCR-PLURAL",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "selector": "inline LESSON_EDITOR_SCAFFOLD make().notRun (python-scaffold@3; same bytes in authoring/evidence/python/python-fundamentals/lesson-editor/scaffold-adapter.js and on functions-and-arguments, exceptions-and-logging, writing-and-running-script-files, testing-with-pytest)"
+      },
+      "claim": "Introduced by this loop (polish, shared adapter): notRun builds \"'Not run: '+n+' thing to fix'+(n===1?'':'s')+' still open.'\", so the editor Output reads \"Not run: 4 thing to fixs still open.\" on the first Run of the unchanged starter (seen in headless Chromium on #pted and via make().notRun on this page), and the summary line always says \"things\" (\"Not run. 1 things to fix.\"). The second Output line also repeats itself: \"This practice editor checks only the parts of the supplied <lesson> file; this practice editor checks its structure and does not run it.\" No technical claim is wrong; the wording is ungrammatical on a line every learner sees.",
+      "evidence": [],
+      "recommendation": "In the shared adapter source and all four inline copies, pluralise the noun, not the phrase: n===1 ? \"1 thing to fix\" : n+\" things to fix\", in both the Output line and the summary; and say the second line once, for example \"This practice editor checks the structure of the marked parts of this <lesson> file; it does not run it.\" One change, restamped on all four pages.",
+      "reviewedSha256": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295"
+    },
+    {
+      "id": "C2L1-SME-SCR-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "selector": "TOPIC.run echo $? branch: msg='Status '+t.st+': success.' (any non-failed status), with t.st=cmd==='python'?127:... set for 'python ...'"
+      },
+      "claim": "Wrong technical claim, newly found. It was already present at 31e7827e, so the loop did not introduce it, but no prior finding covers it. In Activity 2's practice terminal, 'python summary.py general' prints 'bash: python: command not found' and sets status 127. 'echo $?' then prints 127 with the feedback 'Status 127: success.' A non-zero status is failure; this page's own teaching and Activity 2's purpose are that 0 means success. The success branch fires for any status with t.failed false, so it can also call 1 (an errored command) a success. The python-first path is likely for this course's learners, because the page's own hint explains that 'python' is not found. Reproduced through the page's own TOPIC.run in headless Chromium. (The GNU bash manual's Exit Status page was rate-limited (HTTP 429) during this review, so the evidence cites the Python sys.exit docs.)",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/sys.html",
+          "section": "sys.exit([arg])",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "If it is an integer, zero is considered \"successful termination\" and any nonzero value is considered \"abnormal termination\" by shells and the like.",
+          "textSha256": "d15e11a7a522e9540c78fbbd33d48f9dea9739839fee98ce13ee13465cddaf05"
+        }
+      ],
+      "recommendation": "In the echo $? branch, choose the wording from the number: t.st===0 -> 'Status 0: success.'; t.st===127 -> 'Status 127: the shell could not find that command.'; any other non-zero -> 'Status N: the last command failed.' Keep the existing script-failure message for the summary.py usage path.",
+      "reviewedSha256": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/writing-and-running-script-files/c2-critic-sme-recheck.json",
+    "items": [
+      {
+        "findingId": "C2-SME-SCR-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "reviewedSha256": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295",
+        "note": "Ran 20 completed files through the page's own LESSON_EDITOR_SCAFFOLD.validate(src,'scripts') in headless Chromium. Must pass, now passing: return 2; sys.exit(2); raise SystemExit(2); 'if len(sys.argv) < 2:'; print('Usage: python', argv[0], 'SESSION', file=sys.stderr); the f-string usage print; len(argv) != 2, <= 1 and == 1; single-quoted '__main__'; raise SystemExit(main(sys.argv)). Also passing, my own: return 1; sys.stderr.write('Usage...\\n'); 'file = sys.stderr' with spaces. Must fail, still failing: return 0, sys.exit(0), the usage printed to stdout, sys.exit(main(sys.argv)) at top level without the guard, a guard that calls main(sys.argv) without sys.exit, and len(argv) < 1."
+      },
+      {
+        "findingId": "C2-SME-SCR-02",
+        "status": "resolved",
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "reviewedSha256": "2c02531ad4932a7a2ccc6bb23ed1f0c0f778826aec7d11425a9d7eb0b4f79295",
+        "note": "Through the page's own TOPIC.run: 'python3 summary.py \"general extra\"' and \"python3 summary.py 'general'\" now get the honest 'Quoted arguments are not supported in this practice terminal; try python3 summary.py general.', with no check ticked and no invented argv. 'python3 summary.py general' still prints 'Summary for session: general' (status 0), and the no-argument run still prints usage with status 2, which echo $? reports. Side note, not a finding: 'echo \"$?\"' now gets the same quoted-argument note (an uncommon form, reported honestly)."
+      }
+    ]
+  }
+}

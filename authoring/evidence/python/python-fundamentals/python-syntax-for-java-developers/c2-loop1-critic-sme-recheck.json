@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-petrel (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+  "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e",
+  "reviewedCommit": "1990d31a",
+  "artifactHashes": {
+    "artifact.html": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e",
+    "artifact.md": "de796453c31dcf233c55926ef55959f5f419cb5883c677ac5c0060fe2a99240e",
+    "artifact.gift": "665b6eaf4dfde4127a31530ed47b4b10e98d5354ae935c5c3331259c4fa7c6e6"
+  },
+  "findings": [
+    {
+      "id": "C2L1-SME-SYN-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "#activity-3 'Translate the Java for loop' / TOPIC.act 'for-run' forCheck: body regex acc = /^total\\s*(?:\\+=\\s*v|=\\s*(?:total\\s*\\+\\s*v|v\\s*\\+\\s*total))$/"
+      },
+      "claim": "Standing rule 2 / workflow §2.3 (false reason on correct code is at least high); html-artifact-contract §5 rule 1. The rewritten loop check rejects a body that keeps Java's trailing semicolon, which is valid Python: 'for i in range(5):\\n    total += i;' and the one-line 'for i in range(5): total += i;' both get the error-styled 'Not yet (line 2): In the body, add the loop variable i to total, as total += i does in the Java.' That reason is false: the body does add i to total. (The one-line form also reports line 2 of a one-line answer.) CPython 3.14 runs both and leaves total = 10, and the language reference's stmt_list grammar allows a trailing ';'. The shown Java body is literally 'total += i;', so a Java developer copying it into the ___ blank is the likeliest way to hit this. History: the pre-loop regex also rejected it, and the reconciler's C2-EDU-SYN-01 spec listed 'braces or semicolons' for a nudge; the loop implemented neither a pass nor that nudge but a new false reason. Not a re-raise: no prior finding covered the semicolon.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements (Python 3.15.2 docs served; local CPython 3.14 agrees), stmt_list grammar",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "stmt_list: simple_stmt (\";\" simple_stmt)* [\";\"]",
+          "textSha256": "8cf6d13c5f123c82d3770cb60c4761b6f1bedde38da94e85fc1a3de46cee0dff"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements, introduction",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "A suite can be one or more semicolon-separated simple statements on the same line as the header, following the header's colon, or it can be one or more indented statements on subsequent lines.",
+          "textSha256": "c30737f69c6b63b13bf4d750da7b8f0473b2b380e6a3716eea5a4a2515a831cb"
+        }
+      ],
+      "recommendation": "Strip one trailing ';' (and surrounding spaces) from the body before testing acc, so the line passes; optionally add an ungraded note 'Python does not need the semicolon.' Keep 'Python uses a colon and indentation, not braces.' for '{' / '}' only. Add 'total += i;' and the one-line form with ';' to the must-pass variants.",
+      "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e"
+    },
+    {
+      "id": "C2L1-SME-SYN-02",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p 3 (new sentence); artifact.md same paragraph"
+      },
+      "claim": "Technical precision, sentence added by this loop: \"Java's / on two ints drops the fraction; in Python use // for that, because / always gives a float.\" Java's int division truncates toward zero, while Python's // floors, so they differ for negative operands: CPython 3.14 gives -7 // 2 == -4 and int(-7 / 2) == -3, and this page's own Activity 3 results say \"-7 // 2 is -4 (floor rounds toward negative infinity; Java's -7 / 2 is -3)\". As written, 'use // for that' presents // as the Python equivalent of Java's int /, which is only true for non-negative values. Low: the describe.py exercise uses positive n, and the page corrects it one activity later.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.7 Binary arithmetic operations",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "Division of integers yields a float, while floor division of integers results in an integer; the result is that of mathematical division with the 'floor' function applied to the result.",
+          "textSha256": "223f80606d9ff3fc064479011c2d25d856237b848180da9b9f3f87199f1c07f6"
+        }
+      ],
+      "recommendation": "Add the boundary in a few words: \"in Python use // for that (it rounds down, so it matches Java only for non-negative numbers; Activity 3 shows -7 // 2)\", in the HTML and artifact.md.",
+      "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/python-syntax-for-java-developers/c2-critic-sme-recheck.json",
+    "items": [
+      {
+        "findingId": "C2-SME-SYN-01",
+        "status": "open",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e",
+        "note": "Ran 23 inputs through the page's own TOPIC.act('for-run') in headless Chromium (file://, 570 px). Every false reject in the finding is fixed: range(5), range(0, 5), range(0, 5, 1), 'total = total + i', 'total = i + total', a two-space body, a tab body, a trailing comment, the one-line suite and a renamed loop variable all pass, and CPython 3.14 gives total 10 for each. Must-fail inputs that still fail with accurate reasons: unindented body ('Indent the body under the for line'), missing colon ('End the for line with a colon.'), range(6) (total 15), range(0, 4) (total 6) and the pasted Java header. Still open, narrowly: the check compares only the final total, so range(1, 5) (on the accepted decision's own must-fail list) and range(10, 11) both pass with 'Your Python loop counts the same numbers as the Java and builds the same total.', which is false for both (CPython: list(range(1, 5)) == [1, 2, 3, 4]; range(10, 11) yields only 10). The decision asked to 'evaluate the range and require it to yield 0, 1, 2, 3, 4'. Fix: compare the generated sequence with [0, 1, 2, 3, 4] (or the same set, if the reversed range(4, -1, -1) should pass), and only then claim 'the same numbers'. Not filed again as a new finding. The trailing-semicolon reject is filed separately as C2L1-SME-SYN-01."
+      },
+      {
+        "findingId": "C2-SME-SYN-02",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e",
+        "note": "Ran on the live #ped editor in headless Chromium: the if/elif/else one-line suites, a one-line while suite with ';', a one-line suite with a trailing comment and a consistently tab-indented file all run and return tiny/small/large with no Error (CPython 3.14 agrees for the suite and tab files). An indented line after a one-line suite still gets 'IndentationError: unexpected indent', as CPython does. 'def describe(n: int) -> str:' and parenthesised conditions pass. Core misconception still caught: the starter's five Errors, 'def describe(int n):' (Error), 'else if' and 'steps++' (Errors), and n = n / 2 gives describe(10) 'large' against 'small'. The inline python-adapter copy matches lesson-editor/python-adapter.js. The CPython differential cases the decision asked for (differential.mjs / cpython-oracle.py) are not in the loop's diff; this is a process gap and does not change the ruling."
+      },
+      {
+        "findingId": "C2-SME-SYN-03",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "8196d68082a67b4244c905ad56d20718c57ddb88ba7dc37caab37e0b08032d7e",
+        "note": "Line 703 and artifact.md line 39 now read 'the answer depends on how objects happen to be stored, not on their values, and Python warns when one side is a literal such as \"admin\"'. Checked on CPython 3.14: compiling 'if x is \"admin\"' and 'if n is 5' emits the SyntaxWarning; 'a is b' with two variables does not. The supporting source the decision asked to record (What's New 3.8 or the reference) is not in this topic's evidence diff; the ruling stands on the page text."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-petrel (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "265fc745a8610b1bc6c1bd9cec406919f128829336248644da21be696b3e0e78",
+  "reviewedCommit": "1990d31a",
+  "artifactHashes": {
+    "artifact.html": "265fc745a8610b1bc6c1bd9cec406919f128829336248644da21be696b3e0e78",
+    "artifact.md": "1fbf45b6e95cca967bc656e7eb186beb316baad1c6eae2687a7e9bc5af93e8ac",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01"
+  },
+  "findings": [
+    {
+      "id": "C2L1-SME-MOD-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "TOPIC.run branch added by this loop: else if((cmd==='source'||cmd==='.')&&/\\/bin\\/activate$/.test(rest)){o('e','bash: '+rest+': No such file or directory');...}"
+      },
+      "claim": "html-artifact-contract §5 ('no invented error'; rule 2: an uncommon form is reported as unsupported) and workflow §2.3 (a false reason on correct code is at least high). The loop's new branch answers every activate path other than exactly '.venv/bin/activate' with a fabricated bash error, including the venv's own path written in full. After 'python3 -m venv .venv' (prompt folder /home/sam/shop), 'source /home/sam/shop/.venv/bin/activate' prints 'bash: /home/sam/shop/.venv/bin/activate: No such file or directory', and 'source ~/shop/.venv/bin/activate' does the same, each with the verdict 'Your environment folder is .venv: activate it with source .venv/bin/activate'. The file exists, so real bash activates both. The venv docs describe activation as 'source <venv>/bin/activate' with <venv> replaced by the path to the environment, so an absolute path is the documented form. Before the loop these commands got 'source: not available in this practice terminal', which was honest about the terminal. Severity is high only by the §2.3 floor: the absolute and ~ forms are uncommon, and the taught relative forms ('source .venv/bin/activate', '. .venv/bin/activate', './.venv/...') work. Reproduced through the page's own TOPIC.run in headless Chromium.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/venv.html",
+          "section": "How venvs work (activation table, POSIX bash/zsh row)",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "The invocation of the activation script is platform-specific (<venv> must be replaced by the path to the directory containing the virtual environment):",
+          "textSha256": "79ad17cf0b82a3991d73e3294c74ea21b4e5f960256f300a988138120e29f9fd"
+        },
+        {
+          "url": "https://docs.python.org/3/library/venv.html",
+          "section": "How venvs work (activation table, POSIX bash/zsh row)",
+          "retrievedAt": "2026-11-30T15:43:47.835Z",
+          "quotedText": "$ source <venv>/bin/activate",
+          "textSha256": "c68f30743b6316a9820529566b6bb882825944b37c357c29b495b844c4b5850b"
+        }
+      ],
+      "recommendation": "Before that branch, treat a path ending in '.venv/bin/activate' whose prefix is '/home/sam/shop/' or '~/shop/' as the same file (activate), or answer any other path with the honest 'This practice terminal activates only .venv/bin/activate; nothing changed.' Keep the real 'No such file or directory' only for relative names of folders that do not exist, such as venv/bin/activate.",
+      "reviewedSha256": "265fc745a8610b1bc6c1bd9cec406919f128829336248644da21be696b3e0e78"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/c2-critic-sme-recheck.json",
+    "items": [
+      {
+        "findingId": "C2-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "265fc745a8610b1bc6c1bd9cec406919f128829336248644da21be696b3e0e78",
+        "note": "Ran four command sequences through the page's own TOPIC.run in headless Chromium. Must pass, now passing: 'python3 -m venv .venv/'; 'python -m pip freeze>requirements.txt' and 'python -m pip freeze >requirements.txt' (file recorded; cat shows the 5 pins); 'python -m pip install -r ./requirements.txt'; '.venv/bin/python -m pip install -r requirements.txt' and '.venv/bin/python -m pip --version' after creation without activation (installs into .venv; the act check is not ticked); '. .venv/bin/activate'; 'cat ./requirements.txt'; and the full taught sequence, which completes the record-and-rebuild cycle. Honest replies with no failure verdict: 'python3 -m venv venv' (use .venv), 'ls .venv' (listing other folders not supported), 'python --version' (unsupported form; names the supported commands), bare pip, and 'source venv/bin/activate' (a real 'No such file or directory', since that folder does not exist). Core misconception unchanged: before activation 'python3 -m pip install -r requirements.txt' gives error: externally-managed-environment, and 'python ...' gives bash: python: command not found. Freezing before the first install still empties the file. The loop added a new false error for absolute and ~ activate paths; that is filed as C2L1-SME-MOD-01."
+      }
+    ]
+  }
+}

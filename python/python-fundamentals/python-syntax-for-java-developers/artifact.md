@@ -18,7 +18,7 @@ Python drops braces, semicolons and type declarations. Assignment is just `steps
 
 A colon ends each `if`, `elif`, `else`, `for` and `while` line, and the indented lines under it are the block (four spaces by convention). `else if` is spelled `elif`.
 
-There is no `++`: write `steps += 1`. Java's `/` on two ints drops the fraction; in Python use `//` for that, because `/` always gives a float. `&&`, `||` and `!` become `and`, `or` and `not`.
+There is no `++`: write `steps += 1`. Java's `/` on two ints drops the fraction. In Python `/` always gives a float; for non-negative numbers, `//` drops the fraction as Java does. `&&`, `||` and `!` become `and`, `or` and `not`.
 
 A for-each loop reads `for s in scores:`, and `for i in range(n):` counts 0 up to n - 1.
 

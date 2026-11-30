@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-kite (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/slicing-and-comprehensions/artifact.html",
+  "reviewedSha256": "66293bcbb6435188edc295289cc410f6279454e26011117160905d8080ff5401",
+  "artifactHashes": {
+    "artifact.html": "66293bcbb6435188edc295289cc410f6279454e26011117160905d8080ff5401",
+    "artifact.md": "5c1df3b4405124863d18149747accd528c910c1ed31f6f264126b73e980fa2d1",
+    "artifact.gift": "44b96578d46e8ccaa352a6b373fcb027893ad205e43e118fc01bf302c23a2e26"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-SLC-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/slicing-and-comprehensions/artifact.html",
+        "selector": "LESSON_EDITOR_COMPREHENSION.parseComp, filter branch (cond: expr() then comparison) and factor() '(' branch"
+      },
+      "claim": "E7 / E3; html-artifact-contract.md §5 Good-enough practice checks, rule 1; workflow.md §2.3 severity rule (correct code given a false reason is at least high). Activity 3 rejects a correct answer that this course's learners are likely to write, and gives a false reason. A Java developer writing the filter as `if (p > 10)` (correct Python, the habit carried over from Java's `if (...)`) gets 'Still needed: Close the parenthesis.' on both lines, for example `result = [p * 2 for p in prices if (p > 10)]` and `doubled = {p * 2 for p in prices if (p > 10)}`. The parenthesis is closed; the parser reads `(` as an arithmetic group and fails at `>`. CPython 3.14.0 runs that file and gives [24, 24, 60] and {24, 60}. The nudge sends the learner to look for a missing bracket that does not exist, so it is not a near-miss nudge. Tested by running the page's own adapter code, taken from the current bytes. Parenthesising the value, as in `[(p * 2) for ...]`, passes. Another correct variant gets an accurate nudge: extra `print(result)` / `print(doubled)` lines get 'This file holds three assignments', and the noscript text tells learners to print both values to compare. Current behaviour, recorded under pending items E2/E4 and not as this finding: every run that does not execute uses one of the two tries. In headless Chromium, a multi-line run (see C2-SME-SLC-02) followed by the print variant settled the activity as not finished (data-pep-settled=true, data-pep-completed=false). The checker still catches the core misconceptions: a missing filter, key: value in square brackets, and a list where a set or dict is asked for. E7 variant record, run against the page's own adapter. Pass: `[p * 2 for p in prices if p > 10]` with `{p * 2 for p in prices if p > 10}`; `[2*p for p in prices if 10 < p]` with `{p: p * 2 for p in prices if p > 10}`; `[p + p for p in prices if p * 2 > 20]` with `{p*2 for p in prices if p >= 11}`; renamed loop variables (`price`, `_`); `[(p * 2) for ...]`; no spaces; a trailing comment containing an apostrophe. Correct but given a false reason: `if (p > 10)` (this finding); a comprehension split over lines (C2-SME-SLC-02). Correct and honestly reported as outside the subset: extra print lines, `set(result)`, `{x for x in result}`, `if not p <= 10`, `if p > 10 and p < 100`. Core misconceptions that fail as they should: no filter (mismatch, [8, 24, 24, 60]); `[p: p*2 ...]` (Error, and CPython also raises SyntaxError); a list comprehension for doubled (asks for curly braces); `[p * 2 if p > 10 for p in prices]` (a 'Still needed' item; CPython raises SyntaxError).",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/datastructures.html",
+          "section": "5.1.3 List Comprehensions: \"A list comprehension consists of brackets containing an expression followed by a for clause, then zero or more for or if clauses.\"",
+          "retrievedAt": "2026-11-30T14:46:03Z",
+          "textSha256": "2a4d0a016d10582b9fd49e70030fddc45eb7fd52756b673b054ec9e5b187194e"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.2.3 Parenthesized groups: \"A parenthesized group is an expression enclosed in parentheses.\"",
+          "retrievedAt": "2026-11-30T14:46:03Z",
+          "textSha256": "835c0bb65a18bf4d12ab03abbf3f47a9a4cbaa2223890371f572e6d3982d0741"
+        }
+      ],
+      "recommendation": "In parseComp's filter branch, accept a parenthesised comparison: if the next token is `(`, parse expr(), an optional comparison, then `)`. The simplest way is to let factor() parse a comparison inside parentheses. Under §5 rule 2, a common form must pass; it may not be answered with 'not supported' or a near-miss. Ship the change with the E7 variant set above, run before and after. Optionally accept top-level print(result) / print(doubled) lines.",
+      "reviewedSha256": "66293bcbb6435188edc295289cc410f6279454e26011117160905d8080ff5401"
+    },
+    {
+      "id": "C2-SME-SLC-03",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/slicing-and-comprehensions/artifact.gift",
+        "selector": "::o1 last items:: (options code[4:] and code[-4:])"
+      },
+      "claim": "Wrong technical claim; the quiz marks a correct answer wrong. In `code = \"ABC-1234\"`, index 4 is '1' (A=0, B=1, C=2, '-'=3), so `code[4:]` is '1234', the same as the keyed answer `code[-4:]`. CPython 3.14.0 prints ['1234', '123', 'ABC-', '1234'] for the four options. The distractor feedback 'Position 4 is the hyphen, so this gives \"-1234\"' is false, so a learner who counts correctly is told they are wrong. The other three options are as stated. The other seven GIFT items were run on CPython and are correct.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/introduction.html",
+          "section": "3.1.2 Text (indexing): \"Strings can be indexed (subscripted), with the first character having index 0.\"",
+          "retrievedAt": "2026-11-30T14:46:03Z",
+          "textSha256": "af8867e2253e648682ab1867d887dfee0e7d40878172d678a2e30370f6c0509b"
+        }
+      ],
+      "recommendation": "Make the distractor truly wrong: replace `~code[4\\:]` with `~code[3\\:]` and its feedback with 'Position 3 is the hyphen, so this gives \"-1234\".' Re-check the answer order with the GIFT answer-order tool.",
+      "reviewedSha256": "44b96578d46e8ccaa352a6b373fcb027893ad205e43e118fc01bf302c23a2e26"
+    },
+    {
+      "id": "C2-SME-SLC-02",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/slicing-and-comprehensions/artifact.html",
+        "selector": "LESSON_EDITOR_COMPREHENSION.check (per-physical-line split, balance(), 'Unexpected indent' rule)"
+      },
+      "claim": "E7; html-artifact-contract.md §5: 'A simulator never shows behavior the real tool would not show: no invented error' and Good-enough rule 2 (a form the checker cannot read is reported as unsupported, never given a failure verdict); workflow.md §2.3 makes a failure verdict or false reason on correct code at least high. The simulator invents an error. The checker reads one physical line per statement. A valid comprehension split inside its brackets, such as `result = [p * 2` / `          for p in prices` / `          if p > 10]`, gets three Errors ('Close the [ bracket.' and twice 'Unexpected indent: top-level statements start at the first column.'). Output adds 'Python would reject this file before running any of it.' CPython 3.14.0 runs that file and gives [24, 24, 60]: implicit line joining makes it valid. This breaks the page's own promise that 'Error is used only where Python certainly rejects the code'. Beginners rarely split a comprehension this short, so the honest response may be 'unsupported' rather than a full pass, but it must not be an Error. Severity is high only because of the contract floor; the On the job card itself discusses long comprehensions.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "Implicit line joining: \"Expressions in parentheses, square brackets or curly braces can be split over more than one physical line without using backslashes.\"",
+          "retrievedAt": "2026-11-30T14:46:03Z",
+          "textSha256": "88fa41663dda35189ca32cc30e07428be33309d113525a886f1a53623b3a0b1d"
+        }
+      ],
+      "recommendation": "Join physical lines while a bracket is open before the per-line checks. Or, at minimum, report an open bracket followed by indented continuation lines as a 'limit' ('write each comprehension on one line in this practice editor'), never as an Error.",
+      "reviewedSha256": "66293bcbb6435188edc295289cc410f6279454e26011117160905d8080ff5401"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/slicing-and-comprehensions/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-slicing-and-comprehensions",
+        "status": "resolved",
+        "file": "python/python-fundamentals/slicing-and-comprehensions/artifact.html",
+        "reviewedSha256": "66293bcbb6435188edc295289cc410f6279454e26011117160905d8080ff5401",
+        "note": "Every activity's Your task now opens with a .pep-task-lead line and a numbered ol.steps list (Where to look / What to do or type / What to expect). Under the C2 path anatomy, completion is the reading column's activity-checks block, which F4 says must not be repeated in the task. Checked on the current bytes for all four activities. Activity 3 adds a 'Second edit' step for the doubled placeholder."
+      }
+    ]
+  }
+}

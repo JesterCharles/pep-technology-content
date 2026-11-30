@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-osprey (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+  "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1",
+  "artifactHashes": {
+    "artifact.html": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1",
+    "artifact.md": "fec0079f90eb421b39272a85d5f975aca2088f2c1c52149ab4c05616b653bf8b",
+    "artifact.gift": "665b6eaf4dfde4127a31530ed47b4b10e98d5354ae935c5c3331259c4fa7c6e6"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-SYN-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "#activity-3 fieldset 'Translate the Java for loop' (#for-code) / TOPIC.act 'for-run'"
+      },
+      "claim": "Standing rule 2, E3: the Activity 3 'Check translation' checker accepts only the regexes /^\\s*for\\s+i\\s+in\\s+range\\(\\s*5\\s*\\)\\s*:\\s*$/m and /^ {4}total\\s*\\+=\\s*i\\s*$/m. Driven in headless Chromium, these correct translations of the shown Java loop were all rejected with the error-styled 'Not yet: include for i in range(5): and indent total += i by four spaces.' and the feedback 'The bounded checker found a missing range bound, colon or indentation.': 'for i in range(0, 5):' (the form a Java developer maps from 'i = 0; i < 5' into the range(___) blank), 'for i in range(0, 5, 1):', a body of 'total = total + i', a body with a trailing comment ('total += i  # add i'), a two-space-indented body, and the one-line 'for i in range(5): total += i'. CPython 3.14 runs every one of them and gives the same total (10). The message is technically false for these inputs (nothing is missing), so a learner who wrote correct Python is told it is wrong. The Activity 2 editor on the same page accepts two-space indentation and 'steps = steps + 1', so the two activities also disagree.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/controlflow.html",
+          "section": "4.3. The range() Function",
+          "retrievedAt": "2026-11-30T14:48:44Z",
+          "textSha256": "1973ebea64e8e0a3e8427602c7ca8d9c64c54e2124e5adac1e279137d93d87f9"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/simple_stmts.html",
+          "section": "7.2.1. Augmented assignment statements",
+          "retrievedAt": "2026-11-30T14:48:44Z",
+          "textSha256": "dc1db2314c8b49a3b987e88682a5159d927c76d3c846a427fcbf7239f3f0bd73"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements",
+          "retrievedAt": "2026-11-30T14:48:44Z",
+          "textSha256": "45853be4f5b4380c16d2921a6dbccab4becd3d6b113cb678fa574f04bdbf234b"
+        }
+      ],
+      "recommendation": "Accept range(5), range(0, 5) and range(0, 5, 1), 'total += i' or 'total = total + i', any consistent indentation, a one-line suite and trailing comments; for anything else that is close, reply with an 'Almost' nudge naming the one detail instead of the missing-structure message.",
+      "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1"
+    },
+    {
+      "id": "C2-SME-SYN-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "#ped (describe.py lesson editor) / LESSON_EDITOR_PYTHON indentation pass (expectIndent)"
+      },
+      "claim": "Simulator fidelity, standing rule 2: the editor's limits panel says 'Error marks lines Python certainly rejects', but its indentation pass treats every if/elif/else/while/def line as opening an indented block even when a statement follows the colon. Valid code such as '    if steps == 0: return \"tiny\"' or '    else: return \"large\"' gets 'Error IndentationError: expected an indented block after the 'else' statement on line 10.' and 'Not run: 1 syntax error.'; CPython 3.14 compiles both and returns tiny/small/large. Severity basis: the starter already puts each return on its own line, so a learner has to restructure to hit this, but a Java developer porting 'if (steps == 0) return \"tiny\";' plausibly writes the one-line form, and the page then teaches that valid Python is an IndentationError. Secondary, lower plausibility because the Tab key inserts spaces: a file consistently indented with pasted tab characters gets the same false 'IndentationError: expected an indented block after the 'def' statement on line 1.', while CPython accepts it. Not a problem: the unmodified starter path flags the same five lines CPython rejects, then 'int n' after the def fix, then the / versus // result, and accepts //=, int(n / 2), type hints in the def, parentheses around conditions, 'not' and 'and'; the core misconception is caught.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements",
+          "retrievedAt": "2026-11-30T14:48:44Z",
+          "textSha256": "45853be4f5b4380c16d2921a6dbccab4becd3d6b113cb678fa574f04bdbf234b"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "2.1.8. Indentation",
+          "retrievedAt": "2026-11-30T14:48:44Z",
+          "textSha256": "f2b11c62f587ff1546961c180f5c396580b82109889889f9a70f95929468e203"
+        }
+      ],
+      "recommendation": "When a compound header has a statement after its colon, treat that statement as the suite and expect no indented block; for consistently tab-indented files, give only the existing 'Use spaces' note, not an Error.",
+      "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1"
+    },
+    {
+      "id": "C2-SME-SYN-03",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p (third paragraph); same sentence in artifact.md under 'Equality, identity and None'"
+      },
+      "claim": "Technical precision: 'Do not use is to compare strings or numbers: Python warns, and the answer depends on how objects happen to be stored' implies Python always warns. CPython emits the SyntaxWarning only when one operand is a literal ('name is not \"admin\"' warns; 'a is b' with two string variables does not, and that is the case that silently misbehaves). Verified on CPython 3.14: compiling 'if name is not \"admin\": pass' warns, compiling 'x is y' does not. The same sentence is in artifact.md.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/whatsnew/3.8.html",
+          "section": "Changes in Python behavior",
+          "retrievedAt": "2026-11-30T14:49:48Z",
+          "textSha256": "c83f78be8f2a7854298bcd543d874ac9ab8ff3cfb75602d08538881ec486bf6f"
+        }
+      ],
+      "recommendation": "Say 'Python warns when one side is a literal such as \"admin\" or 5, and even without a warning the answer depends on how objects happen to be stored', in both the HTML and the Markdown.",
+      "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/python-syntax-for-java-developers/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-python-syntax-for-java-developers",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1",
+        "note": "Ruled on the current bytes with the rule used in the prior rechecks (every hands-on activity gives location, action, observable result and a done signal in followable order, without supplying a reasoning answer). Every activity's Your task now opens with a .pep-task-lead line followed by an ol.steps list labelled \"Where to look\", \"What to do or type\" and \"What to expect\" (editor activities add \"If you get stuck\"); the done signal is the activity-checks block at the end of the reading column with its In progress/Done status, which the C2 checklist (F4) says must not be duplicated as a \"How to know done\" step. Clicked through in headless Chromium; no step states an answer."
+      },
+      {
+        "findingId": "pyf-sme-nojs-001",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "505b9eaa0f8116d1762aae690e279281378328d07e3320bc22de2a74e3292cc1",
+        "note": "Loaded the page in Chromium with javaScriptEnabled=false at 570 px: section.nojs-editor (Static editor exercise for describe.py, with the starter and the expected describe(1)/(10)/(100) results) is rendered and visible (bounding box about 620 px tall). It now sits in its own noscript in #activity-2, not under a hidden stage ancestor."
+      }
+    ]
+  }
+}

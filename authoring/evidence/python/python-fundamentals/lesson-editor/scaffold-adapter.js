@@ -54,10 +54,10 @@ function scan(src){
   if(stack.length)errors.push(problem(stack[stack.length-1].line,'error','Close each bracket and parenthesis you open.'));
   return {lines:lines,errors:errors};
 }
-function rule(indent,re,label,strings){return {indent:indent,re:re,label:label,strings:strings};}
+function rule(indent,re,label,strings,nudge){return {indent:indent,re:re,label:label,strings:strings,nudge:nudge};}
 var SHAPES={
   functions:[
-    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts(?:\s*:\s*[^,()]+)?\s*,\s*\*\*fields(?:\s*:\s*[^,()]+)?\s*,?\s*\)\s*->\s*(?:tuple|Tuple)(?:\[[^:]*\])?\s*:$/,'the annotated describe signature at top level'),
+    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts(?:\s*:\s*[^,()]+)?\s*,\s*\*\*fields(?:\s*:\s*[^,()]+)?\s*,?\s*\)\s*->\s*(?:tuple|Tuple)(?:\[[^:]*\])?\s*:$/,'the annotated describe signature at top level',null,function(c){if(!/->/.test(c)){return 'Add a return type hint after the closing parenthesis, before the colon.';}if(!/\*\s*parts/.test(c)||!/\*\*\s*fields/.test(c)){return 'Add the two collecting parameters that the return line names.';}if(!/room\s*:/.test(c)||!/nights\s*:/.test(c)){return 'Add a type hint on room and on nights; for nights, the hint goes before its default.';}return null;}),
     rule(4,/^return\s+room\s*,\s*nights\s*,\s*parts\s*,\s*fields$/,'the supplied return inside describe'),
     rule(0,/^values\s*=\s*\[[^\]]+\]$/,'the supplied values list at top level'),
     rule(0,/^options\s*=\s*\{[^}]+\}$/,'the supplied options dict at top level'),
@@ -72,8 +72,8 @@ var SHAPES={
     rule(4,/^try\s*:$/,'try inside reserve'),
     rule(8,/^if\s+requested\s*>\s*left\s*:$/,'the stock check inside try'),
     rule(12,/^raise\s+OutOfStock\s*\(.*S.*\)$/,'raise OutOfStock with a message',function(s){return s.length>=1&&s.some(function(x){return x.trim().length>0;});}),
-    rule(4,/^except\s+OutOfStock(?:\s+as\s+[A-Za-z_]\w*)?\s*:$/,'except OutOfStock aligned with try'),
-    rule(8,/^logger\.(?:exception\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*\)|error\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*,\s*exc_info\s*=\s*True\s*\))$/,'logger.exception inside the handler',function(s){return s.length>=1&&s[0].length>0;}),
+    rule(4,/^except\s+OutOfStock(?:\s+as\s+[A-Za-z_]\w*)?\s*:$/,'except OutOfStock aligned with try',null,function(c){if(/^except\s*(?:\(?\s*(?:Exception|BaseException)\b[^:]*)?:$/.test(c)){return 'Catch OutOfStock by name here: a bare except or except Exception would also hide unrelated bugs.';}return null;}),
+    rule(8,/^logger\.(?:exception\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*\)|error\s*\(\s*S(?:\s*,\s*[^=]+?)*\s*,\s*exc_info\s*=\s*True\s*\))$/,'logger.exception inside the handler',function(s){return s.length>=1&&s[0].length>0;},function(c){if(/^logger\.error\s*\(/.test(c)&&!/exc_info/.test(c)){return 'logger.error on its own leaves out the traceback: use logger.exception here, or pass exc_info=True.';}return null;}),
     rule(4,/^else\s*:$/,'else aligned with try'),
     rule(8,/^logger\.info\s*\(\s*S(?:\s*,\s*.+?)?\s*\)$/,'the supplied success action inside else'),
     rule(4,/^finally\s*:$/,'finally aligned with try'),
@@ -117,7 +117,8 @@ function validate(src,lesson){
   for(var i=0;i<shape.length;i++){
     var got=lines[i],want=shape[i];
     if(got.indent!==want.indent||!want.re.test(got.code)||(want.strings&&!want.strings(got.strings))){
-      return [problem(got.line,'limit','Expected here: '+want.label+'. If this line already does that another valid way, this practice editor does not recognise that form.')];
+      var nd=want.nudge?want.nudge(got.code):null;
+      return [problem(got.line,'limit',nd||('Expected here: '+want.label+'. If this line already does that another valid way, this practice editor does not recognise that form.'))];
     }
   }
   return [];
@@ -128,8 +129,8 @@ function make(spec){
     id:'python-scaffold',version:'3',language:'Python',
     kindLabels:{error:'Error',limit:'Still needed',hint:'Hint'},
     check:function(src){var problems=validate(src,lesson);return {problems:problems,program:String(src)};},
-    notRun:function(problems){return {status:problems.some(function(p){return p.kind==='error';})?'syntax':'limit',lines:['Not run: '+problems.length+' thing to fix'+(problems.length===1?'':'s')+' still open.','This practice editor checks only the parts of the supplied '+lesson+' file; this practice editor checks its structure and does not run it.'],summary:'Not run. '+problems.length+' things to fix.'};},
-    run:function(program,calls){var lines=['Your file has every required part, in the right place.','This practice editor checks the structure of your file; it does not run it.'].concat((calls&&calls.successLines)||[]);return {status:'pass',lines:lines,results:[],summary:'Scaffold complete. '+((calls&&calls.summary)||'Required Python structures found.')};}
+    notRun:function(problems){return {status:problems.some(function(p){return p.kind==='error';})?'syntax':'limit',lines:['Not run: '+problems.length+(problems.length===1?' thing to fix.':' things to fix.'),'This practice editor checks the structure of '+({functions:'functions.py',exceptions:'inventory.py',scripts:'summary.py',pytest:'test_seats.py'}[lesson]||'this file')+'; it does not run it.'],summary:'Not run. '+problems.length+(problems.length===1?' thing to fix.':' things to fix.')};},
+    run:function(program,calls){var lines=['Your file has every required part, in the right place.','This practice editor checks the structure of your file; it does not run it.'].concat((calls&&calls.successLines)||[]);return {status:'pass',lines:lines,results:[],summary:'File complete. '+((calls&&calls.summary)||'Required Python structures found.')};}
   };
 }
 return {id:'python-scaffold',version:'3',make:make,validate:validate};

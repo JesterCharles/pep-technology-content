@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-tern (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+  "reviewedSha256": "9dd26604e3d66b50b63b4d5cb20a561e6866142762cc1324899123b52a17551e",
+  "artifactHashes": {
+    "artifact.html": "9dd26604e3d66b50b63b4d5cb20a561e6866142762cc1324899123b52a17551e",
+    "artifact.md": "dee1be7ca341ad8f67eec4504cef539fc7321c75f62ff47e0542f8fdcd26f2ff",
+    "artifact.gift": "ea789014a49ea58bb42ae1efb3521e1a5fa9bd55e39b8aa57aba5ef1fcf592a1"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-SCR-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "selector": "inline script SHAPES.scripts (guard, stderr print and return rules); editor #sced and step text #activity-task-4"
+      },
+      "claim": "Standing rule 2 / E3: the scripts scaffold rejects working forms that this page and its quiz teach. (1) `sys.exit(2)` inside the missing-argument guard is rejected with \"Complete a non-zero result inside the missing-argument guard\". sys.exit(2) is the form Activity 2 teaches (\"`sys.exit(2)` ends the script with exit status 2\"), the cheat sheet repeats and the GIFT correct answer uses. CPython 3.14 gives the same usage line and exit status 2. The message implies the status is not non-zero, which is false. (2) `if len(sys.argv) < 2:` inside main is rejected as \"Complete the missing-argument guard\"; the GIFT correct answer uses `len(sys.argv) != 2`. (3) The step promises \"Any clear usage message passes\", yet a multi-argument usage print such as `print(\"Usage: python\", argv[0], \"SESSION\", file=sys.stderr)` is rejected, although it is the multi-argument style of Activity 2's own `print(\"Summary for session:\", argv[1])`. The step and the Activity 4 teaching do say \"return 2\" and use the argv parameter, so a careful learner writes the accepted form; that is why this is medium, not high. Core misconceptions are caught: return 0, a stdout print, an unguarded sys.exit, a guard that calls main() without sys.exit, and `len(argv) < 1` are all rejected. `len(argv) == 1`, `<= 1`, `!= 2` and `raise SystemExit(main(sys.argv))` pass.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/sys.html#sys.exit",
+          "section": "sys.exit([arg])",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "af182a4a6bc419f02a62baecb5a4ac0dba0a953dff3481e53ef9990873b19943"
+        },
+        {
+          "url": "https://docs.python.org/3/library/sys.html#sys.argv",
+          "section": "sys.argv",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "3f6211eddf946de5ccad5ce5e4ae4dff18e4c32ab5b7a9e7a06c63a33ab64f26"
+        }
+      ],
+      "recommendation": "Accept `sys.exit(<non-zero int>)` as an alternative to `return <non-zero int>` in the guard body, or give it a near-miss nudge: \"Almost: this exits with 2 too, but main should return 2 so the guard's sys.exit(main(sys.argv)) reports it.\" Give `len(sys.argv)` inside main a near-miss nudge to use the argv parameter. Either let the stderr print rule take extra positional arguments before `file=sys.stderr` or drop the \"Any clear usage message passes\" promise.",
+      "reviewedSha256": "9dd26604e3d66b50b63b4d5cb20a561e6866142762cc1324899123b52a17551e"
+    },
+    {
+      "id": "C2-SME-SCR-02",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "selector": "inline script TOPIC.run: `line.trim().split(/\\s+/)` for python3 summary.py; #v-argv"
+      },
+      "claim": "Simulator fidelity: the practice terminal splits on whitespace without honouring shell quotes. `python3 summary.py \"general extra\"` prints `Summary for session: \"general`, shows sys.argv as `['summary.py', '\"general', 'extra\"']` and ticks the \"Run it with a session name\" check. Real bash and CPython 3.14 give `['summary.py', 'general extra']` and print `Summary for session: general extra`. The activity's subject is what sys.argv holds, and the figure caption says outputs match real Python 3. The bash behaviour is grounded only in the CPython run, not in an official bash page.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/sys.html#sys.argv",
+          "section": "sys.argv",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "3f6211eddf946de5ccad5ce5e4ae4dff18e4c32ab5b7a9e7a06c63a33ab64f26"
+        }
+      ],
+      "recommendation": "Strip a matching pair of surrounding quotes and keep a quoted phrase as one argv item, or reply \"This practice terminal does not support quoted arguments\" instead of a wrong argv.",
+      "reviewedSha256": "9dd26604e3d66b50b63b4d5cb20a561e6866142762cc1324899123b52a17551e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/writing-and-running-script-files/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-writing-and-running-script-files",
+        "status": "resolved",
+        "file": "python/python-fundamentals/writing-and-running-script-files/artifact.html",
+        "reviewedSha256": "9dd26604e3d66b50b63b4d5cb20a561e6866142762cc1324899123b52a17551e",
+        "note": "Current bytes: every activity's Your task opens with a .pep-task-lead line and a numbered <ol class=\"steps\"> carrying Where to look / What to do or type / What to expect labels (Activity 2 adds a \"Last step\" line, Activity 4 \"If you get stuck\"); the completion criterion is the data-pep-activity-checks block at the end of the reading column, which the current contract uses instead of a fourth \"How to know done\" label (c2-sweep-checklist F4 forbids duplicating it; DESIGN.md Path anatomy \"Activity checks as a tracker\"). The four-label demand is no longer in DESIGN.md or html-artifact-contract.md, so the observable completion path the finding asked for is present."
+      }
+    ]
+  }
+}

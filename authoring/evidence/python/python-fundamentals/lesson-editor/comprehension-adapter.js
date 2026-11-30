@@ -78,7 +78,8 @@ function evalComp(c){var items=[],keys=[],vals={};
   if(c.kind==='dict'){return {kind:'dict',keys:keys,vals:keys.map(function(k){return vals[String(k)];})};}
   return {kind:c.kind,items:items};}
 function show(r){
-  if(r.kind==='list'){return '['+r.items.join(', ')+']';}
+  var py=function(x){return x===true?'True':x===false?'False':x;};
+  if(r.kind==='list'){return '['+r.items.map(py).join(', ')+']';}
   if(r.kind==='dict'){return '{'+r.keys.map(function(k,i){return k+': '+r.vals[i];}).join(', ')+'}';}
   if(!r.items.length){return 'set()';}
   return 'a set of '+r.items.length+' item'+(r.items.length===1?'':'s')+': '+r.items.slice().sort(function(a,b){return a-b;}).join(', ')+' (sorted here; a set has no display order to rely on)';}
@@ -89,6 +90,7 @@ function check(src){
   /* Join physical lines while a bracket is open, as Python does, so a comprehension may span several lines. */
   var logical=[],cur=null,depth=0;
   for(var n0=0;n0<raw.length;n0++){var t0=raw[n0],h0=t0.indexOf('#'),c0=h0<0?t0:t0.slice(0,h0);
+    if(cur&&/^[A-Za-z_]\w*\s*=(?!=)/.test(t0)){logical.push(cur);cur=null;depth=0;}
     if(cur){cur.text+=' '+c0.trim();}else{cur={n:n0,text:depth>0?c0:t0};}
     for(var k0=0;k0<c0.length;k0++){var ch0=c0[k0];if('([{'.indexOf(ch0)>=0){depth++;}else if(')]}'.indexOf(ch0)>=0){depth--;}}
     if(depth>0&&cur.text===t0){cur.text=c0;}

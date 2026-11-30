@@ -9,10 +9,10 @@
 <meta name="pep:topic-id" content="slicing-and-comprehensions">
 <meta name="pep:budget-minutes" content="13">
 <meta name="pep:source" content="authoring/evidence/python/python-fundamentals/slicing-and-comprehensions/sources.json">
-<meta name="lesson-editor-source" content="python-comprehension@1 sha256:36d21c1088f55f36142836c1460d1900da13c6b3f7e1a7e7c80e12ed1432220d">
+<meta name="lesson-editor-source" content="python-comprehension@1 sha256:640aa4c0f9bab170f2fc567604391bc3ffe1714be331328e59aca641521f104d">
 <meta name="lesson-editor-fragment" content="shell.css sha256:ee38fa200aa22d7d8b322615c82781eb3751bda99921985b5146184a13198bb8">
 <meta name="lesson-editor-fragment" content="shell.js sha256:9a94f105183cb5076a43caf858ca3e270dc515e6e4e48cc9bdf1d999506d3702">
-<meta name="lesson-editor-fragment" content="comprehension-adapter.js sha256:3becae71d4cdf75e446b426ba22c93ed39403ad03a8132e33c25a20e7bd86394">
+<meta name="lesson-editor-fragment" content="comprehension-adapter.js sha256:f6cb97c9def5093a31159adc8ba62782f34b0ce237b7895c53317364f2e98b19">
 <title>Slicing and comprehensions · Python Fundamentals for Java Developers</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -498,7 +498,7 @@ print(nums[1:3])</pre></figure>
           <p>Negative numbers count from the end: <code>-1</code> is the last item, so <code>s[-2:]</code> is the last two.</p>
           <p>A third number is the step: <code>s[::2]</code> takes every second item, and a step of <code>-1</code> walks backwards, so <code>s[::-1]</code> is a reversed copy. Slicing works on strings and lists and returns a same-type sequence value. A list slice is a new list; for immutable sequences such as strings, do not rely on object identity either way. Ordinary out-of-range slice bounds do not raise <code>IndexError</code>.</p>
         </div>
-        <section data-pep-where-fits aria-labelledby="a2-fits"><h2 id="a2-fits">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> A slice, or a loop over index numbers?</p><p data-pep-fit-good><strong>Use it when:</strong> You need one stretch of a list or string by position, such as the last ten log lines or the first page of results.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need the items that match a condition, not a position, such as every failed order; keep them by value with a comprehension, which Activity 3 teaches.</p><p data-pep-fit-work><strong>At work:</strong> Scripts that page through results or show the last few log lines use slices every day, and reviewers flag hand-written index loops that a slice would replace.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect quick questions such as “Reverse this string” or “What does <code>nums[-3:]</code> give?” Activity 2 practises both.</p></section>
+        <section data-pep-where-fits aria-labelledby="a2-fits"><h2 id="a2-fits">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> A slice, or a loop over index numbers?</p><p data-pep-fit-good><strong>Use it when:</strong> You need one stretch of a list or string by position, such as the last ten log lines or the first page of results.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need the items that match a condition, not a position, such as every failed order; keep them with a comprehension, one expression that builds a new list from the items that pass a test (Activity 3).</p><p data-pep-fit-work><strong>At work:</strong> Scripts that page through results or show the last few log lines use slices every day, and reviewers flag hand-written index loops that a slice would replace.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect quick questions such as “Reverse this string” or “What does <code>nums[-3:]</code> give?” Activity 2 practises both.</p></section>
         <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a2-checks"><h3 id="a2-checks">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
           <ul class="checks"><li data-goal="neg"><span>A negative start or stop that returns items</span></li><li data-goal="step2"><span>A step of 2</span></li><li data-goal="rev"><span>A full reversed copy</span></li></ul>
         </section>
@@ -869,7 +869,8 @@ function evalComp(c){var items=[],keys=[],vals={};
   if(c.kind==='dict'){return {kind:'dict',keys:keys,vals:keys.map(function(k){return vals[String(k)];})};}
   return {kind:c.kind,items:items};}
 function show(r){
-  if(r.kind==='list'){return '['+r.items.join(', ')+']';}
+  var py=function(x){return x===true?'True':x===false?'False':x;};
+  if(r.kind==='list'){return '['+r.items.map(py).join(', ')+']';}
   if(r.kind==='dict'){return '{'+r.keys.map(function(k,i){return k+': '+r.vals[i];}).join(', ')+'}';}
   if(!r.items.length){return 'set()';}
   return 'a set of '+r.items.length+' item'+(r.items.length===1?'':'s')+': '+r.items.slice().sort(function(a,b){return a-b;}).join(', ')+' (sorted here; a set has no display order to rely on)';}
@@ -880,6 +881,7 @@ function check(src){
   /* Join physical lines while a bracket is open, as Python does, so a comprehension may span several lines. */
   var logical=[],cur=null,depth=0;
   for(var n0=0;n0<raw.length;n0++){var t0=raw[n0],h0=t0.indexOf('#'),c0=h0<0?t0:t0.slice(0,h0);
+    if(cur&&/^[A-Za-z_]\w*\s*=(?!=)/.test(t0)){logical.push(cur);cur=null;depth=0;}
     if(cur){cur.text+=' '+c0.trim();}else{cur={n:n0,text:depth>0?c0:t0};}
     for(var k0=0;k0<c0.length;k0++){var ch0=c0[k0];if('([{'.indexOf(ch0)>=0){depth++;}else if(')]}'.indexOf(ch0)>=0){depth--;}}
     if(depth>0&&cur.text===t0){cur.text=c0;}

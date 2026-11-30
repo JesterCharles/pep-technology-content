@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-tern (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+  "reviewedSha256": "fa42b48a3239db20accc2209703578469d4f7df22c017284cac2ab52578c7be1",
+  "artifactHashes": {
+    "artifact.html": "fa42b48a3239db20accc2209703578469d4f7df22c017284cac2ab52578c7be1",
+    "artifact.md": "20fefe4da34383632f5efc057d953a908256540f487b657645c8e1a77315b3cf",
+    "artifact.gift": "b163a744e6899663875a1f400909a0c7cc0c196b77771352c971e620aacc53d3"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-EXC-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "selector": "inline script SHAPES.exceptions (rules for raise OutOfStock(S), logger.exception(S), logger.info(S), logger.debug(S)); editor #exed in #activity-4"
+      },
+      "claim": "Standing rule 2 / E3, E5: the Activity 4 scaffold rejects correct Python that the page itself teaches. Each logger rule accepts exactly one string literal and nothing else, so `logger.exception(\"could not reserve %d\", requested)`, `logger.info(\"reserved %d\", requested)` and `logger.debug(\"reserve done for %d\", requested)` in their supplied blocks are rejected. That is the exact form of Activity 3's own inventory.py, `logger.exception(\"could not parse %r\", text)`, and the step text invites arguments (\"calling `logger.exception(...)`\"). The same single-literal rule rejects a computed raise message: `raise OutOfStock(\"only \" + str(left) + \" left\")` (the Java-style concatenation in Activity 5) or `raise OutOfStock(\"only %d left\" % left)`. Only an f-string or plain literal passes. I ran each through the page's own validate() and through Playwright on the live editor (570 px); each gets a Still needed problem such as \"Ln 12 Still needed Complete logger.exception inside the handler in its supplied position and indentation.\" That tells the learner to complete a line that is already complete and correctly placed, so it is not a near-miss nudge. CPython 3.14 confirms the %-args call logs at ERROR with the traceback (the page's own app.py run). Core misconceptions are still caught: bare except:, except Exception:, logger.error without exc_info, print in the handler, raise without a message and return OutOfStock(...) are all rejected.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/logging.html#logging.Logger.exception",
+          "section": "Logger Objects: Logger.exception()",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "d3cb0d83577b58963bd211e553d72544f4dd72ffda58defbfa0a998706a3ece2"
+        },
+        {
+          "url": "https://docs.python.org/3/library/logging.html#logging.Logger.debug",
+          "section": "Logger Objects: Logger.debug() (msg and args merged with the string formatting operator)",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "a96bee1e4417be5248f114d7b87396f283830585521ee6e023268a1836981e30"
+        }
+      ],
+      "recommendation": "Widen the three logger rules to accept one leading string literal followed by optional comma-separated arguments (for example `^logger\\.exception\\s*\\(\\s*S\\s*(?:,[^=]+)?\\)$`, applied the same way to info and debug), keeping the check that the first argument is a non-empty literal. Let the raise rule accept any non-empty argument expression that contains a string literal, so concatenation and %-formatting pass while `raise OutOfStock()` still fails.",
+      "reviewedSha256": "fa42b48a3239db20accc2209703578469d4f7df22c017284cac2ab52578c7be1"
+    },
+    {
+      "id": "C2-SME-EXC-02",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "selector": "#activity-3 [data-pep-anecdote-map]"
+      },
+      "claim": "Technical accuracy: the anecdote's mapping says messages below the level \"are still written but are not shown\". The teaching paragraph above it says messages below the threshold \"are dropped\", and the logging HOWTO says only events at or above the level are tracked. A record below the threshold is discarded before any handler sees it; it is not written anywhere. The newsroom story (\"those stay in the notebook\") reinforces the wrong picture of a hidden log that still holds the low-level messages.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/howto/logging.html",
+          "section": "Basic Logging Tutorial: When to use logging (default level WARNING; only events at or above it are tracked)",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "876b6ed6f21b0f272a7053570a2d0d7e8da41c0be474011ed6aefb6bd05615a5"
+        }
+      ],
+      "recommendation": "Change the mapping sentence to \"the debug and info calls stay in the code, but below the threshold their messages are dropped, not stored\", and adjust the story so the minor items are not kept in a notebook.",
+      "reviewedSha256": "fa42b48a3239db20accc2209703578469d4f7df22c017284cac2ab52578c7be1"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/exceptions-and-logging/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-exceptions-and-logging",
+        "status": "resolved",
+        "file": "python/python-fundamentals/exceptions-and-logging/artifact.html",
+        "reviewedSha256": "fa42b48a3239db20accc2209703578469d4f7df22c017284cac2ab52578c7be1",
+        "note": "Current bytes: every activity's Your task opens with a .pep-task-lead line and a numbered <ol class=\"steps\"> carrying Where to look / What to do or type / What to expect labels (Activity 4 adds \"If you get stuck\"); the completion criterion is the data-pep-activity-checks block at the end of the reading column, which the current contract uses instead of a fourth \"How to know done\" label (c2-sweep-checklist F4 forbids duplicating it; DESIGN.md Path anatomy \"Activity checks as a tracker\"). The four-label demand is no longer in DESIGN.md or html-artifact-contract.md, so the observable completion path the finding asked for is present."
+      }
+    ]
+  }
+}
