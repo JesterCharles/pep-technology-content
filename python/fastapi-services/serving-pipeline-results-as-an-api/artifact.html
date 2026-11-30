@@ -314,8 +314,8 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 def read_report(report_id: int):
     return {&quot;id&quot;: report_id, &quot;sku&quot;: &quot;A&quot;, &quot;email&quot;: &quot;a@x.org&quot;}</code></pre>
 <fieldset class="pep-options"><legend>What does <code>GET /reports/1</code> return?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;}</code></span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;, &quot;email&quot;: &quot;a@x.org&quot;}</code></span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;, &quot;email&quot;: &quot;a@x.org&quot;}</code></span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;}</code></span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">A 500, because the dict has an extra key</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">A 422, because the response is invalid</span></label>
 </fieldset>
@@ -338,7 +338,8 @@ def read_report(report_id: int):
 <section class="pep-teach" data-pep-teaching>
 <h3>Read-only endpoints with limited fields</h3>
 <p>Serving results means read-only <code>GET</code> routes over tables your pipeline has already loaded. <code>response_model</code> limits what leaves, so internal columns stay internal, even if your query returns them.</p>
-<p>Page with <code>limit</code> and <code>offset</code> query parameters, and bound them with <code>Query</code>, so one request cannot ask for everything. Pass them to SQL as parameters: <code>LIMIT %s OFFSET %s</code>. For one record that does not exist, raise <code>HTTPException(status_code=404, detail=&quot;...&quot;)</code>.</p>
+<p>In Spring Boot, a DTO kept internal columns out and <code>Pageable</code> carried page and size; <code>response_model</code> and <code>limit</code>/<code>offset</code> do those jobs here.</p>
+<p>Page with <code>limit</code> and <code>offset</code> query parameters, and bound them with <code>Query</code> (<code>ge=1</code> means at least 1, <code>le=100</code> at most 100; a value outside gets 422), so one request cannot ask for everything. Pass them to SQL as parameters: <code>LIMIT %s OFFSET %s</code>. For one record that does not exist, raise <code>HTTPException(status_code=404, detail=&quot;...&quot;)</code>.</p>
 <pre class="pep-code"><code>@app.get(&quot;/results&quot;, response_model=list[ResultOut])
 def list_results(limit: int = Query(20, ge=1, le=100),
                  offset: int = Query(0, ge=0)):
@@ -376,10 +377,10 @@ def list_results(limit: int = Query(20, ge=1, le=100),
 <noscript data-section-skip><p>Console over five result rows with ids 1 to 5. limit and offset select a slice: limit 2, offset 2 returns ids 3 and 4. limit below 1 returns 422 with type greater_than_equal. Without a response model, each row also shows an email field. A missing id returns 404 with the detail Result not found.</p></noscript><div data-interaction="mcq" data-static-alt="Question: predict which rows limit 2 and offset 2 return from ids 1 to 5.">
 
 <fieldset class="pep-options"><legend>With ids 1 to 5, what does <code>GET /results?limit=2&amp;offset=2</code> return?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The rows with ids 3 and 4</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The row with id 2 only</span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The rows with ids 2 and 3</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The rows with ids 1 and 2</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The row with id 2 only</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The rows with ids 3 and 4</span></label>
 </fieldset>
 
 <div class="pep-actions pep-js-only"><button class="pep-btn pep-btn--primary" type="button" id="a2-check" data-pep-submit data-pep-check>Check answer</button></div>
@@ -528,10 +529,10 @@ print(client.get(&quot;/results/1&quot;).json())
 print(client.get(&quot;/results/2&quot;).status_code)
 app.dependency_overrides.clear()</code></pre>
 <fieldset class="pep-options"><legend>With <code>read_result</code> from Activity 3, what prints?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;}</code> then <code>404</code>, with no database needed</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;, &quot;email&quot;: &quot;a@x.org&quot;}</code> then <code>404</code></span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">A connection error, because <code>get_db</code> still opens PostgreSQL</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>{&quot;id&quot;: 1, &quot;sku&quot;: &quot;A&quot;}</code> then <code>200</code></span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A connection error, because <code>get_db</code> still opens PostgreSQL</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>{'id': 1, 'sku': 'A', 'email': 'a@x.org'}</code> then <code>404</code></span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text"><code>{'id': 1, 'sku': 'A'}</code> then <code>404</code>, with no database needed</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>{'id': 1, 'sku': 'A'}</code> then <code>200</code></span></label>
 </fieldset>
 <fieldset class="pep-options"><legend>How sure are you?</legend><div class="pep-confidence">
 <label class="pep-option"><input type="radio" name="a4-conf" value="low" data-pep-task-control data-pep-lock><span class="pep-option__text">Guessing</span></label>
@@ -566,7 +567,7 @@ def list_results(limit: int = Query(20, ge=1, le=100),
 raise HTTPException(status_code=404, detail=&quot;Not found&quot;)
 app.dependency_overrides[get_db] = lambda: FakeDb()</code></pre></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04</strong> against these official pages.</p>
 <ul><li><a href="https://fastapi.tiangolo.com/tutorial/response-model/" rel="noopener">FastAPI: Response model</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/handling-errors/" rel="noopener">FastAPI: Handling errors</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/dependencies/" rel="noopener">FastAPI: Dependencies</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/testing/" rel="noopener">FastAPI: Testing</a></li><li><a href="https://www.postgresql.org/docs/current/sql-select.html" rel="noopener">PostgreSQL: SELECT (LIMIT and OFFSET)</a></li></ul>
 </details>
 </section>
@@ -604,8 +605,8 @@ app.dependency_overrides[get_db] = lambda: FakeDb()</code></pre></details>
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"FastAPI filters the returned data through the response model, so the extra key is dropped."},{"k":"b","right":false,"why":"That is what happens with no response model. The declared model limits the output."},{"k":"c","right":false,"why":"Extra keys are ignored on the way out. A missing or wrong-typed declared field is what causes a failure."},{"k":"d","right":false,"why":"422 describes bad client input, not your response."}],  },
-{ kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"Offset 2 skips ids 1 and 2, then limit 2 takes the next two."},{"k":"b","right":false,"why":"Offset counts rows to skip, so 2 means start after the second row."},{"k":"c","right":false,"why":"That is offset 0. Offset 2 skips those."},{"k":"d","right":false,"why":"Limit is how many rows to return, not which id."}], needTouch: "Press Send request in the console at least once, then choose.",model: (api) => {
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"That is what happens with no response model. The declared model limits the output."},{"k":"b","right":true,"why":"FastAPI filters the returned data through the response model, so the extra key is dropped."},{"k":"c","right":false,"why":"Extra keys are ignored on the way out. A missing or wrong-typed declared field is what causes a failure."},{"k":"d","right":false,"why":"422 describes bad client input, not your response."}],  },
+{ kind: "explore", confidence: false, options: [{"k":"a","right":false,"why":"Limit is how many rows to return, not which id."},{"k":"b","right":false,"why":"Offset counts rows to skip, so 2 means start after the second row."},{"k":"c","right":false,"why":"That is offset 0. Offset 2 skips those."},{"k":"d","right":true,"why":"Offset 2 skips ids 1 and 2, then limit 2 takes the next two."}], needTouch: "Press Send request in the console at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const rows = [1, 2, 3, 4, 5].map(id => ({ id, sku: 'S' + id, email: 'user' + id + '@x.org' }));
         const view = r => (q('#sv-model').checked ? { id: r.id, sku: r.sku } : r);
@@ -636,21 +637,38 @@ app.dependency_overrides[get_db] = lambda: FakeDb()</code></pre></details>
           if (!/response_model\s*=\s*ResultOut\b/.test(d[2] || '')) T.bad('Add response_model=ResultOut, so only declared fields are returned.', /@app\.get/);
         }
         if (/@app\.(post|put|patch|delete)/.test(c)) T.bad('This endpoint is read-only: use GET.', /@app\.(post|put|patch|delete)/);
-        const check = /if\s+(row\s+is\s+None|not\s+row)\s*:\s*(?:\n\s+)?raise\s+HTTPException\s*\(([^)]*)\)/.exec(c);
+        /* Find the missing-row check and the first raise HTTPException(...) anywhere in its body. Arguments are read up to
+           the matching parenthesis, skipping strings, so a detail with brackets or an apostrophe stays whole. */
+        const readArgs = (s, at) => { let d = 1, q = '', out = ''; for (let k = at; k < s.length; k++) { const ch = s[k]; if (q) { out += ch; if (ch === '\\') { out += s[++k] || ''; continue; } if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") { q = ch; out += ch; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) { d--; if (!d) return out; } out += ch; } return null; };
+        const splitArgs = s => { const parts = []; let d = 0, q = '', cur = ''; for (let k = 0; k < s.length; k++) { const ch = s[k]; if (q) { cur += ch; if (ch === '\\') { cur += s[++k] || ''; continue; } if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; if (ch === ',' && !d) { parts.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) parts.push(cur.trim()); return parts; };
+        const srcLines = c.split('\n');
+        let check = null;
+        for (let i = 0; i < srcLines.length && !check; i++) {
+          const m = /^(\s*)if\s+(?:row\s+is\s+None|not\s+row)\s*:\s*(.*)$/.exec(srcLines[i]);
+          if (!m) continue;
+          let body = m[2];
+          for (let j = i + 1; j < srcLines.length; j++) { const L = srcLines[j]; if (!L.trim()) continue; if (/^\s*/.exec(L)[0].length <= m[1].length) break; body += '\n' + L; }
+          const rm = /raise\s+HTTPException\s*\(/.exec(body);
+          if (rm) { const args = readArgs(body, rm.index + rm[0].length); if (args !== null) check = [null, null, args]; }
+        }
         if (/return\s+None/.test(c)) T.bad('Returning None does not tell the client the record is missing. Raise instead.', /return\s+None/);
         if (!check) T.bad('After the fetch, check for a missing row and raise HTTPException.', /fetch_result/);
         else if (!/status_code\s*=\s*(?:404|status\.HTTP_404_NOT_FOUND)/.test(check[2]) && !/^\s*404\b/.test(check[2])) T.bad('A missing record should be status 404.', /raise/);
-        const detail = check && (/detail\s*=\s*[fF]?["']([^"']+)["']/.exec(check[2]) || /^\s*404\s*,\s*[fF]?["']([^"']+)["']/.exec(check[2]));
+        const hArgs = check ? splitArgs(check[2]) : [];
+        const detailExpr = check ? ((hArgs.find(a => /^detail\s*=/.test(a)) || '').replace(/^detail\s*=\s*/, '') || (hArgs[1] && !/=/.test(hArgs[1]) ? hArgs[1] : '')) : '';
+        const lit = /^([fF]?)(?:"([^"]*)"|'([^']*)')$/.exec(detailExpr);
+        const shown = lit ? JSON.stringify((lit[2] !== undefined ? lit[2] : lit[3]).replace(/\{\s*result_id\s*\}/g, lit[1] ? '9' : '{result_id}')) : '<your detail message>';
+        const detail = check && detailExpr ? [null, shown] : null;
         if (check && !detail) T.bad('Add a detail message, so the client knows what is missing.', /raise/);
         if (!/return\s+row\b/.test(c)) T.bad('Keep return row after the check.', /return/);
         const pass = !T.hard() && !!d && !!check && !!detail;
         return {
           problems: T.problems, pass,
-          output: pass ? 'Simulated with responses recorded from FastAPI:\nGET /results/1 -> 200 {"id": 1, "sku": "A"}     (email filtered by ResultOut)\nGET /results/9 -> 404 {"detail": "' + detail[1] + '"}' : 'No trace: fix the items under Problems first.',
+          output: pass ? 'Simulated with responses recorded from FastAPI:\nGET /results/1 -> 200 {"id": 1, "sku": "A"}     (email filtered by ResultOut)\nGET /results/9 -> 404 {"detail": ' + detail[1] + '}' : 'No trace: fix the items under Problems first.',
           why: pass ? 'Clients get only the declared fields, and a clear 404 for a missing record.' : 'The route does not match the checks yet; see Problems.',
         };
       }, },
-{ kind: "choice", confidence: true, options: [{"k":"a","right":true,"why":"The fake supplies the row, the response model drops email, and None becomes your 404."},{"k":"b","right":false,"why":"The response model still applies under an override, so email is removed."},{"k":"c","right":false,"why":"The override means get_db is not called."},{"k":"d","right":false,"why":"The fake returns None for 2, which your check turns into 404."}],  }] };
+{ kind: "choice", confidence: true, options: [{"k":"a","right":false,"why":"The override means get_db is not called."},{"k":"b","right":false,"why":"The response model still applies under an override, so email is removed."},{"k":"c","right":true,"why":"The fake supplies the row, the response model drops email, and None becomes your 404."},{"k":"d","right":false,"why":"The fake returns None for 2, which your check turns into 404."}],  }] };
   const SPEC = window.PEP_SPEC;
   let current = 1;
   let unlocked = 1;

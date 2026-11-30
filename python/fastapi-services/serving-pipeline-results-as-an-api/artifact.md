@@ -12,7 +12,9 @@
 
 Serving results means read-only `GET` routes over tables your pipeline has already loaded. `response_model` limits what leaves, so internal columns stay internal, even if your query returns them.
 
-Page with `limit` and `offset` query parameters, and bound them with `Query`, so one request cannot ask for everything. Pass them to SQL as parameters: `LIMIT %s OFFSET %s`. For one record that does not exist, raise `HTTPException(status_code=404, detail="...")`.
+In Spring Boot, a DTO kept internal columns out and `Pageable` carried page and size; `response_model` and `limit`/`offset` do those jobs here.
+
+Page with `limit` and `offset` query parameters, and bound them with `Query` (`ge=1` means at least 1, `le=100` at most 100; a value outside gets 422), so one request cannot ask for everything. Pass them to SQL as parameters: `LIMIT %s OFFSET %s`. For one record that does not exist, raise `HTTPException(status_code=404, detail="...")`.
 
 ```
 @app.get("/results", response_model=list[ResultOut])
@@ -98,7 +100,7 @@ app.dependency_overrides[get_db] = lambda: FakeDb()
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04 against these official pages.
 
 - FastAPI: Response model
 - FastAPI: Handling errors

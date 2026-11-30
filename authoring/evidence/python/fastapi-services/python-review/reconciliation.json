@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-python module author (Claude Opus 5.5; authored the C2 re-author and correction loop; did not decide)",
+  "decidedBy": "reconciler-turnstone (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged",
+  "reviewedPath": "python/fastapi-services/python-review/artifact.html",
+  "reviewedSha256": "dbbf86fa29e4c9cc31e9e6ca522f029fa93fc2fadc3ba1535c03de311e003d85",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-REV-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Verified on the bytes: every radio question in the module (12 of 12) has PEP_SPEC options[0].right === true and the key in slot A. The author's suggested tool cannot do this: authoring/tools/html/answer-order.mjs parses only page-build sources with <div class=\"opts\"> / <label class=\"opt\"> blocks (its header and OPTS/LABEL regexes), these pages use fieldset.pep-options / label.pep-option, contain zero class=\"opts\" blocks, and the module has no page-build directory; T26 (ENFORCE_POSITION=false) gets its page banks from answer-order.mjs loadPages(), which lists only authoring/evidence/*/*/page-build/src/*.body.html, so it does not report these pages either. The critic's \"move only the label blocks\" is also wrong here: each label carries a visible key span (pep-option__key A-D) and data-opt/value letters, and the engine prints `The correct answer is ${right.k.toUpperCase()}` and `${o.k.toUpperCase()}: why`, so moving labels scrambles the visible letters or makes the reveal name the wrong row. Fix (by hand, in scope): leave k, value, data-opt and the key spans positional (A-D in order); swap the option TEXT between slots and move the matching right flag and why string in PEP_SPEC with it; update the topic's authoring/evidence/python/fastapi-services/<topic>/qa-paths.json success and wrong routes, which select input[name=\"aN-opt\"][value=\"a\"] as correct and value=\"b\" as wrong (23 value selectors per file), to the new correct and a still-wrong value; no noscript text in the four pages names an option letter at 1af6eed4 (grepped); keep it that way. Module position plan (3 of each letter across the 12 questions): fastapi-routes a1->C, a2->B, a4->A; serving a1->B, a2->D, a4->C; calling-the-spring-boot a1->D, a2->A, a4->B; python-review a1->C, a2->D, a3->A. Length cue: make the key not strictly the longest by trimming the key (preferred: it saves timed words) rather than lengthening distractors. Regenerate artifact.md with the exporter; artifact.gift is unaffected. Tooling follow-up (outside a module branch): answer-order.mjs and T26 do not cover path-anatomy fieldset markup. This page: a2 key 70 chars vs 45/30/46 and a3 72 vs 51/49/30 are strictly longest; trim them. Positions: a1->C, a2->D, a3->A.",
+      "file": "python/fastapi-services/python-review/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-REV-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Reproduced via PEP_SPEC.activities[3].run: `seen = seen if seen is not None else []` FAIL with \"Error line 3: Inside the function, make a new list when seen is None. Test with is None, so a passed empty list is kept.\" (false). Same defect as C2-SME-REV-01; one fix spec there.",
+      "file": "python/fastapi-services/python-review/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-REV-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Verified: Activity 1 says \"treat a wrong answer as a pointer to what to revisit\", but with JavaScript on no feedback names a topic; the Revisit names sit only in the noscript fallbacks and in the cheat sheet, which is inside section[data-pep-recap], hidden until the page is complete (recap.hidden = lesson.dataset.pepComplete !== 'true'), so it cannot help during the activities. Fix: append the noscript's revisit pointer to the CORRECT option's why in PEP_SPEC for each choice activity (it shows on \"Correct.\" and in the reveal list), with a neutral label because that why is also the body of the \"Correct.\" verdict: a1 \"Taught in Mutability and aliasing.\", a2 \"Taught in Exceptions and logging and in Testing with pytest.\", a3 \"Taught in Cleaning and validating records with Pydantic and type hints.\"; add \"Taught in Mutability and aliasing.\" to the editor's settled text. In the cheat sheet, use each earlier topic's full title in the Revisit cells. Plain-text names only: no artifact in the repository links across modules (no href=\"../../\"); same-module links are optional. These strings are JavaScript feedback or inside data-section-skip, so timed words barely change (review headroom is 0.65 min).",
+      "file": "python/fastapi-services/python-review/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-REV-04",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Verified: details[data-pep-sources] > p reads \"Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.\", and the merged practice-feedback-policy.md line 25 names \"review pending\" as authoring metadata that is not learner text. The sentence is page-owned (no tool or component emits it; python-fundamentals on main has no such clause). Fix: change the sentence to \"Sources checked on 2026-11-04 against these official pages.\" in artifact.html and regenerate artifact.md with the exporter (T18 byte-exact); review state stays in topic.json freshness. The disclosure carries data-section-skip, so this changes no timed words.",
+      "file": "python/fastapi-services/python-review/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-REV-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Reproduced (see C2-EDU-REV-02). On failure, Output also shows the shared-default trace (\"add_record(\\\"b\\\") -> ['a', 'b']\") for code that does not share a list. Probe also found `if seen == None: seen = []` FAIL with the same \"Test with is None\" error: it behaves correctly (PEP 8 prefers `is`), so under guardrail (a) it must not fail. Fix in PEP_SPEC.activities[3].run: also accept `seen = seen if seen is not None else ([] | list())`; accept `if seen == None:` as passing with a kind 'hint' Note (\"Prefer is None: == can be overridden.\"), since hints do not count in T.hard(); show the shared-default trace only when the default is still [] or list(), otherwise \"No trace: fix the items under Problems first.\" Must-pass after (run against the page's own run()): mirrored ternary; `if seen == None:` (with Note); canonical `if seen is None: seen = []`; regression: `[] if seen is None else seen`, `seen = list()`, `seen: list[str] | None = None`, and every other variant the SME recorded as passing (Optional[list[str]] = None, the one-line if, -> list, a docstring first, a blank line or comment inside the if). Must-fail: default `[]` kept (core misconception), `if not seen:`, `seen = seen or []`.",
+      "file": "python/fastapi-services/python-review/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-REV-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 1af6eed4] Verified: the card's In interviews row names two probes (\"Walk me through how you would debug wrong data showing up in an API\" or \"a question about a list default shared across calls\"), but topic.json career.interviewProbe holds only the first. DESIGN.md (Path anatomy, On the job) says the career object mirrors the page's first card; the same mismatch was accepted in python-fundamentals (C2-EDU-MOD-06). Fix: set career.interviewProbe to mirror both probes on the card, then regenerate module.lock.json with authoring/tools/pep lock. No learner-page change, no timing effect.",
+      "file": "authoring/catalog/python/fastapi-services/python-review/topic.json"
+    }
+  ]
+}

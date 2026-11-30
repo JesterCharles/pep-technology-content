@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-harrier (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/fastapi-routes/artifact.html",
+  "reviewedSha256": "90ded450eb695fed188e2613468037a1f598cae77c931dd7dc20d9d7cf686bd6",
+  "artifactHashes": {
+    "artifact.html": "90ded450eb695fed188e2613468037a1f598cae77c931dd7dc20d9d7cf686bd6",
+    "artifact.md": "b77a08e9e93f0332b683f6573ab7656eb9c7373157e9e223be1e501b54505d92",
+    "artifact.gift": "f1ac3f6b219dd2b4d5b8325bd32cac25dc45e3008752136ea03e67c3a636f302"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-RTE-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/fastapi-routes/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run (params = g[2].split(',')); editor #a3-code in #activity-3"
+      },
+      "claim": "E7, E3, E5: the Activity 3 checker splits the GET signature on every comma, including commas inside brackets, so two correct declarations of an optional `limit` defaulting to 10 are rejected. `def read_item(item_id: int, limit: Annotated[int, Query()] = 10):` (the form FastAPI's own tutorial recommends) and `def read_item(item_id: int, limit: int = Query(default=10, ge=1)):` (the documented \"Alternative (old)\" form with a bound) both fail, while `limit: int = Query(10)` and `Query(default=10)` pass, so the checker already means to accept Query. On the page, the run shows \"Try again. The routes do not match the checks yet; see Problems.\", uses one of the two attempts, and Problems says \"Error line 10: Declare limit: int = 10, which makes it optional with a default of 10.\" That reason is false for code that is already optional with a default of 10, and line 10 is the decorator, not the def line the learner would edit. The generic note \"valid code written another way may not be recognised here\" softens this but does not cancel the false Problems line. Neither form is taught on this page or earlier in the course, so this is not high. Variants tried (pass expected / got): baseline, async def, `int | None = 10`, `Query(10)`, `status.HTTP_201_CREATED`, response_model plus status_code, multi-line signature with trailing comma, `-> dict`, single quotes, multi-line decorator, keyword-only `*` all pass; Annotated, `Query(default=10, ge=1)`, `Annotated[int, Query(ge=1, le=100)]` and `@app.get(path=...)` fail. Core misconceptions still caught: `item_id: str`, missing `status_code=201`, `limit` with no default, `item: dict`. The checker was exercised by calling window.PEP_SPEC.activities[i].run(code) in headless Chromium on the file:// page. I also confirmed the visible result by clicking through the page at 570 px for the Annotated variant. (Method: FastAPI, Pydantic and httpx are not installed on this machine and no packages were downloaded for this review, so library behaviour was checked against the live documentation cited; pure-Python behaviour was run on CPython 3.14.0 at C:Python314python.exe.)",
+      "evidence": [
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/",
+          "section": "Query Parameters and String Validations: Advantages of Annotated (\"Using Annotated is recommended instead of the default value in function parameters, it is better for multiple reasons.\")",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "c6b0def79c8388502505cefc76225103e16a40bb5541e139b359d2616170d726"
+        },
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/",
+          "section": "Query Parameters and String Validations: Alternative (old): Query as the default value (\"Prefer to use the Annotated version if possible.\")",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "dcf55bc462c66b78d55ee094077571307066fa772f63b6399e2102e1fd41448b"
+        }
+      ],
+      "recommendation": "Split the parameter list only at top-level commas (track ( and [ depth), then accept `limit: Annotated[int, Query(...)] = 10` and `limit: int = Query(10 | default=10, <keyword constraints>)` alongside the plain forms. Point the limit message at the def line. If a declaration still is not recognised, say the editor does not recognise that form instead of telling the learner to declare what is already declared.",
+      "reviewedSha256": "90ded450eb695fed188e2613468037a1f598cae77c931dd7dc20d9d7cf686bd6"
+    }
+  ]
+}

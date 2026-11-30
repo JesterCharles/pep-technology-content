@@ -314,9 +314,9 @@ app = FastAPI()
 def read_order(order_id: int):
     return {&quot;id&quot;: order_id}</code></pre>
 <fieldset class="pep-options"><legend>What does <code>GET /orders/abc</code> return?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">422, with a body naming the path parameter and the problem</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">404, because no such order exists</span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">500, because <code>int(&quot;abc&quot;)</code> crashes the function</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">404, because no such order exists</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">422, naming the parameter and the problem</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">200, with <code>{&quot;id&quot;: &quot;abc&quot;}</code></span></label>
 </fieldset>
 
@@ -338,6 +338,7 @@ def read_order(order_id: int):
 <section class="pep-teach" data-pep-teaching>
 <h3>Signatures declare the interface</h3>
 <p>A decorator binds a method and path to a function. A name in the path is a path parameter. Any other simple parameter is a query parameter, required unless it has a default. A parameter typed as a Pydantic model is the JSON request body.</p>
+<p>In Spring Boot these were <code>@PathVariable</code>, <code>@RequestParam</code> and <code>@RequestBody</code>, and a failed <code>@Valid</code> check answered 400.</p>
 <p>FastAPI validates all of them before your function runs. A failure returns 422 with a <code>detail</code> list, where <code>loc</code> says where the problem is, such as <code>[&quot;query&quot;, &quot;limit&quot;]</code>. Run locally with <code>fastapi dev main.py</code>, then browse the docs at <code>/docs</code>.</p>
 <pre class="pep-code"><code>class OrderIn(BaseModel):
     sku: str
@@ -385,8 +386,8 @@ def create_order(order: OrderIn): ...</code></pre>
 <noscript data-section-skip><p>Request console with responses recorded from FastAPI. GET /orders/7?limit=3 returns 200. GET /orders/abc returns 422 with loc path, order_id. GET /orders/7?limit=x returns 422 with loc query, limit. POST /orders with a body of sku A and qty &quot;2&quot; returns 201 with qty 2. POST /orders with no qty returns 422 with loc body, qty. DELETE /orders/7 returns 405.</p></noscript><div data-interaction="mcq" data-static-alt="Question: interpret a 422 response that names the request body and a missing field.">
 
 <fieldset class="pep-options"><legend>A 422 response has <code>&quot;loc&quot;: [&quot;body&quot;, &quot;qty&quot;]</code> and <code>&quot;type&quot;: &quot;missing&quot;</code>. What does it mean?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The JSON body is missing the required <code>qty</code> field</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">A query parameter named <code>body</code> is missing</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A query parameter named <code>body</code> is missing</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The JSON body has no <code>qty</code> field</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The server lost the row with this <code>qty</code></span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The route function raised <code>KeyError</code></span></label>
 </fieldset>
@@ -536,7 +537,7 @@ def test_rejects_non_integer_id():
     assert response.status_code == 201
     assert response.json()[&quot;qty&quot;] == &quot;2&quot;</code></pre>
 <fieldset class="pep-options"><legend>What does pytest report?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It fails on the last assert, because <code>qty</code> comes back as the int <code>2</code></span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It fails on the last assert: <code>qty</code> is now the int <code>2</code></span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">It passes, because the response repeats the request</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">It fails on the first assert, because <code>&quot;2&quot;</code> is not an int</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">It errors, because TestClient needs a running server</span></label>
@@ -579,7 +580,7 @@ def create(thing: ThingIn): ...
 client = TestClient(app)
 assert client.get(&quot;/things/abc&quot;).status_code == 422</code></pre></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04</strong> against these official pages.</p>
 <ul><li><a href="https://fastapi.tiangolo.com/tutorial/first-steps/" rel="noopener">FastAPI: First steps</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/path-params/" rel="noopener">FastAPI: Path parameters</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/query-params/" rel="noopener">FastAPI: Query parameters</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/body/" rel="noopener">FastAPI: Request body</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/testing/" rel="noopener">FastAPI: Testing</a></li></ul>
 </details>
 </section>
@@ -617,8 +618,8 @@ assert client.get(&quot;/things/abc&quot;).status_code == 422</code></pre></deta
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"FastAPI validates the parameter before your function runs, and reports what failed."},{"k":"b","right":false,"why":"Your function never runs. Validation fails first, so nothing crashes."},{"k":"c","right":false,"why":"A path mismatch would give 404, but this path matches the route. The value fails validation."},{"k":"d","right":false,"why":"The type hint is enforced, so a non-integer never reaches the function."}],  },
-{ kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"loc gives the location, type gives the failure. Nothing ran in your function."},{"k":"b","right":false,"why":"The first item of loc says where to look: here, the request body."},{"k":"c","right":false,"why":"No data was touched. This is input validation."},{"k":"d","right":false,"why":"The function never ran. A crash would be a 500."}], needTouch: "Press Send in the request console at least once, then choose.",model: (api) => {
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"A path mismatch would give 404, but this path matches the route. The value fails validation."},{"k":"b","right":false,"why":"Your function never runs. Validation fails first, so nothing crashes."},{"k":"c","right":true,"why":"FastAPI validates the parameter before your function runs, and reports what failed."},{"k":"d","right":false,"why":"The type hint is enforced, so a non-integer never reaches the function."}],  },
+{ kind: "explore", confidence: false, options: [{"k":"a","right":false,"why":"The first item of loc says where to look: here, the request body."},{"k":"b","right":true,"why":"loc gives the location, type gives the failure. Nothing ran in your function."},{"k":"c","right":false,"why":"No data was touched. This is input validation."},{"k":"d","right":false,"why":"The function never ran. A crash would be a 500."}], needTouch: "Press Send in the request console at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const R = {
           ok: '200\n{"id": 7, "limit": 3}',
@@ -635,21 +636,45 @@ assert client.get(&quot;/things/abc&quot;).status_code == 422</code></pre></deta
         const T = PEP_TOOLS.start(code);
         if (T.placeholder()) return T.stop();
         const c = T.clean;
-        const g = /@app\.get\(\s*["']([^"']+)["'][^)]*\)\s*\n\s*(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(((?:[^()]|\([^()]*\))*)\)\s*(?:->[^:]*)?:/.exec(c);
-        const p = /@app\.post\(\s*["']([^"']+)["']([^)]*)\)\s*\n\s*(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(((?:[^()]|\([^()]*\))*)\)\s*(?:->[^:]*)?:/.exec(c);
+        const g = /@app\.get\(\s*(?:path\s*=\s*)?["']([^"']+)["'][^)]*\)\s*\n\s*(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)\s*(?:->[^:]*)?:/.exec(c);
+        const p = /@app\.post\(\s*(?:path\s*=\s*)?["']([^"']+)["']([^)]*)\)\s*\n\s*(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(((?:[^()]|\([^()]*\))*)\)\s*(?:->[^:]*)?:/.exec(c);
         if (!g) T.bad('Add a GET route: @app.get("...") with a def line directly below.');
         if (!p) T.bad('Add a POST route: @app.post("...") with a def line directly below.');
         const lines = [];
         let getOk = false, postOk = false;
         if (g) {
           if (g[1] !== '/items/{item_id}') T.bad('The GET path should be the template /items/{item_id}.', /@app\.get/);
-          const params = g[2].split(',').map(s => s.trim()).filter(Boolean);
+          /* Split the parameter list only at top-level commas, so Query(10, ge=1) and Annotated[int, Query()] stay whole. */
+          const splitTop = s => { const out = []; let d = 0, cur = ''; for (const ch of s) { if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; if (ch === ',' && d === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean); };
+          const defLine = c.slice(0, g.index + g[0].search(/def\s/)).split('\n').length;
+          const atDef = (msg, kind) => T.problems.push({ kind: kind || 'error', line: defLine, msg });
+          const params = splitTop(g[2]);
           const idp = params.find(s => /^item_id\b/.test(s));
           const lim = params.find(s => /^limit\b/.test(s));
-          if (!idp || !/^item_id\s*:\s*int$/.test(idp)) T.bad('Declare item_id: int so non-integers get a 422.', /@app\.get/);
-          if (!lim) T.bad('Add the limit query parameter.', /@app\.get/);
-          else if (!/^limit\s*:\s*(?:int|int\s*\|\s*None|Optional\[int\])\s*=\s*(?:10|Query\(\s*(?:default\s*=\s*)?10\s*\))$/.test(lim)) T.bad('Declare limit: int = 10, which makes it optional with a default of 10.', /@app\.get/);
-          getOk = !!idp && /^item_id\s*:\s*int$/.test(idp) && !!lim && /^limit\s*:\s*(?:int|int\s*\|\s*None|Optional\[int\])\s*=\s*(?:10|Query\(\s*(?:default\s*=\s*)?10\s*\))$/.test(lim) && g[1] === '/items/{item_id}';
+          const TY = '(?:int|int ?\\| ?None|None ?\\| ?int|Optional\\[ ?int ?\\])';
+          const limitShape = s => {
+            let m = new RegExp('^limit ?: ?' + TY + ' ?= ?(.+)$').exec(s);
+            if (m) {
+              const v = m[1].trim();
+              if (/^\d+$/.test(v)) return v === '10' ? 'ok' : 'wrong';
+              const q = /^Query ?\((.*)\)$/.exec(v);
+              if (!q) return 'unknown';
+              const a = splitTop(q[1]), kw = a.find(x => /^default ?=/.test(x));
+              const d = kw ? kw.replace(/^default ?= ?/, '') : (a[0] && !/=/.test(a[0]) ? a[0] : null);
+              return d === '10' ? 'ok' : 'wrong';
+            }
+            m = new RegExp('^limit ?: ?Annotated ?\\[ ?' + TY + ' ?, ?Query ?\\(.*\\) ?\\] ?= ?(.+)$').exec(s);
+            if (m) return m[1].trim() === '10' ? 'ok' : 'wrong';
+            if (new RegExp('^limit ?: ?(?:' + TY + '|Annotated ?\\[.*\\])$').test(s)) return 'wrong';
+            return 'unknown';
+          };
+          const idOk = !!idp && /^item_id ?: ?int$/.test(idp);
+          if (!idOk) atDef('Declare item_id: int so non-integers get a 422.');
+          const shape = lim ? limitShape(lim) : null;
+          if (!lim) atDef('Add the limit query parameter.');
+          else if (shape === 'wrong') atDef('Declare limit: int = 10, which makes it optional with a default of 10.');
+          else if (shape === 'unknown') atDef('This practice editor cannot read this form of the limit parameter; limit: int = 10 is the form it reads.', 'limit');
+          getOk = idOk && shape === 'ok' && g[1] === '/items/{item_id}';
         }
         if (p) {
           if (p[1] !== '/items') T.bad('The POST path should be /items.', /@app\.post/);

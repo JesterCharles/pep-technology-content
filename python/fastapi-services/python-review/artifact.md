@@ -49,14 +49,14 @@ Success criteria: Pick the page where you missed a question, and rewrite its cor
 | Symptom | Likely stage | Revisit |
 | --- | --- | --- |
 | Rows change together | Extract or shared object | Mutability and aliasing |
-| Bad values reach a table | Validate | Cleaning and validating records |
-| Duplicates after a rerun | Load | Staging table upserts |
-| Empty second pass | Extract | Generators |
-| Requests hang or give 500 | Call upstream | Calling Spring Boot |
+| Bad values reach a table | Validate | Cleaning and validating records with Pydantic and type hints |
+| Duplicates after a rerun | Load | Loading into a staging table with upserts |
+| Empty second pass | Extract | Reading CSV and JSON files with generators |
+| Requests hang or give 500 | Call upstream | Calling the Spring Boot API from FastAPI |
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04 against these official pages.
 
 - Python FAQ: Why are default values shared between objects?
 - Python reference: Function definitions

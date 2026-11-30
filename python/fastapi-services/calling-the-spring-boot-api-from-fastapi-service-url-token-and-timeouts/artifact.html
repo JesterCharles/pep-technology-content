@@ -311,10 +311,10 @@ def read_customer(customer_id: int):
     response = httpx.get(f&quot;{base_url}/customers/{customer_id}&quot;)
     return response.json()</code></pre>
 <fieldset class="pep-options"><legend>What does the client of your API get?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A 500: httpx times out after its 5-second default, and nothing catches the exception</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A 422, because the upstream was slow</span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The real data after 12 seconds, since no timeout was set</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">A 504, because FastAPI maps timeouts itself</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">A 422, because the upstream was slow</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">A 500: the 5-second default timeout fires, uncaught</span></label>
 </fieldset>
 
 <div class="pep-actions pep-js-only"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit data-pep-check>Check answer</button></div>
@@ -335,7 +335,7 @@ def read_customer(customer_id: int):
 <section class="pep-teach" data-pep-teaching>
 <h3>Configure the call, then plan for failure</h3>
 <p>Keep the service URL and token out of your code. A settings class reads them from environment variables. Send the token as <code>Authorization: Bearer ...</code>, and set timeouts on purpose.</p>
-<p>Each failure surfaces differently. A slow upstream raises <code>httpx.TimeoutException</code>, and a refused connection raises <code>httpx.ConnectError</code>. A non-2xx response raises nothing until you call <code>raise_for_status()</code>, which raises <code>httpx.HTTPStatusError</code>. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures.</p>
+<p>Each failure surfaces differently. A slow upstream raises <code>httpx.TimeoutException</code>, and a refused connection raises <code>httpx.ConnectError</code>. A non-2xx response raises nothing until you call <code>raise_for_status()</code>, which raises <code>httpx.HTTPStatusError</code>. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502.</p>
 <pre class="pep-code"><code>class Settings(BaseSettings):
     spring_base_url: str
     spring_token: str
@@ -378,7 +378,7 @@ client = httpx.Client(
 <noscript data-section-skip><p>Model: if the upstream is slower than the read timeout, httpx raises ReadTimeout and your API returns 504. If the connection is refused, httpx raises ConnectError and your API returns 502. With a rejected token, upstream 401 becomes HTTPStatusError after raise_for_status, and your API returns 502. Otherwise your API returns 200.</p></noscript><div data-interaction="mcq" data-static-alt="Question: decide what httpx does with a 401 response when raise_for_status is not called.">
 
 <fieldset class="pep-options"><legend>The upstream returns 401 and your code does not call <code>raise_for_status()</code>. What happens in <code>client.get(...)</code>?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It returns a normal <code>Response</code> with <code>status_code</code> 401, and no exception</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It returns a normal 401 <code>Response</code>; nothing is raised</span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">It raises <code>HTTPStatusError</code> immediately</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">It raises <code>TimeoutException</code></span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">FastAPI turns it into a 401 for your client</span></label>
@@ -403,6 +403,11 @@ client = httpx.Client(
 <h3>Catch specific failures, most specific first</h3>
 <p><code>httpx.TimeoutException</code> is a kind of <code>httpx.TransportError</code>, so catch it first; the first matching <code>except</code> wins. <code>httpx.TransportError</code> covers connection failures. <code>httpx.HTTPStatusError</code> covers the non-2xx responses that <code>raise_for_status()</code> reports.</p>
 <p>Raise <code>HTTPException</code> with a clear message, and do not echo the upstream body or your token to your own client.</p>
+<pre class="pep-code"><code>try:
+    r = client.get(f&quot;/orders/{order_id}&quot;)
+    r.raise_for_status()
+except httpx.TimeoutException:
+    raise HTTPException(status_code=504, detail=&quot;Order service timed out&quot;)</code></pre>
 
 
 
@@ -504,8 +509,8 @@ client = httpx.Client(
 <div data-interaction="mcq" data-confidence="true" data-static-alt="Question: decide what a test using httpx.MockTransport proves.">
 
 <fieldset class="pep-options"><legend>A test calls <code>fetch_customer</code> with this client and expects a 504. What does a pass prove?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Your code sends the token and maps a timeout to 504, with no Spring Boot running</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The real Spring Boot API responds within 5 seconds</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The real Spring Boot API responds within 5 seconds</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Your code maps a timeout to 504</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The real token is valid</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The network between the services is healthy</span></label>
 </fieldset>
@@ -540,7 +545,7 @@ client = httpx.Client(
 <ul><li>Read the base URL and token from settings loaded from environment variables, and send <code>Authorization: Bearer token</code>.</li><li>Set timeouts on purpose. httpx defaults to 5 seconds, and an uncaught timeout becomes a plain 500.</li><li>Catch <code>TimeoutException</code> before <code>TransportError</code>, and call <code>raise_for_status()</code> to surface a non-2xx response. Return clear 504 or 502 errors, without echoing upstream details.</li><li><code>httpx.MockTransport</code> tests the call with no running service.</li></ul>
 <details class="pep-cheat" data-pep-cheat-sheet data-section-skip><summary>Cheat sheet (optional)</summary><div class="pep-table-wrap"><table class="pep-table"><thead><tr><th scope="col">Failure</th><th scope="col">httpx raises</th><th scope="col">Common response</th></tr></thead><tbody><tr><td>Slow upstream</td><td><code>TimeoutException</code></td><td>504</td></tr><tr><td>Refused connection</td><td><code>ConnectError</code></td><td>502</td></tr><tr><td>Non-2xx status</td><td><code>HTTPStatusError</code>, after <code>raise_for_status()</code></td><td>502</td></tr></tbody></table></div></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04</strong> against these official pages.</p>
 <ul><li><a href="https://www.python-httpx.org/advanced/timeouts/" rel="noopener">httpx: Timeouts</a></li><li><a href="https://www.python-httpx.org/exceptions/" rel="noopener">httpx: Exceptions</a></li><li><a href="https://www.python-httpx.org/advanced/transports/" rel="noopener">httpx: Transports</a></li><li><a href="https://www.python-httpx.org/quickstart/" rel="noopener">httpx: Quickstart</a></li><li><a href="https://fastapi.tiangolo.com/advanced/settings/" rel="noopener">FastAPI: Settings and environment variables</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6750.html" rel="noopener">RFC 6750: Bearer token usage</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110: HTTP Semantics</a></li></ul>
 </details>
 </section>
@@ -578,7 +583,7 @@ client = httpx.Client(
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"httpx has a default timeout of 5 seconds, raising ReadTimeout. Uncaught, FastAPI answers with a plain 500."},{"k":"b","right":false,"why":"Unlike many HTTP clients, httpx applies a timeout by default."},{"k":"c","right":false,"why":"FastAPI knows nothing about your outbound call. You must make that mapping."},{"k":"d","right":false,"why":"422 is about bad input to your route. This input was fine."}],  },
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"422 is about bad input to your route. This input was fine."},{"k":"b","right":false,"why":"Unlike many HTTP clients, httpx applies a timeout by default."},{"k":"c","right":false,"why":"FastAPI knows nothing about your outbound call. You must make that mapping."},{"k":"d","right":true,"why":"httpx has a default timeout of 5 seconds, raising ReadTimeout. Uncaught, FastAPI answers with a plain 500."}],  },
 { kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"httpx raises nothing for a status code until you call raise_for_status(), so unchecked code can pass an error body along."},{"k":"b","right":false,"why":"Only raise_for_status() raises that."},{"k":"c","right":false,"why":"The upstream answered, so nothing timed out."},{"k":"d","right":false,"why":"FastAPI does not inspect your outbound calls."}], needTouch: "Press Call in the simulator at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         q('#sp-call').addEventListener('click', () => {
@@ -601,19 +606,39 @@ client = httpx.Client(
         if (!/([A-Za-z_]\w*)\s*=\s*client\.get\s*\(/.test(c)) T.bad('Call client.get(...) and keep the response in a variable.', /try/);
         else if (!/\/customers\//.test(c)) T.bad('Request the /customers/{customer_id} path.', /client\.get/);
         if (!/\.raise_for_status\s*\(\s*\)/.test(c)) T.bad('Call response.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
-        const order = [...c.matchAll(/except\s+(?:httpx\.)?([A-Za-z]+)[^:\n]*:\s*\n\s+raise\s+HTTPException\s*\(([^)]*)\)/g)].map(m => ({ name: m[1], args: m[2] }));
-        const idx = n => order.findIndex(o => o.name === n);
-        const code_ = n => { const o = order.find(x => x.name === n); if (!o) return null; const m = /status_code\s*=\s*(\d+)|^\s*(\d+)|status\.HTTP_(\d+)_/.exec(o.args); return m ? Number(m[1] || m[2] || m[3]) : null; };
-        const timeout = idx('TimeoutException'), transport = ['TransportError', 'RequestError', 'ConnectError'].map(idx).find(i => i >= 0) ?? -1, status = idx('HTTPStatusError');
-        if (timeout < 0) T.bad('Add except httpx.TimeoutException and raise HTTPException with 504.', /except|try/);
-        if (transport < 0) T.bad('Add except httpx.TransportError for connection failures, and raise HTTPException with 502.', /except|try/);
-        if (status < 0) T.bad('Add except httpx.HTTPStatusError for non-2xx responses, and raise HTTPException with 502.', /except|try/);
-        if (timeout >= 0 && transport >= 0 && order[transport].name !== 'ConnectError' && transport < timeout) T.bad('TransportError would also catch timeouts, since TimeoutException is a kind of TransportError. Catch the timeout first.', /except\s+httpx\.TransportError/);
-        if (timeout >= 0 && code_('TimeoutException') !== 504) T.bad('Use 504 for a timeout.', /TimeoutException/);
-        const tName = transport >= 0 ? order[transport].name : 'TransportError';
-        if (transport >= 0 && code_(tName) !== 502) T.bad('Use 502 for a connection failure.', new RegExp(tName));
-        if (status >= 0 && code_('HTTPStatusError') !== 502) T.bad('Use 502 for an upstream error status.', /HTTPStatusError/);
-        if (/\.text|e\.response|settings\.spring_token/.test(order.map(o => o.args).join(' '))) T.bad('Do not echo the upstream body or your token to the client.', /HTTPException/);
+        /* Parse every except clause with its body, then decide each outcome the way Python does: the first clause, in source
+           order, whose exception types include the raised exception or one of its bases handles it. */
+        const readArgs = (s, at) => { let d = 1, q = '', out = ''; for (let k = at; k < s.length; k++) { const ch = s[k]; if (q) { out += ch; if (ch === '\\') { out += s[++k] || ''; continue; } if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") { q = ch; out += ch; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) { d--; if (!d) return out; } out += ch; } return null; };
+        const srcLines = c.split('\n');
+        const clauses = [];
+        srcLines.forEach((L, i) => {
+          const m = /^(\s*)except\s+(\([^)]*\)|[A-Za-z_][\w.]*)(?:\s+as\s+[A-Za-z_]\w*)?\s*:\s*(.*)$/.exec(L);
+          if (!m) return;
+          const names = m[2].replace(/^\(|\)$/g, '').split(',').map(s => s.trim().replace(/^httpx\./, '')).filter(Boolean);
+          let body = m[3];
+          for (let j = i + 1; j < srcLines.length; j++) { const B = srcLines[j]; if (!B.trim()) continue; if (/^\s*/.exec(B)[0].length <= m[1].length) break; body += '\n' + B; }
+          const rm = /raise\s+HTTPException\s*\(/.exec(body);
+          const args = rm ? readArgs(body, rm.index + rm[0].length) : null;
+          const sm = args && (/status_code\s*=\s*(?:status\.HTTP_)?(\d+)/.exec(args) || /^\s*(?:status\.HTTP_)?(\d+)/.exec(args));
+          clauses.push({ names, line: i + 1, args: args || '', status: sm ? Number(sm[1]) : null });
+        });
+        const chains = {
+          timeout: ['ReadTimeout', 'TimeoutException', 'TransportError', 'RequestError', 'HTTPError'],
+          refused: ['ConnectError', 'NetworkError', 'TransportError', 'RequestError', 'HTTPError'],
+          upstream: ['HTTPStatusError', 'HTTPError'],
+        };
+        const handler = kind => clauses.find(cl => cl.names.some(n => chains[kind].includes(n)));
+        const at = (msg, line) => T.problems.push({ kind: 'error', line: line || T.lineOf(/except|try/), msg });
+        const ht = handler('timeout'), hr = handler('refused'), hu = handler('upstream');
+        if (!ht) at('Add except httpx.TimeoutException and raise HTTPException with 504.');
+        else if (!ht.names.some(n => n === 'TimeoutException' || n === 'ReadTimeout')) at('TransportError would also catch timeouts, since TimeoutException is a kind of TransportError. Catch the timeout first.', ht.line);
+        else if (ht.status !== 504) at('Use 504 for a timeout.', ht.line);
+        if (!hr) at('Add except httpx.TransportError for connection failures, and raise HTTPException with 502.');
+        else if (hr !== ht && hr.status !== 502) at('Use 502 for a connection failure.', hr.line);
+        if (!hu) at('Add except httpx.HTTPStatusError for non-2xx responses, and raise HTTPException with 502.');
+        else if (hu.status !== 502) at('Use 502 for an upstream error status.', hu.line);
+        const echo = clauses.find(cl => /\.text\b|\.content\b|\.json\s*\(|settings\.spring_token/.test(cl.args));
+        if (echo) at('Do not echo the upstream body or your token to the client.', echo.line);
         if (!/return\s+response\.json\s*\(\s*\)/.test(c)) T.bad('Keep return response.json() after the try block.', /return/);
         const pass = !T.hard();
         return {
@@ -622,7 +647,7 @@ client = httpx.Client(
           why: pass ? 'Each upstream failure becomes a clear, deliberate response from your API.' : 'The handling does not match the checks yet; see Problems.',
         };
       }, },
-{ kind: "choice", confidence: true, options: [{"k":"a","right":true,"why":"The handler checks the header and raises the timeout, so this tests your code."},{"k":"b","right":false,"why":"No real service ran. That needs a separate integration check."},{"k":"c","right":false,"why":"The test uses a fake token and checks only that it is sent."},{"k":"d","right":false,"why":"The mock transport never touches a network."}],  }] };
+{ kind: "choice", confidence: true, options: [{"k":"a","right":false,"why":"No real service ran. That needs a separate integration check."},{"k":"b","right":true,"why":"The handler raises the timeout, so this tests your mapping; the header check only confirms the header this test's client set."},{"k":"c","right":false,"why":"The token here is one the test set itself; it cannot show a real token is valid."},{"k":"d","right":false,"why":"The mock transport never touches a network."}],  }] };
   const SPEC = window.PEP_SPEC;
   let current = 1;
   let unlocked = 1;
