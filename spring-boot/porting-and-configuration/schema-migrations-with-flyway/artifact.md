@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Flyway, a tool that runs numbered SQL change scripts, is new here, so guess; the next activities explain.
+
 A project has already applied `V1__create_workshop.sql` to its database. A developer edits that file to add a column, then restarts the app.
 
 Flyway runs versioned SQL files in order and records each in a history table. The name format is strict:
@@ -33,7 +35,7 @@ A team has Flyway migrations but leaves `spring.jpa.hibernate.ddl-auto=update` t
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `V<version>__<description>.sql` files in `db/migration` run in order.
 - Applied migrations are immutable; a change means a new version.
@@ -59,7 +61,7 @@ Printed alternative: V1 edited: checksum mismatch and startup fails. V1 unedited
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/data/sql.html
 - https://docs.spring.io/spring-boot/how-to/data-initialization.html
@@ -73,10 +75,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Flyway recorded the checksum of the applied file, and the edited file no longer matches.
-- **B. Not this one:** An applied migration is never re-run. History is meant to be immutable.
-- **C. Not this one:** Flyway validates applied migrations and reports the difference.
-- **D. Not this one:** That only happens if you explicitly ask for it with a clean, never as a side effect here.
+- **A. Not this one:** An applied migration is never re-run. History is meant to be immutable.
+- **B. Not this one:** Flyway validates applied migrations and reports the difference.
+- **C. Not this one:** That only happens if you explicitly ask for it with a clean, never as a side effect here.
+- **D. Correct answer:** Right. Flyway recorded the checksum of the applied file, and the edited file no longer matches.
 
 ### drag
 

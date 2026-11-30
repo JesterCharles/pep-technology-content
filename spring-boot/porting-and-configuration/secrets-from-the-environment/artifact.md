@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Secrets handling is new here, so guess; the next activities explain.
+
 A developer commits `spring.datasource.password=winter2026` to `application.properties` on a public branch, then deletes it in the next commit.
 
 Keep the key in configuration but not the value. Boot maps environment variables to properties by relaxed binding: uppercase the key, replace dots with underscores and remove dashes.
@@ -37,7 +39,7 @@ An endpoint logs each request with `log.info("login {} {}", username, password);
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Configuration holds keys; the environment holds secret values.
 - A placeholder with no default stops startup if the secret is missing.
@@ -62,7 +64,7 @@ Printed alternative: java -jar app.jar fails: could not resolve the placeholder.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/external-config.html
 - https://docs.spring.io/spring-boot/reference/features/logging.html
@@ -74,8 +76,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Deleting a line does not delete history, and anyone may have copied it. Treat it as compromised.
-- **B. Not this one:** History still holds the old commit, and clones keep it too.
+- **A. Not this one:** History still holds the old commit, and clones keep it too.
+- **B. Correct answer:** Right. Deleting a line does not delete history, and anyone may have copied it. Treat it as compromised.
 - **C. Not this one:** Going private does not un-expose a secret already seen.
 - **D. Not this one:** Assume exposure. You usually cannot prove no one copied it.
 
@@ -97,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Logs are copied, shipped and retained, so a logged secret spreads far.
-- **B. Not this one:** DEBUG can still be enabled in production. The secret must not be logged at any level.
-- **C. Not this one:** Many people and systems can read logs, and they live a long time.
+- **A. Not this one:** DEBUG can still be enabled in production. The secret must not be logged at any level.
+- **B. Not this one:** Many people and systems can read logs, and they live a long time.
+- **C. Correct answer:** Right. Logs are copied, shipped and retained, so a logged secret spreads far.
 - **D. Not this one:** Base64 is reversible encoding, not protection.

@@ -8,6 +8,8 @@
 
 ## Teaching
 
+This recap starts with a guess; the next activity explains.
+
 An API has this endpoint: `POST /getWorkshopById?id=7`. A reviewer asks you to redesign it.
 
 Paths name resources using plural nouns; HTTP methods say what happens. `GET /workshops` lists, `POST /workshops` creates, `GET /workshops/7` reads one, `DELETE /workshops/7` removes one.
@@ -31,7 +33,7 @@ One endpoint returns `{"message":"not found"}` with status 404. Another returns 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Plural nouns name resources; HTTP methods say what happens.
 - GET and HEAD are safe; PUT and DELETE are idempotent; POST is neither.
@@ -57,7 +59,7 @@ Printed alternative: GET: safe and idempotent, no change requested. PUT: not saf
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/guides/gs/rest-service/
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
@@ -69,9 +71,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A plural noun names the resource, the id is in the path and GET says what you are doing.
-- **B. Not this one:** The HTTP method already says get, so a verb in the path repeats it.
-- **C. Not this one:** Fetching is a read, and POST is not safe, so caches and clients cannot treat it as a read.
+- **A. Not this one:** The HTTP method already says get, so a verb in the path repeats it.
+- **B. Not this one:** Fetching is a read, and POST is not safe, so caches and clients cannot treat it as a read.
+- **C. Correct answer:** Right. A plural noun names the resource, the id is in the path and GET says what you are doing.
 - **D. Not this one:** An action parameter hides the operation. The method should express it.
 
 ### drag
@@ -91,7 +93,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Clients can then handle every failure the same way.
-- **B. Not this one:** Clients see one API. Inconsistency costs each client extra code.
+- **A. Not this one:** Clients see one API. Inconsistency costs each client extra code.
+- **B. Correct answer:** Right. Clients can then handle every failure the same way.
 - **C. Not this one:** That hides failure from clients, proxies and monitoring.
 - **D. Not this one:** A status plus a consistent body explains what went wrong.
