@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-react-auth-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "react/auth-and-review/react-review/artifact.html",
+  "reviewedSha256": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25",
+  "artifactHashes": {
+    "artifact.html": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25"
+  },
+  "findings": [
+    {
+      "id": "C2S-AR-rrev-01",
+      "severity": "high",
+      "location": {
+        "file": "react/auth-and-review/react-review/artifact.html",
+        "selector": "#activity-3 [data-pep-task]"
+      },
+      "claim": "Simulator fidelity (html-artifact-contract §5: never show behaviour the real tool would not show): the practice runtime's state setter always re-renders, with no Object.is bail-out. Two inputs show this: the untouched starter, which mutates the found todo and then calls `setTodos(todos)`, and a version that fixes only the key. For both, the Output and the live preview show 'After click: Learn: done', so the button visibly flips. Real React ignores an update whose next state is Object.is-equal to the current one, so the screen would stay 'Learn: open'. That is exactly the ticket's 'clicking a todo does nothing' and the clinic's 'the list does not change'. The check still fails these inputs through its snapshot test, but the visible output tells the learner that the core misconception works. Verified with rvariants.mjs (untouched starter case).",
+      "evidence": [
+        {
+          "url": "https://react.dev/reference/react/useState",
+          "section": "Reference > set functions > Caveats (Object.is bail-out)",
+          "retrievedAt": "2026-11-30T19:33:03Z",
+          "textSha256": "0a0dee118a24c5c2e6bae3ae20926fc43a07bc2e4523eafad25e1d6c7d6c8114"
+        },
+        {
+          "url": "https://react.dev/reference/react/useState",
+          "section": "Troubleshooting > I've updated the state, but the screen doesn't update",
+          "retrievedAt": "2026-11-30T19:33:03Z",
+          "textSha256": "fb320d0f48513d3b95a24b14f4e6c08691a1e57a2d36acda9297bc39cdd86480"
+        }
+      ],
+      "recommendation": "Keep the fix page-local: in this activity's useState wrapper, wrap the returned setter. The wrapper computes the next value, applying an updater function to the current value, and does nothing when Object.is(next, current) is true. Re-run the starter and confirm that Output shows 'After click: Learn: open | Build: open' and the mutation message still appears. Then re-run the four correct variants.",
+      "reviewedSha256": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25"
+    },
+    {
+      "id": "C2S-AR-rrev-02",
+      "severity": "low",
+      "location": {
+        "file": "react/auth-and-review/react-review/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Technical precision: 'with `[]`, once' is true in production. In development with Strict Mode, though, React runs one extra setup and cleanup cycle. The learner then sees the request twice in the Network tab, the same tab this activity's task cites as the symptom.",
+      "evidence": [
+        {
+          "url": "https://react.dev/reference/react/useEffect",
+          "section": "Reference > useEffect(setup, dependencies?) > Caveats (Strict Mode)",
+          "retrievedAt": "2026-11-30T19:33:08Z",
+          "textSha256": "4ccd35a6bd24771f4e93b6e9d488f6cee5f7fb41c55987e797f24bf7d6008703"
+        }
+      ],
+      "recommendation": "Add four words: 'with `[]`, once (twice in development's Strict Mode)'.",
+      "reviewedSha256": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25"
+    },
+    {
+      "id": "C2S-AR-rrev-03",
+      "severity": "low",
+      "location": {
+        "file": "react/auth-and-review/react-review/artifact.html",
+        "selector": "[data-pep-sources]"
+      },
+      "claim": "Source freshness: the Sources disclosure says \"Official sources checked on 30 November 2026\", but the frozen list authoring/evidence/react/auth-and-review/react-review/sources.json records its retrievals on 2026-11-08, and topic.json freshness is \"unverified\" with checkedAt null and an item saying the list was fetched on 2026-11-04. The visible date claims a check that the evidence does not record. All six pages in this module show the same date.",
+      "evidence": [],
+      "recommendation": "Either show the date the frozen list was retrieved (2026-11-08), or re-freeze sources.json with a 30 November 2026 retrieval, so the visible date and the evidence agree.",
+      "reviewedSha256": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25"
+    },
+    {
+      "id": "C2S-AR-rrev-04",
+      "severity": "medium",
+      "location": {
+        "file": "react/auth-and-review/react-review/artifact.html",
+        "selector": "#activity-2 [data-pep-task] [data-pep-hint-for='task-2'][data-pep-hint-order='2']"
+      },
+      "claim": "D5 and hint technical safety: hint 2 maps symptoms to families ('a stale screen after an update points to identity, a value on the wrong row points to keys, and `undefined` or an error body shown as data points to status handling'). That hands over three of the four answers, which D5 forbids. Its first rule is also technically unsafe: case 3, a profile that keeps showing the old user after `userId` changes, is a stale screen after an update, yet its family is the wrong dependency array. A learner who follows the hint picks mutated state for it. React's docs tie an Effect's re-run to its dependency array, not to state identity.",
+      "evidence": [
+        {
+          "url": "https://react.dev/reference/react/useEffect",
+          "section": "Reference > Parameters > dependencies",
+          "retrievedAt": "2026-11-30T19:33:08Z",
+          "textSha256": "4176748b86772bf26ea1f791aa1a3890dd077481bafd2291b0cb2d28adc59979"
+        },
+        {
+          "url": "https://react.dev/reference/react/useEffect",
+          "section": "Usage > Passing an empty dependency array",
+          "retrievedAt": "2026-11-30T19:33:08Z",
+          "textSha256": "a9367baaf35dd2bd4f76359eb60333bec431d3c9d68653bcb4bfb15c68ab172f"
+        }
+      ],
+      "recommendation": "Replace hint 2 with a reasoning step that names no family, for example: 'For each case, ask what changed: an object in state, the order of rows, a value an Effect reads, or the response status.'",
+      "reviewedSha256": "b456ff05efffafc0a631fd7a7c682e9c202cd982515d161a01e730178bcb1f25"
+    }
+  ]
+}
