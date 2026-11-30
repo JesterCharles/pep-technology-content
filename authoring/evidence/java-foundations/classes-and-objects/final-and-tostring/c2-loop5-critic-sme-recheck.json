@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+  "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+  "artifactHashes": {
+    "artifact.html": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+    "artifact.gift": "d22c43c4c2997aab29b7306cfd756027797e6854205d710a50adc9ed6245f36e",
+    "artifact.md": "35a0c050dd7130b793e3b7a61a3d2cafffc6dec970e7ca684cf29ffa81f1ad74"
+  },
+  "findings": [
+    {
+      "reviewedSha256": "fc5c29e13ef2410a596b59fc90b57350228eb3f6094850ba30357ae3f22bdbe3",
+      "id": "C2L5-SME-FIN-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2] and checks[3] (rank and suit, joining text)"
+      },
+      "claim": "New in this diff: with the exact-shape test removed from checks[2], a return expression with a missing + is credited. return rank + \" of \" suit; and return rank \" of \" + suit; each pass 5 of 5 with \"All 5 checks pass\", the done text \"Printing a Card now calls your override ...\", completed=true and credit 1 on the first try; HEAD refused both with a counted \"Almost: 4 of 5 ... Return the rank, the joining text and the suit, with nothing before or after them.\" javac rejects both: an additive expression is AdditiveExpression + MultiplicativeExpression (15.18), so two operands with no operator between them are not an expression. Same family, also credited now and refused on HEAD: return rank, \" of \", suit; (a comma list is not an expression) and String.format(\"%s of %s\" rank, suit) with the comma after the format string missing (HEAD: Not supported). Rated medium, as C2-SME-FIN-02 (body-level misses) was: leaving out a + while joining a literal to a variable is a common beginner slip, the return line is the only line this task asks the learner to write, and the Problems panel says \"No problems found\". It is not the topic's core misconception (assigning a final field is still refused). Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; no JDK is installed, so javac was not run.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18",
+          "section": "JLS SE 25 15.18 Additive Operators (grammar: AdditiveExpression + MultiplicativeExpression)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "926365c302b04c79e921aa03331923201f6302ede3683bc8a5d9d7af6203d6d3"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17",
+          "section": "JLS SE 25 14.17 The return Statement (Expression must be assignment compatible with the declared return type)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "be2a83b13e84498ee1e1c9066e431691726fb7b38b0ed97be4e9262d80fce17d"
+        }
+      ],
+      "recommendation": "Refuse, without touching any correct form, a string literal token directly next to an identifier, literal or closing bracket with no operator or comma-in-call between them inside the returned expression, for example as a reader error \"'+' or ';' expected\" that does not count as a try, or as a Not yet message \"Join each piece with +\". No valid Java expression puts a literal directly next to a name. A top-level comma in a return expression can be refused the same way."
+    },
+    {
+      "reviewedSha256": "fc5c29e13ef2410a596b59fc90b57350228eb3f6094850ba30357ae3f22bdbe3",
+      "id": "C2L5-SME-FIN-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[3] (new between-rank-and-suit message)"
+      },
+      "claim": "New message in this diff, false for correct code. return String.join(\" of \", rank, suit); returns Q of hearts for new Card(\"Q\", \"hearts\") (String.join puts the delimiter between the elements), but gets a counted \"Almost: 4 of 5 checks pass. Put the \\\" of \\\" text between rank and suit, so the card reads Q of hearts.\" The code already reads Q of hearts. HEAD also refused it (with \"... with nothing before or after them\"), so only the new wording is introduced here; the refusal itself is a remaining false reject of correct code, against the user's \"never reject correct code\". Rated low because String.join is an unusual choice at this level. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; javac was not run.",
+      "evidence": [],
+      "recommendation": "Apply the between-rank-and-suit test only when the \" of \" literal is an operand of + (the token before or after it is +), so String.join(\" of \", rank, suit) passes as String.format already does; or route it to the not-supported path, which does not count as a try."
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/final-and-tostring/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-FIN-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. package cards; and import java.util.Objects; above an otherwise accepted class Card are read without a problem: 5 of 5, completed=true, credit 1, no compiler-error label. Engine and reader unchanged by this diff."
+      },
+      {
+        "findingId": "C2-SME-FIN-02",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still fixed: return rank + \" of \" + suit with no ; is \"Error, line 12: ';' expected\", not a try; rank = \"K\"; inside toString and this.suit = suit.toUpperCase(); inside toString each get a counted \"Almost: 4 of 5 ... A final field is assigned only in the constructor; remove the assignment from the method.\" (the topic's own rule is still enforced), and removing final from both fields gets \"Keep final on both fields\". Still open, unchanged by this diff: data-static-alt, the no-JavaScript paragraph and artifact.md still say the editor \"checks declarations and statement shapes, and reports anything else as not supported\". The missing-+ shapes of C2L5-SME-FIN-01 are now refused (see that item)."
+      },
+      {
+        "findingId": "C2-SME-FIN-03",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Unchanged by the correction, still partly regressed against HEAD. Still caught: rank + suit + \" of \" gets a counted \"Almost: 4 of 5 ... Put the \" of \" text between the two fields, so the card reads Q of hearts.\", and suit + \" of \" + rank gets \"The rank comes first\". Still credited 5 of 5 with credit 1 where HEAD refused them: a \"Card \" prefix (accepted by the user's direction as an output-shape slip), and the finding's own repros rank + \"  of  \" + suit (double spaces) and \"Card \" + rank + \" of \" + suit + \"!\" (trailing text). The double-spaced literal and the trailing text are not named in the user's direction; a reconciler should record them as accepted output-shape limits or narrow the joining-literal test to exactly \" of \" when it is joined with +."
+      },
+      {
+        "findingId": "C2-SME-FIN-04",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: @java.lang.Override above toString gets a counted \"Almost: 4 of 5 ... Put @Override on the line above the method.\" (JLS 9.7.2 allows a qualified TypeName)."
+      },
+      {
+        "findingId": "C2-SME-FIN-05",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. return String.format(\"%s of %s\", rank, suit); now passes 5 of 5 with completed=true and credit 1 (HEAD: Not supported, not counted)."
+      },
+      {
+        "findingId": "C2-SME-FIN-06",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The Activity 2 lane feedback still says \"only in its declaration or a constructor\" and the check message still says \"A final field is assigned only in the constructor\", without the blank-final-instance-field scoping (8.3.1.2)."
+      },
+      {
+        "findingId": "C2-SME-FIN-07",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The Sources block in artifact.html and artifact.md says 30 November 2026 (UTC); sources.json checkedAt and every retrievedAt are 2026-11-30T14:56:06.727Z with reviewedSha256 equal to the current artifact.html; topic.json freshness is verified, checkedAt 2026-11-30, no unverified items."
+      },
+      {
+        "findingId": "C2-SME-FIN-08",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). Hint 2 for Activity 3 still reads \"Where to act: The method's return line. Next step: Look at the target text Q of hearts and ask which parts come from fields and which part is the same for every card.\", a reasoning step that does not narrate the finished expression."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Completed all four activities with a correct Activity 3 (data-pep-complete=true, credits 1,1,1,1), opened Activity 3 from #tl-3 and pressed the one visible Restart activity: data-pep-complete became false and Activity 3 completed=false, credit 0, others kept credit 1; the same code passed again and data-pep-complete returned to true. No page errors."
+      },
+      {
+        "findingId": "C2-SME-FIN-09",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff (engine bytes): with if (rank == null { on line 12 of toString, the page reports \"Error, line 15: ')' expected ... check the brackets on line 15\"; line 15 is the return statement. Not counted."
+      },
+      {
+        "findingId": "C2-SME-FIN-10",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Both named repros are credited 5 of 5, completed=true, credit 1 (HEAD: counted \"Almost ... with nothing before or after them\"): return (rank + \" of \" + suit); and a null guard if (rank == null) return \"?\"; before the correct return. Other correct forms also credited: rank.concat(\" of \").concat(suit), String.format(\"%s of %s\", rank, suit), String.join(\" of \", rank, suit), this.rank + \" of \" + this.suit, a StringBuilder chain ending in toString(), an empty-string prefix, String.valueOf(rank) + ..., and a ternary null guard in the return. Residual, not introduced by this diff and outside this finding's repros: building the text in a String local and then returning the local still gets a counted \"Almost: 4 of 5 ... The text needs both rank and suit.\" (HEAD: the same)."
+      },
+      {
+        "findingId": "C2L5-SME-FIN-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. All four repros are now refused as counted tries with \"Almost: 4 of 5 ... Join the pieces into one String, with + between each piece.\": rank + \" of \" suit, rank \" of \" + suit, the comma-joined return rank, \" of \", suit, and String.format(\"%s of %s\" rank, suit) with its comma missing. No credit. The correct forms listed under C2-SME-FIN-10 still pass. One residual of the new side-by-side test, too rare to file: a redundant cast, (String) rank + \" of \" + suit, which compiles, is refused with the same message; HEAD refused it too."
+      },
+      {
+        "findingId": "C2L5-SME-FIN-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "reviewedSha256": "afff1541d190076dfe27c5fcde87c15b60a7facc1508e4209a43426067cb5b94",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. return String.join(\" of \", rank, suit); now passes 5 of 5, completed=true, credit 1; the between-the-fields test now applies only when the return joins with +."
+      }
+    ]
+  }
+}

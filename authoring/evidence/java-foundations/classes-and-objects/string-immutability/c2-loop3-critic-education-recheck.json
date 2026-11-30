@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "education-loop3 (independent education critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+  "artifactHashes": {
+    "artifact.html": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "artifact.md": "5df7ddd9fcadc69cb530b9851ecb82f83b22a13904bea42a5c86acef64206e64"
+  },
+  "findings": [
+    {
+      "id": "C2L3-EDU-STR-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2].test (loop statement scan: t[0]===name && (t[1]==='=' || t[1]==='+='))"
+      },
+      "claim": "E3/policy 1.1: the new message is false for a valid, working shape and spends a try. A loop body that assigns the builder's own append chain back to the builder variable (the variable on the left, the same variable's append calls on the right) is legal Java and still returns \"1,2,3,\", because append returns the same builder. The page teaches exactly that ('append returns the same builder, so calls can be chained'). The editor now answers 'Almost: 4 of 5 checks pass. Giving sb a new value inside the loop throws away what earlier passes built, so numbers(3) would not return \"1,2,3,\".' Both halves are untrue for this code, and the first checked try is used up. At HEAD the same code passed all five checks, so this is a regression from this change. The shape is predictable for this learner: the page's own recap and cheat sheet teach 'keep one with an assignment such as s = s.trim()', and a learner who carries that String habit over to the builder writes exactly this. The message is true only when the right-hand side makes a new builder (probe: a fresh new StringBuilder() inside the loop), where it reads well. Observed: Headless run on the current bytes, file:// URL, Activities 1 and 2 completed by the given route: loop body = the builder variable assigned the result of its own append chain, otherwise correct; fb-3 = 'Almost: 4 of 5 checks pass. Giving sb a new value inside the loop throws away ...'; Output shows 'Not yet The loop body calls append on the builder.'; Same code on HEAD bytes (git show HEAD:...artifact.html): 'All 5 checks pass.'; Control: a new StringBuilder() assigned to the builder inside the loop gets the same message, which is accurate there.",
+      "evidence": [],
+      "recommendation": "Split the two shapes. Keep the 'throws away what earlier passes built' message only when the right-hand side is not the builder's own append chain (for example new StringBuilder()). For the self-assignment, either accept it or, if the check should steer away from it, give a true reason that reuses the lesson's contrast, for example: 'append already changed the builder and returns that same builder, so the assignment is not needed. Assigning a result back is the String habit; a StringBuilder changes in place.' If it stays a failure, make it not count as a try, since the code is correct.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    },
+    {
+      "id": "C2L3-EDU-STR-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2].test (J.limit 'a loop statement other than append calls on ...' and 'an append argument other than the loop variable i or a comma literal'); window.PEP_PAGE.acts[2].checks[1].test (J.limit 'an argument to new StringBuilder(...)')"
+      },
+      "claim": "D5/E3: the new not-supported paths report readable, lesson-relevant code as an editor limitation, and in the most likely half-done attempt they hide the activity's core feedback. (a) A learner who adds the appends but leaves the old 'line = line + i + \",\"' in the loop now gets only 'Not supported, line 7: not supported in this practice editor: a loop statement other than append calls on sb.' Check 4's targeted reason, 'Reassigning line inside the loop still builds a new String each pass; append to the builder instead.', is never shown, because the check-3 limit pre-empts every check. At HEAD this attempt got that targeted reason. (b) 'sb.append(i + \",\")' and 'sb.append(String.valueOf(i))' get 'not supported ...: an append argument other than the loop variable i or a comma literal. Append the number and the comma with a call each.' The first is exactly the per-pass String concatenation the ticket removes, so the learner is told the editor cannot read it instead of why it misses the point (it passed all five checks at HEAD). (c) 'new StringBuilder(16)' is told 'Start the builder empty, as the old line started from \"\".', but a capacity argument does start the builder empty; the advice is right, the reason is not. In all three, no try is spent and the learner can proceed, and the editor scope line ('it checks declarations and statement shapes') makes the 'cannot read that shape' framing harder to believe, since these are ordinary statements. Observed: Current bytes, case (a): fb-3 'Not checked: this practice editor cannot read that shape ... This does not count as a try.'; prob-3 'Not supported, line 7: ... a loop statement other than append calls on sb ...'; Output 'No results yet.'; HEAD bytes, case (a): 'Almost: 4 of 5 checks pass. Reassigning line inside the loop still builds a new String each pass; append to the builder instead.'; Current bytes, case (b) i + \",\" argument and String.valueOf(i) argument: Not supported, line 5, append-argument message. HEAD bytes, i + \",\" argument: All 5 checks pass; Current bytes, case (c) capacity argument 16: Not supported, line 3, 'Start the builder empty, as the old line started from \"\".'.",
+      "evidence": [],
+      "recommendation": "(a) Let a String reassignment inside the loop fall through to check 4 (skip it in the check-3 statement scan, or make check 3 return a plain Not-yet string for it), so the learner sees the 'still builds a new String each pass' reason. (b) Report an append argument that joins with + as a Not-yet reason tied to the lesson, for example 'i + \",\" still makes a new String each pass, which is what the ticket removes; give each piece its own append call.' Keep 'not supported' for arguments the checker truly cannot judge. (c) For a numeric constructor argument, say it is a capacity the editor does not check, or accept it; do not say it stops the builder starting empty.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    },
+    {
+      "id": "C2L3-EDU-STR-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[1].label, window.PEP_PAGE.acts[2].checks[2].label, #cf-3[data-static-alt], #activity-3 noscript[data-pep-no-js] .pep-expected, #checks-3"
+      },
+      "claim": "B5/G1: the check labels and the reading-version summaries no longer describe what checks 2 and 3 test. Check 3 is still labelled 'The loop body calls append on the builder.', but it now also requires the number then the comma, once each, nothing else in the loop, and no change to the builder after the loop. So a learner whose loop does call append sees 'Not yet The loop body calls append on the builder.' followed by a reason about order, extra text or a setLength after the loop. Check 2 ('A StringBuilder is created with new before the loop.') shows Not yet for a builder seeded with text, which is created with new before the loop. The reasons are clear and kind, so this is a label mismatch rather than a dead end. The 'five checks' summaries in data-static-alt and noscript describe check 3 only as 'append inside the loop'. Separately (present in HEAD bytes too, not introduced by this change), the two reading versions describe check 4 differently: data-static-alt says 'no + or += reassignment inside the loop', noscript says 'no String variable reassigned inside the loop'; the check matches the noscript wording. Observed: Current bytes: comma-first order, extra text in the comma literal, a repeated number, and setLength after the loop each give 'Not yet The loop body calls append on the builder.' plus an accurate reason; Current bytes: a builder seeded with a one-character string gives 'Not yet A StringBuilder is created with new before the loop. Start the builder empty: ...'; git show HEAD: page contains both 'no + or += reassignment' and 'no <code>String</code> variable reassigned'.",
+      "evidence": [],
+      "recommendation": "Relabel check 3 to what it now tests without giving the body, for example 'Each pass appends the number, then a comma, to the one builder.', and check 2 to 'An empty StringBuilder is created with new before the loop.' Update the data-static-alt and noscript 'five checks' sentences to match, and make the data-static-alt check-4 wording equal the noscript wording.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    },
+    {
+      "id": "C2L3-EDU-STR-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2].test (J.limit('an append argument other than ...', b[0].p))"
+      },
+      "claim": "F5: the append-argument not-supported problem always points at the first statement in the loop, not at the append it is about. With a valid append on line 5 and the unreadable argument on line 6, Problems shows 'Not supported, line 5', and selecting the problem jumps the cursor to line 5. A new learner then edits the line that was already right. Observed: Current bytes: loop with 'sb.append(i);' on line 5 and an append of a joined literal expression on line 6: prob-3 'Not supported, line 5: ... an append argument other than the loop variable i or a comma literal ...'.",
+      "evidence": [],
+      "recommendation": "Pass the position of the statement (or argument) being read, for example S3[s][0].p for the current loop statement, instead of b[0].p.",
+      "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2-EDU-STR-01",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Untouched by this change: the only diff hunk is inside window.PEP_PAGE.acts[2].checks; acts[1] still holds the same seven scenarios, and six of them can still be sorted by their s. or sb. prefix (sb.toString() is the one exception)."
+      },
+      {
+        "findingId": "C2-EDU-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Re-run on the current bytes because check 3 gained a scan of the builder outside the loop: storing toString() in a String local and returning that local passes all five checks (the new scan does not treat toString as a change), and 'return sb;' gets 'The method promises a String, but sb is a StringBuilder. Turn its contents into a String before you return them.', which names the detail without the finished clause. Check 5's code is unchanged."
+      },
+      {
+        "findingId": "C2-EDU-STR-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Re-run on the current bytes: with the semicolon missing after the append chain inside the loop, Problems shows 'Error, line 5: ';' expected. Add a semicolon (;) at the end of line 5.' and the feedback says it does not count as a try; no check runs. The starter is unchanged and still fits at 570 px (ed-3 scrollWidth 435 = clientWidth 435; document 570 = 570)."
+      },
+      {
+        "findingId": "C2-EDU-STR-04",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Untouched by this change (diff is only in acts[2].checks). The Activity 1 lead 'The strings topic said a String never changes. Predict what this program prints, then read why.' and the shared prediction feedback 'Your prediction differs from the answer. That is expected before the teaching, and nothing is lost.' are both still in the bytes, so loop 2's two residuals (feedback wording unfit for a recall item; the new idea not made the reason) remain."
+      },
+      {
+        "findingId": "C2-EDU-STR-05",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.gift",
+        "reviewedSha256": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+        "note": "Untouched by this change: artifact.gift hashes to 3cae8c47..., the same bytes loop 2 reviewed, and git status shows it unmodified."
+      },
+      {
+        "findingId": "C2-EDU-STR-06",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Untouched by this change: the Activity 2 teaching still glosses append, insert, reverse and toString(), and the Activity 3 teaching still says 'append returns the same builder, so calls can be chained'. (C2L3-EDU-STR-01 records that the new check 3 message contradicts this taught fact for a self-assignment.)"
+      },
+      {
+        "findingId": "C2-EDU-STR-07",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Re-observed in the browser: window.PEP_PAGE.acts labels are [no label, 'Sort changed versus new', 'Build a report line with StringBuilder', 'Trace shared strings and builders'] and equal the lesson path titles; Activity 1's title 'Guess what toUpperCase does to a string' comes from the markup. None of the old recap names ('Changed or new', 'Use StringBuilder', 'Final check') is in the bytes."
+      },
+      {
+        "findingId": "C2-EDU-STR-08",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.md",
+        "reviewedSha256": "5df7ddd9fcadc69cb530b9851ecb82f83b22a13904bea42a5c86acef64206e64",
+        "note": "Untouched by this change: artifact.md hashes to 5df7ddd9..., the same bytes loop 2 re-checked, so the hints under '## Cheat sheet', the stray 'Another hint Another hint, 2 of 2' label and the missing On the job card remain. Still deferred to a tooling branch."
+      },
+      {
+        "findingId": "C2-EDU-STR-09",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Untouched by this change: #task-3 still has the numbered three-step list (create one builder before the loop; append inside the loop; return its contents as a String after the loop)."
+      },
+      {
+        "findingId": "C2-EDU-STR-10",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "Untouched by this change: objective o3 and #mf-4 are outside the diff; Activity 4 still asks only what each program prints. Still deferred to a course-level objective review."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "fc7343aa549430cca1eb9e499f77413b2e949d7ce988d27a530e14edcf3c0698",
+        "note": "The page engine is outside the diff. Re-observed at 570 px on a fresh load: inside [data-pep-recap], h2#recap-h, p#complete, the recap list and the cheat sheet compute to display:none, and only the 'Sources and review date' details shows. Completion, Restart, print and no-JavaScript behaviour were not re-run in this loop."
+      }
+    ]
+  }
+}

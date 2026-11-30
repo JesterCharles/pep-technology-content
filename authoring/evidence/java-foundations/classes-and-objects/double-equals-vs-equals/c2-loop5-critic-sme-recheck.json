@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+  "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+  "artifactHashes": {
+    "artifact.html": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+    "artifact.gift": "5f6aa16273bef6511195300134e2ec96acbf2936422ad184197bb40a236c34b5",
+    "artifact.md": "ca4daf41d1869dad564b283892d2c1a5fe08a26a603f41e43b4e52f63d59926c"
+  },
+  "findings": [
+    {
+      "reviewedSha256": "eb667e7bff19eb175b2f677ee6bf3109bbdc5b58c21c909d9a6b3e4338498066",
+      "id": "C2L5-SME-EQ-01",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2] and checks[3] (quit and help tests)"
+      },
+      "claim": "New in this diff: the widened quit and help checks now accept the equals call anywhere in choose, so three shapes that javac rejects, and that HEAD refused, are credited 5 of 5 with \"All 5 checks pass\", the done text, completed=true and credit 1 on the first try. (a) Objects.equals(input, \"quit\") and Objects.equals(input, \"help\") with no import and no java.util qualifier: javac rejects the simple name Objects, because only java.lang is imported implicitly (7.3) and Objects is in java.util (HEAD: Not supported, not counted). (b) return input.equals(\"quit\"); as the method's last statement, in a method declared to return String: the boolean is not assignment compatible with String (14.17, 5.2) (HEAD: Almost, counted). (c) if (input.equals(\"quit\") && count) with count an int: each operand of && must be boolean or Boolean (15.23) (HEAD: Almost, counted). The topic's misconception (== on strings) is still caught in every form tried, including after a null guard, reversed and as !=, so this is not false credit for the core misconception. Rated low: (b) and (c) are unlikely edits of this starter, and (a) is the import slip of a learner who already knows the null-safe alternative; it is the same body-level gap as C2-SME-EQ-02, widened by this diff. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; no JDK is installed, so javac was not run.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3",
+          "section": "JLS SE 25 7.3 Compilation Units (only java.lang is imported implicitly)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "fa6ffe1dfb0e92af7ca1cfbd5cb2f85a74c80031ae47097352050491ff6058e8"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17",
+          "section": "JLS SE 25 14.17 The return Statement (Expression must be assignment compatible with the declared return type)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "be2a83b13e84498ee1e1c9066e431691726fb7b38b0ed97be4e9262d80fce17d"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2",
+          "section": "JLS SE 25 5.2 Assignment Contexts",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "506d21b3db570843cdc63dd70ea19e17cfe7f56b985d35944fd07ee6a41003ea"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23",
+          "section": "JLS SE 25 15.23 Conditional-And Operator && (each operand must be boolean or Boolean)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "fcb6ea8e3bea47a30ca5d0dc020aeb16157ea2f25eaa778bcbd1483cc169a937"
+        }
+      ],
+      "recommendation": "Without adding strictness for correct code: credit the unqualified Objects.equals form only when the file has import java.util.Objects; or import java.util.*; and otherwise route it to the existing not-supported path that does not count as a try (or a reader message naming the missing import). For (b), do not credit the call when it is the whole expression of a return statement in choose. (c) can stay with C2-SME-EQ-02's checker-hardening pass."
+    },
+    {
+      "reviewedSha256": "eb667e7bff19eb175b2f677ee6bf3109bbdc5b58c21c909d9a6b3e4338498066",
+      "id": "C2L5-SME-EQ-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2] negation message"
+      },
+      "claim": "New message in this diff, false for some correct code. Correct, javac-valid code that tests the opposite and returns bye afterwards (if (!input.equals(\"quit\")) { ...the count and help tests... } return \"bye\";) returns bye for quit and behaves as required for every other input, but gets a counted \"Almost: 4 of 5 checks pass. The quit test is negated with !, so it runs for every input except quit; compare without the !.\" The user's direction allows !input.equals(\"quit\") to stay a miss, and HEAD also refused this code (with \"The quit test should be only the equals call ...\"), so the refusal is accepted; only the new wording is at issue: it tells a learner whose program is right that the program is wrong. Rated low because this inverted shape is uncommon for this starter. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; javac was not run.",
+      "evidence": [],
+      "recommendation": "Keep the miss but word it as a limit rather than an error, for example \"This editor checks the quit test written without !: compare input with \\\"quit\\\" directly and return bye inside that if.\" Or route a negated call to the not-supported path, which does not count as a try."
+    },
+    {
+      "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+      "id": "C2L5-SME-EQ-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[2] (new position test: the call must be the test of an if, else if or ternary)"
+      },
+      "claim": "New in the loop-5 correction: correct, javac-valid code that stores the quit test in a boolean local and then tests it (boolean quit = input.equals(\"quit\"); then if (quit) returning bye, with the count and help tests unchanged) returns bye for quit and behaves as required, but gets a counted \"Almost: 4 of 5 checks pass. Use the equals call as the test of an if, else if or ternary that picks the quit result.\" It was credited 5 of 5 at the first loop-5 bytes (eb667e7b...). HEAD (dc95e01e) also refused it, so this restores HEAD behaviour for this shape, against the user's \"never reject correct code\". Rated low: a named boolean for one test is uncommon in this three-test method. Reproduced headless in Chromium (Playwright) against the current bytes; javac was not run (no JDK).",
+      "evidence": [],
+      "recommendation": "Also accept the call as the initializer of a boolean local whose name is later the whole condition of an if, else if or ternary; or route any other position to the not-supported path, which does not count as a try, instead of a counted miss."
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/double-equals-vs-equals/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-EQ-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. package menu; above the correct class Menu, and import java.util.Objects; above a class whose two tests use Objects.equals, are read without a problem: All 5 checks pass, completed=true, credit 1, no compiler-error label and no \"move it inside a class\" advice. The engine and reader are unchanged by this diff."
+      },
+      {
+        "findingId": "C2-SME-EQ-02",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still fixed: a missing ; after return \"unknown\" is \"Error, line 12: ';' expected\", not a try. Still open, unchanged by this diff: stray tokens after the last return (@@@ ;;; int), an undeclared name (inptu.equals(\"quit\") || ...) and an unreachable return after the final return each pass 5 of 5 with credit, and the data-static-alt, no-JavaScript paragraph and artifact.md still say the editor \"checks declarations and statement shapes, and reports anything else as not supported\". After the correction, of the C2L5-SME-EQ-01 shapes only (c), if (input.equals(\"quit\") && count) with count an int, is still credited 5 of 5; it stays with this item's checker-hardening pass."
+      },
+      {
+        "findingId": "C2-SME-EQ-03",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Narrowed by the correction, still open. Caught now as counted tries with \"Almost: 4 of 5 ... The quit test is negated, so its branch runs for every input except quit; test for quit itself, as the starter does.\": if (!input.equals(\"quit\")), input.equals(\"quit\") == false and !(input.equals(\"quit\")) (the last two were credited at the first loop-5 bytes). Still credited 5 of 5 with credit 1: the finding's second repro, input.equals(\"help\") || input.equals(\"quit\") as the first condition (returns bye for help); HEAD refused it. The finding itself called this shape implausible; a reconciler can record it as an accepted known limit of the user's any-condition direction. A correct extra word in the same test (input.equals(\"quit\") || input.equals(\"exit\")) is credited, as it should be."
+      },
+      {
+        "findingId": "C2-SME-EQ-04",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. static int calls = 0 with no ; added as line 2 gives \"Error, line 2: ';' expected. Add a semicolon (;) at the end of line 2.\", not counted."
+      },
+      {
+        "findingId": "C2-SME-EQ-05",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Objects.equals is credited: Objects.equals(input, \"quit\") with Objects.equals(\"help\", input) under import java.util.Objects;, and the fully qualified java.util.Objects.equals form without an import, each pass 5 of 5 with completed=true and credit 1 (HEAD, run with the same inputs, routed both to \"Not supported ... Objects.equals\", not counted). Without an import or qualifier it is now refused: \"Not yet: 3 of 5 ... Objects is in java.util: add import java.util.Objects; above the class, or write java.util.Objects.equals.\" (counted; javac rejects that code)."
+      },
+      {
+        "findingId": "C2-SME-EQ-06",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The Activity 4 retry still says \"Coin now overrides equals (and hashCode) so that coins with the same cents are equal\"."
+      },
+      {
+        "findingId": "C2-SME-EQ-07",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The Sources block in artifact.html and artifact.md says 30 November 2026 (UTC); sources.json checkedAt and every retrievedAt are 2026-11-30T14:56:05.927Z with reviewedSha256 equal to the current artifact.html, and topic.json freshness is verified, checkedAt 2026-11-30, with no unverified items. The dates agree."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Completed all four activities with a correct Activity 3 (lesson data-pep-complete=true, credits 1,1,1,1), opened Activity 3 from the lesson path (#tl-3) and pressed the one visible Restart activity: data-pep-complete became false and Activity 3 completed=false, credit 0, while Activities 1, 2 and 4 kept credit 1; the same code passed again and data-pep-complete returned to true. No page errors."
+      },
+      {
+        "findingId": "C2-SME-EQ-08",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff (engine bytes): with if (input.equals(\"quit\") { on line 3 (the ) before { missing), the page reports \"Error, line 12: ')' expected. Every ( needs a matching ): check the brackets on line 12.\" Line 12 is return \"unknown\";, so the line named is still wrong. Not counted, no credit."
+      },
+      {
+        "findingId": "C2L5-SME-EQ-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. (a) Objects.equals with no import or qualifier: refused, \"Objects is in java.util: add import java.util.Objects; above the class, or write java.util.Objects.equals.\" (b) return input.equals(\"quit\"); as the last statement: refused, \"Use the equals call as the test of an if, else if or ternary that picks the quit result.\" Both counted, no credit. (c) input.equals(\"quit\") && count is still credited 5 of 5; as this finding recommended, it is left to C2-SME-EQ-02's checker-hardening pass and recorded there. The == misconception is still caught in every form tried (starter, after a null guard, reversed, !=)."
+      },
+      {
+        "findingId": "C2L5-SME-EQ-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The negation message is reworded: the correct inverted structure (negated quit test wrapping the other tests, return bye after it) now gets \"Almost: 4 of 5 ... The quit test is negated, so its branch runs for every input except quit; test for quit itself, as the starter does.\" That is literally true of the branch and states the task's requirement instead of saying the program is wrong; the refusal itself stays, as the user's direction allows."
+      },
+      {
+        "findingId": "C2L5-SME-EQ-03",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "aaea78ca517fb49715cc77d014f0e24ce507db1c58fda67ca788dd40cce2ad5f",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Recorded as a new finding in this file: a boolean local holding the equals call, then tested by an if, is refused as a counted try by the correction's position test."
+      }
+    ]
+  }
+}
