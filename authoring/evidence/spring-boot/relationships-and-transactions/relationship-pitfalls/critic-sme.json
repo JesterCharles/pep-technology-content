@@ -1,11 +1,62 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Claude subagent acting as sme critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed: Activity 1 option C feedback (cdca940a): with mappedBy on Workshop.sessions, Session.workshop owns the foreign key, so removing a Session from the list never writes workshop_id = NULL; with orphanRemoval=true the orphaned row is deleted (documented JPA behaviour; not run in this session). This is the documented JPA owning-side rule (only the owning side is written to the join column), not an observed run. No findings on the reviewed bytes.",
+  "author": "c2-sb-rel-sme-critic (independent sme critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
-  "reviewedSha256": "446aa8fef9b8634f0a18bc22e76f197f61e9b674c4f009cf1053afdc21066e0c",
+  "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab",
   "artifactHashes": {
-    "artifact.html": "446aa8fef9b8634f0a18bc22e76f197f61e9b674c4f009cf1053afdc21066e0c"
+    "artifact.html": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2S-REL-pit-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#a1-why li:nth-child(2)"
+      },
+      "claim": "Technical truth: after Check answer, the visible explanation list says for option B ('Its workshop_id is set to NULL, and the session row stays') 'That can happen without orphanRemoval. With it, the row goes.' That is false for this mapping. The list is mappedBy = \"workshop\", the unowned side, and Hibernate never writes changes made only to the unowned side. Removing a session from the list without orphanRemoval therefore leaves workshop_id unchanged. The page's own PEP_CONFIG why.c and the fieldset's data-static-alt are both correct ('Not with this mapping: mappedBy makes Session.workshop the owner, so removing from the list never sets workshop_id to NULL'). Only the rendered #a1-why <li> disagrees, and it contradicts the previous topic's core lesson that the inverse side does not drive the foreign key.",
+      "evidence": [
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/introduction/html_single/",
+          "section": "Many-to-one associations: 'Changes made to the unowned side of an association are never synchronized to the database. If we desire to change an association in the database, we must change it from the owning side.'",
+          "retrievedAt": "2026-11-30T18:19:50Z",
+          "textSha256": "8804baf1f0b129fa28694238698ac089f472eb4ebd6f8dcef9852c7e72622dda"
+        }
+      ],
+      "recommendation": "Replace the text of the second <li> in #a1-why with the PEP_CONFIG why.c text: 'Not with this mapping: <code>mappedBy</code> makes <code>Session.workshop</code> the owner, so removing from the list never sets <code>workshop_id</code> to NULL. With <code>orphanRemoval</code>, the row is deleted.'",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    },
+    {
+      "id": "C2S-REL-pit-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Version behaviour: the Activity 4 scenario says the endpoint 'throws a StackOverflowError when writing JSON'. The task lead, the row title ('overflows the stack') and option A (thread stack size) build on that. Spring Boot 4.1 uses Jackson 3 by default (jackson-databind 3.1.8). Jackson 3.1's StreamWriteConstraints stops writing at nesting depth 500 with a StreamConstraintsException: 'Document nesting depth (%d) exceeds the maximum allowed (%d, from %s)'. A workshop -> sessions -> workshop cycle reaches that limit long before the Java stack overflows, so a Boot 4.1 learner will see a nesting-depth error, not a StackOverflowError. This follows from the documented default library and the constraint's default value; it was not observed in a recorded run. Activity 3's point that a toString loop can overflow the stack is unaffected.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/features/json.html",
+          "section": "JSON, Jackson: 'Jackson 3 is the preferred and default library.'",
+          "retrievedAt": "2026-11-30T18:21:21Z",
+          "textSha256": "424f3f581129595b726ee966ef345df6f15d6f4012dd3d2b53f6ae8c1829c139"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html",
+          "section": "jackson-databind 3.1.8 managed version",
+          "retrievedAt": "2026-11-30T18:19:51Z",
+          "textSha256": "dfac240e1312ddb696b4f3928bf376fdb07950f6825663274357084106829ce7"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/FasterXML/jackson-core/3.1/src/main/java/tools/jackson/core/StreamWriteConstraints.java",
+          "section": "DEFAULT_MAX_DEPTH = 500; validateNestingDepth throws StreamConstraintsException 'Document nesting depth (%d) exceeds the maximum allowed (%d, from %s)'",
+          "retrievedAt": "2026-11-30T18:21:09Z",
+          "textSha256": "1d624fcfeb2940d7c1a166d3baed04bdd84ab0a7d8a12f14cbc00b6b6ed275d5"
+        }
+      ],
+      "recommendation": "In the Activity 4 scenario, write: 'fails while writing JSON with a \"Document nesting depth (501) exceeds the maximum allowed (500)\" error (older Jackson versions threw StackOverflowError)'. In the task lead, say 'fails with a JSON nesting-depth error'. Change option A to 'Raise Jackson's nesting-depth limit', explained as 'A cycle exceeds any limit.' The page grows by about 15 words.",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    }
+  ]
 }

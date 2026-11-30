@@ -8,6 +8,8 @@
 
 ## Teaching
 
+`join fetch` is new here, so guess; the next activity explains.
+
 A repository method is changed to:
 
 ```
@@ -24,11 +26,11 @@ The listing maps each workshop's sessions to a DTO, with 3 workshops in the tabl
 List<Workshop> findByOpenTrue();
 ```
 
-Both give the one use case what it needs while the mapping stays LAZY for everyone else. Workshops with no sessions need `left join fetch`, or an inner join drops them. Hibernate 6 and later deduplicate root entities automatically, so `distinct` is no longer needed for that.
+Both give the one use case what it needs while the mapping stays LAZY (loaded only when first read) for everyone else. Workshops with no sessions need `left join fetch`, or an inner join drops them, as with `LEFT JOIN` in the SQL course (Inner and left joins). You no longer need `distinct` for this: Hibernate 6 and later return each workshop once.
 
 Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows.
 
-Paging needs care. A collection fetch join multiplies rows, so a plain database `LIMIT` would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, such as Sybase ASE, it warns and applies the limit in memory, or fails if `hibernate.query.fail_on_pagination_over_collection_fetch` is set.
+Paging needs care. A collection fetch join multiplies rows, so a plain database `LIMIT` would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, it warns and applies the limit in memory.
 
 The portable choice for paged lists, which pages in the database on any database: page the parents, then load the children with a second query, or set `spring.jpa.properties.hibernate.default_batch_fetch_size` so lazy loads run in batches.
 
@@ -36,7 +38,7 @@ Your application runs on a database that does not support limits in subqueries. 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `join fetch` or `@EntityGraph` loads an association in one statement.
 - Prove the fix by counting statements before and after.
@@ -46,9 +48,9 @@ Every activity is answered, but this topic is not complete: 0 of 4 activities ea
 
 Where to act: Replace the `___` in the annotation.
 
-Next step: Which join keeps a parent that has no children, and which keyword makes it initialize the collection?
+Next step: The query has two jobs: keep every workshop, and fill each one's sessions. Which word in the join does each job?
 
-Printed alternative: Write a JPQL query with a left join fetch on the sessions association. Starter file: `WorkshopRepository.java`.
+Printed alternative: Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
 
 Where to act: Set the listing to paged first.
 
@@ -58,10 +60,11 @@ Printed alternative: Unpaged with join fetch: 1 query. Paged with join fetch: wi
 
 - `left join fetch` keeps parents with no children.
 - `hibernate.default_batch_fetch_size` batches lazy loads.
+- `hibernate.query.fail_on_pagination_over_collection_fetch=true` makes that in-memory fallback fail instead.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
 - https://docs.hibernate.org/orm/7.4/introduction/html_single/
@@ -75,14 +78,14 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The association is initialized by the same query.
-- **B. Not this one:** The collection is already initialized, so it needs no extra query.
-- **C. Not this one:** It loads both in one statement.
-- **D. Not this one:** The first load still has to reach the database.
+- **A. Not this one:** The collection is already initialized, so it needs no extra query.
+- **B. Not this one:** It loads both in one statement.
+- **C. Not this one:** The first load still has to reach the database.
+- **D. Correct answer:** Right. The association is initialized by the same query.
 
 ### terminal
 
-**Printed alternative:** Write a JPQL query with a left join fetch on the sessions association. Starter file: `WorkshopRepository.java`.
+**Printed alternative:** Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
 
 ### explore
 

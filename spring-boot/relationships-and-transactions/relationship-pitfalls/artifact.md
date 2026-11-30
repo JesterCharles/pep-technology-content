@@ -8,6 +8,8 @@
 
 ## Teaching
 
+A `Workshop` has many `Session`s, an association mapped with `@OneToMany` on the list. Here, `Session.workshop` holds the `workshop_id` foreign key, so it is the owning side; `mappedBy = "workshop"` on the list points at that field. Cascade and orphan removal are new, so guess; the next activity explains.
+
 A mapping uses cascade and orphan removal:
 
 ```
@@ -25,15 +27,17 @@ Cascade passes an operation from parent to child: `PERSIST` saves new children w
 
 Use these only for children that truly belong to one parent, such as an order and its lines. Cascading `REMOVE` from a child to a shared parent, such as `Session` to `Workshop`, can delete far more than you meant.
 
-Bidirectional entities point at each other, so serializing one directly loops: workshop, sessions, workshop, and so on, until a `StackOverflowError` or a JSON failure. Return DTOs, and the cycle never reaches JSON.
+Bidirectional entities point at each other, so serializing one directly loops: workshop, sessions, workshop, until a `StackOverflowError` or a JSON failure. Return DTOs (plain records holding only the fields the response needs; DTOs and mapping covers them), and the cycle never reaches JSON.
 
-The same trap hides in `toString`, `equals` and `hashCode`: if they touch a lazy collection, they run SQL, and a logging line can load half the database or throw outside a session. A collection that changes also makes `equals` answer differently as items are added and changes `hashCode`, so a `HashSet` can lose the entity. Keep these methods to simple fields, and never include associations.
+The same trap hides in `toString`, `equals` and `hashCode`: if they touch a lazy collection (one Hibernate loads only when it is first read), they run SQL, and a logging line can load half the database or throw once the entity is detached (no longer tracked by Hibernate).
 
-An API returns a `Workshop` entity directly. It works in a small test, but in production the endpoint throws a `StackOverflowError` when writing JSON.
+A collection that changes also makes `equals` answer differently as items are added and changes `hashCode`, so a `HashSet` can lose the entity. Keep these methods to simple fields, and never include associations.
+
+An API returns a `Workshop` entity directly. It works in a small test, but in production the endpoint fails while writing JSON with `Document nesting depth (501) exceeds the maximum allowed (500, ...)` (older Jackson versions threw `StackOverflowError`).
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Cascade passes parent operations down; orphan removal deletes removed children.
 - Bidirectional entities loop when serialized, so return DTOs.
@@ -58,7 +62,7 @@ Printed alternative: Rewrite toString so it uses only id and title and no associ
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://jakarta.ee/specifications/persistence/3.2/
 - https://docs.hibernate.org/orm/7.4/introduction/html_single/
@@ -70,9 +74,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Removing it from the collection makes it an orphan.
-- **B. Not this one:** Orphan removal is exactly the setting that deletes it without a delete call.
-- **C. Not this one:** Not with this mapping: `mappedBy` makes `Session.workshop` the owner, so removing from the list never sets `workshop_id` to NULL. With `orphanRemoval`, the row is deleted.
+- **A. Not this one:** Orphan removal is exactly the setting that deletes it without a delete call.
+- **B. Not this one:** Not with this mapping: `mappedBy` makes `Session.workshop` the owner, so removing from the list never sets `workshop_id` to NULL. With `orphanRemoval`, the row is deleted.
+- **C. Correct answer:** Right. Removing it from the collection makes it an orphan.
 - **D. Not this one:** Removing one child does not delete the parent.
 
 ### explore
@@ -83,7 +87,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Each method, row by row**
 
-- **toString: it can run SQL or throw.** Touching a lazy collection loads it, so a log line can query the database or fail outside a session.
+- **toString: it can run SQL or throw.** Touching a lazy collection loads it, so a log line can query the database or fail once the entity is detached.
 - **equals: it loads collections and drifts.** Two entities stop being equal as sessions change, and each comparison may load data.
 - **hashCode: it changes, so hash sets lose the entity.** A hash set files the entity under its old hash and cannot find it again.
 
@@ -95,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. It also stops leaks and hidden lazy loads.
-- **B. Not this one:** An infinite cycle overflows any stack size.
+- **A. Not this one:** A cycle exceeds any limit.
+- **B. Correct answer:** Right. It also stops leaks and hidden lazy loads.
 - **C. Not this one:** The cycle remains, and now more data loads.
 - **D. Not this one:** An entity needs an id, and this does not touch the cycle.

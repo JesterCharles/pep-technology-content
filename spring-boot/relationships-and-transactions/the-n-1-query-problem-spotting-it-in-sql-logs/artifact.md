@@ -8,6 +8,8 @@
 
 ## Teaching
 
+In Seeing the generated SQL you traced extra selects to a lazy association (one loaded only when the code first reads it). Counting them for a whole listing is new, so guess; the next activity explains.
+
 A listing endpoint loads 3 workshops, then reads each one's lazy sessions while mapping to DTOs:
 
 ```
@@ -27,21 +29,22 @@ select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?
 
 The statement is identical each time. Only the bound value changes.
 
-With 3 rows, N+1 costs four quick queries, and tests pass. With 1,000 rows, it costs 1,001 round trips per request, so the time grows with the data.
+With 3 rows, N+1 costs four quick queries, and tests pass. With 1,000 rows, it costs 1,001 round trips (a request to the database and its reply) per request, so the time grows with the data.
 
-Count queries rather than guess: read the SQL log, or turn on Hibernate statistics:
+Count queries rather than guess: read the SQL log you turned on in Seeing the generated SQL, or turn on Hibernate statistics and their per-session log:
 
 ```
 spring.jpa.properties.hibernate.generate_statistics=true
+logging.level.org.hibernate.session.metrics=debug
 ```
 
-Statistics report `JDBC statements` per session, which makes a clear before-and-after number.
+Statistics report `JDBC statements` per unit of database work, which makes a clear before-and-after number.
 
-An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging, with 8,000 rows, the same endpoint times out.
+An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging (the shared test server that runs the app with real-sized data), with 8,000 rows, the same endpoint times out.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - N+1 is one parent query followed by one child query per parent.
 - Identical statements with changing bound values are the signature in the log.
@@ -55,16 +58,16 @@ Next step: The first query returned the parents. Which statement repeats once pe
 
 Where to act: Change the Rows control and read the total.
 
-Next step: The total is always one more than the number of parents.
+Next step: Compare the total with the row count for two settings. What do you add to the rows to get the total?
 
 Printed alternative: 3 rows: 4 queries. 50 rows: 51 queries. 1,000 rows: 1,001 queries. 5,000 rows: 5,001 queries.
 
-- Statistics: `spring.jpa.properties.hibernate.generate_statistics=true`.
+- Statistics: `spring.jpa.properties.hibernate.generate_statistics=true` plus `logging.level.org.hibernate.session.metrics=debug`.
 - Total queries equal parents plus one.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/logging.html
 - https://docs.hibernate.org/orm/7.4/introduction/html_single/
@@ -76,8 +79,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. That is the N+1 pattern, with N equal to 3.
-- **B. Not this one:** That needs an explicit fetch. Each lazy collection loads on its own.
+- **A. Not this one:** That needs an explicit fetch. Each lazy collection loads on its own.
+- **B. Correct answer:** Right. That is the N+1 pattern, with N equal to 3.
 - **C. Not this one:** A join happens only if you ask for one.
 - **D. Not this one:** You also need the first query that returned the three workshops.
 
@@ -99,7 +102,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The count formula matches the symptom. Confirm by counting statements on the slow endpoint.
-- **B. Not this one:** A network issue would not explain the query growth with row count.
-- **C. Not this one:** Threads do not change how many queries a request runs.
+- **A. Not this one:** A network issue would not explain the query growth with row count.
+- **B. Not this one:** Threads do not change how many queries a request runs.
+- **C. Correct answer:** Right. The count formula matches the symptom. Confirm by counting statements on the slow endpoint.
 - **D. Not this one:** It grows too, but the repeated database round trips are the first thing to check.

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-rel-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html",
+  "reviewedSha256": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac",
+  "artifactHashes": {
+    "artifact.html": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac"
+  },
+  "findings": [
+    {
+      "id": "C2S-REL-lazy-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] pre"
+      },
+      "claim": "F5/simulator fidelity: the teaching shows the exception as 'org.hibernate.LazyInitializationException: failed to lazily initialize a collection: could not initialize proxy - no Session'. That is Hibernate 5-era wording. Hibernate 7.4 (the version Spring Boot 4.1 manages, 7.4.15.Final) builds the collection message as \"Cannot lazily initialize collection of role '<role>' with key '<key>' (<reason>)\", with a reason such as '(no session)' or '(the owning session was closed)'. A learner who searches a real Boot 4.1 log for the taught text will not find it. The exact string comes from the Hibernate 7.4 source; the docs confirm only the exception type and its cause.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/7.4/hibernate-core/src/main/java/org/hibernate/collection/spi/AbstractPersistentCollection.java",
+          "section": "throwLazyInitializationException(String) and withTemporarySessionIfNeeded: \"Cannot lazily initialize collection of role '...' with key '...' (no session)\"",
+          "retrievedAt": "2026-11-30T18:20:25Z",
+          "textSha256": "1ae46570d5c8d0fa51bbda7cf6af0fc27e3ae8031664ad18995c8f909c3a86ea"
+        },
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/introduction/html_single/",
+          "section": "Proxies and lazy fetching: once the session ends, the proxy is no longer fetchable, and its methods throw LazyInitializationException",
+          "retrievedAt": "2026-11-30T18:19:50Z",
+          "textSha256": "8804baf1f0b129fa28694238698ac089f472eb4ebd6f8dcef9852c7e72622dda"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html",
+          "section": "hibernate-core 7.4.15.Final",
+          "retrievedAt": "2026-11-30T18:19:51Z",
+          "textSha256": "dfac240e1312ddb696b4f3928bf376fdb07950f6825663274357084106829ce7"
+        }
+      ],
+      "recommendation": "Replace the two-line <pre> with: org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.Workshop.sessions' with key '1' (no session). Keep the sentence before it unchanged.",
+      "reviewedSha256": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac"
+    },
+    {
+      "id": "C2S-REL-lazy-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "A2/G4 (fit truth): the decision is 'Should a use case rely on open-in-view?', but the Use it when row says 'Turning it off makes data access explicit and keeps SQL inside the service layer'. That row gives the case for turning open-in-view off, so the card contradicts itself. The boundary row ('A large legacy app relies on it today; turn it off gradually') then argues for keeping it for now. The technical content is right: Boot registers OpenEntityManagerInViewInterceptor by default for web apps, and spring.jpa.open-in-view=false turns it off. Only the framing is inverted, so a learner cannot tell which choice the card recommends.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/data/sql.html",
+          "section": "JPA and Spring Data JPA, Open EntityManager in View: 'Spring Boot by default registers OpenEntityManagerInViewInterceptor ... set spring.jpa.open-in-view to false'",
+          "retrievedAt": "2026-11-30T18:19:51Z",
+          "textSha256": "740e710dbfe7e4ddc9ba541c396c7534acd9f1b764d868187f0a4d969042363a"
+        }
+      ],
+      "recommendation": "Reword the decision to 'Should you turn open-in-view off?'. The Use it when row can then stay as written. Make the boundary: 'A large legacy app still relies on it; keep it on for now and turn it off one endpoint at a time.'",
+      "reviewedSha256": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac"
+    },
+    {
+      "id": "C2S-REL-lazy-03",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html",
+        "selector": "#activity-3 fieldset.pep-log"
+      },
+      "claim": "Simulator fidelity: log lines 1-2 read 'DEBUG JpaTransactionManager : Creating new transaction for WorkshopService.get' and 'Committing JPA transaction for WorkshopService.get'. Spring's transaction managers log 'Creating new transaction with name [<fully.qualified.Class.method>]: ...', and the commit and rollback lines name the resource ('... transaction on <resource> [...]'), not the method. This is the activity in which learners practise reading these lines.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/data-access/transaction/declarative/first-example.html",
+          "section": "Example of Declarative Transaction Implementation, log output: '[DataSourceTransactionManager] - Creating new transaction with name [x.y.service.FooService.insertFoo]' ... 'Rolling back JDBC transaction on Connection [...]'",
+          "retrievedAt": "2026-11-30T18:20:42Z",
+          "textSha256": "913ac1b7a9c4f53c1044b4f08143abb65607926cddef41701e2ab7f0727fcead"
+        }
+      ],
+      "recommendation": "Use the documented shape: 'DEBUG o.s.orm.jpa.JpaTransactionManager : Creating new transaction with name [com.example.WorkshopService.get]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT' and 'DEBUG o.s.orm.jpa.JpaTransactionManager : Committing JPA transaction on EntityManager [SessionImpl(...)]'. Keep the line explanations.",
+      "reviewedSha256": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-rel-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+  "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d",
+  "artifactHashes": {
+    "artifact.html": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+  },
+  "findings": [
+    {
+      "id": "C2S-REL-fix-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#activity-3 [data-pep-fit-boundary]"
+      },
+      "claim": "A2/G4 (fit truth): the decision is 'JOIN FETCH or batch fetching?', but the boundary row ('The children are huge and most callers do not need them; project to a smaller DTO instead') never names batch fetching. It offers a third option, and its reason does not apply: a join fetch sits in one use-case query, so other callers are unaffected. The page's own teaching and Activity 3 settle when batch fetching is the better choice: a paged list that must page in the database on any database, because Hibernate 7.4 pages a collection fetch join in the database only where limits in subqueries are supported. That is the alternative the boundary should name.",
+      "evidence": [
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/userguide/html_single/",
+          "section": "HQL limits and offsets: 'Prior to Hibernate 7.4, limits didn't play well with many-valued fetch joins. This problem is now fixed on any database that supports limits and offsets in subqueries ... (notably, Sybase ASE) ... apply the limit in memory'",
+          "retrievedAt": "2026-11-30T18:19:50Z",
+          "textSha256": "67750671657d28a071d7cfa4e9f0f51e41229d9fb0c64c1b4217bd5f730057d4"
+        },
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/introduction/html_single/",
+          "section": "8.4-8.5 Batch fetching and subselect fetching: strategies for avoiding N+1 selects; batch fetching can be performed lazily",
+          "retrievedAt": "2026-11-30T18:19:50Z",
+          "textSha256": "8804baf1f0b129fa28694238698ac089f472eb4ebd6f8dcef9852c7e72622dda"
+        }
+      ],
+      "recommendation": "Replace the boundary with: '→ Choose something else when: The list is paged and must page in the database on any database; set default_batch_fetch_size (batch fetching) instead.'",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    }
+  ]
+}

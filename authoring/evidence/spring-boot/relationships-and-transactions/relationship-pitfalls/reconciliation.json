@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-rel-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 4a883ea1)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+  "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab",
+  "decisions": [
+    {
+      "findingId": "C2E-REL-pit-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-REL-pit-01, decided the same way. Confirmed: the visible #a1-why second item says \"That can happen without orphanRemoval. With it, the row goes.\", while PEP_CONFIG activities[0].why.c, the fieldset data-static-alt and artifact.md line 76 all say the correct thing. With mappedBy the list is the unowned side, and Hibernate never synchronizes changes made only to the unowned side (Hibernate 7.4 Introduction, Many-to-one associations), so the visible text is false and contradicts the previous topic. Fix: Replace the text of the second <li> in #a1-why with the why.c text: \"Not with this mapping: <code>mappedBy</code> makes <code>Session.workshop</code> the owner, so removing from the list never sets <code>workshop_id</code> to NULL. With <code>orphanRemoval</code>, the row is deleted.\"",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-pit-02",
+      "decision": "accept",
+      "rationale": "B1/B2 hold on Fast, both parts accepted with one wording change: this page is FT3 row 4 and dtos-and-mapping is FT4, so \"DTO\" is undefined on Fast; on Standard dtos-and-mapping (S6) comes first. A pointer \"see DTOs and mapping\" would point forward on Fast, so the clause names the topic neutrally. The FT3 bridge explains owning side and mappedBy but not \"association\", which the page's headings and recap use. About 30 words; the page has room (P50 10.95). Fix: In #activity-3 [data-pep-teaching] change \"Return DTOs, and the cycle never reaches JSON.\" to \"Return DTOs (plain records holding only the fields the response needs; DTOs and mapping covers them), and the cycle never reaches JSON.\" and drop \"and so on,\" from the same sentence; open Activity 1's bridge with \"A Workshop has many Sessions, an association mapped with @OneToMany on the list.\"; mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-pit-03",
+      "decision": "accept",
+      "rationale": "D7 holds: in all three Activity 3 rows the correct option is the longest by a wide margin and echoes the teaching wording, so length alone picks the answer. Lengthening one distractor per row with the same \"because\" shape keeps the reasoning. The proposed distractors are wrong for the right reasons (toString reads sessions itself; more fields do not make an unstable equals safe; a List's hashCode follows its contents). Fix: In the #activity-3 rows replace \"Is safe, because toString never touches the database\" with \"Is safe, because a logger prints only the fields that are already in memory\"; replace \"Is safest, because more fields make equality stricter\" with \"Is safest, because comparing more fields makes equality stricter for every caller\"; replace \"Stays constant, because the collection object is the same\" with \"Stays constant, because the same collection object is kept for the entity's whole life\". Re-run the answer-order tool (T26) so no correct option is the longest.",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-pit-04",
+      "decision": "accept",
+      "rationale": "D1 holds in its page-owned part: two checked things (the three rows and the toString edit) are joined in prose. The single Run button that checks both is engine-owned and stays; the edu variants confirm E7 for the toString check (I reran both case files: all as expected). Fix: In #task-3 replace the paragraph after the lead with <ol><li>In each row above the editor, choose what goes wrong when the method reads <code>sessions</code>.</li><li>In <code>Workshop.java</code>, change <code>toString</code> so it uses only <code>id</code> and <code>title</code>.</li><li>Press <strong>Run</strong> (it checks both).</li></ol>; mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-pit-05",
+      "decision": "accept",
+      "rationale": "F3 holds: the second Activity 3 teaching paragraph runs to about 84 words with four ideas. Splitting adds no words. Fix: Split #activity-3 [data-pep-teaching] p:nth-of-type(2) after \"...once the entity is detached (no longer tracked by Hibernate).\" so the equals and hashCode sentences form their own paragraph; mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-pit-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-REL-pit-01, decided the same way (see that rationale; the PEP_CONFIG why.c text the SME quotes is confirmed verbatim). Fix: Replace the text of the second <li> in #a1-why with: \"Not with this mapping: <code>mappedBy</code> makes <code>Session.workshop</code> the owner, so removing from the list never sets <code>workshop_id</code> to NULL. With <code>orphanRemoval</code>, the row is deleted.\"",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-pit-02",
+      "decision": "accept",
+      "rationale": "Verified: jackson-core 3.1 StreamWriteConstraints.DEFAULT_MAX_DEPTH = 500, and UTF8JsonGenerator calls validateNestingDepth on every start object/array, throwing \"Document nesting depth (%d) exceeds the maximum allowed (%d, from %s)\" (reconciler-work/fetch/swc.java, reconciler-work/fetch/u8.java, retrieved 2026-11-30); Spring Boot 4.1 makes Jackson 3 the default. A workshop -> sessions -> workshop cycle reaches depth 501 long before the Java stack overflows, so Activity 4's StackOverflowError symptom is not what a Boot 4.1 learner sees. Activity 3's general sentence (\"until a StackOverflowError or a JSON failure\") stays true and is unchanged apart from pit-02. The frozen GIFT item (\"The JSON writer follows the cycle endlessly\") still holds as the cause. Fix: In #activity-4 [data-pep-teaching] write \"...but in production the endpoint fails while writing JSON with \"Document nesting depth (501) exceeds the maximum allowed (500, ...)\" (older Jackson versions threw StackOverflowError).\"; task lead: \"An endpoint that returns a workshop entity fails with a JSON nesting-depth error. What is the most direct fix?\"; path row and h2 title: \"Fix an endpoint that loops while writing JSON\"; option A: \"Raise the JSON nesting-depth limit.\" with feedback (visible #a4-why, data-static-alt, PEP_CONFIG why, artifact.md) \"A cycle exceeds any limit.\"; mirror every copy in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html"
+    }
+  ]
+}

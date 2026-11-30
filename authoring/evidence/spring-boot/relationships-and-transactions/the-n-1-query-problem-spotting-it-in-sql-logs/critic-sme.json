@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-rel-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/the-n-1-query-problem-spotting-it-in-sql-logs/artifact.html",
+  "reviewedSha256": "4d128e9fbe9794896de989ee6cae72a4dabda4409a44594c98e91eebd876882c",
+  "artifactHashes": {
+    "artifact.html": "4d128e9fbe9794896de989ee6cae72a4dabda4409a44594c98e91eebd876882c"
+  },
+  "findings": [
+    {
+      "id": "C2S-REL-n1-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/the-n-1-query-problem-spotting-it-in-sql-logs/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "Technical claim a learner acts on: the teaching says to 'turn on Hibernate statistics: spring.jpa.properties.hibernate.generate_statistics=true', and that 'Statistics report JDBC statements per unit of database work'. The cheat sheet repeats the property on its own. In Hibernate 7.4 the per-session report ('... ns executing N JDBC statements') is logged at DEBUG on the logger org.hibernate.session.metrics. StatisticalLoggingSessionEventListener is applied only when statistics are enabled and that logger has DEBUG enabled. Spring Boot's default level is INFO, so setting only generate_statistics=true prints no statement count and the learner has nothing to count. The wording and level come from the Hibernate 7.4 source; the docs confirm only that generate_statistics collects statistics exposed through SessionFactory.getStatistics().",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/7.4/hibernate-core/src/main/java/org/hibernate/engine/internal/SessionMetricsLogger.java",
+          "section": "LOGGER_NAME = \"org.hibernate.session.metrics\"; @LogMessage(level = DEBUG) sessionMetrics: '%s ns executing %s JDBC statements'",
+          "retrievedAt": "2026-11-30T18:26:49Z",
+          "textSha256": "10d45d26a20c3c2d1f3a0ecf21344b6b3e9854830a739401e76bb4f0a8faa19d"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/7.4/hibernate-core/src/main/java/org/hibernate/engine/internal/StatisticalLoggingSessionEventListener.java",
+          "section": "isLoggingEnabled() returns SESSION_METRICS_LOGGER.isDebugEnabled(); the listener is applied in conjunction with stats being enabled",
+          "retrievedAt": "2026-11-30T18:26:39Z",
+          "textSha256": "1b0bf51777534e8b7f541dc1be5b7875a0e86ce3bfb7be35458ac06a0e6b26b8"
+        },
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/userguide/html_single/",
+          "section": "A.20.1 hibernate.generate_statistics; 14.9 Caching statistics: metrics exposed via SessionFactory.getStatistics()",
+          "retrievedAt": "2026-11-30T18:19:50Z",
+          "textSha256": "67750671657d28a071d7cfa4e9f0f51e41229d9fb0c64c1b4217bd5f730057d4"
+        }
+      ],
+      "recommendation": "Add a second line to the code block, 'logging.level.org.hibernate.session.metrics=debug', and say 'turn on Hibernate statistics and their per-session log'. Add the same line to the cheat-sheet item. The page grows by about 10 words.",
+      "reviewedSha256": "4d128e9fbe9794896de989ee6cae72a4dabda4409a44594c98e91eebd876882c"
+    }
+  ]
+}
