@@ -12,7 +12,7 @@ Once a user signs in, the browser must hold some proof of that, called a credent
 
 You compared these from the server side in the Spring Boot course, and their browser storage on the HTML, CSS & JS page Cookies vs localStorage, where tokens should live; here they are side by side.
 
-Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that; Spring Security expects a CSRF token on POST and other unsafe methods by default.
+Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that; Spring Security expects a CSRF token on POST, PUT, PATCH and DELETE requests by default.
 
 JWT in JavaScript: your code keeps it and adds it to each request. It is not sent automatically, so classic CSRF does not apply, but XSS can steal it if it is kept in `localStorage`.
 

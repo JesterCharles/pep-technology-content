@@ -28,7 +28,7 @@ const searchUrl = import.meta.env.VITE_SEARCH_URL;
 
 Only `VITE_` variables reach the browser. Everything with that prefix ends up in the public bundle, so never put secrets there.
 
-Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration; a back end with a server-rendered login form may instead redirect to its login page), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
+Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration; a back end that serves its own HTML sign-in page may instead redirect there), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
 
 ## Recap
 
