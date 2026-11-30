@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+  "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+  "artifactHashes": {
+    "artifact.html": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+    "artifact.gift": "e0a88f5bb707cf52b51b490b2ed13271aaf5d96a653117b7d2d71c640e62c3c2",
+    "artifact.md": "a9aec5c2bdaae58c0043ee540386d422c032e47941860832d6b3283c794aba70"
+  },
+  "findings": [
+    {
+      "reviewedSha256": "104a0fcb6f26a726a25a03fd6d9369f77a41412ffec6fe9d42df892c9e9f5ac7",
+      "id": "C2L5-SME-CO-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[5] (each object gets a different title)"
+      },
+      "claim": "New in this diff: the loosened title check refuses only a value that starts with a digit or minus, or a bare name followed by ; that is not declared String or var in main, and credits everything else. Four title values that javac rejects, and that HEAD refused with \"A title is text: write it in double quotes, like \\\"Dune\\\".\", are now credited 6 of 6 with \"All 6 checks pass\", the done text, completed=true and credit 1 on the first try (the other title set to \"Emma\" in each run): (a) a.title = 'Dune'; (single quotes): a character literal holds one character, and a character other than ' after the content is a compile-time error (3.10.4); a String literal is enclosed in double quotes (3.10.5). (b) a.title = 'D'; a char is not assignment compatible with String (5.2). (c) a.title = a.pages; an int value (the int field) is not assignment compatible with String (5.2). (d) a.title = Dune + \"\"; Dune has no declaration in scope (6.5.6.1). Rated high on the same grounds as C2-SME-CO-01: this page's task is typed fields, the check exists to make the learner give the String field text, and single-quoted text is one of the commonest slips of learners who come from Python or JavaScript; the old check answered it with exactly the right nudge, and the page now tells them the code is right. (c) is the int-value case that the closure relayed for this pass says must still fail. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; no JDK is installed, so javac was not run.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.4",
+          "section": "JLS SE 25 3.10.4 Character Literals (a character other than ' after the content is a compile-time error)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "d802a346f6c03c47b7e4732b09a92a1fd3862e660d5a679a6222d64034e2a0b9"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5",
+          "section": "JLS SE 25 3.10.5 String Literals (characters enclosed in double quotes)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "5d2520fde1768f7a207bc7fe39e499b3a5f1558ba8fc9a1dfdbb3b460cc955c7"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2",
+          "section": "JLS SE 25 5.2 Assignment Contexts",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "506d21b3db570843cdc63dd70ea19e17cfe7f56b985d35944fd07ee6a41003ea"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1",
+          "section": "JLS SE 25 6.5.6.1 Simple Expression Names",
+          "retrievedAt": "2026-11-30T15:15:40Z",
+          "textSha256": "794c1593e1063351d4e3e80f9fa8d92a1ca747d6747f8b50a800abec7485bc38"
+        }
+      ],
+      "recommendation": "Keep accepting the correct forms this diff added, and refuse as a counted miss with the existing quotes message any value token that starts with a single quote (char literals and single-quoted text). For a value that is a name followed by . or an operator, refuse it when the name is not declared String or var in main and is not a String-typed expression the check can see (for example a.pages, where pages is an int field of Book, or an undeclared name before +); anything the check cannot classify should go to the not-supported path, which does not count as a try, rather than be credited."
+    },
+    {
+      "reviewedSha256": "104a0fcb6f26a726a25a03fd6d9369f77a41412ffec6fe9d42df892c9e9f5ac7",
+      "id": "C2L5-SME-CO-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[5] (new \"or use a String variable\" message)"
+      },
+      "claim": "New message in this diff, false for the correct code it refuses. Two javac-valid ways of giving each book a different title through a String variable get a counted \"Almost: 5 of 6 checks pass. A title is text: write it in double quotes, like \\\"Dune\\\", or use a String variable.\": (a) one declaration with two declarators, String first = \"Dune\", second = \"Emma\"; then a.title = first; b.title = second; and (b) a static final String constant declared in Shelf and assigned to a.title in main. Both already use a String variable, so the advice is false for them. HEAD refused both too (with the quotes-only message), so the refusal is pre-existing; this diff set out to accept String variables and added the wording. Rated low: (a) is uncommon at this level and (b) needs static members. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; javac was not run.",
+      "evidence": [],
+      "recommendation": "Also treat a name as a String variable when it appears after a comma in a String declaration in main (String x = ..., name) or is declared String as a field of Shelf; or route an unrecognised bare name to the not-supported path, which does not count as a try."
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/classes-and-objects/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-CO-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Closure met on these bytes, including the int-value part relayed for this pass. Each of these gets a counted \"Almost: 5 of 6 ... A title is text: write it in double quotes, like \"Dune\", or use a String variable.\" with no credit: the reconciler's two repros (a.title = Dune; b.title = Emma; and a.title = 1; b.title = 2;), an int local (int n = 5; a.title = n;), true, -1, 3.5, and the four values the first loop-5 bytes credited (a.title = a.pages;, a.title = 'Dune';, a.title = 'D';, a.title = Dune + \"\";). The quoted form passes, and so do a String local, two String locals, a var local set from a literal, a final String local and \"Du\" + \"ne\" (6 of 6, credit 1). After the second narrow correction (html c06961ad...), a String local is accepted only when its initializer starts with a double quote: String first = 'Dune';, = 'D';, = 5; and = Dune; each then used as a title are refused with the same counted quotes message (the reconciler's six probes in reconL/co.json, including a var local from an int and a String local from a char, give the same), while String first = \"Dune\"; and final String first = \"Dune\"; still pass 6 of 6 with credit. Remaining false rejects of correct code are recorded under C2L5-SME-CO-02."
+      },
+      {
+        "findingId": "C2-SME-CO-02",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still fixed: return pages > 300 with no ; is \"Error, line 6: ';' expected\", not a try. Still open, unchanged by this diff: return pagez > 300 || pages > 300; passes 6 of 6 with credit, and the reading versions still say the editor \"checks their declarations and statement shapes\"."
+      },
+      {
+        "findingId": "C2-SME-CO-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). h2#a4-h still reads \"Assignment copies a reference, not an object\" (JLS SE 25 15.26.1, 4.3.1)."
+      },
+      {
+        "findingId": "C2-SME-CO-04",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: Book a = new Book(), b = new Book(); gets a counted \"Not yet: 4 of 6 ... This editor looks for a second line of the form Book name = new Book(); with its own variable.\"; var a = new Book(); var b = new Book(); gets \"Not yet: 4 of 6 ... This editor looks for lines of the form Book name = new Book();, one per book.\"; and return !(pages <= 300); gets a counted \"Almost: 5 of 6 ... Compare pages with 300 so that a book over 300 pages is long and a book of exactly 300 is not.\""
+      },
+      {
+        "findingId": "C2-SME-CO-05",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The teaching still says \"its own copy of every instance (non-static) field\"."
+      },
+      {
+        "findingId": "C2-SME-CO-06",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still accepted as deferred, unchanged by this diff: with the closing brace of class Book removed, the page says \"Not supported, line 9: not supported in this practice editor: a type declared inside another type\", not counted."
+      },
+      {
+        "findingId": "C2-SME-CO-07",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. An if-based negated test in isLong (if (!(pages > 300)) { return false; } return true;) gives \"Not supported, line 6: ... a negated test in isLong. Return the comparison itself, the way isEmpty() returns count == 0.\"; the answer line is not printed and the attempt is not counted."
+      },
+      {
+        "findingId": "C2-SME-CO-08",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The Sources block in artifact.html and artifact.md says 30 November 2026 (UTC); sources.json checkedAt and every retrievedAt are 2026-11-30T14:56:07.696Z with reviewedSha256 equal to the current artifact.html; topic.json freshness is verified, checkedAt 2026-11-30, no unverified items."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Completed all four activities with a correct Activity 3 (data-pep-complete=true, credits 1,1,1,1), opened Activity 3 from #tl-3 and pressed the one visible Restart activity: data-pep-complete became false and Activity 3 completed=false, credit 0, others kept credit 1; the same code passed again and data-pep-complete returned to true. No page errors."
+      },
+      {
+        "findingId": "C2-SME-CO-09",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: the valid split declaration Book on one line and a = new Book(); on the next, in main, is reported as \"Error, line 12: ';' expected\" (the line holding Book), not counted."
+      },
+      {
+        "findingId": "C2L5-SME-CO-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. All four repros are refused as counted tries with the quotes message and no credit: a.title = 'Dune'; (single quotes), a.title = 'D'; (a char), a.title = a.pages; (an int value) and a.title = Dune + \"\"; (an undeclared name). The same four kinds of value stored first in a String local and then assigned are refused too (see C2-SME-CO-01). The correct forms this pass set out to accept still pass 6 of 6 with credit."
+      },
+      {
+        "findingId": "C2L5-SME-CO-02",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "c06961adad19f00af7555e66f5089e096fdaa7c1289a2b9633569fa429c7ac5a",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open: String first = \"Dune\", second = \"Emma\"; with b.title = second; and a static final String constant in Shelf each still get a counted \"Almost: 5 of 6 ... or use a String variable.\" although both use a String variable. The correction also refuses a.title = new String(\"Dune\"); (credited at the first loop-5 bytes, refused on HEAD) with the same message, which is false for it: the value contains the double-quoted text. That form compiles and gives the book that title; it is in the same family as this finding. So is a.title = args[0]; (a String element of main's parameter), refused with the same message; HEAD refused it too."
+      }
+    ]
+  }
+}

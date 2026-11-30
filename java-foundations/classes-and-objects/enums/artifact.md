@@ -99,7 +99,7 @@ Success criteria: the compiler rejects `label()` until it has a case for the new
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 26 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
 
 - Java Language Specification SE 25, chapter 8: Classes: enum classes (8.9): enum constants, bodies with fields, constructors and methods, and enum constructors that must not be public or protected (8.9.2).
 - Java Language Specification SE 25, chapter 14: Blocks, Statements, and Patterns: the switch statement and which switch statements must be exhaustive (14.11.1.1, 14.11.2).

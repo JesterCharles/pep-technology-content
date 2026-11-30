@@ -81,7 +81,7 @@ Next step: Look at the target text `Q of hearts` and ask which parts come from f
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 26 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
 
 - Java Language Specification SE 25, chapter 4: Types, Values, and Variables: final variables (4.12.4): a final variable may be assigned only once; a final reference always refers to the same object, whose state may still change.
 - Java Language Specification SE 25, chapter 8: Classes: final classes (8.1.1.2), final fields that must be definitely assigned by the end of every constructor (8.3.1.2) and final methods (8.4.3.3).

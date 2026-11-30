@@ -70,7 +70,7 @@ Next step: The method promises a `String`, but your builder is a `StringBuilder`
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 26 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
 
 - String (Java SE 25 API): strings are constant and cannot be changed after creation; toUpperCase, replace, concat and trim return their result, and trim returns this string when there is nothing to remove.
 - StringBuilder (Java SE 25 API): a mutable sequence of characters; append, insert and reverse modify the builder and return it; toString.

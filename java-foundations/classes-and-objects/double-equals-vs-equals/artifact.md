@@ -78,7 +78,7 @@ Success criteria: `choose(null, 1)` returns `unknown` without an exception, and 
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 26 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
 
 - Java Language Specification SE 25, chapter 15: Expressions: numerical equality operators (15.21.1) and reference equality operators (15.21.3).
 - Java Language Specification SE 25, chapter 3: Lexical Structure: string literals refer to the same String instance (3.10.5).

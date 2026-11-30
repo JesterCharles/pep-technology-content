@@ -108,7 +108,7 @@ Success criteria: the two printed lines differ because each object keeps its own
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 26 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
 
 - Java Language Specification SE 25, chapter 8: Classes: class declarations, fields (8.3) and instance methods (8.4).
 - Java Language Specification SE 25, chapter 4: Types, Values, and Variables: reference values that point to objects (4.3.1) and default field values (4.12.5).

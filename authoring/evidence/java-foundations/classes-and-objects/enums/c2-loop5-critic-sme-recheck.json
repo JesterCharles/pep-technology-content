@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "java-foundations/classes-and-objects/enums/artifact.html",
+  "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+  "artifactHashes": {
+    "artifact.html": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+    "artifact.gift": "84d6e0d94a7c7a8d3d13a9f1b8cb4dc9a4db83534f95542a644ab10f63ae7689",
+    "artifact.md": "79eb3743956a739286fc13a9ddf7ff922dd9a9aa7d7f37cec60f567aea26c2f6"
+  },
+  "findings": [
+    {
+      "reviewedSha256": "7f9e4c8c07d6ba01ca4d49c71b24f6ce5600eb9539066e74f735349a7960de9e",
+      "id": "C2L5-SME-ENUM-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "selector": "window.PEP_PAGE.acts[2].checks[6] (label() returns a switch on this)"
+      },
+      "claim": "New in this diff: the loosened label() check refuses a case result only when it is a bare number followed by ;, so other results that javac rejects, and that HEAD refused with \"Each case should give the label as text in double quotes, as the Planet example does.\", are now credited 8 of 8 with \"All 8 checks pass\", the done text, completed=true and credit 1 on the first try: (a) an unquoted word, case PENNY -> penny; (no declaration of penny in scope, 6.5.6.1); (b) single-quoted text, case PENNY -> 'penny'; (a character literal holds one character, 3.10.4); (c) the int field, case PENNY -> cents; and (d) the constant itself, case PENNY -> PENNY;. In return switch (this) {...}; inside String label(), the switch is a poly expression with target type String, so each result expression must be compatible with String (15.28.1, 5.2); int and Coin are not. Also, a decimal result (case PENNY -> 1.5;) is refused correctly but told \"a bare number is an int\", which is false for 1.5 (a double). Exhaustiveness and no-default are still enforced (a default and a missing QUARTER case are each refused). Rated medium, as C2-SME-ENUM-02 was for an int result: the label text is not this topic's new syntax, but an unquoted or single-quoted word is a common beginner slip and the page now calls it correct. Reproduced headless in Chromium (Playwright) against the current bytes and against git show HEAD; no JDK is installed, so javac was not run.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1",
+          "section": "JLS SE 25 15.28.1 The Switch Block of a switch Expression (each result expression must be compatible with the target type)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "635ccb4a29370fb3a732a1d979796a6dc22f5628f7bd88c8b654d39354037636"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2",
+          "section": "JLS SE 25 5.2 Assignment Contexts",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "506d21b3db570843cdc63dd70ea19e17cfe7f56b985d35944fd07ee6a41003ea"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.4",
+          "section": "JLS SE 25 3.10.4 Character Literals (a character other than ' after the content is a compile-time error)",
+          "retrievedAt": "2026-11-30T15:15:26Z",
+          "textSha256": "d802a346f6c03c47b7e4732b09a92a1fd3862e660d5a679a6222d64034e2a0b9"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1",
+          "section": "JLS SE 25 6.5.6.1 Simple Expression Names",
+          "retrievedAt": "2026-11-30T15:15:40Z",
+          "textSha256": "794c1593e1063351d4e3e80f9fa8d92a1ca747d6747f8b50a800abec7485bc38"
+        }
+      ],
+      "recommendation": "Keep accepting every String-valued result this diff added. Also refuse, with the existing text message, a result that starts with a single quote, and a result that is a single name followed by ; when that name is cents, this, one of the four constants, or not declared anywhere in Coin; a name followed by ( or . or + stays accepted. Word the number message so it holds for any numeric literal (\"a number is not text\")."
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/enums/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-ENUM-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. label() whose switch expression ends } instead of }; gives \"Error, line 20: ';' expected. Add a semicolon (;) at the end of line 20.\" (the closing brace that lacks it), not counted, no credit. The correct enum passes 8 of 8 with credit."
+      },
+      {
+        "findingId": "C2-SME-ENUM-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The named repros are refused as counted tries: return cents * 2; in cents() (\"Almost: 7 of 8 ... Return the field itself, unchanged, as gravity() does in the Planet example.\"), case PENNY -> 1; and a switch with no case QUARTER (\"Add a case for QUARTER\"). The non-String results the first loop-5 bytes credited are refused again with \"label() returns a String, so each case gives text, such as a word in double quotes.\": -> cents, -> PENNY, -> penny, -> 'penny' and -> 1.5. Correct forms still pass 8 of 8 with credit: block bodies with yield \"penny\";, name().toLowerCase(), cents + \" cents\", 1 + \" cent\", String.valueOf(cents) and a multi-label case."
+      },
+      {
+        "findingId": "C2-SME-ENUM-03",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. package coins; and import java.util.Objects; above the correct enum pass 8 of 8 with credit and no compiler-error label."
+      },
+      {
+        "findingId": "C2-SME-ENUM-04",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). acts[3].r2.expl.err still reads \"A switch statement over enum constants like this one may leave some out; a switch expression may not.\" (JLS SE 25 14.11.2)."
+      },
+      {
+        "findingId": "C2-SME-ENUM-05",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The teaching still ends \"With the enum, only Volume values are accepted.\""
+      },
+      {
+        "findingId": "C2-SME-ENUM-06",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The At work row still says \"a switch expression with no default over them flags a status you forgot\"."
+      },
+      {
+        "findingId": "C2-SME-ENUM-07",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/enums/artifact.gift",
+        "reviewedSha256": "84d6e0d94a7c7a8d3d13a9f1b8cb4dc9a4db83534f95542a644ab10f63ae7689",
+        "note": "Read on 2026-11-30 from the working tree; no browser run needed. artifact.gift is byte-identical to HEAD (dc95e01e) and unchanged by this diff, so the o3 feedback \"Only the declared constants can be passed.\" still leaves out null (JLS SE 25 4.1)."
+      },
+      {
+        "findingId": "C2-SME-ENUM-08",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The bytes this item concerns are not in this diff (the diff changes only window.PEP_PAGE.acts[2].checks lines and the Sources date line in artifact.html and artifact.md; artifact.gift equals HEAD). The page still links https://dev.java/learn/language/oop/classes-objects/enums/ directly (not re-fetched in this pass)."
+      },
+      {
+        "findingId": "C2-SME-ENUM-09",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. The Sources block in artifact.html and artifact.md says 30 November 2026 (UTC); sources.json checkedAt and every retrievedAt are 2026-11-30T14:56:08.619Z with reviewedSha256 equal to the current artifact.html; topic.json freshness is verified, checkedAt 2026-11-30, no unverified items."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Completed all four activities with a correct Activity 3 (data-pep-complete=true, credits 1,1,1,1), opened Activity 3 from #tl-3 and pressed the one visible Restart activity: data-pep-complete became false and Activity 3 completed=false, credit 0, others kept credit 1; the same code passed again and data-pep-complete returned to true. No page errors."
+      },
+      {
+        "findingId": "C2-SME-ENUM-10",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: with if (cents < 0 { on line 7 of the constructor, the page reports \"Error, line 10: ')' expected ... check the brackets on line 10\"; line 10 is this.cents = cents;. Not counted."
+      },
+      {
+        "findingId": "C2-SME-ENUM-11",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: with the field declared before the constants, the page says \"Error, line 1: ',', '}', or ';' expected. The list of constants ends with a semicolon (;): add it at the end of line 1.\" (line 1 is enum Coin {), the same as HEAD."
+      },
+      {
+        "findingId": "C2-SME-ENUM-12",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. Still open, unchanged by this diff: with this.cents = cnets; added after the correct assignment, the page shows 8 of 8 and credit, and data-static-alt, the no-JavaScript paragraph and artifact.md still say the editor \"checks declarations and statement shapes\"."
+      },
+      {
+        "findingId": "C2L2-SME-ENUM-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Read on 2026-11-30 from the working tree. Outside script elements, artifact.html and artifact.md contain no literal backslash-n sequence, and the noscript starter pre spans 16 real lines with \"// 1. Give each constant its value in cents:\" and \"//    1, 5, 10, 25.\" on separate lines. Unchanged by this diff."
+      },
+      {
+        "findingId": "C2L5-SME-ENUM-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/enums/artifact.html",
+        "reviewedSha256": "731354f3bb08c938218d3d8c3f736fda99f61ec65e06fb3fbc42f37ebe579cda",
+        "note": "Re-run on 2026-11-30 after the author's narrow loop-5 correction (Activity 3 checks only), against the current bytes. Run on 2026-11-30 headless in Chromium (Playwright, file://) against the current uncommitted bytes over dc95e01e, with Activities 1 and 2 completed by replaying this topic's qa-paths.json success route and the whole class typed into #ed-3; javac was not run (no JDK in this environment), so \"javac rejects\" or \"compiles\" is by reading the code against JLS SE 25, not by execution. Where HEAD is cited, the same input was run against a scratch copy of git show HEAD (dc95e01e) of artifact.html. All four repros are refused as counted tries with no credit: case PENNY -> penny;, -> 'penny';, -> cents; and -> PENNY;, each with \"label() returns a String, so each case gives text, such as a word in double quotes.\" The decimal case (-> 1.5;) is refused with the same message, which no longer claims the number is an int. Exhaustiveness and no-default are still enforced, and the correct String forms listed under C2-SME-ENUM-02 still pass."
+      }
+    ]
+  }
+}
