@@ -369,48 +369,101 @@ html.pep-js .recap.is-pending { display: none; }
 .le .le-limits ul{margin:0;padding-left:1.25em}
 @media (prefers-reduced-motion:reduce){.le,.le *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* /lesson-editor shell.css */
+
+/* Path anatomy (DESIGN.md): lesson path rows, current marker, reading column, tracker, On the job, activity navigation */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary svg { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+@media (min-width: 640px) { .pep-objectives > div { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 5; width: 360px; } }
+.pep-scenario__label { display: block; margin-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+#pep-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+@media (forced-colors: active) { .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; } .pep-objectives > summary { border-color: CanvasText; } }
+@media print { [data-pep-path], .pep-path-home, .pep-actions-slot, #pep-actions { display: none !important; } .pep-path-rail { border-inline-start: 0; padding-left: 0; } .pep-objectives > div { position: static; width: auto; } }
 </style>
 </head>
 <body>
 <noscript><div class="nojs"><p>JavaScript is off. Every activity below is still readable in order, with its task, a static result and the recap; the checks, the slice builder and the editor do not run.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
   <header class="pep-topicbar">
     <h1 id="page-title">Slicing and comprehensions</h1>
     <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">Activity 1 of 4 · 0 of 4 done · about 12 min</span><span class="pep-progress" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
     <div class="pep-topicbar__actions">
       <details class="pep-objectives" data-pep-objectives>
-        <summary aria-controls="objectives-body">Objectives</summary>
+        <summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
         <div id="objectives-body"><ul>
           <li>Predict the result of slices with start, stop, negative indices and a step on lists and strings</li>
           <li>Rewrite a for loop that filters and transforms a list as a list comprehension, and build a dict or set with a comprehension</li>
           <li>Decide between a comprehension and an explicit loop for a given task, rejecting a comprehension used only for its side effects</li>
         </ul></div>
       </details>
-      <button type="button" class="ghost pep-js-only" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button>
-      <span class="vh" id="reset-help">Clears only the current activity; other activities keep their work.</span>
     </div>
-    <nav aria-label="Activities"><ol class="pep-steps">
-      <li><a class="pep-step" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-step__n" aria-hidden="true"><span>1</span></span>Activity 1<span class="pep-step__state vh"></span></a></li>
-      <li><a class="pep-step" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-step__n" aria-hidden="true"><span>2</span></span>Activity 2<span class="pep-step__state vh"></span></a></li>
-      <li><a class="pep-step" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-step__n" aria-hidden="true"><span>3</span></span>Activity 3<span class="pep-step__state vh"></span></a></li>
-      <li><a class="pep-step" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-step__n" aria-hidden="true"><span>4</span></span>Activity 4<span class="pep-step__state vh"></span></a></li>
-    </ol></nav>
   </header>
+  <nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a slice returns</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Slice with start, stop and step</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Rewrite a price loop as comprehensions</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Spot a comprehension that should be a loop</span><span class="pep-path__status"></span></a></li></ol></nav>
 
   <section class="pep-activity" id="activity-1" data-pep-activity aria-labelledby="a1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
-    <div class="pep-regions">
-      <div class="pep-region pep-region--reading teach" data-pep-instructions>
-        <h2 id="a1-h" tabindex="-1"><span class="pep-kicker">Activity 1 of 4:</span> Start with a guess</h2>
+    <div class="pep-regions pep-regions--path">
+      <div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
+        <h2 id="a1-h" tabindex="-1">Start with a guess</h2>
         <div data-pep-teaching>
           <p>Practice prediction, not scored. Java's <code>list.subList(1, 3)</code> takes positions 1 and 2. Guess what Python's slice gives before any rules are shown.</p>
         </div>
+        <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a1-checks"><h3 id="a1-checks">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You chose a prediction and a confidence, then read why each option is right or wrong.</p></section>
+      </div></div>
       </div>
       <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
         <div id="task-1" class="teach" data-pep-task>
-          <h2>Your task</h2>
-          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The two lines of code just below.</li><li><strong>What to do or type:</strong> Under <em>Prediction</em>, pick the output you expect.</li><li><strong>What to expect:</strong> Pick Low, Medium or High confidence, then press <em>Check my prediction</em>.</li><li><strong>How to know it's done:</strong> Feedback explains every option and <em>Next activity</em> becomes available. A wrong guess is fine.</li></ol>
+          <h3 class="pep-task__h">Your task</h3>
+          <p class="pep-task-lead">Guess what <code>nums[1:3]</code> prints before any slicing rules are shown.</p>
+          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The two lines of code just below.</li><li><strong>What to do or type:</strong> Under <em>Prediction</em>, pick the output you expect.</li><li><strong>What to expect:</strong> Pick Low, Medium or High confidence, then press <em>Check my prediction</em>.</li></ol>
         </div>
-        <section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a1-checks"><h3 id="a1-checks">What success looks like</h3><p>You chose a prediction and a confidence, then read why each option is right or wrong.</p></section>
         <figure class="model" data-pep-model aria-labelledby="a1-model"><figcaption id="a1-model">The code</figcaption><pre class="code">nums = [10, 20, 30, 40, 50]
 print(nums[1:3])</pre></figure>
         <div class="pep-js-only" data-restore="a1">
@@ -430,25 +483,32 @@ print(nums[1:3])</pre></figure>
         </div>
         <noscript data-section-skip><div class="nojs-static"><h3>Prediction, with its result</h3><p>Options: <code>[20, 30]</code>, <code>[20, 30, 40]</code>, <code>[10, 20, 30]</code> or <code>[20]</code>.</p><p>Result: <code>[20, 30]</code>. Indexes start at 0, the start (1, the value 20) is included and the stop (3, the value 40) is excluded, like Java's <code>subList(1, 3)</code>. <code>[20, 30, 40]</code> would need stop 4; <code>[10, 20, 30]</code> starts at index 0; <code>[20]</code> is a slice of one item.</p></div></noscript>
         <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+        <div class="pep-actions-slot" data-pep-actions-slot></div>
       </div>
+      <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
     </div>
   </section>
 
   <section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="a2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
-    <div class="pep-regions">
-      <div class="pep-region pep-region--reading teach" data-pep-instructions>
-        <h2 id="a2-h" tabindex="-1"><span class="pep-kicker">Activity 2 of 4:</span> start:stop:step</h2>
+    <div class="pep-regions pep-regions--path">
+      <div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
+        <h2 id="a2-h" tabindex="-1">start:stop:step</h2>
         <div data-pep-teaching>
           <p><code>s[start:stop]</code> takes items from <code>start</code> up to, but not including, <code>stop</code>. Leave one out to go from the beginning or to the end: <code>s[:3]</code>, <code>s[2:]</code>.</p>
           <p>Negative numbers count from the end: <code>-1</code> is the last item, so <code>s[-2:]</code> is the last two.</p>
           <p>A third number is the step: <code>s[::2]</code> takes every second item, and a step of <code>-1</code> walks backwards, so <code>s[::-1]</code> is a reversed copy. Slicing works on strings and lists and returns a same-type sequence value. A list slice is a new list; for immutable sequences such as strings, do not rely on object identity either way. Ordinary out-of-range slice bounds do not raise <code>IndexError</code>.</p>
         </div>
+        <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a2-checks"><h3 id="a2-checks">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+          <ul class="checks"><li data-goal="neg"><span>A negative start or stop that returns items</span></li><li data-goal="step2"><span>A step of 2</span></li><li data-goal="rev"><span>A full reversed copy</span></li></ul>
+        </section>
+      </div></div>
       </div>
       <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
         <div id="task-2" class="teach" data-pep-task data-pep-may-stall>
-          <h2>Your task</h2>
-          <p>Build slices of <code>word = "python"</code> or <code>nums = [10, 20, 30, 40, 50]</code> until all three checks below are done. Examples use Python 3.10 or later.</p>
-          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> <em>Build a slice</em>, below the positions table.</li><li><strong>What to do or type:</strong> Pick a sequence, a start, a stop and a step, then press <em>Run slice</em>. <em>(none)</em> leaves that part out.</li><li><strong>What to expect:</strong> The slice and its real Python result print under the button; the table marks the items taken.</li><li><strong>How to know it's done:</strong> All three checks below read <em>done</em>.</li></ol>
+          <h3 class="pep-task__h">Your task</h3>
+          <p class="pep-task-lead">Build slices of a word and a list until all three activity checks are done.</p>
+          <p>Use <code>word = "python"</code> or <code>nums = [10, 20, 30, 40, 50]</code>. Examples use Python 3.10 or later.</p>
+          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> <em>Build a slice</em>, below the positions table.</li><li><strong>What to do or type:</strong> Pick a sequence, a start, a stop and a step, then press <em>Run slice</em>. <em>(none)</em> leaves that part out.</li><li><strong>What to expect:</strong> The slice and its real Python result print under the button; the table marks the items taken.</li></ol>
           <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
             <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary>
             <div class="pep-hint__body">
@@ -457,9 +517,6 @@ print(nums[1:3])</pre></figure>
             </div>
           </details>
         </div>
-        <section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a2-checks"><h3 id="a2-checks">What success looks like</h3>
-          <ul class="checks"><li data-goal="neg"><span>A negative start or stop that returns items</span></li><li data-goal="step2"><span>A step of 2</span></li><li data-goal="rev"><span>A full reversed copy</span></li></ul>
-        </section>
         <figure class="model" data-pep-model aria-labelledby="a2-model"><figcaption id="a2-model">Positions of <code id="r-name">word</code>, with the items your last slice took</figcaption>
           <table class="mtable positions"><tbody><tr><th scope="row">Index</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th scope="row">From the end</th><td>-6</td><td>-5</td><td>-4</td><td>-3</td><td>-2</td><td>-1</td></tr><tr><th scope="row">Item</th><td>p</td><td>y</td><td>t</td><td>h</td><td>o</td><td>n</td></tr></tbody></table>
           <p class="simnote" id="r-took">Taken, in order: nothing yet</p>
@@ -478,24 +535,26 @@ print(nums[1:3])</pre></figure>
         <noscript data-section-skip><div class="nojs-static"><h3>Slices, with real Python 3 results</h3><ul><li><code>word[:3]</code> is <code>'pyt'</code>; <code>word[-3:]</code> is <code>'hon'</code>; <code>word[1:-1]</code> is <code>'ytho'</code>.</li><li><code>word[::2]</code> is <code>'pto'</code>; <code>word[1::2]</code> is <code>'yhn'</code>; <code>word[::-1]</code> is <code>'nohtyp'</code>.</li><li><code>nums[1:3]</code> is <code>[20, 30]</code>; <code>nums[-2:]</code> is <code>[40, 50]</code>; <code>nums[::2]</code> is <code>[10, 30, 50]</code>; <code>nums[::-1]</code> is <code>[50, 40, 30, 20, 10]</code>.</li><li>With a negative step, start defaults to the end, so <code>word[:3:-1]</code> is <code>'no'</code>. An empty result such as <code>word[:-1:-1]</code> is <code>''</code> and raises no error.</li></ul></div></noscript>
         <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
         <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+        <div class="pep-actions-slot" data-pep-actions-slot></div>
       </div>
+      <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
     </div>
   </section>
 
   <section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="a3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
-    <div class="pep-regions">
-      <div class="pep-region pep-region--reading teach" data-pep-instructions>
-        <h2 id="a3-h" tabindex="-1"><span class="pep-kicker">Activity 3 of 4:</span> Loops that build collections become comprehensions</h2>
+    <div class="pep-regions pep-regions--path">
+      <div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
+        <h2 id="a3-h" tabindex="-1">Loops that build collections become comprehensions</h2>
         <div data-pep-teaching>
           <p>A loop that only fills a new list can be one expression: <code>big = [n * 10 for n in counts if n &lt; 5]</code>. Read it as: the value to keep, then the <code>for</code>, then an optional <code>if</code> filter.</p>
           <p>Curly braces build a set, <code>rems = {n % 3 for n in counts}</code>, which drops duplicates. Curly braces with <code>key: value</code> build a dict: <code>squares = {n: n * n for n in counts}</code>. A <code>key: value</code> inside square brackets is a <code>SyntaxError</code>.</p>
+          <p>Your task works from this loop. It visits <code>prices</code>, keeps each price over 10, doubles it and appends it, building <code>[24, 24, 60]</code>. The repeated 24 stays because a list keeps duplicates.</p>
+          <pre class="code">prices = [4, 12, 12, 30]
+result = []
+for p in prices:
+    if p &gt; 10:
+        result.append(p * 2)</pre>
         </div>
-        <section data-pep-where-fits aria-labelledby="a3-fits">
-          <h2 id="a3-fits">Where this fits</h2>
-          <p data-pep-fit-decision><strong>Decision:</strong> You hold a small collection in memory, such as the prices in one shopping cart, and need a new list, set or dict from it. Comprehension or ordinary loop?</p>
-          <p data-pep-fit-good><strong>Good fit:</strong> A comprehension, when each kept item gets one clear change and you want the whole new collection: discounted prices for a receipt, or the distinct tags on a page of posts.</p>
-          <p data-pep-fit-boundary><strong>Choose something else when:</strong> each item triggers an action such as sending an email, needs several branches or its own error handling, or should stop early: write a <code>for</code> loop. For a huge or streaming source, consider a generator expression.</p>
-        </section>
         <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
           <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
           <div class="pep-optional__body">
@@ -503,17 +562,17 @@ print(nums[1:3])</pre></figure>
             <p data-pep-anecdote-map>A comprehension is that whole walk written as one sentence: what goes on the new shelf, which cart you walk, and which items you pick.</p>
           </div>
         </details>
+        <section data-pep-where-fits aria-labelledby="a3-fits"><h2 id="a3-fits">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Comprehension or ordinary loop?</p><p data-pep-fit-good><strong>Use it when:</strong> You build one new list, set or dict from a small collection already in memory, and each kept item gets one clear change, such as discounted prices for a receipt.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Each item triggers an action such as sending an email, needs its own error handling, or should stop early; write an ordinary <code>for</code> loop instead. For a huge or streaming source, use a generator expression, which produces values one at a time.</p><p data-pep-fit-work><strong>At work:</strong> Reviewers often suggest turning a short append-in-a-loop into a comprehension, and turning a long, nested comprehension back into a loop so it is easier to read.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “Rewrite this loop as a list comprehension” and “When would you not use one?” Activities 3 and 4 practise both.</p></section>
+        <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a3-checks"><h3 id="a3-checks">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+          <ul class="checks"><li data-goal="list"><span><code>result</code>: a list comprehension equal to the loop's <code>[24, 24, 60]</code></span></li><li data-goal="coll"><span><code>doubled</code>: a set or dict comprehension giving <code>{24, 60}</code> or <code>{12: 24, 30: 60}</code></span></li></ul>
+        </section>
+      </div></div>
       </div>
       <div class="pep-region pep-region--workspace" data-pep-workspace="code">
         <div id="task-3" class="teach" data-pep-task data-pep-may-stall data-pep-answer-sensitive="python-comprehension" data-pep-answer-targets="result doubled">
-          <h2>Your task</h2>
-          <p>This loop visits <code>prices</code>, keeps each price over 10, doubles it and appends it, building <code>[24, 24, 60]</code>. The repeated 24 stays because a list keeps duplicates.</p>
-          <pre class="code">prices = [4, 12, 12, 30]
-result = []
-for p in prices:
-    if p &gt; 10:
-        result.append(p * 2)</pre>
-          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The <em>comprehensions.py</em> editor below. Each <code>___</code> is one whole comprehension, not one number or keyword.</li><li><strong>What to do or type:</strong> First, replace the placeholder in <code>result = ___</code> with one list comprehension that builds the loop's list.</li><li><strong>Second edit:</strong> replace the placeholder in <code>doubled = ___</code> with one set or dict comprehension of the doubled prices over 10, then press <em>Run</em>.</li><li><strong>What to expect:</strong> <em>Problems</em> points to any line to fix; <em>Output</em> compares each value with the loop's result.</li><li><strong>How to know it's done:</strong> Both checks below read <em>done</em>. Two runs that still differ settle the activity without penalty.</li></ol>
+          <h3 class="pep-task__h">Your task</h3>
+          <p class="pep-task-lead">Rewrite the price loop from the lesson as one list comprehension, then as a set or dict comprehension.</p>
+          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The <em>comprehensions.py</em> editor below. Each <code>___</code> is one whole comprehension, not one number or keyword.</li><li><strong>What to do or type:</strong> First, replace the placeholder in <code>result = ___</code> with one list comprehension that builds the loop's list.</li><li><strong>Second edit:</strong> replace the placeholder in <code>doubled = ___</code> with one set or dict comprehension of the doubled prices over 10, then press <em>Run</em>.</li><li><strong>What to expect:</strong> <em>Problems</em> points to any line to fix; <em>Output</em> compares each value with the loop's result.</li></ol>
           <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
             <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 4 for Activity 3</span></summary>
             <div class="pep-hint__body">
@@ -543,9 +602,6 @@ for p in prices:
             </div>
           </details>
         </div>
-        <section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a3-checks"><h3 id="a3-checks">What success looks like</h3>
-          <ul class="checks"><li data-goal="list"><span><code>result</code>: a list comprehension equal to the loop's <code>[24, 24, 60]</code></span></li><li data-goal="coll"><span><code>doubled</code>: a set or dict comprehension giving <code>{24, 60}</code> or <code>{12: 24, 30: 60}</code></span></li></ul>
-        </section>
         <div class="pep-js-only">
         <fieldset class="le" id="cped" data-interaction="explore" data-pep-explore aria-describedby="task-3" data-lesson-editor="3" data-lesson-editor-adapter="python-comprehension@1" data-lesson-editor-source="head" data-le-state="loading" data-static-alt="Typed comprehension activity. comprehensions.py starts with prices = [4, 12, 12, 30] and two placeholders. The loop beside it keeps p * 2 for each price p greater than 10, which gives [24, 24, 60]. Replace the result placeholder with a list comprehension that has the same value, and the doubled placeholder with a set comprehension of the doubled prices over 10, giving {24, 60} because the duplicate 24 is dropped, or a dict comprehension mapping each price over 10 to its double, giving {12: 24, 30: 60}. Leaving out the filter gives [8, 24, 24, 60]. A key and value inside square brackets is a SyntaxError. Run evaluates only this bounded comprehension form.">
           <legend>Write the comprehensions</legend>
@@ -567,7 +623,7 @@ for p in prices:
           <div class="le-problems" role="tabpanel" id="cped-p" aria-labelledby="cped-tab-p" tabindex="0"><ul><li class="p-none">Loading the editor...</li></ul></div>
           <div class="le-output" role="tabpanel" id="cped-o" aria-labelledby="cped-tab-o" tabindex="0" hidden><pre>Loading the editor...</pre></div>
           <div class="le-status"><span class="le-pos">Ln 1, Col 1</span><span class="le-count"></span><span>Spaces: 4</span><span>Python lesson simulator</span><span class="le-escnote">Tab now leaves the editor</span><span class="le-live" aria-live="polite"></span></div>
-          <details class="le-limits"><summary>What this simulator can and cannot do</summary><ul><li>Reads only a list comprehension in square brackets, or a set or dict comprehension in curly braces, each with one for part over <code>prices</code> and at most one if comparison, using whole numbers, + - * // % and parentheses.</li><li>Anything else is a <em>Lesson check</em>, not a claim that other Python is invalid; <em>Error</em> is used only where Python certainly rejects the code.</li><li>A set's members are shown in ascending order, because a set has no display order to rely on.</li><li>Run is deterministic and bounded: no network, file or arbitrary-code execution.</li></ul></details>
+          <details class="le-limits"><summary>What this simulator can and cannot do</summary><ul><li>Reads only a list comprehension in square brackets, or a set or dict comprehension in curly braces, each with one for part over <code>prices</code> and at most one if comparison, using whole numbers, + - * // % and parentheses.</li><li>Anything else shows as <em>Still needed</em>; it is not a claim that other Python is invalid; <em>Error</em> is used only where Python certainly rejects the code.</li><li>A set's members are shown in ascending order, because a set has no display order to rely on.</li><li>Run is deterministic and bounded: no network, file or arbitrary-code execution.</li></ul></details>
         </fieldset>
         </div>
         <noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. In this exact starter, replace each <code>___</code> with one whole comprehension: first a list comprehension that gives the loop's result, then a set or dict comprehension of the doubled prices over 10.</p><pre class="code">prices = [4, 12, 12, 30]
@@ -588,27 +644,31 @@ doubled = ___</pre><p>Supported in the in-page editor: a list comprehension in s
           </div>
         </details>
         <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+        <div class="pep-actions-slot" data-pep-actions-slot></div>
       </div>
+      <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
     </div>
   </section>
 
   <section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="a4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
-    <div class="pep-regions">
-      <div class="pep-region pep-region--reading teach" data-pep-instructions>
-        <h2 id="a4-h" tabindex="-1"><span class="pep-kicker">Activity 4 of 4:</span> Comprehension or loop?</h2>
+    <div class="pep-regions pep-regions--path">
+      <div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
+        <h2 id="a4-h" tabindex="-1">Comprehension or loop?</h2>
         <div data-pep-teaching>
           <p>Use a comprehension when the point is the new collection it builds and it stays readable as one expression.</p>
           <p>Use an ordinary <code>for</code> loop when the point is an action: printing, writing a file, sending a request, appending to some other list. <code>[print(n) for n in names]</code> works, but it builds a throw-away list of <code>None</code> values and hides the real intent. A loop also suits logic that needs several statements, <code>try</code>/<code>except</code> or <code>break</code>.</p>
         </div>
+        <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a4-checks"><h3 id="a4-checks">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You chose the line that runs only for its side effect and can say why a loop states that intent better.</p></section>
+      </div></div>
       </div>
       <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
         <div id="task-4" class="teach" data-pep-task>
-          <h2>Your task</h2>
+          <h3 class="pep-task__h">Your task</h3>
+          <p class="pep-task-lead">A teammate's pull request uses comprehensions. Find the line that should be an ordinary loop.</p>
           <p id="task-apply">Which line is a poor use of a comprehension?</p>
           <p id="task-apply-b" tabindex="-1" data-retry hidden>Same idea, new form: you must send a reminder to every user and you do not need any results. Which code fits best?</p>
-          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The four lines of code in the options below.</li><li><strong>What to do or type:</strong> Pick one answer, pick your confidence, then press <em>Check answer</em>.</li><li><strong>What to expect:</strong> Feedback explains every option. After a wrong first answer, a second question appears with <em>Check second try</em>.</li><li><strong>How to know it's done:</strong> Feedback appears and the recap opens below the activities.</li></ol>
+          <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> The four lines of code in the options below.</li><li><strong>What to do or type:</strong> Pick one answer, pick your confidence, then press <em>Check answer</em>.</li><li><strong>What to expect:</strong> Feedback explains every option. After a wrong first answer, a second question appears with <em>Check second try</em>.</li></ol>
         </div>
-        <section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a4-checks"><h3 id="a4-checks">What success looks like</h3><p>You chose the line that runs only for its side effect and can say why a loop states that intent better.</p></section>
         <div class="pep-js-only" data-restore="a4">
         <div data-first>
         <fieldset id="apply-a" data-interaction="mcq" data-confidence data-pep-apply aria-describedby="task-apply">
@@ -637,11 +697,14 @@ doubled = ___</pre><p>Supported in the in-page editor: a list comprehension in s
         <noscript data-section-skip><div class="nojs-static"><h3>Question, with its answer</h3><p>The options build a list of squares, a set of lowercase emails, a list from calling print on each name, and a dict of word lengths.</p><p>Answer: the third option, the comprehension that only calls print for each name, is the poor use. It keeps no result and builds a throw-away list of <code>None</code> values; a <code>for</code> loop states that the point is the action. The other three each build and keep a new collection, which is what comprehensions are for. Likewise, to send a reminder to every user with no results needed, write a <code>for</code> loop that calls <code>send_reminder(u)</code>.</p></div></noscript>
         <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
         <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+        <div class="pep-actions-slot" data-pep-actions-slot></div>
       </div>
+      <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
     </div>
   </section>
 
-  <div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation">
+  <div class="pep-activity-actions pep-js-only" id="pep-actions" role="group" aria-label="Activity navigation">
+    <button type="button" class="ghost" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button><span class="vh" id="reset-help">Clears only the current activity; other activities keep their work.</span>
     <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
     <button type="button" class="primary" id="next-activity" data-pep-next disabled>Next activity</button>
   </div>
@@ -679,7 +742,7 @@ function mount(root,cfg){
   function paintGutter(){var n=lines(),bad={};last.problems.forEach(function(p){if(!bad[p.line]||p.kind==='error'){bad[p.line]=p.kind;}});var h='';for(var i=1;i<=n;i++){h+='<span'+(bad[i]?' class="g-'+bad[i]+'"':'')+'>'+i+'</span>\n';}gut.innerHTML=h;gut.scrollTop=ta.scrollTop;}
   function caret(){var v=ta.value.slice(0,ta.selectionStart).split('\n');pos.textContent='Ln '+v.length+', Col '+(v[v.length-1].length+1);}
   function paintProblems(){var ps=last.problems,L=A.kindLabels;
-    probList.innerHTML=ps.length?ps.map(function(p){return '<li class="p-'+p.kind+'"><button type="button" class="le-jump" data-line="'+p.line+'" data-col="'+p.col+'"><span class="le-ln">Ln '+p.line+'</span> <span class="le-kind">'+esc(L[p.kind]||p.kind)+'</span> '+esc(p.msg)+'</button></li>';}).join(''):'<li class="p-none">No problems found by the lesson checker.</li>';
+    probList.innerHTML=ps.length?ps.map(function(p){return '<li class="p-'+p.kind+'"><button type="button" class="le-jump" data-line="'+p.line+'" data-col="'+p.col+'"><span class="le-ln">Ln '+p.line+'</span> <span class="le-kind">'+esc(L[p.kind]||p.kind)+'</span> '+esc(p.msg)+'</button></li>';}).join(''):'<li class="p-none">No problems found by the checks in this practice editor.</li>';
     var e=ps.filter(function(p){return p.kind==='error';}).length;
     cnt.textContent=plural(e,'error')+', '+plural(ps.length-e,'simulator note');
     tabs[0].textContent='Problems ('+ps.length+')';}
@@ -846,7 +909,7 @@ function run(stmts){var lines=['prices = [4, 12, 12, 30]'],results=[],bad=null;
     return {status:bad.kind==='runtime'?'runtime':'stopped',lines:lines,results:results,summary:bad.kind==='runtime'?'Run stopped with '+bad.msg+'.':'Run stopped at a lesson limit.'};}
   var all=results.every(function(r){return r.ok;});
   return {status:all?'pass':'mismatch',lines:lines,results:results,summary:all?'Both comprehensions match.':(results.filter(function(r){return !r.ok;}).length)+' of 2 comprehensions do not match yet.'};}
-return {id:'python-comprehension',version:'1',language:'Python',kindLabels:{error:'Error',limit:'Lesson check',hint:'Hint'},
+return {id:'python-comprehension',version:'1',language:'Python',kindLabels:{error:'Error',limit:'Still needed',hint:'Hint'},
   check:check,notRun:notRun,run:function(program){return run(program);},evalComp:evalComp,parseComp:parseComp,tokens:tokens,show:show};
 })();
 /* /lesson-editor comprehension-adapter.js */
@@ -907,22 +970,32 @@ function progress(){
   var done=0,missed=0;
   S.a.forEach(function(s,i){if(s.completed){done++;}else if(s.settled){missed++;}
     var seg=qa('#progress .seg')[i];seg.className='seg'+(s.completed?' is-done':(s.settled?' is-settled':(i+1===S.current?' is-current':'')));});
-  $('prog-text').textContent='Activity '+S.current+' of '+N+' · '+done+' of '+N+' done'+(missed?' · '+missed+' settled, not passed':'')+' · about '+MIN+' min';
+  $('prog-text').textContent='Activity '+S.current+' of '+N+' · '+done+' of '+N+' done'+(missed?' · '+missed+' to try again':'')+' · about '+MIN+' min';
 }
 function checks(n){var s=act(n);
   qa('[data-goal]',section(n)).forEach(function(li){li.classList.toggle('done',!!s.g[li.getAttribute('data-goal')]);});}
+/* DESIGN.md path anatomy: the lesson path rows, the activity-check status and the activity-navigation group
+   follow the current activity. Rows move between the activity's two path slots; nothing is cloned. */
+var ROWS=qa('[data-pep-path-row]'),PATH_HOME=d.querySelector('[data-pep-path-home]'),ACTIONS=$('pep-actions');
+function mark(el,on,word){el.textContent='';el.classList.toggle('is-done',on);if(on){var ic=d.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\u2713';el.appendChild(ic);}el.appendChild(d.createTextNode(word));}
+function pathSync(){var sec=section(S.current),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  ROWS.forEach(function(row,i){var k=i+1,st=S.a[i].completed?'Done':(k<=S.unlocked?'Open':'Locked');
+    (k<=S.current?before:after).appendChild(row);
+    row.classList.toggle('is-current',k===S.current);row.classList.toggle('is-done',st==='Done');mark(row.querySelector('.pep-path__status'),st==='Done',st);});
+  if(PATH_HOME){PATH_HOME.hidden=true;}
+  var foot=sec.querySelector('[data-pep-actions-slot]');if(foot&&ACTIONS&&ACTIONS.parentNode!==foot){foot.appendChild(ACTIONS);}
+  acts.forEach(function(sc,i){var t=sc.querySelector('[data-pep-checks-status]');if(t){var on=S.a[i].completed;mark(t,on,on?'Done':'In progress');}});}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.current);});
-  links.forEach(function(a,i){var n=i+1,s=S.a[i],state=a.querySelector('.pep-step__state');
+  links.forEach(function(a,i){var n=i+1,s=S.a[i];
     if(n===S.current){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
     if(n>S.unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}
-    a.classList.toggle('is-done',s.completed);
-    state.textContent=n>S.unlocked?', locked':(s.completed?', done':(s.settled?', settled, not passed':(n===S.current?', current':'')));});
+    a.classList.toggle('is-done',s.completed);});
   prevBtn.disabled=S.current===1;
   nextBtn.disabled=S.current>=N||S.current>=S.unlocked||!act(S.current).canContinue;
   $('recap').classList.toggle('is-pending',!(S.complete||S.reviewed));
   for(var n=2;n<=3;n++){checks(n);}
-  renderModel();progress();reflect();
+  renderModel();progress();reflect();pathSync();
 }
 function go(n,mode,focus){
   if(!(n>=1&&n<=N&&n<=S.unlocked)){return false;}
@@ -955,7 +1028,7 @@ function complete(n,grade,missed){var s=act(n);
   if(S.a.every(function(x){return x.settled;})){S.reviewed=true;}
   if(S.complete){$('complete-msg').textContent='All '+N+' activities finished.';}
   else if(S.reviewed){var m=S.a.filter(function(x){return !x.completed;}).length;
-    $('complete-msg').textContent='This page is not complete yet: '+m+' of '+N+' activities settled without passing. The recap is open for review; to finish, go back to each one marked settled, choose Restart activity and try again.';}
+    $('complete-msg').textContent='This page is not finished yet: '+m+' of '+N+' activities still need a correct answer. The recap is open for review; to finish, go back to each one, choose Restart activity and try again.';}
   render();
 }
 function nextNote(n){return n<N?' Choose <em>Next activity</em> when ready.':' The recap now follows the activities.';}
@@ -1003,9 +1076,9 @@ function runSlice(){var s=act(2),q=checked('sq'),x=checked('sa'),y=checked('sb')
    revealing any finished comprehension; the editor stays open for practice. */
 function normal(code){return String(code).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').trim();}
 function onComprehensionRun(report,code){var s=act(3),m=[],both;
-  if(normal(code)===normal(CP_STARTER)){feedback(3,'<p>Not run yet: replace both <code>___</code> placeholders first. Nothing was counted.</p>');return;}
+  if(normal(code)===normal(CP_STARTER)){feedback(3,'<p>Not run yet: replace both <code>___</code> placeholders first. This did not use a try.</p>');return;}
   if(report.status==='syntax'||report.status==='limit'){m.push('Not run yet: fix the items under Problems first.');}
-  else if(report.status==='stopped'){m.push('Run stopped at a lesson limit; see Output.');}
+  else if(report.status==='stopped'){m.push('Run stopped at a limit of this practice editor; see Output.');}
   else if(report.status==='runtime'){m.push('Python stopped while building a comprehension: '+esc(report.lines[report.lines.length-1].replace(/^Traceback: /,''))+'.');}
   else{(report.results||[]).forEach(function(r){
     if(r.name==='result'){if(r.ok){s.g.list=1;m.push('result matches the loop: [24, 24, 60].');}else{m.push('result is '+esc(r.shown)+'. The loop keeps double each price only when the price is over 10: compare your value and your if filter with the loop.');}}
@@ -1014,9 +1087,9 @@ function onComprehensionRun(report,code){var s=act(3),m=[],both;
   both=report.status==='pass';
   if(!s.settled){s.attempts++;
     if(both){m.push('<strong>Both checks done.</strong>'+nextNote(3));complete(3,1,false);}
-    else if(s.attempts>=2){m.push('<strong>Settled after two tries: not marked complete, no credit.</strong> Choose Restart activity to try again for credit. Compare Output with the loop\'s [24, 24, 60], open the hints for the next reasoning step, and keep practising here if you like.'+nextNote(3));complete(3,0,true);}
-    else{m.push('One more try before this activity settles; the hints above give the next reasoning step.');render();}}
-  else{if(both){m.push(s.completed?'<strong>Both now match.</strong> Your earlier result for this activity stands.':'<strong>Both now match.</strong> This activity already settled without credit; choose Restart activity and run again to earn it.');}render();}
+    else if(s.attempts>=2){m.push('<strong>Two tries used: this activity is not finished yet.</strong> Choose Restart activity to try again. Compare Output with the loop\'s [24, 24, 60], open the hints for the next reasoning step, and keep practising here if you like.'+nextNote(3));complete(3,0,true);}
+    else{m.push('You have one more try; the hints give the next reasoning step.');render();}}
+  else{if(both){m.push(s.completed?'<strong>Both now match.</strong> Your earlier result for this activity stands.':'<strong>Both now match.</strong> Choose Restart activity and run again to finish this activity.');}render();}
   feedback(3,'<p>'+m.join(' ')+'</p>');
 }
 
@@ -1045,7 +1118,7 @@ function checkApply(which){var A=TOPIC.apply.A,B=TOPIC.apply.B,s=act(4);
     var details='<details><summary>First question: every option explained</summary>'+explainList(A)+'</details>';
     if(c2===B.correct){feedback(4,'<p class="verdict ok">Correct on the second try.</p><p>Each option is explained in the list.</p>'+details+confText(s)+'<p>'+nextNote(4)+'</p>');complete(4,1,false);}
     else{qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      feedback(4,'<p class="verdict set">Answered, not marked correct: settled, no penalty, but not complete and no credit. Choose Restart activity to try again.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+details+confText(s)+'<p>'+nextNote(4)+'</p>');complete(4,0,true);}
+      feedback(4,'<p class="verdict set">Not correct this time, and that is fine: the right answer is marked below. To finish this activity, choose Restart activity and try again.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+details+confText(s)+'<p>'+nextNote(4)+'</p>');complete(4,0,true);}
     focusVerdict();}
 }
 function syncButtons(){var s1=act(1),s4=act(4);

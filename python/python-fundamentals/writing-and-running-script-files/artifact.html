@@ -7,7 +7,7 @@
 <meta name="pep:module" content="python-fundamentals">
 <meta name="pep:topic" content="Writing and running script files">
 <meta name="pep:topic-id" content="writing-and-running-script-files">
-<meta name="pep:budget-minutes" content="14">
+<meta name="pep:budget-minutes" content="15">
 <meta name="pep:source" content="authoring/evidence/python/python-fundamentals/writing-and-running-script-files/sources.json">
 <meta name="lesson-editor-source" content="python-scaffold@3 sha256:49d7b9a7a4f29aff2206eeb71f9e740e31b380dd59c8a296bdce0959ff9107cc">
 <meta name="lesson-editor-fragment" content="shell.css sha256:ee38fa200aa22d7d8b322615c82781eb3751bda99921985b5146184a13198bb8">
@@ -431,49 +431,101 @@ html:not(.pep-js) .pep-js-only, html:not(.pep-js) [data-region="current-control"
 .le .le-limits ul{margin:0;padding-left:1.25em}
 @media (prefers-reduced-motion:reduce){.le,.le *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* /lesson-editor shell.css */
+
+/* Path anatomy (DESIGN.md): lesson path rows, current marker, reading column, tracker, On the job, activity navigation */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary svg { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+@media (min-width: 640px) { .pep-objectives > div { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 5; width: 360px; } }
+.pep-scenario__label { display: block; margin-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+#pep-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (forced-colors: active) { .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; } .pep-objectives > summary { border-color: CanvasText; } }
+@media print { [data-pep-path], .pep-path-home, .pep-actions-slot, #pep-actions { display: none !important; } .pep-path-rail { border-inline-start: 0; padding-left: 0; } .pep-objectives > div { position: static; width: auto; } }
 </style>
 </head>
 <body>
 <noscript><div class="nojs"><p>JavaScript is off. Every activity below is still readable in order, with its steps, a static result and the recap; the checks, simulators and editors do not run.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
   <header class="pep-topicbar">
     <h1>Writing and running script files</h1>
-    <div class="pep-topicbar__progress progress" data-pep-progress id="progress"><span id="prog-text">Activity 1 of 5 · 0 of 5 done · about 14 min</span><span class="pep-progress" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+    <div class="pep-topicbar__progress progress" data-pep-progress id="progress"><span id="prog-text">Activity 1 of 5 · 0 of 5 done · about 15 min</span><span class="pep-progress" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
     <div class="pep-topicbar__actions">
       <details class="pep-objectives" data-pep-objectives>
-        <summary aria-controls="objectives-body">Objectives</summary>
+        <summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
         <div id="objectives-body"><ul class="pep-goals">
           <li>Write a .py script and run it from the terminal with python (or py on Windows), then read its exit status</li>
           <li>Guard top-level code with if __name__ == "__main__": so the same file can be imported and run</li>
           <li>Read command-line arguments with sys.argv and exit with a non-zero status when an argument is missing</li>
         </ul></div>
       </details>
-      <button type="button" class="ghost" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button>
-      <span class="vh" id="reset-help">Clears only the current activity; earlier activities keep their results.</span>
     </div>
-    <nav aria-label="Activities"><ol class="pep-steps">
-      <li><a class="pep-step" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-step__n" aria-hidden="true">1</span>Activity 1</a></li>
-      <li><a class="pep-step" id="step-link-2" href="#activity-2" data-pep-activity-link aria-disabled="true"><span class="pep-step__n" aria-hidden="true">2</span>Activity 2</a></li>
-      <li><a class="pep-step" id="step-link-3" href="#activity-3" data-pep-activity-link aria-disabled="true"><span class="pep-step__n" aria-hidden="true">3</span>Activity 3</a></li>
-      <li><a class="pep-step" id="step-link-4" href="#activity-4" data-pep-activity-link aria-disabled="true"><span class="pep-step__n" aria-hidden="true">4</span>Activity 4</a></li>
-      <li><a class="pep-step" id="step-link-5" href="#activity-5" data-pep-activity-link aria-disabled="true"><span class="pep-step__n" aria-hidden="true">5</span>Activity 5</a></li>
-    </ol></nav>
   </header>
+  <nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a one-line script prints</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Run a script with and without its argument</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Run versus import: the __name__ guard</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Make a script fail with a clear status</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Read command-line arguments as strings</span><span class="pep-path__status"></span></a></li></ol></nav>
   <div class="stage" id="stage" data-step="1">
-  <section class="pep-regions pep-act" id="activity-1" data-pep-activity data-step="1" aria-labelledby="teach-1-h">
-    <div class="pep-region reading" data-pep-instructions>
+  <section class="pep-regions pep-act pep-regions--path" id="activity-1" data-pep-activity data-step="1" aria-labelledby="teach-1-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <div class="teach" data-region="current-teaching">
 <div data-step="1">
   <h2 id="teach-1-h" tabindex="-1">Start with a guess</h2>
   <p>Practice prediction, not scored. A Java program needs a class with <code>main</code>. Guess what a one-line Python file does, and what the shell's <code>echo $?</code> reports afterwards.</p>
 </div>
       </div>
+      <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1-h"><h3 id="checks-1-h">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You picked an answer and how sure you are, then read why each option is right or wrong.</p></section>
+      </div></div>
     </div>
-    <div class="pep-region workspace" data-pep-workspace="activity">
+    <div class="pep-region workspace pep-region--workspace" data-pep-workspace="activity">
       <div class="task" data-region="current-task">
 <div data-step="1"><div class="pep-task" id="activity-task-1" data-pep-task><h3 class="pep-task__h">Your task</h3>
-  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Read the code directly below these steps, inside this same workspace, at every screen width.</li><li><strong>What to do or type:</strong> Under <em>Prediction</em>, pick the result you expect, then pick Low, Medium or High confidence and press <em>Check my prediction</em>.</li><li><strong>What to expect:</strong> Feedback appears below. A wrong guess is fine: the feedback explains it and you still move on.</li><li><strong>How to know it's done:</strong> Continue shows.</li></ol></div>
-  <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1-h"><h3 id="checks-1-h">What success looks like</h3><p>Feedback appears below and Continue shows. A wrong guess is fine: the feedback explains it and you still move on.</p></section></div>
+  <p class="pep-task-lead">Guess what the script prints and what <code>echo $?</code> reports afterwards.</p>
+  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Read the code directly below these steps, inside this same workspace, at every screen width.</li><li><strong>What to do or type:</strong> Under <em>Prediction</em>, pick the result you expect, then pick Low, Medium or High confidence and press <em>Check my prediction</em>.</li><li><strong>What to expect:</strong> Feedback appears below. A wrong guess is fine: the feedback explains it and you still move on.</li></ol></div></div>
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="1"><h2 class="ws-h" id="ws-1-h"><span class="vh">Workspace: </span>Start with a guess</h2>
@@ -504,10 +556,12 @@ $ echo $?</pre></div>
       <div class="feedback" data-region="current-feedback" data-pep-feedback aria-live="polite">
 <div data-step="1" data-pep-predict-feedback></div>
       </div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </section>
-  <section class="pep-regions pep-act" id="activity-2" data-pep-activity data-step="2" aria-labelledby="teach-2-h">
-    <div class="pep-region reading" data-pep-instructions>
+  <section class="pep-regions pep-act pep-regions--path" id="activity-2" data-pep-activity data-step="2" aria-labelledby="teach-2-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to Activity 1</a></p>
       <div class="teach" data-region="current-teaching">
 <div data-step="2" data-pep-teaching>
@@ -517,13 +571,16 @@ $ echo $?</pre></div>
   <p><code>sys.exit(2)</code> ends the script with exit status 2; finishing normally means 0. Non-zero tells the shell or a CI job that something failed. Read it with <code>echo $?</code> in bash, or <code>$LASTEXITCODE</code> in PowerShell.</p>
 </div>
       </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Only print the error, or also exit non-zero?</p><p data-pep-fit-good><strong>Use it when:</strong> A script runs in CI or a scheduled job; a non-zero exit status is how the pipeline knows it failed.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The code is a function that other code calls; raise an exception instead, and let only the script's entry point turn it into a status.</p><p data-pep-fit-work><strong>At work:</strong> Teams run scripts in CI pipelines and scheduled jobs, and a script that prints an error but exits with 0 lets a failed run look successful.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “What does <code>if __name__ == "__main__":</code> do?” Activity 3 practises it.</p></section>
+      <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2-h"><h3 id="checks-2-h">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span>
+  <ul class="goals"><li data-goal="run"><span>Run it with a session name</span><span class="st"></span></li><li data-goal="miss"><span>Run it with the argument missing</span><span class="st"></span></li><li data-goal="st"><span>Read the non-zero exit status of the failed run</span><span class="st"></span></li></ul></section>
+      </div></div>
     </div>
-    <div class="pep-region workspace" data-pep-workspace="activity">
+    <div class="pep-region workspace pep-region--workspace" data-pep-workspace="activity">
       <div class="task" data-region="current-task">
 <div data-step="2"><div class="pep-task" id="activity-task-2" data-pep-task><h3 class="pep-task__h">Your task</h3>
-  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Click the terminal's input line (or Tab to it), type one command at a time and press Enter after each.</li><li><strong>What to do or type:</strong> Run <code>python3 summary.py general</code>, then <code>python3 summary.py</code> with no session name.</li><li><strong>What to expect:</strong> The terminal prints the summary, then the usage message; the model shows <code>sys.argv</code> and the last exit status.</li><li><strong>How to know it's done:</strong> After the failed run, type <code>echo $?</code> to read its status. Each check below then reads <em>done</em> and Continue appears.</li></ol></div>
-  <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2-h"><h3 id="checks-2-h">Activity checks</h3>
-  <ul class="goals"><li data-goal="run"><span>Run it with a session name</span><span class="st"></span></li><li data-goal="miss"><span>Run it with the argument missing</span><span class="st"></span></li><li data-goal="st"><span>Read the non-zero exit status of the failed run</span><span class="st"></span></li></ul></section></div>
+  <p class="pep-task-lead">Run Sam's <code>summary.py</code> with and without a session name, and read how it exited.</p>
+  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Click the terminal's input line (or Tab to it), type one command at a time and press Enter after each.</li><li><strong>What to do or type:</strong> Run <code>python3 summary.py general</code>, then <code>python3 summary.py</code> with no session name.</li><li><strong>What to expect:</strong> The terminal prints the summary, then the usage message; the panel beside it shows <code>sys.argv</code> and the last exit status.</li><li><strong>Last step:</strong> After the failed run, type <code>echo $?</code> to read its status.</li></ol></div></div>
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="2"><h2 class="ws-h" id="ws-2-h"><span class="vh">Workspace: </span>Run a script, pass arguments, read the status</h2>
@@ -565,10 +622,12 @@ if __name__ == "__main__":
       <div class="feedback" data-region="current-feedback" data-pep-feedback aria-live="polite">
 <div data-step="2" data-pep-explore-feedback></div>
       </div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </section>
-  <section class="pep-regions pep-act" id="activity-3" data-pep-activity data-step="3" aria-labelledby="teach-3-h">
-    <div class="pep-region reading" data-pep-instructions>
+  <section class="pep-regions pep-act pep-regions--path" id="activity-3" data-pep-activity data-step="3" aria-labelledby="teach-3-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to Activity 2</a></p>
       <div class="teach" data-region="current-teaching">
 <div data-step="3" data-pep-teaching>
@@ -585,13 +644,15 @@ if __name__ == "__main__":
 </details>
 </div>
       </div>
+      <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3-h"><h3 id="checks-3-h">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span>
+  <ul class="goals"><li data-goal="main"><span>Run it directly and see <code>__main__</code></span><span class="st"></span></li><li data-goal="imp"><span>Import it with the guard: <code>main()</code> does not run</span><span class="st"></span></li><li data-goal="noguard"><span>Import it without the guard: <code>main()</code> runs</span><span class="st"></span></li></ul></section>
+      </div></div>
     </div>
-    <div class="pep-region workspace" data-pep-workspace="activity">
+    <div class="pep-region workspace pep-region--workspace" data-pep-workspace="activity">
       <div class="task" data-region="current-task">
 <div data-step="3"><div class="pep-task" id="activity-task-3" data-pep-task><h3 class="pep-task__h">Your task</h3>
-  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> In <em>Run or import greet.py</em>, pick a version of <code>greet.py</code>.</li><li><strong>What to do or type:</strong> Press <code>python3 greet.py</code> to run it, or <code>python3 -c &quot;import greet&quot;</code> to import it.</li><li><strong>What to expect:</strong> The output box shows what printed. Try both buttons with both versions.</li><li><strong>How to know it's done:</strong> Each check below changes from <em>open</em> to <em>done</em> when a run shows it. Continue appears when every check is done.</li></ol></div>
-  <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3-h"><h3 id="checks-3-h">Activity checks</h3>
-  <ul class="goals"><li data-goal="main"><span>Run it directly and see <code>__main__</code></span><span class="st"></span></li><li data-goal="imp"><span>Import it with the guard: <code>main()</code> does not run</span><span class="st"></span></li><li data-goal="noguard"><span>Import it without the guard: <code>main()</code> runs</span><span class="st"></span></li></ul></section></div>
+  <p class="pep-task-lead">Run <code>greet.py</code> directly and import it, with and without the guard, and compare.</p>
+  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> In <em>Run or import greet.py</em>, pick a version of <code>greet.py</code>.</li><li><strong>What to do or type:</strong> Press <code>python3 greet.py</code> to run it, or <code>python3 -c &quot;import greet&quot;</code> to import it.</li><li><strong>What to expect:</strong> The output box shows what printed. Try both buttons with both versions.</li></ol></div></div>
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="3"><h2 class="ws-h" id="ws-3-h"><span class="vh">Workspace: </span>The __name__ guard</h2>
@@ -613,10 +674,12 @@ if __name__ == "__main__":
       <div class="feedback" data-region="current-feedback" data-pep-feedback aria-live="polite">
 <div data-step="3" data-pep-explore-feedback></div>
       </div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </section>
-  <section class="pep-regions pep-act" id="activity-4" data-pep-activity data-step="4" aria-labelledby="teach-4-h">
-    <div class="pep-region reading" data-pep-instructions>
+  <section class="pep-regions pep-act pep-regions--path" id="activity-4" data-pep-activity data-step="4" aria-labelledby="teach-4-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to Activity 3</a></p>
       <div class="teach" data-region="current-teaching">
 <div data-step="4" data-pep-teaching>
@@ -625,13 +688,15 @@ if __name__ == "__main__":
   <p>At top level, the guard runs <code>main</code> and hands its status to the shell: <code>if __name__ == "__main__":</code> followed by the indented <code>sys.exit(main(sys.argv))</code>. Importing the file then only defines <code>main</code>.</p>
 </div>
       </div>
+      <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-4-h"><h3 id="checks-4-h">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span>
+  <ul class="goals"><li data-goal="author"><span>Write the argument check, its non-zero status and the <code>__name__</code> guard in the editor</span><span class="st"></span></li></ul></section>
+      </div></div>
     </div>
-    <div class="pep-region workspace" data-pep-workspace="code">
+    <div class="pep-region workspace pep-region--workspace" data-pep-workspace="code">
       <div class="task" data-region="current-task">
 <div data-step="4"><div class="pep-task" id="activity-task-4" data-pep-task><h3 class="pep-task__h">Your task</h3>
-  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Use the <em>summary.py</em> editor in the workspace.</li><li><strong>What to do or type:</strong> Replace the first <code>___</code>: if <code>argv</code> has fewer than 2 items, print the usage line <code>Usage: python summary.py SESSION</code> to <code>sys.stderr</code> and return <code>2</code>. This check accepts <code>python</code>, <code>python3</code> or <code>py</code> as the interpreter, <code>Usage</code> in any letter case, ordinary spaces and <code>SESSION</code> or <code>&lt;SESSION&gt;</code>, with no other words on the line. Other messages are still valid Python; they only leave this lesson check incomplete. Replace the second <code>___</code> with the <code>__name__</code> guard that calls <code>sys.exit(main(sys.argv))</code>. Press <em>Run</em> or Ctrl+Enter (Cmd+Enter on a Mac).</li><li><strong>What to expect:</strong> <em>Problems</em> names any placeholder, indentation or misplaced guard; <em>Output</em> confirms the completed scaffold.</li><li><strong>How to know it's done:</strong> The check under <em>Activity checks</em> reads <em>done</em>, then Continue appears. <em>Reset code</em> restores both placeholders.</li></ol></div>
-  <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-4-h"><h3 id="checks-4-h">Activity checks</h3>
-  <ul class="goals"><li data-goal="author"><span>Write the argument check, its non-zero status and the <code>__name__</code> guard in the editor</span><span class="st"></span></li></ul></section></div>
+  <p class="pep-task-lead">Complete <code>summary.py</code> so a missing session name fails with status 2 and importing it runs nothing.</p>
+  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Use the <em>summary.py</em> editor in the workspace.</li><li><strong>What to do or type:</strong> Replace the first <code>___</code>: if <code>argv</code> has fewer than 2 items, print the usage line <code>Usage: python summary.py SESSION</code> to <code>sys.stderr</code> and return <code>2</code>. Any clear usage message passes; this is the usual form. Replace the second <code>___</code> with the <code>__name__</code> guard that calls <code>sys.exit(main(sys.argv))</code>. Press <em>Run</em> or Ctrl+Enter (Cmd+Enter on a Mac).</li><li><strong>What to expect:</strong> <em>Problems</em> names any placeholder, indentation or misplaced guard; <em>Output</em> confirms the completed scaffold.</li><li><strong>If you get stuck:</strong> <em>Reset code</em> restores both placeholders.</li></ol></div></div>
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="4"><h2 class="ws-h" id="ws-4-h"><span class="vh">Workspace: </span>Put it together</h2>
@@ -642,7 +707,7 @@ if __name__ == "__main__":
       </figure>
       <div class="control" data-region="current-control">
 <div data-step="4">
-  <fieldset class="le" id="sced" data-interaction="explore" data-pep-explore data-pep-answer-sensitive="python-scaffold" data-pep-answer-targets="main" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" aria-describedby="task-4" data-lesson-editor="3" data-lesson-editor-adapter="python-scaffold@3" data-lesson-editor-source="head" data-le-state="loading" data-static-alt="Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (python3 or py also accepted, SESSION may be written <SESSION>) and returns a non-zero result when SESSION is missing, an if __name__ == &quot;__main__&quot; guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.">
+  <fieldset class="le" id="sced" data-interaction="explore" data-pep-explore data-pep-answer-sensitive="python-scaffold" data-pep-answer-targets="main" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" aria-describedby="task-4" data-lesson-editor="3" data-lesson-editor-adapter="python-scaffold@3" data-lesson-editor-source="head" data-le-state="loading" data-static-alt="Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == &quot;__main__&quot; guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.">
     <legend>Complete the script scaffold</legend>
     <div class="le-bar"><span class="le-file">summary.py</span><span class="le-badge">Lesson simulator: checks and runs only this exercise, not real Python</span></div>
     <div class="le-main">
@@ -662,10 +727,10 @@ if __name__ == "__main__":
     <div class="le-problems" role="tabpanel" id="sced-p" aria-labelledby="sced-tab-p" tabindex="0"><ul><li class="p-none">Loading the editor...</li></ul></div>
     <div class="le-output" role="tabpanel" id="sced-o" aria-labelledby="sced-tab-o" tabindex="0" hidden><pre>Loading the editor...</pre></div>
     <div class="le-status"><span class="le-pos">Ln 1, Col 1</span><span class="le-count"></span><span>Spaces: 4</span><span>Python lesson simulator</span><span class="le-escnote">Tab now leaves the editor</span><span class="le-live" aria-live="polite"></span></div>
-    <details class="le-limits"><summary>What this simulator can and cannot do</summary><ul><li>Checks only the named structures in this supplied scaffold; it is not a Python parser or interpreter.</li><li>A missing required pattern is a <em>Lesson check</em>, not a claim that other Python is invalid.</li><li>Run is deterministic and bounded: it performs no network, file or arbitrary-code execution.</li></ul></details>
+    <details class="le-limits"><summary>What this simulator can and cannot do</summary><ul><li>Checks only the named structures in this supplied scaffold; it is not a Python parser or interpreter.</li><li>A missing required pattern shows as <em>Still needed</em>; it is not a claim that other Python is invalid.</li><li>Run is deterministic and bounded: it performs no network, file or arbitrary-code execution.</li></ul></details>
   </fieldset></div>
       </div>
-      <noscript data-section-skip><div class="nojs-static"><p class="pep-label">Without JavaScript: the result</p><p>Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (python3 or py also accepted, SESSION may be written <SESSION>) and returns a non-zero result when SESSION is missing, an if __name__ == "__main__" guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.</p></div></noscript>
+      <noscript data-section-skip><div class="nojs-static"><p class="pep-label">Without JavaScript: the result</p><p>Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == "__main__" guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.</p></div></noscript>
       <noscript data-pep-no-js data-section-skip><section class="nojs le-fallback nojs-editor"><h2>Static editor exercise</h2><p>JavaScript is off, so Run is unavailable. In this exact starter, replace each <code>___</code>: inside <code>main</code>, guard a missing argument and return a non-zero result; at top level, add the <code>__name__</code> guard with <code>sys.exit(main(sys.argv))</code>.</p><pre class="code">import sys
 
 def main(argv):
@@ -688,10 +753,12 @@ ___</pre><p>Supported in the in-page editor: it checks only the named structures
     <p data-pep-success-criteria><strong>Success criteria:</strong> <code>python3 add.py 2 3</code> prints <code>5</code> and <code>echo $?</code> then prints <code>0</code>; <code>python3 add.py 2</code> prints your usage message and <code>echo $?</code> prints <code>2</code>; importing <code>add</code> from another file prints nothing.</p>
   </div>
 </details>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </section>
-  <section class="pep-regions pep-act" id="activity-5" data-pep-activity data-step="5" aria-labelledby="teach-5-h">
-    <div class="pep-region reading" data-pep-instructions>
+  <section class="pep-regions pep-act pep-regions--path" id="activity-5" data-pep-activity data-step="5" aria-labelledby="teach-5-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <p class="pep-back"><a href="#activity-4" data-pep-back-link>Back to Activity 4</a></p>
       <div class="teach" data-region="current-teaching">
 <div data-step="5" data-pep-teaching>
@@ -700,12 +767,14 @@ ___</pre><p>Supported in the in-page editor: it checks only the named structures
   <p>The interpreter name, <code>python3</code>, is not included.</p>
 </div>
       </div>
+      <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-5-h"><h3 id="checks-5-h">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You answered the question, or its second form after a miss, and read why each option is right or wrong.</p></section>
+      </div></div>
     </div>
-    <div class="pep-region workspace" data-pep-workspace="activity">
+    <div class="pep-region workspace pep-region--workspace" data-pep-workspace="activity">
       <div class="task" data-region="current-task">
 <div data-step="5"><div class="pep-task" id="activity-task-5" data-pep-task><h3 class="pep-task__h">Your task</h3>
-  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Read the question and the code it names in this workspace, below these steps.</li><li><strong>What to do or type:</strong> Pick one answer, pick your confidence, then press <em>Check answer</em>.</li><li><strong>What to expect:</strong> Feedback appears below. If the first answer is not right, a second question appears; answer it and press <em>Check second try</em>.</li><li><strong>How to know it's done:</strong> Either way, Continue then shows and takes you to the recap.</li></ol></div>
-  <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-5-h"><h3 id="checks-5-h">What success looks like</h3><p>Either way, Continue then shows and takes you to the recap.</p></section></div>
+  <p class="pep-task-lead">Work out what <code>sys.argv</code> holds for Sam's command.</p>
+  <ol class="steps" aria-label="Steps"><li><strong>Where to look:</strong> Read the question and the code it names in this workspace, below these steps.</li><li><strong>What to do or type:</strong> Pick one answer, pick your confidence, then press <em>Check answer</em>.</li><li><strong>What to expect:</strong> Feedback appears below. If the first answer is not right, a second question appears; answer it and press <em>Check second try</em>.</li></ol></div></div>
       </div>
       <div class="ask" data-region="current-ask">
 <div data-step="5"><h2 class="ws-h" id="ws-5-h"><span class="vh">Workspace: </span>Arguments are a list of strings</h2>
@@ -745,10 +814,12 @@ ___</pre><p>Supported in the in-page editor: it checks only the named structures
       <div class="feedback" data-region="current-feedback" data-pep-feedback aria-live="polite">
 <div data-step="5" data-pep-apply-feedback></div>
       </div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </section>
-  <section class="pep-regions pep-act" data-step="6" aria-labelledby="teach-6-h">
-    <div class="pep-region reading">
+  <section class="pep-regions pep-act pep-regions--path" data-step="6" aria-labelledby="teach-6-h">
+    <div class="pep-region reading pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol>
       <div class="teach" data-region="current-teaching">
 <div data-step="6" data-pep-recap class="recap">
   <h2 id="teach-6-h" tabindex="-1">Recap</h2>
@@ -764,7 +835,7 @@ ___</pre><p>Supported in the in-page editor: it checks only the named structures
 <div data-step="6"></div>
       </div>
     </div>
-    <div class="pep-region workspace">
+    <div class="pep-region workspace pep-region--workspace">
       <div class="ask" data-region="current-ask">
 <div data-step="6"><h2 class="ws-h" id="ws-6-h"><span class="vh">Workspace: </span>Recap</h2>
   <p id="complete-msg" class="complete"></p></div>
@@ -790,10 +861,11 @@ if __name__ == "__main__":
       <div class="feedback" data-region="current-feedback" aria-live="polite">
 <div data-step="6"></div>
       </div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
   </section>
   <p id="goal-sum" class="goal-sum" hidden></p>
-  <div class="fbrow pep-next-row"><button type="button" class="ghost" id="prev" data-pep-previous hidden>Previous activity</button><button type="button" class="primary" id="next" data-pep-next hidden>Continue</button></div>
+  <div class="fbrow pep-next-row pep-activity-actions" id="pep-actions" role="group" aria-label="Activity navigation"><button type="button" class="ghost" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button><span class="vh" id="reset-help">Clears only the current activity; earlier activities keep their results.</span><button type="button" class="ghost" id="prev" data-pep-previous hidden>Previous activity</button><button type="button" class="primary" id="next" data-pep-next hidden>Continue</button></div>
 </div>
 </main>
 <script>
@@ -818,7 +890,7 @@ function mount(root,cfg){
   function paintGutter(){var n=lines(),bad={};last.problems.forEach(function(p){if(!bad[p.line]||p.kind==='error'){bad[p.line]=p.kind;}});var h='';for(var i=1;i<=n;i++){h+='<span'+(bad[i]?' class="g-'+bad[i]+'"':'')+'>'+i+'</span>\n';}gut.innerHTML=h;gut.scrollTop=ta.scrollTop;}
   function caret(){var v=ta.value.slice(0,ta.selectionStart).split('\n');pos.textContent='Ln '+v.length+', Col '+(v[v.length-1].length+1);}
   function paintProblems(){var ps=last.problems,L=A.kindLabels;
-    probList.innerHTML=ps.length?ps.map(function(p){return '<li class="p-'+p.kind+'"><button type="button" class="le-jump" data-line="'+p.line+'" data-col="'+p.col+'"><span class="le-ln">Ln '+p.line+'</span> <span class="le-kind">'+esc(L[p.kind]||p.kind)+'</span> '+esc(p.msg)+'</button></li>';}).join(''):'<li class="p-none">No problems found by the lesson checker.</li>';
+    probList.innerHTML=ps.length?ps.map(function(p){return '<li class="p-'+p.kind+'"><button type="button" class="le-jump" data-line="'+p.line+'" data-col="'+p.col+'"><span class="le-ln">Ln '+p.line+'</span> <span class="le-kind">'+esc(L[p.kind]||p.kind)+'</span> '+esc(p.msg)+'</button></li>';}).join(''):'<li class="p-none">No problems found by the checks in this practice editor.</li>';
     var e=ps.filter(function(p){return p.kind==='error';}).length;
     cnt.textContent=plural(e,'error')+', '+plural(ps.length-e,'simulator note');
     tabs[0].textContent='Problems ('+ps.length+')';}
@@ -920,7 +992,7 @@ function scan(src){
 function rule(indent,re,label,strings){return {indent:indent,re:re,label:label,strings:strings};}
 var SHAPES={
   functions:[
-    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts\s*,\s*\*\*fields\s*\)\s*->\s*tuple\s*:$/,'the annotated describe signature at top level'),
+    rule(0,/^def\s+describe\s*\(\s*room\s*:\s*str\s*,\s*nights\s*:\s*int\s*=\s*1\s*,\s*\*parts\s*,\s*\*\*fields\s*\)\s*->\s*(?:tuple|Tuple)(?:\[[^:]*\])?\s*:$/,'the annotated describe signature at top level'),
     rule(4,/^return\s+room\s*,\s*nights\s*,\s*parts\s*,\s*fields$/,'the supplied return inside describe'),
     rule(0,/^values\s*=\s*\[[^\]]+\]$/,'the supplied values list at top level'),
     rule(0,/^options\s*=\s*\{[^}]+\}$/,'the supplied options dict at top level'),
@@ -935,8 +1007,8 @@ var SHAPES={
     rule(4,/^try\s*:$/,'try inside reserve'),
     rule(8,/^if\s+requested\s*>\s*left\s*:$/,'the stock check inside try'),
     rule(12,/^raise\s+OutOfStock\s*\(\s*S\s*\)$/,'raise OutOfStock with a message',function(s){return s.length===1&&s[0].length>0;}),
-    rule(4,/^except\s+OutOfStock\s*:$/,'except OutOfStock aligned with try'),
-    rule(8,/^logger\.exception\s*\(\s*S\s*\)$/,'logger.exception inside the handler',function(s){return s.length===1&&s[0].length>0;}),
+    rule(4,/^except\s+OutOfStock(?:\s+as\s+[A-Za-z_]\w*)?\s*:$/,'except OutOfStock aligned with try'),
+    rule(8,/^logger\.(?:exception\s*\(\s*S\s*\)|error\s*\(\s*S\s*,\s*exc_info\s*=\s*True\s*\))$/,'logger.exception inside the handler',function(s){return s.length===1&&s[0].length>0;}),
     rule(4,/^else\s*:$/,'else aligned with try'),
     rule(8,/^logger\.info\s*\(\s*S\s*\)$/,'the supplied success action inside else'),
     rule(4,/^finally\s*:$/,'finally aligned with try'),
@@ -945,26 +1017,26 @@ var SHAPES={
   scripts:[
     rule(0,/^import\s+sys$/,'the sys import'),
     rule(0,/^def\s+main\s*\(\s*argv\s*\)\s*:$/,'main at top level'),
-    rule(4,/^if\s+len\s*\(\s*argv\s*\)\s*<\s*2\s*:$/,'the missing-argument guard inside main'),
-    rule(8,/^print\s*\(\s*S\s*,\s*file\s*=\s*sys\.stderr\s*\)$/,'the usage line Usage: python summary.py SESSION on sys.stderr inside the guard (python, python3 or py; SESSION may be written <SESSION>)',function(s){return s.length===1&&/^(?:|r|u|f|rf|fr)$/.test(s.prefixes[0])&&/^ *[Uu][Ss][Aa][Gg][Ee] *: *(?:python3?|py) +summary\.py +(?:SESSION|<SESSION>) *$/.test(s[0]);}),
+    rule(4,/^if\s+len\s*\(\s*argv\s*\)\s*(?:<\s*2|<=\s*1|==\s*1|!=\s*2)\s*:$/,'the missing-argument guard inside main'),
+    rule(8,/^print\s*\(\s*S\s*,\s*file\s*=\s*sys\.stderr\s*\)$/,'a usage message printed to sys.stderr inside the guard',function(s){return s.length===1&&s[0].trim().length>0;}),
     rule(8,/^return\s+[1-9][0-9]*$/,'a non-zero result inside the missing-argument guard'),
     rule(4,/^print\s*\(\s*S\s*,\s*argv\s*\[\s*1\s*\]\s*\)$/,'the supplied success output inside main'),
     rule(4,/^return\s+0$/,'the supplied success result inside main'),
     rule(0,/^if\s+__name__\s*==\s*S\s*:$/,'the __name__ guard at top level',function(s){return s.length===1&&s[0]==='__main__';}),
-    rule(4,/^sys\.exit\s*\(\s*main\s*\(\s*sys\.argv\s*\)\s*\)$/,'sys.exit(main(sys.argv)) inside the __name__ guard')
+    rule(4,/^(?:sys\.exit|raise\s+SystemExit)\s*\(\s*main\s*\(\s*sys\.argv\s*\)\s*\)$/,'sys.exit(main(sys.argv)) inside the __name__ guard')
   ],
   pytest:[
     rule(0,/^import\s+pytest$/,'the pytest import'),
     rule(0,/^from\s+seats\s+import\s+seats_left$/,'the supplied seats_left import'),
     rule(0,/^def\s+test_some_taken\s*\(\s*\)\s*:$/,'test_some_taken at top level'),
-    rule(4,/^assert\s+seats_left\s*\([^)]*\)\s*==\s*[^=]+$/,'a plain assert inside test_some_taken'),
+    rule(4,/^assert\s+(?:seats_left\s*\([^)]*\)\s*==\s*[^=]+|[^=]+==\s*seats_left\s*\([^)]*\))$/,'a plain assert inside test_some_taken'),
     rule(0,/^def\s+test_bad_input\s*\(\s*\)\s*:$/,'test_bad_input at top level'),
     rule(4,/^with\s+pytest\.raises\s*\(\s*ValueError\s*\)\s*:$/,'pytest.raises(ValueError) inside test_bad_input'),
     rule(8,/^seats_left\s*\([^)]*\)$/,'the supplied bad-input call inside pytest.raises'),
     rule(0,/^@pytest\.fixture(?:\s*\(\s*\))?$/,'@pytest.fixture directly above capacity'),
     rule(0,/^def\s+capacity\s*\(\s*\)\s*:$/,'the capacity fixture function at top level'),
     rule(4,/^return\s+10$/,'the supplied fixture value'),
-    rule(0,/^@pytest\.mark\.parametrize\s*\(\s*S\s*,\s*\[[\s\S]+\]\s*\)$/,'@pytest.mark.parametrize directly above test_left',function(s){return s.length===1&&s[0].replace(/\s/g,'')==='taken,left';}),
+    rule(0,/^@pytest\.mark\.parametrize\s*\(\s*(?:S|[\(\[]\s*S\s*,\s*S\s*,?\s*[\)\]])\s*,\s*[\[\(][\s\S]+[\]\)]\s*\)$/,'@pytest.mark.parametrize directly above test_left',function(s){return (s.length===1&&s[0].replace(/\s/g,'')==='taken,left')||(s.length===2&&s[0]==='taken'&&s[1]==='left');}),
     rule(0,/^def\s+test_left\s*\(\s*capacity\s*,\s*taken\s*,\s*left\s*\)\s*:$/,'the parametrized test signature'),
     rule(4,/^assert\s+seats_left\s*\(\s*capacity\s*,\s*taken\s*\)\s*==\s*left$/,'the supplied assertion inside test_left')
   ]
@@ -989,7 +1061,7 @@ function make(spec){
   var lesson=spec.lesson;
   return {
     id:'python-scaffold',version:'3',language:'Python',
-    kindLabels:{error:'Error',limit:'Lesson check',hint:'Hint'},
+    kindLabels:{error:'Error',limit:'Still needed',hint:'Hint'},
     check:function(src){var problems=validate(src,lesson);return {problems:problems,program:String(src)};},
     notRun:function(problems){return {status:problems.some(function(p){return p.kind==='error';})?'syntax':'limit',lines:['Not run: '+problems.length+' scaffold problem'+(problems.length===1?'':'s')+' still open.','This bounded structural validator checks only the supplied '+lesson+' scaffold and does not run arbitrary Python.'],summary:'Not run. '+problems.length+' scaffold problems still open.'};},
     run:function(program,calls){var lines=['The completed code matches the supplied scaffold structure and indentation.','Comments and string bodies did not count as code; no arbitrary Python was run.'].concat((calls&&calls.successLines)||[]);return {status:'pass',lines:lines,results:[],summary:'Scaffold complete. '+((calls&&calls.summary)||'Required Python structures found.')};}
@@ -1055,7 +1127,7 @@ change:function(el,S,api){if(el.name==='gv'){this.render(S,api);}}
 
 var EDITOR_CFG={"lesson":"scripts","starter":"import sys\n\ndef main(argv):\n    # reject a missing SESSION argument\n    ___\n    print(\"Summary for\", argv[1])\n    return 0\n\n# call main only when this file is run\n___\n","successLines":["Found the missing-argument guard and non-zero result inside main.","Found the __name__ guard at top level.","Found sys.exit(main(sys.argv)) inside that guard."],"summary":"Argument guard, exit behavior and import guard found in their supplied structure."};
 var TOPIC_RENDER=TOPIC.render;
-TOPIC.render=function(S,api){if(TOPIC_RENDER){TOPIC_RENDER.call(TOPIC,S,api);}var root=api.$('sced');if(root){var passed=!!S.t.g.author;root.setAttribute('data-pep-completed',passed?'true':'false');root.setAttribute('data-pep-credit',passed?'1':'0');root.setAttribute('data-pep-grade',passed?'1':'0');}if(root&&!root._lessonEditor){var reopen=function(msg){var s=api.S,step=+Object.keys(TOPIC.need).filter(function(k){return TOPIC.need[k].indexOf('author')>=0;})[0];if(!s.t.g.author){return;}delete s.t.g.author;delete s.done[TOPIC.acts[step-1]];api.$('next').hidden=true;api.progress();api.hit(null,msg);};root._lessonEditor=LESSON_EDITOR.mount(root,{adapter:LESSON_EDITOR_SCAFFOLD.make(EDITOR_CFG),file:"summary.py",starter:EDITOR_CFG.starter,calls:{successLines:EDITOR_CFG.successLines,summary:EDITOR_CFG.summary},fallbackText:"Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (python3 or py also accepted, SESSION may be written <SESSION>) and returns a non-zero result when SESSION is missing, an if __name__ == \"__main__\" guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.",onChange:function(){reopen('You changed the code after it passed, so this check is open again. Run it again when the file is complete.');},onRun:function(report){if(report.status==='pass'){api.hit('author','Your scaffold contains every required structure. The checker did not execute arbitrary Python.');}else{reopen('This run did not pass, so this check is open again.');}}});}};
+TOPIC.render=function(S,api){if(TOPIC_RENDER){TOPIC_RENDER.call(TOPIC,S,api);}var root=api.$('sced');if(root){var passed=!!S.t.g.author;root.setAttribute('data-pep-completed',passed?'true':'false');root.setAttribute('data-pep-credit',passed?'1':'0');root.setAttribute('data-pep-grade',passed?'1':'0');}if(root&&!root._lessonEditor){var reopen=function(msg){var s=api.S,step=+Object.keys(TOPIC.need).filter(function(k){return TOPIC.need[k].indexOf('author')>=0;})[0];if(!s.t.g.author){return;}delete s.t.g.author;delete s.done[TOPIC.acts[step-1]];api.$('next').hidden=true;api.progress();api.hit(null,msg);};root._lessonEditor=LESSON_EDITOR.mount(root,{adapter:LESSON_EDITOR_SCAFFOLD.make(EDITOR_CFG),file:"summary.py",starter:EDITOR_CFG.starter,calls:{successLines:EDITOR_CFG.successLines,summary:EDITOR_CFG.summary},fallbackText:"Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == \"__main__\" guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.",onChange:function(){reopen('You changed the code after it passed, so this check is open again. Run it again when the file is complete.');},onRun:function(report){if(report.status==='pass'){api.hit('author','Your scaffold contains every required structure. The checker did not execute arbitrary Python.');}else{reopen('This run did not pass, so this check is open again.');}}});}};
 
 (function(){
 'use strict';
@@ -1097,13 +1169,25 @@ function hit(k,msg){var need=(TOPIC.need||{})[S.step]||[];if(k){S.t.g[k]=1;}
   say('<p>'+msg+'</p><p>'+(left?left+' of '+need.length+' checks still open.':'<strong>All checks done.</strong> Continue when ready.')+'</p>');
   if(!left&&need.length&&!S.done[actFor(S.step)]){complete(actFor(S.step));}
   render();}
+/* DESIGN.md path anatomy: the lesson path rows, the activity-check status and the activity-navigation group
+   follow the current activity. Rows move between the activity's two path slots; nothing is cloned. */
+var ROWS=qa('[data-pep-path-row]'),PATH_HOME=d.querySelector('[data-pep-path-home]'),ACTIONS=$('pep-actions');
+function mark(el,on,word){el.textContent='';el.classList.toggle('is-done',on);if(on){var ic=d.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\u2713';el.appendChild(ic);}el.appendChild(d.createTextNode(word));}
+function pathSync(){var step=S.step,sec=qa('section[data-step="'+step+'"]',stageEl)[0];if(!sec){return;}
+  var before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  ROWS.forEach(function(row,i){var k=i+1,a=TOPIC.acts[i],st=S.done[a]?'Done':(k<=MAXS?'Open':'Locked');
+    if(before){(k<=step||!after?before:after).appendChild(row);}
+    row.classList.toggle('is-current',k===step);row.classList.toggle('is-done',st==='Done');mark(row.querySelector('.pep-path__status'),st==='Done',st);});
+  if(PATH_HOME){PATH_HOME.hidden=true;}
+  var foot=sec.querySelector('[data-pep-actions-slot]');if(foot&&ACTIONS&&ACTIONS.parentNode!==foot){foot.appendChild(ACTIONS);}
+  qa('[data-pep-checks-status]').forEach(function(t){var i=secs().indexOf(t.closest('section[data-pep-activity]'));if(i<0){return;}var on=!!S.done[TOPIC.acts[i]];mark(t,on,on?'Done':'In progress');});}
 function progress(){
   var acts=TOPIC.acts,n=0,set=0;
   acts.forEach(function(a,i){var p=qa('.seg',$('progress'))[i];var on=!!S.done[a],st=!on&&!!S.settled[a];if(on){n++;}if(st){set++;}
     p.className='seg'+(on?' is-done':(st?' is-settled':(i===S.step-1?' is-current':'')));});
-  $('prog-text').textContent=(S.step<=acts.length?'Activity '+S.step+' of '+acts.length:'Recap')+' · '+n+' of '+acts.length+' done'+(set?' · '+set+' settled, not passed':'')+' · about '+MIN+' min';
+  $('prog-text').textContent=(S.step<=acts.length?'Activity '+S.step+' of '+acts.length:'Recap')+' · '+n+' of '+acts.length+' done'+(set?' · '+set+' to try again':'')+' · about '+MIN+' min';
   qa('[data-pep-objectives] li').forEach(function(li,i){var need=(TOPIC.obj||[])[i]||[],ok=need.length&&need.every(function(a){return !!S.done[a];});li.classList.toggle('is-done',!!ok);});
-  reflect();
+  reflect();pathSync();
 }
 function complete(act){S.done[act]=true;progress();var nb=$('next');nb.hidden=false;}
 /* A settled miss may continue but is not done: no credit, and the page completes only when every activity passed. */
@@ -1124,7 +1208,7 @@ function sortLane(lane){var cfg=(TOPIC.sort||{})[S.step];if(!cfg){return;}
   else{say('<p class="verdict no">Not this group: '+esc(cfg.lanes[lane])+'.</p><p>'+it.w[lane]+'</p><p>Choose another group for the same item.</p>');}
   render();var c=sortBox();if(c){var card=c.querySelector('.card');card.setAttribute('tabindex','-1');}}
 function render(){track();renderSort();
-  var g=S.t.g;qa('[data-region="current-task"] > [data-step="'+S.step+'"] .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'done':'open';});
+  var g=S.t.g;qa('#activity-'+S.step+' [data-pep-activity-checks] .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'done':'open';});
   var need=(TOPIC.need||{})[S.step]||[],gs=$('goal-sum'),left=need.filter(function(k){return !g[k];}).length;
   if(gs){gs.hidden=!need.length;gs.textContent=left?left+' of '+need.length+' checks still open':'All '+need.length+' checks done';}
   if(TOPIC.render){TOPIC.render(S,api);}}
@@ -1139,7 +1223,7 @@ function show(step,focus){
   var rb=$('reset');rb.disabled=(step===LAST);
   var na=TOPIC.acts[step-1];$('next').hidden=!(na&&(S.done[na]||S.settled[na]));nav(step);
   if(step===LAST){var miss=TOPIC.acts.filter(function(a){return !S.done[a];}).length;main.setAttribute('data-pep-complete',miss?'false':'true');var c=$('complete-msg');if(c){
-    c.textContent=miss?'This page is not complete yet: '+miss+' of '+TOPIC.acts.length+' activities settled without passing. Review the explanations above; to finish, go back to each one marked settled, choose Restart activity and try again.':'All '+TOPIC.acts.length+' activities finished.';}}
+    c.textContent=miss?'This page is not finished yet: '+miss+' of '+TOPIC.acts.length+' activities still need a correct answer. Read the explanations, then go back to each one, choose Restart activity and try again.':'All '+TOPIC.acts.length+' activities finished.';}}
   /* Leaving the recap keeps the page completion result: navigation never changes it. */
   render();progress();
   if(focus!==false){var h=$('teach-'+step+'-h');if(h){h.focus();}}
@@ -1182,7 +1266,7 @@ function checkApply(which){
     S.tries=2;$('apply-check-b').hidden=true;markOpts(B,c2);annotate(B,c2);
     if(c2===B.correct){say('<p class="verdict ok">Correct on the second try.</p><p>Each option is explained in the list.</p>'+firstDetails()+confText());}
     else{S.settled.apply=true;qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      say('<p class="verdict set">Answered, not marked correct: settled, no penalty, but not complete and no credit. Choose Restart activity to try again for credit, or Continue to the recap; the page then stays incomplete.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText());}
+      say('<p class="verdict set">Not correct this time, and that is fine: the right answer is marked below. To finish this activity, choose Restart activity and try again, or Continue to the recap and come back later.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText());}
     if(S.settled.apply){settle('apply');}else{complete('apply');}render();focusVerdict();
   }
 }
