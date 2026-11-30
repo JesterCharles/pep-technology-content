@@ -8,13 +8,23 @@
 
 ## Teaching
 
-Once a user signs in, the browser must hold some proof of that. Where it lives matters. Predict this case before any teaching.
+Once a user signs in, the browser must hold some proof of that, called a credential. Where it lives matters. Browser storage risks are new here, so guess; Activity 2 explains.
+
+You compared these from the server side in the Spring Boot course; here is the browser side.
 
 Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that.
 
 JWT in JavaScript: your code keeps it and adds it to each request. It is not sent automatically, so classic CSRF does not apply, but XSS can steal it if it is kept in `localStorage`.
 
-A login form POSTs the credentials. On success, keep the signed-in user in application state, such as a context. On failure, show a message.
+A login form POSTs the credentials. On success, keep the signed-in user in application state, such as a context. On failure, show a message. The same shape on another screen:
+
+```
+async function saveNote(fetch, text) {
+  const res = await fetch('/api/notes', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  return res.ok ? { note: await res.json() } : { error: 'Could not save the note.' };
+}
+```
 
 Later requests must carry the credential:
 
@@ -43,7 +53,7 @@ Without JavaScript the lab cannot run. On paper, fill in a small table: for an H
 
 Where to act: The options of the login `fetch`.
 
-Next step: Build on your earlier POST with a JSON body, adding the option that allows cookies.
+Next step: Start from the note example's request, change the address and body, and add the option that allows cookies.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -68,7 +78,7 @@ setCurrentUser(await reply.json());
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html: Storage APIs (Local Storage)
 - developer.mozilla.org/en-US/docs/Web/API/RequestInit: credentials

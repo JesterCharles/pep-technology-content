@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Screens should change based on who is signed in. Before any teaching, predict how far that goes.
+Screens should change based on who is signed in. How much that protects is new here, so guess; Activity 3 explains.
 
 A route guard is a wrapper component: if nobody is signed in, it renders React Router's `<Navigate>`, which redirects when rendered. Otherwise it renders its children.
 
@@ -17,11 +17,15 @@ if (!member) return <Navigate to="/sign-in" replace />;
 return page;
 ```
 
-`replace` stops Back from returning to the guarded page. Show or hide individual controls with ordinary conditional JSX on `user.role`.
+`replace` stops Back from returning to the guarded page. Show or hide individual controls with ordinary conditional JSX on the role:
+
+```
+{member.role === 'OWNER' && <button>Archive</button>}
+```
 
 Front-end guards only shape the interface: they decide what to show. All your JavaScript can be read and changed in the browser, and anyone can send requests directly.
 
-So the server must enforce every authorization rule, on every request. A Spring Security rule such as `requestMatchers("/api/admin/**").hasRole("ADMIN")` is what actually protects the data. Client checks are for a better experience.
+So the server must enforce every authorization rule, on every request. A Spring Security rule like those you wrote in the Spring Boot course, such as `requestMatchers("/api/admin/**").hasRole("ADMIN")` is what actually protects the data. Client checks are for a better experience.
 
 The rule of thumb: anything the browser holds can be read or changed by the user. That includes your routes, your role checks and any flags in state. Build guards for clarity, then assume they are not there when you design the server.
 
@@ -70,7 +74,7 @@ function MembersOnly({ member, page }) {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html: Authorizing an Endpoint; Authorizing Requests
 - reactrouter.com/api/components/Navigate: Summary; Props

@@ -8,11 +8,22 @@
 
 ## Teaching
 
-A signed-in app gets refused sometimes. Two status codes look similar and need opposite handling. Predict this one before any teaching.
+A signed-in app gets refused sometimes. Two status codes look similar and need opposite handling. Reacting to them is new here, so guess; Activity 2 explains.
+
+In the Spring Boot course, your role-protected endpoints answered 401 to a caller with no token and 403 to a signed-in user without the role. Now the front end has to react to them.
 
 General HTTP meanings: 401 Unauthorized means the request lacks valid authentication credentials. 403 Forbidden means the server understood the request and refuses it; a 403 alone does not prove who you are.
 
 This project's API contract then makes them simple: 401 means sign in again, and 403 means keep the session and show not-authorized. Check your own API's contract, since servers can vary.
+
+A status handler is a plain function: it branches on the status and calls the right function for each case.
+
+```
+function onSaveStatus(status, { showSaved, retryLater }) {
+  if (status === 201) showSaved();
+  else if (status === 503) retryLater();
+}
+```
 
 Send people back where they were. On a 401, pass the current location along, and read it after login:
 
@@ -66,7 +77,7 @@ Static version: a Sign out button only clears user state and redirects, with an 
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401: Status
 - developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403: Status

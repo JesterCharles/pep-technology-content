@@ -7,11 +7,16 @@
 
 ## Teaching
 
-This review page mixes everything from the course. Start from memory, before looking anything up.
+This review page mixes everything from the course. Interviewers often ask what makes a component render again; answer from memory before looking anything up.
 
 Most React bugs fall into a few families: mutated state (screen stays stale), unstable keys (state lands on the wrong row), wrong dependency array (stale data, or endless fetching), and unhandled error status (error body treated as data). Name the family first, and the fix usually follows.
 
-Combine two earlier fixes here. Rendering a list needs a stable key from the data. Toggling one item needs a new array and a new object for that item, not an assignment into state.
+Combine two earlier fixes here. Rendering a list needs a stable key from the data. Toggling one item needs a new array and a new object for that item, not an assignment into state. For example, pinning one note in a list:
+
+```
+setNotes(notes.map(n => (n.id === id ? { ...n, pinned: true } : n)));
+<li key={note.id}>
+```
 
 Work one bug at a time: Problems reports what the practice runtime sees, and the check then clicks a row.
 
@@ -65,7 +70,7 @@ const user = useContext(UserContext);            // widely needed value
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/Response/ok: Value
 - react.dev/learn/rendering-lists: Keeping list items in order with key

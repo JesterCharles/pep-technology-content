@@ -8,7 +8,7 @@
 
 ## Teaching
 
-During front-end work, the back end ran with a dev profile that keeps endpoints open. Predict what happens if it travels too far, before any teaching.
+During front-end work, the back end ran with a dev profile that keeps endpoints open, as you set up in the Spring Boot course. What happens when it travels too far is new here, so guess; Activity 2 explains.
 
 The back end's dev profile keeps endpoints open so you can build the front end before login exists. It must never be active outside local development.
 
@@ -71,7 +71,7 @@ curl -i http://localhost:8080/api/orders         # expect 401 or 403
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - docs.spring.io/spring-boot/reference/features/profiles.html: Adding Active Profiles; Profile-specific Configuration Files
 - docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html: Authorizing an Endpoint

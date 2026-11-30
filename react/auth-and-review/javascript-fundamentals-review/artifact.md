@@ -8,9 +8,17 @@
 
 ## Teaching
 
-This review page revisits the JavaScript that React code leans on. Start from memory: answer before looking anything up.
+This review page revisits the JavaScript from the HTML, CSS & JS course that React code leans on. Interviewers often show a snippet like this and ask what it logs; answer from memory.
 
 Quick reminders: destructuring pulls out named values and can collect the rest; spread copies properties or items into a new object or array, with later entries overriding; arrow functions with parentheses return a value directly; map transforms every item, filter keeps some. None of these mutate the original.
+
+For example, this keeps unsold items and swaps `title` for `heading`, leaving `items` unchanged:
+
+```
+const cards = items
+  .filter(item => !item.sold)
+  .map(({ title, ...rest }) => ({ ...rest, heading: title.trim() }));
+```
 
 `async` functions pause at each `await` and give back a promise. In a `fetch` chain, two different failures end up in two different places:
 
@@ -72,7 +80,7 @@ import Page, { PI } from './page.js';
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules: Exporting module features; Importing features into your script; Default exports versus named exports
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map: Description
