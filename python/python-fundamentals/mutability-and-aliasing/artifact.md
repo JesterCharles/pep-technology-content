@@ -2,7 +2,7 @@
 
 ## Objectives
 
-- Predict when two names refer to the same object after assignment, list append and passing a list to a function, and confirm it with \`is\`
+- Predict when two names refer to the same object after assignment, list append and passing a list to a function, and confirm it with is
 - Classify list, dict and set as mutable and int, str and tuple as immutable by predicting whether an operation changes the original object
 - Fix an aliasing bug by copying (slice, list(), dict.copy() or copy.deepcopy) or by replacing a mutable default argument with None
 
@@ -22,7 +22,7 @@ Passing a list to a function works the same way: the parameter becomes another n
 
 ### Mutable and immutable
 
-Lists, dicts and sets are mutable: methods such as `append`, `add`, `sort` and item assignment change the object itself, so every name pointing at it sees the change.
+Lists, dicts and sets are mutable: methods such as `append`, `add`, `sort` and item assignment change the object itself, so every name pointing at it sees the change. `nums.sort()` sorts in place; `sorted(nums)` returns a new list and leaves `nums` unchanged.
 
 Ints, floats, strings and tuples are immutable: nothing changes them in place. `s.upper()`, `t + (3,)` and `n += 1` build a new object, and only the name on the left of an assignment is moved to it; other names keep the old object.
 
@@ -30,7 +30,7 @@ Ints, floats, strings and tuples are immutable: nothing changes them in place. `
 
 To change a list without touching the caller's, copy it first: `a[:]`, `list(a)` or, for a dict, `d.copy()`. These are shallow copies: nested lists inside are still shared, so use `copy.deepcopy(a)` for nested data.
 
-A default value is created once, when `def` runs, so a mutable default such as `tags=[]` is shared by every call (see the right). Use `tags=None` and create the list inside: `if tags is None: tags = []`.
+A default value is created once, when `def` runs, so a mutable default such as `tags=[]` is shared by every call (see `add_tag` in the workspace). Use `tags=None` and create the list inside: `if tags is None: tags = []`.
 
 ## Model
 
@@ -118,4 +118,4 @@ Sorting activity, real Python 3 behaviour. nums.append(4) on a list: changes the
 
 ### mcq
 
-Apply question: def add_tag(tag, tags=[]): tags.append(tag); return tags keeps tags between calls because the default list is created once. Fixes: tags=list() (still evaluated once when def runs, so still shared); tags=None then if tags is None: tags = [] (correct: a new list on every call that omits tags); calling tags.clear() at the end (the caller would receive an emptied list); returning tags.copy() (the hidden default still keeps growing). Retry: grid = [[1, 2], [3, 4]]; to change grid2[0] without touching grid, use copy.deepcopy(grid). grid2 = grid is no copy; grid.copy() and list(grid) are shallow, so grid2[0] is still the same inner list as grid[0].
+Apply question: def add_tag(tag, tags=[]): tags.append(tag); return tags keeps tags between calls because the default list is created once. Fixes: tags=list() (still evaluated once when def runs, so still shared); tags=None then if tags is None: tags = [] (correct: a new list on every call that omits tags); calling tags.clear() at the end (the caller would receive an emptied list); returning tags.copy() (the hidden default still keeps growing). Retry: def remember(key, seen={}): seen[key] = True; return seen also keeps keys between calls. Fixes: seen=dict() (still created once, so still shared); calling seen.clear() first (every call still returns the same default dict); seen=None then if seen is None: seen = {} (correct: a new dict on every call that omits seen); returning dict(seen) (the hidden default still keeps every key).

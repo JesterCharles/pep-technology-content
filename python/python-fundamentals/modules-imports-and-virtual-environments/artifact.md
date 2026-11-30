@@ -27,11 +27,11 @@ A virtual environment is a folder, usually `.venv`, with its own Python and its 
 
 `import json` loads a module; `from pricing import total` pulls one name out of it. The module name is the file name without `.py`.
 
-Python searches the entries in `sys.path` in order. The entries depend on how Python starts, environment settings such as `PYTHONPATH`, and site configuration. In the normal script case shown here, the script folder, standard-library locations and the running Python's `site-packages` are among those entries. That last location is why `pytest` imports only when the venv's Python runs. If no entry has it, you get `ModuleNotFoundError`.
+Python searches the entries in `sys.path` in order. The entries can change with settings such as `PYTHONPATH`. In the normal script case shown here, the script folder, standard-library locations and the running Python's `site-packages`, the folder where pip installs packages for that Python, are among those entries. That last location is why `pytest` imports only when the venv's Python runs. If no entry has it, you get `ModuleNotFoundError`.
 
 ### Commit the recipe, not the environment
 
-Record what the project needs in `requirements.txt`, one pin per line such as `pytest==9.1.1`. `python -m pip freeze > requirements.txt` writes the installed packages in requirements format, one `name==version` line each. By default it leaves out bootstrap tools such as pip itself (`--all` includes them), and it records what is installed: it is not a lockfile.
+Record what the project needs in `requirements.txt`, one pin per line such as `pytest==9.1.1`. `python -m pip freeze > requirements.txt` writes the installed packages in requirements format, one `name==version` line each. By default it leaves out tools such as pip itself (`--all` includes them), and it records only what is installed in this venv right now.
 
 A teammate installs the same pinned versions in their own venv: create, activate, then `python -m pip install -r requirements.txt`.
 
@@ -61,7 +61,7 @@ print(total([2, 3]))
 - **Installed in .venv**: no .venv yet
 - **requirements.txt**: pytest==9.1.1
 
-Normal script example (sys.path is ordered; its entries depend on startup mode, environment and site configuration):
+Normal script example (sys.path is ordered; settings such as PYTHONPATH can change its entries):
 
 |  |  |  |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ pytest==9.1.1
 ## Recap
 
 - A module is a `.py` file; import it by name without `.py`.
-- Python searches `sys.path` in order; startup mode, environment and site configuration determine its entries.
+- Python searches `sys.path` in order; settings such as `PYTHONPATH` can change its entries.
 - One venv per project: create, activate, then `python -m pip install` pinned versions.
 - Commit `requirements.txt`; ignore `.venv/`.
 

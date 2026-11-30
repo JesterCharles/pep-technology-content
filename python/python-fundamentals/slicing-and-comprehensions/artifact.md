@@ -34,6 +34,18 @@ Negative numbers count from the end: `-1` is the last item, so `s[-2:]` is the l
 
 A third number is the step: `s[::2]` takes every second item, and a step of `-1` walks backwards, so `s[::-1]` is a reversed copy. Slicing works on strings and lists and returns a same-type sequence value. A list slice is a new list; for immutable sequences such as strings, do not rely on object identity either way. Ordinary out-of-range slice bounds do not raise `IndexError`.
 
+### On the job
+
+Decision: A slice, or a loop over index numbers?
+
+Use it when: You need one stretch of a list or string by position, such as the last ten log lines or the first page of results.
+
+→ Choose something else when: You need the items that match a condition, not a position, such as every failed order; keep them by value with a comprehension, which Activity 3 teaches.
+
+At work: Scripts that page through results or show the last few log lines use slices every day, and reviewers flag hand-written index loops that a slice would replace.
+
+In interviews: Expect quick questions such as “Reverse this string” or “What does `nums[-3:]` give?” Activity 2 practises both.
+
 ### What success looks like
 
 In progress

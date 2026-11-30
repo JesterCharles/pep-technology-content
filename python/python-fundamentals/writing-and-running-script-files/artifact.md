@@ -167,7 +167,7 @@ Guard activity. greet.py prints __name__ is followed by its __name__, defines ma
 
 ### explore
 
-Authoring activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == "__main__" guard and sys.exit(main(sys.argv)). Run checks only those structures in this scaffold. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.
+Coding activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == "__main__" guard and sys.exit(main(sys.argv)). Run checks only the structure of these parts. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.
 
 ### mcq
 

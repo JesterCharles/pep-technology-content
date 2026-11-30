@@ -33,7 +33,7 @@ function parseComp(ts){
     if(is('/')||is('**')){throw new LimitErr('This practice editor works with whole numbers: use * // or %, not / or **.');}return n;}
   function factor(){var p=peek();
     if(is('-')||is('+')){next();return {op:'u'+p.v,a:factor()};}
-    if(is('(')){next();var e=expr();want(')','Close the parenthesis.');return e;}
+    if(is('(')){next();var e=expr(),q=peek();if(q.t==='op'&&/^(==|!=|<|<=|>|>=)$/.test(q.v)){next();e={op:q.v,a:e,b:expr(),cmp:true};}want(')','Close the parenthesis.');return e;}
     if(p.t==='num'){next();if(p.v.length>1&&p.v[0]==='0'&&/[1-9]/.test(p.v)){throw new SynErr('Python does not allow leading zeros in a whole number such as '+p.v+'.');}return {num:+p.v};}
     if(p.t==='name'){next();return {name:p.v};}
     throw new LimitErr('This practice editor reads only the loop name, whole numbers, + - * // % and parentheses in a value or condition.');}
@@ -47,11 +47,12 @@ function parseComp(ts){
   want('for','A comprehension needs a for part after its value: for, then the loop name, then in prices.');
   var v=next();if(v.t!=='name'){throw new LimitErr('After for, name the loop variable, such as p.');}
   want('in','After for '+v.v+', write in prices.');
-  var src=next();if(src.t!=='name'||src.v!=='prices'){throw new LimitErr('Loop over prices in this exercise.');}
+  var src=next();if(src.t!=='name'||src.v!=='prices'){throw new LimitErr('This practice editor reads comprehensions over prices only.');}
   var cond=null;
   if(is('if')){next();var a=expr(),p=peek();
-    if(p.t==='op'&&p.v==='='){throw new SynErr('Use == to compare; a single = assigns and is not allowed here.');}
-    if(p.t==='op'&&/^(==|!=|<|<=|>|>=)$/.test(p.v)){next();cond={op:p.v,a:a,b:expr()};
+    if(a.cmp&&!(p.t==='op'&&/^(==|!=|<|<=|>|>=|=)$/.test(p.v))){cond=a;}
+    else if(p.t==='op'&&p.v==='='){throw new SynErr('Use == to compare; a single = assigns and is not allowed here.');}
+    else if(p.t==='op'&&/^(==|!=|<|<=|>|>=)$/.test(p.v)){next();cond={op:p.v,a:a,b:expr()};
       var q=peek();if(q.t==='op'&&/^(==|!=|<|<=|>|>=)$/.test(q.v)){throw new LimitErr('Use one comparison in the filter in this practice editor.');}}
     else{throw new LimitErr('Write the filter as one comparison, such as if p > 10.');}}
   if(is('for')||is('if')||is('and')||is('or')){throw new LimitErr('Use one for part and at most one comparison in this practice editor.');}
@@ -85,8 +86,16 @@ function same(r,want){return JSON.stringify(r)===JSON.stringify(want);}
 var WANT_LIST={kind:'list',items:[24,24,60]},WANT_SET={kind:'set',items:[24,60]},WANT_DICT={kind:'dict',keys:[12,30],vals:[24,60]};
 function check(src){
   var raw=String(src).replace(/\r\n?/g,'\n').split('\n'),problems=[],stmts={},order=[];
-  for(var n=0;n<raw.length;n++){
-    var text=raw[n],hash=text.indexOf('#');
+  /* Join physical lines while a bracket is open, as Python does, so a comprehension may span several lines. */
+  var logical=[],cur=null,depth=0;
+  for(var n0=0;n0<raw.length;n0++){var t0=raw[n0],h0=t0.indexOf('#'),c0=h0<0?t0:t0.slice(0,h0);
+    if(cur){cur.text+=' '+c0.trim();}else{cur={n:n0,text:depth>0?c0:t0};}
+    for(var k0=0;k0<c0.length;k0++){var ch0=c0[k0];if('([{'.indexOf(ch0)>=0){depth++;}else if(')]}'.indexOf(ch0)>=0){depth--;}}
+    if(depth>0&&cur.text===t0){cur.text=c0;}
+    if(depth<=0){logical.push(cur);cur=null;depth=0;}}
+  if(cur){logical.push(cur);}
+  for(var L=0;L<logical.length;L++){
+    var n=logical[L].n,text=logical[L].text,hash=text.indexOf('#');
     if(/["']/.test(hash<0?text:text.slice(0,hash))){problems.push(problem(n+1,1,'limit','Strings are outside this practice editor; this exercise uses only numbers.'));continue;}
     if(hash>=0){text=text.slice(0,hash);}
     if(!text.trim()){continue;}
@@ -119,6 +128,6 @@ function run(stmts){var lines=['prices = [4, 12, 12, 30]'],results=[],bad=null;
     return {status:bad.kind==='runtime'?'runtime':'stopped',lines:lines,results:results,summary:bad.kind==='runtime'?'Run stopped with '+bad.msg+'.':'Run stopped at a lesson limit.'};}
   var all=results.every(function(r){return r.ok;});
   return {status:all?'pass':'mismatch',lines:lines,results:results,summary:all?'Both comprehensions match.':(results.filter(function(r){return !r.ok;}).length)+' of 2 comprehensions do not match yet.'};}
-return {id:'python-comprehension',version:'1',language:'Python',kindLabels:{error:'Error',limit:'Lesson check',hint:'Hint'},
+return {id:'python-comprehension',version:'1',language:'Python',kindLabels:{error:'Error',limit:'Still needed',hint:'Hint'},
   check:check,notRun:notRun,run:function(program){return run(program);},evalComp:evalComp,parseComp:parseComp,tokens:tokens,show:show};
 })();

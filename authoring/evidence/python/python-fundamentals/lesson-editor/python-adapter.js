@@ -114,13 +114,14 @@ function splitSemis(tks){var out=[],cur=[];for(var i=0;i<tks.length;i++){if(isOp
 /* Parse the whole file. Returns {problems, body}. */
 function check(src){
   var lines=String(src).replace(/\r\n?/g,'\n').split('\n'),probs=[],items=[];
-  for(var i=0;i<lines.length;i++){var raw=lines[i],ln=i+1;var stripped=raw.replace(/^ +/,'');
-    if(/^\t/.test(stripped)||/^ *\t/.test(raw)){probs.push(P(ln,1,'limit','Use spaces, not tab characters, in this editor. The Tab key inserts four spaces.'));continue;}
+  for(var i=0;i<lines.length;i++){var raw=lines[i].replace(/^[ \t]+/,function(w){return w.replace(/\t/g,'    ');}),ln=i+1;var stripped=raw.replace(/^ +/,'');
     var tks;try{tks=lex(raw,ln);}catch(e){probs.push(e);items.push({ln:ln,ind:raw.length-stripped.length,bad:true,opens:false});continue;}
     if(!tks.length){continue;}
     var ind=raw.length-stripped.length,c=certain(tks,ln);
     var opens=(isName(tks[0])&&HEAD[tks[0].v])||isOp(tks[tks.length-1],'{');
     if(isOp(tks[0],'}')&&tks.length===1){probs.push(c);continue;}
+    if(isName(tks[0])&&HEAD[tks[0].v]){var cAt=-1;for(var q1=0,d1=0;q1<tks.length;q1++){var o1=tks[q1];if(o1.t==='op'){if(o1.v==='('||o1.v==='['||o1.v==='{'){d1++;}else if(o1.v===')'||o1.v===']'||o1.v==='}'){d1--;}else if(o1.v===':'&&d1===0){cAt=q1;break;}}}
+      if(cAt>=0&&cAt<tks.length-1){items.push({ln:ln,ind:ind,tks:tks.slice(0,cAt+1),bad:!!c,opens:true,head:tks[0].v});items.push({ln:ln,ind:ind+1,tks:tks.slice(cAt+1),bad:false,opens:false,head:null});if(c){probs.push(c);}continue;}}
     items.push({ln:ln,ind:ind,tks:tks,bad:!!c,opens:opens,head:isName(tks[0])&&HEAD[tks[0].v]?tks[0].v:null});if(c){probs.push(c);}}
   /* indentation */
   var stack=[0],expectIndent=null;
@@ -279,8 +280,8 @@ function notRun(ps){var errs=ps.filter(function(p){return p.kind==='error';});
   return {status:'limit',lines:['Not run. Line '+l.line+' uses Python this lesson simulator cannot run.','Check that line in the Problems panel, or try the code in the coding lab with real Python.'],summary:'Not run. '+ps.length+' problem'+(ps.length===1?'':'s')+'; see Problems.'};}
 function runReport(program,calls){var r=run(program,calls),o=r.out.slice(),status;
   if(r.error){o.push(r.error.kind==='error'?'Traceback: line '+r.error.line+'\n'+r.error.type+': '+r.error.msg:'Stopped near line '+r.error.line+': '+r.error.msg);status=r.error.kind==='error'?'runtime':'stopped';}
-  else{o.push('Lesson checks:');var allOk=true;r.results.forEach(function(x){var line;if(x.missing){line='  '+x.call+'  not run: there is no '+x.call.split('(')[0]+' function';allOk=false;}else if(x.error){line='  '+x.call+(x.error.type?'  raised '+x.error.type+': '+x.error.msg:'  stopped: '+x.error.msg);allOk=false;}else{line='  '+x.call+' returned '+x.got+'  '+(x.ok?'matches':'expected '+x.expect);if(!x.ok){allOk=false;}}o.push(line);});status=allOk?'pass':'mismatch';}
-  var summary=status==='pass'?'Run finished. All lesson checks match.':status==='mismatch'?'Run finished. Some lesson checks do not match; see Output.':status==='runtime'?'Run stopped with an error; see Output.':'Run stopped at a lesson simulator limit; see Output.';
+  else{o.push('Checks:');var allOk=true;r.results.forEach(function(x){var line;if(x.missing){line='  '+x.call+'  not run: there is no '+x.call.split('(')[0]+' function';allOk=false;}else if(x.error){line='  '+x.call+(x.error.type?'  raised '+x.error.type+': '+x.error.msg:'  stopped: '+x.error.msg);allOk=false;}else{line='  '+x.call+' returned '+x.got+'  '+(x.ok?'matches':'expected '+x.expect);if(!x.ok){allOk=false;}}o.push(line);});status=allOk?'pass':'mismatch';}
+  var summary=status==='pass'?'Run finished. All checks match.':status==='mismatch'?'Run finished. Some checks do not match; see Output.':status==='runtime'?'Run stopped with an error; see Output.':'Run stopped at a lesson simulator limit; see Output.';
   return {status:status,lines:o,results:r.results,error:r.error,out:r.out,summary:summary};}
 function checkSrc(src){var c=check(src);return {problems:c.problems,program:c.body};}
 return {id:'python',version:'1',language:'Python',kindLabels:{error:'Error',limit:'Lesson simulator',hint:'Hint'},
