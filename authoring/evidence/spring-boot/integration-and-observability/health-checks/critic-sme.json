@@ -1,11 +1,131 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Claude subagent acting as sme critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed: 36a0daaa against Spring Boot 4.1.2 run offline: default /actuator/health is {\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}; with show-components=always the components are db, diskSpace, livenessState, ping, readinessState, ssl; probes are on by default in Boot 4 and management.endpoint.health.probes.enabled=false turns them off. Sources point at the 4.1 reference and the 4.0 migration guide. No findings on the reviewed bytes.",
+  "author": "c2-sb-integ-sme-critic (independent sme critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/integration-and-observability/health-checks/artifact.html",
-  "reviewedSha256": "7486ac7953608032c0d56f2f148db9bfbeed17c73cd8e35fe90724e863f8dd9c",
+  "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e",
   "artifactHashes": {
-    "artifact.html": "7486ac7953608032c0d56f2f148db9bfbeed17c73cd8e35fe90724e863f8dd9c"
+    "artifact.html": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2S-INT-hc-01",
+      "severity": "high",
+      "claim": "SME version behaviour (§2.3): the keyed answer to Activity 4 says that with exposure.include=* 'env, heapdump and loggers become reachable', and option A's explanation backs it with 'a heap dump can contain anything in memory'. The Activity 3 teaching repeats heapdump as a risk of '*'. In Spring Boot 4.x (the 4.1 docs the page cites, and 4.2.0 served at the unversioned URL), access to every endpoint except shutdown and heapdump is unrestricted by default. Exposing '*' therefore does not make heapdump usable unless management.endpoint.heapdump.access is also changed. The explanation 'Some values are masked by default' also understates Boot 4: env and configprops values are always fully sanitized by default (show-values=never). The real risks of '*' are loggers, whose POST changes log levels (in an app without Spring Security; with Boot's default security, CSRF makes that POST return 403), and the internals shown by endpoints such as env and configprops keys, beans, mappings and threaddump. The page teaches a false Boot 4 default in a graded answer.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Controlling Access to Endpoints: 'By default, access to all endpoints except for shutdown and heapdump is unrestricted.'",
+          "retrievedAt": "2026-11-30T15:34:56Z",
+          "textSha256": "23023173173728ecaae0d53293915e070969194efe12d5b7d9f173755dede18e"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html",
+          "section": "Controlling Access to Endpoints (same sentence, served as 4.2.0); Sanitize Sensitive Values: 'by default values are always fully sanitized (replaced by ******)'; loggers: 'Shows and modifies the configuration of loggers'; Cross Site Request Forgery Protection: POST endpoints (shutdown and loggers) 'get a 403 (forbidden) error when the default security configuration is in use'",
+          "retrievedAt": "2026-11-30T15:29:02Z",
+          "textSha256": "9b894bc806eea6e040aefd21112d5ed9d24a940c728453a2c98db35405eba235"
+        }
+      ],
+      "recommendation": "In option D and the Activity 3 teaching replace 'heapdump' with 'threaddump' ('env, threaddump and loggers become reachable'), and in the teaching change 'can reveal secrets or let callers change behavior' to 'can reveal internals or let callers change behavior'. Replace why.b (the explanation shown for option A) in all three copies, PEP_CONFIG.activities[3].why.b, the fieldset data-static-alt and the visible #a4-why list, with: 'Values are masked by default, but other endpoints still reveal internals, and loggers can change log levels.' In why.a (the key's explanation) change 'leak secrets' to 'reveal internals'. Keep the answer position.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-4 fieldset.pep-options (option D key and PEP_CONFIG.activities[3].why.a/.b); #activity-3 [data-pep-teaching] p:nth-of-type(2)"
+      },
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2S-INT-hc-02",
+      "severity": "high",
+      "claim": "E7: the practice terminal answers three correct commands with 'Not available in this practice terminal. Supported here: ...': (1) java -Dmanagement.endpoint.health.show-components=always -jar app.jar (the system-property form of the same setting, which Boot ranks above application properties); (2) curl http://127.0.0.1:8080/actuator/health; (3) curl -si localhost:8080/actuator/health. The response is honest (it lists the supported commands, and the task dictates the exact commands, so a learner cannot stall), which a reconciler may weigh. Under workflow §2.3, 'not supported' for a common form is at least high, and (1) is a common way to pass a Boot property. Passing: java -jar app.jar, the listed --property start, and curl with http://, -s with a quoted URL, or -i. The core slip is not credited: --management.endpoint.health.show-details=always and the Boot 1 path /health are both 'not available', so the components flag cannot be earned without show-components. Cases run with variants.mjs against the page's own check code; cases file C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/integration-and-observability/round1/cases-health-checks.json.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "section": "Externalized Configuration: property source order lists 'Java System properties (System.getProperties())' and 'Command line arguments'; Accessing Command Line Properties",
+          "retrievedAt": "2026-11-30T15:29:03Z",
+          "textSha256": "92d4adf55fa6e3dbb468bf657cb49923637f209d849ed54f965b0a78997c5119"
+        }
+      ],
+      "recommendation": "Widen the regexes: start ^java -jar (\\./)?app\\.jar$; components start ^java (-Dmanagement\\.endpoint\\.health\\.show-components=always -jar (\\./)?app\\.jar|-jar (\\./)?app\\.jar --management\\.endpoint\\.health\\.show-components=always)$; read ^curl( -s| -i| -sS| -si| -is| -v| --include)* ['\"]?(http://)?(localhost|127\\.0\\.0\\.1):8080/actuator/health['\"]?$. Add the -D form to the 'supported' string. Tested on a temp copy: all eight correct variants match their flags, and show-details or /health still do not match.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-2 .pep-terminal (PEP_CONFIG.activities[1].commands)"
+      },
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2S-INT-hc-03",
+      "severity": "medium",
+      "claim": "F5 / simulator fidelity (html-artifact-contract §5: a simulator never shows output the real tool would not show): the task runs java -jar app.jar and then a second java -jar app.jar --management...=always with no stop in between. Both report a successful start, then one curl prints two labelled responses ('Default start: ...' and 'With components on: ...'). For real, the second start would be expected to fail because port 8080 is still held by the first (expected real-tool behaviour; no fetched page states it), and a curl returns only the one running app's response. The JSON payloads themselves are plausible for Boot 4, which has probes on by default and groups liveness and readiness.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "section": "Accessing Command Line Properties: command line properties are added to the Environment of the application being launched (one setting per process start)",
+          "retrievedAt": "2026-11-30T15:29:03Z",
+          "textSha256": "92d4adf55fa6e3dbb468bf657cb49923637f209d849ed54f965b0a78997c5119"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html",
+          "section": "Health Information: the endpoint reports the current health of the running application's contributors",
+          "retrievedAt": "2026-11-30T15:29:02Z",
+          "textSha256": "9b894bc806eea6e040aefd21112d5ed9d24a940c728453a2c98db35405eba235"
+        }
+      ],
+      "recommendation": "Smallest fix with no engine change: add to the task one line, 'In a real terminal you would stop the first app (Ctrl+C) before the second start; this simulator shows both responses side by side so you can compare them.' Better, if the engine allows: make curl print only the response for the most recent start, with steps start, curl, start with the flag, curl.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-2 .pep-terminal; #task-2 (PEP_CONFIG.activities[1].commands[2].out)"
+      },
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2S-INT-hc-04",
+      "severity": "medium",
+      "claim": "Semantic answer leakage (§2.3; DESIGN.md On the job: the card contains no activity answer): in Activity 3's reading column the card says 'Should the readiness check include the database? ... Yes, when the service can do no useful work without it' and 'Keep the database out of liveness'. Together these two rows state the explore's goal (readiness on, liveness off) before the learner sets the toggles. Technically, the Boot docs treat a database shared by all instances as a judgement call: include it and expect every instance to leave service together, or leave it out and handle failures higher up, for example with a circuit breaker in the caller. The card gives 'Yes' without that alternative.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html",
+          "section": "Checking External State With Kubernetes Probes: liveness 'should not depend on health checks for external systems'; for readiness 'an external system that is shared by all application instances is common, and you have to make a judgement call ... or leave it out and deal with failures higher up the stack, perhaps by using a circuit breaker in the caller'",
+          "retrievedAt": "2026-11-30T15:29:02Z",
+          "textSha256": "9b894bc806eea6e040aefd21112d5ed9d24a940c728453a2c98db35405eba235"
+        }
+      ],
+      "recommendation": "Rewrite the two rows so that they state the principle and not the toggles. Use it when: 'Readiness should say whether this instance can serve requests right now.' Choose something else when: 'The dependency is optional, or shared by every instance and callers can cope; leave it out of readiness and handle failures with a fallback in the caller.' Keep the decision headline.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "#activity-3 section[data-pep-where-fits] [data-pep-fit-good], [data-pep-fit-boundary]"
+      },
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    },
+    {
+      "id": "C2S-INT-hc-05",
+      "severity": "medium",
+      "claim": "Source freshness (workflow §2.3, gate 11 'every claim mapped'): the page's Sources list cites the /4.1/ endpoints and enabling pages and the Spring Boot 4.0 Migration Guide. The Migration Guide is the only source for 'Since Spring Boot 4.0 they are on by default, in any environment' and 'In Spring Boot 3.x they were on automatically only on Kubernetes'. The frozen sources.json lists only the two unversioned pages (now serving 4.2.0), with no Migration Guide, checkedAt 2026-11-08, while the page says 'Sources checked on 30 November 2026'. The claims are true (verified below), but the record does not back them.",
+      "evidence": [
+        {
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide",
+          "section": "Liveness and Readiness Probes: 'The liveness and readiness probes are now enabled by default ... disable them by using the management.endpoint.health.probes.enabled property.'",
+          "retrievedAt": "2026-11-30T15:29:06Z",
+          "textSha256": "5ee84a08a4ac4c661dc3bd685a5e110ecf55850b700cf001aafdcec03d54c418"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html",
+          "section": "Kubernetes Probes: 'These health groups are automatically enabled. You can disable them by using the management.endpoint.health.probes.enabled configuration property.'",
+          "retrievedAt": "2026-11-30T15:29:02Z",
+          "textSha256": "9b894bc806eea6e040aefd21112d5ed9d24a940c728453a2c98db35405eba235"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html",
+          "section": "Kubernetes Probes (3.5): 'These health groups are automatically enabled only if the application runs in a Kubernetes environment. You can enable them in any environment by using the management.endpoint.health.probes.enabled configuration property.'",
+          "retrievedAt": "2026-11-30T15:41:34Z",
+          "textSha256": "6dceec1624766606bccf470d910d45f97e92511fa311e6e5f7980f6106fe103e"
+        }
+      ],
+      "recommendation": "Add the three page-cited URLs to sources.json with current retrievedAt, sha256 and sectionsUsed mapping each version claim to them, or make the page cite exactly what sources.json records. Align the page's checked date with the record.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/artifact.html",
+        "selector": "details[data-pep-sources]"
+      },
+      "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e"
+    }
+  ]
 }

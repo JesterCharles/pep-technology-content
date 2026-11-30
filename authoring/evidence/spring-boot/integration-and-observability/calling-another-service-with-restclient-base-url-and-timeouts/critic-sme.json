@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-integ-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+  "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588",
+  "artifactHashes": {
+    "artifact.html": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+  },
+  "findings": [
+    {
+      "id": "C2S-INT-rc-01",
+      "severity": "high",
+      "claim": "E7: the @Value rule only accepts the single-value form @Value(\"${partner.base-url}\"), so the explicit attribute form PartnerClient(RestClient.Builder builder, @Value(value = \"${partner.base-url}\") String baseUrl) { this.client = builder.baseUrl(baseUrl).build(); } gets a near-miss 'Almost' with the false reason 'The base URL should be read from the configuration key named in the task.' Passing correct variants: canonical; final parameters with a public constructor and a multi-line chain; a default value ${partner.base-url:http://localhost:9090}; @Autowired constructor with final before the annotation. The core misconception is caught: RestClient.create(baseUrl), the static RestClient.builder() and a hardcoded baseUrl(\"https://partner.example\") all fail. Cases run with variants.mjs against the page's own check code; cases file C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/integration-and-observability/round1/cases-restclient.json.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/beans/factory/annotation/Value.html",
+          "section": "Annotation Interface Value: required element 'String value()', 'The actual value expression such as #{systemProperties.myProp} or property placeholder such as ${my.app.myProp}'",
+          "retrievedAt": "2026-11-30T15:36:46Z",
+          "textSha256": "fb509c92dce6f2d638f80207bd3d095870b8b6a2e3f49774807cc3149869b4d1"
+        }
+      ],
+      "recommendation": "Change rule 2 to accept the attribute name: @Value\\s*\\(\\s*(value\\s*=\\s*)?\"\\$\\{partner\\.base-url(:[^}]*)?\\}\"\\s*\\)\\s+(final\\s+)?String\\s+\\w+. Tested on a temp copy: all five correct variants pass, and the three misconception cases still do not pass.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG.activities[1].rules[1])"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2S-INT-rc-02",
+      "severity": "medium",
+      "claim": "SME technical claim (§2.3): the explore and its worked explanation teach that a read timeout is a case of 'Not reaching it is 503' and model 'ResourceAccessException (read timed out)' -> '503 partner unavailable' as a goal state. With a read timeout the partner was reached: the connection was made, but no answer came in time. RFC 9110 defines exactly that case as 504 Gateway Timeout. 503 is for a server that is temporarily overloaded or down for maintenance. Many teams do answer 503, so this is a convention rather than an error, but the page presents 503 as the single right answer and does not name 504.",
+      "evidence": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "15.6.5 504 Gateway Timeout: 'did not receive a timely response from an upstream server it needed to access'; 15.6.4 503 Service Unavailable; 15.6.3 502 Bad Gateway",
+          "retrievedAt": "2026-11-30T15:31:35Z",
+          "textSha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/client/ResourceAccessException.html",
+          "section": "ResourceAccessException: 'Exception thrown when an I/O error occurs.'",
+          "retrievedAt": "2026-11-30T15:35:14Z",
+          "textSha256": "5fe754a48637019bf9c49d4207664a0107fdd14b69c306c02e0b9384015127d4"
+        }
+      ],
+      "recommendation": "Keep the activity and add one clause to the worked explanation: 'A read timeout is often answered with 504 Gateway Timeout instead; pick one and document it.' Also change 'Not reaching it is 503' to 'Not getting an answer at all is 503 or 504'. No change to the goal is needed.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 #a3-why; PEP_CONFIG.activities[2].model (timeout row) and settled"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2S-INT-rc-03",
+      "severity": "low",
+      "claim": "SME technical claim (§2.3): 'A non-2xx response surfaces as a RestClientResponseException subclass, unless you handle it with onStatus.' By default RestClient raises only for 4xx and 5xx responses; DefaultResponseErrorHandler treats those two series as errors and ignores unknown codes, so a 3xx with redirects off, or a 1xx, does not throw. Objective o2 and topic.json repeat 'non-2xx'.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/integration/rest-clients.html",
+          "section": "RestClient > Error handling: 'By default, RestClient throws a subclass of RestClientException when retrieving a response with a 4xx or 5xx status code. This behavior can be overridden using onStatus.'",
+          "retrievedAt": "2026-11-30T15:29:01Z",
+          "textSha256": "8b6721d7dd8225f7f7fdd066e749744292dbc43167226ead8bfa9b87ad85742a"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/client/DefaultResponseErrorHandler.html",
+          "section": "DefaultResponseErrorHandler.hasError: 'Any code in the 4xx or 5xx series is considered' an error; unknown status codes are ignored",
+          "retrievedAt": "2026-11-30T15:35:15Z",
+          "textSha256": "ece796d70e1431cef6e766bc35a4f040e707ba785cd49391822b46061e2bf620"
+        }
+      ],
+      "recommendation": "Replace 'A non-2xx response' with 'A 4xx or 5xx response' on the page, in its Markdown companion and in objective o2.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:nth-of-type(2)"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2S-INT-rc-04",
+      "severity": "low",
+      "claim": "SME source freshness and representative practice (§2.3): the page presents MockRestServiceServer as the way to test the client, including its timeout and error mapping. The current Spring Framework reference now says MockRestServiceServer 'predates the existence of mock web servers' and recommends mock web servers for more complete testing of the transport layer and network conditions. Activity 4's key is still defensible under its 'no network' constraint, and bindTo(RestClient.Builder) is correct (bindTo(RestTemplate) is deprecated as of 7.1).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/testing/spring-mvc-test-client.html",
+          "section": "Testing Client Applications: 'MockRestServiceServer predates the existence of mock web servers. At present, we recommend using mock web servers for more complete testing of the transport layer and network conditions.'",
+          "retrievedAt": "2026-11-30T15:29:01Z",
+          "textSha256": "f3959597b87f31dd3d75589d577780c5bfdc1d2218640e060fa0b571841bcda0"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html",
+          "section": "MockRestServiceServer.bindTo(RestClient.Builder); bindTo(RestTemplate) 'Deprecated as of 7.1'",
+          "retrievedAt": "2026-11-30T15:35:15Z",
+          "textSha256": "bf9cf77e4ed22c6b2bd3b6165592c15b388a077c4985329ceeb5cf2db8810959"
+        }
+      ],
+      "recommendation": "Add one clause to the Activity 3 teaching sentence: '...with no network; for real timeouts, a local mock web server is the Framework's current recommendation.' No change to Activity 4's key.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:last-child; #activity-4 #a4-why"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2S-INT-rc-05",
+      "severity": "low",
+      "claim": "B4: the activity check reads 'The model reports your API answering 503.' Here 'the model' means the page's simulator, which practice-feedback-policy §1.2 lists as a grader word.",
+      "evidence": [],
+      "recommendation": "Reword to 'The simulated output shows your API answering 503.'",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks] li:first-child"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    },
+    {
+      "id": "C2S-INT-rc-06",
+      "severity": "low",
+      "claim": "Source freshness (workflow §2.3, gate 11): the page's Sources disclosure says 'Sources checked on 30 November 2026', but the frozen authoring/evidence/.../sources.json for this topic records checkedAt and every retrievedAt as 2026-11-08T05:18Z, with sectionsUsed noting the claim-to-section mapping was not independently reviewed. The learner-visible date is not backed by the source record.",
+      "evidence": [],
+      "recommendation": "Re-fetch the listed sources and update sources.json (retrievedAt, sha256, sectionsUsed mapped to the page's claims), or change the page's status line to the date in sources.json.",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/artifact.html",
+        "selector": "details[data-pep-sources]"
+      },
+      "reviewedSha256": "9411f2e1302874a5b35786544a43bd0eddd98095a7c663f8b2985d878a13e588"
+    }
+  ]
+}

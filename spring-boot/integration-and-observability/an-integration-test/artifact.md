@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Full-context tests are new here, so guess; the next activity explains.
+
 A test class has these annotations and calls an endpoint that reads from the database:
 
 ```
@@ -18,9 +20,9 @@ class BookingIntegrationTest {
 }
 ```
 
-No `@MockitoBean` is present, and H2 is on the classpath.
+No `@MockitoBean` is present, and H2 is on the classpath and no datasource URL is configured.
 
-`@SpringBootTest` starts the full context. `@AutoConfigureMockMvc` then gives you `MockMvc`, so requests pass through your filters, controllers, services and repositories into H2.
+`@SpringBootTest` starts the full context. By default no real server starts (a mock web environment): `MockMvc` calls your controllers directly. `@AutoConfigureMockMvc` then gives you `MockMvc`, so requests pass through your filters, controllers, services and repositories into H2.
 
 ```
 @Test
@@ -31,7 +33,7 @@ void createsAndReads() throws Exception {
 }
 ```
 
-Compare it with a slice test: more realistic and slower, and a failure can be anywhere.
+Compare it with the `@WebMvcTest` slice you wrote in Web-layer tests with MockMvc: more realistic and slower, and a failure can be anywhere.
 
 | Annotation | Loads | Use for |
 | --- | --- | --- |
@@ -39,13 +41,15 @@ Compare it with a slice test: more realistic and slower, and a failure can be an
 | `@WebMvcTest` | MVC layer | Status, JSON, validation |
 | `@DataJpaTest` | JPA layer | Queries and mappings |
 
-Tests sharing a context also share its database. Leftover rows make a test pass alone and fail in a suite. Give each test a known state: insert what it needs at the start, clear in `@BeforeEach`, or mark it `@Transactional` so a mock-environment test rolls back at the end.
+Tests sharing a context also share its database. Leftover rows make a test pass alone and fail in a suite. Give each test a known state: insert what it needs at the start, clear it in `@BeforeEach` (the JUnit setup method from Java Foundations), or mark it `@Transactional` so a test in that default mock environment rolls back at the end.
 
 `createsBooking` passes on its own. When the whole class runs, `countsBookings` fails, expecting 0 and finding 1.
 
+Activity 3's teaching on tests that share a database applies here.
+
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@SpringBootTest` loads the full context; `@AutoConfigureMockMvc` adds `MockMvc`.
 - Choose the smallest annotation that can prove the behavior.
@@ -55,7 +59,7 @@ Every activity is answered, but this topic is not complete: 0 of 4 activities ea
 
 Where to act: Start above the class.
 
-Next step: One annotation loads everything; another supplies MockMvc.
+Next step: Step 1 is the two annotations from Activity 1's code. For step 2, copy the shape of the worked example's `mvc.perform` line and change only the request method and the status matcher to fit a list request that succeeds.
 
 Printed alternative: Add @SpringBootTest and @AutoConfigureMockMvc, then perform GET /workshops and expect 200. Starter file: `WorkshopIntegrationTest.java`.
 
@@ -69,12 +73,13 @@ Next step: Ask which real parts the check actually depends on.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/testing/index.html
 - https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
 - https://docs.spring.io/spring-framework/reference/testing/mockmvc.html
 - https://www.h2database.com/html/main.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
 
 ## Static interaction alternatives
 
@@ -82,10 +87,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `@SpringBootTest` loads the full application context, so all the real beans are used.
-- **B. Not this one:** `MockMvc` is how the request is sent. `@SpringBootTest` decides what is loaded.
+- **A. Not this one:** `MockMvc` is how the request is sent. `@SpringBootTest` decides what is loaded.
+- **B. Correct answer:** Right. `@SpringBootTest` loads the full application context, so all the real beans are used.
 - **C. Not this one:** Nothing is mocked unless you ask.
-- **D. Not this one:** The default uses a mock web environment, and H2 here. It never picks production.
+- **D. Not this one:** By default no real server starts (a mock web environment). It uses whatever database your configuration names; with no URL set, as here, Boot starts the embedded H2.
 
 ### terminal
 
@@ -104,7 +109,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Tests should not depend on what others left behind.
-- **B. Not this one:** That hides the coupling, and it breaks as soon as the order changes.
-- **C. Not this one:** That removes a check rather than fixing the isolation.
+- **A. Not this one:** That hides the coupling, and it breaks as soon as the order changes.
+- **B. Not this one:** That removes a check rather than fixing the isolation.
+- **C. Correct answer:** Right. Tests should not depend on what others left behind.
 - **D. Not this one:** Size has nothing to do with leftover rows.

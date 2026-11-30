@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-integ-reconciler (independent non-author reconciliation subagent, read-only; round 1 on b1b7804c)",
+  "reviewedPath": "spring-boot/integration-and-observability/health-checks/artifact.html",
+  "reviewedSha256": "ad0777e76784b2853f46135802ac09d778a710946f0a544f05ef5f2d4766dd6e",
+  "decisions": [
+    {
+      "findingId": "C2E-INT-health-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-INT-hc-04, decided the same way, with one merged wording. Verified: the goal is s.ready && !s.live. The card's \"Use it when: Yes...\" and \"Keep the database out of liveness\" together state both toggle settings, and the checks \"Readiness reports down. Liveness reports up.\" restate the target state. DESIGN.md says the card \"contains no answer to the activity\". The merged card keeps a readiness decision headline (the SME's choice), so the decision stays one a practitioner asks. It states the principle without the liveness half, and names a taught or glossed alternative. Fix: set the Decision to \"Should a dependency such as the database be part of the readiness check?\", Use it when to \"This instance cannot serve any request without it, so sending it traffic only produces errors.\", and Choose something else when to \"The dependency is optional, or shared by every instance so all of them would leave service together; leave it out of readiness and give callers a fallback (a default answer used when the call fails).\" Keep At work and In interviews. Reword the activity checks to \"Traffic stops while the database is down.\" and \"The platform does not restart the process.\" (drop the readiness and liveness state lines), and mirror the changes in artifact.md.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2E-INT-health-02",
+      "decision": "accept",
+      "rationale": "B1/B2 holds. Verified by grep: \"Kubernetes\" and \"probe\" appear in spring-boot only on this page. containers-cicd comes later and lists spring-boot as a prerequisite. The page says \"Actuator is new here\" but never says what it is. Deleting the 3.x/Kubernetes sentence also cuts words and removes a claim that only the Migration Guide backs (C2S-INT-hc-05). Fix: in Activity 1's teaching, add \"Actuator is a Spring Boot module that adds ready-made endpoints for checking a running app.\"; in Activity 3's teaching, before the liveness sentence, add \"A platform (the system that starts, restarts and routes traffic to your service) calls these URLs regularly; each call is a probe.\"; delete \"In Spring Boot 3.x they were on automatically only on Kubernetes.\"; mirror the changes in artifact.md.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2E-INT-health-03",
+      "decision": "accept",
+      "rationale": "D5 holds. The hint's next step restates the task's numbered steps and its \"one labelled line for each start\" sentence. The proposed step adds a reasoning move (compare keys, then look inside one) without giving the answer. Fix: replace the task-2 hint's \"Next step\" text with \"In the second labelled line, find the key the first line does not have, and look inside it for db.\"",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2E-INT-health-04",
+      "decision": "accept",
+      "rationale": "This is one of the shared module-wide findings the author is already fixing in this loop, so it is accepted. Correction to the claim: the bar reads \"about 12 min\", not \"about 9 min\" (grep of #pep-position). It is still inconsistent with data-pep-required-minutes and aboutLabel 11 (modeledWorstPath 10.83), so the defect holds. Fix: make the visible topic-bar text read \"about N min\", where N is the re-measured aboutLabel after this loop's edits.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2E-INT-health-05",
+      "decision": "accept",
+      "rationale": "G3/E6 holds. The two exposure paragraphs serve only Activity 4 but sit in Activity 3's reading column, and Activity 4's column holds a single scenario sentence, so the shared calibration reply (\"the teaching on this activity\") points at nothing. With the teaching moved, option D would repeat it word for word, so D is also reworded. Order: apply C2S-INT-hc-01's edits to the paragraphs first, then move them. Fix: move the edited exposure paragraphs (\"By default, only health is exposed...\" through \"...let callers change behavior.\", with the include=health,info code) from Activity 3's teaching to the start of Activity 4's teaching, before the teammate scenario. Reword the correct option (displayed D, internal value a) so it does not copy the teaching's endpoint list and is not the longest option, for example \"Internals and log-level controls become reachable; expose only what you need.\" Mirror the change in the data-static-alt, #a4-why and artifact.md.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2E-INT-health-06",
+      "decision": "accept",
+      "rationale": "Same defect class as C2S-INT-hc-02 (the practice terminal's accepted command forms), decided the same way. The forms counted as common for this task are the -D system-property start, 127.0.0.1, -si/-is and -X GET. -X GET prints the same body as real curl, so it is accepted. -v is left out: real curl -v prints request and response headers that this simulator does not show. \"Not available in this practice terminal. Supported here: ...\" is an honest unsupported reply for an uncommon form (§5 rule 2). Tested on a temp copy (reconciler/hc-after.html, reconciler/cases-hc.json). Fix: apply C2S-INT-hc-02's fix with curl regex ^curl( -s| -i| -sS| -si| -is| --include| -X GET)* ['\"]?(http://)?(localhost|127\\.0\\.0\\.1):8080/actuator/health['\"]?$ (no -v).",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2S-INT-hc-01",
+      "decision": "accept",
+      "rationale": "Verified against the live Boot 4.1 reference (spring-boot/4.1/reference/actuator/endpoints.html, fetched 2026-11-30T15:46Z, sha256 0c4452f5...). It says \"By default, access to all endpoints except for shutdown and heapdump is unrestricted\" and \"by default values are always fully sanitized (replaced by ******)\" for env/configprops. Exposing '*' therefore does not make heapdump usable in Boot 4, and \"Some values are masked by default\" understates sanitization. The keyed option and its explanations teach a false Boot 4 default. The frozen GIFT bank's \"~heapdump#Not quite. It could reveal memory contents.\" answers \"which endpoint is exposed by default\", which stays true, so the page and bank do not conflict. Apply this before C2E-INT-health-05 moves the paragraphs. Fix: in the exposure teaching, replace \"env, heapdump and loggers can reveal secrets or let callers change behavior\" with \"env, threaddump and loggers can reveal internals or let callers change log levels\". Replace why.b (displayed A) in PEP_CONFIG.activities[3].why.b, the fieldset data-static-alt, the visible #a4-why item A and artifact.md with \"Values are masked by default, but other endpoints still reveal internals, and loggers can change log levels.\" In why.a (the key) change \"leak secrets or change behavior\" to \"reveal internals or change log levels\". The correct option (displayed D) must not name heapdump; its rewording is set in C2E-INT-health-05. Keep the answer position.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2S-INT-hc-02",
+      "decision": "accept",
+      "rationale": "Same defect class as C2E-INT-health-06, decided the same way (the two critics rated it high and low; it is decided once). Reproduced: java -Dmanagement.endpoint.health.show-components=always -jar app.jar, curl http://127.0.0.1:8080/actuator/health and curl -si ... get \"Not available\". The reply is honest and the task dictates the exact commands. But the -D start is a common way to pass a Boot property, and the fix only loosens existing patterns without adding a rule, which the loop prefers. With the regexes on a temp copy, all 10 correct inputs in reconciler/cases-hc.json match their flags. show-details, a misspelled property, /health and a wrong port still get \"not available\". -v is left as an honest unsupported form, because real curl -v prints headers this simulator omits. Fix: change commands[0].re to ^java -jar (\\./)?app\\.jar$, commands[1].re to ^java (-Dmanagement\\.endpoint\\.health\\.show-components=always -jar (\\./)?app\\.jar|-jar (\\./)?app\\.jar --management\\.endpoint\\.health\\.show-components=always)$, and commands[2].re to ^curl( -s| -i| -sS| -si| -is| --include| -X GET)* ['\"]?(http://)?(localhost|127\\.0\\.0\\.1):8080/actuator/health['\"]?$, add \"java -Dmanagement.endpoint.health.show-components=always -jar app.jar\" to the supported string, and rerun the case set before and after.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2S-INT-hc-03",
+      "decision": "accept",
+      "rationale": "Simulator fidelity holds. Two starts with no stop, then one curl that prints both starts' responses, is not what a real terminal shows: the second start would find port 8080 held, and curl returns one app's response. Under the module constraint the simulator structure is not rewritten, so this is fixed in wording and the single-curl structure is recorded as a known limit. Fix: add one line to the task after \"The response has one labelled line for each start; compare them.\": \"In a real terminal you would stop the first app (Ctrl+C) before the second start; this practice terminal keeps both and shows each start's response on its own line.\"",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2S-INT-hc-04",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-INT-health-01, decided the same way, with one merged wording. The added boundary follows the Boot reference (\"an external system that is shared by all application instances ... judgement call ... or leave it out and deal with failures higher up the stack, perhaps by using a circuit breaker in the caller\"). \"Circuit breaker\" is not taught, so the merged row uses \"fallback\" with a gloss. Fix: apply the card and checks wording given in C2E-INT-health-01 (headline, Use it when, Choose something else when with the glossed fallback, checks reworded as outcomes).",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2S-INT-hc-05",
+      "decision": "accept",
+      "rationale": "Same defect and decision as C2S-INT-it-03, and broader here. The page cites the /4.1/ endpoints and enabling pages and the Spring Boot 4.0 Migration Guide, while sources.json lists only the two unversioned pages dated 2026-11-08. The page says 30 November 2026. The claims themselves are true (the critic's quotes and the reconciler's 4.1 fetch). Fix: re-fetch every URL in the page's Sources list (the two /4.1/ pages and the Migration Guide) and rewrite this topic's sources.json with exactly those URLs, each with a current retrievedAt, sha256 and sectionsUsed mapping the page's claims (heapdump/shutdown access, sanitization, probes on by default in 4.x), so that the page's \"Sources checked on\" date equals sources.json checkedAt.",
+      "file": "spring-boot/integration-and-observability/health-checks/artifact.html"
+    }
+  ]
+}
