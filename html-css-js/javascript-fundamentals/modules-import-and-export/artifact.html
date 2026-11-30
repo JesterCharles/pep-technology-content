@@ -618,7 +618,7 @@ console.log(total([1, 2]));</code></pre>
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
 <h2 id="activity-2-title" tabindex="-1">Export values from a price helper file</h2>
 <div data-pep-teaching>
-<p>In a module, names declared at the top of the file are private to that file unless exported.</p>
+<p>In a module, names declared at the top of the file are private to that file unless exported. Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.</p>
 <pre class="pep-code"><code>export const LIMIT = 5;           // named
 export function clamp(n) { ... }   // named
 export default function main() {}  // the one default
@@ -788,7 +788,7 @@ export default function makeSlug(text) {
 <pre class="pep-code"><code>&lt;script type=&quot;module&quot; src=&quot;./main.js&quot;&gt;&lt;/script&gt;</code></pre>
 <p>Module scripts are deferred (they run after the HTML is read), use strict mode (stricter rules that turn some silent mistakes into errors) and keep names private to each file.</p>
 <p>Browsers fetch module scripts under CORS rules, which decide what a page may load. A page opened straight from <code>file://</code> has the origin <code>null</code> instead of a web address, so most browsers block it. Use a local server, such as the Vite dev server you will set up later.</p>
-<p>Node.js has its own switch: a <code>.mjs</code> file, or <code>&quot;type&quot;: &quot;module&quot;</code> in <code>package.json</code>. A blank page with a CORS error after your first <code>import</code> is a classic first-week question.</p>
+<p>Node.js has its own switch: a <code>.mjs</code> file, or <code>&quot;type&quot;: &quot;module&quot;</code> in <code>package.json</code>; without either, it guesses from the code. A blank page with a CORS error after your first <code>import</code> is a classic first-week question.</p>
 </div>
 <section data-pep-activity-checks aria-labelledby="checks-4">
 <h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
@@ -922,6 +922,8 @@ window.PEP_FN = {
         return { ok: true, msg: 'The imports in `main.js` now match your exports.' };
       } },
   a3: { check: (r) => {
+        if (r.err && /resolve module specifier/.test(r.fmt(r.err))) return { ok: false, msg: 'No file matches the path after `from`. Write it exactly as the file is named, starting with `./` and ending in `.js`.' };
+        if (r.err && /LIMIT is not defined/.test(r.fmt(r.err))) return { ok: false, msg: '`LIMIT` does not exist yet. Import `MAX_LENGTH` and rename it with `as` so line 4 can use `LIMIT`.' };
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
         if (!/MAX_LENGTH\s*=\s*40/.test(r.sources['text.js']) || !/makeSlug/.test(r.sources['text.js'])) return { ok: false, msg: 'Restore `text.js`. Only the imports in `main.js` should change.' };
         if (r.lines.join() !== 'hello-world,40') return { ok: false, msg: `Expected \`hello-world\` then \`40\`. You have: ${r.lines.join(', ')}.` };

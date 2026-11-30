@@ -80,7 +80,7 @@ Where to act: The `settings` line.
 
 Next step: Spread two objects inside one pair of braces. The object spread last wins any shared key, so decide which goes last.
 
-const base = { theme: "light", size: 14 }; const saved = { size: 18 }; const first = [1, 2]; const second = [3]; const settings = ___; const all = ___; const copy = ___; copy.push(9); console.log(settings, all, copy, first);
+const base = { theme: "light", size: 14 }; const saved = { size: 18 }; const first = [1, 2]; const second = [3]; const settings = ___; const all = ___; const copy = ___; copy.push(9); // push adds 9 to the end of copy console.log(settings, all, copy, first);
 
 Spread both objects into new braces with the override last, spread both arrays into new brackets, and spread first into new brackets for the copy. Pushing to the copy leaves first as [1, 2].
 

@@ -631,8 +631,8 @@ const large = 10n ** 20n;   // exact: 100000000000000000000n</code></pre>
 <p data-pep-fit-decision><strong>Decision:</strong> Should this value be a <code>Number</code> or a <code>BigInt</code>?</p>
 <p data-pep-fit-good><strong>Use it when:</strong> Counts, indexes and most JSON values take a <code>Number</code>; use <code>BigInt</code> only for whole numbers that must stay exact above <code>Number.MAX_SAFE_INTEGER</code>.</p>
 <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The value is money. Neither type stores decimal fractions exactly, so store whole cents in a <code>Number</code> instead.</p>
-<p data-pep-fit-work><strong>At work:</strong> Java back ends often use 64-bit <code>long</code> IDs. If one shows up slightly wrong in the browser, check whether it passed through a <code>Number</code>; teams often send such IDs as strings.</p>
-<p data-pep-fit-interview><strong>In interviews:</strong> Expect “why is <code>0.1 + 0.2</code> not exactly <code>0.3</code>?” or “what is the largest whole number a <code>Number</code> holds exactly?”, as in activity 5.</p>
+<p data-pep-fit-work><strong>At work:</strong> Java back ends often use 64-bit <code>long</code> IDs, so front-end and back-end developers agree on how those IDs travel in JSON, often as strings.</p>
+<p data-pep-fit-interview><strong>In interviews:</strong> Expect “why is <code>0.1 + 0.2</code> not exactly <code>0.3</code>?” or “what is the largest safe integer in JavaScript?”, as in activity 5.</p>
 </section>
 <section data-pep-activity-checks aria-labelledby="checks-2">
 <h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
@@ -895,7 +895,7 @@ console.log(id);
 
 <details class="pep-optional pep-sources" data-pep-sources data-section-skip>
 <summary><span>Sources and review date</span><span class="pep-optional__cue">Optional</span></summary>
-<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures" rel="noopener">MDN: JavaScript data types and data structures</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction" rel="noopener">MDN: Introduction to JavaScript</a>, retrieved 2026-11-04</li><li><a href="https://tc39.es/ecma262/" rel="noopener">ECMAScript language specification</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
+<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures" rel="noopener">MDN: JavaScript data types and data structures</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction" rel="noopener">MDN: Introduction to JavaScript</a>, retrieved 2026-11-04</li><li><a href="https://tc39.es/ecma262/" rel="noopener">ECMAScript language specification</a>, retrieved 2026-11-04</li><li><a href="https://nodejs.org/api/errors.html" rel="noopener">Node.js API: Errors</a>, retrieved 2026-11-30</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
 <script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"In JavaScript the type belongs to the value. Next you will try that yourself.","options":[{"ok":false,"why":"That would mean the variable kept its first type. In JavaScript the type belongs to the value, not the variable."},{"ok":true,"why":"The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now."},{"ok":false,"why":"That is the Java compiler instinct. JavaScript has no declared variable types for a compiler to compare."},{"ok":false,"why":"Reassigning a `let` variable to any type is allowed, so no error is raised."}]},{"type":"code","key":"a2","stage":false,"docMode":null,"capture":["big","value"],"modules":false,"settled":"Compare your three output lines with the task: two `typeof` results, then a 20-digit integer. Restart activity gives you a clean try."},{"type":"match","key":"a3","okText":"You predicted every row, including the two traps.","settledText":"Each row now shows the real result. The two to remember are `null` and arrays, which both report `object`.","rows":[{"answer":"number","answerLabel":"number","why":"Every ordinary number is the one `Number` type, whole or fractional."},{"answer":"bigint","answerLabel":"bigint","why":"The trailing `n` makes a BigInt, a separate primitive."},{"answer":"object","answerLabel":"object","why":"This is the historic quirk. Test for null with `=== null`."},{"answer":"object","answerLabel":"object","why":"Arrays are objects. `Array.isArray` is the reliable test."},{"answer":"function","answerLabel":"function","why":"Functions are objects with their own `typeof` result."},{"answer":"undefined","answerLabel":"undefined","why":"The value `undefined` has its own type of the same name."}]},{"type":"terminal","key":"a4"},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"There is no 32-bit `int` here, and overflow would change the value far more than by one. This is float rounding."},{"ok":false,"why":"The stored value has already changed before printing. `console.log` displays what is stored."},{"ok":false,"why":"The keyword only controls reassignment. The value is the same `Number` either way."},{"ok":true,"why":"`Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact."}]}]}</script>
@@ -906,14 +906,15 @@ window.PEP_FN = {
         if (r.err) return { ok: false, msg: 'The program stopped on an error, shown in Problems. Fix that line first.' };
         const typeLines = r.lines.filter((l) => l === 'number' || l === 'string');
         if (typeLines.join() !== 'number,string') return { ok: false, msg: 'Expected `number` then `string` from two `typeof value` logs. Check that you reassigned `value` rather than declaring a new name.' };
-        if (typeof r.vars.big !== 'bigint') return { ok: false, msg: '`big` is not a BigInt yet. A plain number cannot hold this value exactly.' };
+        if (typeof r.vars.value !== 'string') return { ok: false, msg: 'Expected `value` itself to hold a string at the end. Reassign `value` on line 5 rather than declaring a new name.' };
+        if (typeof r.vars.big !== 'bigint') return { ok: false, msg: '`big` is not a BigInt yet. As a plain number, 2 to the power 64 prints as 18446744073709552000.' };
         if (r.vars.big !== 18446744073709551616n) return { ok: false, msg: `\`big\` is ${r.vars.big}, which is not 2 to the power 64.` };
         return { ok: true, msg: 'The same variable held two types at run time, and BigInt kept every digit.' };
       } },
   a4: { init: () => ({ hello: false, broken: false }),
 prompt: () => 'you@practice:~$',
 run: (cmd, s) => {
-        const c = cmd.replace(/\s+/g, ' ');
+        const c = cmd.replace(/\s+/g, ' ').replace(/^(node|cat) \.\//, '$1 ').replace(/^node (hello|broken)$/, 'node $1.js');
         if (c === 'ls') return { out: ['broken.js  hello.js'] };
         if (c === 'node --version' || c === 'node -v') return { out: ['v22.12.0', '(practice value; your own machine may show a different version)'] };
         if (c === 'cat hello.js') return { out: ['const name = "Ada";', 'console.log("Hello, " + name);', 'console.log(typeof name);', 'console.log(2 ** 10);'] };
@@ -921,7 +922,7 @@ run: (cmd, s) => {
         if (c === 'node hello.js') { s.hello = true; return { out: ['Hello, Ada', 'string', '1024'], note: 'Three `console.log` calls produced three lines, in order.' }; }
         if (c === 'node broken.js') {
           s.broken = true;
-          return { err: ['/home/you/broken.js:2', 'console.log(total.toFixed(2));', '                  ^', '', "TypeError: Cannot read properties of undefined (reading 'toFixed')", '    at Object.<anonymous> (/home/you/broken.js:2:19)', '', 'Node.js v22.12.0'], note: 'Line 2 failed because `total` is undefined. `console.log("done")` on line 3 never ran.' };
+          return { err: ['/home/you/broken.js:2', 'console.log(total.toFixed(2));', '                  ^', '', "TypeError: Cannot read properties of undefined (reading 'toFixed')", '    at Object.<anonymous> (/home/you/broken.js:2:19)', '    ... (more "at" lines; shortened here)', '', 'Node.js v22.12.0'], note: 'Line 2 failed because `total` is undefined. `console.log("done")` on line 3 never ran.' };
         }
         if (c === 'node') return { out: ['The interactive Node prompt is not available in this practice terminal. Run a file instead.'] };
         if (c.startsWith('node ')) return { err: [`Error: Cannot find module '/home/you/${c.slice(5)}'`], note: 'Node could not find that file. Use `ls` to see the names.' };

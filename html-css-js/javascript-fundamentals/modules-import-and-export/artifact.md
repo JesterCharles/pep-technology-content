@@ -19,7 +19,7 @@ import { total } from "./cart.js";
 console.log(total([1, 2]));
 ```
 
-In a module, names declared at the top of the file are private to that file unless exported.
+In a module, names declared at the top of the file are private to that file unless exported. Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.
 
 ```
 export const LIMIT = 5;           // named
@@ -52,7 +52,7 @@ Module scripts are deferred (they run after the HTML is read), use strict mode (
 
 Browsers fetch module scripts under CORS rules, which decide what a page may load. A page opened straight from `file://` has the origin `null` instead of a web address, so most browsers block it. Use a local server, such as the Vite dev server you will set up later.
 
-Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`. A blank page with a CORS error after your first `import` is a classic first-week question.
+Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`; without either, it guesses from the code. A blank page with a CORS error after your first `import` is a classic first-week question.
 
 A teammate publishes this module, and you need both of its values in `app.js`. Interviewers ask this same question about named and default exports.
 

@@ -3,7 +3,7 @@
 ## Objectives
 
 - Choose const by default and let only when a variable is reassigned
-- Predict that a const object's properties can still change while the binding cannot
+- Predict that a const object's properties can still change while the binding (the link from the name to its value) cannot
 - Predict the results of == and === comparisons across types, and use === by default
 
 ## Teaching
@@ -19,6 +19,12 @@ console.log(user.name);
 `let` and `const` both declare block-scoped names. `const` must be initialized and can never be reassigned; assigning to it throws a `TypeError` at run time. `let` may be reassigned.
 
 Use `const` by default, because a reader then knows the name always refers to one value. Reach for `let` only when you actually reassign. Older code uses `var`; avoid it in new code because it ignores block scope.
+
+```
+let max = 10;      // never reassigned below: make it const
+let tries = 0;
+tries = tries + 1; // reassigned, so let is right
+```
 
 Changing a property is not reassignment, so a `const` object can still be mutated.
 
@@ -72,7 +78,7 @@ Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true
 
 Which review comment is correct?
 
-- A blank field logs "Out of stock", since `""` converts to `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
+- A blank field logs "Out of stock", just like `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
 - It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
 - It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
 - Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.
@@ -125,7 +131,7 @@ Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true
 
 Which review comment is correct?
 
-- A blank field logs "Out of stock", since `""` converts to `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
+- A blank field logs "Out of stock", just like `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
 - It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
 - It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
 - Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.

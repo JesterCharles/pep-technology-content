@@ -131,6 +131,7 @@ Why did the printed value change by one?
 - MDN: JavaScript data types and data structures, retrieved 2026-11-04
 - MDN: Introduction to JavaScript, retrieved 2026-11-04
 - ECMAScript language specification, retrieved 2026-11-04
+- Node.js API: Errors, retrieved 2026-11-30
 
 Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
