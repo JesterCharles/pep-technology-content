@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Reading stack traces is new here, so guess; the next activity explains.
+You read stack traces in Java Foundations; guess how that applies to a failing Spring request, and the next activity explains.
 
 `POST /bookings` returns 500. The log shows:
 
@@ -40,7 +40,7 @@ void duplicateEmailReturns409() throws Exception {
 
 Run it, see the failure, fix the code, and run it again.
 
-A client reports intermittent 500s. The log shows `ConstraintViolationException` on `bookings.email_unique` at `BookingRepository.save`, whenever someone books twice with the same email.
+A client reports intermittent 500s. The log shows `ConstraintViolationException` on `bookings.email_unique` (the UNIQUE constraint you met in SQL) at `BookingRepository.save`, whenever someone books twice with the same email.
 
 ## Recap
 
@@ -58,7 +58,7 @@ Next step: A 4xx suggests the input or route; a 5xx suggests a server-side failu
 
 Where to act: Replace the `___` after `.andExpect(`.
 
-Next step: State the status you want after the fix, not the one you see today.
+Next step: The example's last line names its status with a method on `status()`. Which method names the status in your ticket?
 
 Printed alternative: Complete the expectation so that the test demands a 404 for an unknown workshop. Starter file: `BookingWebTest.java`.
 

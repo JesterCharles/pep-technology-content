@@ -41,18 +41,16 @@ class BillingErrors {
 }
 ```
 
-Throw domain exceptions from the service, and map them here. Validation failures can be handled the same way, through `MethodArgumentNotValidException`.
+Throw domain exceptions from the service (custom exceptions like those you wrote in Java Foundations); here you decide which response each one becomes. Validation failures can be handled the same way, through `MethodArgumentNotValidException`.
 
 Spring checks the throwing controller first, then advice classes. Within those, it prefers the closest exception match, so a handler for `WorkshopNotFound` beats one for `RuntimeException`.
 
-A catch-all handler for `Exception` protects clients from stack traces. Log the details on the server, and return a generic message:
+A catch-all handler for `Exception` protects clients from stack traces. It also catches Spring's own errors, such as a validation 400, so give those their own handlers first. Log the details on the server, and return a generic message:
 
 ```
 log.error("Unhandled error", e);
 return new ErrorBody("Something went wrong");
 ```
-
-A stack trace reveals class names and libraries, which help attackers, and it helps no API client.
 
 A generic handler returns `e.toString()` and `e.getStackTrace()` to the client "to make debugging easier".
 
@@ -68,7 +66,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Add the class annotation first.
 
-Next step: Use the annotation that applies across all controllers.
+Next step: Compare the first line of `BillingErrors` with the first line of your class.
 
 Another hint Hint 2 of 2 for Activity 2
 
@@ -80,7 +78,7 @@ Printed alternative: Mark the class as REST controller advice and add a handler 
 
 Where to act: Change one toggle at a time and read the output.
 
-Next step: A local match wins over advice, and a specific match wins over a general one.
+Next step: Read the output line: which handler answered? Switch off only the thing that outranks the handler you want, then check that handler exists.
 
 Printed alternative: Local handler present: local answers. No local handler: the specific global handler answers. Only the catch-all: the generic handler answers. Nothing present: the default error response with status 500.
 
@@ -119,6 +117,6 @@ Status: Sources checked on 30 November 2026.
 **Why each option is right or wrong**
 
 - **A. Correct answer:** Right. Logs serve developers, and clients get only what they need.
-- **B. Not this one:** Internals help attackers more than they help clients. A correlation id serves that need.
-- **C. Not this one:** There is no safe schedule for exposing internals.
+- **B. Not this one:** Internals help attackers more than they help clients.
+- **C. Not this one:** Logged-in users can still be attackers, and they do not need internals either.
 - **D. Not this one:** Encoding is not protection.

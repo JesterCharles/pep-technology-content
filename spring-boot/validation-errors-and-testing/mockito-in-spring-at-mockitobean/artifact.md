@@ -10,6 +10,8 @@
 
 `@MockitoBean` is new here, so guess; the next activity explains.
 
+`@WebMvcTest` starts only the web layer for one controller, a slice of the app, and `MockMvc` sends that controller requests without a server; the topic Web-layer tests with MockMvc covers both.
+
 A test replaces a bean in the context:
 
 ```
@@ -35,6 +37,8 @@ when(bookings.find(99L)).thenThrow(new BookingNotFound(99));
 A method with no stub returns a default such as `null` or an empty list, so a test with an unstubbed call can pass or fail for the wrong reason.
 
 `verify` checks that a call happened: `verify(service).book(3L, "a@b.c");` and `verify(service, never()).delete(anyLong());`.
+
+You stubbed and verified plain Mockito mocks in Java Foundations; `@MockitoBean` puts the same kind of mock into Spring's context.
 
 A plain Mockito mock made with `@Mock` or `mock(...)` lives in the test alone, and Spring knows nothing about it. `@MockitoBean` is needed only when Spring builds the object under test.
 
@@ -64,9 +68,9 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Then fill the `___`.
 
-Next step: Write a stub with `when` for the exact call, then say what it returns.
+Next step: Write a stub with `when` for the exact call and say what it returns; after the request, check the same call with `verify`.
 
-Printed alternative: Annotate the service field with @MockitoBean, and stub get(7L) to return the workshop. Starter file: `WorkshopControllerTest.java`.
+Printed alternative: Replace the service bean with a mock, stub get(7L) to return the workshop, and after the request check that get(7L) was called. Starter file: `WorkshopControllerTest.java`.
 
 Where to act: Use the table in the teaching panel.
 
@@ -97,7 +101,7 @@ Status: Sources checked on 30 November 2026.
 
 ### terminal
 
-**Printed alternative:** Annotate the service field with @MockitoBean, and stub get(7L) to return the workshop. Starter file: `WorkshopControllerTest.java`.
+**Printed alternative:** Replace the service bean with a mock, stub get(7L) to return the workshop, and after the request check that get(7L) was called. Starter file: `WorkshopControllerTest.java`.
 
 ### drag
 
@@ -105,7 +109,7 @@ Status: Sources checked on 30 November 2026.
 
 - **A pricing service with discount rules and one repository: Plain test with fake.** No Spring behavior is under test.
 - **A controller that returns 404 when the service throws: @MockitoBean slice.** The mapping needs the web layer, and the service can be mocked.
-- **A request flowing through security, service and H2: Full context test.** The behavior is several real parts working together.
+- **A request flowing through the controller, service and an H2 database: Full context test.** The behavior is several real parts working together.
 
 ### mcq
 
@@ -114,4 +118,4 @@ Status: Sources checked on 30 November 2026.
 - **A. Not this one:** Slices commonly use `@MockitoBean`.
 - **B. Not this one:** Controllers are ordinary instances.
 - **C. Not this one:** That would not put it in the context.
-- **D. Correct answer:** Right. Only `@MockitoBean` registers the mock in the application context.
+- **D. Correct answer:** Right. `@Mock` is not a bean, so the context still has no `WorkshopService`; `@MockitoBean` registers one.
