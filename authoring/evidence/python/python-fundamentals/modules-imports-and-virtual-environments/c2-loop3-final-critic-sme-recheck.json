@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "plover-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+  "artifactHashes": {
+    "artifact.html": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+    "artifact.md": "1fbf45b6e95cca967bc656e7eb186beb316baad1c6eae2687a7e9bc5af93e8ac",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01"
+  },
+  "findings": [
+    {
+      "id": "C2L3F-SME-MOD-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "#activity-2 practice terminal (#cmd-2 / #log-2); TOPIC.run, word normalisation (line 752) and the activate fallback branch (line 765)"
+      },
+      "claim": "html-artifact-contract §5 (\"no invented error ... for code the real tool accepts\"; Good-enough rule 2) and workflow §2.3 (a failure verdict or false reason on correct input is at least high). This is residue of the C2L3-SME-MOD-01 class, which the correction did not fully close. It is not a regression: the pre-correction fallback gave the same output for these inputs. The new exclusion /(^|\\/)\\.\\.?\\/|\\/\\// is tested against rest after TOPIC.run has already stripped a leading \"/home/sam/shop/\" or \"~/shop/\" from each word. The double slash that follows that prefix is consumed, so the empty-segment test never sees it. After \"python3 -m venv .venv\", the terminal prints the invented \"bash: /.venv/bin/activate: No such file or directory\" for \"source /home/sam/shop//.venv/bin/activate\", \"source ~/shop//.venv/bin/activate\" and \". /home/sam/shop//.venv/bin/activate\". The feedback is \"Your environment folder is .venv: activate it with source .venv/bin/activate\", and the environment stays inactive. The error also names a path the learner never typed. The same branch invents the error for the glob \"source .v*/bin/activate\", which bash filename-expands to .venv/bin/activate. Real bash 5.3.15 activates all four (marker set, status 0): POSIX treats successive slashes as one, tilde-alone expands to HOME, and filename expansion runs before the command. Plausibility is very low: none of these is a taught, tab-completed or common form, and every taught spelling (source/. with .venv/bin/activate, ./.venv/..., /home/sam/shop/.venv/..., ~/shop/.venv/...) activates. The high rating applies the §2.3 floor, as the earlier rechecks did for this branch. The reconciler may weigh the plausibility.",
+      "evidence": [
+        {
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html",
+          "section": "3.254 Pathname: \"Multiple successive <slash> characters are considered to be the same as one <slash>\"",
+          "retrievedAt": "2026-11-30T20:09:15Z",
+          "textSha256": "f6095014c210c930396f592b8bb9664b01ba9b5163f97f5a9d0a649718ea8da7"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html",
+          "section": "3.5.2 Tilde Expansion: \"If this login name is the null string, the tilde is replaced with the value of the HOME shell variable.\"",
+          "retrievedAt": "2026-11-30T20:09:34Z",
+          "textSha256": "ed547aa8825b5c69f8888cad0a3ebb53841dc308de3b47d11750b8dd5046d38a"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html",
+          "section": "3.5 Shell Expansions: order of expansions (tilde ... filename expansion)",
+          "retrievedAt": "2026-11-30T20:09:34Z",
+          "textSha256": "31cfa4f4e247733aeb45c27b004e142a9e0f282dbf0201dcedee9901539d367d"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html",
+          "section": "4.1 Bourne Shell Builtins: . (source): \"The . command reads and execute commands from the filename argument in the current shell context.\"",
+          "retrievedAt": "2026-11-30T20:09:34Z",
+          "textSha256": "5262d1840868764f795ba0717134421b6cd7b281b3ad63d3c37ec092784a969d"
+        }
+      ],
+      "recommendation": "Run the fallback's fabricated-error test on the argument as the learner typed it, not on the normalised word. For example, keep the raw word (line.trim().split(/\\s+/)[1]) and require that it has no '..', '.' or empty segment and no glob character (/[*?[]/) before printing 'No such file or directory'. Echo that raw path in the error. Alternatively, collapse runs of '/' before the prefix strip, which also lets /home/sam/shop//.venv/bin/activate activate. Must activate: source .venv/bin/activate, . .venv/bin/activate, source ./.venv/bin/activate, source /home/sam/shop/.venv/bin/activate, source ~/shop/.venv/bin/activate, source /home/sam/shop/./.venv/bin/activate. Must get the honest unsupported line (or activate): source /home/sam/shop//.venv/bin/activate, source ~/shop//.venv/bin/activate, source .v*/bin/activate, source ../shop/.venv/bin/activate, source .venv//bin/activate. Must keep the true bash error: source venv/bin/activate and source /home/sam/other/.venv/bin/activate. Before the venv exists, 'Create the environment first.' must remain.",
+      "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L3-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+        "note": "Method: worktree at HEAD f926c051 (clean), headless Chromium via Playwright from the worktree node_modules (Node 22.21.0), file:// URL, 570 px viewport, a fresh browser context per sequence. Each run checked the first input[name=predict] radio and the first input[name=pconf], clicked #predict-check and #next, then typed each command into the visible #cmd-2 and pressed Enter. New #log-2 lines and the visible [data-region=\"current-feedback\"] text were read after each command. There were no page or console errors in 34 sequences. Real-shell reference: GNU bash 5.3.15 (Git Bash), with HOME set to a scratch home/sam, run in scratch shop/ holding .venv/bin/activate, which sets a marker variable. The three named inputs no longer get an invented error. After python3 -m venv .venv, \"source ../shop/.venv/bin/activate\", \"source .venv/./bin/activate\" and \"source .venv//bin/activate\" each print \"source: not available in this practice terminal\", with the feedback \"Not available in this practice terminal; nothing changed.\" That is the §5 rule 2 unsupported report; real bash activates all three. A following python -m pip --version truthfully reports \"bash: python: command not found\". The same honest line covers \". ../shop/.venv/bin/activate\", \"source /home/sam/../sam/shop/.venv/bin/activate\", \"source /home//sam/shop/.venv/bin/activate\" and \"source ././.venv/bin/activate\". The recommended exclusion regex landed as written. A residue of the same class, a \"//\" directly after the stripped /home/sam/shop/ or ~/shop/ prefix plus a glob path, still gets an invented error. Following the precedent set when C2L1-SME-MOD-01 was ruled, it is filed separately as C2L3F-SME-MOD-01 rather than reopening this finding. Known limit (§5 rule 4): wrong paths containing \"..\" (such as \"source ../shop/.venv/bin/activate\" typed before the venv exists) now get the unsupported line rather than the true bash error."
+      },
+      {
+        "findingId": "C2L2-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+        "note": "Method: worktree at HEAD f926c051 (clean), headless Chromium via Playwright from the worktree node_modules (Node 22.21.0), file:// URL, 570 px viewport, a fresh browser context per sequence. Each run checked the first input[name=predict] radio and the first input[name=pconf], clicked #predict-check and #next, then typed each command into the visible #cmd-2 and pressed Enter. New #log-2 lines and the visible [data-region=\"current-feedback\"] text were read after each command. There were no page or console errors in 34 sequences. Real-shell reference: GNU bash 5.3.15 (Git Bash), with HOME set to a scratch home/sam, run in scratch shop/ holding .venv/bin/activate, which sets a marker variable. Variable forms still get no invented error. \"source $PWD/.venv/bin/activate\", \"source ${PWD}/.venv/bin/activate\", \". $PWD/.venv/bin/activate\" and \"source $HOME/shop/.venv/bin/activate\", and $PWD typed before the venv exists, each get the reworded hint \"This practice terminal does not expand variables such as $PWD or $HOME. Type the path itself: source .venv/bin/activate\" (true) with \"Not available in this practice terminal; nothing changed.\". The quoted \"$HOME/shop/.venv/bin/activate\" gets \"source: not available in this practice terminal\". The C2L3-EDU-MOD-01 rewording is technically accurate: bash expands these words, and this terminal does not."
+      },
+      {
+        "findingId": "C2-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+        "note": "Method: worktree at HEAD f926c051 (clean), headless Chromium via Playwright from the worktree node_modules (Node 22.21.0), file:// URL, 570 px viewport, a fresh browser context per sequence. Each run checked the first input[name=predict] radio and the first input[name=pconf], clicked #predict-check and #next, then typed each command into the visible #cmd-2 and pressed Enter. New #log-2 lines and the visible [data-region=\"current-feedback\"] text were read after each command. There were no page or console errors in 34 sequences. Real-shell reference: GNU bash 5.3.15 (Git Bash), with HOME set to a scratch home/sam, run in scratch shop/ holding .venv/bin/activate, which sets a marker variable. The full taught cycle completes: python3 -m venv .venv/ (trailing slash), source .venv/bin/activate, python -m pip install -r ./requirements.txt (installs pytest 9.1.1 and four dependencies), python -m pip freeze>requirements.txt, cat requirements.txt (5 pins) and python -m pip install -r requirements.txt, ending with \"The record-and-rebuild cycle is complete.\". \"python -m pip freeze >requirements.txt\" is also read as the record command. \".venv/bin/python -m pip --version\" without activation reports the .venv pip path."
+      },
+      {
+        "findingId": "C2L1-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+        "note": "Method: worktree at HEAD f926c051 (clean), headless Chromium via Playwright from the worktree node_modules (Node 22.21.0), file:// URL, 570 px viewport, a fresh browser context per sequence. Each run checked the first input[name=predict] radio and the first input[name=pconf], clicked #predict-check and #next, then typed each command into the visible #cmd-2 and pressed Enter. New #log-2 lines and the visible [data-region=\"current-feedback\"] text were read after each command. There were no page or console errors in 34 sequences. Real-shell reference: GNU bash 5.3.15 (Git Bash), with HOME set to a scratch home/sam, run in scratch shop/ holding .venv/bin/activate, which sets a marker variable. After python3 -m venv .venv, the following activate and then report pip from /home/sam/shop/.venv/lib/python3.14/site-packages/pip: \"source /home/sam/shop/.venv/bin/activate\", \"source ~/shop/.venv/bin/activate\", \"source /home/sam/shop/./.venv/bin/activate\", \"source ./.venv/bin/activate\", \". .venv/bin/activate\" and \"source .venv/bin/activate\". The core misconceptions still fail truthfully. pip install before activating (-r requirements.txt or pytest==9.1.1, with or without a venv) gets \"error: externally-managed-environment\" and \"Nothing installed. Activate .venv first.\". \"source venv/bin/activate\" and \"source /home/sam/other/.venv/bin/activate\" get \"No such file or directory\", which bash 5.3.15 also prints. Activating before the venv exists gets \"Create the environment first.\"."
+      },
+      {
+        "findingId": "pyf-sme-steps-modules-imports-and-virtual-environments",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "2dd643b6c8ac609d79487be7a28ccd3b1f96df5029c852cbfc11738793fcb125",
+        "note": "Short confirmation. git diff e4faca30..f926c051 on this page changes only line 764 (two lines) inside the inline TOPIC.run script. With javaScriptEnabled=false, each of the four activities is displayed, with a [data-pep-task] carrying .pep-task-lead and an ol.steps labelled Where to look / What to do or type / What to expect, followed by a [data-pep-activity-checks] block."
+      }
+    ]
+  }
+}
