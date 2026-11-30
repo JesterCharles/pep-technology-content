@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-react-err-reconciler (independent non-author reconciliation subagent, read-only)",
+  "reviewedPath": "react/effects-routing-and-rendering/navigation/artifact.html",
+  "reviewedSha256": "e39ba10fe379c9fddeb67a19b10b92b2933be3f9dba71f623ae1ffcb964eec54",
+  "decisions": [
+    {
+      "findingId": "C2E-ERR-nav-01",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified: Hint 2, the Problems message and the noscript text all point to Activity 3's snippet, which is hidden while Activity 4 is open; Activity 4's example only pushes. Fix, word-negative because navigation has almost no time headroom: (1) in Activity 4's teaching replace '<p>Use a <code>Link</code> when the user is simply moving somewhere. Use <code>navigate</code> when navigation is the result of some logic, such as a save finishing.</p>' (the On the job card and Activity 5 already say this) with '<p>To replace the current entry instead, pass an options object second: <code>navigate('/goodbye', { replace: true })</code>.</p>'. (2) Hint 2: 'Activity 3 shows which option makes Back skip the form.' -> 'The example above shows which option makes Back skip the form.' (3) Problems message in PEP_ACTIVITIES[3].evaluate: 'Add an options object as the second argument, as in Activity 3.' -> 'Add an options object as the second argument, as in the example above.' (4) noscript and data-static-alt, both copies: 'Compare with the snippet in Activity 3.' -> 'Compare with the LogoutButton example.' Timing with every navigation fix applied (this one, C2S-ERR-nav-01 and C2E-ERR-nav-02): frozen estimator P50 8.88 minutes (1009 words); worst path 8.88 + 3.08 = 11.96, under the 12-minute label with 0.04 minutes to spare. No further words may be added; if any wording grows, drop the sentence 'The page you leave still loses its own state.' from C2S-ERR-nav-01. Update topic.json minutes."
+    },
+    {
+      "findingId": "C2E-ERR-nav-02",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified: Activity 5 asks how to build menu entries that highlight the current page, which Activity 2 already asked (NavLink), and its teaching states that mapping. Fix: retarget Activity 5 to a purpose not yet practised, leaving the external site (plain anchor). Keep every id, value and key:1, so #a5-opt-1 stays correct at position B and #a5-opt-2 stays a wrong option, as qa-paths.json expects; keep the teaching. Exact replacements: title, both copies (h2#activity-5-title and the timeline row): 'Pick the right link for a side menu' -> 'Pick the right link to the help centre'. Task lead: 'Design review: the side menu must highlight the page you are on. Choose how to build each entry.' -> 'Design review: the footer needs a link to the company's help centre, a separate site. Choose how to build it.' Legend: -> 'The footer links to the company's help centre at help.example.com, another site. What should that link be?' Options (label text, then the explanation in both .pep-explain and PEP_ACTIVITIES[4].why): #a5-opt-3 keeps 'A button whose handler calls navigate', explanation -> 'navigate is for moving between routes inside your app, and a button loses real link behavior, such as opening in a new tab.'; #a5-opt-1 'A NavLink whose className function reads isActive' -> 'A plain anchor with the help centre's full URL', explanation -> 'Leaving your app is what a plain anchor is for. The full page load is expected, because the user is going to another site.'; #a5-opt-4 'A Link, with the active item stored in state by hand' -> 'A NavLink, so the footer can highlight it', explanation -> 'The help centre is never a page of your app, so there is nothing to highlight. NavLink is for in-app menus.'; #a5-opt-2 'A plain anchor, adding a class by comparing URLs' -> 'A Link to a new /help route in your app', explanation -> 'That builds a new page inside your app. The ticket asks to send people to the existing help site.' Static text, both copies: -> 'Static version: a footer must link to the company's help centre on another site. Compare a button calling navigate, a plain anchor with the full URL, a NavLink, and a Link to a new /help route. Choose using the four purposes in the teaching text.' artifact.gift is unchanged. Included in the 11.96 worst-path measurement (see C2E-ERR-nav-01)."
+    },
+    {
+      "findingId": "C2E-ERR-nav-03",
+      "decision": "reject-with-evidence",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified with rvariants.mjs: calling useNavigate inside save instead of at the top of SaveButton passes, because the page's useNavigate stub records calls wherever it is called. This is a wrong variant outside the activity's core misconceptions (navigating during render, and a push without the replace option), which both fail with clear messages. Per authoring/docs/html-artifact-contract.md §5 (Good-enough practice checks) rule 4 and authoring/docs/workflow.md §2.4, a request that the check grade another wrong variant beyond the core misconception is closed as reject-with-evidence. Known limit of the checker: a Hook called inside the event handler (Rules of Hooks slip) is not graded. Hint 1 of Activity 4 and the teaching ('Call useNavigate() at the top of the component') still teach the rule. Merged decision for C2E-ERR-nav-03 and C2S-ERR-nav-03."
+    },
+    {
+      "findingId": "C2S-ERR-nav-01",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified against react.dev/learn/preserving-and-resetting-state (SME evidence): a component the new route replaces is removed and React discards its state, so 'React state and anything else in memory survive' overgeneralises. Fix: (1) Activity 2 teaching: replace 'so React state and anything else in memory survive.' with 'so state held above the routes, such as the cart, survives. The page you leave still loses its own state.' (2) Recap: replace 'without a full page load, so state survives.' with 'without a full page load, so state held above the routes survives.' Included in the 11.96 worst-path measurement (see C2E-ERR-nav-01); the second sentence of (1) is the first thing to drop if the budget is exceeded."
+    },
+    {
+      "findingId": "C2S-ERR-nav-02",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified with rvariants.mjs: navigate called with a To object whose pathname is /items, plus the replace option, fails with 'navigate was called with \"[object Object]\"', a false reason for a form reactrouter.com/api/hooks/useNavigate documents (html-artifact-contract §5 rule 1 and 2). Fix in Activity 4's evaluate: replace `if (c.to !== '/items') problems.push({ kind: 'error', msg: `navigate was called with \"${c.to}\". Pass the path /items as the first argument.` });` with `const path = c.to && typeof c.to === 'object' ? c.to.pathname : c.to;` and `if (path !== '/items') problems.push({ kind: 'error', msg: `navigate was called with ${JSON.stringify(c.to)}. Pass the path /items as the first argument.` });`. Results after the fix: 10 correct variants pass (standard, different local name with an arrow handler and import line, inline onClick arrow, arrow component, options object built in a const, export default, double quotes, and the To object form); the core misconceptions still fail: a push without replace ('does not replace the current entry yet'), navigate during render, onClick given save(), and replace given as the string 'true'. The only remaining pass of a wrong variant is the Rules of Hooks slip closed as a known limit (C2E-ERR-nav-03, C2S-ERR-nav-03). Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as navigation.cases.json (results after the fix in navigation.after.txt); the patched copy is not committed."
+    },
+    {
+      "findingId": "C2S-ERR-nav-03",
+      "decision": "reject-with-evidence",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified with rvariants.mjs: calling useNavigate inside save instead of at the top of SaveButton passes, because the page's useNavigate stub records calls wherever it is called. This is a wrong variant outside the activity's core misconceptions (navigating during render, and a push without the replace option), which both fail with clear messages. Per authoring/docs/html-artifact-contract.md §5 (Good-enough practice checks) rule 4 and authoring/docs/workflow.md §2.4, a request that the check grade another wrong variant beyond the core misconception is closed as reject-with-evidence. Known limit of the checker: a Hook called inside the event handler (Rules of Hooks slip) is not graded. Hint 1 of Activity 4 and the teaching ('Call useNavigate() at the top of the component') still teach the rule. Merged decision for C2E-ERR-nav-03 and C2S-ERR-nav-03."
+    },
+    {
+      "findingId": "C2S-ERR-nav-04",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/video-artifact.md",
+      "rationale": "Verified: video-artifact.md lines 15 and 46 say 'React Router 7 keeps Navigate and useNavigate but imports them from react-router'; the course baseline is React Router 8 (intake 8.4.0; live 8.5.3), which still imports both from react-router. No video.json carries the string. Fix: at lines 15 and 46 replace 'React Router 7 keeps Navigate and useNavigate but imports them from react-router' with 'React Router 8, which this course uses, keeps Navigate and useNavigate and imports them from react-router' (line 46 keeps its final period)."
+    },
+    {
+      "findingId": "C2S-ERR-nav-fresh",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/navigation/artifact.html",
+      "rationale": "Verified on the current bytes: the Sources disclosure says \"Official sources checked on 30 November 2026\", but authoring/evidence/react/effects-routing-and-rendering/navigation/sources.json records checkedAt and every retrievedAt as 2026-11-08 and authoring/catalog/react/effects-routing-and-rendering/navigation/topic.json has freshness.status \"unverified\" and checkedAt null. The finding holds. Fix (the critic's first option, already planned for this PR): no page text change. Before the PR, re-fetch every URL in this topic's sources.json on 2026-11-30, record the new retrievedAt and textSha256 values and checkedAt 2026-11-30 bound to the final artifact.html bytes, and update topic.json freshness (checkedAt, status and the first unverifiedItems entry, which still says \"fetched live on 2026-11-04\") to the same date, so the page line, sources.json and topic.json agree. If the re-fetch does not happen on 30 November 2026, change the disclosure to the date sources.json records instead."
+    }
+  ]
+}

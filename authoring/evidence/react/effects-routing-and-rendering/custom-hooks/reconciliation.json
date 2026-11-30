@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-react-err-reconciler (independent non-author reconciliation subagent, read-only)",
+  "reviewedPath": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+  "reviewedSha256": "f915a616d8688392449c9aca00034b90031f95a7834793ef29d4c0358e56a234",
+  "decisions": [
+    {
+      "findingId": "C2E-ERR-ch-01",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified with rvariants.mjs: a correct extraction that leaves the old useState line commented out in Bulb and Fan fails with 'Bulb or Fan still has its own useState. Move that into the Hook.', because the rule searches the raw source outside the Hook, comments included. This is the same comment-sensitive text-rule defect as lifting-state-up (C2E-ERR-lsu-01, C2S-ERR-lift-01); one merged fix for both pages: drop the text rule and rely on the behaviour probe, as html-artifact-contract §5 rule 3 prefers. Fix in Activity 3's evaluate: delete the line `if (/useState\\s*\\(/.test(outside) && useToggle) problems.push({ kind: 'error', msg: 'Bulb or Fan still has its own useState. Move that into the Hook.' });`. Keep the uses<2 rule and the behaviour probe. Results after the fix: 10 correct variants pass (array return with an updater, object return, arrow Hook with setOn(!on) and other names, Hook declared below App, default parameter, commented-out old useState lines, setter-based toggle with an inline arrow, import line); useCallback stays honestly 'outside this practice runtime'; the core misconception (state shared between callers: one call in App passed down, or a module-level value) fails on the behaviour probe; a Hook added while the components keep their own state still fails via 'useToggle should be called from both Bulb and Fan'. Known limit: a component that calls useToggle but still renders from a leftover useState of its own is no longer flagged. Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as custom-hooks.cases.json (results after the fix in custom-hooks.after.txt); the patched copy is not committed."
+    },
+    {
+      "findingId": "C2E-ERR-ch-02",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified: 'Hook' is used from Activity 1 on, and no earlier learner page in components-and-state or this module defines it (only runtime code mentions hook). Merged fix with C2S-ERR-hook-01 (same sentences): (1) Activity 1 teaching: replace 'Custom Hooks are new here, so guess; Activity 2 explains.' with 'React calls its built-in functions that start with <code>use</code>, such as <code>useState</code>, <strong>Hooks</strong>. Custom Hooks are new here, so guess; Activity 2 explains.' (2) Activity 2 teaching: replace 'A <strong>custom Hook</strong> is a function whose name starts with <code>use</code> and which calls other Hooks.' with 'A <strong>custom Hook</strong> is your own function whose name starts with <code>use</code> followed by a capital letter, such as <code>useOnlineStatus</code> below, and which calls other Hooks.' (3) Recap: replace 'A custom Hook is a function whose name starts with <code>use</code> and which calls other Hooks' with 'A custom Hook is a function whose name starts with <code>use</code> followed by a capital letter and which calls other Hooks'. Timing with every fix for this page applied: frozen estimator P50 8.16 minutes (803 words); worst path 8.16 + 3.33 = 11.49, under the 12-minute label; update topic.json minutes."
+    },
+    {
+      "findingId": "C2E-ERR-ch-03",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified: Activity 2's success text in PEP_ACTIVITIES[1].success says 'To share a value itself, you would lift state or use context instead.'; context is not taught in this module and Lifting state up is the last topic in topicOrder. Fix: replace it with 'To share one value instead, keep it in a parent component and pass it down as props.' (props are taught in components-and-state)."
+    },
+    {
+      "findingId": "C2E-ERR-ch-04",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified: three options name useState or useEffect and the correct one is the only option naming no Hook, so the keyword gives the answer away. Fix, keeping ids, values and key:2 (#a4-opt-1 stays correct at position C; #a4-opt-2 stays wrong, as qa-paths.json expects). Replace option text, then each explanation in both copies (.pep-explain and PEP_ACTIVITIES[3].why): #a4-opt-2 'Loading data with useState and useEffect' -> 'Loads a user's orders when the page opens', explanation 'It calls Hooks, so it has to be a Hook itself.' -> 'It needs state for the orders and an Effect to fetch them, so it calls Hooks and must be a Hook itself.'; #a4-opt-3 'Tracking window width with useState and useEffect' -> 'Keeps the window width up to date as the user resizes', explanation -> 'It needs state for the width and an Effect to listen for resizes, so it calls Hooks: a good fit for a custom Hook.'; #a4-opt-1 'Formatting a price as a currency string' -> 'Formats a price as a currency string', explanation -> 'It only turns its input into text, with no state and no Effect, so it calls no Hooks and a plain function is enough.'; #a4-opt-4 'Holding a form field value with useState' -> 'Remembers whether a menu is open between clicks', explanation 'It calls useState, so it has to be a Hook.' -> 'Remembering a value between renders needs useState, so it calls a Hook and must be a Hook itself.' Static text, both copies (noscript and data-static-alt): -> 'Static version: compare a helper that loads a user's orders when the page opens, one that keeps the window width up to date, one that formats a price as a currency string, and one that remembers whether a menu is open. Decide which one needs no state and no Effect, so calls no Hooks.' Options sit inside div.q, which the estimator skips; included in the 11.49 measurement."
+    },
+    {
+      "findingId": "C2S-ERR-hook-01",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified against react.dev/learn/reusing-logic-with-custom-hooks (fetched 2026-11-30): 'Hook names must start with use followed by a capital letter', repeated in its recap. The page says only 'starts with use'. Merged fix with C2E-ERR-ch-02: the Activity 2 teaching and the recap replacements given in that decision add 'followed by a capital letter'. Objective o1 ('whose name starts with use') is not wrong and may stay."
+    },
+    {
+      "findingId": "C2S-ERR-hook-fresh",
+      "decision": "accept",
+      "file": "react/effects-routing-and-rendering/custom-hooks/artifact.html",
+      "rationale": "Verified on the current bytes: the Sources disclosure says \"Official sources checked on 30 November 2026\", but authoring/evidence/react/effects-routing-and-rendering/custom-hooks/sources.json records checkedAt and every retrievedAt as 2026-11-08 and authoring/catalog/react/effects-routing-and-rendering/custom-hooks/topic.json has freshness.status \"unverified\" and checkedAt null. The finding holds. Fix (the critic's first option, already planned for this PR): no page text change. Before the PR, re-fetch every URL in this topic's sources.json on 2026-11-30, record the new retrievedAt and textSha256 values and checkedAt 2026-11-30 bound to the final artifact.html bytes, and update topic.json freshness (checkedAt, status and the first unverifiedItems entry, which still says \"fetched live on 2026-11-04\") to the same date, so the page line, sources.json and topic.json agree. If the re-fetch does not happen on 30 November 2026, change the disclosure to the date sources.json records instead."
+    }
+  ]
+}
