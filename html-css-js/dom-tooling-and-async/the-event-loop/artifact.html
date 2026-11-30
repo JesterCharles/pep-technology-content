@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- First draft: unreviewed. Not final, not green, not upload-safe, not published. Education and JavaScript SME review are still pending. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +8,8 @@
 <meta name="pep:module" content="dom-tooling-and-async">
 <meta name="pep:topic" content="The event loop">
 <meta name="pep:topic-id" content="the-event-loop">
-<meta name="pep:budget-minutes" content="10">
+<meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/html-css-js/dom-tooling-and-async/the-event-loop/sources.json">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <style>
 :root {
   color-scheme: light dark;
@@ -454,106 +452,180 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 @media print { .is-enhanced .pep-static { display: block !important; } }
 .pep-editor > .pep-static { margin: 0; border: 0; border-top: 1px solid var(--pep-line); border-radius: 0; }
 
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="10">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
 <header class="pep-topicbar">
 <h1 id="page-title">The event loop</h1>
-<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 10 min · <span id="progress">0 of 5 complete</span></span>
+<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 11 min · <span id="progress">0 of 5 complete</span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="pep-objectives-body">Objectives</summary>
+<summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="pep-objectives-body"><ul><li>Predict the output order of synchronous code, promise callbacks and setTimeout callbacks</li><li>Explain why a long synchronous task freezes the page</li></ul></div>
 </details>
-<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <div class="pep-progress" id="pep-segments" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
-<nav aria-label="Activities" class="pep-noprint"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Activity 1</span></a></li>
-<li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Activity 2</span></a></li>
-<li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Activity 3</span></a></li>
-<li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-step__n">4</span><span>Activity 4</span></a></li>
-<li><a class="pep-step" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-step__n">5</span><span>Activity 5</span></a></li>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+<li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess the order of timers and promises</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Step through the event loop</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Make callbacks log in a required order</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Freeze a page, then keep it responsive</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Review an async fix for a frozen page</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 5: Predict the order of mixed callbacks</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess the order of timers and promises</h2>
 <div data-pep-teaching>
-<p>This mixes a timer, a promise and plain code. Commit to an order.</p>
+<p>This has not been taught yet, so make your best guess. <code>setTimeout(fn, 0)</code> asks the browser to call <code>fn</code> after 0 milliseconds. The code mixes that timer, a promise and plain code.</p>
 <pre class="pep-code"><code>console.log(&quot;1&quot;);
 setTimeout(() =&gt; console.log(&quot;2&quot;), 0);
 Promise.resolve().then(() =&gt; console.log(&quot;3&quot;));
 console.log(&quot;4&quot;);</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-1">
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You locked in a prediction and read every explanation.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-1" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">Four lines mix plain code, a timer and a promise. In what order do the four numbers print?</p>
 <ol class="pep-task-steps"><li>Trace the code and decide the order of the four numbers.</li><li>Select the matching option.</li><li>Press <strong>Lock in prediction</strong> and read each explanation.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
-<ul><li>You locked in a prediction and read every explanation.</li></ul>
-</section>
 <div data-interaction="predict">
 <fieldset class="pep-options"><legend class="pep-legend">What order is printed?</legend>
 <label class="pep-option">
-<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text">1 4 3 2<span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text">1 2 3 4<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text">1 4 2 3<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-4" value="3">
-<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__key" aria-hidden="true">C</span>
 <span class="pep-option__text">1 3 2 4<span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__text">1 4 3 2<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 </fieldset>
 
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What order is printed?</p><ul><li>1 4 3 2: <strong>correct.</strong> Plain code runs first. Then all promise callbacks run, and only then the timer callback, even with a 0 ms delay.</li><li>1 2 3 4: not correct. That is top-to-bottom order, but the two callbacks must wait for the plain code to finish.</li><li>1 4 2 3: not correct. This has the plain code right, but promise callbacks run before timer callbacks.</li><li>1 3 2 4: not correct. No callback can interrupt the plain code, so <code>4</code> must come before them.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What order is printed?</p><ul><li>1 2 3 4: not correct. That is top-to-bottom order, but the two callbacks must wait for the plain code to finish.</li><li>1 4 2 3: not correct. This has the plain code right, but promise callbacks run before timer callbacks.</li><li>1 3 2 4: not correct. No callback can interrupt the plain code, so <code>4</code> must come before them.</li><li>1 4 3 2: <strong>correct.</strong> Plain code runs first. Then all promise callbacks run, and only then the timer callback, even with a 0 ms delay.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit>Lock in prediction</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
-
 </section>
 
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 5: Step through the event loop</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Step through the event loop</h2>
 <div data-pep-teaching>
-<p>JavaScript on a page runs on one main thread. The <strong>call stack</strong> holds what is running now. Timer callbacks and events wait in a <strong>task queue</strong>, and promise callbacks wait in the <strong>microtask queue</strong>.</p>
+<p>JavaScript on a page runs on one main thread: one line of work that does one thing at a time. The <strong>call stack</strong> holds what is running now. Timer callbacks and events wait in a <strong>task queue</strong>, and promise callbacks wait in the <strong>microtask queue</strong>.</p>
 <p>The rule: run a task to completion, then drain <strong>all</strong> microtasks, then let the browser render if it needs to, then take the next task. Nothing interrupts running code.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You stepped to the end and saw the microtask run before the timer callback.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="model">
 <div id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In the model, press <strong>Step</strong> and read the note under the buttons after each one.</li><li>Watch where each callback waits, and which queue empties first.</li><li>Keep stepping until the program ends, then press <strong>Check what I covered</strong>. This is a simplified model of the real browser loop.</li></ol>
+<p class="pep-task-lead">Step through the same program and watch where each callback waits before it runs.</p>
+<ol class="pep-task-steps"><li>In the stepper below, press <strong>Step</strong> and read the note under the buttons after each one.</li><li>Watch where each callback waits, and which queue empties first.</li><li>Keep stepping until the program ends, then press <strong>Check what I covered</strong>. The stepper is a simplified picture of the real browser loop.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary>
 <div class="pep-hint__body">
@@ -563,10 +635,6 @@ console.log(&quot;4&quot;);</code></pre>
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li>You stepped to the end and saw the microtask run before the timer callback.</li></ul>
-</section>
 <div class="pep-lab" data-interaction="explore">
 <pre class="pep-code"><code id="a2-code"></code></pre>
 <div class="pep-queues">
@@ -584,26 +652,31 @@ console.log(&quot;4&quot;);</code></pre>
 </div>
 <div class="pep-actions pep-needs-js"><button class="pep-btn pep-btn--primary" type="button" id="a2-finish" data-pep-finish data-pep-submit>Check what I covered</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
-<noscript data-pep-no-js data-section-skip><p>This model needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
-</div>
-</div>
-
+<noscript data-pep-no-js data-section-skip><p>This simulator needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
 <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 5: Produce a required order</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Make callbacks log in a required order</h2>
 <div data-pep-teaching>
-<p>You can now predict order by asking where each callback waits. Plain code finishes first, then every microtask, then one task at a time. A microtask queued during a microtask runs before any task, so endless microtasks would starve the page.</p>
-
+<p>You can now predict order by asking where each callback waits. Plain code finishes first, then every microtask, then one task at a time. A microtask queued during a microtask runs before any task, so endless microtasks would starve the page.</p><pre class="pep-code"><code>setTimeout(() =&gt; console.log(&quot;later&quot;), 0);        // a task
+Promise.resolve().then(() =&gt; console.log(&quot;soon&quot;)); // a microtask</code></pre>
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li><strong>Output</strong> reads <code>start</code>, <code>end</code>, <code>promise</code>, <code>timeout</code>.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="setTimeout">
 <div id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Add a timer callback and a promise callback so the output comes out in exactly the order the ticket asks for.</p>
 <ol class="pep-task-steps"><li>In <code>order.js</code>, add a timer callback that logs <code>timeout</code>, and a promise callback that logs <code>promise</code>.</li><li>Keep the two existing lines as they are. Add yours between them.</li><li>Press <strong>Run</strong>. This is the real engine: <strong>Output</strong> should read <code>start</code>, <code>end</code>, <code>promise</code>, <code>timeout</code>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary>
@@ -614,10 +687,6 @@ console.log(&quot;4&quot;);</code></pre>
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li><strong>Output</strong> reads <code>start</code>, <code>end</code>, <code>promise</code>, <code>timeout</code>.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="3">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a3-file-1">order.js</button></div>
@@ -645,32 +714,40 @@ console.log(&quot;end&quot;);</textarea></div>
 // Add your two callbacks here.
 
 console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4 of 5: Freeze the page for real</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Freeze a page, then keep it responsive</h2>
 <div data-pep-teaching>
 <p>Because one thread does everything, long synchronous work blocks the event loop. No timers run, no clicks are handled and nothing paints until it ends.</p>
-<p>Splitting work into small pieces with <code>setTimeout</code> lets the loop breathe between chunks. Heavy calculations can also move to a Web Worker. <code>async</code> alone does not help: code with no <code>await</code> still runs without a break.</p>
+<p>Splitting work into small pieces with <code>setTimeout</code> lets the loop breathe between chunks. Heavy calculations can also move to a Web Worker: a separate background thread that runs a script but cannot touch the page. <code>async</code> alone does not help: code with no <code>await</code> still runs without a break.</p>
 
 </div>
-<section data-pep-where-fits aria-labelledby="where-fits-4">
-<h2 id="where-fits-4">Where this fits</h2>
-<p data-pep-fit-decision><strong>Decision:</strong> Handle slow work on the page.</p>
-<p data-pep-fit-good><strong>Good fit:</strong> Split work into chunks when the total is modest and each chunk is short.</p>
-<p data-pep-fit-boundary><strong>Choose something else when:</strong> The computation is large or continuous. A Web Worker moves it off the main thread entirely.</p>
+<section data-pep-where-fits aria-labelledby="on-the-job-4">
+<h2 id="on-the-job-4">On the job</h2>
+<p data-pep-fit-decision><strong>Decision:</strong> Split this slow work into chunks, or move it off the page's thread?</p>
+<p data-pep-fit-good><strong>Use it when:</strong> The total work is modest and each piece is short: split it with <code>setTimeout</code>, so clicks and painting happen between chunks.</p>
+<p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The computation is large or continuous, such as parsing a huge file; move it to a Web Worker, which runs on its own thread, instead.</p>
+<p data-pep-fit-work><strong>At work:</strong> Bug reports such as “the page freezes when I export the report” or “typing lags in the search box” usually trace back to long synchronous work on the main thread.</p>
+<p data-pep-fit-interview><strong>In interviews:</strong> Expect “explain the event loop”, often with a snippet asking whether a <code>setTimeout</code> callback or a promise callback prints first.</p>
 </section>
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-4">
+<h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You measured a long gap when blocking, and a short one when chunking.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="model">
 <div id="task-4" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In the model, watch the ticker, then press <strong>Block for 1.2 seconds</strong>. The whole page really does freeze.</li><li>Read the longest gap between ticks.</li><li>Press <strong>Same work in chunks</strong> and compare the gap. When you have run both, press <strong>Check what I covered</strong>.</li></ol>
+<p class="pep-task-lead">Watch a ticking timer while the page does slow work, first all at once and then in chunks.</p>
+<ol class="pep-task-steps"><li>In the panel below, watch the ticker, then press <strong>Block for 1.2 seconds</strong>. The whole page really does freeze.</li><li>Read the longest gap between ticks.</li><li>Press <strong>Same work in chunks</strong> and compare the gap. When you have run both, press <strong>Check what I covered</strong>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary>
 <div class="pep-hint__body">
@@ -680,10 +757,6 @@ console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: o
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-4">
-<h3 id="checks-4">What success looks like</h3>
-<ul><li>You measured a long gap when blocking, and a short one when chunking.</li></ul>
-</section>
 <div class="pep-lab" data-interaction="explore">
 <div class="pep-box"><div class="pep-box__label">Timer ticking every 50 ms</div><div id="a4-tick" class="pep-readout">0</div></div>
 <div class="pep-row">
@@ -695,17 +768,18 @@ console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: o
 </div>
 <div class="pep-actions pep-needs-js"><button class="pep-btn pep-btn--primary" type="button" id="a4-finish" data-pep-finish data-pep-submit>Check what I covered</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
-<noscript data-pep-no-js data-section-skip><p>This model needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
-</div>
-</div>
-
+<noscript data-pep-no-js data-section-skip><p>This simulator needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
 <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5 of 5: Apply it: an async fix that does not help</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Review an async fix for a frozen page</h2>
 <div data-pep-teaching>
 <p>A click handler freezes the page for five seconds while it totals a large report. A teammate &quot;fixes&quot; it like this.</p>
 <pre class="pep-code"><code>async function totalReport(rows) {
@@ -717,36 +791,35 @@ console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: o
 }</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-5">
+<h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You rated your confidence before feedback.</li><li>You can say what actually yields to the event loop.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-5" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">A teammate marked a slow report function <code>async</code> to stop a five-second freeze. Does that fix it?</p>
 <ol class="pep-task-steps"><li>Decide whether anything in this function yields to the event loop.</li><li>Select the correct assessment.</li><li>Rate how sure you are, then press <strong>Check answer</strong>. You get one retry, then the answer is shown.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-5">
-<h3 id="checks-5">What success looks like</h3>
-<ul><li>You rated your confidence before feedback.</li><li>You can say what actually yields to the event loop.</li></ul>
-</section>
 <div data-interaction="mcq" data-confidence>
 <fieldset class="pep-options"><legend class="pep-legend">Does this stop the freeze?</legend>
 <label class="pep-option">
-<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text">No. With no <code>await</code>, the loop runs start to finish in one go, so the page still freezes<span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text">Yes. <code>async</code> functions run on a background thread<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text">Yes, because it returns a promise<span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__text">No: with no <code>await</code>, the loop never pauses<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
@@ -757,18 +830,20 @@ console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: o
 </label>
 </fieldset>
 <fieldset class="pep-confidence"><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-1" value="Guessing"> Guessing</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-2" value="Fairly sure"> Fairly sure</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-3" value="Certain"> Certain</label></div></fieldset>
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>Does this stop the freeze?</p><ul><li>No. With no <code>await</code>, the loop runs start to finish in one go, so the page still freezes: <strong>correct.</strong> <code>async</code> only changes what the function returns. Yield with chunks and <code>setTimeout</code>, or move the work to a Web Worker.</li><li>Yes. <code>async</code> functions run on a background thread: not correct. JavaScript runs them on the main thread. <code>async</code> adds no threads.</li><li>Yes, because it returns a promise: not correct. The promise comes back only after the synchronous loop has finished.</li><li>No, because <code>async</code> functions cannot contain loops: not correct. They can. The problem is that nothing here gives way to the loop.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>Does this stop the freeze?</p><ul><li>Yes. <code>async</code> functions run on a background thread: not correct. JavaScript runs them on the main thread. <code>async</code> adds no threads.</li><li>Yes, because it returns a promise: not correct. The promise comes back only after the synchronous loop has finished.</li><li>No: with no <code>await</code>, the loop never pauses: <strong>correct.</strong> <code>async</code> only changes what the function returns. Yield with chunks and <code>setTimeout</code>, or move the work to a Web Worker.</li><li>No, because <code>async</code> functions cannot contain loops: not correct. They can. The problem is that nothing here gives way to the loop.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a5-check" data-pep-submit>Check answer</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
-<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button class="pep-btn" type="button" id="previous-activity" data-pep-previous>Previous activity</button>
 <button class="pep-btn pep-btn--primary" type="button" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -781,10 +856,10 @@ console.log(&quot;end&quot;);</code></pre><p>Supported in the practice editor: o
 
 <details class="pep-optional pep-sources" data-pep-sources data-section-skip>
 <summary><span>Sources and review date</span><span class="pep-optional__cue">Optional</span></summary>
-<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide" rel="noopener">MDN: Using microtasks</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model" rel="noopener">MDN: JavaScript execution model</a>, retrieved 2026-11-04</li><li><a href="https://html.spec.whatwg.org/multipage/webappapis.html" rel="noopener">WHATWG HTML: Web application APIs</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04; independent review pending.</p></div>
+<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide" rel="noopener">MDN: Using microtasks</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model" rel="noopener">MDN: JavaScript execution model</a>, retrieved 2026-11-04</li><li><a href="https://html.spec.whatwg.org/multipage/webappapis.html" rel="noopener">WHATWG HTML: Web application APIs</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
-<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"There is a precise rule behind that order. Step through it next.","options":[{"ok":true,"why":"Plain code runs first. Then all promise callbacks run, and only then the timer callback, even with a 0 ms delay."},{"ok":false,"why":"That is top-to-bottom order, but the two callbacks must wait for the plain code to finish."},{"ok":false,"why":"This has the plain code right, but promise callbacks run before timer callbacks."},{"ok":false,"why":"No callback can interrupt the plain code, so `4` must come before them."}]},{"type":"lab","key":"a2","explore":true},{"type":"code","key":"a3","stage":false,"docMode":null,"capture":[],"modules":false,"settled":"Use `setTimeout` for a task, and `Promise.resolve().then` for a microtask. The queues decide the order, not the order of your lines."},{"type":"lab","key":"a4","explore":true},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":true,"why":"`async` only changes what the function returns. Yield with chunks and `setTimeout`, or move the work to a Web Worker."},{"ok":false,"why":"JavaScript runs them on the main thread. `async` adds no threads."},{"ok":false,"why":"The promise comes back only after the synchronous loop has finished."},{"ok":false,"why":"They can. The problem is that nothing here gives way to the loop."}]}]}</script>
+<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"There is a precise rule behind that order. Step through it next.","options":[{"ok":false,"why":"That is top-to-bottom order, but the two callbacks must wait for the plain code to finish."},{"ok":false,"why":"This has the plain code right, but promise callbacks run before timer callbacks."},{"ok":false,"why":"No callback can interrupt the plain code, so `4` must come before them."},{"ok":true,"why":"Plain code runs first. Then all promise callbacks run, and only then the timer callback, even with a 0 ms delay."}]},{"type":"lab","key":"a2","explore":true},{"type":"code","key":"a3","stage":false,"docMode":null,"capture":[],"modules":false,"settled":"Use `setTimeout` for a task, and `Promise.resolve().then` for a microtask. The queues decide the order, not the order of your lines."},{"type":"lab","key":"a4","explore":true},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"JavaScript runs them on the main thread. `async` adds no threads."},{"ok":false,"why":"The promise comes back only after the synchronous loop has finished."},{"ok":true,"why":"`async` only changes what the function returns. Yield with chunks and `setTimeout`, or move the work to a Web Worker."},{"ok":false,"why":"They can. The problem is that nothing here gives way to the loop."}]}]}</script>
 <script>
 window.PEP_FN = {
   a2: { lab: (api) => {
@@ -822,7 +897,7 @@ window.PEP_FN = {
   a3: { check: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
         const code = r.sources['order.js'];
-        if (!/setTimeout\s*\(/.test(code) || !/\.then\s*\(/.test(code)) return { ok: false, msg: 'Use both a `setTimeout` callback and a promise `then` callback.' };
+        if (!/setTimeout\s*\(/.test(code) || !/\.then\s*\(|\bawait\b|queueMicrotask\s*\(/.test(code)) return { ok: false, msg: 'Use both a `setTimeout` callback and a promise `then` callback.' };
         if (r.lines.join() !== 'start,end,promise,timeout') return { ok: false, msg: `Expected start, end, promise, timeout. You got ${r.lines.join(', ')}.` };
         return { ok: true, msg: 'The real engine confirms it: plain code, then the microtask, then the task.' };
       } },
@@ -902,7 +977,7 @@ window.PEP_FN = {
       } else target.append(document.createTextNode(part));
     });
   }
-  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Settled, not correct', info: 'Note' };
+  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Not passed this time', info: 'Note' };
   function setFeedback(i, kind, text, word) {
     const box = $('[data-pep-feedback]', activities[i]);
     if (!kind) { box.replaceChildren(); box.className = 'pep-feedback'; return; }
@@ -980,16 +1055,22 @@ window.PEP_FN = {
     renderActivity(current);
     if (i + 1 === current && document.activeElement && document.activeElement.disabled && !next.disabled) next.focus();
   }
-  function attempt(i, ok, okText, retryText, settledText) {
+  function attempt(i, ok, okText, retryText, settledText, word) {
     const s = state[i];
     s.attempts += 1;
     if (ok) complete(i, 1, 'success', okText);
     else if (s.attempts >= 2) settleMiss(i, settledText);
-    else { reflect(i); setFeedback(i, 'danger', retryText); }
+    else { reflect(i); setFeedback(i, word ? 'warning' : 'danger', retryText, word); }
     return s.settled;
   }
 
   /* ---------- multiple choice ---------- */
+  function calibrate(right, level) {
+    if (right) return level === 'Guessing' ? ' You were guessing, so read the reason again and make it your own.' : ' Your confidence matched your answer.';
+    if (level === 'Certain') return ' You were certain, so something here works differently from what you expected: worth a second look at this activity\'s teaching.';
+    if (level === 'Fairly sure') return ' You were fairly sure; the teaching for this activity shows what to check.';
+    return ' You were guessing, so the teaching for this activity is the place to look.';
+  }
   function setupMcq(i, a, def) {
     const options = $$('.pep-option', a);
     const inputs = options.map((o) => $('input', o));
@@ -1027,9 +1108,9 @@ window.PEP_FN = {
       const settledNow = state[i].attempts + 1 >= 2 || opt.ok;
       if (settledNow) reveal(pick);
       attempt(i, Boolean(opt.ok),
-        `${opt.why} You rated this: ${conf.value}.`,
+        `${opt.why}${calibrate(true, conf.value)}`,
         `${opt.why} One retry remains; choose again.`,
-        `${opt.why} The answer is now marked and every option is explained. You rated this: ${conf.value}.`);
+        `${opt.why} The answer is now marked and every option is explained.${calibrate(false, conf.value)}`);
     });
     return {
       reset() {
@@ -1411,10 +1492,10 @@ window.PEP_FN = {
       }
       const s = state[i];
       if (s.settled) {
-        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your last edit counts.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already settled, so you can keep practising.'; }
+        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your latest edit passes.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already finished, so you can keep practising.'; }
         return;
       }
-      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} One retry counts; edit and run again.`, `${verdict.msg} ${def.settled}`);
+      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} You have one more try; edit and run again.`, `${verdict.msg} ${def.settled}`, verdict.near ? 'Almost' : undefined);
       status.textContent = verdict.ok ? 'Run finished. Checks passed.' : 'Run finished. Checks not met yet.';
     });
     resetCode.addEventListener('click', () => {
@@ -1568,6 +1649,57 @@ window.PEP_FN = {
   renderActivity(requested <= unlocked ? requested : 1, 'replace');
 })();
 
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
+})();
 </script>
 </body>
 </html>

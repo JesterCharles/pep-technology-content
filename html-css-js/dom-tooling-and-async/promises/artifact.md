@@ -8,7 +8,7 @@
 
 ## Teaching
 
-This promise is already fulfilled when `then` is called. Predict the order anyway.
+This has not been taught yet, so make your best guess. A promise is an object that stands for a result that may arrive later. `Promise.resolve(1)` makes one that already holds `1`, and `p.then(fn)` asks for `fn` to be called with that value.
 
 ```
 const p = Promise.resolve(1);
@@ -16,7 +16,7 @@ p.then((v) => console.log("value", v));
 console.log("after");
 ```
 
-A promise stands for a result that may not exist yet. It starts pending, then settles once as either fulfilled with a value or rejected with a reason. Once settled, it never changes.
+A promise stands for a result that may not exist yet. It starts pending, then settles (finishes) once as either fulfilled with a value or rejected with a reason. Once settled, it never changes.
 
 `then` registers what to do on fulfilment, and `catch` what to do on rejection. A Java developer can think of `CompletableFuture`, without blocking `get()` calls.
 
@@ -30,6 +30,8 @@ load()
 ```
 
 A rejection skips ahead to the next `catch`, and a thrown error inside `then` becomes a rejection too. Without a `catch`, you get an unhandled rejection.
+
+A missing final `catch` is a common review comment.
 
 `Promise.all` takes promises and returns one. It fulfills with an array of results in input order, not completion order, once all have fulfilled. It rejects as soon as any one rejects, with that reason. The others still run, but their results are ignored.
 
@@ -51,12 +53,12 @@ A promise is pending, then settles once as fulfilled or rejected. `then` returns
 
 What is printed, in order?
 
-- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even for a settled promise. It waits until the current code has finished.
 - `value 1`, then `after`: not correct. That treats `then` as a direct call. Callbacks are always delayed, so behavior stays consistent.
+- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even when the promise already holds its value. It waits until the current code has finished.
 - Only `after`: not correct. The callback does run, once the current code finishes.
-- It throws, because the promise has already finished: not correct. Attaching handlers to a settled promise works fine.
+- It throws, because the promise has already finished: not correct. Attaching handlers to a promise that has already finished works fine.
 
-Where to act: The three buttons at the top of the model.
+Where to act: The three buttons at the top of the promise panel.
 
 Next step: Settling a promise twice is the interesting case, so press a second settle button before creating a new promise.
 
@@ -84,10 +86,10 @@ With no failures, Promise.all gives results in input order after about 300 ms. I
 
 What happens?
 
-- The `catch` runs at about 100 ms. `slow` still finishes, but its result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
 - The `catch` runs at about 300 ms, after both have finished: not correct. That is how `allSettled` waits. `Promise.all` rejects right away.
 - The `then` runs with `slow`'s value and `undefined`: not correct. Any rejection rejects the whole `Promise.all`, so `then` does not run.
 - Rejecting `fast` cancels `slow` immediately: not correct. A plain promise has no cancellation. The work continues.
+- The `catch` runs at about 100 ms; `slow`'s result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
 
 ```
 task()
@@ -102,7 +104,7 @@ Promise.allSettled([a(), b()]); // every outcome
 - MDN: Using promises, retrieved 2026-11-04
 - MDN: Promise, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -112,10 +114,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What is printed, in order?
 
-- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even for a settled promise. It waits until the current code has finished.
 - `value 1`, then `after`: not correct. That treats `then` as a direct call. Callbacks are always delayed, so behavior stays consistent.
+- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even when the promise already holds its value. It waits until the current code has finished.
 - Only `after`: not correct. The callback does run, once the current code finishes.
-- It throws, because the promise has already finished: not correct. Attaching handlers to a settled promise works fine.
+- It throws, because the promise has already finished: not correct. Attaching handlers to a promise that has already finished works fine.
 
 ### explore
 
@@ -141,7 +143,7 @@ With no failures, Promise.all gives results in input order after about 300 ms. I
 
 What happens?
 
-- The `catch` runs at about 100 ms. `slow` still finishes, but its result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
 - The `catch` runs at about 300 ms, after both have finished: not correct. That is how `allSettled` waits. `Promise.all` rejects right away.
 - The `then` runs with `slow`'s value and `undefined`: not correct. Any rejection rejects the whole `Promise.all`, so `then` does not run.
 - Rejecting `fast` cancels `slow` immediately: not correct. A plain promise has no cancellation. The work continues.
+- The `catch` runs at about 100 ms; `slow`'s result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
