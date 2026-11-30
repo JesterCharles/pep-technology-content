@@ -8,7 +8,7 @@
 
 ## Teaching
 
-In Java a method is not a value you can assign to a variable directly. Predict what JavaScript does here.
+In Java a method is not a value you can assign to a variable directly. JavaScript has not been explained yet on this point, so guess what it does here.
 
 ```
 function shout(text) {
@@ -21,13 +21,16 @@ console.log(speak("hi"), typeof speak);
 A function is a value, so you can store it in a variable or pass it to another function. A function passed in this way is a callback: the receiver decides when to call it.
 
 ```
-const square = function (n) {
-  return n * n;
-};
-[1, 2].map(square); // pass it, no parentheses
+function applyOnce(fn, start) { return fn(start); }
+const square = function (n) { return n * n; };
+console.log(applyOnce(square, 3)); // 9: applyOnce calls square
 ```
 
+A function written after `=` like `square` is a function expression.
+
 Writing `square` hands over the function. Writing `square(3)` calls it now and hands over the result. Mixing these up is the most common callback bug.
+
+Timers and click handlers take callbacks this way. Passing `handle()` where `handle` was meant is a bug reviewers catch often.
 
 An arrow function is a shorter function expression. The parameters come first, then `=>`, then the body.
 
@@ -36,13 +39,18 @@ const add = (a, b) => a + b;        // concise: returns a + b
 const log = (msg) => { console.log(msg); }; // block: no return value
 ```
 
-A concise body has no braces and returns its expression automatically. With braces you must write `return` yourself. To return an object literal concisely, wrap it in parentheses. Arrow functions also have no `this` of their own, which matters when you write methods later.
+A concise body has no braces and returns its expression automatically. With braces you must write `return` yourself. To return an object concisely, wrap it in parentheses: `() => ({ ok: true })`.
+
+```
+const half = function (n) { return n / 2; }; // before
+const half = (n) => n / 2;                   // after
+```
 
 The function receiving your callback decides when it runs. Synchronous callbacks run during the call, before the next line: `forEach`, `map` and `sort` work this way.
 
 Asynchronous callbacks run later, after the current code has finished. `setTimeout` runs its callback after a delay of at least the time given, even 0, and an event listener runs when the event happens, perhaps never.
 
-Put both kinds of callback together. Trace this program line by line.
+A teammate expected this script to log A B C D. Interviewers show snippets like it too. Trace it line by line.
 
 ```
 console.log("A");
@@ -59,10 +67,10 @@ Functions are values: store them, pass them, return them. Pass a function by nam
 
 What does line 5 print?
 
-- `HI function`: correct. Without parentheses, `shout` is the function itself. `speak` now refers to it, so calling `speak` runs the same code.
 - `HI string`: not correct. `typeof` is asked about `speak`, which holds a function, not the string it returned.
 - It throws, because `shout` was called with no argument: not correct. Line 4 does not call anything. Calling needs parentheses.
 - `undefined function`: not correct. `shout` returns a value, and `speak` is the same function, so the call returns `HI`.
+- `HI function`: correct. Without parentheses, `shout` is the function itself. `speak` now refers to it, so calling `speak` runs the same code.
 
 Where to act: The `result` line.
 
@@ -97,8 +105,8 @@ Next step: Consider what the current code must finish first. A delay of zero doe
 
 What order do the letters print in?
 
-- A C D B: correct. The `forEach` callback runs during its call. The timer callback must wait until all current code has finished, even with a 0 ms delay.
 - A B C D: not correct. This treats the timer as running immediately. A 0 ms timer still waits for the current code to finish.
+- A C D B: correct. The `forEach` callback runs during its call. The timer callback must wait until all current code has finished, even with a 0 ms delay.
 - A D C B: not correct. This treats `forEach` as delayed, but it calls back before it returns.
 - B A C D: not correct. Nothing can run before line 1, and the timer has not even been set until line 2.
 
@@ -116,7 +124,7 @@ list.map(f(1)); // bug: passes the result of calling it
 - MDN: Functions guide, retrieved 2026-11-04
 - MDN: Arrow function expressions, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -126,10 +134,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does line 5 print?
 
-- `HI function`: correct. Without parentheses, `shout` is the function itself. `speak` now refers to it, so calling `speak` runs the same code.
 - `HI string`: not correct. `typeof` is asked about `speak`, which holds a function, not the string it returned.
 - It throws, because `shout` was called with no argument: not correct. Line 4 does not call anything. Calling needs parentheses.
 - `undefined function`: not correct. `shout` returns a value, and `speak` is the same function, so the call returns `HI`.
+- `HI function`: correct. Without parentheses, `shout` is the function itself. `speak` now refers to it, so calling `speak` runs the same code.
 
 ### terminal
 
@@ -158,7 +166,7 @@ Rewrite each function expression using an arrow, keeping only the returned expre
 
 What order do the letters print in?
 
-- A C D B: correct. The `forEach` callback runs during its call. The timer callback must wait until all current code has finished, even with a 0 ms delay.
 - A B C D: not correct. This treats the timer as running immediately. A 0 ms timer still waits for the current code to finish.
+- A C D B: correct. The `forEach` callback runs during its call. The timer callback must wait until all current code has finished, even with a 0 ms delay.
 - A D C B: not correct. This treats `forEach` as delayed, but it calls back before it returns.
 - B A C D: not correct. Nothing can run before line 1, and the timer has not even been set until line 2.

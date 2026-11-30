@@ -8,7 +8,7 @@
 
 ## Teaching
 
-`makeCounter` has already returned when `a` is called. Predict whether its `count` is still around.
+This has not been explained yet, so guess. In Java, a lambda may only use local variables that never change. Here `makeCounter` has already returned when `a` is called: is its `count` still around?
 
 ```
 function makeCounter() {
@@ -40,13 +40,30 @@ function price(base) {
 // line C
 ```
 
+Reading a name a line cannot see throws a `ReferenceError`, one of the errors you will meet most in the browser console.
+
 A closure is a function plus access to the variables around where it was created. They stay alive as long as the function does.
 
 That gives you private state with no class: code outside cannot read the variable, only call the function that uses it. Each call to the outer function creates new variables, so results are independent.
 
-Loops create callbacks that run later, so which `i` do they remember? With `let`, each pass of a `for` loop gets a new binding of `i`, and each callback closes over its own. With `var`, there is one function-wide `i`, so all the callbacks share it and see its final value.
+Activity 1's counter, now counting by a chosen step:
 
-You attach a handler to each button in a loop, a very common use of closures.
+```
+function makeCounter(step) {
+  let count = 0; // one private count per makeCounter call
+  return () => {
+    count += step;
+    return count;
+  };
+}
+const byTwo = makeCounter(2);
+byTwo(); // 2
+byTwo(); // 4
+```
+
+Loops create callbacks that run later, so which `i` do they remember? With `let`, each pass of a `for` loop gets a new binding (a fresh variable) of `i`, and each callback closes over its own. With `var`, there is one function-wide `i`, so all the callbacks share it and see its final value.
+
+A teammate attaches a click handler to each button in a loop, a very common use of closures. `document.querySelectorAll("button")` finds every button on the page, and `addEventListener` runs the arrow function on each click.
 
 ```
 const buttons = document.querySelectorAll("button");
@@ -65,10 +82,10 @@ Name lookups go outward from a line through its blocks, its function and the mod
 
 What does the last line print?
 
-- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
 - `1 1`: not correct. That would mean `count` resets on every call to the returned function. It is created once per `makeCounter` call.
 - `3 4`: not correct. That would mean `a` and `b` share one `count`. Each `makeCounter` call makes a new one.
 - It throws, because `count` no longer exists: not correct. In Java terms you might expect the local to be gone. Here the function keeps it alive.
+- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
 
 Where to act: The row naming `note`.
 
@@ -106,9 +123,9 @@ With let, each pass has its own i, so the callbacks print 0 1 2. With var, there
 
 What is logged when the second button is clicked?
 
-- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
 - `clicked 3`: not correct. That is the shared-variable result you get from `var`, not `let`.
 - `clicked 2`: not correct. Indexes start at 0, so the second button is index 1.
+- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
 - A ReferenceError, because the loop has ended: not correct. The closure keeps its binding alive after the loop ends.
 
 ```
@@ -123,7 +140,7 @@ function makeThing() {
 - MDN: Scope, retrieved 2026-11-04
 - MDN: Closures, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -133,10 +150,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does the last line print?
 
-- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
 - `1 1`: not correct. That would mean `count` resets on every call to the returned function. It is created once per `makeCounter` call.
 - `3 4`: not correct. That would mean `a` and `b` share one `count`. Each `makeCounter` call makes a new one.
 - It throws, because `count` no longer exists: not correct. In Java terms you might expect the local to be gone. Here the function keeps it alive.
+- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
 
 ### explore
 
@@ -166,7 +183,7 @@ With let, each pass has its own i, so the callbacks print 0 1 2. With var, there
 
 What is logged when the second button is clicked?
 
-- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
 - `clicked 3`: not correct. That is the shared-variable result you get from `var`, not `let`.
 - `clicked 2`: not correct. Indexes start at 0, so the second button is index 1.
+- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
 - A ReferenceError, because the loop has ended: not correct. The closure keeps its binding alive after the loop ends.

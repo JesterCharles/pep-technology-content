@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Think about Java streams, then predict what this prints.
+Not explained yet, so guess from Java streams: `map` calls the arrow function once per item.
 
 ```
 const prices = [1, 2];
@@ -18,20 +18,23 @@ console.log(prices, doubled);
 
 An object literal groups named values, with no class needed: `{ name: "Mug", price: 8 }`. Read a property with a dot, `item.price`, or with brackets when the key is in a variable, `item[key]`. A missing property gives `undefined` rather than an error.
 
-Arrays hold any values and are zero-indexed, and `length` gives the count. API data usually arrives as an array of objects, so combine both: `cart[0].price`.
+Arrays hold any values and are zero-indexed, and `length` gives the count. API data usually arrives as an array of objects, as below.
 
 ```
-const last = cart[cart.length - 1];
+const team = [{ name: "Ana", role: "dev" }, { name: "Raj", role: "qa" }];
+console.log(team[0].name);               // Ana
+console.log(team[team.length - 1].role); // qa
 ```
 
-`filter` keeps the items for which your callback returns a truthy value. `map` returns one new value per item. Both return a new array and leave the original alone, as long as your callback does not mutate the items.
+`filter` keeps the items for which your callback returns a truthy value (one that counts as true). `map` returns one new value per item. Both return a new array and leave the original alone, as long as your callback does not mutate the items.
+
+They chain, because each returns an array:
 
 ```
-const big = nums.filter((n) => n > 10);
-const text = nums.map((n) => "n=" + n);
+const names = team.filter((p) => p.role === "dev").map((p) => "Dev: " + p.name);
 ```
 
-They chain, because each returns an array: `list.filter(...).map(...)`.
+This gives `["Dev: Ana"]`; `team` is unchanged.
 
 `reduce` folds an array into one value. Your callback receives the running value and the current item, and returns the next running value. The second argument is the starting value.
 
@@ -41,7 +44,7 @@ const sum = nums.reduce((acc, n) => acc + n, 0);
 
 Always pass that initial value. Without it, the first item becomes the start, so an array of objects breaks the arithmetic, and an empty array throws a `TypeError`.
 
-A teammate adds a discount. The output looks right, but a later page shows the wrong full price.
+Reviewing a teammate's discount code: the sale page looks right, but a later page shows the wrong full price: a classic review and interview catch.
 
 ```
 const sale = products.map((p) => {
@@ -101,9 +104,9 @@ Use reduce with a callback adding price times qty to the running total, and pass
 
 What is wrong with this code?
 
-- The callback mutates each original object, so `products` now holds halved prices too: correct. `map` returns a new array, but these are the same objects. Return a new object from the callback instead of changing `p`.
 - `map` always copies objects, so nothing is wrong and the bug is elsewhere: not correct. `map` copies nothing. It collects whatever your callback returns, and here that is the same object.
 - A `map` callback cannot use braces: not correct. Block bodies are fine as long as they `return`, and this one does.
+- The callback changes the original objects, so `products` is halved too: correct. `map` returns a new array, but these are the same objects. Return a new object from the callback instead of changing `p`.
 - It should use `reduce` with an initial value: not correct. `map` fits a one-to-one transform. The problem is the mutation, not the method.
 
 ```
@@ -119,7 +122,7 @@ const sum = nums.reduce((acc, n) => acc + n, 0);
 - MDN: Array.prototype.map, retrieved 2026-11-04
 - MDN: Array.prototype.reduce, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -158,7 +161,7 @@ Use reduce with a callback adding price times qty to the running total, and pass
 
 What is wrong with this code?
 
-- The callback mutates each original object, so `products` now holds halved prices too: correct. `map` returns a new array, but these are the same objects. Return a new object from the callback instead of changing `p`.
 - `map` always copies objects, so nothing is wrong and the bug is elsewhere: not correct. `map` copies nothing. It collects whatever your callback returns, and here that is the same object.
 - A `map` callback cannot use braces: not correct. Block bodies are fine as long as they `return`, and this one does.
+- The callback changes the original objects, so `products` is halved too: correct. `map` returns a new array, but these are the same objects. Return a new object from the callback instead of changing `p`.
 - It should use `reduce` with an initial value: not correct. `map` fits a one-to-one transform. The problem is the mutation, not the method.

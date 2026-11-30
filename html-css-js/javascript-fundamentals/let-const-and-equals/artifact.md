@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Before any explanation, decide what you think `const` protects.
+`const` declares a name, like `final` on a Java variable. It has not been explained yet, so make a guess: what do you think it protects in the three lines below?
 
 ```
 const user = { name: "Ada" };
@@ -37,6 +37,8 @@ if (input == 0) {
 }
 ```
 
+This is one of the most common code-review comments on JavaScript pull requests, and “why prefer `===`?” is a common interview question.
+
 ## Recap
 
 Use `const` by default and `let` only for names you reassign; `const` protects the binding, not the object. Use `===` by default, because `==` converts types first. `NaN` equals nothing, so test it with `Number.isNaN`.
@@ -45,9 +47,9 @@ Use `const` by default and `let` only for names you reassign; `const` protects t
 
 What does this program do?
 
-- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
 - It prints `Ada`: not correct. The assignment does take effect, because the object itself is not frozen.
 - It throws a TypeError on line 2: not correct. That error comes from reassigning the name, as in `user = {}`, not from changing a property.
+- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
 - It fails to parse: not correct. All three lines are valid syntax.
 
 A permanent label glued to a storage box always names that same box, yet you can still swap what is inside. A chalk label can be wiped and moved to a different box whenever you like.
@@ -62,7 +64,7 @@ ___ taxRate = 0.2; ___ itemCount = 0; itemCount = itemCount + 3; ___ order = { i
 
 Decide each keyword by looking for a later assignment to that name. A property change is not reassignment. The program prints 3 true 0.2.
 
-Where to act: The Left value and Right value groups in the model.
+Where to act: The Left value and Right value groups in the comparer.
 
 Next step: Try a number on one side and a string that looks like that number on the other.
 
@@ -70,7 +72,7 @@ Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true
 
 Which review comment is correct?
 
-- It logs "Out of stock" for an empty field because `""` converts to `0`; convert the input deliberately and use `===`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
+- A blank field logs "Out of stock", since `""` converts to `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
 - It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
 - It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
 - Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.
@@ -90,7 +92,7 @@ Which review comment is correct?
 - MDN: let, retrieved 2026-11-04
 - ECMAScript language specification, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -100,9 +102,9 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does this program do?
 
-- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
 - It prints `Ada`: not correct. The assignment does take effect, because the object itself is not frozen.
 - It throws a TypeError on line 2: not correct. That error comes from reassigning the name, as in `user = {}`, not from changing a property.
+- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
 - It fails to parse: not correct. All three lines are valid syntax.
 
 ### terminal
@@ -123,7 +125,7 @@ Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true
 
 Which review comment is correct?
 
-- It logs "Out of stock" for an empty field because `""` converts to `0`; convert the input deliberately and use `===`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
+- A blank field logs "Out of stock", since `""` converts to `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
 - It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
 - It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
 - Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.

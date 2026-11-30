@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- First draft: unreviewed. Not final, not green, not upload-safe, not published. Education and JavaScript SME review are still pending. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +8,8 @@
 <meta name="pep:module" content="javascript-fundamentals">
 <meta name="pep:topic" content="Destructuring and spread">
 <meta name="pep:topic-id" content="destructuring-and-spread">
-<meta name="pep:budget-minutes" content="12">
+<meta name="pep:budget-minutes" content="13">
 <meta name="pep:source" content="authoring/evidence/html-css-js/javascript-fundamentals/destructuring-and-spread/sources.json">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <style>
 :root {
   color-scheme: light dark;
@@ -458,68 +456,138 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 @media print { .is-enhanced .pep-static { display: block !important; } }
 .pep-editor > .pep-static { margin: 0; border: 0; border-top: 1px solid var(--pep-line); border-radius: 0; }
 
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
 <header class="pep-topicbar">
 <h1 id="page-title">Destructuring and spread</h1>
-<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 12 min · <span id="progress">0 of 5 complete</span></span>
+<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 13 min · <span id="progress">0 of 5 complete</span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="pep-objectives-body">Objectives</summary>
+<summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="pep-objectives-body"><ul><li>Extract values from arrays and objects with destructuring, including default values</li><li>Copy and merge arrays and objects with spread syntax</li><li>Predict that a spread copy is shallow: nested objects stay shared</li></ul></div>
 </details>
-<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <div class="pep-progress" id="pep-segments" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
-<nav aria-label="Activities" class="pep-noprint"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Activity 1</span></a></li>
-<li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Activity 2</span></a></li>
-<li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Activity 3</span></a></li>
-<li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-step__n">4</span><span>Activity 4</span></a></li>
-<li><a class="pep-step" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-step__n">5</span><span>Activity 5</span></a></li>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+<li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a destructuring default does</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Unpack an API user with destructuring</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Merge saved settings over defaults with spread</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">See why a spread copy still shares nested data</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Trace a copied list from a bug report</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 5: Predict a destructuring default</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess what a destructuring default does</h2>
 <div data-pep-teaching>
-<p>This syntax has no Java equivalent, so read it carefully and take your best guess.</p>
+<p>This syntax has no Java equivalent and has not been explained yet, so read it carefully and take your best guess.</p>
 <pre class="pep-code"><code>const { name, role = &quot;guest&quot; } = { name: &quot;Ada&quot; };
 console.log(name, role);</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-1">
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You locked in a prediction and read every explanation.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-1" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">The object has no <code>role</code>, but the code gives <code>role</code> a default. What do you expect line 2 to print?</p>
 <ol class="pep-task-steps"><li>Read the two lines.</li><li>Select what you expect line 2 to print.</li><li>Press <strong>Lock in prediction</strong> and read each explanation.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
-<ul><li>You locked in a prediction and read every explanation.</li></ul>
-</section>
 <div data-interaction="predict">
 <fieldset class="pep-options"><legend class="pep-legend">What does line 2 print?</legend>
 <label class="pep-option">
-<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text"><code>Ada guest</code><span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text"><code>Ada undefined</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text"><code>undefined guest</code><span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__text"><code>Ada guest</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
@@ -530,34 +598,37 @@ console.log(name, role);</code></pre>
 </label>
 </fieldset>
 
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does line 2 print?</p><ul><li><code>Ada guest</code>: <strong>correct.</strong> Destructuring creates a variable per named property. <code>role</code> is missing, so its default applies.</li><li><code>Ada undefined</code>: not correct. That would be right without <code>= &quot;guest&quot;</code>, which supplies a default.</li><li><code>undefined guest</code>: not correct. <code>name</code> exists on the object, so it receives <code>&quot;Ada&quot;</code>.</li><li>It throws, because <code>role</code> is missing: not correct. A missing property never throws here; it is just <code>undefined</code>, which triggers the default.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does line 2 print?</p><ul><li><code>Ada undefined</code>: not correct. That would be right without <code>= &quot;guest&quot;</code>, which supplies a default.</li><li><code>undefined guest</code>: not correct. <code>name</code> exists on the object, so it receives <code>&quot;Ada&quot;</code>.</li><li><code>Ada guest</code>: <strong>correct.</strong> Destructuring creates a variable per named property. <code>role</code> is missing, so its default applies.</li><li>It throws, because <code>role</code> is missing: not correct. A missing property never throws here; it is just <code>undefined</code>, which triggers the default.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit>Lock in prediction</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
-
 </section>
 
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 5: Extract values with destructuring</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Unpack an API user with destructuring</h2>
 <div data-pep-teaching>
 <p>Object destructuring reads properties into variables of the same name. Array destructuring reads by position.</p>
-<pre class="pep-code"><code>const { title, year } = book;
-const [first, second] = list;
-const { pages = 0 } = book; // default</code></pre>
-<p>A default applies only when the value is <code>undefined</code>, not when it is <code>null</code> or <code>0</code>. Destructuring also works in parameters, which you will meet in API code.</p>
-
+<pre class="pep-code"><code>const book = { title: &quot;Dune&quot;, year: 1965 };
+const { title, year, pages = 0 } = book; // pages: default 0
+const [first, second] = [&quot;a&quot;, &quot;b&quot;];</code></pre>
+<p>A default applies only when the value is <code>undefined</code>, not when it is <code>null</code> or <code>0</code>. Destructuring also works in parameters, which you will meet in API code.</p><p>Reviewers often suggest it in place of a run of <code>const x = obj.x;</code> lines.</p>
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li><strong>Output</strong> shows <code>Ada 7 Unknown 3 4</code>.</li><li>Your code uses destructuring, not separate property reads.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="name id city x y">
 <div id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Your API returns a user with no city. Unpack its fields into variables in one statement, with a safe default.</p>
 <ol class="pep-task-steps"><li>In <code>extract.js</code>, replace the first <code>___</code> with one object destructuring statement that creates <code>name</code>, <code>id</code> and <code>city</code> from <code>user</code>, with <code>city</code> defaulting to <code>&quot;Unknown&quot;</code>.</li><li>Replace the second <code>___</code> with one array destructuring statement that creates <code>x</code> and <code>y</code> from <code>point</code>.</li><li>Press <strong>Run</strong>. <strong>Output</strong> should show <code>Ada 7 Unknown 3 4</code>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary>
@@ -568,10 +639,6 @@ const { pages = 0 } = book; // default</code></pre>
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li><strong>Output</strong> shows <code>Ada 7 Unknown 3 4</code>.</li><li>Your code uses destructuring, not separate property reads.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="3">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a2-file-1">extract.js</button></div>
@@ -601,33 +668,44 @@ const point = [3, 4];
 ___
 ___
 console.log(name, id, city, x, y);</code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 5: Copy and merge with spread</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Merge saved settings over defaults with spread</h2>
 <div data-pep-teaching>
 <p>Spread <code>...</code> expands an array or object into a new one. It gives you new containers without changing the originals.</p>
-<pre class="pep-code"><code>const more = [...list, 9];
-const updated = { ...book, year: 2026 };</code></pre>
+<pre class="pep-code"><code>const list = [1, 2];
+const more = [...list, 9]; // [1, 2, 9]; list unchanged
+const defaults = { lang: &quot;en&quot;, rows: 10 };
+const chosen = { rows: 25 };
+const prefs = { ...defaults, ...chosen }; // { lang: &quot;en&quot;, rows: 25 }</code></pre>
 <p>When merging objects, later properties win, so order matters: put defaults first and overrides last.</p>
 
 </div>
-<section data-pep-where-fits aria-labelledby="where-fits-3">
-<h2 id="where-fits-3">Where this fits</h2>
-<p data-pep-fit-decision><strong>Decision:</strong> Spread a value, or change it in place.</p>
-<p data-pep-fit-good><strong>Good fit:</strong> Use spread when other code still holds the original, such as shared state or a function argument.</p>
-<p data-pep-fit-boundary><strong>Choose something else when:</strong> A large array is updated in a tight loop, where repeated copying costs real time. Use a deliberate local mutation there.</p>
+<section data-pep-where-fits aria-labelledby="on-the-job-3">
+<h2 id="on-the-job-3">On the job</h2>
+<p data-pep-fit-decision><strong>Decision:</strong> Copy with spread, or change the object in place?</p>
+<p data-pep-fit-good><strong>Use it when:</strong> Other code still uses the original, such as the defaults every user starts from, or an object passed into your function.</p>
+<p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Only your own loop uses a large array, and copying it on every pass costs real time. Change that local array in place instead, for example with <code>push</code>.</p>
+<p data-pep-fit-work><strong>At work:</strong> Updating settings or a list without touching the original is everyday front-end work; reviewers flag a function that changes an object it was given.</p>
+<p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you copy or merge two objects?”, often followed by “are objects inside them copied too?” (activities 4 and 5).</p>
 </section>
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li><code>settings</code> has <code>size</code> 18 and <code>theme</code> <code>&quot;light&quot;</code>.</li><li><code>all</code> is <code>[1, 2, 3]</code>, and <code>copy</code> ends with 9 while <code>first</code> stays <code>[1, 2]</code>.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="settings all copy">
 <div id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Use spread to apply a user's saved settings over the defaults, without changing the defaults object.</p>
 <ol class="pep-task-steps"><li>In <code>merge.js</code>, replace the first <code>___</code> so <code>settings</code> merges <code>base</code> and <code>saved</code>, with <code>saved</code> winning.</li><li>Replace the second <code>___</code> so <code>all</code> is a new array of <code>first</code> followed by <code>second</code>.</li><li>Replace the third <code>___</code> so <code>copy</code> is a new array with the items of <code>first</code>. The line below it pushes onto <code>copy</code>.</li><li>Press <strong>Run</strong>. The check confirms the merge and that <code>first</code> and <code>base</code> are unchanged.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary>
@@ -638,10 +716,6 @@ const updated = { ...book, year: 2026 };</code></pre>
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li><code>settings</code> has <code>size</code> 18 and <code>theme</code> <code>&quot;light&quot;</code>.</li><li><code>all</code> is <code>[1, 2, 3]</code>, and <code>copy</code> ends with 9 while <code>first</code> stays <code>[1, 2]</code>.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="3">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a3-file-1">merge.js</button></div>
@@ -679,28 +753,33 @@ const all = ___;
 const copy = ___;
 copy.push(9);
 console.log(settings, all, copy, first);</code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4 of 5: See why a spread copy is shallow</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">See why a spread copy still shares nested data</h2>
 <div data-pep-teaching>
 <p>A spread copy is <strong>shallow</strong>. It makes a new outer object, but nested objects are copied by reference, so both copies share them.</p>
 <p>Change a top-level property on the copy and the original keeps its value. Change something inside a nested object and both see it.</p>
 <p><code>structuredClone(value)</code> makes a deep copy when you truly need independent nested data.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-4">
+<h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You saw a spread copy share its nested object.</li><li>You saw a deep copy keep it separate.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="model">
 <div id="task-4" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In the model, keep the spread copy and press <strong>Run copy.name</strong> then <strong>Run copy.address.city</strong>. Watch both boxes.</li><li>Select <code>structuredClone</code>, which makes a fresh copy, and press <strong>Run copy.address.city</strong> again.</li><li>When you have seen the nested change reach the original and then not reach it, press <strong>Check what I covered</strong>.</li></ol>
+<p class="pep-task-lead">Find out which changes to a copy reach the original, and how to make a copy that never shares.</p>
+<ol class="pep-task-steps"><li>In the copy explorer below, keep the spread copy and press <strong>Run copy.name</strong> then <strong>Run copy.address.city</strong>. Watch both boxes.</li><li>Select <code>structuredClone</code>, which makes a fresh copy, and press <strong>Run copy.address.city</strong> again.</li><li>When you have seen the nested change reach the original and then not reach it, press <strong>Check what I covered</strong>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary>
 <div class="pep-hint__body">
@@ -710,10 +789,6 @@ console.log(settings, all, copy, first);</code></pre><p>Supported in the practic
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-4">
-<h3 id="checks-4">What success looks like</h3>
-<ul><li>You saw a spread copy share its nested object.</li><li>You saw a deep copy keep it separate.</li></ul>
-</section>
 <div class="pep-lab" data-interaction="explore">
 <div class="pep-row">
 <fieldset class="pep-choice pep-field" id="a4-method"><legend>How the copy is made</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a4-method" id="a4-method-opt-1" value="spread" checked> const copy = { ...original }</label><label class="pep-chip-option"><input type="radio" name="a4-method" id="a4-method-opt-2" value="clone"> const copy = structuredClone(original)</label></div></fieldset>
@@ -732,19 +807,20 @@ console.log(settings, all, copy, first);</code></pre><p>Supported in the practic
 </div>
 <div class="pep-actions pep-needs-js"><button class="pep-btn pep-btn--primary" type="button" id="a4-finish" data-pep-finish data-pep-submit>Check what I covered</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
-<noscript data-pep-no-js data-section-skip><p>This model needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
-</div>
-</div>
-
+<noscript data-pep-no-js data-section-skip><p>This copy explorer needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
 <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5 of 5: Apply it: trace a shallow copy</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Trace a copied list from a bug report</h2>
 <div data-pep-teaching>
-<p>Arrays of objects behave the same way. Trace this before you answer.</p>
+<p>Arrays of objects behave the same way. A bug report says editing an item in a copied list also changed the original. Trace this before you answer.</p>
 <pre class="pep-code"><code>const a = [{ n: 1 }];
 const b = [...a];
 b[0].n = 2;
@@ -752,58 +828,59 @@ b.push({ n: 3 });
 console.log(a.length, a[0].n);</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-5">
+<h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You rated your confidence before feedback.</li><li>You can separate the outer array from the shared item.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-5" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">A bug report says an item changed in two lists at once. Trace the code: what does it print?</p>
 <ol class="pep-task-steps"><li>Trace which lines change the shared object and which change only the new array.</li><li>Select the matching output.</li><li>Rate how sure you are, then press <strong>Check answer</strong>. You get one retry, then the answer is shown.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-5">
-<h3 id="checks-5">What success looks like</h3>
-<ul><li>You rated your confidence before feedback.</li><li>You can separate the outer array from the shared item.</li></ul>
-</section>
 <div data-interaction="mcq" data-confidence>
 <fieldset class="pep-options"><legend class="pep-legend">What does line 5 print?</legend>
 <label class="pep-option">
-<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text"><code>1 2</code><span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text"><code>1 1</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text"><code>2 2</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-4" value="3">
-<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__key" aria-hidden="true">C</span>
 <span class="pep-option__text"><code>2 1</code><span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__text"><code>1 2</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 </fieldset>
 <fieldset class="pep-confidence"><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-1" value="Guessing"> Guessing</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-2" value="Fairly sure"> Fairly sure</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-3" value="Certain"> Certain</label></div></fieldset>
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does line 5 print?</p><ul><li><code>1 2</code>: <strong>correct.</strong> <code>b</code> is a new array, so the push does not affect <code>a</code>. But <code>b[0]</code> is the same object as <code>a[0]</code>, so changing <code>n</code> shows through.</li><li><code>1 1</code>: not correct. This treats the copy as deep. The item object is shared.</li><li><code>2 2</code>: not correct. This treats <code>b</code> as the same array. Spread made a new outer array, so the push stays on <code>b</code>.</li><li><code>2 1</code>: not correct. This has both parts backwards: the array is new and the item is shared.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does line 5 print?</p><ul><li><code>1 1</code>: not correct. This treats the copy as deep. The item object is shared.</li><li><code>2 2</code>: not correct. This treats <code>b</code> as the same array. Spread made a new outer array, so the push stays on <code>b</code>.</li><li><code>2 1</code>: not correct. This has both parts backwards: the array is new and the item is shared.</li><li><code>1 2</code>: <strong>correct.</strong> <code>b</code> is a new array, so the push does not affect <code>a</code>. But <code>b[0]</code> is the same object as <code>a[0]</code>, so changing <code>n</code> shows through.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a5-check" data-pep-submit>Check answer</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
-<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button class="pep-btn" type="button" id="previous-activity" data-pep-previous>Previous activity</button>
 <button class="pep-btn pep-btn--primary" type="button" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -820,13 +897,14 @@ const deep = structuredClone(obj);</code></pre></div></details>
 
 <details class="pep-optional pep-sources" data-pep-sources data-section-skip>
 <summary><span>Sources and review date</span><span class="pep-optional__cue">Optional</span></summary>
-<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring" rel="noopener">MDN: Destructuring</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax" rel="noopener">MDN: Spread syntax</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04; independent review pending.</p></div>
+<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring" rel="noopener">MDN: Destructuring</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax" rel="noopener">MDN: Spread syntax</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
-<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"Destructuring pulls values out by name or position. Now write your own.","options":[{"ok":true,"why":"Destructuring creates a variable per named property. `role` is missing, so its default applies."},{"ok":false,"why":"That would be right without `= \"guest\"`, which supplies a default."},{"ok":false,"why":"`name` exists on the object, so it receives `\"Ada\"`."},{"ok":false,"why":"A missing property never throws here; it is just `undefined`, which triggers the default."}]},{"type":"code","key":"a2","stage":false,"docMode":null,"capture":["name","id","city","x","y"],"modules":false,"settled":"Braces on the left read by name and brackets on the left read by position. A default sits right after its name with an equals sign."},{"type":"code","key":"a3","stage":false,"docMode":null,"capture":["settings","all","copy","first","base"],"modules":false,"settled":"New braces or brackets make the new container, and spread fills it. The last object spread wins shared keys."},{"type":"lab","key":"a4","explore":true},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":true,"why":"`b` is a new array, so the push does not affect `a`. But `b[0]` is the same object as `a[0]`, so changing `n` shows through."},{"ok":false,"why":"This treats the copy as deep. The item object is shared."},{"ok":false,"why":"This treats `b` as the same array. Spread made a new outer array, so the push stays on `b`."},{"ok":false,"why":"This has both parts backwards: the array is new and the item is shared."}]}]}</script>
+<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"Destructuring pulls values out by name or position. Now write your own.","options":[{"ok":false,"why":"That would be right without `= \"guest\"`, which supplies a default."},{"ok":false,"why":"`name` exists on the object, so it receives `\"Ada\"`."},{"ok":true,"why":"Destructuring creates a variable per named property. `role` is missing, so its default applies."},{"ok":false,"why":"A missing property never throws here; it is just `undefined`, which triggers the default."}]},{"type":"code","key":"a2","stage":false,"docMode":null,"capture":["name","id","city","x","y"],"modules":false,"settled":"Braces on the left read by name and brackets on the left read by position. A default sits right after its name with an equals sign."},{"type":"code","key":"a3","stage":false,"docMode":null,"capture":["settings","all","copy","first","base"],"modules":false,"settled":"New braces or brackets make the new container, and spread fills it. The last object spread wins shared keys."},{"type":"lab","key":"a4","explore":true},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"This treats the copy as deep. The item object is shared."},{"ok":false,"why":"This treats `b` as the same array. Spread made a new outer array, so the push stays on `b`."},{"ok":false,"why":"This has both parts backwards: the array is new and the item is shared."},{"ok":true,"why":"`b` is a new array, so the push does not affect `a`. But `b[0]` is the same object as `a[0]`, so changing `n` shows through."}]}]}</script>
 <script>
 window.PEP_FN = {
-  a2: { check: (r) => {
+  a2: { check(r) { const v = this.base(r); if (!v.ok && /^Expected/.test(v.msg) && r.vars.city === undefined) v.msg += ' `city` came out `undefined`: give it its default inside the braces, right after its name.'; return v; },
+  base: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
         const code = r.sources['extract.js'];
         if (!/\{[^}]*\}\s*=\s*user\b/.test(code)) return { ok: false, msg: 'Use object destructuring from `user`: names in braces on the left of `=`.' };
@@ -834,7 +912,8 @@ window.PEP_FN = {
         if (r.lines[0] !== 'Ada 7 Unknown 3 4') return { ok: false, msg: `Expected \`Ada 7 Unknown 3 4\`, but got \`${r.lines[0] || 'nothing'}\`.` };
         return { ok: true, msg: 'You extracted by name and by position, with a default for the missing value.' };
       } },
-  a3: { check: (r) => {
+  a3: { check(r) { const v = this.base(r); if (!v.ok && /^`first` changed/.test(v.msg)) v.msg += ' Build `copy` as a new array: new brackets with the items of `first` spread inside.'; return v; },
+  base: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
         const { settings, all, copy, first, base } = r.vars;
         if (!r.same(settings, { theme: 'light', size: 18 })) return { ok: false, msg: `\`settings\` should have theme \`"light"\` and size 18. You have ${r.fmt(settings)}. Check the order.` };
@@ -909,7 +988,7 @@ window.PEP_FN = {
       } else target.append(document.createTextNode(part));
     });
   }
-  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Settled, not correct', info: 'Note' };
+  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Not passed this time', info: 'Note' };
   function setFeedback(i, kind, text, word) {
     const box = $('[data-pep-feedback]', activities[i]);
     if (!kind) { box.replaceChildren(); box.className = 'pep-feedback'; return; }
@@ -987,16 +1066,22 @@ window.PEP_FN = {
     renderActivity(current);
     if (i + 1 === current && document.activeElement && document.activeElement.disabled && !next.disabled) next.focus();
   }
-  function attempt(i, ok, okText, retryText, settledText) {
+  function attempt(i, ok, okText, retryText, settledText, word) {
     const s = state[i];
     s.attempts += 1;
     if (ok) complete(i, 1, 'success', okText);
     else if (s.attempts >= 2) settleMiss(i, settledText);
-    else { reflect(i); setFeedback(i, 'danger', retryText); }
+    else { reflect(i); setFeedback(i, word ? 'warning' : 'danger', retryText, word); }
     return s.settled;
   }
 
   /* ---------- multiple choice ---------- */
+  function calibrate(right, level) {
+    if (right) return level === 'Guessing' ? ' You were guessing, so read the reason again and make it your own.' : ' Your confidence matched your answer.';
+    if (level === 'Certain') return ' You were certain, so something here works differently from what you expected: worth a second look at this activity\'s teaching.';
+    if (level === 'Fairly sure') return ' You were fairly sure; the teaching for this activity shows what to check.';
+    return ' You were guessing, so the teaching for this activity is the place to look.';
+  }
   function setupMcq(i, a, def) {
     const options = $$('.pep-option', a);
     const inputs = options.map((o) => $('input', o));
@@ -1034,9 +1119,9 @@ window.PEP_FN = {
       const settledNow = state[i].attempts + 1 >= 2 || opt.ok;
       if (settledNow) reveal(pick);
       attempt(i, Boolean(opt.ok),
-        `${opt.why} You rated this: ${conf.value}.`,
+        `${opt.why}${calibrate(true, conf.value)}`,
         `${opt.why} One retry remains; choose again.`,
-        `${opt.why} The answer is now marked and every option is explained. You rated this: ${conf.value}.`);
+        `${opt.why} The answer is now marked and every option is explained.${calibrate(false, conf.value)}`);
     });
     return {
       reset() {
@@ -1418,10 +1503,10 @@ window.PEP_FN = {
       }
       const s = state[i];
       if (s.settled) {
-        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your last edit counts.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already settled, so you can keep practising.'; }
+        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your latest edit passes.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already finished, so you can keep practising.'; }
         return;
       }
-      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} One retry counts; edit and run again.`, `${verdict.msg} ${def.settled}`);
+      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} You have one more try; edit and run again.`, `${verdict.msg} ${def.settled}`, verdict.near ? 'Almost' : undefined);
       status.textContent = verdict.ok ? 'Run finished. Checks passed.' : 'Run finished. Checks not met yet.';
     });
     resetCode.addEventListener('click', () => {
@@ -1575,6 +1660,57 @@ window.PEP_FN = {
   renderActivity(requested <= unlocked ? requested : 1, 'replace');
 })();
 
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
+})();
 </script>
 </body>
 </html>
