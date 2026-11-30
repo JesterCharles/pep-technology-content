@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+  "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173",
+  "artifactHashes": {
+    "artifact.html": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-layers-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct refactors are refused. (1) 'Booking booking = service.book(id, body.email());\\n    return booking;' gets near-miss 'The method should return what the service booking call returns.', although it does; the rule requires 'return <x>.book(' on one line. (2) '@PathVariable(\"id\") long workshopId' with 'service.book(workshopId, body.email())' gets near-miss 'Pass the workshop id from the path to the service.', because the rule hard-codes the name id; explicitly named URI variables are standard Spring MVC. Common variants that pass: canonical, public constructor with a final parameter and this.bookingService, @Autowired constructor. The core misconception (service added but the rule and repository kept in the controller) fails correctly. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-controller-service-and-repository-layers.json against the page's own check code (results-controller-service-and-repository-layers.txt).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html",
+          "section": "URI patterns: 'You can explicitly name URI variables (for example, @PathVariable(\"customId\"))'",
+          "retrievedAt": "2026-11-30T15:29:30Z",
+          "textSha256": "7d75c6cf23908e758ad6148fd52e67ec46717d581e3a9699bf45accc542bde49"
+        }
+      ],
+      "recommendation": "Rule 3: require only '\\.\\s*book\\s*\\(' plus any return statement (drop the same-line 'return' requirement). Rule 4: capture the path parameter name, e.g. '@PathVariable(\\s*\\([^)]*\\))?\\s+(final\\s+)?(long|Long)\\s+(\\w+)[\\s\\S]*\\bbook\\s*\\(\\s*\\4\\b'.",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    }
+  ]
+}

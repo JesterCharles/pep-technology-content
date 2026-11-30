@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-jpa-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+  "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80",
+  "artifactHashes": {
+    "artifact.html": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+  },
+  "findings": [
+    {
+      "id": "C2E-JPA-dto-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching] pre"
+      },
+      "claim": "C1 / coherence: the Activity 1 example 'class User { @Id Long id; String email; String passwordHash; }' has package-private fields and no getters. Yet the correct option's explanation says 'Serialization writes the properties it can see', and Activity 3 teaches that 'the JSON writer walk[s] its getters'. A learner who applies the Java visibility rules from java-foundations sees no visible properties, so the example contradicts the explanation the page builds on. The SME critic should confirm the JSON writer's real behaviour for this exact class.",
+      "evidence": [],
+      "recommendation": "Add one line inside the class: '  // plus public getters for all three fields'. Alternatively make the three fields private and add that comment.",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    },
+    {
+      "id": "C2E-JPA-dto-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#task-3 [data-interaction=\"drag\"] fieldset"
+      },
+      "claim": "D7 / D3: in Activity 3's 'Why returning the User entity from one is risky' row, the correct option ('The JSON writer walks every getter, so it can expose the password hash and trigger lazy loads while writing', over 100 characters) is about three times the length of the others. It restates the teaching sentence directly above. The distractor 'Entities can never be written as JSON' is ruled out by Activity 1's own feedback ('Returning entities works'). The 'say why' step is therefore recognition by length and echo, not reasoning.",
+      "evidence": [],
+      "recommendation": "Shorten the key to 'The JSON writer reads every getter, hash included'. Replace the two distractors with plausible misconceptions of similar length, for example 'Spring saves any change the client makes to it' and 'The client never receives the id field'.",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    },
+    {
+      "id": "C2E-JPA-dto-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#activity-2 [data-pep-activity-checks] p"
+      },
+      "claim": "G5 / D5: the checks for Activity 2 and Activity 3 begin 'Every requirement under Output passes', which names no criterion; the Output panel is empty before Run. The noscript readings send the learner to 'the requirements listed under What success looks like', which lists none. The Activity 2 hint step, 'Each record lists only what that direction of the contract needs.', restates the task sentence and adds no reasoning step.",
+      "evidence": [],
+      "recommendation": "Activity 2 check: 'Run reports no problems: each record carries only the fields the ticket names.' Noscript: point to 'the ticket under Your task'. Hint step: 'For each record, ask who fills it in: the client sending a request, or your server answering one.'",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    },
+    {
+      "id": "C2E-JPA-dto-04",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#a3-editor"
+      },
+      "claim": "E7: 'ResponseEntity<UserResponse> one(@PathVariable long id) { return ResponseEntity.ok(UserResponse.from(service.get(id))); }' fails, reporting 'The method should return UserResponse.' and 'The return should convert with UserResponse.from.' ResponseEntity was taught in spring-boot-basics/response-codes-with-responseentity. The task does say 'return UserResponse', so this is low. These pass: the canonical answer, a local variable then return with this.service and public, and var with a final parameter. The core misconception, still returning the User entity, fails as it should.",
+      "evidence": [],
+      "recommendation": "Either accept 'ResponseEntity\\s*<\\s*UserResponse\\s*>\\s+one\\s*\\(' and 'UserResponse\\s*\\.\\s*from\\s*\\(' anywhere in a return, or report this form as unsupported rather than failed.",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    },
+    {
+      "id": "C2E-JPA-dto-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#a2-editor"
+      },
+      "claim": "E7 (known limit): 'record NewUser(String email, String password, String role) {}' passes, although the teaching right above says a request DTO exists so that 'a client cannot set fields such as role'. The response-side leak (a hash in UserResponse) is caught. Under the good-enough rules this is a known limit, recorded at low.",
+      "evidence": [],
+      "recommendation": "Optional: add a no-rule 'record\\s+NewUser\\s*\\([^)]*\\b(role|id)\\b' with the message 'NewUser lists a field the client should not set.' Otherwise leave it as a known limit.",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    }
+  ]
+}

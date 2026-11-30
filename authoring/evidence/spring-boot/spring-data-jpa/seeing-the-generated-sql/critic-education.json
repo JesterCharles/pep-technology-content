@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-jpa-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+  "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e",
+  "artifactHashes": {
+    "artifact.html": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+  },
+  "findings": [
+    {
+      "id": "C2E-JPA-sql-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-1 fieldset[data-interaction=\"predict\"]"
+      },
+      "claim": "B1 (★, fails clearly): Activity 1's correct option is 'One: the persistence context hands back the same entity.', and its explanations say 'the first-level cache already holds entity 7' and 'Not for the same id in one persistence context.' Neither 'persistence context' nor 'first-level cache' is defined on this page or in an earlier topic. The teaching promises 'the next activities explain', but none does; Activity 3 mentions only a 'snapshot'. A guess is fine, but the learner leaves the activity without the concept that makes the right answer right.",
+      "evidence": [],
+      "recommendation": "Add one sentence to the Activity 3 teaching, next to dirty checking: 'Within one transaction Hibernate keeps every entity it has loaded in its persistence context (also called the first-level cache), so a second findById(7L) is answered from memory, and that same copy is what dirty checking compares with its snapshot.' The worst path is 12.34 min, so there is room.",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    },
+    {
+      "id": "C2E-JPA-sql-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "B2 / A4: Activity 4 (1 select on workshops plus 12 on sessions, caused by walking a lazy association) is the N+1 query problem. That is the subject of a later topic, relationships-and-transactions/the-n-1-query-problem-spotting-it-in-sql-logs, and it also relies on a workshop-to-sessions association that the relationships module introduces. The page defines lazy association in a clause, which is enough to answer, but it never names the pattern or says it comes back later. 'What is the N+1 problem?' is a very common interview probe, and the page does not say this activity practises it.",
+      "evidence": [],
+      "recommendation": "Add one sentence to the Activity 4 teaching: 'This pattern is called the N+1 query problem; the next module shows how to fix it, and interviewers ask about it often.'",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    },
+    {
+      "id": "C2E-JPA-sql-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:last-of-type"
+      },
+      "claim": "B1/B2: 'Writes usually flush at commit' and the row option 'w.setTitle(\"New\"), flushed at commit' use 'flush' undefined. 'Mapper' appears in Activity 3's explanation ('such as a toString or a mapper') and in Activity 4's correct option ('A mapper calling getSessions() on each workshop'), but mappers are taught in the later topic dtos-and-mapping.",
+      "evidence": [],
+      "recommendation": "Rewrite as 'Hibernate usually flushes, that is, sends pending writes to the database, at commit'. In Activity 4's option and the Activity 3 explanation, write 'code that copies each workshop into a response object calls getSessions()' instead of 'a mapper'.",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    },
+    {
+      "id": "C2E-JPA-sql-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-2 [data-pep-task]"
+      },
+      "claim": "E7: two correct inputs are rejected; both were run with the page's own check code (seeing-the-generated-sql.cases-education.json). (1) The two logger lines plus 'spring.jpa.show-sql=false' get a near-miss with the false reason 'Use the loggers instead of show-sql.', although show-sql is explicitly off; the task says 'without show-sql', and some learners will write that literally. (2) The colon separator, valid in .properties ('logging.level.org.hibernate.SQL: debug'), fails both logger rules. Both forms are uncommon, so this is medium, not high. These pass: canonical, uppercase levels with spaces and the TODO comments kept, reversed order, and a commented-out show-sql line. The core misconceptions fail as they should: show-sql=true, and the bind logger at debug.",
+      "evidence": [],
+      "recommendation": "Change the no-rule to 'show-sql\\s*[=:]?\\s*true' and the separator in both logger rules to '\\s*[=:]\\s*'. Verified: with this change every correct variant in the cases file passes, and the core misconceptions still fail.",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    },
+    {
+      "id": "C2E-JPA-sql-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-2 [data-pep-activity-checks] p"
+      },
+      "claim": "G5 / D5: the Activity 2 check 'Every requirement under Output passes.' names no criterion, and the noscript reading sends the learner to 'the requirements listed under What success looks like', which lists none. The hint step 'Each key starts with logging.level. followed by the logger name.' restates the teaching example ('any logger level is set like this') and adds no reasoning step.",
+      "evidence": [],
+      "recommendation": "Check: 'Run reports no problems: one entry per logger from the table, and no show-sql.' Noscript: point to 'the steps under Your task'. Hint step: 'Read the Level column: which logger only shows its values at a more detailed level than debug?'",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    },
+    {
+      "id": "C2E-JPA-sql-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table"
+      },
+      "claim": "A5: the logger table says 'Each statement, with ? placeholders' and 'Values bound to each ?' without linking back to the ? placeholders the learner bound by hand in a JDBC PreparedStatement in the SQL course. That is the clearest bridge on this page.",
+      "evidence": [],
+      "recommendation": "Change the first Shows cell to 'Each statement, with ? placeholders like your JDBC PreparedStatement'.",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    }
+  ]
+}
