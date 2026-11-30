@@ -602,8 +602,9 @@ print(add_record(&quot;b&quot;))
         const dflt = (def[2] || '').trim();
         if (dflt === '[]' || dflt === 'list()') T.bad('This default is still one list shared across calls.', /def\s+add_record/);
         else if (dflt !== 'None') T.bad('Use None as the default, so each call can make its own list.', /def\s+add_record/);
-        const check = /if\s+seen\s*(?:is\s+None|==\s*None)\s*:\s*(?:\n\s+)?seen\s*=\s*(\[\s*\]|list\(\s*\))/.test(c) || /seen\s*=\s*(\[\s*\]|list\(\s*\))\s+if\s+seen\s+is\s+None\s+else\s+seen/.test(c) || /seen\s*=\s*seen\s+if\s+seen\s+is\s+not\s+None\s+else\s+(\[\s*\]|list\(\s*\))/.test(c);
-        if (/if\s+seen\s*==\s*None/.test(c)) T.bad('This works. Prefer is None: a class can change what == means, but is always checks for the one None object.', /seen\s*==\s*None/, 'hint');
+        const check = /if\s*\(?\s*seen\s*(?:is\s+None|==\s*None)\s*\)?\s*:\s*(?:\n\s+)?(?:seen\s*=\s*(?:\[\s*\]|list\(\s*\)|\[\s*record\s*\])|return\s+\[\s*record\s*\])/.test(c) || /seen\s*=\s*(\[\s*\]|list\(\s*\))\s+if\s+seen\s*(?:is\s+None|==\s*None)\s+else\s+seen/.test(c) || /seen\s*=\s*seen\s+if\s+seen\s*(?:is\s+not\s+None|!=\s*None)\s+else\s+(\[\s*\]|list\(\s*\))/.test(c);
+        if (/seen\s*!=\s*None/.test(c)) T.bad('This works. Prefer is not None: a class can change what != means, but is not always checks for the one None object.', /seen\s*!=\s*None/, 'hint');
+        if (/seen\s*==\s*None/.test(c)) T.bad('This works. Prefer is None: a class can change what == means, but is always checks for the one None object.', /seen\s*==\s*None/, 'hint');
         if (dflt === 'None' && !check) T.bad('Inside the function, make a new list when seen is None. Test with is None, so a passed empty list is kept.', /seen\.append/);
         if (/if\s+not\s+seen\s*:/.test(c) || /seen\s+or\s+\[\s*\]/.test(c)) T.bad('A truthiness test replaces a caller\'s empty list. Test with is None.', /not\s+seen|seen\s+or/);
         if (!/seen\.append\s*\(\s*record\s*\)/.test(c) || !/return\s+seen\b/.test(c)) T.bad('Keep seen.append(record) and return seen.', /return/);

@@ -35,8 +35,8 @@ Raise `HTTPException` with a clear message, and do not echo the upstream body or
 
 ```
 try:
-    r = client.get(f"/orders/{order_id}")
-    r.raise_for_status()
+    response = client.get(f"/orders/{order_id}")
+    response.raise_for_status()
 except httpx.TimeoutException:
     raise HTTPException(status_code=504, detail="Order service timed out")
 ```

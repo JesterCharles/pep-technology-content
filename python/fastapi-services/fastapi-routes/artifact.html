@@ -658,7 +658,7 @@ assert client.get(&quot;/things/abc&quot;).status_code == 422</code></pre></deta
               const v = m[1].trim();
               if (/^\d+$/.test(v)) return v === '10' ? 'ok' : 'wrong';
               const q = /^Query ?\((.*)\)$/.exec(v);
-              if (!q) return 'unknown';
+              if (!q) return /^(?:None|True|False|-?\d+(?:\.\d+)?|"[^"]*"|'[^']*')$/.test(v) ? 'wrong' : 'unknown';
               const a = splitTop(q[1]), kw = a.find(x => /^default ?=/.test(x));
               const d = kw ? kw.replace(/^default ?= ?/, '') : (a[0] && !/=/.test(a[0]) ? a[0] : null);
               return d === '10' ? 'ok' : 'wrong';
@@ -668,7 +668,7 @@ assert client.get(&quot;/things/abc&quot;).status_code == 422</code></pre></deta
             if (new RegExp('^limit ?: ?(?:' + TY + '|Annotated ?\\[.*\\])$').test(s)) return 'wrong';
             return 'unknown';
           };
-          const idOk = !!idp && /^item_id ?: ?int$/.test(idp);
+          const idOk = !!idp && (/^item_id\s*:\s*int$/.test(idp) || /^item_id\s*:\s*Annotated\s*\[\s*int\s*,\s*Path\s*\(.*\)\s*\]$/.test(idp) || /^item_id\s*:\s*int\s*=\s*Path\s*\(.*\)$/.test(idp));
           if (!idOk) atDef('Declare item_id: int so non-integers get a 422.');
           const shape = lim ? limitShape(lim) : null;
           if (!lim) atDef('Add the limit query parameter.');

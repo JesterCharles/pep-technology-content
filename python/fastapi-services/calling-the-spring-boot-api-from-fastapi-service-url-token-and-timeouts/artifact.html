@@ -378,7 +378,7 @@ client = httpx.Client(
 <noscript data-section-skip><p>Model: if the upstream is slower than the read timeout, httpx raises ReadTimeout and your API returns 504. If the connection is refused, httpx raises ConnectError and your API returns 502. With a rejected token, upstream 401 becomes HTTPStatusError after raise_for_status, and your API returns 502. Otherwise your API returns 200.</p></noscript><div data-interaction="mcq" data-static-alt="Question: decide what httpx does with a 401 response when raise_for_status is not called.">
 
 <fieldset class="pep-options"><legend>The upstream returns 401 and your code does not call <code>raise_for_status()</code>. What happens in <code>client.get(...)</code>?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It returns a normal 401 <code>Response</code>; nothing is raised</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A normal 401 <code>Response</code>; nothing is raised</span></label>
 <label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">It raises <code>HTTPStatusError</code> immediately</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">It raises <code>TimeoutException</code></span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">FastAPI turns it into a 401 for your client</span></label>
@@ -404,8 +404,8 @@ client = httpx.Client(
 <p><code>httpx.TimeoutException</code> is a kind of <code>httpx.TransportError</code>, so catch it first; the first matching <code>except</code> wins. <code>httpx.TransportError</code> covers connection failures. <code>httpx.HTTPStatusError</code> covers the non-2xx responses that <code>raise_for_status()</code> reports.</p>
 <p>Raise <code>HTTPException</code> with a clear message, and do not echo the upstream body or your token to your own client.</p>
 <pre class="pep-code"><code>try:
-    r = client.get(f&quot;/orders/{order_id}&quot;)
-    r.raise_for_status()
+    response = client.get(f&quot;/orders/{order_id}&quot;)
+    response.raise_for_status()
 except httpx.TimeoutException:
     raise HTTPException(status_code=504, detail=&quot;Order service timed out&quot;)</code></pre>
 
