@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Recall 401 and 403 from Issuing and checking a JWT.
+
 A rule says `POST /workshops/**` requires role ADMIN, and everything else needs authentication. Two calls are made: one with no token, and one with a valid USER token.
 
 A `SecurityFilterChain` bean states the rules, in order. The first match wins, so put specific rules first, and `anyRequest` last.
@@ -25,9 +27,9 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
 }
 ```
 
-`hasRole("ADMIN")` checks for the authority `ROLE_ADMIN`. With JWTs, map your `roles` claim to those authorities with a `JwtAuthenticationConverter`, because the default maps `scope` to `SCOPE_*`. This chain is for a stateless token API: the resource server answers 401 for a missing token, and CSRF is off because no cookie carries the login.
+`hasRole("ADMIN")` checks the authority (a permission string) `ROLE_ADMIN`; a `JwtAuthenticationConverter` maps your `roles` claim to such authorities. Spring refuses to start if a rule follows `anyRequest()`. Each request carries its own token, so CSRF protection is off, and a missing token gets 401.
 
-Spring Security test support runs a request as a chosen user with `MockMvc`. Add `spring-boot-starter-security-test`.
+With `MockMvc` (from Web-layer tests with MockMvc), Spring Security test support runs a request as a chosen user. Add `spring-boot-starter-security-test`.
 
 ```
 mvc.perform(post("/reports"))
@@ -46,7 +48,7 @@ A rule list has `.anyRequest().authenticated()` first, followed by `.requestMatc
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `authorizeHttpRequests` rules match in order, ending with `anyRequest`.
 - 401 means not authenticated; 403 means authenticated but not allowed.
@@ -62,7 +64,7 @@ Printed alternative: Add three rules in order: permitAll for GET, hasRole ADMIN 
 
 Where to act: Replace each `___`.
 
-Next step: The teaching panel shows the exact shape for an anonymous request and a user request.
+Next step: Which status means "we do not know who you are", and which means "we know you, but no"? Only the second test needs a user attached.
 
 Printed alternative: Complete both tests: 401 for anonymous, and 403 for a request made as a USER role. Starter file: `SecurityTest.java`.
 
@@ -72,7 +74,7 @@ Printed alternative: Complete both tests: 401 for anonymous, and 403 for a reque
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-security/reference/servlet/architecture.html
 - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
@@ -102,7 +104,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Later rules could never match, so it fails fast.
-- **B. Not this one:** The order is the order you write. It is not sorted for you.
-- **C. Not this one:** This configuration does not start at all.
-- **D. Not this one:** No rule says that.
+- **A. Not this one:** The order is the order you write. It is not sorted for you.
+- **B. Not this one:** This configuration does not start at all.
+- **C. Not this one:** No rule says that.
+- **D. Correct answer:** Right. Later rules could never match, so it fails fast.

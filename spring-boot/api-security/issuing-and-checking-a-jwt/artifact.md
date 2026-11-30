@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Token checking is new here, so guess; the next activity explains.
+
 A client sends a request with a JWT whose payload was edited after signing, changing `"roles":["USER"]` to `"roles":["ADMIN"]`. The signature was left the same.
 
 After checking a login, sign a token with `JwtEncoder`. Set the subject, times and any claims you need:
@@ -23,27 +25,27 @@ var claims = JwtClaimsSet.builder()
 return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 ```
 
-A JWT is signed, not encrypted: anyone can read it. Never put secrets in claims. Keep lifetimes short.
+A JWT has three dot-separated parts: a header, a payload of claims (named facts such as subject and roles) and a signature over both. A JWT is signed, not encrypted: anyone can read it. Never put secrets in claims. Keep lifetimes short.
 
-Add `spring-boot-starter-security-oauth2-resource-server`, then enable JWT handling in the filter chain with `oauth2ResourceServer(o -> o.jwt(withDefaults()))`.
+Add `spring-boot-starter-security-oauth2-resource-server`, then enable JWT handling in Spring Security's request checks (the next topic shows the full filter chain) with `oauth2ResourceServer(o -> o.jwt(withDefaults()))`. A resource server is an API that accepts tokens instead of handling logins itself.
 
-A `JwtDecoder` validates the signature and the expiry on each request. For a shared-secret setup, read the key from the environment:
+A `JwtDecoder` validates the signature and the expiry on each request. For a shared-secret setup, read the key from the environment (the APP_JWT_SECRETKEY variable from Secrets from the environment):
 
 ```
 @Bean
-JwtDecoder jwtDecoder(@Value("${app.jwt.key}") String key) {
+JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
   var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
   return NimbusJwtDecoder.withSecretKey(secret).build();
 }
 ```
 
-A missing, expired or tampered token leads to 401, with a `WWW-Authenticate: Bearer` header. A valid token that lacks a required role gets 403.
+A missing, expired or tampered token leads to 401. A valid token that lacks a required role gets 403. (The next topic maps the roles claim to Spring roles.)
 
 A teammate adds the user's date of birth and national id to the JWT claims, so that services do not need to look them up.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `JwtEncoder` signs claims such as subject, issued-at, expiry and roles.
 - A resource server validates signature and expiry on each request, using a key from the environment.
@@ -67,7 +69,7 @@ Next step: Signature and expiry are checked before any role rule applies.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/web/spring-security.html
 - https://docs.spring.io/spring-security/reference/servlet/architecture.html
@@ -82,9 +84,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The signature covers the header and payload, so any edit makes verification fail.
-- **B. Not this one:** Readable does not mean trusted. The signature proves integrity.
-- **C. Not this one:** The token is invalid before roles matter. Authentication failure gives 401.
+- **A. Not this one:** Readable does not mean trusted. The signature proves integrity.
+- **B. Not this one:** The token is invalid before roles matter. Authentication failure gives 401.
+- **C. Correct answer:** Right. The signature covers the header and payload, so any edit makes verification fail.
 - **D. Not this one:** An invalid token is a normal, handled authentication failure.
 
 ### terminal
@@ -105,7 +107,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Signing proves integrity, not secrecy. Keep claims minimal.
-- **B. Not this one:** They can hold strings. The issue is exposure.
+- **A. Not this one:** They can hold strings. The issue is exposure.
+- **B. Correct answer:** Right. Signing proves integrity, not secrecy. Keep claims minimal.
 - **C. Not this one:** A correctly issued token is still valid.
 - **D. Not this one:** A standard signed JWT is not encrypted.

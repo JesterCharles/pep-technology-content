@@ -8,9 +8,11 @@
 
 ## Teaching
 
+Password hashing is new here, so guess; the next activity explains.
+
 A database leak exposes a `users` table. Compare two columns: `sha256(password)` and a bcrypt hash with a per-user salt.
 
-Never store passwords, and never encrypt them: encryption is reversible. Store a slow, salted hash.
+Never store passwords, and never encrypt them: encryption is reversible. Store a slow, salted hash. A hash is a one-way fingerprint of the password; a salt is a random value mixed in per password, so two users with the same password get different hashes.
 
 Spring Security provides a delegating encoder. Its default algorithm is bcrypt.
 
@@ -41,7 +43,7 @@ A teammate proposes encrypting passwords with AES and keeping the key in configu
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Passwords are hashed with a slow, salted algorithm, never encrypted.
 - Use the delegating `PasswordEncoder`: `encode` to store, `matches` to check.
@@ -61,7 +63,7 @@ Next step: Two encodes of one password differ. Which method handles that?
 
 Printed alternative: Store the encoded password at registration, and check logins with encoder.matches instead of equals. Starter file: `UserService.java`.
 
-Where to act: Change the default first, and keep an old hash.
+Where to act: Look at what the stored value starts with.
 
 Next step: The prefix on the stored value decides which algorithm checks it.
 
@@ -73,11 +75,12 @@ Printed alternative: Stored {bcrypt} with any default: bcrypt checks it. Stored 
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html
 - https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html
 - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- https://raw.githubusercontent.com/spring-projects/spring-security/7.1.2/crypto/src/main/java/org/springframework/security/crypto/password/DelegatingPasswordEncoder.java
 
 ## Static interaction alternatives
 
@@ -85,10 +88,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Slow means fewer guesses per second, and a salt defeats precomputed tables.
-- **B. Not this one:** It is strong for other uses, but it is so fast that attackers can try billions of guesses a second.
-- **C. Not this one:** Speed and salting make a huge difference.
-- **D. Not this one:** Output length does not slow down the guessing.
+- **A. Not this one:** It is strong for other uses, but it is so fast that attackers can try billions of guesses a second.
+- **B. Not this one:** Speed and salting make a huge difference.
+- **C. Not this one:** Output length does not slow down the guessing.
+- **D. Correct answer:** Right. Slow means fewer guesses per second, and a salt stops attackers reusing one list of pre-hashed guesses.
 
 ### terminal
 

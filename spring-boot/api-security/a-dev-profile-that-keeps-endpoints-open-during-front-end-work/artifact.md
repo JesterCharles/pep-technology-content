@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Profile-specific security is new here, so guess; the next activity explains.
+
 Two beans exist: `@Profile("dev") SecurityFilterChain open(...)`, which permits everything, and `@Profile("!dev") SecurityFilterChain real(...)`, which protects endpoints. The app starts with no active profile.
 
 A front-end developer needs the API open locally. Define a chain that exists only under the `dev` profile.
@@ -22,7 +24,7 @@ DataSeeder seeder() {
 
 For the chain, use the same annotation, with an `anyRequest` rule that permits everything.
 
-The browser also applies CORS: `http://localhost:5173` calling `http://localhost:8080` is a different origin, so allow exactly that origin, under the `dev` profile only.
+The browser also applies CORS (cross-origin resource sharing): a page may read responses from another origin (scheme, host and port) only if that server allows it. `http://localhost:5173` calling `http://localhost:8080` is a different origin, so allow exactly that origin, under the `dev` profile only.
 
 An open profile is a risk if it reaches production. The defense has three parts:
 
@@ -39,11 +41,11 @@ class DefaultProfileIsProtectedTest {
 }
 ```
 
-A teammate adds `spring.profiles.active=dev` to `application.properties` "so that nobody forgets it".
+A teammate adds `spring.profiles.active=dev` to `application.properties` (see Configuration files and profiles) "so that nobody forgets it".
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@Profile("dev")` makes the open chain exist only under that profile.
 - Allow the exact local origin for CORS, not a wildcard.
@@ -75,7 +77,7 @@ Printed alternative: dev on developer machines only, with the startup check: saf
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/profiles.html
 - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
@@ -87,8 +89,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The default stays protected, and opening up requires asking for it.
-- **B. Not this one:** Profile conditions decide which beans exist, not order.
+- **A. Not this one:** Profile conditions decide which beans exist, not order.
+- **B. Correct answer:** Right. The default stays protected, and opening up requires asking for it.
 - **C. Not this one:** The `dev` bean does not exist without the profile.
 - **D. Not this one:** `!dev` is true here, so `real` exists.
 
@@ -104,7 +106,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Activation belongs on developer machines, not in the packaged defaults.
-- **B. Not this one:** Only if every deployment remembers to do that. Depending on memory is the risk.
-- **C. Not this one:** It will. That is the problem.
+- **A. Not this one:** Only if every deployment remembers to do that. Depending on memory is the risk.
+- **B. Not this one:** It will. That is the problem.
+- **C. Correct answer:** Right. Activation belongs on developer machines, not in the packaged defaults.
 - **D. Not this one:** Speed is not the concern here.

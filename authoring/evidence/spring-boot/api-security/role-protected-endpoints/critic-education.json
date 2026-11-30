@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-sec-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+  "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0",
+  "artifactHashes": {
+    "artifact.html": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+  },
+  "findings": [
+    {
+      "id": "C2E-SEC-role-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#a3-editor (PEP_CONFIG activities[2].rules[2])"
+      },
+      "claim": "E7 (★): the USER-test rule fixes the username to `user(\"\\w+\")`. A common correct test such as `.with(user(\"ana@example.com\").roles(\"USER\"))` (the email form this module uses for subjects), or `user(\"ana.lee\")`, gets \"One requirement is left: The second test does not yet run as a USER and expect the not-allowed status.\" That reason is false: the test does run as a USER. After two runs it becomes \"Almost: not passed this time\". Passing: canonical, `status().is(401)` / `is(403)`. Failing as expected: swapped 401/403 (the core misconception). Activity 2 has a secondary case: `hasAnyRole(\"ADMIN\")` gets the false reason \"There is no rule limiting DELETE … to ADMIN\". Leaving the TODO comment in place, and DELETE before GET, both pass.",
+      "evidence": [],
+      "recommendation": "In activities[2].rules[2], let the username be any string literal: replace the pattern \"\\w+\" (in quotes) with \"[^\"]*\" (in quotes). Optionally accept hasAnyRole(\"ADMIN\") beside hasRole(\"ADMIN\") in activities[1].rules[1]. The page is already at 15 minutes, so this is a check-only change with no added text.",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2E-SEC-role-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#activity-4, #activity-2 [data-pep-teaching]"
+      },
+      "claim": "Graded fact not taught first (C1/D3): Activity 4's correct option is \"Startup fails, because anyRequest must be the last rule\", with feedback \"Later rules could never match, so it fails fast.\" No reading column says Spring refuses to start. Activity 2 teaches only \"The first match wins, so put specific rules first, and anyRequest last\", which is advice. A learner applying that taught rule predicts that /public/** would just need login, and the page has not taught why that is wrong.",
+      "evidence": [],
+      "recommendation": "Add to Activity 2's first paragraph: \"Spring refuses to start if any rule follows anyRequest().\" To stay within 15 minutes, cut the JwtAuthenticationConverter/scope sentence, which already sits in the cheat sheet (see C2E-SEC-role-04).",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2E-SEC-role-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "G4/A2: the decision is \"URL rules or method security?\", but the Use it when row answers both sides (\"URL rules for coarse access by path; @PreAuthorize on a service method …\"). The boundary row then names a third thing (an ownership check) instead of the alternative to the decision. \"Method security\" and `@PreAuthorize` are not taught on this page or earlier and are not explained in a clause.",
+      "evidence": [],
+      "recommendation": "Use it when: \"Access depends only on path, HTTP method and role; write it in the filter chain.\" Choose something else when: \"The rule belongs to one service method, wherever it is called from; put @PreAuthorize, an annotation Spring checks before the method runs, on that method instead.\" The ownership idea is covered on the OWASP page.",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2E-SEC-role-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p:last-of-type"
+      },
+      "claim": "B1 (★): one paragraph introduces \"authority\", \"JwtAuthenticationConverter\", \"the default maps scope to SCOPE_*\", \"stateless\" and \"resource server\", and defines none of them. No task needs them.",
+      "evidence": [],
+      "recommendation": "Keep \"hasRole(\"ADMIN\") checks for the authority ROLE_ADMIN\" with a clause: \"(an authority is one permission string Spring checks)\". Move the JwtAuthenticationConverter/scope sentence out of the reading column; the cheat sheet already has it. Replace \"stateless token API\" with \"an API where each request carries its own token\".",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2E-SEC-role-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching] p:first-child, #activity-3 [data-pep-teaching]"
+      },
+      "claim": "C3/A5: Activity 1 says \"Access control is new here, so guess\". But the previous topic, issuing-and-checking-a-jwt, taught and graded 401 versus 403 in its Activity 3 (\"A valid token that lacks a required role gets 403\"). Activity 3 builds on the prerequisite web-layer-tests-with-mockmvc without naming it.",
+      "evidence": [],
+      "recommendation": "Change the line to \"You met 401 and 403 in Issuing and checking a JWT; recall which is which.\" (link it). In Activity 3, add \"(as in Web-layer tests with MockMvc)\" after `MockMvc`.",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2E-SEC-role-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "selector": "#task-3 [data-pep-hint-step]"
+      },
+      "claim": "D5: the only hint step is \"The teaching panel shows the exact shape for an anonymous request and a user request.\" It points the learner back to copy and adds no reasoning step.",
+      "evidence": [],
+      "recommendation": "Replace with: \"Which status means 'we don't know who you are' and which means 'we know you, but no'? Only the second test needs a user attached.\"",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    }
+  ]
+}

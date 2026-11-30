@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-sec-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/password-hashing/artifact.html",
+  "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5",
+  "artifactHashes": {
+    "artifact.html": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+  },
+  "findings": [
+    {
+      "id": "C2E-SEC-pwd-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "selector": "#a2-editor (PEP_CONFIG activities[1].rules[2])"
+      },
+      "claim": "E7 (★): the login rule requires the literal `return encoder.matches(raw, stored)`. The page's own worked example assigns the result first (`boolean ok = encoder.matches(raw, hash);`). A learner who copies that shape, `boolean ok = encoder.matches(raw, stored); return ok;`, gets \"One requirement is left: Login should ask the encoder to compare the raw value with the stored hash.\" That reason is false, and after two runs it becomes \"Almost: not passed this time\" with no credit. Variants run against the page's check: canonical, `this.encoder` prefix, a local `String hash = encoder.encode(raw)`, and `final` parameters all pass. Both core misconceptions fail as they should: storing `raw`, and `encoder.encode(raw).equals(stored)`.",
+      "evidence": [],
+      "recommendation": "Drop the `return\\s+` anchor from rule 3 (`(this\\s*\\.\\s*)?encoder\\s*\\.\\s*matches\\s*\\(\\s*raw\\s*,\\s*stored\\s*\\)`). The `raw.equals` no-rule plus the matches rule still catch the misconception.",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    },
+    {
+      "id": "C2E-SEC-pwd-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching], #activity-2 [data-pep-teaching], #activity-3 [data-pep-teaching]"
+      },
+      "claim": "B1 (★): \"salt\" is central to objective o2 (\"a slow, salted algorithm\") and is graded in Activity 1 option D and Activity 4 option A, but it is never defined. The nearest text is \"a salt is not a secret, and it is stored in the hash\". A cryptographic \"hash\" is never defined as one-way either. The page only contrasts it with encryption, which \"is reversible\". Feedback also uses \"precomputed tables\" and \"cipher\" undefined.",
+      "evidence": [],
+      "recommendation": "In the Activity 2 first paragraph add: \"A hash is a one-way fingerprint of the password; a salt is a random value mixed in per password, so two users with the same password get different hashes.\" Change Activity 1 option D's feedback from \"a salt defeats precomputed tables\" to \"a salt stops attackers reusing one list of pre-hashed guesses\".",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    },
+    {
+      "id": "C2E-SEC-pwd-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks], #task-3 [data-pep-hint-target]"
+      },
+      "claim": "Answer disclosure in the explore activity, plus B4. The criteria list the goal state: \"The encoding default changed. The stored hash has the old {bcrypt} prefix. The model reports a successful match.\" The hint target repeats it: \"Change the default first, and keep an old hash.\" With the lead already naming the state, the learner can tick settings without using the prefix rule the activity teaches. \"The model\" is grader vocabulary (§1.2).",
+      "evidence": [],
+      "recommendation": "State the outcome, not the settings. Criteria: \"After the default changes, an existing user's old hash still verifies.\" Hint target: \"Look at what the stored value starts with.\" Keep the existing next step (\"The prefix on the stored value decides which algorithm checks it.\").",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    },
+    {
+      "id": "C2E-SEC-pwd-04",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "A5: the page does not link back to the `User` entity and `users.save(...)` repository the learner built in the prerequisite spring-data-jpa/entities-and-ids, which this ticket edits.",
+      "evidence": [],
+      "recommendation": "Add a clause to the Activity 2 ticket sentence: \"(the User entity from Entities and IDs)\".",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    }
+  ]
+}
