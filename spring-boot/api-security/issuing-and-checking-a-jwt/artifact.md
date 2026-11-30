@@ -25,21 +25,21 @@ var claims = JwtClaimsSet.builder()
 return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 ```
 
-A JWT is signed, not encrypted: anyone can read it. Never put secrets in claims. Keep lifetimes short.
+A JWT has three dot-separated parts: a header, a payload of claims (named facts such as subject and roles) and a signature over both. A JWT is signed, not encrypted: anyone can read it. Never put secrets in claims. Keep lifetimes short.
 
-Add `spring-boot-starter-security-oauth2-resource-server`, then enable JWT handling in the filter chain with `oauth2ResourceServer(o -> o.jwt(withDefaults()))`.
+Add `spring-boot-starter-security-oauth2-resource-server`, then enable JWT handling in Spring Security's request checks (the next topic shows the full filter chain) with `oauth2ResourceServer(o -> o.jwt(withDefaults()))`. A resource server is an API that accepts tokens instead of handling logins itself.
 
-A `JwtDecoder` validates the signature and the expiry on each request. For a shared-secret setup, read the key from the environment:
+A `JwtDecoder` validates the signature and the expiry on each request. For a shared-secret setup, read the key from the environment (the APP_JWT_SECRETKEY variable from Secrets from the environment):
 
 ```
 @Bean
-JwtDecoder jwtDecoder(@Value("${app.jwt.key}") String key) {
+JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
   var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
   return NimbusJwtDecoder.withSecretKey(secret).build();
 }
 ```
 
-A missing, expired or tampered token leads to 401, with a `WWW-Authenticate: Bearer` header. A valid token that lacks a required role gets 403.
+A missing, expired or tampered token leads to 401. A valid token that lacks a required role gets 403. (The next topic maps the roles claim to Spring roles.)
 
 A teammate adds the user's date of birth and national id to the JWT claims, so that services do not need to look them up.
 

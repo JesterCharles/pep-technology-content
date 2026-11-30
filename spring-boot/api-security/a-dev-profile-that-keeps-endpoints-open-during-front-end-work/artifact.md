@@ -24,7 +24,7 @@ DataSeeder seeder() {
 
 For the chain, use the same annotation, with an `anyRequest` rule that permits everything.
 
-The browser also applies CORS: `http://localhost:5173` calling `http://localhost:8080` is a different origin, so allow exactly that origin, under the `dev` profile only.
+The browser also applies CORS (cross-origin resource sharing): a page may read responses from another origin (scheme, host and port) only if that server allows it. `http://localhost:5173` calling `http://localhost:8080` is a different origin, so allow exactly that origin, under the `dev` profile only.
 
 An open profile is a risk if it reaches production. The defense has three parts:
 
@@ -41,7 +41,7 @@ class DefaultProfileIsProtectedTest {
 }
 ```
 
-A teammate adds `spring.profiles.active=dev` to `application.properties` "so that nobody forgets it".
+A teammate adds `spring.profiles.active=dev` to `application.properties` (see Configuration files and profiles) "so that nobody forgets it".
 
 ## Recap
 

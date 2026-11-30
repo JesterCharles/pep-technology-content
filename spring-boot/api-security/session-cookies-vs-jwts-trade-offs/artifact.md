@@ -19,15 +19,15 @@ An admin discovers a stolen account and wants it logged out now. API A uses serv
 | Scaling | Shared session store | Any instance can verify |
 | Size | Small id | Larger, on every request |
 
-A session is an opaque id in a cookie, with the data on the server. A JWT carries signed claims, so any service holding the key can verify it with no lookup. Neither is always better.
+A session is an opaque id in a cookie, with the data on the server. A JWT (JSON Web Token) carries signed claims, named facts about the user such as their id and roles, so any service holding the key can verify it with no lookup. Neither is always better.
 
-A browser sends cookies automatically with requests to the matching site. So another site can cause a logged-in browser to send a request, and that is CSRF. Defenses include CSRF tokens and the `SameSite` cookie attribute.
+A browser sends cookies automatically with requests to the matching site. So another site can make a logged-in browser send a request: CSRF (cross-site request forgery). Defenses include CSRF tokens and the SameSite cookie attribute.
 
-A bearer token in an `Authorization` header is not sent automatically; your code attaches it. That removes this CSRF path, but a token stored where scripts can read it is exposed to XSS.
+A bearer token (whoever presents it is trusted) travels in the Authorization header, one of the request headers from How a request travels. Your code attaches it, which removes this CSRF path, but a token that page scripts can read is exposed to XSS (cross-site scripting: injected script running in your page).
 
-Choose by client: first-party browser apps often suit sessions with `HttpOnly` cookies; separate API clients and mobile apps often suit bearer tokens.
+Choose by client: first-party browser apps often suit sessions in HttpOnly cookies, which scripts cannot read; separate API clients and mobile apps often suit bearer tokens.
 
-You are building a public mobile app talking to several independent backend services. Tokens are short-lived, and revocation needs are met with a refresh flow.
+You are building a public mobile app talking to several independent backend services. Losing access within a few minutes of a ban is acceptable.
 
 ## Recap
 
@@ -51,7 +51,7 @@ Where to act: Change the credential control, and read the result.
 
 Next step: Which transport does the browser add automatically, and which does your code add?
 
-Printed alternative: Cookie with no SameSite: the cross-site request carries it. Cookie with SameSite=Strict: it is not sent cross-site. Bearer header: the browser does not attach it, and your code must.
+Printed alternative: Cookie with SameSite=None; Secure: the cross-site request carries it. Cookie with SameSite=Strict: it is not sent cross-site. Bearer header: the browser does not attach it, and your code must.
 
 - Cookie flags: `HttpOnly`, `Secure`, `SameSite`.
 - Keep JWTs short-lived, and never put secrets in claims.
@@ -90,7 +90,7 @@ Status: Sources checked on 30 November 2026.
 
 ### explore
 
-**Printed alternative:** Cookie with no SameSite: the cross-site request carries it. Cookie with SameSite=Strict: it is not sent cross-site. Bearer header: the browser does not attach it, and your code must.
+**Printed alternative:** Cookie with SameSite=None; Secure: the cross-site request carries it. Cookie with SameSite=Strict: it is not sent cross-site. Bearer header: the browser does not attach it, and your code must.
 
 ### mcq
 

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-The OWASP API list is new here, so guess; the next activity explains.
+The OWASP (Open Worldwide Application Security Project) API list is new here, so guess; the next activity explains.
 
 `GET /orders/1042` returns any order to any logged-in user. The handler checks only that the caller has a valid token. A user changes the number in the URL, and sees someone else's order.
 
@@ -29,7 +29,7 @@ Invoice i = invoices.findByIdAndCustomer(id, customer)
     .orElseThrow(() -> new InvoiceNotFound(id));
 ```
 
-A 404 also hides that the record exists. Earlier practices help too: validation limits bad input; DTOs stop mass assignment and leaks; safe errors reveal less; hashing and role checks protect login and actions.
+A 404 also hides that the record exists. Earlier practices help too: validation (Bean Validation on requests) limits bad input; DTOs (DTOs and mapping) stop mass assignment and leaks; safe errors (Standard error responses with ProblemDetail) reveal less; hashing and role checks (Password hashing, Role-protected endpoints) protect login and actions.
 
 A team has added `hasRole("USER")` to `GET /orders/**` and believes this closes the order-reading issue.
 
@@ -53,11 +53,11 @@ Next step: Is the failing check about this record, this action, or who the calle
 
 Where to act: Change the repository call.
 
-Next step: A plain id lookup returns anyone's order. Which method also takes the caller?
+Next step: Which argument stops the lookup from finding another user's order?
 
 Printed alternative: Use findByIdAndOwner with the id and owner, and keep raising OrderNotFound when nothing matches. Starter file: `OrderService.java`.
 
-- API1: BOLA, API2: Broken Authentication, API5: BFLA.
+- API1: BOLA (broken object level authorization), API2: Broken Authentication, API5: BFLA (broken function level authorization).
 - Full list: OWASP API Security Top 10 2023 (optional reference).
 
 ## Sources

@@ -11,6 +11,8 @@ Recall this from the module before you check.
 
 This review uses no new material. Picture a request: `POST /workshops/3/bookings` with a bearer token and a JSON body.
 
+Revisit: Controller, service and repository layers; DTOs and mapping; Bean Validation on requests; Fixing N+1 with JOIN FETCH; Web-layer tests with MockMvc; Role-protected endpoints.
+
 Where does each defect belong, and which tool shows it?
 
 This handler breaks several rules from this course. Recall each rule before you change anything: layers, DTOs, validation and status codes.
@@ -31,7 +33,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 5 activitie
 
 Where to act: Trace the request order from the first activity.
 
-Next step: Which layer should own the fix for this problem?
+Next step: For each defect, ask what is missing: an access rule, an annotation on the handler parameter, a business rule, or a query shape.
 
 Where to act: Start with the parameter.
 
@@ -78,7 +80,7 @@ Status: Sources checked on 30 November 2026.
 **Answer and reason for each row**
 
 - **A listing issues 201 queries for 200 rows: Repository and SQL log.** The repeated select shows up in the SQL log as N+1.
-- **A blank title reaches the database because `@Valid` is missing: Controller edge.** The trigger belongs on the handler parameter.
+- **A blank title is saved because nothing checks the request body: Controller edge.** The trigger belongs on the handler parameter.
 - **Anyone can call `DELETE /workshops/3`: Security filter chain.** An open endpoint means a missing rule in the chain.
 - **A booking succeeds on a full workshop: Service.** The capacity rule belongs in the service.
 
