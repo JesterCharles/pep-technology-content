@@ -46,10 +46,11 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 - [ ] ★ E1. Every error or failure message says what to do next in beginner words, and translates real tool errors (for example, "ambiguous column" becomes "qualify it: `s.student_id`").
 - [ ] E2. **Pending captain decision.** Syntax and parse errors do not use up an attempt, on any engine. See the proposed section of `authoring/docs/practice-feedback-policy.md`.
-- [ ] E3. A near-miss (the same rows without the secondary sort; the right idea in a different style) leads with a specific nudge, not a "not passed" verdict.
+- [ ] E3. A near-miss (the same rows without the secondary sort; one missing attribute) leads with a specific nudge, not a "not passed" verdict. Correct code in a different style is not a near-miss (E7).
 - [ ] E4. **Pending captain decision.** The attempt budget for code editors allows real iteration, and a page with limited attempts says so kindly before the first Run.
 - [ ] E5. An error location points at the line the learner must change.
 - [ ] E6. A confidence rating gets a short calibration reply when confidence and correctness disagree.
+- [ ] ★ E7. **Practice checks are good-enough emulation** (`authoring/docs/html-artifact-contract.md` §5, Good-enough practice checks). At least three common correct variants pass, and the topic's core misconception fails. A correct answer the checker cannot recognise is reported as unsupported, never given a failure or near-miss verdict. Other wrong variants are left as known limits of the checker. Record the variants that were tried.
 
 ## F. Page hygiene
 
