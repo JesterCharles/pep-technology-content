@@ -10,9 +10,9 @@
 
 ### Predict a stock report script's output
 
-This page wraps up Python Fundamentals with new scenarios that mix its topics, all on the order tools of a small stationery shop. Answer from memory first; every option explains itself after you check.
+This page wraps up Python Fundamentals with scenarios from a small stationery shop's order tools. Answer from memory first.
 
-A teammate's stock report script runs on Python 3. Trace it and commit to the two lines it prints.
+A teammate's stock report script runs on Python 3.
 
 ```
 prices = [12, 5, 30, 8, 25]
@@ -25,6 +25,8 @@ if stock["ink"]:
 else:
     print("ink sold out", stock.get("pad"))
 ```
+
+Revisit: Python syntax for Java developers; Lists, dicts, sets and tuples; Slicing and comprehensions.
 
 ### Trace what a label helper receives
 
@@ -42,6 +44,8 @@ line("pen", gift=False)
 ```
 
 Two reminders: `print` separates its arguments with spaces and shows a tuple, list or dict the way you would type it in code; and `* 2` doubles a number but repeats a string, so `"ab" * 2` is `"abab"`.
+
+Revisit: Functions and arguments.
 
 ### Check an order script's exit status and tests
 
@@ -93,13 +97,15 @@ def test_rejects_bad_quantity(text):
         parse_qty(text)
 ```
 
-You run these three commands in that folder:
+You run these three commands in bash, in that folder:
 
 ```
 python3 order.py abc
 echo $?
 python -m pytest -q
 ```
+
+Revisit: Writing and running script files; Exceptions and logging; Testing with pytest.
 
 ## Recap
 

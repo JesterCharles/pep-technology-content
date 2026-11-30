@@ -10,7 +10,7 @@
 
 ### Predict what the enrichment step keeps
 
-This page wraps up Data Pipelines and FastAPI Services with new scenarios that mix its topics, all on a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first; every option explains itself after you check.
+This page wraps up Data Pipelines and FastAPI Services with scenarios from a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first.
 
 The model's replies were saved one per line in `replies.jsonl`:
 
@@ -49,6 +49,8 @@ for text in replies:
 print(len(accepted), len(rejected), len(list(replies)))
 ```
 
+Revisit: Reading files with generators; Validating records with Pydantic.
+
 ### Choose a safe, rerunnable load
 
 Accepted customer records are loaded into PostgreSQL. The `customers` table has a unique constraint on `email`, and each record holds an email and a plan. The load must:
@@ -66,6 +68,8 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         cur.executemany(SQL, rows)
 logger.info("loaded batch=%s rows=%s", batch_id, len(rows))
 ```
+
+Revisit: Loading with upserts; Keeping sensitive data out of prompts.
 
 ### Predict the service's status codes
 
@@ -106,6 +110,8 @@ Three requests arrive:
 1. `GET /customers/abc`
 2. `GET /customers/99`, and customer 99 is not in the database.
 3. `GET /customers/7/orders`, while the Spring Boot API takes 30 seconds to answer.
+
+Revisit: FastAPI routes; Calling the Spring Boot API from FastAPI.
 
 ## Recap
 
@@ -189,7 +195,7 @@ Question: What does the script print?. Option A: 2 2 0 - Not quite. Lax mode acc
 
 ### mcq
 
-Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info("loaded %s", rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch makes it all or nothing, and executemany avoids a commit per row. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info("loaded %s", rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch commits once at the end, so it is all or nothing. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 

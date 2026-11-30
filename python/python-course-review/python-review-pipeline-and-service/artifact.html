@@ -435,7 +435,7 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 <div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
 <h2 id="activity-1-title" tabindex="-1">Predict what the enrichment step keeps</h2>
-<p>This page wraps up Data Pipelines and FastAPI Services with new scenarios that mix its topics, all on a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first; every option explains itself after you check.</p>
+<p>This page wraps up Data Pipelines and FastAPI Services with scenarios from a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first.</p>
 <p>The model's replies were saved one per line in <code>replies.jsonl</code>:</p>
 <pre class="pep-code"><code>{"ticket_id": "12", "label": "billing"}
 {"ticket_id": 13.5, "label": "login"}
@@ -465,6 +465,7 @@ for text in replies:
         rejected.append(text)
 
 print(len(accepted), len(rejected), len(list(replies)))</code></pre>
+<p>Revisit: Reading files with generators; Validating records with Pydantic.</p>
 </div>
 <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1">
 <h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
@@ -477,7 +478,7 @@ print(len(accepted), len(rejected), len(list(replies)))</code></pre>
 <h3>Your task</h3>
 <p class="pep-task-lead">Predict the three numbers the support-desk enrichment script prints.</p>
 <ol>
-<li>Take each of the four lines through the model, then decide what the last pass over the generator yields.</li>
+<li>Take each of the four lines through <code>Tag</code>, then decide what the last pass over the generator yields.</li>
 <li>Below, choose the three numbers the script prints.</li>
 <li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
@@ -540,8 +541,9 @@ print(len(accepted), len(rejected), len(list(replies)))</code></pre>
     with conn.cursor() as cur:
         cur.executemany(SQL, rows)
 logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
+<p>Revisit: Loading with upserts; Keeping sensitive data out of prompts.</p>
 </div>
-<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-2"><h2 id="fit-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Remove duplicates in the load, in Python before it, or in SQL after it?</p><p data-pep-fit-good><strong>Use it when:</strong> A unique key plus an upsert makes a repeated file or a rerun harmless.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One batch holds several rows per key and the latest must win; remove duplicates first, in Python or with <code>DISTINCT ON</code> or <code>ROW_NUMBER()</code> in SQL, because file order is not time order.</p><p data-pep-fit-work><strong>At work:</strong> On-call engineers rerun failed nightly loads, so a rerunnable load turns a failed night into a simple retry.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “How would you make this pipeline safe to rerun?” Activity 2 practises it.</p></section>
+<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-2"><h2 id="fit-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Let an upsert absorb repeats, or remove duplicates before the load?</p><p data-pep-fit-good><strong>Use it when:</strong> A unique key plus an upsert makes a repeated file or a rerun harmless.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One batch holds several rows per key and the latest must win; remove duplicates first, in Python or with <code>DISTINCT ON</code> or <code>ROW_NUMBER()</code> in SQL, because file order is not time order.</p><p data-pep-fit-work><strong>At work:</strong> When last night's load fails, you rerun it the next morning; a rerunnable load makes that a simple retry.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “How would you make this pipeline safe to rerun?” Activity 2 practises it.</p></section>
 <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2">
 <h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
 <ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can name the requirement each wrong option breaks.</li></ul>
@@ -553,7 +555,6 @@ logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
 <h3>Your task</h3>
 <p class="pep-task-lead">Choose the customer load that meets all four requirements.</p>
 <ol>
-<li>Read the four requirements and the shared starting point.</li>
 <li>Below, choose the load that meets all four requirements.</li>
 <li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
@@ -572,13 +573,13 @@ logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
 </div>
 </details>
 </div>
-<fieldset class="pep-q" data-pep-q data-interaction="mcq" data-confidence data-static-alt="Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info(&quot;loaded %s&quot;, rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch makes it all or nothing, and executemany avoids a commit per row. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
+<fieldset class="pep-q" data-pep-q data-interaction="mcq" data-confidence data-static-alt="Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info(&quot;loaded %s&quot;, rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch commits once at the end, so it is all or nothing. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>Which load meets all four requirements?</legend>
 <div class="pep-options">
 <label class="pep-option" for="a2-a"><input type="radio" id="a2-a" name="a2" value="a"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text"><code>SQL</code> is <code>INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING</code>; the rest stays as shown.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun adds no duplicates, but <code>DO NOTHING</code> keeps the old row, so a customer who changed plan keeps the old plan. <code>DO UPDATE SET plan = EXCLUDED.plan</code> writes the new value.</span></label>
 <label class="pep-option" for="a2-b"><input type="radio" id="a2-b" name="a2" value="b"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>SQL</code> is <code>INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan</code>; the rest stays as shown.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Correct. The upsert on the unique <code>email</code> inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count.</span></label>
 <label class="pep-option" for="a2-c"><input type="radio" id="a2-c" name="a2" value="c"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, and the log line becomes <code>logger.info("loaded %s", rows)</code>.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records.</span></label>
-<label class="pep-option" for="a2-d"><input type="radio" id="a2-d" name="a2" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, but the connection opens without a <code>with</code> block and a loop runs <code>cur.execute(SQL, row)</code> then <code>conn.commit()</code> for each row.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One <code>with</code> block around the batch makes it all or nothing, and <code>executemany</code> avoids a commit per row.</span></label>
+<label class="pep-option" for="a2-d"><input type="radio" id="a2-d" name="a2" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, but the connection opens without a <code>with</code> block and a loop runs <code>cur.execute(SQL, row)</code> then <code>conn.commit()</code> for each row.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One <code>with</code> block around the batch commits once at the end, so it is all or nothing.</span></label>
 </div>
 </fieldset>
 <fieldset class="pep-q pep-confidence" data-confidence>
@@ -639,6 +640,7 @@ def customer_orders(customer_id: int):
 <li><code>GET /customers/99</code>, and customer 99 is not in the database.</li>
 <li><code>GET /customers/7/orders</code>, while the Spring Boot API takes 30 seconds to answer.</li>
 </ol>
+<p>Revisit: FastAPI routes; Calling the Spring Boot API from FastAPI.</p>
 </div>
 <section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
 <h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
@@ -889,7 +891,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     var ex = w.q.querySelector('input[value="' + picked + '"]').closest('.pep-option').querySelector('.pep-explain');
     var why = ex ? ex.innerHTML : '';
     var conf = confLabel(w);
-    var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.</p>' : '';
+    var cv = w.conf && w.conf.querySelector('input:checked'); cv = cv ? cv.value : ''; var calib = picked === w.correct ? (cv === 'guess' ? ' You guessed right, so make sure you can say why it is right.' : '') : (cv === 'fair' || cv === 'certain' ? ' You felt sure, so this rule is worth a second look.' : ''); var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.' + calib + '</p>' : '';
     if (picked === w.correct) {
       lockChoice(i, picked);
       w.lastHtml = '<div class="pep-callout pep-callout--success">' + verdict('ok', s.attempts === 1 ? 'Correct' : 'Correct on your second try') + confNote + '<p>' + why + '</p><p>Every option is explained above.</p></div>';
