@@ -1,12 +1,84 @@
 {
   "schemaVersion": 1,
   "role": "education",
-  "author": "Claude subagent acting as education critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed git diff 75245ee4~1..75245ee4 for this topic: the owner-approved retitle changes only the <title>, the pep:topic meta and the <h1> in artifact.html, the practice-quiz header comment in artifact.gift, and the matching heading in artifact.md, from 'Porting a Javalin route, service and repository to Spring Boot' to 'Applying Spring MVC: Controllers and Error Handling'. No body text, activity, terminal output or quiz question changed. The new title fits the page: it teaches @RestController routes and @ExceptionHandler-based 404 handling (ExceptionHandler appears 10 times on the page). HTML, GIFT and md carry the same title. No findings on the reviewed bytes.",
+  "author": "c2-sb-porting-edu-critic (independent education critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
-  "reviewedSha256": "b5542eb16de97899f37f80d3404018bb8c9bd11a1997f1266cd8a96d2ae206dd",
+  "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1",
   "artifactHashes": {
-    "artifact.html": "b5542eb16de97899f37f80d3404018bb8c9bd11a1997f1266cd8a96d2ae206dd",
-    "artifact.gift": "6bb4497fce277bd9c0fa5294216126647b19f0eb952ece900333c339b802bbbc"
+    "artifact.html": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2E-POR-port-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: Two common correct forms of the route method are rejected by PEP_CONFIG activity 2 rules 8 and 9. (1) A local variable, \"Item item = service.get(id); return item;\", gets \"Almost. One requirement is left: The method should return the result of the service call.\" That reason is false, because the method does return it. (2) An explicit path-variable name with another parameter name, \"@GetMapping(\"/items/{id}\") Item get(@PathVariable(\"id\") long itemId) { return service.get(itemId); }\", gets \"Try again.\" with two requirements listed, although the name attribute makes the parameter name free. A second such Run ends the activity as \"Almost: not passed this time\" or \"Not passed this time\". Cases: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/porting-final.json, run against the page's own check code.",
+      "evidence": [],
+      "recommendation": "Add an alternative to rule 8 for the named form: ...|@GetMapping\\s*\\(\\s*((value|path)\\s*=\\s*)?\"(\\/items)?\\/\\{id\\}\"\\s*\\)\\s+(public\\s+)?Item\\s+\\w+\\s*\\(\\s*@PathVariable\\s*\\(\\s*((name|value)\\s*=\\s*)?\"id\"\\s*\\)\\s+(final\\s+)?(long|Long)\\s+\\w+\\s*\\). Replace rule 9 with return\\s+(this\\s*\\.\\s*)?\\w+\\s*\\.\\s*get\\s*\\(\\s*\\w+\\s*\\)|=\\s*(this\\s*\\.\\s*)?\\w+\\s*\\.\\s*get\\s*\\(\\s*\\w+\\s*\\)\\s*;\\s*return\\s+\\w+\\s*; . Tested with C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/port-patches.mjs and patch.mjs: both forms then pass. The three misconception cases still fail: NumberFormatException handler, handlers without @ResponseStatus, and a service that still news its repository. \"@PathVariable long itemId\" with no name, which fails at runtime, also still fails.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2E-POR-port-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: The handler rules (PEP_CONFIG activity 2 rules 11 and 12) accept only \"@ExceptionHandler(ItemNotFound.class)\". Two equivalent annotation-attribute forms are rejected: \"@ExceptionHandler(value = ItemNotFound.class)\" and the array form \"@ExceptionHandler({ItemNotFound.class})\". Each gets \"Almost. One requirement is left: No @ExceptionHandler for ItemNotFound answers 404.\", which is a false reason. The 400 rule has the same gap for MethodArgumentTypeMismatchException. Cases: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/porting-final.json.",
+      "evidence": [],
+      "recommendation": "In both alternatives of rules 11 and 12, replace \"ItemNotFound\\.class\" with (value\\s*=\\s*)?\\{?\\s*ItemNotFound\\.class\\s*\\}? and \"MethodArgumentTypeMismatchException\\.class\" with (value\\s*=\\s*)?\\{?\\s*MethodArgumentTypeMismatchException\\.class\\s*\\}? . Tested: the value= and array forms then pass, and the Javalin-style NumberFormatException handler (the core misconception) is still rejected.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2E-POR-port-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-3 .pep-terminal"
+      },
+      "claim": "E7: The Activity 3 terminal accepts the -i flag only before the URL and only as a separate \"-i\" or \"--include\". Three common correct commands get \"Not available in this practice terminal\": \"curl localhost:8080/items/abc -i\" (flag after the URL), \"curl -si localhost:8080/items/abc\" and \"curl -is localhost:7070/items/abc\" (combined flags). Cases: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/porting-term-final.json.",
+      "evidence": [],
+      "recommendation": "Use one shape for all six command regexes, varying only port and id: ^curl(?=.* (-[a-z]*i[a-z]*|--include)( |$))( -[a-z]+| --include)* ['\"]?(http://)?localhost:8080/items/abc['\"]?( -[a-z]+| --include)*$ . Tested: the flag-after-URL, -si, -is and \"-s -i\" forms then match. \"curl -s localhost:8080/items/abc\", which has no status line, is still not available.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2E-POR-port-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching], #task-3 [data-pep-hint-step]"
+      },
+      "claim": "B1/D5: The task tells the learner to run \"curl -i\", but earlier courses used plain curl only (spring-boot-basics/rest-controllers). The only explanation of -i is inside the hint: \"Use curl -i so you can compare status lines.\" The rest of the hint step (\"Run each path against both ports\") repeats the task without adding a reasoning step, and \"each path\" is misleading when only /items/abc is required.",
+      "evidence": [],
+      "recommendation": "Move the -i explanation into the teaching: \"...compare the status code and JSON body; curl -i prints the status line before the body.\" (+9 words). Replace the hint step with a reasoning step, for example: \"Next step: Only the port differs between the two versions. What must stay the same in your two commands?\" To stay within 15 minutes, cut the third Recap bullet, \"Verify a port by comparing status codes and bodies across both versions.\" (12 words), which repeats this teaching.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2E-POR-port-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "A2/G4: The On the job \"Use it when\" row, \"One route at a time keeps every step checkable against the old version.\", states a benefit, not the situation in which to choose it. The boundary row, \"...a clean rewrite can be simpler.\", does not say plainly that the alternative is porting everything at once.",
+      "evidence": [],
+      "recommendation": "About word-neutral: \"Use it when: Clients still call the old version, so each route must answer exactly as before.\" and \"-> Choose something else when: The old app is retiring with no clients; port everything at once as a clean rewrite.\"",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    },
+    {
+      "id": "C2E-POR-port-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/porting-a-javalin-route-service-and-repository-to-spring-boot/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching] > p:last-child"
+      },
+      "claim": "F3 hygiene: Activity 1's teaching ends with an empty \"<p></p>\" after the code block, which renders as a stray blank paragraph.",
+      "evidence": [],
+      "recommendation": "Delete the empty paragraph.",
+      "reviewedSha256": "0bd10d7fbfb819fba9f9b6c5d07c3b27f02b6a157dc222b48c66d1ffb175a9a1"
+    }
+  ]
 }

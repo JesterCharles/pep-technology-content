@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-porting-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+  "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56",
+  "artifactHashes": {
+    "artifact.html": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+  },
+  "findings": [
+    {
+      "id": "C2E-POR-cfg-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E7: Two common correct forms are rejected by PEP_CONFIG activity 2 rules 4 and 5. (1) \"record FeedProperties(String url, Integer limit) {}\" gets \"Almost. One requirement is left: The record needs an int limit component.\" The task only says \"complete ... the record components\" and never states the types, and an Integer component binds the same value. (2) \"@Value(\"${app.greeting:hello}\")\", the usual form with a default, gets \"Almost. ... The greeting parameter is not bound with @Value to app.greeting.\" That is false: it is bound. A second such Run ends the activity as \"Almost: not passed this time\". Cases: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/cfg-final.json.",
+      "evidence": [],
+      "recommendation": "Rule 4: replace \\bint\\s+limit\\b with \\b(int|Integer)\\s+limit\\b. Rule 5: replace \"\\$\\{app\\.greeting\\}\" with \"\\$\\{app\\.greeting(:[^}\"]*)?\\}\". Tested (C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/porting-and-configuration/round1/cases/cfg-patches.mjs): both forms then pass. The core misconceptions, @Value(\"app.greeting\") without ${} and the full key app.feed.url used as the prefix, are still rejected.",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    },
+    {
+      "id": "C2E-POR-cfg-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] > p:first-child"
+      },
+      "claim": "C1 (answer in the worked example): The teaching's inline example \"@Value(\"${app.greeting}\")\" is, character for character, what step 2 and its rule require, with the same key. Step 2 becomes copying rather than applying. The @ConfigurationProperties example, by contrast, uses a different group (app.mail), which is the right pattern.",
+      "evidence": [],
+      "recommendation": "Use another key in the teaching example, for example \"@Value(\"${app.title}\") injects a single value\" (word-neutral). The learner then transfers the pattern to app.greeting.",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    },
+    {
+      "id": "C2E-POR-cfg-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-2 #a2-editor"
+      },
+      "claim": "E1/E3: For the topic's core @Value misconception, \"@Value(\"app.greeting\")\" without ${...}, which injects the literal text \"app.greeting\", the learner gets the generic \"The greeting parameter is not bound with @Value to app.greeting.\" It does not name the missing ${...} or say what happens without it. The same message is shown for any other failure of rule 5.",
+      "evidence": [],
+      "recommendation": "Split rule 5 into two rules. (a) @Value\\s*\\(\\s*\"\\$\\{ with the message \"@Value reads a setting only when the key is inside ${...}; without it, Spring injects the text itself.\" (b) The key rule, with the message \"The @Value placeholder should name app.greeting.\"",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    },
+    {
+      "id": "C2E-POR-cfg-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] ul, #activity-4 [data-pep-teaching]"
+      },
+      "claim": "B2: Activities 3 and 4 assume that SERVER_PORT sets server.port and that APP_LIMIT sets app.limit. That is relaxed binding, which the next topic (secrets-from-the-environment, Activity 2) teaches. Without it, a learner has no reason to think APP_LIMIT=50 is the same setting as app.limit, so Activity 4 option A (\"50\") cannot be reasoned about.",
+      "evidence": [],
+      "recommendation": "After the list item \"OS environment variables\", add: \"(SERVER_PORT sets server.port: uppercase, dots become underscores)\" (+9 words, within the 0.8-minute slack).",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    },
+    {
+      "id": "C2E-POR-cfg-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#task-3 .pep-task-lead"
+      },
+      "claim": "G2/D1: The Activity 3 lead line, \"Production must take its port from the environment. Set that up, then turn on the dev profile.\", joins a production goal and a dev-profile goal. It reads as turning on dev in production, and it is two sentences rather than one goal.",
+      "evidence": [],
+      "recommendation": "\"Make the port come from an environment variable, then pick the line that turns on the dev profile.\" (one sentence, shorter)",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    },
+    {
+      "id": "C2E-POR-cfg-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/configuration-files-and-profiles/artifact.html",
+        "selector": "#activity-2 [data-pep-fit-interview]"
+      },
+      "claim": "A1/G4: The interview row (\"how do you give dev and production different settings?\") is about profiles, not about the card's decision (@Value or @ConfigurationProperties). DESIGN.md asks the career rows to place \"that choice\" in an interview.",
+      "evidence": [],
+      "recommendation": "\"Expect \"when would you bind settings to a record instead of using @Value?\"; Activity 2 practises it.\" Mirror it in career.interviewProbe.",
+      "reviewedSha256": "c4b77accb8636b6e8677cde925f24cdea7644ad4ab9e3e8748b49aad61942e56"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-porting-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html",
+  "reviewedSha256": "cb605242bb3ba6e1c5c7491f5ae59eed40d5ec3846f99f0c830c81acda613483",
+  "artifactHashes": {
+    "artifact.html": "cb605242bb3ba6e1c5c7491f5ae59eed40d5ec3846f99f0c830c81acda613483"
+  },
+  "findings": [
+    {
+      "id": "C2S-POR-sec-01",
+      "severity": "critical",
+      "location": {
+        "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "Technical truth / F5: the page teaches that 'spring.datasource.password=${SPRING_DATASOURCE_PASSWORD}' makes startup fail when the variable is missing, and its simulator shows that failure. Real Spring Boot does not fail. spring.datasource.password is bound through @ConfigurationProperties, and Boot's binder resolves placeholders with a lenient helper that ignores unresolvable ones. With the variable unset, the password binds as the literal text '${SPRING_DATASOURCE_PASSWORD}'. No 'Could not resolve placeholder' error occurs during binding. With the page's own jdbc:h2:mem:shop URL the app is expected to start normally, but that start was not verified. @Value-style resolution through Boot's PropertySourcesPlaceholderConfigurer, by contrast, does fail on an unresolved placeholder. This was not run, because the review machine has no JDK; the claim rests on the docs and source cited. The false claim appears in eight places: (1) the activity 2 reading ('To fail fast ... if it is missing, startup stops'); (2) #a2-why ('a missing variable fails at startup'); (3) PEP_CONFIG activities[1].output ('Simulated startup without it: Could not resolve placeholder ...'); (4) the activity 3 terminal output for 'java -jar app.jar' ('APPLICATION FAILED TO START / Could not resolve placeholder ...'); (5) the activity 3 success criteria and printed alternative; (6) #a3-why ('A missing required secret stops startup immediately'); (7) the recap ('A placeholder with no default stops startup if the secret is missing'); (8) the cheat sheet ('Required: ${SPRING_DATASOURCE_PASSWORD}'). As a result, the activity 2 requirement to add the placeholder has no technical basis. Deleting the password line entirely is correct, because SPRING_DATASOURCE_PASSWORD alone binds spring.datasource.password through relaxed binding, yet it gets 'Almost'. Check variants as the page stands: the baseline, spaces around '=', and an added comment with reordered lines pass. Keeping the secret as a default, an empty default, and leaving the literal all fail. In the terminal, VAR=value forms with and without quotes pass.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/features/external-config.html",
+          "section": "Property Placeholders (placeholder and default syntax; no startup failure stated for an unresolved placeholder); Binding From Environment Variables (SPRING_DATASOURCE_PASSWORD form); Externalized Configuration source order (OS environment variables override config data) (page served as Spring Boot 4.1.3)",
+          "retrievedAt": "2026-11-30T15:22:56Z",
+          "textSha256": "522feca42ec39bd246d7b6daeda80ca3ed8ff3f790fd93f09a19a8ea025fe584"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/util/PropertyPlaceholderHelper.html",
+          "section": "Constructor PropertyPlaceholderHelper(String, String, String, Character, boolean): ignoreUnresolvablePlaceholders 'indicates whether unresolvable placeholders should be ignored (true) or cause an exception (false)'",
+          "retrievedAt": "2026-11-30T15:22:52Z",
+          "textSha256": "18f76268d31587be2f43176e7b3d40f621e03dd9ea7e538d356fabb4929b1b63"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.1/core/spring-boot/src/main/java/org/springframework/boot/context/properties/bind/PropertySourcesPlaceholdersResolver.java",
+          "section": "Supporting source (vendor repository, tag v4.1.1, not a docs page): the default helper is constructed with ignoreUnresolvablePlaceholders = true",
+          "retrievedAt": "2026-11-30T15:15:41Z",
+          "textSha256": "7827fe063ddb6670b482d46389c5890444ff1d872ee4ed5c8d6514e1e6c835e9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.1/core/spring-boot/src/main/java/org/springframework/boot/context/properties/ConfigurationPropertiesBinder.java",
+          "section": "Supporting source (vendor repository, tag v4.1.1): @ConfigurationProperties binding uses new PropertySourcesPlaceholdersResolver(this.propertySources), the default lenient helper",
+          "retrievedAt": "2026-11-30T15:16:04Z",
+          "textSha256": "23fa86248ac5d4cb3a159a4cfb1da37782a6f1a7251d43984a07d0ac1a0267c9"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html",
+          "section": "@Value: 'A default lenient embedded value resolver is provided by Spring ... Using the above configuration ensures Spring initialization failure if any ${} placeholder could not be resolved ... Spring Boot configures by default a PropertySourcesPlaceholderConfigurer bean' (page served as Spring Framework 7.1.0)",
+          "retrievedAt": "2026-11-30T15:15:09Z",
+          "textSha256": "c9d823e2584e3e3536445caa1cfe7385a746899cfd3f94dec2acce354b703898"
+        }
+      ],
+      "recommendation": "Move the fail-fast demonstration to a value the code injects with @Value, where Boot does stop startup. For example, use 'app.jwt.secret-key=${APP_JWT_SECRETKEY}', read by '@Value(\"${app.jwt.secret-key}\") String secretKey'. The page already teaches APP_JWT_SECRETKEY, and a missing variable then stops startup with a 'Could not resolve placeholder' error (exact text not verified here). Retarget the activity 2 task and rules, the activity 3 commands and outputs, the why blocks, the recap and the cheat sheet to that value. If the datasource scenario stays instead, remove every fail-fast claim and failure output, teach that SPRING_DATASOURCE_PASSWORD alone supplies the value, and accept deleting the line.",
+      "reviewedSha256": "cb605242bb3ba6e1c5c7491f5ae59eed40d5ec3846f99f0c830c81acda613483"
+    }
+  ]
+}

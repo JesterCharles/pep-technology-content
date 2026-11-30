@@ -8,9 +8,11 @@
 
 ## Teaching
 
+Profiles are new here, so guess; the next activities explain.
+
 `application.properties` has `app.greeting=hello`. `application-dev.properties` has `app.greeting=hi from dev`. You start the app with `spring.profiles.active=dev`.
 
-Two ways to read settings: `@Value("${app.greeting}")` injects a single value, and `@ConfigurationProperties` binds a whole group into a typed object, which suits several related settings.
+Two ways to read settings: `@Value("${app.title}")` injects a single value, and `@ConfigurationProperties` binds a whole group into a typed object, which suits several related settings.
 
 ```
 @ConfigurationProperties("app.mail")
@@ -27,7 +29,7 @@ Boot merges many property sources. Later, more specific sources override earlier
 
 - `application.properties`
 - The profile file, such as `application-dev.properties`
-- OS environment variables
+- OS environment variables (`SERVER_PORT` sets `server.port`: uppercase, dots become underscores)
 - Command-line arguments
 
 So the jar can carry safe defaults, while each environment overrides what it needs. A profile file joins only when its profile is active: set `spring.profiles.active=dev` in `application.properties`, as `SPRING_PROFILES_ACTIVE` or as a command-line argument.
@@ -36,7 +38,7 @@ The jar has `app.limit=10`. Production sets `APP_LIMIT=50` in the environment an
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@Value` reads one value; `@ConfigurationProperties` binds a typed group.
 - An active profile file overrides the base file.
@@ -62,7 +64,7 @@ Printed alternative: Command-line argument set: it wins. Otherwise the environme
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/external-config.html
 - https://docs.spring.io/spring-boot/reference/features/profiles.html
@@ -97,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Command-line arguments outrank environment variables and files.
-- **B. Not this one:** The environment variable outranks the file, but the command line outranks it.
-- **C. Not this one:** The packaged value is only the default.
-- **D. Not this one:** Overlapping sources are normal. One simply wins.
+- **A. Not this one:** The environment variable outranks the file, but the command line outranks it.
+- **B. Not this one:** The packaged value is only the default.
+- **C. Not this one:** Overlapping sources are normal. One simply wins.
+- **D. Correct answer:** Right. Command-line arguments outrank environment variables and files.

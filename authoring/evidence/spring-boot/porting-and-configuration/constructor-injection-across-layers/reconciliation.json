@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-porting-reconciler (independent non-author reconciliation subagent, read-only; round 1 on cc4bafa4)",
+  "reviewedPath": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html",
+  "reviewedSha256": "d502d5567b3e8e0e6550a78c68e9ec9eeaf840ce5981a68d04ad2b4e80cb8976",
+  "decisions": [
+    {
+      "findingId": "C2E-POR-inj-01",
+      "decision": "accept",
+      "rationale": "Confirmed. Reconciler runs on cc4bafa4 with the page's own check code (scratchpad c2/variants.mjs, and round1/recon/check.mjs, the same harness with a trial-patch hook; trial patches are feasibility checks, not prescribed regexes): cases/ci-final.json gives 'Assertions.assertEquals(1, result.size(), \"one workshop\")' and 'assertTrue(result.size() == 1)' Almost with the false reason \"The test does not yet assert the size of the result, with the expected value first.\" JUnit's assertions guide shows the optional failure message as the last parameter (docs.junit.org/current/writing-tests/assertions.html, fetched 2026-11-30T15:41Z, text sha256 f17fbe3e7f670beb2b73e487a878728c61f40aaf0b358bbed43e8f6a352c27dc), and assertTrue on the size comparison is an equivalent common beginner form. Under html-artifact-contract.md section 5 (Good-enough practice checks) rule 1 both must pass. Same defect as C2S-POR-ci-01, decided the same way. Trial recon/ci.json with recon/ci-patch.mjs: before, 3 BAD; after, all 8 cases behave. Fix: Widen the activities[2] assertion rule so that these pass: assertEquals(1, result.size()), assertEquals(1, result.size(), \"msg\"), Assertions.assertEquals(1, result.size(), \"msg\"), assertTrue(result.size() == 1) and assertThat(result).hasSize(1). These must still fail: @SpringBootTest with an @Autowired service (core misconception), new WorkshopService(new InMemoryWorkshopRepository()), and the reversed assertEquals(result.size(), 1), which keeps its near-miss nudge.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2S-POR-ci-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-POR-inj-01, decided the same way. Reproduced with the SME's cases (constructor-injection-across-layers.sme-cases.json): 1 BAD, assertEquals with a failure message, which gets Almost with a false reason. The Activity 2 variants and the core misconceptions behave. Fix: Apply the assertion-rule change under C2E-POR-inj-01; the failure-message overload passes, and @SpringBootTest with @Autowired still fails.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-inj-02",
+      "decision": "accept",
+      "rationale": "Confirmed. Hint 2's step \"Use assertEquals with the count you expect first, then the actual size.\" names the method, the argument order and both arguments. With the task's \"returns one\" and the starter's result variable, that spells out the finished statement. The html-artifact-contract.md section 4 (Progressive optional hints) rule is that a hint \"does not give the answer, a finished expression\". Hints are data-section-skip, so the change has no timing cost. Fix: Replace hint 2's step with a reasoning step that still reveals more than hint 1, for example \"Next step: The task says how many workshops the fake holds. Which assertion compares that expected number with what all() returned?\", and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-inj-03",
+      "decision": "accept",
+      "rationale": "Confirmed. The sample classes are named A and B while the options are lettered A to D: option A reads \"Only A ...\", the correct option D reads \"Only B ...\", and the feedback says \"A. Not this one: ... what makes A hard to test\". This is avoidable extra load for a beginner (checklist D3). Renaming the classes is word-neutral and does not move any option, so answer order (D7) is unchanged. Fix: Rename class A to FieldService and class B to ConstructorService in the Activity 1 code, the options, the #a1-why list, PEP_CONFIG why strings, the static alternative and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-inj-04",
+      "decision": "accept",
+      "rationale": "Confirmed. \"JPQL\" (Activity 4 option D), \"reflection\" (Activity 1 feedback) and \"JPA repository\" (Activity 4 teaching and objective o3) are not defined. In the prerequisite chain, JPA appears only as bean and class names (spring-boot-basics/dependency-injection-replacing-manual-wiring artifact.md: \"@Primary on the JPA bean\"), and spring-data-jpa teaches it in the next module (checklist B1). The page sits at a modeled worst path of 14.99, which leaves about 2 words of slack (P50 12.488). The critic's longer gloss plus inj-05 and inj-06 would net about +3 words after both cuts, putting the worst path near 15.003. So the reconciler prescribes a shorter gloss: +4 words, plus +1 for option D and +1 for \"special tools\", +6 in total. Fix: In Activity 4's teaching, gloss the first use as \"a JPA repository (database storage, next module)\". Change option D's \"in JPQL\" to \"as database queries\" (HTML, PEP_CONFIG why and static alternative). Change \"without reflection or starting Spring\" to \"without special tools or starting Spring\". Apply the timing cuts listed in fixes.md, re-measure, and keep the worst path at or below 15.00.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-inj-05",
+      "decision": "accept",
+      "rationale": "Confirmed. The topic's own prerequisite is java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs (topic.json), and Activity 3 relies on a hand-written fake without pointing back to it (checklist A5). The proposed cut, the third Recap bullet (11 words), repeats Activity 3's teaching and its \"What the requirements protect\" text. Fix: Change the Activity 3 teaching to \"A hand-written fake, like those in Java Foundations' test doubles topic, implements the interface:\" and delete the Recap bullet \"A plain fake and new test a service without starting Spring.\" in the page and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-inj-06",
+      "decision": "accept",
+      "rationale": "Accepted at low. Activity 2's task asks for the constructor-injection shape, but its reading column shows no code. The only example is class B in Activity 1 (checklist C1/G3). A full code example would cost about 0.2 minutes, which the page cannot afford at 14.99. A pointer to the existing example is the proportionate fix, because the prerequisite dependency-injection topic already taught the pattern. Fix: End the first teaching sentence of Activity 2 with \"like ConstructorService in Activity 1\" (after the C2E-POR-inj-03 rename), and pay for it with the second cut named in fixes.md.",
+      "file": "spring-boot/porting-and-configuration/constructor-injection-across-layers/artifact.html"
+    }
+  ]
+}

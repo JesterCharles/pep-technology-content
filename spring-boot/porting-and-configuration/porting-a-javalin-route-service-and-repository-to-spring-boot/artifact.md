@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Porting is new here, so guess.
+
 Your Java Foundations app has a Javalin route, a service and an in-memory repository, and returns 404 for an unknown id and 400 for a non-numeric one.
 
 ```
@@ -17,8 +19,6 @@ app.get("/items/{id}", ctx -> {
 app.exception(ItemNotFound.class, (e, ctx) -> ctx.status(404).json(new Err(e.getMessage())));
 app.exception(NumberFormatException.class, (e, ctx) -> ctx.status(400).json(new Err("id must be a number")));
 ```
-
-You port it to Spring Boot.
 
 Port from the outside in. Each Javalin piece has a Spring home:
 
@@ -40,19 +40,16 @@ Err notFound(ItemNotFound e) { return new Err(e.getMessage()); }
 
 A non-numeric id fails path-variable conversion with `MethodArgumentTypeMismatchException`, which a 400 handler catches. Handlers in a controller cover only that controller.
 
-A port is only finished when clients see the same responses, including errors from your handlers.
-
-Send the same request to both versions and compare the status code and JSON body, not just whether something came back.
+A port is finished only when clients see the same responses, errors included: send the same request to both versions and compare the status code and JSON body; `curl -i` prints the status line before the body.
 
 After your port, a missing item returns status 200 with `{"error":"item 99 not found"}`. The old version returned 404 with the same body.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - The web edge moves to annotations; the service and repository logic stays.
 - `app.exception` becomes `@ExceptionHandler` with the same status and body.
-- Verify a port by comparing status codes and bodies across both versions.
 
 ## Cheat sheet
 
@@ -70,7 +67,7 @@ Printed alternative: Register the repository and service with constructor inject
 
 Where to act: Use the command box under the log.
 
-Next step: Use `curl -i` so you can compare status lines. Run each path against both ports.
+Next step: Only the port differs between the two versions. What must stay the same in your two commands?
 
 Printed alternative: Run curl -i for /items/abc on both ports. Both answer 400 with the same error JSON.
 
@@ -78,7 +75,7 @@ Printed alternative: Run curl -i for /items/abc on both ports. Both answer 400 w
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/guides/gs/rest-service/
 - https://docs.spring.io/spring-boot/reference/web/servlet.html
@@ -92,8 +89,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Business logic has no web framework in it, so the web edge is what moves.
-- **B. Not this one:** A service is ordinary Java. It gains an annotation and a constructor, not new logic.
+- **A. Not this one:** A service is ordinary Java. It gains an annotation and a constructor, not new logic.
+- **B. Correct answer:** Right. Business logic has no web framework in it, so the web edge is what moves.
 - **C. Not this one:** Plain Java classes and records carry over directly.
 - **D. Not this one:** Spring does not run Javalin handler lambdas. The routes must be rewritten.
 
@@ -109,7 +106,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The status code is part of the contract. Add the not-found status to the handler.
-- **B. Not this one:** Many clients branch on status first, so they would treat this as success.
-- **C. Not this one:** A handler chooses its status with `@ResponseStatus` or `ResponseEntity`.
+- **A. Not this one:** Many clients branch on status first, so they would treat this as success.
+- **B. Not this one:** A handler chooses its status with `@ResponseStatus` or `ResponseEntity`.
+- **C. Correct answer:** Right. The status code is part of the contract. Add the not-found status to the handler.
 - **D. Not this one:** You can return any body. Keeping it the same is the goal of this port.

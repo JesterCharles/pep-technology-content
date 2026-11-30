@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-porting-reconciler (independent non-author reconciliation subagent, read-only; round 1 on cc4bafa4)",
+  "reviewedPath": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html",
+  "reviewedSha256": "cb605242bb3ba6e1c5c7491f5ae59eed40d5ec3846f99f0c830c81acda613483",
+  "decisions": [
+    {
+      "findingId": "C2S-POR-sec-01",
+      "decision": "accept",
+      "rationale": "Confirmed on primary sources, independently fetched 2026-11-30T15:31Z. Boot binds spring.datasource.* through DataSourceProperties, which is @ConfigurationProperties(\"spring.datasource\") (spring-boot v4.1.1 DataSourceProperties.java, sha256 ca522297b799103bacfdfd8c21e043a2a770a3a654f8dc4e6afd23fcfdfbe937). ConfigurationPropertiesBinder builds its Binder with \"new PropertySourcesPlaceholdersResolver(this.propertySources)\" (sha256 23fa86248ac5d4cb3a159a4cfb1da37782a6f1a7251d43984a07d0ac1a0267c9). That resolver's default PropertyPlaceholderHelper is constructed with ignoreUnresolvablePlaceholders = true (sha256 7827fe063ddb6670b482d46389c5890444ff1d872ee4ed5c8d6514e1e6c835e9, identical to the SME's hashes). The Boot 4.1 external-config \"Property Placeholders\" section states no startup failure for an unresolved placeholder. So spring.datasource.password=${SPRING_DATASOURCE_PASSWORD} with the variable unset binds the literal text and does not stop startup with \"Could not resolve placeholder\". The same holds for the teaching example spring.mail.password. The page's simulated failure outputs are invented errors, which html-artifact-contract.md section 5 forbids. The Spring Framework @Value page confirms the true route: a strict PropertySourcesPlaceholderConfigurer \"ensures Spring initialization failure if any ${} placeholder could not be resolved\", and \"Spring Boot configures by default a PropertySourcesPlaceholderConfigurer bean\" (sha256 b0ade805ca0acddc9f2a31a701e7580fcea027c2568955f856869342557f9a28). The module's own coding-lab README already teaches that route (lines 77 and 120: @Value(\"${catalog.admin-token}\") with ${ADMIN_TOKEN}, fail-fast). The reconciler chose the SME's first option, because objective o2 and the frozen GIFT item \"o2 fail fast\" (artifact.gift lines 13 and 14, \"A missing value stops startup immediately\") both stay true for a value read with @Value. The SME's second option would contradict that frozen bank and would need escalation. No JDK was available to run it, so the exact error text stays unverified. Fix: Retarget the fail-fast teaching and practice to an app.* secret that code reads with @Value. (1) In Activity 2's teaching, keep the relaxed-binding table and say that a placeholder with no default fails fast when code reads the key with @Value, while settings Boot binds into @ConfigurationProperties classes, such as spring.datasource.password, keep an unresolved placeholder as plain text. Replace the spring.mail.password example with app.jwt.secret-key=${APP_JWT_SECRETKEY} read by @Value(\"${app.jwt.secret-key}\"). (2) Change the Activity 2 ticket, starter and rules to a different @Value-read key that is not in the table, for example app.payment.api-key holding the committed value. Its must-pass set is the placeholder for APP_PAYMENT_APIKEY, the same with spaces around =, and reordered lines with a comment. Its must-fail set is the old value kept as a default, an empty default, the literal left in place, and a variable name that breaks the mapping rule. Deleting the line entirely also fails fast under @Value, but it skips the task's explicit placeholder step. It gets a near-miss with a true task-requirement message, for example \"The task keeps the key in application.properties; reference the variable in a placeholder there.\", and never a claim that startup misbehaves. (3) Change the Activity 3 commands and outputs: java -jar app.jar fails with a \"Could not resolve placeholder\" line naming the new variable, and the variable set for one process starts the app. (4) Update all eight places the SME lists (Activity 2 reading, #a2-why, PEP_CONFIG output, Activity 3 terminal output, Activity 3 success criteria and printed alternative, #a3-why, Recap, cheat sheet) and every mirror in artifact.md. Record the unverified error text in topic.json freshness.unverifiedItems, and add the @Value page and the external-config page to the topic's sources. Leave the objectives and artifact.gift unchanged.",
+      "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-sec-01",
+      "decision": "accept",
+      "rationale": "Confirmed. The only Activity 2 hint restates the teaching (\"Keep the key in configuration but not the value\") and does not help with deriving the variable name, which is where a beginner stalls (checklist D5). Apply it after C2S-POR-sec-01, because that fix changes the key the learner maps. Hints are data-section-skip. Fix: After the retarget, set the hint step to \"Next step: Apply the table's rule to <the new key> one part at a time. What does each dot become, what happens to a dash, and in which case are the letters?\" (keep the dash clause only if the new key has a dash), and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-sec-02",
+      "decision": "accept",
+      "rationale": "Confirmed. The page relies on .gitignore and Git history from git-linux-ai-foundations (git-foundations/commits-diffs-and-gitignore) and never points back to it (checklist A5). Cost: +6 words against 0.44 minutes of slack below the label, so it fits even after the C2S-POR-sec-01 rewrite, which must be re-measured. Fix: In Activity 3's teaching, change the .gitignore sentence to end \"...and list it in .gitignore, as in the Git foundations course.\", and mirror it in artifact.md.",
+      "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-sec-03",
+      "decision": "reject-with-evidence",
+      "rationale": "Not a defect. The reason row does test the topic's core misconception for objective o3 (\"explain why a committed secret must be rotated, not only deleted\"). The chip \"Deleting the line removes it from every copy, so rotating is optional\" is that misconception, the same one Activity 1 option A tests. The proposed replacement chip, \"Rewriting history with a force-push removes it from every copy\", brings in history rewriting and force-push. The page never teaches these, and in the Git foundations course force-push appears only in a video companion (merge-vs-rebase/video-artifact.md) and the course check, not in any learner topic page (reconciler grep over every artifact.html and artifact.md in git-linux-ai-foundations). An option built on an untaught operation would fail checklist B1/D3. A weak third distractor is a quality note, not a contract failure. No change.",
+      "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html"
+    },
+    {
+      "findingId": "C2E-POR-sec-04",
+      "decision": "accept",
+      "rationale": "Accepted at low. The card's \"Use it when\" row names a place, not the situation in which to choose it (DESIGN.md On the job: the rows answer what to reach for, and when). The rewrite adds about 5 words. Fix: Use \"The value is a password, key or token; an environment variable filled from a secret store at deploy time holds it.\" in the page and artifact.md.",
+      "file": "spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html"
+    }
+  ]
+}
