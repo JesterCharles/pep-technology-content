@@ -620,12 +620,17 @@ with psycopg.connect(conninfo) as conn:
         const args = at < 0 ? null : callArgs(flat, flat.indexOf('(', at));
         let first = args === null ? '' : splitTop(args)[0], second = args === null ? '' : splitTop(args)[1].replace(/,\s*$/, '').trim();
         /* A first argument that is a variable is resolved to the string assigned to it earlier. */
+        const lit = s => { const m = /^[rR]?(?:"""([\s\S]*?)"""|'''([\s\S]*?)'''|"([^"]*)"|'([^']*)')$/.exec(s.trim()); return m ? [m[1], m[2], m[3], m[4]].find(x => x !== undefined) : null; };
+        const assigned = name => { const m = new RegExp('^[ \\t]*' + name + '\\s*=\\s*', 'm').exec(c); if (!m) return null; const rest = c.slice(m.index + m[0].length); const t = /^[rR]?("""|''')([\s\S]*?)\1/.exec(rest); if (t) return { text: t[2], tail: rest.slice(t[0].length).split('\n')[0].trim() }; return { line: rest.split('\n')[0].trim() }; };
+        if (/^[A-Za-z_]\w*$/.test(second) && second !== 'customer') { const a2 = assigned(second); if (a2 && a2.line) second = a2.line; }
         let sqlText = null, fmt = /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(flat);
         if (/^[A-Za-z_]\w*$/.test(first)) {
-          const asg = new RegExp('^\\s*' + first + '\\s*=\\s*(.+)$', 'm').exec(c);
+          const a1 = assigned(first);
+          if (a1 && a1.text !== undefined) { if (/^(?:%|\+|\.format)/.test(a1.tail)) fmt = true; else sqlText = a1.text; }
+          const asg = a1 && a1.text === undefined ? new RegExp('^\\s*' + first + '\\s*=\\s*(.+)$', 'm').exec(c) : null;
           if (asg && /^(?:f["']|["'][^"']*["']\s*(?:%|\+|\.format)|.*\.format\()/.test(asg[1].trim())) fmt = true;
           else if (asg && /^("[^"]*"|'[^']*')\s*$/.test(asg[1].trim())) sqlText = asg[1].trim().slice(1, -1);
-        } else if (/^("[^"]*"|'[^']*')$/.test(first)) sqlText = first.slice(1, -1);
+        } else if (lit(first) !== null) sqlText = lit(first);
         if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
         if ((sqlText === null || !second) && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);

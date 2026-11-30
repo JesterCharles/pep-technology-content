@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-rechecker-grebe (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+  "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+  "artifactHashes": {
+    "artifact.html": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+    "artifact.md": "c83aa5d66eda6124f9d51c57a3ede40c821762a0c62a06699be1aa104d8494d6",
+    "artifact.gift": "38a78281b8788fc70c7f1fa0c452274b9fc704e10687918f1b88ab72a774c4fa"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-DED-05",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-3 editor: PEP_SPEC.activities[2].run, rule \"A window function cannot be filtered in the same SELECT\" (kind 'limit'), and the inline engine's new unsupported branch"
+      },
+      "claim": "E7/E1 regression introduced by the loop's module-wide unsupported wording (C2-EDU-ELT-02). The reconciler listed this query under C2-EDU-DED-01 as must-still-fail: SELECT customer_id, email, updated_at, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn FROM staging_customers WHERE rn = 1; PostgreSQL rejects it, because rn is not visible in WHERE and window functions are not allowed there. It still does not pass. But its only problem is kind 'limit', so the new branch now shows the status \"Not supported here: rewrite it in the form the example uses.\" and the verdict \"Not supported in this editor. Fix the items under Problems first. This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong.\" A second run gives the same verdict, revealed. Before the loop this query got \"Try again.\" The Problems line is correct (\"Not supported line 2: A window function cannot be filtered in the same SELECT. Wrap it in a subquery or CTE.\"), so the learner can still move forward. The verdict, though, tells them that SQL which is invalid may be correct. Verified in headless Chromium at 570 px.",
+      "evidence": [],
+      "recommendation": "Retag this one rule from 'limit' to 'error', the same retag the reading-csv page gave its .read( rule, so it gets the failure verdict. Keep 'limit' for the generic catch-all \"Not supported in this practice editor. Use SELECT DISTINCT ON (...) ...\".",
+      "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/deduplicating-in-sql-vs-in-python/c2-critic-education-recheck.json",
+    "items": [
+      {
+        "findingId": "C2-EDU-DED-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Ran the reconciler's set through PEP_SPEC.activities[2].run (headless Chromium, file://). PASS: DISTINCT ON as taught; DISTINCT ON with \"FROM staging_customers s\" and s.-qualified columns; DISTINCT ON with \"AS s\" unqualified; ROW_NUMBER subquery WHERE rn = 1; WHERE t.rn = 1; WHERE rn <= 1; ROW_NUMBER in a CTE. FAIL: ascending updated_at (hint \"This keeps the oldest row per customer. Check the sort direction.\"). The window filtered in the same SELECT also does not pass, but it now gets an unsupported verdict; that is filed as new finding C2-EDU-DED-05, not as a reopening of this item."
+      },
+      {
+        "findingId": "C2-EDU-DED-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Activity 3's reading column now has \"The ROW_NUMBER form is the top-N-per-group query from SQL and JDBC foundations: rank inside a subquery, then keep rn = 1 outside it.\" and a ROW_NUMBER skeleton on device_id/staging_readings/seen_at, which is analogous and not the task answer. A visible supported-forms line sits under the editor. Timing re-synced (13 min)."
+      },
+      {
+        "findingId": "C2-EDU-DED-03",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Re-lettered and verified in Chromium at 570 and 1280 px: input value, data-opt, visible key letter and PEP_SPEC k follow position A-D on Activities 1, 2 and 4; correct option is A1 B, A2 D, A4 A (the reconciler's targets). Wrong-twice reveal reads \"The correct answer is <letter>.\" and highlights the row with that key on A1, A2 and A4. Lengths (correct vs longest distractor): A1 3 vs 37; A2 57 vs 62 (was 80 vs 43); A4 65 vs 63 (was 84 vs 53; D was lengthened, so this is now a near-tie rather than \"clearly the longest\").. qa-paths.json success routes pick the new correct letters and wrong-first routes pick wrong ones. artifact.md equals a fresh md-from-html derivation of the current artifact.html (byte match)."
+      },
+      {
+        "findingId": "C2-EDU-DED-04",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Activity 2 noscript now starts \"Simulator with three rows for one id, ...\"; no noscript or data-static-alt starts with \"Model\". Sources disclosure now reads \"Sources checked on 2026-11-04. This page was checked against these official pages.\"; no \"review pending\" in artifact.html, artifact.md or artifact.gift. artifact.md equals a fresh md-from-html derivation of the current artifact.html (byte match)."
+      }
+    ]
+  }
+}

@@ -624,7 +624,7 @@ next(gen)                        # StopIteration when exhausted</code></pre></de
         const lines = code.split('\n');
         const lineOf = re => { const i = lines.findIndex(l => re.test(l.replace(/#.*$/, ''))); return i < 0 ? 0 : i + 1; };
         const problems = [];
-        const bad = (msg, re, kind) => problems.push({ kind: kind || 'error', line: re ? lineOf(re) : 0, msg });
+        const bad = (msg, re, kind) => problems.push({ kind: kind || 'error', line: re ? (Array.isArray(re) ? (re.map(lineOf).find(x => x > 0) || 0) : lineOf(re)) : 0, msg });
         if (/___/.test(code)) { bad('Replace this placeholder with your code.', /___/); return { problems, output: '', pass: false, why: 'A placeholder remains.' }; }
         if (!/def\s+read_orders\s*\(\s*path\s*\)\s*:/.test(clean)) bad('Keep the function header def read_orders(path):.');
         if (/\.read\(|\.readlines\(|json\.load\(/.test(bare)) bad('This reads the whole file at once; stream one row at a time.', /\.read\(|\.readlines\(|json\.load\(/);
@@ -632,7 +632,7 @@ next(gen)                        # StopIteration when exhausted</code></pre></de
         if (/\breturn\b/.test(bare)) bad('A return here hands back a finished value or ends the generator. Use yield inside the loop.', /^\s*return\b/);
         if (/\blist\s*\(/.test(bare)) bad('list(...) drains every row into memory at once.', /\blist\s*\(/);
         const w = /^([ \t]+)with\s+open\s*\(\s*path\b([^)]*)\)\s+as\s+([A-Za-z_]\w*)\s*:\s*$/m.exec(clean);
-        if (!w) bad('Open the file with: with open(path, ...) as name: on its own indented line inside read_orders.', /open\s*\(|def\s+read_orders/);
+        if (!w) bad('Open the file with: with open(path, ...) as name: on its own indented line inside read_orders.', [/open\s*\(/, /def\s+read_orders/]);
         else if (!/encoding\s*=/.test(w[2])) bad('Name the encoding in open(); before Python 3.15 the default depends on the machine.', /with\s+open/);
         const fileVar = w ? w[3] : '';
         const loop = /^([ \t]+)for\s+([A-Za-z_]\w*)\s+in\s+(.+):\s*$/m.exec(clean);
@@ -640,7 +640,7 @@ next(gen)                        # StopIteration when exhausted</code></pre></de
         if (w) {
           const direct = new RegExp('csv\\.DictReader\\(\\s*' + fileVar + '\\b').test(clean);
           readerOk = direct;
-          if (!direct) bad('Wrap the open file in csv.DictReader so each row becomes a dict keyed by the header.', /csv\.DictReader|with\s+open/);
+          if (!direct) bad('Wrap the open file in csv.DictReader so each row becomes a dict keyed by the header.', [/csv\.DictReader/, /with\s+open/]);
         }
         let yieldOk = false;
         const rv = w && new RegExp('^[ \\t]+([A-Za-z_]\\w*)\\s*=\\s*csv\\.DictReader\\(\\s*' + fileVar + '\\b', 'm').exec(clean);

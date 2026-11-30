@@ -35,6 +35,8 @@ for record in batch:
         rejected.append((record, err.errors()))
 ```
 
+An optional field needs a type that allows `None` and a default, as in Activity 2: `note: str | None = None` may be missing or `None`.
+
 ### A field validator normalizes one field
 
 `@field_validator("email")` with `@classmethod` runs your function for that field. `@classmethod` makes the method belong to the class, so its first parameter is the class (`cls`), not an object (`self`). By default it runs after the type check, so `v` is already a `str`. Return the value you want stored. Raising `ValueError` turns into a `ValidationError` for that field.
@@ -69,7 +71,7 @@ Where to act: The Raw qty value list in the simulator.
 
 Next step: Try each value in turn and note which ones produce an error type rather than a number.
 
-Where to act: The ___ line inside the for loop.
+Where to act: The second ___ line, inside the for loop.
 
 Next step: Start with try:, and in its block build the model from raw using keyword unpacking.
 

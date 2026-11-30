@@ -7,7 +7,7 @@
 <meta name="pep:module" content="data-pipelines">
 <meta name="pep:topic" content="Cleaning and validating records with Pydantic and type hints">
 <meta name="pep:topic-id" content="cleaning-and-validating-records-with-pydantic-and-type-hints">
-<meta name="pep:budget-minutes" content="13">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/sources.json">
 <meta name="pep:draft-status" content="first-draft-unreviewed">
 <title>Cleaning and validating records with Pydantic and type hints · Data Pipelines: Extract, Load and Transform</title>
@@ -277,10 +277,10 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
 <h1 id="page-title">Cleaning and validating records with Pydantic and type hints</h1>
-<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 13 min · <span id="prog-text">0 of 4 done</span></span>
+<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 14 min · <span id="prog-text">0 of 4 done</span></span>
 <details class="pep-objectives" data-pep-objectives>
 <summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="objectives-body"><ul><li>Define a Pydantic model with type-hinted required, optional and defaulted fields for one input record</li><li>Validate raw records, separating accepted rows from rejected rows by catching ValidationError and recording its error details</li><li>Normalize a field with a field validator and predict which raw inputs Pydantic converts and which it rejects</li></ul></div>
@@ -407,12 +407,13 @@ print(repr(order.qty))</code></pre>
         accepted.append(Customer(**record))
     except ValidationError as err:
         rejected.append((record, err.errors()))</code></pre>
+<p>An optional field needs a type that allows <code>None</code> and a default, as in Activity 2: <code>note: str | None = None</code> may be missing or <code>None</code>.</p>
 
 
 
 </section>
 <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Set a bad record aside and carry on, or stop the whole run?</p><p data-pep-fit-good><strong>Use it when:</strong> Bad rows are expected and independent, as in a messy partner export; keep each reject with its errors and alert when the count is high.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Every row must be valid for the data to mean anything, as in a reconciled finance batch; stop the whole run so nothing partial loads.</p><p data-pep-fit-work><strong>At work:</strong> Tickets such as “the partner file broke last night's load” are often fixed by validating each record and keeping the rejects for someone to inspect, instead of letting one row stop the job.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “How do you handle bad records in a data pipeline?” Activity 3 practises one answer.</p></section>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>Output shows two accepted orders and one rejected row with its error details.</p><p>Only <code>ValidationError</code> is caught.</p></section>
+<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>Output shows two accepted orders and one rejected row with its error details.</p><p>Only <code>ValidationError</code> is caught.</p><p>The <code>Order</code> model has an optional <code>coupon</code> field.</p></section>
 </div></div>
 </div>
 <div class="pep-region--workspace" data-pep-workspace="code">
@@ -423,7 +424,7 @@ print(repr(order.qty))</code></pre>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary>
 <div class="pep-hint__body">
-<p data-pep-hint-target><strong>Where to act:</strong> The ___ line inside the for loop.</p>
+<p data-pep-hint-target><strong>Where to act:</strong> The second ___ line, inside the for loop.</p>
 <p data-pep-hint-step><strong>Next step:</strong> Start with try:, and in its block build the model from raw using keyword unpacking.</p>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip>
 <summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary>
@@ -633,12 +634,12 @@ Contact(email=&quot;  nobody  &quot;)</code></pre>
         const keepsErrors = ex && new RegExp(ex[1] + '\\.errors\\s*\\(\\s*\\)').test(c);
         if (ex && !keepsErrors) T.bad('Record the details with ' + ex[1] + '.errors().', /except/);
         /* The rejected entry keeps raw when raw appears anywhere in the except ValidationError block (string contents blanked). */
-        const exBlock = (() => { const ls = c.split('\n'), i = ls.findIndex(l => /except\s+ValidationError\b/.test(l)); if (i < 0) return ''; const ind = /^\s*/.exec(ls[i])[0].length, out = [];
+        const exBlock = (() => { const ls = c.split('\n'), i = ls.findIndex(l => /except\s+ValidationError\b/.test(l)); if (i < 0) return ''; const ind = /^\s*/.exec(ls[i])[0].length, out = [ls[i].replace(/^.*?except\s+ValidationError\b[^:]*:/, '')];
           for (let k = i + 1; k < ls.length; k++) { if (ls[k].trim() && /^\s*/.exec(ls[k])[0].length <= ind) break; out.push(ls[k]); } return out.join('\n').replace(/"[^"\n]*"|'[^'\n]*'/g, '""'); })();
         const keepsRaw = /\braw\b/.test(exBlock);
         /* The optional coupon field: an annotation that admits None, with a default. */
         const coupon = /^[ \t]+coupon\s*:\s*([^=\n]+?)\s*(?:=\s*(\S[^\n]*?))?\s*$/m.exec(c);
-        const couponOk = !!coupon && !!coupon[2] && /^None$/.test(coupon[2].trim());
+        const couponOk = !!coupon && !!coupon[2] && /^(?:None|Field\s*\(\s*(?:default\s*=\s*)?None\s*(?:,[^)]*)?\))$/.test(coupon[2].trim());
         if (!coupon) T.bad('Under qty, add an optional coupon field: text that may be missing or None.', /qty\s*:/);
         else if (!coupon[2]) T.bad('Without a default, coupon is still required; give it the default None.', /coupon/, 'hint');
         else if (!couponOk) T.bad('An optional field that may be missing takes the default None.', /coupon/, 'hint');
@@ -648,7 +649,7 @@ Contact(email=&quot;  nobody  &quot;)</code></pre>
         return {
           problems: T.problems, pass,
           output: pass ? 'Traced with recorded Pydantic results (not real Python execution):\n{"sku": "A", "qty": "2"} -> good: Order(sku="A", qty=2, coupon=None)\n{"sku": "B", "qty": "two"} -> bad: loc ("qty",), type int_parsing\n{"sku": "C", "qty": 4} -> good: Order(sku="C", qty=4, coupon=None)\n\ngood: 2   bad: 1' : 'No trace: fix the items under Problems first.',
-          why: pass ? 'Bad rows are kept with their reasons, and good rows carry on.' : 'The loop does not match the accept and reject shape yet; see Problems.',
+          why: pass ? 'Bad rows are kept with their reasons, and good rows carry on.' : (!T.hard() && !!tryLine && build && goodAppend && !!ex && badAppend && keepsErrors && keepsRaw) ? 'Almost: the loop is right. Finish the coupon field; see Problems.' : 'The loop does not match the accept and reject shape yet; see Problems.',
         };
       }, },
 { kind: "choice", confidence: true, options: [{"k":"a","right":false,"why":"The classmethod form is the expected way to declare a field validator."},{"k":"b","right":false,"why":"The validator return value is what gets stored, and it is both tidied and checked."},{"k":"c","right":false,"why":"Inside a validator, ValueError is collected and reported as a ValidationError on that field."},{"k":"d","right":true,"why":"The validator strips and lowercases, and the missing @ raises ValueError, which Pydantic wraps as a ValidationError."}],  }] };
