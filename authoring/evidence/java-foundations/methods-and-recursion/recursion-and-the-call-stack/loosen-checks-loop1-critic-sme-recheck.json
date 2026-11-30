@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME recheck critic (Java and JDBC) for the loosen-over-strict practice-checks change; did not author the change",
+  "reviewedPath": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+  "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0",
+  "artifactHashes": {
+    "artifact.html": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0",
+    "artifact.md": "accf76cad697d0d71987763ec477ed749be01f8a3b833c78aafb997334a2abef"
+  },
+  "findings": [
+    {
+      "id": "LC-SME-REC-001",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "line": 720
+      },
+      "claim": "The new 'changes' rule rejects any self-call whose argument is the bare parameter name, so correct, terminating recursion that lowers n first and then passes it is failed with a false reason ('calls itself with a changed argument'). Run on the page's own check: countdown with 'System.out.println(n); n--; countdown(n);' prints 3, 2, 1, Liftoff and fails; sum with 'n = n - 1; return current + sum(n);' prints 10 and fails. In Java the frame receives the argument value (JLS 15.12.4.5), which here is already n - 1. The dd228138 page also rejected both, so the rejection is not new, but the new note now names a false reason. The opposite slip also exists: sum(n--) gets 'Done: changed argument' although JLS 15.14.2 makes the passed value the old n. It still fails overall through the StackOverflowError probe, so that part is cosmetic. I judge decrement-then-call a plausible but not dominant beginner countdown shape, because the task text asks for a call with n - 1. If the reconciler judges it common, §2.3 makes it high.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html",
+          "section": "JLS SE 25 15.12.4.5 Create Frame, Synchronize, Transfer Control",
+          "retrievedAt": "2026-11-30T16:05:32Z",
+          "textSha256": "9333a9228586f9ced1838476545c2742c753ca5825634b13a18d43f94ae96412"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html",
+          "section": "JLS SE 25 15.14.2 Postfix Decrement Operator --",
+          "retrievedAt": "2026-11-30T16:05:32Z",
+          "textSha256": "b8b85bc55af03d3f4be5b2aeae6d191cc50fcb193a9e4457ca84e26e8de4ee4c"
+        }
+      ],
+      "recommendation": "Treat a bare-parameter argument as changed when the method body assigns to or increments/decrements that parameter before the call. Keep relying on the run (no StackOverflowError, at least 3 deep) for direction. The public simulator edge (unchanged argument plus a shared static counter) still fails under that rule, because it never assigns n. Optionally word the note as 'calls itself with a smaller value, such as n - 1'.",
+      "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0"
+    },
+    {
+      "id": "LC-SME-REC-002",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "line": 607
+      },
+      "claim": "The Activity 3 'What success looks like' list was not changed in this diff (the only hunk is the script), although the brief lists it among the changed places. It still says the check requires a return as the first statement of an n == 0 branch, n - 1 in every recursive call, a start of 3 or more, and a trace that takes the base-case return at n equal to 0. The new check and the new explain text verify none of these: n <= 1 bases, --n arguments, a variable start and a start of 2 all pass. That is acceptable under good-enough rule 4, but the list now describes checks the page does not run and contradicts the updated explain text. This is mainly a page-internal consistency finding, verified by running the page's own check (a start of 2 passes with output 3). The cited JLS 15.12.4.5 supports only the claim that the passing variants are valid Java, since the frame receives the argument value whatever its spelling.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html",
+          "section": "JLS SE 25 15.12.4.5 Create Frame, Synchronize, Transfer Control",
+          "retrievedAt": "2026-11-30T16:05:32Z",
+          "textSha256": "9333a9228586f9ced1838476545c2742c753ca5825634b13a18d43f94ae96412"
+        }
+      ],
+      "recommendation": "Reword the list to match the new explain text: one static method with one int parameter that stops at a base case such as n == 0 and otherwise calls itself with a smaller argument such as n - 1; main calls it; it goes at least 3 calls deep, finishes without StackOverflowError and prints output. Keep the task steps (n == 0, n - 1, a literal of 3 or more) as instructions.",
+      "reviewedSha256": "a1b28312d0bed14b8c0e977481f92737f6d051e28983288005656e51a85c31f0"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/recursion-and-the-call-stack/critic-sme.json",
+    "items": []
+  }
+}

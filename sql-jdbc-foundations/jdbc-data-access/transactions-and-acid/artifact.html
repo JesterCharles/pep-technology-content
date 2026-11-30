@@ -474,7 +474,7 @@ If only the first ran: </textarea>
   </div>
 </main>
 <script>
-function t3Check(text){var P=[],out=[],L=text.split('\n');
+function t3Check(text){var P=[],out=[],L=text.split('\n'),tip='';
  function lineOf(re){for(var i=0;i<L.length;i++){if(re.test(L[i])){return i+1;}}return 1;}
  function lastLine(re){for(var i=L.length-1;i>=0;i--){if(re.test(L[i])){return i+1;}}return 1;}
  if(!/void\s+transfer\s*\(/.test(text)||text.indexOf('credit.executeUpdate')<0||text.indexOf('debit.executeUpdate')<0){P.push({line:1,kind:'limit',msg:'Keep the transfer method and both executeUpdate calls; this editor only checks this one method.'});return {problems:P,output:['Fix the problems first; the simulated transfer appears here.'],ok:false};}
@@ -489,11 +489,12 @@ function t3Check(text){var P=[],out=[],L=text.split('\n');
  else if(com<last){P.push({line:lineOf(/conn\.commit/),kind:'error',msg:'commit() runs before the second update, so a failing debit can no longer be undone. Commit after both updates.'});}
  if(cat<0){P.push({line:lastLine(/^\s*\}\s*$/),kind:'error',msg:'Catch the failure: } catch (SQLException e) { ... }'});}
  else{var body=text.slice(cat);if(rb<cat){P.push({line:lineOf(/catch\s*\(/),kind:'error',msg:'Roll back inside the catch: conn.rollback();'});}
-  else{var cv=body.match(/catch\s*\(\s*SQLException\s+(\w+)\s*\)/)[1],rt=new RegExp('throw\\s+(?:'+cv+'\\s*;|new\\s+[\\w.]+\\s*\\((?:[^;()]*,)?\\s*'+cv+'\\s*\\)\\s*;)');if(!rt.test(text.slice(rb))){P.push({line:lineOf(/catch\s*\(/),kind:'error',msg:'Rethrow after rollback so the caller knows the transfer failed: throw the caught exception, or wrap it in a new exception that keeps it as the cause.'});}}}
+  else{var cv=body.match(/catch\s*\(\s*SQLException\s+(\w+)\s*\)/)[1],after=text.slice(rb);if(!/\bthrow\b[^;]*;/.test(after)){P.push({line:lineOf(/catch\s*\(/),kind:'error',msg:'Rethrow after rollback so the caller knows the transfer failed: throw the caught exception, or wrap it in a new exception that keeps it as the cause.'});}
+   else if(!new RegExp('\\bthrow\\s+'+cv+'\\s*;|[(,]\\s*'+cv+'\\s*[,)]').test(after)){tip='<strong>Tip:</strong> pass <code>'+cv+'</code> itself into the new exception as its cause, for example <code>new RuntimeException("Transfer failed", '+cv+')</code>, so the caller keeps the original error and its stack trace.';}}}
  out.push('Simulated transfer of 150 from A (100) to B (20):');
  if(!P.length){out.push('BEGIN (auto-commit off)');out.push('credit: UPDATE accounts ... B + 150  (1 row, not yet committed)');out.push('debit:  ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"');out.push('ROLLBACK');out.push('Committed balances: A 100 · B 20. The failure is rethrown to the caller.');}
  else{out.push('Fix the problems first; then the transfer timeline appears here.');}
- return {problems:P,output:out,ok:!P.length,summary:'Both updates commit together or roll back together.',note:!P.length?'The failing debit no longer leaves 150 extra in B.':''};}
+ return {problems:P,output:out,ok:!P.length,summary:'Both updates commit together or roll back together.',note:!P.length?'The failing debit no longer leaves 150 extra in B.'+(tip?'</p><p>'+tip:''):''};}
 var TOPIC={
 steps:5,acts:["predict","timeline","atomic","apply"],objActs:{"o1":["apply"],"o2":["atomic"],"o3":["timeline"]},editors:{},
 init:function(){return {g:{},last:null};},
