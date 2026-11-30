@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Actuator is new here, so guess; the next activity explains.
+Actuator is a Spring Boot module that adds ready-made endpoints for checking a running app. It is new here, so guess; the next activity explains.
 
 You add `spring-boot-starter-actuator` to a service with a database, and call `GET /actuator/health`.
 
@@ -22,15 +22,15 @@ Now `/actuator/health` lists contributors such as `db` and `diskSpace`, each wit
 
 Set `show-details` only for trusted callers, using `when-authorized`, because details can reveal database products and sizes.
 
+A platform (the system that starts, restarts and routes traffic to your service) calls health URLs regularly; each call is a probe. For platforms, liveness answers "should this process be restarted?", and readiness answers "should it receive traffic?". Since Spring Boot 4.0 they are on by default, in any environment, at `/actuator/health/liveness` and `/actuator/health/readiness`. Set `management.endpoint.health.probes.enabled=false` to turn them off.
+
 By default, only `health` is exposed over HTTP, because other endpoints can contain sensitive data. Add only what you use:
 
 ```
 management.endpoints.web.exposure.include=health,info
 ```
 
-Never expose everything with `*` on a public port. `env`, `heapdump` and `loggers` can reveal secrets or let callers change behavior.
-
-For platforms, liveness answers "should this process be restarted?", and readiness answers "should it receive traffic?". Since Spring Boot 4.0 they are on by default, in any environment, at `/actuator/health/liveness` and `/actuator/health/readiness`. Set `management.endpoint.health.probes.enabled=false` to turn them off. In Spring Boot 3.x they were on automatically only on Kubernetes.
+Never expose everything with `*` on a public port. `env`, `threaddump` and `loggers` can reveal internals or let callers change log levels.
 
 A teammate sets `management.endpoints.web.exposure.include=*` on a public port "so ops can see everything".
 
@@ -46,7 +46,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Use the command box under the log.
 
-Next step: Run both starts from the task, then read the health endpoint once; its two labelled lines show what each start returns.
+Next step: In the second labelled line, find the key the first line does not have, and look inside it for `db`.
 
 Printed alternative: Default: {"groups":["liveness","readiness"],"status":"UP"}. With show-components=always: {"components":{"db":{"status":"UP"},"diskSpace":{"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}.
 
@@ -91,7 +91,7 @@ Status: Sources checked on 30 November 2026.
 
 **Why each option is right or wrong**
 
-- **A. Not this one:** Some values are masked by default, but a heap dump can contain anything in memory.
+- **A. Not this one:** Values are masked by default, but other endpoints still reveal internals, and loggers can change log levels.
 - **B. Not this one:** The problem here is exposure, not speed.
 - **C. Not this one:** It starts normally, which is why the risk is easy to miss.
-- **D. Correct answer:** Right. These can leak secrets or change behavior. Keep the list minimal, and behind authentication.
+- **D. Correct answer:** Right. These can reveal internals or change log levels. Keep the list minimal, and behind authentication.
