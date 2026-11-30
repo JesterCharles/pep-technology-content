@@ -8,9 +8,11 @@
 
 ## Teaching
 
-### Activity 1 of 3: Make the review list safe and clickable
+### Make a review list safe and clickable
 
-These scenarios mix the course's second half. On the Book Swap site, readers review books they borrowed and like each other's reviews. Answer from memory; every option explains itself after you check.
+These scenarios mix the course's second half, on Book Swap, where readers review borrowed books and like each other's reviews.
+
+Revisit: Selecting and changing the DOM; Events and event bubbling; Preventing cross-site scripting.
 
 Two bugs were reported. Clicking Like, on its word or on its heart icon, does nothing. And a review whose text is `<a href="#" onmouseover="stealData()">spoiler</a>` runs `stealData` for every reader who hovers over it.
 
@@ -29,9 +31,11 @@ list.addEventListener("click", (event) => {
 });
 ```
 
-### Activity 2 of 3: Predict the log order while the shelf loads
+### Predict the shelf loader's log order
 
-The shelf loader mixes plain code, an `async` function, a promise callback and a timer. Commit to an order first.
+Revisit: Promises; async and await; The event loop.
+
+The shelf loader mixes plain code, an `async` function, a promise callback and a timer.
 
 ```
 async function loadShelf() {
@@ -49,9 +53,11 @@ console.log("F");
 
 Calling an `async` function runs its body at once, up to its first `await`, then returns a promise.
 
-### Activity 3 of 3: Diagnose the review that saved nothing
+### Diagnose a review that saved nothing
 
-Posting a review calls the Spring Boot API. In development, `VITE_API_URL` is `/api` and the Vite dev proxy forwards `/api` to Spring Boot, so the page and API share one origin and CORS never blocks a response here. A tester reports two problems with this code.
+Revisit: Fetching data; Handling HTTP errors and ProblemDetail responses; Fixing CORS: Spring Security config vs Vite dev proxy.
+
+Posting a review calls the Spring Boot API. In development, `VITE_API_URL` is `/api` and the Vite dev proxy forwards `/api` to Spring Boot, so the page and API share one origin and CORS never blocks a response here.
 
 ```
 const API = import.meta.env.VITE_API_URL;
@@ -153,4 +159,4 @@ Question: In what order do the lines appear?. Option A: C F A B E 2 D - Not quit
 
 ### mcq
 
-Question: Which code fixes both reports?. Option A: if (!res.ok) { throw new Error("Request failed: " + res.status); } - Not quite. Checking res.ok first is right, but throwing sends the 400 and the 502 into the same catch as a network failure, so both blame the connection, although a response did arrive. Option B: const body = await res.json(); if (body.detail) { showMessage(body.detail); return; } - Not quite. It parses before checking the status, so the 502's empty plain-text body makes res.json() reject and the page still blames the connection. Worse, a successful save then reads the same body a second time, which a body cannot allow, so it lands in catch too. Option C: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.detail); } else { showMessage("The server had a problem. Try again later."); } return; } - Correct. fetch fulfills on 400 and 502, so the status is checked before the body is read. A problem details body is parsed and its detail says what to fix. Any other error, such as the proxy's plain-text 502, gets a server message without parsing, and a network failure still reaches the connection message in catch. Option D: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.title); } else { showMessage("The server had a problem. Try again later."); } return; } - Not quite. The branches match the reports, but title only names the kind of problem, so the person sees "Bad Request" and still does not know what to fix. detail explains this occurrence: the text must not be blank. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which code fixes both reports?. Option A: if (!res.ok) { throw new Error("Request failed: " + res.status); } - Not quite. Checking res.ok first is right, but throwing sends the 400 and the 502 into the same catch as a network failure, so both blame the connection, although a response did arrive. Option B: const body = await res.json(); if (body.detail) { showMessage(body.detail); return; } - Not quite. It parses before checking the status, so the 502's empty plain-text body makes res.json() reject and the page still blames the connection. Worse, a successful save then reads the same body a second time, which a body cannot allow, so it lands in catch too. Option C: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.detail); } else { showMessage("The server had a problem. Try again later."); } return; } - Correct. fetch fulfills on 400 and 502, so the status is checked before the body is read. A problem details body is parsed and its detail says what to fix. Any other error, such as the proxy's plain-text 502, gets a server message without parsing, and a network failure still reaches the connection message in catch. Option D: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.title); } else { showMessage("The server had a problem. Please try again later."); } return; } - Not quite. The branches match the reports, but title only names the kind of problem, so the person sees "Bad Request" and still does not know what to fix. detail explains this occurrence: the text must not be blank. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.

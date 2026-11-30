@@ -8,9 +8,11 @@
 
 ## Teaching
 
-### Activity 1 of 3: Repair the Book Swap sign-up form
+### Fix a sign-up form's fields and button
 
-These scenarios mix the course's first half, all on Book Swap, a small site where neighbours lend each other books. Answer from memory; every option explains itself after you check.
+These scenarios mix the course's first half, on Book Swap, a site where neighbours lend each other books.
+
+Revisit: Semantic HTML page structure; Forms and HTML5 validation; Accessibility basics.
 
 A teammate built this sign-up page. It works with a mouse, but its structure, its form and its Join control have problems.
 
@@ -31,7 +33,9 @@ A teammate built this sign-up page. It works with a mouse, but its structure, it
 
 Note: inside a `form`, a `<button>` submits the form when pressed, and submission is when the browser runs its checks.
 
-### Activity 2 of 3: Fix the book grid on a phone
+### Stop a card grid scrolling sideways
+
+Revisit: The box model; Grid; Responsive, mobile-first layout.
 
 Book Swap lists its books as cards. On a 390 px phone the list scrolls sideways. In DevTools the grid's single column measures 358 px. Here is the stylesheet:
 
@@ -45,9 +49,11 @@ Book Swap lists its books as cards. On a 390 px phone the list scrolls sideways.
 
 One reminder: `width: 100%` means the full width of the space the card sits in, here its grid column, and the card's `box-sizing` decides what that width covers.
 
-### Activity 3 of 3: Predict the shelf report
+### Predict what a copied array shares
 
-A teammate backs up the shelf by copying each book with `map` and object spread, then edits the backup to try a change. Trace this Node.js script and commit to the two lines it prints.
+Revisit: Arrays and objects: map, filter, reduce; Destructuring and spread; let, const and ===.
+
+In this Node.js script, a teammate backs up the shelf by copying each book with `map` and object spread, then edits the backup to try a change.
 
 ```
 const shelf = [
