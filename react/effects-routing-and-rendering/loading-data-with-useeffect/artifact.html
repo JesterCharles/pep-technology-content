@@ -8,10 +8,9 @@
 <meta name="pep:module" content="effects-routing-and-rendering">
 <meta name="pep:topic" content="Loading data with useEffect">
 <meta name="pep:topic-id" content="loading-data-with-useeffect">
-<meta name="pep:budget-minutes" content="13">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/react/effects-routing-and-rendering/loading-data-with-useeffect/sources.json">
 <meta name="pep:position" content="1 of 7">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <title>Loading data with useEffect · Effects, Routing and Rendering</title>
 <style>
 :root {
@@ -244,27 +243,96 @@ body{background:#FFF}
 .pep-optional>summary{list-style:none}
 .pep-optional>summary::-webkit-details-marker{display:none}
 }
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+/* react engine family: no extra rules yet */
 </style>
 </head>
 <body>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
 <h1 id="page-title">Loading data with useEffect</h1>
-<div class="pep-topicbar__progress"><p><span id="pep-position">5 activities</span> · about 13 min</p><p class="progress" id="progress" aria-live="polite">0 of 5 activities finished</p></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="objectives-body">Objectives</summary><div id="objectives-body"><ul><li>Fetch data inside an Effect with useEffect and store the result in state</li><li>Set an Effect's dependency array so it re-runs exactly when the values it reads change, and state what an empty array means</li><li>Write an Effect cleanup that ignores or aborts a stale request, and explain why Strict Mode runs Effects twice in development</li></ul></div></details>
-<button type="button" class="pep-btn" id="restart" data-pep-reset>Restart activity</button>
+<div class="pep-topicbar__progress"><p><span id="pep-position">5 activities</span> · about 14 min</p><p class="progress" id="progress" aria-live="polite">0 of 5 activities finished</p></div>
+<details class="pep-objectives" data-pep-objectives><summary aria-controls="objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary><div id="objectives-body"><ul><li>Fetch data inside an Effect with useEffect and store the result in state</li><li>Set an Effect's dependency array so it re-runs exactly when the values it reads change, and state what an empty array means</li><li>Write an Effect cleanup that ignores or aborts a stale request, and explain why Strict Mode runs Effects twice in development</li></ul></div></details>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link aria-current="step">Activity 1</a></li><li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link aria-disabled="true">Activity 2</a></li><li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link aria-disabled="true">Activity 3</a></li><li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link aria-disabled="true">Activity 4</a></li><li><a class="pep-step" id="timeline-a5" href="#activity-5" data-pep-activity-link aria-disabled="true">Activity 5</a></li></ol></nav>
+<nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what an Effect with no array does</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Choose when a data Effect runs again</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Stop an old response replacing the screen</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Load a user's profile in an Effect</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Explain double requests in development</span><span class="pep-path__status" data-pep-path-status></span></a></li></ol></nav>
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1: Predict a fetch with no array</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
-<div data-pep-teaching><p>Most screens load data from a server. React code that talks to the outside world goes in an Effect. Predict this one before any teaching.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="predict">
-<div id="task-1" data-pep-task><h3>Your task: predict what this Effect does</h3><p>Read the code below, where the Effect has no second argument. Choose what you expect to happen from the option list. Then press <strong>Check answer</strong>.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><p>You commit to one result and read why each option is right or wrong.</p></section>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess what an Effect with no array does</h2>
+<div data-pep-teaching><p>Most screens load data from a server with <code>fetch</code>, as in the HTML, CSS and JavaScript course. In React, that code goes in an <strong>Effect</strong>: a function you pass to <code>useEffect</code>. Effects are new here, so guess; Activity 2 explains.</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You commit to one result and read why each option is right or wrong.</p></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="predict">
+<div id="task-1" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A teammate's component fetches its items in an Effect with no second argument. What happens once it is on screen?</p><p>Read the <code>Items</code> component below, choose what you expect, then press <strong>Check answer</strong>.</p></div>
 <div class="q"><pre class="pep-code"><code>function Items() {
   const [items, setItems] = useState([]);
   useEffect(() =&gt; {
@@ -273,51 +341,53 @@ body{background:#FFF}
       .then(setItems);
   });
   return &lt;p&gt;{items.length} items&lt;/p&gt;;
-}</code></pre><fieldset class="pep-options"><legend>What happens when this component mounts?</legend><label class="pep-option" id="a1-opt-1-row"><input type="radio" name="a1-choice" id="a1-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It fetches once, and shows the count<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Fetching once needs a dependency array. With no array the Effect runs after every render.</span></span></label><label class="pep-option" id="a1-opt-2-row"><input type="radio" name="a1-choice" id="a1-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">It fetches over and over, because each new array in state causes another render<span class="pep-explain" hidden><strong class="pep-verdict"></strong>No array means the Effect runs after each render. setItems gets a new array each time, so it renders again, and the cycle repeats.</span></span></label><label class="pep-option" id="a1-opt-3-row"><input type="radio" name="a1-choice" id="a1-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">It never fetches, because an Effect needs an array to start<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The array is optional. Leaving it out means run after every render.</span></span></label><label class="pep-option" id="a1-opt-4-row"><input type="radio" name="a1-choice" id="a1-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">React rejects it as a syntax error<span class="pep-explain" hidden><strong class="pep-verdict"></strong>It is valid code. The problem only appears at run time.</span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-1" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: a component calls useEffect with a fetch and no second argument, then stores the result in state. Trace what happens after the first response arrives, then compare with Activity 2.</p></div></noscript></div>
+}</code></pre><fieldset class="pep-options"><legend>What happens once this component is on screen?</legend><label class="pep-option" id="a1-opt-3-row"><input type="radio" name="a1-choice" id="a1-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It never fetches, because an Effect needs an array to start<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The array is optional. Leaving it out means run after every render.</span></span></label><label class="pep-option" id="a1-opt-1-row"><input type="radio" name="a1-choice" id="a1-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">It fetches once, and shows the count<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Fetching once needs a dependency array. With no array the Effect runs after every render.</span></span></label><label class="pep-option" id="a1-opt-2-row"><input type="radio" name="a1-choice" id="a1-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">It fetches again after every render, in a loop<span class="pep-explain" hidden><strong class="pep-verdict"></strong>No array means the Effect runs after each render. setItems gets a new array each time, so it renders again, and the cycle repeats.</span></span></label><label class="pep-option" id="a1-opt-4-row"><input type="radio" name="a1-choice" id="a1-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">React rejects it as a syntax error<span class="pep-explain" hidden><strong class="pep-verdict"></strong>It is valid code. The problem only appears at run time.</span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-1" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: a component calls useEffect with a fetch and no second argument, then stores the result in state. Trace what happens after the first response arrives, then compare with Activity 2.</p></div></noscript></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Static version: a component calls useEffect with a fetch and no second argument, then stores the result in state. Trace what happens after the first response arrives, then compare with Activity 2.</p></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
 </section>
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2: Find the right dependency array</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Choose when a data Effect runs again</h2>
 <div data-pep-teaching><p>An <strong>Effect</strong> runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering must stay pure, so fetching belongs in an Effect or an event handler, not in the render itself.</p>
 <p>The <strong>dependency array</strong> says when to re-run:</p>
-<ul><li>No array: after every render.</li><li><code>[]</code>: only after the first mount.</li><li><code>[userId]</code>: after mount, and whenever <code>userId</code> changes.</li></ul>
-<p>List every reactive value the Effect reads.</p><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A pharmacist checks a prescription whenever the patient or the dose changes, not each time someone walks past the counter.</p><p data-pep-anecdote-map>The array names the only changes that should cause the work to run again.</p></div></details></div>
-<section data-pep-where-fits aria-labelledby="where-fits-2"><h2 id="where-fits-2">Where this fits</h2><p data-pep-fit-decision><strong>Decision:</strong> Does this work belong in an Effect, or in an event handler or a plain calculation?</p><p data-pep-fit-good><strong>Good fit:</strong> Use an Effect to synchronize with something external, such as fetching data for what is on screen.</p><p data-pep-fit-boundary><strong>Choose something else when:</strong> A click caused the work (use the event handler), or the value can be computed during render (no Effect at all).</p></section>
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="explore">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task: test each array in the Effect lab</h3><p>The lab's Effect reads <code>userId</code>. In the <strong>Effect lab</strong>, choose a dependency array, then press <strong>Change userId</strong> and <strong>Change theme</strong> and read the log. Leave the array set to the one that fetches exactly when <code>userId</code> changes, then press <strong>Check result</strong>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The log after each button press.</p><p data-pep-hint-step><strong>Next step:</strong> Press both buttons with each choice. A correct array makes a fetch line appear after one of them only.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul><li>You pressed both buttons while the final array was selected.</li><li>The final array re-runs the Effect for a new <code>userId</code> and not for a new theme.</li></ul></section>
+<ul><li>No array: after every render.</li><li><code>[]</code>: only once, after the component first appears on screen. React calls that first appearance <strong>mounting</strong>.</li><li><code>[userId]</code>: after mount, and whenever <code>userId</code> changes.</li></ul>
+<p>List every prop or state value the Effect reads.</p><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A pharmacist checks a prescription whenever the patient or the dose changes, not each time someone walks past the counter.</p><p data-pep-anecdote-map>The array names the only changes that should cause the work to run again.</p></div></details></div>
+<section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Does this work belong in an Effect, or in a click handler?</p><p data-pep-fit-good><strong>Use it when:</strong> The work keeps the screen in step with something outside React, such as loading the data for the user being shown.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A click caused the work, such as saving a form; put it in that click's event handler. If you can calculate the value from props or state, do that during render instead.</p><p data-pep-fit-work><strong>At work:</strong> A common early ticket is "show this API's data on the page"; reviewers check where your <code>fetch</code> runs and what its dependency array lists.</p><p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask what an empty dependency array means compared with no array, or ask you to write a fetching Effect like the one in Activity 4.</p></section>
+<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>You pressed both buttons while the final array was selected.</li><li>The final array re-runs the Effect for a new <code>userId</code> and not for a new theme.</li></ul></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="explore">
+<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">A profile panel should fetch again for a new user, but not for a theme change. Find the array that does exactly that.</p><p>In the <strong>Effect lab</strong> below, whose Effect reads <code>userId</code>:</p><ol><li>Choose a dependency array.</li><li>Press <strong>Change userId</strong> and <strong>Change theme</strong>, and read the log.</li><li>Try each array, and leave selected the one that fetches only for a new <code>userId</code>.</li><li>Press <strong>Check result</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The log after each button press.</p><p data-pep-hint-step><strong>Next step:</strong> Look at which value the fetch URL is built from. Only a change to that value should add a fetch line to the log.</p></div></details></div>
 <div class="q"><div class="pep-sim pep-js-only" data-pep-sim><fieldset class="pep-choice" id="p9-deps" data-pep-choice><legend>Dependency array</legend><label class="pep-check"><input type="radio" name="p9-deps" id="p9-deps-0" value="none" checked> no array</label><label class="pep-check"><input type="radio" name="p9-deps" id="p9-deps-1" value="empty"> []</label><label class="pep-check"><input type="radio" name="p9-deps" id="p9-deps-2" value="user"> [userId]</label></fieldset>
 <div class="pep-row"><button type="button" class="pep-btn" id="p9-user">Change userId</button><button type="button" class="pep-btn" id="p9-theme">Change theme</button></div>
 <div class="pep-panel pep-panel--mono" id="p9-log" tabindex="0" aria-label="Effect log"></div></div><p class="pep-js-only" data-pep-sim-live aria-live="polite" style="margin:8px 0 0;font:400 14px/20px var(--pep-font-sans)"></p><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-2" data-pep-submit data-pep-complete-activity>Check result</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Without JavaScript the lab cannot run. On paper: for no array, an empty array, and an array with userId, say whether the Effect runs on mount, after userId changes, and after an unrelated theme change.</p></div></noscript></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Without JavaScript the lab cannot run. On paper: for no array, an empty array, and an array with userId, say whether the Effect runs on mount, after userId changes, and after an unrelated theme change.</p></div>
-</div>
-</div>
 <p><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3: Stop a stale response</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Stop an old response replacing the screen</h2>
 <div data-pep-teaching><p>Responses can arrive out of order. If you open user 1 and quickly switch to user 2, a slow response for user 1 can land last and overwrite the screen.</p>
-<p>An Effect can return a <strong>cleanup</strong> function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result or abort the request:</p>
+<p>An Effect can return a <strong>cleanup</strong> function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result, as below, or to cancel it with an <code>AbortController</code> (a browser object whose <code>abort()</code> stops a fetch):</p>
 <pre class="pep-code"><code>let ignore = false;
 fetchUser(id).then(u =&gt; { if (!ignore) setUser(u); });
 return () =&gt; { ignore = true; };</code></pre></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="explore">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task: reproduce and fix a race in the request lab</h3><p>In the <strong>request lab</strong> below, press <strong>Open user 1</strong> then <strong>Open user 2</strong>, then <strong>Deliver next response</strong> until both have arrived, and notice who is on screen. Turn on <strong>cleanup</strong> and repeat, then press <strong>Check result</strong> with user 2 on screen.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Cleanup checkbox and the deliver button.</p><p data-pep-hint-step><strong>Next step:</strong> User 1 is the slower request, so its response is delivered last. Watch what the screen does when that happens with and without cleanup.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul><li>You see a run where the stale response wins.</li><li>With cleanup on, the screen ends on user 2, because the slow response for user 1 is ignored.</li></ul></section>
+<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>You see a run where the stale response wins.</li><li>With cleanup on, the screen ends on user 2, because the slow response for user 1 is ignored.</li></ul></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="explore">
+<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">QA reports that switching users quickly can leave the wrong person on screen. Reproduce that bug, then fix it.</p><p>In the <strong>request lab</strong> below:</p><ol><li>Press <strong>Open user 1</strong>, then <strong>Open user 2</strong>.</li><li>Press <strong>Deliver next response</strong> until both have arrived, and see who is on screen.</li><li>Turn on <strong>Cleanup</strong> and repeat steps 1 and 2.</li><li>With user 2 on screen, press <strong>Check result</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Cleanup checkbox and the deliver button.</p><p data-pep-hint-step><strong>Next step:</strong> User 1 is the slower request, so its response is delivered last. Watch what the screen does when that happens with and without cleanup.</p></div></details></div>
 <div class="q"><div class="pep-sim pep-js-only" data-pep-sim><label class="pep-check"><input type="checkbox" id="p10-clean"> Cleanup: ignore a stale response</label>
 <div class="pep-row"><button type="button" class="pep-btn" id="p10-u1">Open user 1</button><button type="button" class="pep-btn" id="p10-u2">Open user 2</button><button type="button" class="pep-btn" id="p10-deliver">Deliver next response</button></div>
 <div class="pep-panel"><span class="pep-panel__label">Screen shows</span><strong id="p10-screen">nothing yet</strong></div>
@@ -325,21 +395,29 @@ return () =&gt; { ignore = true; };</code></pre></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Without JavaScript the lab cannot run. On paper: user 1 is slow and user 2 is fast. Open user 1 and then user 2. Trace which response arrives last, what the screen ends on without cleanup, and what changes when cleanup sets an ignore flag.</p></div>
-</div>
-</div>
 <p><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4: Write the fetching Effect</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
-<div data-pep-teaching><p>Put it together: state for the result, an Effect that fetches, the value it reads in the array, and a cleanup that ignores a stale response.</p>
-<p>The first render happens before any data exists, so render something sensible for that moment, such as <code>Loading</code>. This practice runtime supports <code>useEffect</code> with a fake <code>fetch</code> so nothing leaves your browser. It does not run Effects twice the way Strict Mode does.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
-<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task: finish Profile in the Profile.jsx editor</h3><p>In the <code>Profile.jsx</code> editor below, fetch <code>/api/users/</code> plus <code>userId</code> (the response JSON has a <code>name</code>), store it in state and show the name. The paragraph should read <code>Loading</code> until data arrives. The check changes <code>userId</code> and delivers the first response late. Press <strong>Run</strong>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Inside <code>useEffect</code>, and the array after it.</p><p data-pep-hint-step><strong>Next step:</strong> Start with the fetch chain from the predict step, storing the JSON in the state you already have. Then ask which value the Effect reads.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The end of the Effect function.</p><p data-pep-hint-step><strong>Next step:</strong> Return a function that marks this run as stale, and test that mark before calling the setter.</p></div></details></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><ul><li>It fetches once per <code>userId</code> and re-fetches when <code>userId</code> changes.</li><li>A late response for the old <code>userId</code> does not overwrite the new user's name.</li><li>It shows <code>Loading</code> before data arrives.</li></ul></section>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Load a user's profile in an Effect</h2>
+<div data-pep-teaching><p>Here is a complete fetching Effect for a different component, a search box with a <code>query</code> prop:</p>
+<pre class="pep-code"><code>useEffect(() =&gt; {
+  let ignore = false;
+  fetch('/api/search?q=' + query)
+    .then(r =&gt; r.json())
+    .then(data =&gt; { if (!ignore) setResults(data); });
+  return () =&gt; { ignore = true; };
+}, [query]);</code></pre>
+<p>The first render happens before any data exists, so show something sensible, such as <code>Loading</code>. This practice editor uses a fake <code>fetch</code>, so nothing leaves your browser; an <code>AbortController</code> cleanup works too. It does not run Effects twice the way Strict Mode does (Activity 5).</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>It fetches once per <code>userId</code> and re-fetches when <code>userId</code> changes.</li><li>A late response for the old <code>userId</code> does not overwrite the new user's name.</li><li>It shows <code>Loading</code> before data arrives.</li></ul></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
+<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">Ticket: the Profile card must load the user's name from the API and never show the previous user's name after a switch.</p><p>In the <code>Profile.jsx</code> editor below, finish <code>Profile</code>:</p><ol><li>Fetch <code>/api/users/</code> plus <code>userId</code>. The response JSON has a <code>name</code>.</li><li>Store that JSON with <code>setUser</code>, so the name replaces <code>Loading</code>.</li><li>Give the Effect a dependency array and a cleanup.</li><li>Press <strong>Run</strong>. The check switches <code>userId</code> from 1 to 2 and delivers user 1's response last.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Inside <code>useEffect</code>, and the array after it.</p><p data-pep-hint-step><strong>Next step:</strong> Start with the fetch chain from Activity 1, but pass the JSON to the setter you already have. Then ask which prop the URL is built from.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The end of the Effect function.</p><p data-pep-hint-step><strong>Next step:</strong> Return a function that marks this run as stale, and test that mark before calling the setter.</p></div></details></div></details></div>
 <div class="q"><div class="pep-editor pep-js-only" id="editor-task-4" data-pep-answer-sensitive="jsx-editor" data-pep-answer-targets="Profile"><div class="pep-editor__bar"><span class="pep-editor__file">Profile.jsx</span><button type="button" class="pep-btn pep-btn--primary" id="run-4" data-pep-run data-pep-submit data-pep-complete-activity>Run</button><button type="button" class="pep-btn" id="reset-code-4" data-pep-reset-code>Reset code</button></div><div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true"></div><textarea class="pep-editor__input" id="editor-4" aria-label="Code editor for Profile.jsx" spellcheck="false" autocapitalize="off" autocomplete="off" rows="8">function Profile({ userId }) {
   const [user, setUser] = useState(null);
   useEffect(() =&gt; {
@@ -350,30 +428,33 @@ return () =&gt; { ignore = true; };</code></pre></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Without JavaScript the editor cannot run. Starter: Profile has user state and an empty Effect with no array. On paper, write the fetch, the dependency array and a cleanup that ignores a stale response. The ignore-flag snippet in Activity 3 shows that shape.</p></div>
-</div>
-</div>
 <p><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 <section class="pep-activity" id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5: Explain the double run</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
-<div data-pep-teaching><p>In development, <strong>Strict Mode</strong> mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.</p>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Explain double requests in development</h2>
+<div data-pep-teaching><p>In development, <strong>Strict Mode</strong> (turned on by wrapping the app in <code>&lt;StrictMode&gt;</code>) mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.</p>
 <p>So seeing two requests in development is not a bug by itself. A correct Effect with a cleanup behaves the same to the user either way.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="mcq" data-confidence>
-<div id="task-5" data-pep-task><h3>Your task: explain what you see and rate your confidence</h3><p>A teammate sees the Network tab showing two requests on page load, only in development, and proposes deleting Strict Mode. Choose the best explanation from the list, then rate your confidence and press <strong>Check answer</strong>.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><p>You rate your confidence before any feedback appears, and you can state why Strict Mode runs Effects twice.</p></section>
-<div class="q"><fieldset class="pep-options"><legend>What is the right response?</legend><label class="pep-option" id="a5-opt-1-row"><input type="radio" name="a5-choice" id="a5-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">This is Strict Mode stress-testing the Effect in development. Keep it and make sure the cleanup is correct.<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The extra mount and cleanup cycle is deliberate, and it only happens in development.</span></span></label><label class="pep-option" id="a5-opt-2-row"><input type="radio" name="a5-choice" id="a5-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Production will also send two requests, so add a flag to block the second one<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Strict Mode double-invocation does not happen in production. A flag would just hide a missing cleanup.</span></span></label><label class="pep-option" id="a5-opt-3-row"><input type="radio" name="a5-choice" id="a5-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Removing the dependency array will fix it<span class="pep-explain" hidden><strong class="pep-verdict"></strong>That would make the Effect run after every render, which is much worse.</span></span></label><label class="pep-option" id="a5-opt-4-row"><input type="radio" name="a5-choice" id="a5-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">It means React has a bug in this version<span class="pep-explain" hidden><strong class="pep-verdict"></strong>It is documented behavior, not a bug.</span></span></label></fieldset><fieldset class="pep-confidence" data-confidence-group><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-1" value="Guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-2" value="Fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-3" value="Certain"><span class="pep-option__text">Certain</span></label></div></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-5" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: two requests appear on load in development only. Compare keeping Strict Mode and writing a proper cleanup, blocking the second request with a flag, removing the array, and blaming a React bug. Choose, then check against the teaching text.</p></div></noscript></div>
+<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You rate your confidence before any feedback appears, and you can state why Strict Mode runs Effects twice.</p></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="mcq" data-confidence>
+<div id="task-5" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A teammate sees each request twice in the Network tab, only in development, and wants to delete Strict Mode. What do you tell them?</p><p>Choose the best reply from the list, rate how sure you are, then press <strong>Check answer</strong>.</p></div>
+<div class="q"><fieldset class="pep-options"><legend>What should you tell your teammate?</legend><label class="pep-option" id="a5-opt-2-row"><input type="radio" name="a5-choice" id="a5-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Production will also send two requests, so add a flag to block the second one<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Strict Mode double-invocation does not happen in production. A flag would just hide a missing cleanup.</span></span></label><label class="pep-option" id="a5-opt-1-row"><input type="radio" name="a5-choice" id="a5-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Keep Strict Mode; it re-runs Effects in development to test cleanup<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The extra mount and cleanup cycle is deliberate, and it only happens in development.</span></span></label><label class="pep-option" id="a5-opt-3-row"><input type="radio" name="a5-choice" id="a5-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Removing the dependency array will fix it<span class="pep-explain" hidden><strong class="pep-verdict"></strong>That would make the Effect run after every render, which is much worse.</span></span></label><label class="pep-option" id="a5-opt-4-row"><input type="radio" name="a5-choice" id="a5-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">It means React has a bug in this version<span class="pep-explain" hidden><strong class="pep-verdict"></strong>It is documented behavior, not a bug.</span></span></label></fieldset><fieldset class="pep-confidence" data-confidence-group><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-1" value="Guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-2" value="Fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a5-confidence" id="a5-conf-3" value="Certain"><span class="pep-option__text">Certain</span></label></div></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-5" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: two requests appear on load in development only. Compare keeping Strict Mode and writing a proper cleanup, blocking the second request with a flag, removing the array, and blaming a React bug. Choose, then check against the teaching text.</p></div></noscript></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Static version: two requests appear on load in development only. Compare keeping Strict Mode and writing a proper cleanup, blocking the second request with a flag, removing the array, and blaming a React bug. Choose, then check against the teaching text.</p></div>
-</div>
-</div>
 <p><a href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
-<div class="pep-activity-actions" role="group" aria-label="Activity navigation"><button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button><button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button></div>
+<div class="pep-activity-actions" role="group" aria-label="Activity navigation" data-pep-activity-nav><button type="button" class="pep-btn" id="restart" data-pep-reset>Restart activity</button><button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button><button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button></div>
 <section class="pep-recap" data-pep-recap aria-labelledby="recap-title"><h2 id="recap-title">Recap</h2><p>An Effect runs after render to synchronize with something outside React, such as a server. The dependency array controls re-runs: none means every render, <code>[]</code> means once on mount, and <code>[id]</code> means when <code>id</code> changes. Return a cleanup to ignore or abort a stale request, so a slow response cannot overwrite newer data. In development, Strict Mode runs an extra mount and cleanup cycle on purpose to expose missing cleanups.</p></section>
 <details class="pep-optional pep-sources" data-pep-cheat data-section-skip><summary><span>Cheat sheet</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><pre class="pep-code"><code>useEffect(() =&gt; {
   let cancelled = false;
@@ -382,7 +463,7 @@ return () =&gt; { ignore = true; };</code></pre></div>
   });
   return () =&gt; { cancelled = true; };
 }, [page]);</code></pre></div></details>
-<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Independent review pending. Official sources checked 2026-11-04:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/AbortController</a>: Instance methods</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch</a>: Making a request; Canceling a request</li><li><a href="https://react.dev/learn/synchronizing-with-effects" rel="noopener">react.dev/learn/synchronizing-with-effects</a>: How to write an Effect; How to handle the Effect firing twice in development</li><li><a href="https://react.dev/learn/you-might-not-need-an-effect" rel="noopener">react.dev/learn/you-might-not-need-an-effect</a>: How to remove unnecessary Effects</li><li><a href="https://react.dev/reference/react/useEffect" rel="noopener">react.dev/reference/react/useEffect</a>: Reference; Usage (fetching data with Effects)</li></ul></div></details>
+<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Official sources checked on 30 November 2026:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/AbortController</a>: Instance methods</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch</a>: Making a request; Canceling a request</li><li><a href="https://react.dev/learn/synchronizing-with-effects" rel="noopener">react.dev/learn/synchronizing-with-effects</a>: How to write an Effect; How to handle the Effect firing twice in development</li><li><a href="https://react.dev/learn/you-might-not-need-an-effect" rel="noopener">react.dev/learn/you-might-not-need-an-effect</a>: How to remove unnecessary Effects</li><li><a href="https://react.dev/reference/react/useEffect" rel="noopener">react.dev/reference/react/useEffect</a>: Reference; Usage (fetching data with Effects)</li></ul></div></details>
 </main>
 <script>
 // Radio groups stand in for native selects: each [data-pep-choice] fieldset reads and sets like a select.
@@ -724,7 +805,7 @@ window.PEP_KIT = (() => {
   };
   return { compile, app, runJs, compileError, fakeFetch, rtl };
 })();
-window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once needs a dependency array. With no array the Effect runs after every render.","No array means the Effect runs after each render. setItems gets a new array each time, so it renders again, and the cycle repeats.","The array is optional. Leaving it out means run after every render.","It is valid code. The problem only appears at run time."]},
+window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["The array is optional. Leaving it out means run after every render.","Fetching once needs a dependency array. With no array the Effect runs after every render.","No array means the Effect runs after each render. setItems gets a new array each time, so it renders again, and the cycle repeats.","It is valid code. The problem only appears at run time."]},
 {kind:'sim',reveal:"The array that lists userId re-runs the Effect exactly when the value it reads changes.",success:"The array matches what the Effect reads.",setup:(root, api) => {
         const sel = root.querySelector('#p9-deps'), log = root.querySelector('#p9-log');
         let userId, theme, lines, pressed;
@@ -784,7 +865,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
 {kind:'editor',reveal:"You need a fetch chain that stores JSON in state, an array listing the value it reads, and a cleanup that flags the run as stale.",success:"Fetches per user, handles the race, and shows a sensible first render.",evaluate:async (code, { kit, preview }) => {
         const tick = () => new Promise(r => setTimeout(r, 0));
         const release = {};
-        const fetchFake = kit.fakeFetch((url) => new Promise(resolve => { const id = /(\d+)$/.exec(url)?.[1]; release[id] = () => resolve({ body: { name: id === '1' ? 'Ada' : id === '2' ? 'Grace' : 'Unknown' } }); }));
+        const fetchFake = kit.fakeFetch((url, init) => new Promise((resolve, reject) => { const id = /(\d+)$/.exec(url)?.[1]; release[id] = () => resolve({ body: { name: id === '1' ? 'Ada' : id === '2' ? 'Grace' : 'Unknown' } }); const signal = init && init.signal; if (signal) { const stop = () => reject(new DOMException('The operation was aborted.', 'AbortError')); if (signal.aborted) stop(); else signal.addEventListener('abort', stop); } }));
         let app;
         const problems = [];
         const guarded = async (url, init) => { if (fetchFake.calls.length > 12) throw new Error('stopped: too many requests'); return fetchFake(url, init); };
@@ -798,8 +879,8 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
           const first = app.text();
           if (first !== 'Loading') problems.push({ kind: 'error', msg: `Before any data the paragraph reads "${first}". It should read Loading.` });
           const callsAtMount = fetchFake.calls.length;
-          if (!callsAtMount) problems.push({ kind: 'error', msg: 'No request was sent on mount.' });
-          else if (!/\/api\/users\/1$/.test(fetchFake.calls[0].url)) problems.push({ kind: 'error', msg: `The first request went to ${fetchFake.calls[0].url}.` });
+          if (!callsAtMount) problems.push({ kind: 'error', msg: 'No request was sent when Profile first appeared. Call fetch inside the Effect.' });
+          else if (!/\/api\/users\/1$/.test(fetchFake.calls[0].url)) problems.push({ kind: 'error', msg: `The first request went to ${fetchFake.calls[0].url}. Build the URL from /api/users/ and the userId prop.` });
           setId(2);
           await tick();
           if (!fetchFake.calls.some(c => /\/api\/users\/2$/.test(c.url))) problems.push({ kind: 'error', msg: 'Changing userId did not send a new request. Check the dependency array.' });
@@ -807,13 +888,13 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
           const afterTwo = app.text();
           release['1']?.(); await tick(); await tick();
           const end = app.text();
-          if (afterTwo !== 'Grace') problems.push({ kind: 'error', msg: `After the response for user 2, the paragraph reads "${afterTwo}".` });
-          if (end !== 'Grace') problems.push({ kind: 'error', msg: `The late response for user 1 overwrote the screen: "${end}". The Effect needs a cleanup.` });
+          if (afterTwo !== 'Grace') problems.push({ kind: 'error', msg: `After the response for user 2, the paragraph reads "${afterTwo}". Pass the parsed JSON to setUser so the name appears.` });
+          if (end !== 'Grace') problems.push({ kind: 'error', msg: `The late response for user 1 overwrote the screen: "${end}". Return a cleanup that marks the old request as stale, as in Activity 3.` });
           if (fetchFake.calls.length > 2) problems.push({ kind: 'error', msg: `${fetchFake.calls.length} requests were sent where 2 were needed. Check the dependency array.` });
           return { ok: !problems.length, problems, output: `Requests: ${fetchFake.calls.map(c => c.url).join(', ') || 'none'}\nFinal text: ${end}` };
         } catch (e) { return kit.compileError(e); }
       }},
-{kind:'choice',key:0,confidence:true,why:["The extra mount and cleanup cycle is deliberate, and it only happens in development.","Strict Mode double-invocation does not happen in production. A flag would just hide a missing cleanup.","That would make the Effect run after every render, which is much worse.","It is documented behavior, not a bug."]}];
+{kind:'choice',key:1,confidence:true,why:["Strict Mode double-invocation does not happen in production. A flag would just hide a missing cleanup.","The extra mount and cleanup cycle is deliberate, and it only happens in development.","That would make the Effect run after every render, which is much worse.","It is documented behavior, not a bug."]}];
 (() => {
   document.documentElement.classList.add('is-enhanced');
   const lesson = document.querySelector('#lesson');
@@ -887,11 +968,11 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
       say(n, 'success', `<p><strong>Correct.</strong> ${result.msg || def.success || ''}</p>`);
       lock(n); finish(n, true);
     } else if (v.attempts >= 2) {
-      say(n, 'wrong', `<p><strong>Settled, not correct.</strong> ${result.msg || ''}</p>${def.reveal ? `<p>${def.reveal}</p>` : ''}`);
+      say(n, result.near ? 'warning' : 'wrong', `<p><strong>${result.near ? 'Almost: not passed this time.' : 'Not passed this time.'}</strong> ${result.msg || ''}</p>${def.reveal ? `<p>${def.reveal}</p>` : ''}<p>${n === total ? 'The recap is below, or use Restart activity to try again.' : 'You can continue, or use Restart activity to try again.'}</p>`);
       lock(n); finish(n, false);
     } else {
       reflect(n);
-      say(n, 'wrong', `<p><strong>Try again.</strong> ${result.msg || ''} You have one more try.</p>`);
+      say(n, result.near ? 'warning' : 'wrong', `<p><strong>${result.near ? 'Almost.' : 'Try again.'}</strong> ${result.msg || ''} You have one more try.</p>`);
     }
   };
   const lock = n => {
@@ -918,6 +999,9 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
       const ok = i === def.key;
       v.attempts += 1;
       const why = def.why[i];
+      const conf = def.confidence ? a.querySelector(`input[name="a${n}-confidence"]:checked`) : null;
+      const level = conf ? conf.value.toLowerCase() : '';
+      const note = !conf ? '' : ok ? (level === 'guessing' ? ' You were guessing, so read why this is right and make the reason your own.' : ' Your confidence matched your answer.') : (level === 'certain' ? ' You were certain, so something here differs from what you expected: worth a second look at the teaching.' : level === 'fairly sure' ? ' You were fairly sure; the teaching in this activity shows what to check.' : ' You were guessing, so the teaching in this activity is the place to look.');
       if (ok || v.attempts >= 2) {
         opts.forEach((o, j) => {
           const row = o.closest('.pep-option');
@@ -925,11 +1009,11 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
           if (j === def.key) { row.classList.add('is-correct'); row.querySelector('.pep-verdict').textContent = 'Correct answer: '; }
           else if (o === picked) { row.classList.add('is-wrong'); row.querySelector('.pep-verdict').textContent = 'Your answer: '; }
         });
-        say(n, ok ? 'success' : 'wrong', ok ? `<p><strong>Correct.</strong> ${why}</p>` : `<p><strong>Settled, not correct.</strong> ${why} ${def.why[def.key]}</p>`);
+        say(n, ok ? 'success' : 'wrong', ok ? `<p><strong>Correct.</strong> ${why}${note}</p>` : `<p><strong>Not passed this time.</strong> ${why} ${def.why[def.key]}${note}</p><p>${n === total ? 'The recap is below, or use Restart activity to try again.' : 'You can continue, or use Restart activity to try again.'}</p>`);
         lock(n); finish(n, ok);
       } else {
         reflect(n);
-        say(n, 'wrong', `<p><strong>Try again.</strong> ${why} You have one more try.</p>`);
+        say(n, 'wrong', `<p><strong>Try again.</strong> ${why}${note} You have one more try.</p>`);
       }
     });
     return () => opts.forEach(o => {
@@ -1007,7 +1091,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
       }
       select(r.ok ? 1 : (r.problems.length ? 0 : 1));
       status.textContent = r.ok ? 'Pass: the observed result matches the task.' : 'Mismatch: the observed result does not match the task yet.';
-      attempt(n, { ok: r.ok, msg: r.msg || (r.ok ? '' : 'Compare Problems and Output with the success checks.') }, def);
+      attempt(n, { ok: r.ok, near: !r.ok && Boolean(r.near), msg: r.msg || (r.ok ? '' : 'Compare Problems and Output with the success checks.') }, def);
     });
     a.querySelector('[data-pep-reset-code]').addEventListener('click', () => {
       if (state[n - 1].settled) return;
@@ -1062,6 +1146,57 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["Fetching once
   updateProgress();
   const start = activityFromHash(location.hash);
   render(start >= 1 && start <= unlocked ? start : 1, 'replace');
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
 })();
 </script>
 </body>

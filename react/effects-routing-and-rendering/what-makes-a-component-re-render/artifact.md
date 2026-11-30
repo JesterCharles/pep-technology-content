@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Knowing when your component function runs makes bugs and performance much easier to reason about. Predict this first.
+Knowing when React runs your component function again, called a re-render, makes bugs and slow screens much easier to reason about. This is new here, so guess; Activity 2 explains.
 
 So far, two things cause a re-render:
 
@@ -23,7 +23,7 @@ Committing comes next: React compares the new output with the previous output, t
 
 `memo` wraps a component so React can skip its render when its props are unchanged. It is a performance optimisation only, for when a slow component re-renders often with the same props.
 
-Correct code must work without it. React may still re-render a memoized component, and its own state or context changes still render it. A bug that depends on render count should be fixed, not hidden with `memo`.
+Correct code must work without it. React may still re-render a memoized component, and its own state changes still render it. A bug that depends on render count should be fixed, not hidden with `memo`.
 
 ## Recap
 
@@ -45,7 +45,7 @@ Without JavaScript the tree cannot run. On paper: App contains Header and Counte
 
 Where to act: The "Last update" panel.
 
-Next step: It lists the function calls and the DOM changes separately. Use the one that says DOM.
+Next step: Function calls and DOM changes are counted separately there. Only an item whose output differs from last time needs a DOM change.
 
 Without JavaScript the lab cannot run. On paper, a list has five items and only the Count item shows changing data. After one update, say how many item functions run, and how many DOM nodes change. Explain the difference in one sentence.
 
@@ -63,7 +63,7 @@ const Slow = memo(function Slow({ value }) {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/render-and-commit: Step 1: Trigger a render; Step 2: React renders your components; Step 3: React commits changes to the DOM
 - react.dev/learn/state-as-a-snapshot: Setting state triggers renders

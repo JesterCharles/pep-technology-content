@@ -8,7 +8,7 @@
 
 ## Teaching
 
-When two components need the same stateful logic, you can pull it into a function of your own. Predict how this behaves before any teaching.
+When two components need the same logic that uses state (stateful logic), you can pull it into a function of your own. Custom Hooks are new here, so guess; Activity 2 explains.
 
 A custom Hook is a function whose name starts with `use` and which calls other Hooks. It lets you reuse stateful logic instead of repeating it.
 
@@ -20,7 +20,7 @@ function useOnlineStatus() {
 }
 ```
 
-The `use` prefix tells React and its lint rules that the Rules of Hooks apply. Each component that calls the Hook gets its own independent state.
+The `use` prefix tells React's tools, such as the linter that checks your code as you type, that the Rules of Hooks apply: call Hooks only at the top level of a component or another Hook, never inside a condition or loop. Each component that calls the Hook gets its own independent state.
 
 To extract a Hook, move the repeated Hook calls and logic into a `use` function, and return what callers need. The shape of the return value is up to you: an array or an object.
 
@@ -32,9 +32,13 @@ function useCounter(start) {
 }
 ```
 
-Each caller can pass different arguments, so the starting value can vary.
+Each caller passes its own starting value and destructures what comes back:
 
-Only make a Hook if it calls Hooks. A helper that just transforms its inputs should be a plain function: it can be called anywhere, including in conditions and loops, and needs no `use` prefix. Hooks may only be called at the top level of a component or another Hook.
+```
+const [likes, addLike] = useCounter(10);
+```
+
+Only make a Hook if it calls Hooks. A helper that just transforms its inputs should be a plain function: it can be called anywhere, including in conditions and loops, and needs no `use` prefix.
 
 ## Recap
 
@@ -56,7 +60,7 @@ Without JavaScript the lab cannot run. On paper: A and B both call useCounter. A
 
 Where to act: Above `function Bulb()`.
 
-Next step: Copy the useState and the setter call into a new function, and take the initial value as a parameter.
+Next step: The only difference between the two components is the starting value, so that becomes the Hook's parameter. Everything else they repeat moves inside.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -80,7 +84,7 @@ const { step, next } = useStepper();
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/reusing-logic-with-custom-hooks: Custom Hooks: Sharing logic between components; When to use custom Hooks
 

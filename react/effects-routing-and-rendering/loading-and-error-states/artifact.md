@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Requests fail in more than one way. Predict what this common code does when the server answers 404, before any teaching.
+Requests fail in more than one way. You handled `fetch` errors in the HTML, CSS and JavaScript course; this topic turns them into screens. If you do not remember how a 404 behaves, guess; Activity 2 explains.
 
 Model a request as one state at a time: loading, success, or error, plus empty when a successful answer has no items. Each state gets its own screen.
 
@@ -70,7 +70,7 @@ Without JavaScript the editor cannot run. Starter: load awaits fetch and json an
 Static version: a search returning status 200 with an empty list currently displays an error. Compare an empty-result message, keeping the error, keeping the spinner, and retrying. Choose using the three states in Activity 2.
 
 ```
-// Each outcome gets its own branch and its own screen:
+// Each outcome (left) leads to its own screen (right):
 response.ok is false      -> server said no: error screen
 response.json() rejected  -> body unreadable: error screen
 fetch rejected, AbortError -> you cancelled: show nothing new
@@ -81,7 +81,7 @@ anything else             -> success screen
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Handling the response
 - developer.mozilla.org/en-US/docs/Web/API/Response/ok: Value

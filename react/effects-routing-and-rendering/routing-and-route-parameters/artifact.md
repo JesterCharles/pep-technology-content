@@ -8,24 +8,28 @@
 
 ## Teaching
 
-A single-page app shows different screens at different URLs without loading a new page from the server. Predict this case before any teaching.
+A single-page app shows different screens at different URLs without loading a new page from the server. A library called React Router decides which components appear for each URL. Routes are new here, so guess; Activity 2 explains.
 
-React Router maps URLs to components. In its declarative mode, wrap the app in `<BrowserRouter>` and describe routes with `<Routes>` and `<Route>`.
+React Router maps URLs to components. In its simplest setup, called declarative mode, wrap the app in `<BrowserRouter>` and describe routes with `<Routes>` and `<Route>`.
 
 - Layout routes render shared UI and show the child through `<Outlet />`.
 - Dynamic segments such as `items/:id` match any value. `useParams()` reads it, and the value is always a string.
 - A `path="*"` catch-all matches anything unmatched, which is how you show a not-found page.
 
-Nest child routes inside a parent route. The parent's component must contain `<Outlet />`, or its children have nowhere to appear:
+Nest child routes inside a parent route. The parent's component must contain `<Outlet />`, or its children have nowhere to appear. A complete example for a different app:
 
 ```
+function Shell() {
+  return <div><header>Menu</header><Outlet /></div>;
+}
 <Route path="/" element={<Shell />}>
   <Route index element={<Start />} />
   <Route path="users/:name" element={<User />} />
+  <Route path="*" element={<Missing />} />
 </Route>
 ```
 
-An `index` route is the default child at the parent's own URL. A child's path is relative, so it has no leading slash. Read the value in the child: `const { name } = useParams();`
+An `index` route is the default child at the parent's own URL. A child's path is usually written relative to its parent, with no leading slash. Read the value in the child: `const { name } = useParams();`
 
 Two details cause most route bugs. A parent with children must render an `Outlet`, or the children have nowhere to appear. And params are strings, so `id === 42` is false when `id` is `"42"`; convert first with `Number(id)`.
 
@@ -39,13 +43,13 @@ Static version: a route with path / renders Layout, and a nested route products/
 
 Where to act: The URL field.
 
-Next step: Try /items/42 first and read the rendered boxes. Then make up a path that the route table cannot match.
+Next step: After each Go, read the rendered boxes and the `useParams()` line. Compare that value's exact shape, including any quotes, with each option.
 
 Without JavaScript the matcher cannot run. On paper, given the table of /, /items, /items/:id and *, say what renders at /, /items/42 and /nope, and write the value of useParams() at /items/42.
 
 Where to act: The `Layout` component.
 
-Next step: It needs one new element after the nav, the same one named in the teaching text.
+Next step: The new element sits inside `main`, next to `nav`. A child page appears exactly where that element is placed.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -71,7 +75,7 @@ const { slug } = useParams();  // always a string
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - reactrouter.com/api/hooks/useParams: Summary; Examples
 - reactrouter.com/start/declarative/routing: Configuring Routes; Nested Routes; Layout Routes; Dynamic Segments; Splats

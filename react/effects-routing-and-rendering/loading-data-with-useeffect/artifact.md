@@ -8,21 +8,21 @@
 
 ## Teaching
 
-Most screens load data from a server. React code that talks to the outside world goes in an Effect. Predict this one before any teaching.
+Most screens load data from a server with `fetch`, as in the HTML, CSS and JavaScript course. In React, that code goes in an Effect: a function you pass to `useEffect`. Effects are new here, so guess; Activity 2 explains.
 
 An Effect runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering must stay pure, so fetching belongs in an Effect or an event handler, not in the render itself.
 
 The dependency array says when to re-run:
 
 - No array: after every render.
-- `[]`: only after the first mount.
+- `[]`: only once, after the component first appears on screen. React calls that first appearance mounting.
 - `[userId]`: after mount, and whenever `userId` changes.
 
-List every reactive value the Effect reads.
+List every prop or state value the Effect reads.
 
 Responses can arrive out of order. If you open user 1 and quickly switch to user 2, a slow response for user 1 can land last and overwrite the screen.
 
-An Effect can return a cleanup function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result or abort the request:
+An Effect can return a cleanup function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result, as below, or to cancel it with an `AbortController` (a browser object whose `abort()` stops a fetch):
 
 ```
 let ignore = false;
@@ -30,11 +30,21 @@ fetchUser(id).then(u => { if (!ignore) setUser(u); });
 return () => { ignore = true; };
 ```
 
-Put it together: state for the result, an Effect that fetches, the value it reads in the array, and a cleanup that ignores a stale response.
+Here is a complete fetching Effect for a different component, a search box with a `query` prop:
 
-The first render happens before any data exists, so render something sensible for that moment, such as `Loading`. This practice runtime supports `useEffect` with a fake `fetch` so nothing leaves your browser. It does not run Effects twice the way Strict Mode does.
+```
+useEffect(() => {
+  let ignore = false;
+  fetch('/api/search?q=' + query)
+    .then(r => r.json())
+    .then(data => { if (!ignore) setResults(data); });
+  return () => { ignore = true; };
+}, [query]);
+```
 
-In development, Strict Mode mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.
+The first render happens before any data exists, so show something sensible, such as `Loading`. This practice editor uses a fake `fetch`, so nothing leaves your browser; an `AbortController` cleanup works too. It does not run Effects twice the way Strict Mode does (Activity 5).
+
+In development, Strict Mode (turned on by wrapping the app in `<StrictMode>`) mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.
 
 So seeing two requests in development is not a bug by itself. A correct Effect with a cleanup behaves the same to the user either way.
 
@@ -52,7 +62,7 @@ The array names the only changes that should cause the work to run again.
 
 Where to act: The log after each button press.
 
-Next step: Press both buttons with each choice. A correct array makes a fetch line appear after one of them only.
+Next step: Look at which value the fetch URL is built from. Only a change to that value should add a fetch line to the log.
 
 Without JavaScript the lab cannot run. On paper: for no array, an empty array, and an array with userId, say whether the Effect runs on mount, after userId changes, and after an unrelated theme change.
 
@@ -64,7 +74,7 @@ Without JavaScript the lab cannot run. On paper: user 1 is slow and user 2 is fa
 
 Where to act: Inside `useEffect`, and the array after it.
 
-Next step: Start with the fetch chain from the predict step, storing the JSON in the state you already have. Then ask which value the Effect reads.
+Next step: Start with the fetch chain from Activity 1, but pass the JSON to the setter you already have. Then ask which prop the URL is built from.
 
 Another hint Hint 2 of 2 for Activity 4
 
@@ -88,7 +98,7 @@ useEffect(() => {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/AbortController: Instance methods
 - developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Making a request; Canceling a request

@@ -7,9 +7,9 @@
 
 ## Teaching
 
-Routes need links. Before any teaching, predict what this link does to a value held in React state.
+Routes need links. React Router's own link components are new here, so guess what a plain HTML link does; Activity 2 explains.
 
-Use `<Link to="/cart">` for navigation inside your app. It changes the URL and renders the new route without a full page load, so React state, scroll helpers and anything in memory survive.
+Use `<Link to="/cart">` for navigation inside your app. It changes the URL and renders the new route without a full page load, so React state and anything else in memory survive.
 
 `<NavLink>` is a Link that knows if it is active. Its `className` can be a function: `({ isActive }) => isActive ? 'on' : ''`. Use it for menus. Keep plain `<a>` for leaving your app.
 
@@ -21,9 +21,19 @@ go('/reports');                       // pushes an entry
 go('/reports', { replace: true });    // replaces this entry
 ```
 
-Push adds to the history stack, so Back returns to the current page. Replace swaps the current entry, so Back skips it. Use replace when the current page should not be returned to, such as a login form after signing in.
+The browser keeps a history stack, the list of pages that Back walks through. Push adds an entry to it, so Back returns to the current page. Replace swaps the current entry, so Back skips it. Use replace when the current page should not be returned to, such as a login form after signing in.
 
-Call `useNavigate()` at the top of the component, and call the returned function inside an event handler or Effect, not while rendering. Rendering must stay free of side effects, and navigation is one.
+Call `useNavigate()` at the top of the component, and call the returned function inside an event handler or Effect, not while rendering. Rendering must not change anything outside the component, and navigating changes the page. A complete example for a different button:
+
+```
+function LogoutButton() {
+  const navigate = useNavigate();
+  function logout() {
+    navigate('/goodbye');
+  }
+  return <button onClick={logout}>Log out</button>;
+}
+```
 
 Use a `Link` when the user is simply moving somewhere. Use `navigate` when navigation is the result of some logic, such as a save finishing.
 
@@ -43,7 +53,7 @@ An in-app link moves rooms; a full page load re-enters the building.
 
 Where to act: The Document loads line and the Cart line.
 
-Next step: Press Add to cart before each link kind. A jump in document loads tells you which one restarted the app.
+Next step: A jump in the document load counter means the browser loaded a whole new page. Ask what happens to state held in memory when that happens.
 
 Without JavaScript the mini browser cannot run. On paper: with a cart of 2, say what happens to the cart, the document load count, and the menu highlight for a plain anchor, a Link, and a NavLink.
 
@@ -55,13 +65,13 @@ Without JavaScript the lab cannot run. On paper, start with the stack / then /lo
 
 Where to act: The first line inside `SaveButton`.
 
-Next step: Call the Hook to get the function, as in the teaching step of Activity 3.
+Next step: Hooks run at the top level of a component, so this line goes before `save`, not inside it.
 
 Another hint Hint 2 of 2 for Activity 4
 
 Where to act: Inside `save`.
 
-Next step: Call that function with the path and the options object that means replace.
+Next step: The function takes the path first and an options object second. Activity 3 shows which option makes Back skip the form.
 
 Without JavaScript the editor cannot run. Starter: SaveButton has an empty save handler. On paper, add the Hook call and a call inside save that goes to /items and replaces the current entry. Compare with the snippet in Activity 3.
 
@@ -79,7 +89,7 @@ go(-1);                               // back one entry
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - reactrouter.com/api/hooks/useNavigate: Summary; Signature; Examples
 - reactrouter.com/start/declarative/navigating: NavLink; Link; useNavigate
