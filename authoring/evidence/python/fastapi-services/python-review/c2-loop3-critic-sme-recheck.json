@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "dunlin-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/python-review/artifact.html",
+  "reviewedSha256": "47298118b866bd3acf2536a940bbe77574b34271ee62714f26de181a8999104e",
+  "artifactHashes": {
+    "artifact.html": "47298118b866bd3acf2536a940bbe77574b34271ee62714f26de181a8999104e",
+    "artifact.md": "ea0a12cfa5fcd042ed9a4bf029d35b42cb984d5d3dc0213494de071345331bed",
+    "artifact.gift": "5c43c489e3cac1c4a557f827bf53ed2c5717fbf600bdd049919f698f16e03b61"
+  },
+  "findings": [
+    {
+      "id": "C2L3-SME-REV-01",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[3].run (kind \"editor\"): header regex `const def = /def\\s+add_record\\s*\\(\\s*record\\s*(?::[^,=)]*)?,\\s*seen\\s*(?::[^=)]*)?(=\\s*([^)]*))?\\)/` and `dflt = (def[2] || '').trim()`; editor in #activity-4"
+      },
+      "claim": "Contract section 5 rule 2, E7 (pre-existing, not a loop-3 regression: identical results at HEAD~1; it is the unfinished edge of the C2-EDU-REV-07 header fix). Two uncommon correct headers still get a failure verdict with a false reason. (1) An annotation on record that contains a comma: `def add_record(record: Union[str, int], seen=None):` (also `record: tuple[str, int]` and `record: dict[str, str]`) with the canonical body FAILS with \"Error line 0: Keep the function name and parameters: add_record(record, seen=...).\" because `[^,=)]*` stops at the comma inside the brackets. (2) A trailing comma: `def add_record(record, seen=None,):` and the multi-line header `def add_record(\\n    record,\\n    seen=None,\\n):` FAIL with \"Use None as the default, so each call can make its own list.\" because dflt is \"None,\". CPython 3.14.0 runs all of them: add_record(\"a\") -> ['a'], add_record(\"b\") -> ['b'], and a passed empty list gets the record. Python allows \"Parameters may have an annotation of the form ': expression' following the parameter name.\" (any expression, including subscripts with commas) and a trailing comma in the parameter list. Rated low because none of these is a common shape for this two-parameter function whose records are strings: the plausible annotated form `record: str` now passes.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html#function-definitions",
+          "section": "8.7 Function definitions: \"Parameters may have an annotation of the form “: expression” following the parameter name.\" (hash is of this sentence after stripping HTML tags and collapsing whitespace)",
+          "retrievedAt": "2026-11-30T19:56:09Z",
+          "textSha256": "6f9fda2cab8806c0cf0f8b7abd20c49dbc26aa05b32cc2d75dbc3578f04ba036"
+        }
+      ],
+      "recommendation": "Smallest fix: strip one trailing comma from the default (`dflt = (def[2] || '').trim().replace(/,\\s*$/, '')`), and either allow one bracketed group in record's annotation (for example `record\\s*(?::\\s*[^,=()\\[\\]]*(?:\\[[^\\]]*\\])?\\s*)?,`) or, when the header regex misses but `def add_record(` is present, return the engine's \"not supported\" report instead of the \"Keep the function name and parameters\" error. Re-run the full variant set; the core `seen=[]` default must still fail.",
+      "reviewedSha256": "47298118b866bd3acf2536a940bbe77574b34271ee62714f26de181a8999104e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/python-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-REV-03",
+        "status": "resolved",
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "reviewedSha256": "47298118b866bd3acf2536a940bbe77574b34271ee62714f26de181a8999104e",
+        "note": "Fixed as recorded. Must-pass at HEAD (all PASS with the success trace; each one marked * FAILED at HEAD~1 with the false \"Inside the function, make a new list when seen is None ...\" Error or the header Error): *mirrored `if seen is not None: seen.append(record)` / `else: seen = [record]` / `return seen` (the finding's input); *mirrored with `(seen is not None)` and a one-line else; *mirrored with `!= None` (now only the Note \"This works. Prefer is not None ...\", no Error, so the self-contradiction is gone); *mirrored `else: seen = []` then `seen.append(record)`; *mirrored with a return in each branch; *mirrored with a comment line in each branch; *mirrored `else: seen = list()`; *both parenthesised ternaries (C2-EDU-REV-07); *`record: str, seen=None`, *`record: str, seen: list[str] | None = None) -> list[str]` and *annotated + mirrored (C2-EDU-REV-07); unchanged passes: canonical `if seen is None: seen = []`, one-line if, `if (seen is None):`, `== None` (Note only), plain ternary, `if seen is None: seen = [record]` / `else: seen.append(record)`, early `return [record]`, `seen: Optional[list[str]] = None) -> list[str]`, docstring + comment, `seen: dict[str, int] | None = None`. Must-fail at HEAD (all FAIL with true reasons): default `[]` kept (core misconception: \"This default is still one list shared across calls.\" with the shared-default trace; CPython prints ['a'] then ['a', 'b']), the unchanged starter, default `list()`, `record: str, seen=[]` (now the true shared-default Error; at HEAD~1 it got the header Error), `if not seen:`, `seen = seen or []`, a None default with no check, and the mirrored `if seen:` / else. The loop-3 edits on this page only widen regexes (an optional annotation on record, an optional `(` in the ternaries, one added alternative) and reword two Notes, so they cannot add a false reject; no must-pass variant regressed. The C2-EDU-REV-06 Note wording (\"the is not operator always checks for the one None object\") is technically accurate (Python: `is`/`is not` test object identity and cannot be overloaded, while `==`/`!=` call __eq__/__ne__). Known limit, already recorded in the reconciliation and not graded: the mirrored if/else whose else is only `seen = []` with no append passes with the success trace, although CPython prints [] and [] for it. Pre-existing header edges (comma inside record's annotation, trailing comma) are filed separately as low C2L3-SME-REV-01. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL) on the HEAD aaf315fe bytes and, for before/after, on the HEAD~1 (b1136180) bytes from git show; no page errors or console errors on either. Pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe -I): every must-pass variant parses with ast and runs."
+      }
+    ]
+  }
+}
