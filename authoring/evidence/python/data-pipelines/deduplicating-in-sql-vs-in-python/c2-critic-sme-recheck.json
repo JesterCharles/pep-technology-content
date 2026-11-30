@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-merlin (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+  "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8",
+  "artifactHashes": {
+    "artifact.html": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8",
+    "artifact.md": "753c577653ecca74ba07c0c4a45abb5e96a170322d2f668253ec5c6156a99561",
+    "artifact.gift": "38a78281b8788fc70c7f1fa0c452274b9fc704e10687918f1b88ab72a774c4fa"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-DED-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-3 editor check: window.PEP_SPEC.activities[2].run, DISTINCT ON regex /from\\s+staging_customers\\s+order\\s+by/, window regex /order\\s+by\\s+([a-z_]\\w*)(\\s+asc|\\s+desc)?\\s*\\)/, filter regex /\\bwhere\\s+[a-z_]\\w*\\s*=\\s*1\\b/"
+      },
+      "claim": "E7 (html-artifact-contract §5 rules 1 and 2): common correct PostgreSQL forms of the taught query are refused. (1) A table alias, `FROM staging_customers s` or `FROM staging_customers AS s` (with or without `s.`-qualified columns), gets \"Not supported in this practice editor.\" Aliasing the FROM table is an everyday form, so rule 2 says \"Not supported\" must not be the response. (2) A tie-breaker in the window ORDER BY, `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC, email)`, gets \"Not supported\", although the PostgreSQL tutorial's own sub-select example ranks with `ORDER BY salary DESC, empno`; the same tie-breaker in the DISTINCT ON form passes. (3) Qualifying the filter, `) ranked WHERE ranked.rn = 1`, gets an Error with a false reason, \"Filter on the row number in an outer query: WHERE rn = 1.\", although it already filters in the outer query; PostgreSQL accepts `alias.column` references. Variants tried against the page's own run(): passed: canonical DISTINCT ON with `ORDER BY customer_id, updated_at DESC`; lower-case `select distinct on (customer_id) *`; DISTINCT ON with `DESC NULLS LAST`; DISTINCT ON with a trailing tie-breaker; ROW_NUMBER in a CTE; ROW_NUMBER in a sub-select as in the cheat sheet. Refused: the three forms above. `NULLS LAST` inside the window ORDER BY is also \"Not supported\", which is acceptable for an uncommon form. Core misconception (ascending order keeps the oldest row) fails with \"This keeps the oldest row per customer. Check the sort direction.\", and a window filtered in the same SELECT fails. Current behaviour, noted only (E2/E4 pending captain decision): an unsupported report uses an attempt and shows the \"Try again.\" verdict. Learner-visible result (clicked through in headless Chromium at 570 px on the PII page; the same verdict strings are in the editor engine of all four pages):Problems shows \"Error line N: <reason>\" or \"Not supported: ...\", the verdict is \"Try again.\" with status \"Mismatch: read Problems and Output, then run again.\", and a second miss settles the activity as \"Not finished: this editor's checks did not match.\" The appended sentence \"valid code in another form is unassessed here, not proven wrong\" does not cure this, because the Problems line still states a specific false reason as an Error on the learner's line.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-select.html",
+          "section": "Description > FROM Clause > alias -- quoted: \"When an alias is provided, it completely hides the actual name of the table or function; for example given FROM foo AS f, the remainder of the SELECT must refer to this FROM item as f not foo.\"",
+          "retrievedAt": "2026-11-30T14:59:50Z",
+          "textSha256": "a90548cfe7f3bae4d72c3bc2f9206f3050e514d389f415e4083d8d0b4d34d24b"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+          "section": "4.2.1. Column References -- quoted: \"correlation is the name of a table (possibly qualified with a schema name), or an alias for a table defined by means of a FROM clause.\"",
+          "retrievedAt": "2026-11-30T15:09:03Z",
+          "textSha256": "41c7d504768bc1fe4d5145f38651dc8d469bbb7223469811c3c0058eb2465484"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+          "section": "3.5. Window Functions (sub-select example) -- quoted: \"row_number() OVER (PARTITION BY depname ORDER BY salary DESC, empno) AS pos\"",
+          "retrievedAt": "2026-11-30T14:59:50Z",
+          "textSha256": "5e75fe661c6508e9517eeb4bf8fc0711a51b8e74e9191a591ada16117226932d"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+          "section": "3.5. Window Functions -- quoted: \"If there is a need to filter or group rows after the window calculations are performed, you can use a sub-select.\"",
+          "retrievedAt": "2026-11-30T14:59:50Z",
+          "textSha256": "95805c66ebef895ddb87116727f99102d95fbfc4e75e41879fb04a5db7f1c81e"
+        }
+      ],
+      "recommendation": "Allow an optional `[AS] alias` after `staging_customers` and drop `alias.` qualifiers before matching column names; allow further comma-separated keys after the first window ORDER BY key (its direction decides); accept a qualified name in the outer filter (`[a-z_]\\w*(\\.[a-z_]\\w*)?\\s*=\\s*1`). Add these variants to the case set with the passing forms and the ascending-order misconception.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    },
+    {
+      "id": "C2-SME-DED-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-1, #activity-2, #activity-4 .pep-option[data-opt=\"a\"]; window.PEP_SPEC.activities[0,1,3].options"
+      },
+      "claim": "D7: the correct option is A in every choice question on this page (Activities 1, 2 and 4: `{\"k\":\"a\",\"right\":true}`), and the engine renders options in source order with no runtime reordering. The same holds on the other three pages reviewed in this module (12 of 12 choice questions answer A), so a learner can learn the position instead of the content. It is also the longest option in Activities 2 and 4.",
+      "evidence": [],
+      "recommendation": "Re-plan option positions with authoring/tools/html/answer-order.mjs (move the right option, keep each option's why text with it) and rebalance wording where the right option is the longest; T26 reports both.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    },
+    {
+      "id": "C2-SME-DED-03",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "[data-pep-sources]; #activity-2 simulator caption"
+      },
+      "claim": "B4: the Sources disclosure tells learners \"The author checked this page against these official pages; independent review pending.\" \"review pending\" is authoring vocabulary listed in B4 and the practice-feedback policy. The simulator caption also uses the grader word: \"Model with three rows for one id, updated at 09:00, 10:00 and 11:00.\"",
+      "evidence": [],
+      "recommendation": "Move the review status to the evidence files, and start the caption \"Simulator with three rows for one id\", as the Markdown companion already does.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    }
+  ]
+}

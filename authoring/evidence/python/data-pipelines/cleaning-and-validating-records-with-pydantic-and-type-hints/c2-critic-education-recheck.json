@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-dunlin (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+  "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f",
+  "artifactHashes": {
+    "artifact.html": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f",
+    "artifact.md": "d272525b3b768d05ce2d71e7b6681b4929a1aa5411228ec88100a865e4807fb1",
+    "artifact.gift": "e5b5ccd9bbf71d153dba398a9d5a4f2f8299c45f1eb1b513c226603438817837"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-PYD-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: keepsRaw = /bad\\.append\\s*\\([^\\n]*\\braw\\b/)"
+      },
+      "claim": "E7 (main html-artifact-contract.md section 5, rule 1; workflow.md section 2.3): correct code is refused with a false reason. keepsRaw requires `raw` on the same line as `bad.append(`, so two common correct shapes fail with \"Error line 13: Keep the raw record in the rejected entry so it can be inspected or replayed.\" although the raw record is kept: (1) a dict literal split over lines, `bad.append({\\n    \"raw\": raw,\\n    \"errors\": e.errors(),\\n})`; (2) building the entry first, `entry = {\"raw\": raw, \"errors\": e.errors()}` then `bad.append(entry)`. The task asks for \"a dict with the raw record and its errors\", which invites exactly these shapes. Each uses an attempt and gets \"Try again.\"",
+      "evidence": [
+        "Variants run against the page's own PEP_SPEC.activities[2].run on the reviewed bytes (Playwright, file://).",
+        "PASS (correct): one-line dict bad.append({\"raw\": raw, \"errors\": e.errors()}); tuple as in the teaching bad.append((raw, err.errors())); try/except/else with good.append(order) in else; errors = e.errors() then a one-line dict; Order.model_validate(raw); bad.append(dict(raw=raw, errors=e.errors())).",
+        "FAIL (correct, false reason): multi-line dict literal inside bad.append(...); entry variable then bad.append(entry).",
+        "FAIL (core misconception, as it should): except: (bare); except Exception as e:; no try at all."
+      ],
+      "recommendation": "Test for `raw` inside the whole except block (or inside the balanced argument of bad.append, following a variable assigned in that block), not only on the bad.append line. Re-run the six passing variants and the three misconception variants above after the change.",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    },
+    {
+      "id": "C2-EDU-PYD-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "#objectives-body li:first-child; activities 2-4"
+      },
+      "claim": "D2 and objective alignment: objective o1 is \"Define a Pydantic model with type-hinted required, optional and defaulted fields for one input record\", but no activity has the learner define a model or work with an optional or defaulted field. Activity 2 explores conversions of one required int; Activity 3's starter already contains `class Order(BaseModel)` and the task says to keep it; Activity 4 traces a given validator. The required/optional/default rules are taught in Activity 2's reading column (\"`note: str | None = None` is optional...\") and never practised or checked; only the optional on-paper challenge touches field declarations.",
+      "evidence": [],
+      "recommendation": "Smallest fix: make Activity 3 practise o1, for example leave one field line of the Order model as a ___ the learner writes (an optional `note: str | None = None` or a defaulted field) and check it with the existing pattern tools; or change Activity 2's question to one about a missing optional or defaulted field. Alternatively narrow o1 to what the page checks.",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    },
+    {
+      "id": "C2-EDU-PYD-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "[data-interaction] fieldset.pep-options (activities 1, 2 and 4); window.PEP_SPEC options"
+      },
+      "claim": "D7: every graded question on this page has its correct option in position A (PEP_SPEC right:true is \"a\" for activities 1, 2 and 4, and the rendered DOM order is A first; there is no shuffle). Option A is also the longest option in Activity 4. A learner who notices \"it is always A\" can complete the page without reading; the GIFT file varies positions, so only the HTML is affected.",
+      "evidence": [],
+      "recommendation": "Re-plan the correct-option positions across the page (for example A1 C, A2 B, A4 D) and make the correct option no longer than its distractors where it currently is the longest; keep the option text and feedback unchanged.",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    },
+    {
+      "id": "C2-EDU-PYD-04",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "#activity-3 [data-pep-feedback] (setupEditor wrong and revealed messages); PEP_SPEC.activities[2].run T.bad('Add: except ValidationError as e:.', /try/)"
+      },
+      "claim": "E1/E5: (1) after a mismatch the feedback says \"This editor checks only the forms it lists, so valid code in another form is unassessed here\", but with JavaScript on the page lists no forms: the only statement of the supported shape (\"It recognises the try, except ValidationError, append shape inside the loop...\") is inside <noscript data-pep-no-js>, invisible to enhanced learners. The same sentence appears on the AIE and PII editors (DED's task at least names DISTINCT ON and ROW_NUMBER). (2) For `except Exception as e:` on line 12, the problem \"Add: except ValidationError as e:.\" points at line 10 (the try line), not the except line the learner must change; AIE has the same pattern.",
+      "evidence": [],
+      "recommendation": "Show the supported-shape sentence visibly (for example as the last task step or under the editor) or reword the feedback to \"This practice editor recognises only the try / except ValidationError / append shape\"; point the except problem at the learner's except line when one exists (lineOf(/except/)).",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    },
+    {
+      "id": "C2-EDU-PYD-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p; #activity-4 label[data-opt=\"d\"]"
+      },
+      "claim": "B1/D3: `@classmethod` and its `cls` parameter are used in the Activity 4 worked example and option D (\"Both raise TypeError, because normalize is a classmethod\") depends on them, but neither is taught on this page or in the prerequisites (python-fundamentals shows decorators only as @pytest.mark.parametrize and has no class-method or class-body topic). The page says only \"`@field_validator(...)` with `@classmethod` runs your function\".",
+      "evidence": [],
+      "recommendation": "Add one clause where it is first used: \"@classmethod makes the method belong to the class rather than to one object, so its first parameter is the class (cls), not self; Pydantic requires this form for field validators.\"",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    },
+    {
+      "id": "C2-EDU-PYD-06",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+        "selector": "details[data-pep-sources] p (also artifact.md Sources)"
+      },
+      "claim": "B4: the learner-visible Sources disclosure says \"The author checked this page against these official pages; independent review pending.\" \"review pending\" is listed authoring vocabulary in checklist B4 and practice-feedback-policy section 1.2.",
+      "evidence": [],
+      "recommendation": "Keep \"Sources checked on 2026-11-04.\" and drop the review-status clause from learner text (record review status in topic.json freshness only).",
+      "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f"
+    }
+  ]
+}

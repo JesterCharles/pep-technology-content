@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-dunlin (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+  "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176",
+  "artifactHashes": {
+    "artifact.html": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176",
+    "artifact.md": "6913e02bad43f6799bd66b841b3b3f6c68b3a2b8ec6b88a3c59ff33f9793bba7",
+    "artifact.gift": "d8e2ecaa146007b9d586d54fee94a98f59ce169b6f3de5f23731d1c4369e165d"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-PII-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: leak regex including f[\"'], and calls regex /logger\\.(...)\\s*\\((.*)\\)\\s*$/gm)"
+      },
+      "claim": "E7 (main html-artifact-contract.md section 5, rules 1 and 3; workflow.md section 2.3): correct, leak-free log lines get a failure verdict with a false reason. `logger.info(f\"tagged ref={ref} category={result.category}\")` and `logger.error(f\"tagging failed ref={ref} error={type(e).__name__}\")` log only the reference, the category and the error type, yet each gets \"This logs sensitive or unbounded content. Keep record, prompt and the error text out...\" The f-string ban is a spelling rule not tied to the topic's misconception (logging the record, prompt or error text); f-strings are what python-fundamentals taught for formatting. Also refused: the same %s call wrapped over two lines (\"Add a logger call in the try block, after the enrich call\", false); `logging.info(...)`/`logging.error(...)` with the same safe arguments (\"Use logger calls\"); and a message string that contains the word \"prompt\" (\"prompt enrichment failed ref=%s ...\"), because the leak test scans the format string as well as the arguments. A separate E5 slip: \"The failure line should report ref and type(e).__name__.\" points at line 8 (except) instead of line 10 (the logger call).",
+      "evidence": [
+        "Variants run against the page's own PEP_SPEC.activities[2].run on the reviewed bytes (Playwright, file://).",
+        "PASS (correct): %s style as taught; logger.warning in the except; %r placeholders; logger.exception with ref and type(e).__name__.",
+        "FAIL (correct, false reason): f-string with ref and result.category only; f-string with ref and type(e).__name__ only; multi-line logger.info call; logging.info/logging.error; the word \"prompt\" inside the message text.",
+        "FAIL (core misconception, as it should): logging record; logging e; logging str(e)."
+      ],
+      "recommendation": "Test only the call arguments and the names inside f-string braces for record, prompt, email, token, e or str(e); let a safe f-string pass, optionally with an ungraded note that logging prefers %s arguments. Join continuation lines before matching logger calls, accept `logging.` as well as `logger.`, and point the failure-line problem at the logger line.",
+      "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176"
+    },
+    {
+      "id": "C2-EDU-PII-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+        "selector": "#activity-2 .pep-model #sn-log (simulator output); #activity-2 noscript; details[data-pep-sources] p"
+      },
+      "claim": "B4: the live simulator log, which every learner reads, says \"No sensitive field detected in this model.\" (\"model\" meaning the page's simulator) and, when everything is dropped, \"with no message, the model cannot tag anything\" (meaning the AI model) in the next line, so \"model\" changes meaning inside one status block on a page about sending data to an AI model. The Activity 2 no-JavaScript alternative also starts \"Model: a support record has...\" (data-static-alt and artifact.md say \"Simulator\"), and the Sources disclosure says \"independent review pending\".",
+      "evidence": [],
+      "recommendation": "Simulator status: \"No personal field or secret in this prompt.\" Noscript: \"Simulator: a support record has...\". Drop \"independent review pending\" from learner text.",
+      "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176"
+    },
+    {
+      "id": "C2-EDU-PII-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p:first-of-type; section[data-pep-where-fits] [data-pep-fit-decision]; #activity-2 label[data-opt=\"a\"]; artifact.gift o1 secret / o2 pseudonym"
+      },
+      "claim": "B1/B3: \"token\" names two opposite things. The teaching says \"Secrets, such as API keys, tokens and passwords, grant access and must never be sent\", and the simulator labels a field api_token. The same page then asks the learner to send a token: the On the job decision is \"Drop a field, mask it, or replace it with a token?\", the correct Activity 2 answer is \"...plus a random reference token\", and its feedback says \"the token joins the result back\". A beginner applying the rule just taught (\"tokens must never be sent\") is pushed toward the wrong option. The GIFT repeats the clash: o1 marks \"An API token\" as the secret, while o2 says \"pseudonymizing an id with a random token\" and \"The service sees only a token\".",
+      "evidence": [],
+      "recommendation": "Use \"random reference\" (the cheat sheet already does: \"Replace with a random reference\") for the pseudonym everywhere on the page and in the GIFT, and keep \"token\" only for access tokens; e.g. decision \"Drop a field, mask it, or replace it with a random reference?\", option A \"...plus a random reference\".",
+      "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176"
+    },
+    {
+      "id": "C2-EDU-PII-04",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+        "selector": "[data-interaction] fieldset.pep-options (activities 1, 2 and 4); window.PEP_SPEC options"
+      },
+      "claim": "D7: every graded question on this page has its correct option in position A (PEP_SPEC right:true is \"a\" for activities 1, 2 and 4, and the rendered DOM order is A first; there is no shuffle). Option A is also the longest option in Activities 1 and 2. A learner who notices \"it is always A\" can complete the page without reading; the GIFT file varies positions, so only the HTML is affected.",
+      "evidence": [],
+      "recommendation": "Re-plan the correct-option positions across the page (for example A1 C, A2 B, A4 D) and make the correct option no longer than its distractors where it currently is the longest; keep the option text and feedback unchanged.",
+      "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176"
+    },
+    {
+      "id": "C2-EDU-PII-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.md",
+        "selector": "artifact.md (whole); authoring/catalog/python/data-pipelines/keeping-sensitive-data-out-of-prompts/topic.json artifacts.pdf"
+      },
+      "claim": "A1 (companion): this is the course's Reading topic, and topic.json records artifact.pdf as absent (\"Deferred at first draft ... This Reading topic's printable PDF renders from artifact.md in a later module pass\"); no artifact.pdf exists to review. The artifact.md it will render from carries no On the job card: neither the decision nor the At work and In interviews rows appear, so the printable reading would lose the page's career framing. (The same omission is in the other module companions; it matters most here.)",
+      "evidence": [],
+      "recommendation": "Before the PDF is rendered, have artifact.md carry the On the job card (decision, Use it when, Choose something else when, At work, In interviews) after the Activity 2 teaching.",
+      "reviewedSha256": "6913e02bad43f6799bd66b841b3b3f6c68b3a2b8ec6b88a3c59ff33f9793bba7"
+    }
+  ]
+}

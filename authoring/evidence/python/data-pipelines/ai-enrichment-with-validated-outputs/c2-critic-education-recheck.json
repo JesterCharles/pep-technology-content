@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-dunlin (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+  "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92",
+  "artifactHashes": {
+    "artifact.html": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92",
+    "artifact.md": "cae16a13f769ce7590104ec9364ed61adceb693564b31d6236cd134dfc5c0bde",
+    "artifact.gift": "a4ce39a87d50a7ac68cf770068a47147df4ff12007cd70c435ce147cba8ce3f9"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-AIE-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#task-1 .pep-task-lead; #task-1 ol li:first-child"
+      },
+      "claim": "G2/D3: the Activity 1 lead says \"predict what happens when a model returns a number as text\", but the code returns `\"confidence\": \"high\"`, a word, not a number written as text. On the previous page a number as text (\"12\") converted successfully, so the lead steers learners toward the wrong option (\"the string\" or a conversion) and contradicts the code they read. Step 1 then uses \"model\" in two senses in one sentence: \"`text` is what a model returned, and the model declares `confidence: float`\" (an AI model, then the Pydantic model).",
+      "evidence": [],
+      "recommendation": "Lead: \"Before any teaching, predict what happens when an AI model returns a word where your schema expects a number.\" Step 1: \"`text` is what an AI model returned, and the Pydantic model `Enrichment` declares `confidence: float`.\"",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-EDU-AIE-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#activity-3 [data-pep-instructions] section.pep-teach"
+      },
+      "claim": "C1/G3: Activity 3 asks the learner to write a for-loop body that calls the client, validates with model_validate_json inside try, returns on success and catches ValidationError to try again, but its reading column is prose only: no code at all. The nearest worked example of the try / except ValidationError shape is on the previous topic page, and the cheat sheet that shows model_validate_json is hidden until the topic is complete.",
+      "evidence": [],
+      "recommendation": "Add a short worked example that shows the shape without the answer, for example the single-shot version: `text = client.complete(prompt)` / `try:` / `    return Enrichment.model_validate_json(text)` / `except ValidationError:` / `    return None`, and say the task wraps this in the bounded loop and lets the loop continue instead of returning None.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-EDU-AIE-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "[data-interaction] fieldset.pep-options (activities 1, 2 and 4); window.PEP_SPEC options"
+      },
+      "claim": "D7: every graded question on this page has its correct option in position A (PEP_SPEC right:true is \"a\" for activities 1, 2 and 4, and the rendered DOM order is A first; there is no shuffle). Option A is also the longest option in Activities 2 and 4. A learner who notices \"it is always A\" can complete the page without reading; the GIFT file varies positions, so only the HTML is affected.",
+      "evidence": [],
+      "recommendation": "Re-plan the correct-option positions across the page (for example A1 C, A2 B, A4 D) and make the correct option no longer than its distractors where it currently is the longest; keep the option text and feedback unchanged.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-EDU-AIE-04",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#activity-2 noscript (after .pep-model); details[data-pep-sources] p"
+      },
+      "claim": "B4: the Activity 2 no-JavaScript alternative calls the page's simulator \"Model\" (\"Model with fixed fake responses. Valid JSON loads...\"), on a page where \"model\" already means the AI model and the Pydantic model; data-static-alt and artifact.md say \"Simulator\". The Sources disclosure also says \"independent review pending\" (listed authoring vocabulary).",
+      "evidence": [],
+      "recommendation": "Start the noscript text with \"Simulator with fixed fake responses\" and drop \"independent review pending\" from learner text.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-EDU-AIE-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#activity-3 PEP_SPEC.activities[2].run T.bad('Add: except ValidationError: ...', /try/)"
+      },
+      "claim": "E5: for `except Exception:` on line 12, the problem \"Add: except ValidationError: so a bad answer lets the loop try again.\" points at line 10 (the try line) rather than the except line the learner must change. The checker otherwise meets E7 (variants in evidence).",
+      "evidence": [
+        "Variants run against the page's own PEP_SPEC.activities[2].run on the reviewed bytes (Playwright, file://).",
+        "PASS (correct): call then try/return/except ValidationError: continue; same with pass; result = ...; return result with a logger.warning under except; client call inside the try; try/except/else returning in else; inline model_validate_json(client.complete(prompt)); response/enrichment variable names.",
+        "FAIL (core misconception, as it should): except Exception:; return None inside except; returning the raw text without validation."
+      ],
+      "recommendation": "Point the except problem at the learner's existing except line when there is one (lineOf(/except/)), falling back to the try line.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    }
+  ]
+}

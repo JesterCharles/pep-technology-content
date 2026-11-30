@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-dunlin (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+  "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8",
+  "artifactHashes": {
+    "artifact.html": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8",
+    "artifact.md": "753c577653ecca74ba07c0c4a45abb5e96a170322d2f668253ec5c6156a99561",
+    "artifact.gift": "38a78281b8788fc70c7f1fa0c452274b9fc704e10687918f1b88ab72a774c4fa"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-DED-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: d regex /from\\s+staging_customers\\s+order\\s+by/ and /\\bwhere\\s+[a-z_]\\w*\\s*=\\s*1\\b/)"
+      },
+      "claim": "E7 (main html-artifact-contract.md section 5, rules 1-2; workflow.md section 2.3): correct queries get a failure verdict with a false reason. (1) A qualified outer filter, `... ) AS t WHERE t.rn = 1;`, gets \"Error line 1: Filter on the row number in an outer query: WHERE rn = 1.\" although it does exactly that; `WHERE rn <= 1` (the shape the SQL/JDBC top-N-per-group page taught, with N = 1) gets the same false error. (2) A table alias on the taught DISTINCT ON form, `SELECT DISTINCT ON (s.customer_id) s.customer_id, s.email, s.updated_at FROM staging_customers s ORDER BY s.customer_id, s.updated_at DESC;`, is told \"Not supported in this practice editor. Use SELECT DISTINCT ON (...) ... ORDER BY ...\" although it uses that form, and the run shows \"Try again.\" Table aliases are routine in the learners' SQL/JDBC course.",
+      "evidence": [
+        "Variants run against the page's own PEP_SPEC.activities[2].run on the reviewed bytes (Playwright, file://).",
+        "PASS (correct): DISTINCT ON as taught; lowercase DISTINCT ON without semicolon; DISTINCT ON with SELECT *; ORDER BY customer_id ASC, updated_at DESC NULLS LAST; ROW_NUMBER in a subquery aliased ranked; ROW_NUMBER in a subquery \") AS t WHERE rn = 1\" (the SQL/JDBC course form); ROW_NUMBER in a CTE.",
+        "FAIL (correct, false reason): WHERE t.rn = 1; WHERE rn <= 1; DISTINCT ON with table alias s and qualified columns (\"Not supported\").",
+        "FAIL (core misconception, as it should): ORDER BY customer_id, updated_at (ascending keeps the oldest; hint names the sort direction); ROW_NUMBER filtered in the same SELECT."
+      ],
+      "recommendation": "Accept an optional qualifier and comparison in the outer filter (`\\bwhere\\s+(?:[a-z_]\\w*\\.)?[a-z_]\\w*\\s*(=|<=)\\s*1\\b`), and allow an optional table alias after staging_customers with qualifiers stripped from DISTINCT ON key, select list and ORDER BY before comparing. Re-run the passing and misconception variants above.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    },
+    {
+      "id": "C2-EDU-DED-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-3 [data-pep-instructions] section.pep-teach"
+      },
+      "claim": "C1/G3 and A5: Activity 3 lets the learner \"Use DISTINCT ON or ROW_NUMBER\", but the reading column shows a worked example only for DISTINCT ON. The ROW_NUMBER form appears only in the recap cheat sheet, which stays hidden until the whole topic is complete, so a learner who chooses the portable form has no example on the page while working. The learners already wrote exactly this pattern in SQL/JDBC foundations (reporting-indexes-and-review/window-functions-top-n-per-group, \"ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) ... WHERE rn = 1\"), and the page never says so.",
+      "evidence": [],
+      "recommendation": "Add one sentence to the Activity 3 teaching: \"You wrote the ROW_NUMBER form in SQL/JDBC foundations (top N per group): rank inside a subquery, then keep rn = 1 outside it,\" optionally with the three-line subquery skeleton on the device_id example.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    },
+    {
+      "id": "C2-EDU-DED-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "[data-interaction] fieldset.pep-options (activities 1, 2 and 4); window.PEP_SPEC options"
+      },
+      "claim": "D7: every graded question on this page has its correct option in position A (PEP_SPEC right:true is \"a\" for activities 1, 2 and 4, and the rendered DOM order is A first; there is no shuffle). Option A is also the longest option in Activities 2 and 4. A learner who notices \"it is always A\" can complete the page without reading; the GIFT file varies positions, so only the HTML is affected.",
+      "evidence": [],
+      "recommendation": "Re-plan the correct-option positions across the page (for example A1 C, A2 B, A4 D) and make the correct option no longer than its distractors where it currently is the longest; keep the option text and feedback unchanged.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    },
+    {
+      "id": "C2-EDU-DED-04",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "#activity-2 noscript (after .pep-model); details[data-pep-sources] p"
+      },
+      "claim": "B4: (1) the Activity 2 no-JavaScript alternative calls the page's own simulator \"Model\" (\"Model with three rows for one id, updated at 09:00...\"), while its data-static-alt and artifact.md say \"Simulator\"; \"the model\" for the simulator is a listed grader word. (2) The Sources disclosure says \"independent review pending\" (listed authoring vocabulary).",
+      "evidence": [],
+      "recommendation": "Start the noscript text with \"Simulator with three rows...\" to match the static alternative, and drop \"independent review pending\" from the learner text.",
+      "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-curlew (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+  "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5",
+  "artifactHashes": {
+    "artifact.html": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5",
+    "artifact.md": "362cd5e246bdfe8e674fc50ed7961bc369206373ad20e97d987462563853ffe1",
+    "artifact.gift": "25da290f33620bb4be3de78b30d4e2f3f0cd6c412aec0125fffbd50c3fe531b8"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-ELT-07",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-1 fieldset.pep-options; #activity-2 fieldset.pep-options; #activity-4 fieldset.pep-options"
+      },
+      "claim": "D7: the correct option is always the first one. In all three single-choice activities on this page (Activities 1, 2 and 4) the right answer is option A in source and on screen (no shuffle in the engine; the final-retry feedback reads 'The correct answer is A.'), and across the four data-pipelines pages reviewed it is A in 12 of 12 items. It is also the longest option in Activities 1 and 2. A learner who notices the pattern can pass the checks without reading. (The GIFT companion's positions are varied.)",
+      "evidence": [],
+      "recommendation": "Re-plan option order so the correct option's position varies across the page's items and is not the longest (DESIGN/D7; the T26 answer-order report), keeping per-option feedback keyed by value.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run (WHERE comparison check, #activity-3)"
+      },
+      "claim": "E7/E3: equivalent correct SQL is failed even though the page shows the expected result. `WHERE qty::int >= 1` (identical to > 0 for integer quantities, and the comparison style the page's own cheat sheet models with `WHERE age::int >= 18`) produces 'No problems found' and an Output whose orders_clean table is exactly the expected one (ids 1 and 3, trimmed lowercase emails, integer qty), yet the verdict is 'Try again. The result does not match the checks yet; compare Output with them.' with status 'Mismatch'; a second run ends 'Not finished: this editor's checks did not match'. The learner compares Output with the checks, finds them matching, and has no way forward. Also, the valid bare-alias form `lower(trim(email)) email, qty::int qty` gets the false reasons 'Output an email column.' and 'Output a qty column.' (the task asks for AS, so this is less likely, but the reason is untrue). Variants run against the page's own check in headless Chromium: passing correct forms were the canonical form, uppercase LOWER/TRIM, CAST(qty AS integer), ::integer and trim(lower(email)); the core misconception (comparing text `qty > 0` without a cast) fails with a clear reason; `0 < qty::int`, `WHERE (qty::int > 0)`, `qty :: int` and a table alias are reported as not supported.",
+      "evidence": [],
+      "recommendation": "Accept >= 1 (and generally any supported comparison whose kept rows equal the expected rows) by judging the filtered rows rather than the operator, and accept a bare alias (expr email) as naming the column. Ship the variant set above with the change (contract section 5 rule 5).",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-3 .pep-editor__status; #activity-3 [data-pep-feedback]"
+      },
+      "claim": "E7 (section 5 rule 2): an answer the checker reports as unsupported still gets failure wording around it. With a table alias (FROM staging_orders s), Problems says 'Not supported line 1: ...' and the feedback honestly says 'outside the supported shape ... not proven wrong', but the status line says 'Mismatch: read Problems and Output, then run again.', and a second such run ends 'Not finished: this editor's checks did not match'. (Whether it uses an attempt is pending captain decision and is not the finding.) The same status wording is shared by the editors on the other three pages.",
+      "evidence": [],
+      "recommendation": "When every hard problem is of kind 'limit', set the status to an unsupported wording such as 'Not supported here: rewrite it in the form shown in the example' instead of 'Mismatch' or 'checks did not match'.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-03",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-3 section[data-pep-activity-checks]; #activity-3 details[data-pep-hint-order=\"2\"]"
+      },
+      "claim": "C2/G3: the Activity 3 checks ('The row with quantity 0 is gone') and hint 2 ('Compare the row with qty 0 against your filter') refer to staging rows the learner cannot see until after Run, when Output first prints the three staging_orders rows. On the narrow frame the checks are read before the task.",
+      "evidence": [],
+      "recommendation": "Show the three staging_orders sample rows (all text: '  ADA@X.ORG ', 'grace@x.org' with qty '0', 'Linus@X.org') as a small table in the Activity 3 reading column.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-04",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]; #activity-4 [data-pep-teaching]"
+      },
+      "claim": "A5: no link back to directly related earlier work. The CTE is introduced as if new although sql-jdbc-foundations taught it (crud-aggregates-and-joins/subqueries-and-ctes) and INSERT ... SELECT (seeding-sample-data); Activity 4 uses 'autocommit mode' without tying it to the setAutoCommit work in jdbc-data-access/transactions-and-acid.",
+      "evidence": [],
+      "recommendation": "Add a clause to each: 'You wrote CTEs in SQL foundations; here one cleans staging rows' and 'autocommit mode is the same switch as JDBC's setAutoCommit(true)'.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-2 noscript; #activity-4 noscript; details[data-pep-sources] p"
+      },
+      "claim": "B4: learner-visible authoring vocabulary remains. The no-JavaScript text for both simulators begins 'Model: ...' ('Model: under ETL, ...' and 'Model: orders_clean starts with 3 rows ...'). The Sources disclosure also says 'The author checked this page against these official pages; independent review pending.' ('review pending' is listed in B4 and practice-feedback-policy section 1.2 as authoring metadata). The re-author commit says 'the model' meaning the simulator was removed, but these strings survived.",
+      "evidence": [],
+      "recommendation": "Replace 'Model' with 'Simulator' in the noscript/static text (as other explore static-alts on these pages already do), and drop 'independent review pending' from the learner Sources line (the review state stays in topic.json freshness).",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-EDU-ELT-06",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-4 [data-pep-feedback]"
+      },
+      "claim": "E6: Activity 4 asks 'How sure are you?' before feedback, but no calibration reply is ever given when confidence and correctness disagree. Exercised in headless Chromium at 570 px: choosing Certain with a wrong option gives only 'Try again. ...', and after the second wrong try only 'Not correct this time. The correct answer is A.' plus per-option reasons; choosing Guessing with the right option gives only 'Correct. ...'. No line addresses the rating; the engine reads the confidence radio only to require it before Check answer. Run on all four data-pipelines pages with the same result (one shared-engine defect).",
+      "evidence": [],
+      "recommendation": "Add one short calibration sentence to the Activity 4 verdict when confidence is Certain or Fairly sure and the answer is wrong (for example 'You were sure, so this one is worth rereading in the teaching above'), and a brief note when Guessing but correct.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    }
+  ]
+}

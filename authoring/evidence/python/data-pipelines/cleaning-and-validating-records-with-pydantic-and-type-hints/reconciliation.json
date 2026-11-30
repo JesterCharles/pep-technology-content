@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-python module author (Claude Opus 5.5; authored the C2 re-author and correction loop; did not decide)",
+  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged",
+  "reviewedPath": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
+  "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-PYD-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] E7 false reject reproduced on the page's own PEP_SPEC.activities[2].run in headless Chromium (file://). Before: PASS one-line dict bad.append({\"raw\": raw, \"errors\": e.errors()}); PASS tuple bad.append((raw, e.errors())); PASS Order.model_validate(raw) with else: good.append(order); FAIL multi-line dict literal (\"Error line 13: Keep the raw record in the rejected entry...\"); FAIL entry = {\"raw\": raw, \"errors\": e.errors()} then bad.append(entry) (\"Error line 14: Keep the raw record...\"). Both failures are correct code given a false reason; guardrail (b) requires fixing them in this loop. Required behaviour (guardrail c): the raw-record check passes when the rejected entry contains raw, judged over the whole except ValidationError block (from the except line to the next line at the same or lower indentation), not the physical bad.append line; keep \"Keep the raw record...\" only when no raw appears in that block. Must still pass after the change: one-line dict; tuple (raw, e.errors()); multi-line dict literal; entry variable built then appended; dict(raw=raw, errors=e.errors()); model_validate with else. Must still fail: except Exception / bare except (core misconception, \"Catch only ValidationError\"), and an entry with errors but no raw. Run the set against the page's run() before and after and record results in the PR. Same decision as C2-SME-PYD-01.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: o1 (\"Define a Pydantic model with type-hinted required, optional and defaulted fields\") is taught in Activity 2's reading column but no graded activity has the learner define a field: Activity 3's starter already contains the complete Order model; Activities 1, 2 and 4 are choices about qty conversion and a validator. Only the GIFT recognises required fields. Rule 4: a small in-page change does it, so accept. Required fix: in Activity 3, add one optional field line for the learner to write, under a name not printed in the teaching (for example a coupon code: \"add an optional coupon field: text that may be missing or None\"), as a ___ line in class Order, with a task step and the noscript restatement updated. Check behaviour, not spelling: a field named coupon whose annotation admits None and whose default is None. Must pass: coupon: str | None = None; coupon: Optional[str] = None (with or without from typing import Optional); coupon: Union[str, None] = None; coupon: None | str = None. Core o1 misconception that must fail with a nudge: coupon: str | None with no default: it does not pass, and Problems carries a hint-kind line (the existing kind the dedup page uses for its sort-direction nudge, so no engine change) such as \"Without a default the key is still required; give coupon a default.\" The four passing forms never get a failure or near-miss. Timing: this page has the least slack (modeledWorstPath 12.59 of a 13-minute budget); re-run the estimator after the added task step and words (T10) and re-sync topic.json minutes. Other wrong forms (coupon: str = \"\") are known limits under User standing rule 2 (2026-11-30): pages emulate Python with pattern checks; never reject correct code, catch the topic's core misconception only, leave other wrong variants and output-shape slips ungraded or hinted, and record them as known limits. Keep the trace output consistent (coupon=None on the good rows). qa-paths.json editor fills use a wrong input and stay non-passing; re-run T11 routes after the starter change.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: PEP_SPEC right:true is \"a\" for Activities 1, 2 and 4, options render in source order, and 12 of 12 choice questions across the four reconciled pages answer A. The author's premise that authoring/tools/html/answer-order.mjs does this is wrong for this module: the tool loads only authoring/evidence/*/*/page-build/src/*.body.html (its --check lists 18 page-build sources, none in python/data-pipelines), so T26 does not report these pages either. Fix by hand on the page, with this end state: the input value, data-opt, visible key letter and PEP_SPEC k all follow position (A-D top to bottom); each option's text travels with its PEP_SPEC right flag and why; right:true lands on the target letter. Then update authoring/evidence/python/data-pipelines/<topic>/qa-paths.json: success and keyboard routes pick the new correct letter, and wrong-first/wrong-twice routes (which currently pick value=\"b\") must still pick a wrong option, which matters where the target is B (dedup A1, ai-enrichment A2, sensitive-data A4). The MCQ data-static-alt texts do not list options (checked), so they need no change; regenerate artifact.md (T18). Module-wide target so each letter is correct 3 times across these 12 questions: pydantic A1 C, A2 A, A4 D; dedup A1 B, A2 D, A4 A; ai-enrichment A1 D, A2 B, A4 C; sensitive-data A1 A, A2 C, A4 B (the author may use the tool's exported planner instead if it gives an equally balanced plan). Length: DESIGN.md says \"Keep option lengths comparable, so the longest option is not a cue to the answer\"; workflow gate 19 keeps length report-only because rewording needs critic review. Ruling: position is required; length is required only where the correct option is clearly the longest (measured on these bytes, listed per page), by trimming the correct option or lengthening a distractor without changing meaning or which option is right; critics recheck the wording. This page: A1 lengths a:2 b:4 c:49 d:30; A2 a:17 b:15 c:14 d:16 (near-tie, no rewording needed); A4 a:62 b:61 c:65 d:56 (the correct option is not the longest; the critic's length claim for A4 does not hold). Position change only on this page. Same decision as C2-SME-PYD-02.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-04",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Both sub-claims verified. (1) With JavaScript on, no visible element in #activity-3 states the supported shape: the sentence \"It recognises the try, except ValidationError, append shape inside the loop...\" exists only inside <noscript data-pep-no-js> (checked with checkVisibility in headless Chromium at 570 px), while the miss feedback says \"This editor checks only the forms it lists\". Fix: show one visible sentence naming the recognised shape (for example as the last Your task step or a line under the editor), or reword the feedback to name the shape directly; apply the same on ai-enrichment-with-validated-outputs and keeping-sensitive-data-out-of-prompts, which have the identical gap (same module branch). (2) E5: for except Exception as e on line 12, the extra problem \"Add: except ValidationError as e:.\" is placed on line 10 (the try line); place it at T.lineOf(/except/) when an except line exists, falling back to the try line. Not ruled here: whether a mismatch uses an attempt (E2/E4, pending captain decision).",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-05",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: @classmethod appears in the Activity 4 worked example and option D depends on it; no python page in this repository teaches classmethod, and the page only says \"@field_validator(...) with @classmethod runs your function\". B1. Fix: one clause where it is first used, such as \"@classmethod makes the method belong to the class, so its first parameter is the class (cls) rather than an object (self); Pydantic expects this form for field validators.\" Regenerate artifact.md.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-06",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: the Sources disclosure reads \"The author checked this page against these official pages; independent review pending.\" Checklist B4 and practice-feedback-policy 1.2 list \"review pending\" as authoring vocabulary; no merged contract text, DESIGN.md rule or gate requires that clause (grep of main-docs, DESIGN.md and authoring/tools). Fix: keep \"Sources checked on <date>\" and the links, drop the review-status clause; regenerate artifact.md. The same clause is on every page in this module, so fixing it module-wide in this branch is in scope. Same decision as C2-SME-PYD-03.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PYD-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Same defect and fix as C2-EDU-PYD-01, reproduced on the page's own run(): multi-line dict literal and entry-variable forms get \"Keep the raw record...\" as an Error although raw is kept; Python implicit line joining makes the multi-line literal valid (critic evidence, docs.python.org lexical analysis 2.1.6). Required behaviour, must-pass variants and must-fail misconception as recorded under C2-EDU-PYD-01.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PYD-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-PYD-03: position re-plan required (target A1 C, A2 A, A4 D), done by hand because answer-order.mjs only covers page-build modules and this module has none; move each PEP_SPEC why with its option and update qa-paths.json selectors. A2 is a near-tie on length (a:17 vs d:16), so no rewording.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PYD-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-PYD-06: drop \"independent review pending\" from the Sources disclosure; regenerate artifact.md.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    }
+  ]
+}

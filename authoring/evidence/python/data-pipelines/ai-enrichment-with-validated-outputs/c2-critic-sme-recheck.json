@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-merlin (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+  "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92",
+  "artifactHashes": {
+    "artifact.html": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92",
+    "artifact.md": "cae16a13f769ce7590104ec9364ed61adceb693564b31d6236cd134dfc5c0bde",
+    "artifact.gift": "a4ce39a87d50a7ac68cf770068a47147df4ff12007cd70c435ce147cba8ce3f9"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-AIE-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#activity-3 editor check: window.PEP_SPEC.activities[2].run, call regex /client\\.complete\\s*\\(\\s*prompt\\s*\\)/ and except-body test validBody"
+      },
+      "claim": "E7 (html-artifact-contract §5 rule 1): two correct forms get Errors with false reasons. (1) Passing the prompt by keyword, `text = client.complete(prompt=prompt)`, which matches the FakeClient signature `complete(self, prompt)`, gets \"Call client.complete(prompt) to get the response text.\" and \"Validate the text with Enrichment.model_validate_json(...).\", although it does both. (2) Keeping the last error, `except ValidationError as e:` / `last_error = e`, gets \"Under except, use continue or pass (a log line is fine) so the loop moves to its next attempt.\", although the loop already moves on after any statement that is not return, raise or break. Variants tried against the page's own run(): passed: canonical call, `try: return Enrichment.model_validate_json(text)` / `except ValidationError: continue`; try/except/else with `return result`; the call inside the try with `pass`; `except ValidationError as e:` with `logger.warning(...)` then `continue`; assign then `return result` inside try. Rejected with a false reason: the two forms above. Core misconception (bare `except:`) fails with \"Catch only ValidationError...\", `while True` fails, and returning the unvalidated text fails. Learner-visible result (clicked through in headless Chromium at 570 px on the PII page; the same verdict strings are in the editor engine of all four pages):Problems shows \"Error line N: <reason>\", the verdict is \"Try again.\" with status \"Mismatch: read Problems and Output, then run again.\", and a second miss settles the activity as \"Not finished: this editor's checks did not match.\" The appended sentence \"valid code in another form is unassessed here, not proven wrong\" does not cure this, because the Problems line still states a specific false reason as an Error on the learner's line. Other technical claims check out: invalid JSON and a wrong shape both raise ValidationError from model_validate_json; the structured-outputs caveat about refusals and cut-off output matches the live Claude docs (Invalid outputs: stop_reason \"refusal\" and \"max_tokens\") and OpenAI docs (\"handle refusals, incomplete responses\").",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.3.4. Calls -- quoted: \"If keyword arguments are present, they are first converted to positional arguments, as follows.\"",
+          "retrievedAt": "2026-11-30T14:59:50Z",
+          "textSha256": "310b6258bd01e8a1985c8620e2b114ee40cd8aaf67a437cf92c57fa255cb6bd2"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8.4. The try statement -- quoted: \"When a matching except clause is found, the exception is assigned to the target specified after the as keyword in that except clause, if present, and the except clause\"",
+          "retrievedAt": "2026-11-30T15:05:31Z",
+          "textSha256": "689713a51396cfcda3b0e378e2a6328274469cae175419b2ae766568e5fe7825"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "section": "Invalid outputs -- quoted: \"Although structured outputs guarantee schema compliance in most cases, there are scenarios where the output might not match your schema:\"",
+          "retrievedAt": "2026-11-30T14:59:50Z",
+          "textSha256": "e665798049f374819ea50084dd181b4c850b68a6b13a78a0ca92ba67db725138"
+        }
+      ],
+      "recommendation": "Accept `client.complete(prompt=prompt)` in both the call and the inline forms (`\\(\\s*(prompt\\s*=\\s*)?prompt\\s*\\)`), and for the except body reject only a first statement of `return`, `raise` or `break` (behaviour that stops retrying), accepting any other statement. Add both forms to the case set with the passing variants and the bare-except misconception.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-SME-AIE-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "#activity-1, #activity-2, #activity-4 .pep-option[data-opt=\"a\"]; window.PEP_SPEC.activities[0,1,3].options"
+      },
+      "claim": "D7: the correct option is A in every choice question on this page (Activities 1, 2 and 4: `{\"k\":\"a\",\"right\":true}`), and the engine renders options in source order with no runtime reordering. The same holds on the other three pages reviewed in this module (12 of 12 choice questions answer A), so a learner can learn the position instead of the content. It is also the longest option in all three.",
+      "evidence": [],
+      "recommendation": "Re-plan option positions with authoring/tools/html/answer-order.mjs (move the right option, keep each option's why text with it) and rebalance wording where the right option is the longest; T26 reports both.",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    },
+    {
+      "id": "C2-SME-AIE-03",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/ai-enrichment-with-validated-outputs/artifact.html",
+        "selector": "[data-pep-sources]; #activity-2 simulator caption"
+      },
+      "claim": "B4: the Sources disclosure tells learners \"The author checked this page against these official pages; independent review pending.\" \"review pending\" is authoring vocabulary listed in B4 and the practice-feedback policy. The simulator caption \"Model with fixed fake responses.\" uses \"Model\" for the page's simulator, on a page where \"model\" means the AI model being taught, so it reads as a claim about the AI model.",
+      "evidence": [],
+      "recommendation": "Move the review status to the evidence files, and start the caption \"Simulator with fixed fake responses.\"",
+      "reviewedSha256": "7c075d3d6343df3e054a9656e4115d98fea1110dd701353fb53bc0911fecdf92"
+    }
+  ]
+}

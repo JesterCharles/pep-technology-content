@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-shrike (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2",
+  "artifactHashes": {
+    "artifact.html": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2",
+    "artifact.md": "62857b1747ad7dee791763466070e0e61836375d058d93fb4a852137c2893253",
+    "artifact.gift": "f61c7a862b769009406367b3ac2ec8287c84940b9ae335eaac370b5a68f8a840"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: retOk, ex and cur regexes)"
+      },
+      "claim": "E7/E3 (good-enough practice checks rule 1; workflow §2.3 high): common correct lookups fail with failure verdicts and false reasons. (1) The page's own worked example ends 'rows = cur.fetchall()'; finishing it with 'return rows' (inside or after the blocks) -> 'Error line 9: Return the rows with cur.fetchall().'; rendered at 570 px: 'Try again.' and then 'Not finished: this editor's checks did not match.', grade 0. (2) SQL held in a variable, 'sql = \"SELECT id FROM orders WHERE customer = %s\"' then 'cur.execute(sql, (customer,))' -> 'Call execute with the SQL string and a second argument holding the values.' This is a false reason: the code does exactly that, the page's own Activity 2 legend uses 'cur.execute(sql, (name,))', and psycopg's params page shows 'cur.execute(SQL, data)' as the correct way. (3) execute split over lines with the closing ')' on its own line (Black's layout, with or without a trailing comma after (customer,)) -> 'Pass the value as a one-item tuple holding customer.' This is false: it is a one-item tuple. The trigger is the closing parenthesis not sharing a line with the arguments; a two-line call ending '(customer,))' passes. (4) 'with psycopg.connect(conninfo) as conn, conn.cursor() as cur:' -> 'Open a cursor in a with block'. The feedback says 'This editor checks only the forms it lists', but with JavaScript on the supported-forms sentence exists only inside <noscript>, so the learner sees no list. Variants tried: PASS: reference; os.getenv and os.environ.get; a list [customer] instead of a tuple; SELECT *; a two-line execute ending '(customer,))'. FAIL as expected (core misconception caught): f-string SQL; quoted '%s'; '(customer)' without a comma. FAIL wrongly: (1) to (4). conn.execute(...).fetchall() (valid psycopg 3) also fails, but task step 2 asks for a cursor, so it is not counted.",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries (correct-way example: SQL = \"...\"; data = (...); cur.execute(SQL, data))",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "1dc4d71f63b84934386a31f0933cc309c7fbd1f9127a98ee6404b90b9e1fe935"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/api/cursors.html",
+          "section": "Cursor.fetchall()",
+          "retrievedAt": "2026-11-30T14:58:19Z",
+          "textSha256": "c192d9377c7e3b806b356e2899c0264b986bd0cefefb5bb18e7476795764b115"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/api/connections.html",
+          "section": "Connection.execute()",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "ff03ccd332ed1d1af0bbbb82060639ddafba3fbaad50f2d807205b8c1babd66d"
+        }
+      ],
+      "recommendation": "Accept 'return <name>' when <name> = <cur>.fetchall(); resolve a SQL string or values tuple bound to a variable earlier in the function; match execute arguments after collapsing whitespace so the closing parenthesis may sit on its own line; accept the combined 'with ... as conn, conn.cursor() as cur:' header; show the supported-forms sentence visibly.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-SME-PSY-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-3 [data-panel=\"output\"] (pass-branch output string)"
+      },
+      "claim": "D4/F5 (no invented output): the trace always shows 'returns [(1, \"Ada\"), (4, \"Ada\")]', two-column rows in non-Python quoting, whatever the SELECT list. The worked example selects only id; psycopg's fetchall() returns the records of the result set, so 'SELECT id ...' would return one-element tuples such as [(1,), (4,)].",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/api/cursors.html",
+          "section": "Cursor.fetchall()",
+          "retrievedAt": "2026-11-30T14:58:19Z",
+          "textSha256": "c192d9377c7e3b806b356e2899c0264b986bd0cefefb5bb18e7476795764b115"
+        }
+      ],
+      "recommendation": "Derive the traced row shape from the SELECT list (id only gives [(1,), (4,)]; * gives full rows) and print Python repr with single quotes, or label the rows as illustrative.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    }
+  ]
+}
