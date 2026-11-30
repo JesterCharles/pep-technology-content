@@ -813,6 +813,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["That is the i
         const textOpt = (t, o) => o && o.exact === false && typeof t === 'string' ? new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : t;
         const screen = { ...rtl.screen };
         for (const k of ['getByText', 'queryByText', 'findByText', 'getByLabelText', 'queryByLabelText']) screen[k] = (t, o) => rtl.screen[k](textOpt(t, o));
+        for (const k of ['findByRole', 'findByText']) { const find = screen[k]; screen[k] = (...a) => find(...a).catch(e => { e.viaFind = k; throw e; }); }
         const tests = [];
         const register = (name, cb) => { const f = typeof name === 'function' ? name : cb; if (typeof f === 'function') tests.push(f); };
         const group = (name, cb) => { const f = typeof name === 'function' ? name : cb; if (typeof f === 'function') f(); };
@@ -828,7 +829,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["That is the i
           if (e.limit) return { ok: false, limit: true, problems: [{ kind: 'limit', msg: e.message }] };
           if (e instanceof ReferenceError && /^(vi|render|cleanup|act|beforeEach|afterEach) is not defined$/.test(e.message)) return { ok: false, limit: true, problems: [{ kind: 'limit', msg: `This practice editor runs only the test steps: the form is already rendered, and screen, user and expect are ready, so ${e.message.split(' ')[0]} is not available here.` }] };
           if (e instanceof TypeError && /^(expect\(\.\.\.\)(\.not)?\.\w+|screen\.\w+|user\.\w+) is not a function$/.test(e.message)) return { ok: false, limit: true, problems: [{ kind: 'limit', msg: `This practice runner does not support that call (${e.message}). It supports screen getBy, queryBy and findBy queries by role, label text and text, user.type, user.click, and the matchers toBeInTheDocument, toHaveTextContent, toHaveValue, toBeDisabled, toBeNull and toBe.` }] };
-          ran = false; failure = e.message; problems.push({ kind: 'error', msg: `The test failed: ${e.message}${/^Unable to find/.test(e.message) ? ' A getBy query throws when nothing matches: use queryBy to check that something has gone, or await a findBy query for something that appears later.' : ''}` }); }
+          ran = false; failure = e.message; problems.push({ kind: 'error', msg: `The test failed: ${e.message}${!/^Unable to find/.test(e.message) ? '' : e.viaFind === 'findByRole' ? ' Nothing with that role and name appeared before the wait ran out. Check the role: the thanks message is a paragraph, not a heading or a button, so find it by its text.' : e.viaFind ? ' Nothing with that text appeared before the wait ran out. Check the exact text, or pass { exact: false } to match part of it.' : ' A getBy query throws when nothing matches: use queryBy to check that something has gone, or await a findBy query for something that appears later.'}` }); }
         await new Promise(r => setTimeout(r, 40));
         if (ran) {
           if (clickedWith !== 'ada@example.com') problems.push({ kind: 'error', msg: `The button was ${clickedWith === null ? 'never clicked' : 'clicked with "' + clickedWith + '"'}. Type the email first, then click.` });

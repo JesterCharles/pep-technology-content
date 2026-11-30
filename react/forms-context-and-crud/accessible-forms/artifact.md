@@ -82,12 +82,14 @@ Without JavaScript the lab cannot run. On paper, say what a screen reader user h
 Static version: compare four password fields: a full set of label, invalid and description links; an unassociated label; a placeholder instead of a label; and a description link with a mismatched id. Choose using the three connections.
 
 ```
-<label htmlFor="phone">Phone (required)</label>
-<input id="phone" required
+<label htmlFor="size">Size (required)</label>
+<select id="size" required
   aria-invalid={problem ? 'true' : undefined}
-  aria-describedby={problem ? 'phone-hint phone-help' : 'phone-hint'} />
-<p id="phone-hint">Include the area code.</p>
-{problem && <p id="phone-help">{problem}</p>}
+  aria-describedby={problem ? 'size-help' : undefined}>
+  <option value="">Choose a size</option>
+  <option>M</option>
+</select>
+{problem && <p id="size-help">{problem}</p>}
 <div role="status">{message}</div>
 ```
 
