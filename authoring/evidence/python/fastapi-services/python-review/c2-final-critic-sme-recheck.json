@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-gadwall (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/python-review/artifact.html",
+  "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322",
+  "artifactHashes": {
+    "artifact.html": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322",
+    "artifact.md": "ea0a12cfa5fcd042ed9a4bf029d35b42cb984d5d3dc0213494de071345331bed",
+    "artifact.gift": "5c43c489e3cac1c4a557f827bf53ed2c5717fbf600bdd049919f698f16e03b61"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-REV-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[3].run: the `check` regex (if-form branch) and the `seen != None` hint"
+      },
+      "claim": "E7, contract section 5 rules 1-2: the mirrored if/else, a correct way to make a new list only when none was given, is failed with a false reason. `def add_record(record, seen=None):` / `if seen is not None:` / `seen.append(record)` / `else:` / `seen = [record]` / `return seen` FAILS with \"Error line 3: Inside the function, make a new list when seen is None. Test with is None, so a passed empty list is kept.\" and \"Try again ... You have one more try.\", although the code does exactly that and uses is not. CPython 3.14.0 gives add_record(\"a\") -> ['a'], add_record(\"b\") -> ['b'], and appends to a passed list, including a passed empty list (same results as the canonical fix). The check accepts only an `if seen is None` / `== None` test followed by the new list; loop 2 added the `seen = [record]` if/else and the `!= None` ternary but not this orientation of the same if/else, so the rejection predates loop 2. Loop 2 makes the `!=` spelling of it contradictory: `if seen != None:` / `seen.append(record)` / `else:` / `seen = [record]` shows \"Note line 2: This works. Prefer is not None ...\" directly above the same Error, on a failing run. Same class of defect as C2-SME-REV-01 (the mirrored ternary), rated the same. Clicked through at 570 px for both. Method: each variant was run through window.PEP_SPEC.activities[i].run(code) in headless Chromium (Playwright from the worktree node_modules) on the file:// page at bb3d485a; pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe); FastAPI, Pydantic and httpx are not installed, so library behaviour is checked against the live docs retrieved 2026-11-30T16:25:19Z.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html#the-if-statement",
+          "section": "8.1 The if statement",
+          "retrievedAt": "2026-11-30T16:25:19Z",
+          "textSha256": "2eb2c4855718d37c1ef044db2603f82dd0eee3a2347d6ae90dde23cd4deeb132"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html#is-not",
+          "section": "6.10.3 Identity comparisons",
+          "retrievedAt": "2026-11-30T16:25:19Z",
+          "textSha256": "85d2d620d9226c66349c7da7a290606d1ccd8522748adf52346f237e4ba2048c"
+        },
+        {
+          "url": "https://peps.python.org/pep-0008/#programming-recommendations",
+          "section": "Programming Recommendations",
+          "retrievedAt": "2026-11-30T16:25:19Z",
+          "textSha256": "c2f7b49a8c580cb5d4da93a897b4b0c0e409d8afac52fd927ec73ca8f4b59ba6"
+        }
+      ],
+      "recommendation": "Add one alternative to `check`: `if\\s*\\(?\\s*seen\\s*(?:is\\s+not\\s+None|!=\\s*None)\\s*\\)?\\s*:[\\s\\S]*?\\n\\s*else\\s*:\\s*(?:\\n\\s+)?seen\\s*=\\s*(?:\\[\\s*\\]|list\\(\\s*\\)|\\[\\s*record\\s*\\])`, and rerun the module's must-pass and must-fail cases.",
+      "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322"
+    },
+    {
+      "id": "C2-SME-REV-04",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[3].run: the `seen\\s*=\\s*\\[\\s*record\\s*\\]` alternative added to `check` in loop 2, and the passing `output` trace"
+      },
+      "claim": "Known limit introduced by loop 2 (contract section 5 rule 4), recorded because the page shows invented output for it: `if seen is None:` / `seen = [record]` followed by the starter's own unconditional `seen.append(record)` / `return seen` PASSES with \"No problems found.\", \"Correct. Each call that passes no list now gets its own.\" and the trace add_record(\"a\") -> ['a'], add_record(\"b\") -> ['b']. In Python the record is added twice: CPython 3.14.0 gives ['a', 'a'] and ['b', 'b']. Because the starter already ends with `seen.append(record)` / `return seen`, a learner who builds `[record]` and leaves the starter's next line in place makes this slip easily, and the trace then contradicts the real result (html-artifact-contract section 5, first bullet: no invented output). Before loop 2 this input failed. The core misconception (shared mutable default) is still caught. Clicked through at 570 px. Method: each variant was run through window.PEP_SPEC.activities[i].run(code) in headless Chromium (Playwright from the worktree node_modules) on the file:// page at bb3d485a; pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe); FastAPI, Pydantic and httpx are not installed, so library behaviour is checked against the live docs retrieved 2026-11-30T16:25:19Z.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
+          "section": "5.1 More on Lists: list.append(x)",
+          "retrievedAt": "2026-11-30T16:25:19Z",
+          "textSha256": "5096748898219a3c19c4bcc12b532cdb4c43509c81c51cacddd95d1fc3d4070d"
+        }
+      ],
+      "recommendation": "Accept `seen = [record]` only when an `else:` follows it (or when the branch is `return [record]`), so the bare `[record]` plus unconditional append no longer passes with the ['a'] trace.",
+      "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/python-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-REV-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322",
+        "note": "Medium, included because loop 2 edited this check; regression and the loop-2 forms on the current bytes. Newly accepted, all PASS with the success trace: `if (seen is None):` (block and one-line `if (seen is None): seen = []`), `if (seen == None):`, `seen = [] if seen == None else seen`, `seen = seen if seen != None else []` and its `list()` form, `if seen is None: seen = [record]` / `else: seen.append(record)`, `if seen is None: return [record]` then append and return, the same if/else with `if (seen is None):`, and `seen: list[str] | None = None` with the [record] if/else. CPython 3.14.0 gives ['a'] then ['b'] and keeps a passed empty list for each. The `== None` and `!= None` forms carry only a Note (kind hint, not counted by T.hard()): \"This works. Prefer is not None: a class can change what != means, but is not always checks for the one None object.\", matching PEP 8 (\"Comparisons to singletons like None should always be done with is or is not, never the equality operators.\", https://peps.python.org/pep-0008/, retrieved 2026-11-30T16:25:19Z, sha256 c2f7b49a8c580cb5d4da93a897b4b0c0e409d8afac52fd927ec73ca8f4b59ba6). The REV-01 mirrored ternary `seen = seen if seen is not None else []` still PASSES. Core misconception still caught: default `[]` kept FAILS with the shared-default trace; `if not seen:`, `if (not seen):`, `seen = seen or []` and a None default with no check FAIL. New issues in this check are filed as C2-SME-REV-03 (mirrored if/else) and C2-SME-REV-04 (loop-2 false pass). Method: each variant was run through window.PEP_SPEC.activities[i].run(code) in headless Chromium (Playwright from the worktree node_modules) on the file:// page at bb3d485a; pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe); FastAPI, Pydantic and httpx are not installed, so library behaviour is checked against the live docs retrieved 2026-11-30T16:25:19Z."
+      }
+    ]
+  }
+}
