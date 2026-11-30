@@ -8,7 +8,7 @@
 
 ## Teaching
 
-### Activity 1 of 3: Predict the enrichment check
+### Predict what the enrichment step keeps
 
 This page wraps up Data Pipelines and FastAPI Services with new scenarios that mix its topics, all on a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first; every option explains itself after you check.
 
@@ -49,7 +49,7 @@ for text in replies:
 print(len(accepted), len(rejected), len(list(replies)))
 ```
 
-### Activity 2 of 3: Choose the safe, rerunnable load
+### Choose a safe, rerunnable load
 
 Accepted customer records are loaded into PostgreSQL. The `customers` table has a unique constraint on `email`, and each record holds an email and a plan. The load must:
 
@@ -67,7 +67,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
 logger.info("loaded batch=%s rows=%s", batch_id, len(rows))
 ```
 
-### Activity 3 of 3: Predict the service's status codes
+### Predict the service's status codes
 
 The FastAPI service serves the loaded customers and asks the Spring Boot API for their orders. Its outbound client is configured from settings:
 
