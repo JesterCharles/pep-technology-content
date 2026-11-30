@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- Minimum release (November 2026): author-checked only; not education-reviewed or SME-reviewed. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +8,8 @@
 <meta name="pep:module" content="api-security">
 <meta name="pep:topic" content="Spring review: layers, data access, errors, testing, security">
 <meta name="pep:topic-id" content="spring-review-layers-data-access-errors-testing-security">
-<meta name="pep:budget-minutes" content="14">
+<meta name="pep:budget-minutes" content="15">
 <meta name="pep:source" content="authoring/evidence/spring-boot/api-security/spring-review-layers-data-access-errors-testing-security/sources.json">
-<meta name="pep:draft-status" content="minimum-release-author-checked">
 <style>
 :root {
   color-scheme: light dark;
@@ -259,62 +257,127 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
   .pep-optional > summary { list-style: none; }
   .pep-optional > summary::-webkit-details-marker { display: none; }
 }
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
 </style>
 </head>
 <body>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
 <header class="pep-topicbar">
 <h1 id="page-title">Spring review: layers, data access, errors, testing, security</h1>
-<div class="pep-topicbar__meta"><span class="pep-topicbar__progress" id="pep-position">5 activities · about 12 min</span><div class="pep-progress pep-js-only" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="pep-topicbar__progress pep-js-only" id="pep-progress">0 of 5 activities answered, 0 earned credit, 0 correct</span></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="pep-objectives-body">Objectives</summary><div id="pep-objectives-body"><ul><li>Retrieve and apply layering, JPA mapping and query, validation and error handling, testing and security skills on mixed practice tasks without new material</li><li>Trace one request through security, controller, service, repository and error handling, and locate where a described defect (N+1 query, missing validation, open endpoint) would surface</li></ul></div></details>
-<button class="pep-btn pep-js-only" type="button" data-pep-reset>Restart activity</button>
+<div class="pep-topicbar__meta"><span class="pep-topicbar__progress" id="pep-position">5 activities · about 12 min</span><div class="pep-progress pep-js-only" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="pep-topicbar__progress pep-js-only" id="pep-progress">0 of 5 activities answered, 0 done</span></div>
+<details class="pep-objectives" data-pep-objectives><summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary><div id="pep-objectives-body"><ul><li>Retrieve and apply layering, JPA mapping and query, validation and error handling, testing and security skills on mixed practice tasks without new material</li><li>Trace one request through security, controller, service, repository and error handling, and locate where a described defect (N+1 query, missing validation, open endpoint) would surface</li></ul></div></details>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" href="#activity-1" data-pep-activity-link>Activity 1</a></li><li><a class="pep-step" href="#activity-2" data-pep-activity-link>Activity 2</a></li><li><a class="pep-step" href="#activity-3" data-pep-activity-link>Activity 3</a></li><li><a class="pep-step" href="#activity-4" data-pep-activity-link>Activity 4</a></li><li><a class="pep-step" href="#activity-5" data-pep-activity-link>Activity 5</a></li></ol></nav>
-<section id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1: Retrieve first</h2>
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions><p>This review uses no new material. Picture a request: <code>POST /workshops/3/bookings</code> with a bearer token and a JSON body.</p></div>
-
-
-</div>
+<nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="tl-1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Recall a request's path</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="tl-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Locate each defect</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="tl-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Fix a handler that breaks the rules</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="tl-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Choose the proof for each fix</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="tl-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Check your recall</span><span class="pep-path__status" data-pep-path-status></span></a></li></ol></nav>
+<section id="activity-1" class="pep-activity" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Recall a request's path</h2>
+<div data-pep-teaching><p>Recall this from the module before you check.</p><p>This review uses no new material. Picture a request: <code>POST /workshops/3/bookings</code> with a bearer token and a JSON body.</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>Commit to one answer; every option is then explained.</p></section>
+</div></div></div>
 <div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-1" data-pep-task><h3>Your task</h3><p>Before any activity, choose the order you recall for what handles this request, then press Check answer.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><ul><li>You commit to one prediction before any teaching. Every option is explained afterwards.</li></ul></section>
-<fieldset class="pep-options" data-interaction="predict" data-static-alt="**Why each option is right or wrong**&#10;&#10;- **A. Correct answer:** Right. Security runs before the controller, validation at binding, and rules and data below that.&#10;- **B. Not this one:** That is reversed. A request enters at the web edge.&#10;- **C. Not this one:** Security filters run before the controller is reached.&#10;- **D. Not this one:** The service is called from the controller."><legend>What order does the request pass through?</legend><label class="pep-option" id="a1-opt-a"><input type="radio" name="a1-choice" id="a1-a" value="a"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Security filters, controller with validation, service, repository, then back through error handling if something throws.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-b"><input type="radio" name="a1-choice" id="a1-b" value="b"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Repository, service, controller, then security.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-c"><input type="radio" name="a1-choice" id="a1-c" value="c"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Controller, then security, then service.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-d"><input type="radio" name="a1-choice" id="a1-d" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Service first, because rules matter most.<span class="pep-option__state"></span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a1-check" data-pep-submit data-pep-lockable>Check answer</button></div><div class="pep-feedback" id="a1-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a1-why" data-static-alt><h3>Why each option is right or wrong</h3><ul><li><strong>A. Correct answer:</strong> Right. Security runs before the controller, validation at binding, and rules and data below that.</li><li><strong>B. Not this one:</strong> That is reversed. A request enters at the web edge.</li><li><strong>C. Not this one:</strong> Security filters run before the controller is reached.</li><li><strong>D. Not this one:</strong> The service is called from the controller.</li></ul></div>
+<div id="task-1" data-pep-task><h3>Your task</h3><p class="pep-task-lead">In what order do the parts of the app handle this request?</p><p>Choose what you recall, then press <strong>Check answer</strong>.</p></div>
+<fieldset class="pep-options" data-interaction="predict" data-static-alt="**Why each option is right or wrong**&#10;&#10;- **A. Not this one:** That is reversed. A request enters at the web edge.&#10;- **B. Not this one:** Security filters run before the controller is reached.&#10;- **C. Correct answer:** Right. Security runs before the controller, validation at binding, and rules and data below that.&#10;- **D. Not this one:** The service is called from the controller."><legend>What order does the request pass through?</legend><label class="pep-option" id="a1-opt-b"><input type="radio" name="a1-choice" id="a1-b" value="b"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Repository first, then the service, then the controller, and security checks last of all.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-c"><input type="radio" name="a1-choice" id="a1-c" value="c"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Controller, then security, then service.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-a"><input type="radio" name="a1-choice" id="a1-a" value="a"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Security filters, controller and validation, service, repository, then error handling.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a1-opt-d"><input type="radio" name="a1-choice" id="a1-d" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Service first, because rules matter most.<span class="pep-option__state"></span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a1-check" data-pep-submit data-pep-lockable>Check answer</button></div><div class="pep-feedback" id="a1-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a1-why" data-static-alt><h3>Why each option is right or wrong</h3><ul><li><strong>A. Not this one:</strong> That is reversed. A request enters at the web edge.</li><li><strong>B. Not this one:</strong> Security filters run before the controller is reached.</li><li><strong>C. Correct answer:</strong> Right. Security runs before the controller, validation at binding, and rules and data below that.</li><li><strong>D. Not this one:</strong> The service is called from the controller.</li></ul></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
-
 </section>
-<section id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2: Locate the defect</h2>
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions><p>Where does each defect belong, and which tool shows it?</p></div>
-
-
-</div>
+<section id="activity-2" class="pep-activity" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Locate each defect</h2>
+<div data-pep-teaching><p>Where does each defect belong, and which tool shows it?</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>Each defect is placed in the layer where it belongs and is fixed.</li></ul></section>
+</div></div></div>
 <div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><p>For each described defect in the list below, choose the layer where it belongs and is fixed, then press Check rows.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Trace the request order from the first activity.</p><p data-pep-hint-step><strong>Next step:</strong> Which layer should own the fix for this problem?</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul><li>Each defect is placed in the layer where it belongs and is fixed.</li></ul></section>
+<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">Choose the layer where each defect belongs and is fixed.</p><p>For each defect, choose the layer, then press <strong>Check rows</strong>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Trace the request order from the first activity.</p><p data-pep-hint-step><strong>Next step:</strong> Which layer should own the fix for this problem?</p></div></details></div>
 <div class="pep-rows" data-interaction="drag" data-static-alt="**Answer and reason for each row**&#10;&#10;- **A listing issues 201 queries for 200 rows: Repository and SQL log.** The repeated select shows up in the SQL log as N+1.&#10;- **A blank title reaches the database because `@Valid` is missing: Controller edge.** The trigger belongs on the handler parameter.&#10;- **Anyone can call `DELETE /workshops/3`: Security filter chain.** An open endpoint means a missing rule in the chain.&#10;- **A booking succeeds on a full workshop: Service.** The capacity rule belongs in the service." role="group" aria-label="Where each defect belongs"><fieldset class="pep-group"><legend>A listing issues 201 queries for 200 rows</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a2-i0" id="a2-i0-0" value="Security filter chain"><span class="pep-option__text">Security filter chain</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i0" id="a2-i0-1" value="Controller edge"><span class="pep-option__text">Controller edge</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i0" id="a2-i0-2" value="Service"><span class="pep-option__text">Service</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i0" id="a2-i0-3" value="Repository and SQL log"><span class="pep-option__text">Repository and SQL log</span></label></div></fieldset><fieldset class="pep-group"><legend>A blank title reaches the database because <code>@Valid</code> is missing</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a2-i1" id="a2-i1-0" value="Security filter chain"><span class="pep-option__text">Security filter chain</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i1" id="a2-i1-1" value="Controller edge"><span class="pep-option__text">Controller edge</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i1" id="a2-i1-2" value="Service"><span class="pep-option__text">Service</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i1" id="a2-i1-3" value="Repository and SQL log"><span class="pep-option__text">Repository and SQL log</span></label></div></fieldset><fieldset class="pep-group"><legend>Anyone can call <code>DELETE /workshops/3</code></legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a2-i2" id="a2-i2-0" value="Security filter chain"><span class="pep-option__text">Security filter chain</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i2" id="a2-i2-1" value="Controller edge"><span class="pep-option__text">Controller edge</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i2" id="a2-i2-2" value="Service"><span class="pep-option__text">Service</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i2" id="a2-i2-3" value="Repository and SQL log"><span class="pep-option__text">Repository and SQL log</span></label></div></fieldset><fieldset class="pep-group"><legend>A booking succeeds on a full workshop</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a2-i3" id="a2-i3-0" value="Security filter chain"><span class="pep-option__text">Security filter chain</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i3" id="a2-i3-1" value="Controller edge"><span class="pep-option__text">Controller edge</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i3" id="a2-i3-2" value="Service"><span class="pep-option__text">Service</span></label><label class="pep-option pep-chip"><input type="radio" name="a2-i3" id="a2-i3-3" value="Repository and SQL log"><span class="pep-option__text">Repository and SQL log</span></label></div></fieldset></div><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a2-check" data-pep-submit data-pep-lockable>Check rows</button></div><div class="pep-feedback" id="a2-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a2-why" data-static-alt><h3>Answer and reason for each row</h3><ul><li><strong>A listing issues 201 queries for 200 rows: Repository and SQL log.</strong> The repeated select shows up in the SQL log as N+1.</li><li><strong>A blank title reaches the database because <code>@Valid</code> is missing: Controller edge.</strong> The trigger belongs on the handler parameter.</li><li><strong>Anyone can call <code>DELETE /workshops/3</code>: Security filter chain.</strong> An open endpoint means a missing rule in the chain.</li><li><strong>A booking succeeds on a full workshop: Service.</strong> The capacity rule belongs in the service.</li></ul></div>
-</div>
-</div>
-
 <p><a class="pep-back" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
-</section>
-<section id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3: Fix a mixed handler</h2>
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions><p>This handler breaks several rules from this course. Recall each rule before you change anything: layers, DTOs, validation and status codes.</p></div>
-
-
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
+</section>
+<section id="activity-3" class="pep-activity" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Fix a handler that breaks the rules</h2>
+<div data-pep-teaching><p>This handler breaks several rules from this course. Recall each rule before you change anything: layers, DTOs, validation and status codes.</p></div>
+<section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Where does this fix belong?</p><p data-pep-fit-good><strong>Use it when:</strong> Each rule lives in its own layer: validation at the edge, rules in the service, data access in the repository.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A quick fix that crosses layers, such as a repository call in a controller, works today but is hard to test; move it down instead.</p><p data-pep-fit-work><strong>At work:</strong> Code reviews on Spring teams check these habits: thin controllers, DTOs, validation, correct statuses and a test for each fix.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect a live or take-home exercise asking you to review or fix a small Spring endpoint like this; Activity 3 practises it.</p></section>
+<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>Every requirement under <strong>Output</strong> passes.</p></section>
+</div></div></div>
 <div class="pep-region--workspace" data-pep-workspace="code">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p>In <code>BookingController.java</code>, fix the handler: accept a validated <code>NewBooking</code> DTO, delegate to <code>BookingService</code>, and return a 201 response with a <code>BookingResponse</code> body and a <code>Location</code>. Then press Run.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the parameter.</p><p data-pep-hint-step><strong>Next step:</strong> An entity should not bind from JSON. What replaces it, and what triggers its constraints?</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Then fix the body.</p><p data-pep-hint-step><strong>Next step:</strong> Which layer owns writes? The status should say something was created.</p></div></details></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul><li>The handler takes <code>@Valid @RequestBody NewBooking</code>.</li><li>It calls <code>service.book(...)</code>, with no repository use.</li><li>It returns <code>ResponseEntity.created(...)</code> with a <code>BookingResponse</code>.</li></ul></section>
+<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">A reviewer blocks this booking handler. Fix it so it can merge.</p><p>In <code>BookingController.java</code>, then press <strong>Run</strong>:</p><ol><li>Accept a validated <code>NewBooking</code> DTO.</li><li>Delegate to <code>BookingService</code>.</li><li>Return 201 with a <code>BookingResponse</code> body and a <code>Location</code>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the parameter.</p><p data-pep-hint-step><strong>Next step:</strong> An entity should not bind from JSON. What replaces it, and what triggers its constraints?</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Then fix the body.</p><p data-pep-hint-step><strong>Next step:</strong> Which layer owns writes? The status should say something was created.</p></div></details></div></details></div>
 <div class="pep-editor" id="a3-editor" data-pep-answer-sensitive="java" data-pep-answer-targets="create" data-interaction="terminal" data-static-alt="**Printed alternative:** Replace the entity with a validated DTO, call the service, and return 201 with a response DTO and a Location. Starter file: `BookingController.java`." data-steps="3"><div class="pep-editor__bar"><span class="pep-editor__file">BookingController.java</span><button type="button" class="pep-btn pep-btn--primary pep-js-only" id="a3-check" data-pep-submit data-pep-lockable>Run</button><button type="button" class="pep-btn pep-js-only" id="a3-resetcode" data-pep-lockable>Reset code</button></div><div class="pep-editor__code"><pre class="pep-editor__gutter" id="a3-gutter" aria-hidden="true">1
 2
 3
@@ -322,53 +385,52 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 Booking create(@PathVariable long id, @RequestBody Booking body) {
   return bookingRepository.save(body);
 }</textarea></div><div class="pep-editor__tabs pep-js-only" role="tablist" aria-label="Results"><button type="button" role="tab" id="a3-tab-problems" aria-controls="a3-problems" aria-selected="true">Problems</button><button type="button" role="tab" id="a3-tab-output" aria-controls="a3-output" aria-selected="false" tabindex="-1">Output</button></div><div class="pep-editor__panel pep-js-only" role="tabpanel" id="a3-problems" aria-labelledby="a3-tab-problems"><p>Press Run to see problems here.</p></div><div class="pep-editor__panel pep-js-only" role="tabpanel" id="a3-output" aria-labelledby="a3-tab-output"><p>Press Run to see results here.</p></div><div class="pep-editor__status pep-js-only" id="a3-status" aria-live="polite">Not run yet.</div></div><p class="pep-note">This practice editor checks the structure of your code against the requirements above. It does not compile or run Java, and it says so when something is outside what it can check. Supported here: signatures and return statements; nothing is executed.</p><div class="pep-feedback" id="a3-feedback" data-pep-feedback aria-live="polite"></div><noscript data-pep-no-js><p><strong>Without JavaScript:</strong> Replace the entity with a validated DTO, call the service, and return 201 with a response DTO and a Location. The starter is shown in the editor box above. Compare your own edit with the requirements listed under What success looks like; this reading does not include a finished answer.</p></noscript><div class="pep-static" data-static-alt data-section-skip><p><strong>Printed alternative:</strong> Replace the entity with a validated DTO, call the service, and return 201 with a response DTO and a Location. Starter file: <code>BookingController.java</code>.</p></div><div class="pep-why" id="a3-why"><h3>What the requirements protect</h3><p>Each change restores one rule: DTOs at the boundary, validation at the edge, rules in the service and a status that says what happened.</p></div>
-</div>
-</div>
-
 <p><a class="pep-back" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
-</section>
-<section id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4: Choose the proof</h2>
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions><p>Good work includes the right proof. Choose the smallest test that proves each change.</p></div>
-
-
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
+</section>
+<section id="activity-4" class="pep-activity" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Choose the proof for each fix</h2>
+<div data-pep-teaching><p>Good work includes the right proof. Choose the smallest test that proves each change.</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>Each fix has the smallest test that proves it.</li></ul></section>
+</div></div></div>
 <div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task</h3><p>For each fix in the list below, choose the test that best proves it, then press Check rows.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Recall what each test style loads.</p><p data-pep-hint-step><strong>Next step:</strong> Does the proof need security, web, persistence or just one class?</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><ul><li>Each fix has the smallest test that proves it.</li></ul></section>
+<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">Choose the smallest test that proves each fix.</p><p>For each fix, choose the test, then press <strong>Check rows</strong>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Recall what each test style loads.</p><p data-pep-hint-step><strong>Next step:</strong> Does the proof need security, web, persistence or just one class?</p></div></details></div>
 <div class="pep-rows" data-interaction="drag" data-static-alt="**Answer and reason for each row**&#10;&#10;- **A blank email now returns 400: @WebMvcTest.** Web-layer validation can be proved with a fake service.&#10;- **A capacity rule refuses a full workshop: Plain unit test.** It is one class of logic, with a fake repository.&#10;- **A fetch join loads sessions in one statement: @DataJpaTest.** It is a query against a real persistence layer.&#10;- **An anonymous DELETE now returns 401 end to end: @SpringBootTest with security test support.** The whole chain and security rules are under test." role="group" aria-label="Test for each fix"><fieldset class="pep-group"><legend>A blank email now returns 400</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a4-i0" id="a4-i0-0" value="Plain unit test"><span class="pep-option__text">Plain unit test</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i0" id="a4-i0-1" value="@WebMvcTest"><span class="pep-option__text">@WebMvcTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i0" id="a4-i0-2" value="@DataJpaTest"><span class="pep-option__text">@DataJpaTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i0" id="a4-i0-3" value="@SpringBootTest with security test support"><span class="pep-option__text">@SpringBootTest with security test support</span></label></div></fieldset><fieldset class="pep-group"><legend>A capacity rule refuses a full workshop</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a4-i1" id="a4-i1-0" value="Plain unit test"><span class="pep-option__text">Plain unit test</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i1" id="a4-i1-1" value="@WebMvcTest"><span class="pep-option__text">@WebMvcTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i1" id="a4-i1-2" value="@DataJpaTest"><span class="pep-option__text">@DataJpaTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i1" id="a4-i1-3" value="@SpringBootTest with security test support"><span class="pep-option__text">@SpringBootTest with security test support</span></label></div></fieldset><fieldset class="pep-group"><legend>A fetch join loads sessions in one statement</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a4-i2" id="a4-i2-0" value="Plain unit test"><span class="pep-option__text">Plain unit test</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i2" id="a4-i2-1" value="@WebMvcTest"><span class="pep-option__text">@WebMvcTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i2" id="a4-i2-2" value="@DataJpaTest"><span class="pep-option__text">@DataJpaTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i2" id="a4-i2-3" value="@SpringBootTest with security test support"><span class="pep-option__text">@SpringBootTest with security test support</span></label></div></fieldset><fieldset class="pep-group"><legend>An anonymous DELETE now returns 401 end to end</legend><div class="pep-chips"><label class="pep-option pep-chip"><input type="radio" name="a4-i3" id="a4-i3-0" value="Plain unit test"><span class="pep-option__text">Plain unit test</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i3" id="a4-i3-1" value="@WebMvcTest"><span class="pep-option__text">@WebMvcTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i3" id="a4-i3-2" value="@DataJpaTest"><span class="pep-option__text">@DataJpaTest</span></label><label class="pep-option pep-chip"><input type="radio" name="a4-i3" id="a4-i3-3" value="@SpringBootTest with security test support"><span class="pep-option__text">@SpringBootTest with security test support</span></label></div></fieldset></div><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a4-check" data-pep-submit data-pep-lockable>Check rows</button></div><div class="pep-feedback" id="a4-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a4-why" data-static-alt><h3>Answer and reason for each row</h3><ul><li><strong>A blank email now returns 400: @WebMvcTest.</strong> Web-layer validation can be proved with a fake service.</li><li><strong>A capacity rule refuses a full workshop: Plain unit test.</strong> It is one class of logic, with a fake repository.</li><li><strong>A fetch join loads sessions in one statement: @DataJpaTest.</strong> It is a query against a real persistence layer.</li><li><strong>An anonymous DELETE now returns 401 end to end: @SpringBootTest with security test support.</strong> The whole chain and security rules are under test.</li></ul></div>
-</div>
-</div>
-
 <p><a class="pep-back" href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
-</section>
-<section id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5: Check your recall</h2>
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions><p>A new endpoint must let a customer read their own booking. It has no tests yet, and it uses <code>findById</code>.</p></div>
-
-
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
+</section>
+<section id="activity-5" class="pep-activity" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Check your recall</h2>
+<div data-pep-teaching><p>A new endpoint must let a customer read their own booking. It has no tests yet, and it uses <code>findById</code>.</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You pick a change and say how sure you are.</p></section>
+</div></div></div>
 <div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-5" data-pep-task><h3>Your task</h3><p>Choose the most important change, then rate your confidence and press Check answer.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><ul><li>You choose the option that fits the situation, then rate your confidence.</li></ul></section>
-<fieldset class="pep-options" data-interaction="mcq" data-static-alt="**Why each option is right or wrong**&#10;&#10;- **A. Correct answer:** Right. This closes broken object level authorization, and the test proves it.&#10;- **B. Not this one:** That adds leak and lazy loading risks, and the access problem remains.&#10;- **C. Not this one:** Every customer has that role, so they can still read each other's bookings.&#10;- **D. Not this one:** That makes stolen tokens worse, and it does not touch access." data-confidence><legend>What must change first?</legend><label class="pep-option" id="a5-opt-a"><input type="radio" name="a5-choice" id="a5-a" value="a"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Filter by owner in the service or query, and add a test with another user expecting 404.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-b"><input type="radio" name="a5-choice" id="a5-b" value="b"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Return the entity directly to save time.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-c"><input type="radio" name="a5-choice" id="a5-c" value="c"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Add <code>hasRole(&quot;USER&quot;)</code> and stop there.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-d"><input type="radio" name="a5-choice" id="a5-d" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Increase the JWT lifetime.<span class="pep-option__state"></span></span></label></fieldset><fieldset class="pep-confidence"><legend>How sure are you?</legend><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-0" value="guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-1" value="fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-2" value="certain"><span class="pep-option__text">Certain</span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a5-check" data-pep-submit data-pep-lockable>Check answer</button></div><div class="pep-feedback" id="a5-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a5-why" data-static-alt><h3>Why each option is right or wrong</h3><ul><li><strong>A. Correct answer:</strong> Right. This closes broken object level authorization, and the test proves it.</li><li><strong>B. Not this one:</strong> That adds leak and lazy loading risks, and the access problem remains.</li><li><strong>C. Not this one:</strong> Every customer has that role, so they can still read each other's bookings.</li><li><strong>D. Not this one:</strong> That makes stolen tokens worse, and it does not touch access.</li></ul></div>
-</div>
-</div>
-
+<div id="task-5" data-pep-task><h3>Your task</h3><p class="pep-task-lead">What must change first in this new endpoint?</p><p>Choose the change, rate how sure you are, then press <strong>Check answer</strong>.</p></div>
+<fieldset class="pep-options" data-interaction="mcq" data-static-alt="**Why each option is right or wrong**&#10;&#10;- **A. Not this one:** That adds leak and lazy loading risks, and the access problem remains.&#10;- **B. Correct answer:** Right. This closes broken object level authorization, and the test proves it.&#10;- **C. Not this one:** Every customer has that role, so they can still read each other's bookings.&#10;- **D. Not this one:** That makes stolen tokens worse, and it does not touch access." data-confidence><legend>What must change first?</legend><label class="pep-option" id="a5-opt-b"><input type="radio" name="a5-choice" id="a5-b" value="b"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Return the entity directly from the controller to save time on mapping code.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-a"><input type="radio" name="a5-choice" id="a5-a" value="a"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Filter by owner, and add a test where another user gets 404.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-c"><input type="radio" name="a5-choice" id="a5-c" value="c"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Add <code>hasRole(&quot;USER&quot;)</code> and stop there.<span class="pep-option__state"></span></span></label><label class="pep-option" id="a5-opt-d"><input type="radio" name="a5-choice" id="a5-d" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Increase the JWT lifetime.<span class="pep-option__state"></span></span></label></fieldset><fieldset class="pep-confidence"><legend>How sure are you?</legend><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-0" value="guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-1" value="fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a5-conf" id="a5-conf-2" value="certain"><span class="pep-option__text">Certain</span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="a5-check" data-pep-submit data-pep-lockable>Check answer</button></div><div class="pep-feedback" id="a5-feedback" data-pep-feedback aria-live="polite"></div><div class="pep-why" id="a5-why" data-static-alt><h3>Why each option is right or wrong</h3><ul><li><strong>A. Not this one:</strong> That adds leak and lazy loading risks, and the access problem remains.</li><li><strong>B. Correct answer:</strong> Right. This closes broken object level authorization, and the test proves it.</li><li><strong>C. Not this one:</strong> Every customer has that role, so they can still read each other's bookings.</li><li><strong>D. Not this one:</strong> That makes stolen tokens worse, and it does not touch access.</li></ul></div>
 <p><a class="pep-back" href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
-<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation"><button class="pep-btn" type="button" data-pep-previous>Previous activity</button><button class="pep-btn pep-btn--primary" type="button" data-pep-next>Next activity</button></div>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav><button class="pep-btn" type="button" data-pep-reset>Restart activity</button><button class="pep-btn" type="button" data-pep-previous>Previous activity</button><button class="pep-btn pep-btn--primary" type="button" data-pep-next>Next activity</button></div>
 <section class="pep-recap" id="pep-recap" data-pep-recap aria-labelledby="recap-title"><h2 id="recap-title">Recap</h2><p id="pep-recap-score" class="pep-js-only"></p><ul><li>Security, then controller and validation, then service, then repository; errors map at the edge.</li><li>Keep DTOs at the boundary and rules in the service, and read SQL logs for surprises.</li><li>Choose the smallest test that proves each change.</li></ul>
 <section class="pep-cheat" data-section-skip aria-labelledby="cheat-title"><h3 id="cheat-title">Cheat sheet (optional)</h3><ul><li>N+1: SQL log. Missing validation: <code>@Valid</code>. Open endpoint: filter chain. Rule skipped: service.</li></ul></section>
 </section>
-<details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date</summary><div><p><strong>Status:</strong> Sources checked on 8 November 2026; independent review pending.</p><ul><li><a href="https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html" rel="noopener">https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html</a></li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html" rel="noopener">https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html</a></li><li><a href="https://docs.spring.io/spring-framework/reference/testing/mockmvc.html" rel="noopener">https://docs.spring.io/spring-framework/reference/testing/mockmvc.html</a></li><li><a href="https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html" rel="noopener">https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html</a></li><li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html" rel="noopener">https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html</a></li><li><a href="https://api-security.owasp.org/editions/2023/en/0x11-t10/" rel="noopener">https://api-security.owasp.org/editions/2023/en/0x11-t10/</a></li></ul></div></details>
+<details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date</summary><div><p><strong>Status:</strong> Sources checked on 30 November 2026.</p><ul><li><a href="https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html" rel="noopener">https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html</a></li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html" rel="noopener">https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html</a></li><li><a href="https://docs.spring.io/spring-framework/reference/testing/mockmvc.html" rel="noopener">https://docs.spring.io/spring-framework/reference/testing/mockmvc.html</a></li><li><a href="https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html" rel="noopener">https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html</a></li><li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html" rel="noopener">https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html</a></li><li><a href="https://api-security.owasp.org/editions/2023/en/0x11-t10/" rel="noopener">https://api-security.owasp.org/editions/2023/en/0x11-t10/</a></li></ul></div></details>
 </main>
 <script>
-var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","confidence":false,"why":{"a":"Right. Security runs before the controller, validation at binding, and rules and data below that.","b":"That is reversed. A request enters at the web edge.","c":"Security filters run before the controller is reached.","d":"The service is called from the controller."}},{"type":"classify","success":"You can trace defects across the stack.","items":[{"id":"i0","answer":"Repository and SQL log"},{"id":"i1","answer":"Controller edge"},{"id":"i2","answer":"Security filter chain"},{"id":"i3","answer":"Service"}]},{"type":"code","java":true,"flags":"","starter":"@PostMapping(\"/workshops/{id}/bookings\")\nBooking create(@PathVariable long id, @RequestBody Booking body) {\n  return bookingRepository.save(body);\n}","success":"The handler now follows the course rules.","output":"Simulated: POST -> 201, Location: /bookings/5, body {\"id\":5,\"email\":\"a@b.c\"}","limits":[],"rules":[{"re":"create\\s*\\(\\s*@PathVariable\\s+long\\s+id\\s*,\\s*@Valid\\s+@RequestBody\\s+NewBooking\\s+\\w+\\s*\\)","no":false,"str":false,"ok":"validated DTO parameter","bad":"The second parameter should be the request DTO, validated and read from the body."},{"re":"ResponseEntity<BookingResponse>\\s+create","no":false,"str":false,"ok":"returns ResponseEntity<BookingResponse>","bad":"The method should return ResponseEntity&lt;BookingResponse&gt;."},{"re":"service\\.book\\s*\\(","no":false,"str":false,"ok":"delegates to the service","bad":"The handler should delegate to the service."},{"re":"bookingRepository","no":true,"str":false,"ok":"no repository in the controller","bad":"The controller should not call the repository."},{"re":"ResponseEntity\\s*\\.\\s*created\\s*\\(","no":false,"str":false,"ok":"returns 201","bad":"The response should say that something was created."}]},{"type":"classify","success":"You matched proof to each change.","items":[{"id":"i0","answer":"@WebMvcTest"},{"id":"i1","answer":"Plain unit test"},{"id":"i2","answer":"@DataJpaTest"},{"id":"i3","answer":"@SpringBootTest with security test support"}]},{"type":"choice","predict":false,"correct":"a","confidence":true,"why":{"a":"Right. This closes broken object level authorization, and the test proves it.","b":"That adds leak and lazy loading risks, and the access problem remains.","c":"Every customer has that role, so they can still read each other's bookings.","d":"That makes stolen tokens worse, and it does not touch access."}}]};
+var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","confidence":false,"why":{"a":"Right. Security runs before the controller, validation at binding, and rules and data below that.","b":"That is reversed. A request enters at the web edge.","c":"Security filters run before the controller is reached.","d":"The service is called from the controller."}},{"type":"classify","success":"You can trace defects across the stack.","items":[{"id":"i0","answer":"Repository and SQL log"},{"id":"i1","answer":"Controller edge"},{"id":"i2","answer":"Security filter chain"},{"id":"i3","answer":"Service"}]},{"type":"code","java":true,"flags":"","starter":"@PostMapping(\"/workshops/{id}/bookings\")\nBooking create(@PathVariable long id, @RequestBody Booking body) {\n  return bookingRepository.save(body);\n}","success":"The handler now follows the course rules.","output":"Simulated: POST -> 201, Location: /bookings/5, body {\"id\":5,\"email\":\"a@b.c\"}","limits":[],"rules":[{"re":"create\\s*\\(\\s*@PathVariable(\\s*\\([^)]*\\))?\\s+(long|Long)\\s+\\w+\\s*,\\s*(@(Valid|Validated)\\s+@RequestBody|@RequestBody\\s+@(Valid|Validated))\\s+(final\\s+)?NewBooking\\s+\\w+\\s*\\)","no":false,"str":false,"ok":"validated DTO parameter","bad":"The second parameter should be the request DTO, validated and read from the body."},{"re":"ResponseEntity<BookingResponse>\\s+create","no":false,"str":false,"ok":"returns ResponseEntity<BookingResponse>","bad":"The method should return ResponseEntity&lt;BookingResponse&gt;."},{"re":"[sS]ervice\\s*\\.\\s*book\\s*\\(","no":false,"str":false,"ok":"delegates to the service","bad":"The handler should delegate to the service."},{"re":"bookingRepository","no":true,"str":false,"ok":"no repository in the controller","bad":"The controller should not call the repository."},{"re":"ResponseEntity\\s*\\.\\s*(created\\s*\\(|status\\s*\\(\\s*(201|HttpStatus\\s*\\.\\s*CREATED)\\s*\\))","no":false,"str":false,"ok":"returns 201","bad":"The response should say that something was created."}]},{"type":"classify","success":"You matched proof to each change.","items":[{"id":"i0","answer":"@WebMvcTest"},{"id":"i1","answer":"Plain unit test"},{"id":"i2","answer":"@DataJpaTest"},{"id":"i3","answer":"@SpringBootTest with security test support"}]},{"type":"choice","predict":false,"correct":"a","confidence":true,"why":{"a":"Right. This closes broken object level authorization, and the test proves it.","b":"That adds leak and lazy loading risks, and the access problem remains.","c":"Every customer has that role, so they can still read each other's bookings.","d":"That makes stolen tokens worse, and it does not touch access."}}]};
 (() => {
   'use strict';
   var root = document.documentElement;
@@ -413,7 +475,7 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
     var answered = state.filter(function (s) { return s.settled; }).length;
     var credited = state.filter(function (s) { return s.credit > 0; }).length;
     var right = state.filter(function (s) { return s.grade > 0; }).length;
-    progress.textContent = answered + ' of ' + total + ' activities answered, ' + credited + ' earned credit, ' + right + ' correct';
+    progress.textContent = answered + ' of ' + total + ' activities answered, ' + credited + ' done';
     segments.forEach(function (seg, i) {
       seg.classList.toggle('is-done', state[i].completed);
       seg.classList.toggle('is-settled', state[i].settled && !state[i].completed);
@@ -426,8 +488,8 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
     if (recap) recap.hidden = !everSettled;
     var score = el('pep-recap-score');
     if (score) score.textContent = credited === total
-      ? 'Topic complete: all ' + total + ' activities earned credit, and ' + right + ' were correct.'
-      : 'Every activity is answered, but this topic is not complete: ' + credited + ' of ' + total + ' activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.';
+      ? 'Topic complete: all ' + total + ' activities are done.'
+      : 'Every activity is answered, but this topic is not complete yet: ' + credited + ' of ' + total + ' activities are done. Open an activity that did not pass and use Restart activity to try it again.';
   }
   function render(number, mode, focus) {
     if (typeof number !== 'number' || number !== number || number < 1 || number > total || number > unlocked) return false;
@@ -496,9 +558,9 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
     if (result.status === 'incomplete') { setFeedback(n, 'warning', '<strong>Not checked yet.</strong> ' + result.msg); return; }
     s.attempts += 1;
     if (result.status === 'right') { settle(n, 1, 'success', '<strong>Correct.</strong> ' + result.msg, a); return; }
-    if (s.attempts >= 2) { settle(n, 0, 'danger', '<strong>Answered and settled, not correct.</strong> ' + result.settled + (a.predict ? ' Your prediction is recorded.' : n === total ? ' No credit earned. The recap is below, or use Restart activity to try again.' : ' No credit earned. You can continue, or use Restart activity to try again.'), a); return; }
+    if (s.attempts >= 2) { settle(n, 0, result.near ? 'warning' : 'danger', (result.near ? '<strong>Almost: not passed this time.</strong> ' : '<strong>Not passed this time.</strong> ') + result.settled + (a.predict ? ' Your prediction is saved.' : n === total ? ' The recap is below, or use Restart activity to try again.' : ' You can continue, or use Restart activity to try again.'), a); return; }
     reflect(n);
-    setFeedback(n, 'danger', '<strong>Try again.</strong> ' + result.msg + ' You have one more attempt.');
+    setFeedback(n, result.near ? 'warning' : 'danger', (result.near ? '<strong>Almost.</strong> ' : '<strong>Try again.</strong> ') + result.msg + ' You have one more attempt.');
   }
   var check = {
     choice: function (n, a) {
@@ -506,7 +568,8 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
       if (!chosen) return { status: 'incomplete', msg: 'Choose one option first.' };
       if (a.confidence && !document.querySelector('input[name="a' + n + '-conf"]:checked')) return { status: 'incomplete', msg: 'Rate how sure you are first, so the feedback can tell you whether your confidence matched.' };
       var conf = document.querySelector('input[name="a' + n + '-conf"]:checked');
-      var note = conf ? ' You said: ' + conf.value + '.' : '';
+      var hit = chosen.value === a.correct, level = conf ? conf.value : '';
+      var note = !conf ? '' : hit ? (level === 'guessing' ? ' You were guessing, so read why this is right below and make the reason your own.' : ' Your confidence matched your answer.') : (level === 'certain' ? ' You were certain, so something in the teaching on this activity differs from what you expected: worth a second look.' : level === 'fairly sure' ? ' You were fairly sure; the teaching on this activity shows what to check.' : ' You were guessing, so the teaching on this activity is the place to look.');
       var msg = a.why[chosen.value] + note;
       if (chosen.value === a.correct) return { status: 'right', msg: msg };
       return { status: 'wrong', msg: msg, settled: msg + ' The correct answer and every explanation are below.' };
@@ -555,6 +618,7 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
       var bad = results.filter(function (r) { return !r.ok; });
       problems(n, a, bad.map(function (r) { return { kind: 'error', msg: r.rule.bad }; }), results);
       if (!bad.length) return { status: 'right', msg: a.success };
+      if (bad.length === 1 && results.length > 2) return { status: 'wrong', near: true, msg: 'One requirement is left: ' + bad[0].rule.bad + ' The Problems tab shows it.', settled: 'One requirement was not met: ' + bad[0].rule.bad + ' Compare that part of your code with the teaching on this activity.' };
       return { status: 'wrong', msg: 'The Problems tab lists ' + bad.length + ' requirement' + (bad.length > 1 ? 's' : '') + ' still to meet.', settled: 'These requirements were not met: ' + bad.map(function (r) { return r.rule.bad; }).join(' ') + ' Compare your code with the task and the teaching on this activity.' };
     }
   };
@@ -726,6 +790,57 @@ var PEP_CONFIG = {"activities":[{"type":"choice","predict":true,"correct":"a","c
   });
   var requested = hashNumber(location.hash);
   render(requested <= unlocked ? requested : 1, 'replace', false);
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
 })();
 </script>
 </body>

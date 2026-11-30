@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Comparing sessions and tokens is new here, so guess; the next activity explains.
+
 An admin discovers a stolen account and wants it logged out now. API A uses server-side sessions. API B uses self-contained JWTs that are valid for 24 hours, with no extra checks.
 
 | Topic | Session cookie | JWT |
@@ -29,7 +31,7 @@ You are building a public mobile app talking to several independent backend serv
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Sessions keep state on the server and revoke easily; JWTs carry signed claims and verify with a key.
 - Browsers send cookies automatically, which is why CSRF matters; bearer headers are added by code.
@@ -56,7 +58,7 @@ Printed alternative: Cookie with no SameSite: the cross-site request carries it.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html
 - https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
@@ -72,8 +74,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. With sessions, the server holds the state, so it can revoke it.
-- **B. Not this one:** Newer is not the point. A valid signed token keeps working until it expires unless you add a server check.
+- **A. Not this one:** Newer is not the point. A valid signed token keeps working until it expires unless you add a server check.
+- **B. Correct answer:** Right. With sessions, the server holds the state, so it can revoke it.
 - **C. Not this one:** A plain JWT check verifies signature and expiry. It holds no revocation information by itself.
 - **D. Not this one:** Server-side session deletion works regardless of the client.
 
@@ -94,7 +96,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. This client and topology match that design, and the trade-off on revocation is handled.
-- **B. Not this one:** Other services could not see those sessions.
-- **C. Not this one:** A stolen token would then work forever.
+- **A. Not this one:** Other services could not see those sessions.
+- **B. Not this one:** A stolen token would then work forever.
+- **C. Correct answer:** Right. This client and topology match that design, and the trade-off on revocation is handled.
 - **D. Not this one:** That spreads the password to every service.

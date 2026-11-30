@@ -7,6 +7,8 @@
 
 ## Teaching
 
+Recall this from the module before you check.
+
 This review uses no new material. Picture a request: `POST /workshops/3/bookings` with a bearer token and a JSON body.
 
 Where does each defect belong, and which tool shows it?
@@ -19,7 +21,7 @@ A new endpoint must let a customer read their own booking. It has no tests yet, 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 5 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 5 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Security, then controller and validation, then service, then repository; errors map at the edge.
 - Keep DTOs at the boundary and rules in the service, and read SQL logs for surprises.
@@ -51,7 +53,7 @@ Next step: Does the proof need security, web, persistence or just one class?
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
@@ -66,9 +68,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Security runs before the controller, validation at binding, and rules and data below that.
-- **B. Not this one:** That is reversed. A request enters at the web edge.
-- **C. Not this one:** Security filters run before the controller is reached.
+- **A. Not this one:** That is reversed. A request enters at the web edge.
+- **B. Not this one:** Security filters run before the controller is reached.
+- **C. Correct answer:** Right. Security runs before the controller, validation at binding, and rules and data below that.
 - **D. Not this one:** The service is called from the controller.
 
 ### drag
@@ -97,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. This closes broken object level authorization, and the test proves it.
-- **B. Not this one:** That adds leak and lazy loading risks, and the access problem remains.
+- **A. Not this one:** That adds leak and lazy loading risks, and the access problem remains.
+- **B. Correct answer:** Right. This closes broken object level authorization, and the test proves it.
 - **C. Not this one:** Every customer has that role, so they can still read each other's bookings.
 - **D. Not this one:** That makes stolen tokens worse, and it does not touch access.

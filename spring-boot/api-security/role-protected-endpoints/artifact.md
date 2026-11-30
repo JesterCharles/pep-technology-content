@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Access control is new here, so guess; the next activity explains.
+
 A rule says `POST /workshops/**` requires role ADMIN, and everything else needs authentication. Two calls are made: one with no token, and one with a valid USER token.
 
 A `SecurityFilterChain` bean states the rules, in order. The first match wins, so put specific rules first, and `anyRequest` last.
@@ -46,7 +48,7 @@ A rule list has `.anyRequest().authenticated()` first, followed by `.requestMatc
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `authorizeHttpRequests` rules match in order, ending with `anyRequest`.
 - 401 means not authenticated; 403 means authenticated but not allowed.
@@ -72,7 +74,7 @@ Printed alternative: Complete both tests: 401 for anonymous, and 403 for a reque
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-security/reference/servlet/architecture.html
 - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
@@ -102,7 +104,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Later rules could never match, so it fails fast.
-- **B. Not this one:** The order is the order you write. It is not sorted for you.
-- **C. Not this one:** This configuration does not start at all.
-- **D. Not this one:** No rule says that.
+- **A. Not this one:** The order is the order you write. It is not sorted for you.
+- **B. Not this one:** This configuration does not start at all.
+- **C. Not this one:** No rule says that.
+- **D. Correct answer:** Right. Later rules could never match, so it fails fast.

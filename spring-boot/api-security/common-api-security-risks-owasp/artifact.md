@@ -8,6 +8,8 @@
 
 ## Teaching
 
+The OWASP API list is new here, so guess; the next activity explains.
+
 `GET /orders/1042` returns any order to any logged-in user. The handler checks only that the caller has a valid token. A user changes the number in the URL, and sees someone else's order.
 
 The OWASP API Security Top 10 2023 lists common API risks. For this course, focus on three:
@@ -33,7 +35,7 @@ A team has added `hasRole("USER")` to `GET /orders/**` and believes this closes 
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - API1, API2 and API5 are three risks to watch in this API.
 - Object level checks need the record and the caller; a role check is not enough.
@@ -60,7 +62,7 @@ Printed alternative: Use findByIdAndOwner with the id and owner, and keep raisin
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://api-security.owasp.org/
 - https://api-security.owasp.org/editions/2023/en/0x11-t10/
@@ -71,10 +73,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. This is broken object level authorization (API1), the top risk on the OWASP API list.
-- **B. Not this one:** The token is valid. The check that it does not make is the problem.
-- **C. Not this one:** Rate limits slow scraping, but one request here already leaks data.
-- **D. Not this one:** HTTPS protects the transport. The user is authorized by no rule here.
+- **A. Not this one:** The token is valid. The check that it does not make is the problem.
+- **B. Not this one:** Rate limits slow scraping, but one request here already leaks data.
+- **C. Not this one:** HTTPS protects the transport. The user is authorized by no rule here.
+- **D. Correct answer:** Right. This is broken object level authorization (API1), the top risk on the OWASP API list.
 
 ### drag
 
