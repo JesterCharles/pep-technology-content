@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Status control is new here, so guess; the next activity explains.
+
 This handler creates a workshop:
 
 ```
@@ -28,7 +30,7 @@ ResponseEntity.notFound().build()   // 404
 
 A `Location` header on 201 tells the client where the new resource lives. Build it from the new id, for example `URI.create("/workshops/" + saved.id())`.
 
-Pick the status from what happened, not from what is convenient:
+Pick the status by what happened:
 
 | Outcome | Status |
 | --- | --- |
@@ -42,9 +44,11 @@ A 200 whose body says `error` hides failure from clients, proxies and monitoring
 
 A handler runs: `return ResponseEntity.status(HttpStatus.ACCEPTED).header("X-Queue", "bulk").body("queued");`
 
+`HttpStatus.ACCEPTED` is 202: the request was accepted to finish later.
+
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - A plain return defaults to 200; use `ResponseEntity` to vary status and headers.
 - 201 pairs with `Location`; 204 and 404 usually use `.build()` with no body.
@@ -54,13 +58,13 @@ Every activity is answered, but this topic is not complete: 0 of 4 activities ea
 
 Where to act: Start at the `___` in `create`.
 
-Next step: Which factory on `ResponseEntity` takes a URI? It still needs a body after that.
+Next step: Which `ResponseEntity` method takes a URI? It still needs a body after that.
 
 Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Move on to `remove`.
 
-Next step: Both branches return no body, so each factory needs a call that finishes the response.
+Next step: Both branches return no body, so each one needs a call that finishes the response.
 
 Printed alternative: Replace each placeholder with a `ResponseEntity` expression: 404 when nothing was found and 200 with the found workshop, 201 with the location and body, 204 for a delete that succeeded, and 404 for one that found nothing. Starter file: `WorkshopController.java`.
 
@@ -72,7 +76,7 @@ Next step: Ask who needs to act next: a success, a client mistake or a missing r
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
@@ -107,7 +111,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Each builder call sets one part of the response.
-- **B. Not this one:** The status was set explicitly first, and `.body` does not reset it.
-- **C. Not this one:** A builder can chain headers and then a body.
+- **A. Not this one:** The status was set explicitly first, and `.body` does not reset it.
+- **B. Not this one:** A builder can chain headers and then a body.
+- **C. Correct answer:** Right. Each builder call sets one part of the response.
 - **D. Not this one:** Custom headers are sent to the client.

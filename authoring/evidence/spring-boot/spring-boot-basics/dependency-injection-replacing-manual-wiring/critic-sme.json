@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-basics-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+  "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c",
+  "artifactHashes": {
+    "artifact.html": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+  },
+  "findings": [
+    {
+      "id": "C2S-BAS-di-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[0])"
+      },
+      "claim": "Check rejects correct Java: rule @RestController\\s+(public\\s+)?class WorkshopController fails \"@RestController on the class\" for valid controllers that (a) add a class-level mapping, \"@RestController\\n@RequestMapping(\\\"/workshops\\\")\\nclass WorkshopController { ... }\", or (b) declare the class final, \"@RestController\\npublic final class WorkshopController { ... }\". Both were run through the page's own normalize/rule logic and rejected. The rest-controllers page in this module already accepts interleaved annotations, so the two pages disagree.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-requestmapping.html",
+          "section": "Mapping Requests > @RequestMapping: \"You can use it at the class level to express shared mappings\"",
+          "retrievedAt": "2026-11-30T15:15:10Z",
+          "textSha256": "44725c3fc291279ce445dcb24d5cdf6e7d397b3ca1d1101261bc371de8357104"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.1.1.2 final Classes; 8.4.1 Formal Parameters (VariableModifier final); 8.8.9 Default Constructor (\"If a class contains no constructor declarations, then a default constructor is implicitly declared\")",
+          "retrievedAt": "2026-11-30T15:06:34Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        }
+      ],
+      "recommendation": "Use the rest-controllers form: @RestController\\s+(@\\w+(\\s*\\([^)]*\\))?\\s+)*(public\\s+)?(final\\s+)?class WorkshopController.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2S-BAS-di-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-2 #a2-editor (PEP_CONFIG activities[1].rules[2])"
+      },
+      "claim": "Check rejects correct Java: the constructor rule requires the assignment to end in a bare identifier (=\\s*\\w+\\s*;), so the common defensive form \"WorkshopController(WorkshopService service) { this.service = Objects.requireNonNull(service); }\" fails \"No constructor receives the service and assigns the field.\" (verified with the page's rule logic).",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html",
+          "section": "Method Summary: requireNonNull(T obj)",
+          "retrievedAt": "2026-11-30T15:15:18Z",
+          "textSha256": "720ab9cb93fa523a53e668623757402710d9dde4d0cccbca5870e63aab3f45d9"
+        }
+      ],
+      "recommendation": "Require only that the parameter is assigned: WorkshopController\\s*\\(\\s*(final\\s+)?WorkshopService\\s+(\\w+)\\s*\\)\\s*\\{[^}]*=[^;]*\\b\\2\\b[^;]*;",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2S-BAS-di-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-4 #a4-editor (PEP_CONFIG activities[3].parts[0].output)"
+      },
+      "claim": "Simulator fidelity: after the learner's constructor-injected test passes, Output says \"Same test against the field-injected WorkshopController: FAILED java.lang.NullPointerException ... because \\\"this.service\\\" is null\". The same test calls new WorkshopController(new FakeWorkshopService()); a field-injected class with no declared constructor has only the implicit no-argument default constructor, so that test does not compile at all. The NullPointerException belongs to a different test that calls new WorkshopController() and then list(). The Consequence field and the \"chain\" explanation rest on this line.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.1.1.2 final Classes; 8.4.1 Formal Parameters (VariableModifier final); 8.8.9 Default Constructor (\"If a class contains no constructor declarations, then a default constructor is implicitly declared\")",
+          "retrievedAt": "2026-11-30T15:06:34Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        }
+      ],
+      "recommendation": "Reword the second half of the output to \"A test that builds the field-injected WorkshopController with new WorkshopController() and calls list():\" followed by the same FAILED line; the Consequence regex is unaffected.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2S-BAS-di-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-3 #a3-model (PEP_CONFIG activities[2].model)"
+      },
+      "claim": "Simulator fidelity: with Beans present = \"Only InMemoryWorkshopRepository\" and Resolution = \"@Qualifier naming the JPA bean\", the model prints \"Started WorkshopsApplication / WorkshopService received: InMemoryWorkshopRepository\". A qualifier at the injection point narrows the candidates to the named bean; with that bean absent, the required dependency cannot be satisfied and startup fails. The simulator teaches that a qualifier naming a missing bean is harmless.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/autowired-qualifiers.html",
+          "section": "Fine-tuning Annotation-based Autowiring with Qualifiers: qualifier values narrow the set of type matches",
+          "retrievedAt": "2026-11-30T15:15:18Z",
+          "textSha256": "56b22bb007e348cc2a45dbf200d335b492bb07814cbd2c25cf1102a6cba04c11"
+        }
+      ],
+      "recommendation": "In model, return the \"required a bean of type WorkshopRepository that could not be found\" failure when s.fix === 'qualifier' and s.beans is not 'jpa' or 'both' (one extra condition).",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    }
+  ]
+}

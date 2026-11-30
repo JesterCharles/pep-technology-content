@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-basics-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+  "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916",
+  "artifactHashes": {
+    "artifact.html": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+  },
+  "findings": [
+    {
+      "id": "C2E-BAS-beans-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching], #a2-code"
+      },
+      "claim": "C1 and E3 (a check that rejects correct code; practice-feedback-policy 1.1; verified): step 1 asks for \"the system UTC clock\", but neither the reading column nor any prerequisite shows `Clock.systemUTC()`. The worked example returns `new SecureRandom()`. Only the failure message \"The method does not return Clock.systemUTC().\" tells the learner the expression. The equivalent `return Clock.system(ZoneOffset.UTC);`, which a learner who looks up `java.time.Clock` may well write, is rejected by rule 3.",
+      "evidence": [],
+      "recommendation": "Name the factory in the task step, in about the same number of words (the worst path is 15.00): change \"A `java.time.Clock` that is the system UTC clock\" to \"A `java.time.Clock` from `Clock.systemUTC()`\". Widen rule 3 to `return\\s+(java\\.time\\.)?Clock\\.(systemUTC\\(\\)|system\\(\\s*(java\\.time\\.)?(ZoneOffset\\.UTC|ZoneId\\.of\\(\\s*\"(UTC|Z)\"\\s*\\))\\s*\\))`.",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2E-BAS-beans-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-4 #a4-code"
+      },
+      "claim": "E3 (check rejects correct code; practice-feedback-policy 1.1; verified): the minimal fix that keeps the starter's name, `@Service class CartService { String greeting(String currentUser) { return \"Hello \" + currentUser; } }`, stores no state but fails the `\\bcurrentUser\\b` ban with \"The class still stores the current user.\" That text is false for this code and points at the topic's core idea in a way that will confuse a learner who got it right.",
+      "evidence": [],
+      "recommendation": "Replace the name ban with a field-declaration ban, for example `class\\s+CartService\\s*\\{[^}]*?\\b(private\\s+)?(final\\s+)?String\\s+\\w+\\s*;` with `no: true`. The existing `this.x =` ban already catches writes.",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2E-BAS-beans-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Workflow 2.3 (semantic answer disclosure): the teaching sentence \"Two requests reach the one shared `CartService` in the editor at once\" states the graded diagnosis (option A, \"Requests share one instance\") and rules out option D (\"each request gets its own new `CartService` instance\"). Task step 1, \"keep no per-request state: drop the stored user\", repeats it. The MCQ becomes recognition, not the retrieval of Activity 3's scope rule.",
+      "evidence": [],
+      "recommendation": "Remove \"the one shared\" from the teaching (\"Two requests reach `CartService` at once: ...\"), and shorten step 1 to \"In the editor, make `greeting` correct for both requests.\" Both changes remove words (about 8 in all), which also pays for the card rewording in C2E-BAS-beans-04.",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2E-BAS-beans-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#on-the-job-2 ~ [data-pep-fit-good], #on-the-job-2 ~ [data-pep-fit-boundary]"
+      },
+      "claim": "A2/G4/B1: the Use it when row (\"Annotate your own classes; use a `@Bean` method for library classes\") and the Choose something else when row (\"Your class needs no special setup; annotate it, since a `@Bean` method only adds indirection\") say the same thing, so the boundary names no situation for the alternative. \"indirection\" is undefined jargon, and the rule 5 failure text repeats it.",
+      "evidence": [],
+      "recommendation": "Use it when: \"The class is yours and Spring can build it; annotate it.\" Choose something else when: \"The class comes from a library or needs setup code; write a `@Bean` method instead.\" That is 26 words against the current 27, so it is word-neutral at the 15.00 worst path. In rule 5's message, replace \"only adds indirection\" with \"is not needed for a class you can annotate\".",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2E-BAS-beans-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#task-3 [data-pep-hint], #task-4"
+      },
+      "claim": "D5: the Activity 3 hint target \"Change one control at a time and read the output.\" repeats the task line \"Change one control at a time, read the output\" word for word. Activity 4, an editor with six structural rules that can stall, has no hint at all.",
+      "evidence": [],
+      "recommendation": "Activity 3 hint target: \"Where to act: the second output line, about which user each request reads.\" Add one hint to `#task-4`, for example: \"Where to act: the `start` and `greeting` methods. Next step: if `greeting` receives the user, nothing needs to remember it between calls.\"",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    },
+    {
+      "id": "C2E-BAS-beans-06",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/beans-and-bean-scopes/artifact.html",
+        "selector": "#a3-model[aria-label]"
+      },
+      "claim": "B4: `aria-label=\"Simulated model output\"` uses \"model\" for the page's simulator, which feedback policy section 1.2 lists as grader vocabulary, including in `aria-label`.",
+      "evidence": [],
+      "recommendation": "Rename it to `aria-label=\"Simulated request output\"`.",
+      "reviewedSha256": "952f6e74262eaf16d7790ea1a505518b39d933d18088677c367a6ca2bb53c916"
+    }
+  ]
+}

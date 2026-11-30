@@ -8,7 +8,11 @@
 
 ## Teaching
 
+Bean scopes are new here, so guess; the next activities explain.
+
 `ClockService` is a Spring bean with no scope settings. Two different controllers each receive it in their constructors, and each logs `System.identityHashCode(clockService)`.
+
+`identityHashCode` is equal only for the same object.
 
 Stereotype plus scanning: add `@Component`, `@Service`, `@Repository` or `@RestController` to a class you own. Component scanning finds it.
 
@@ -26,15 +30,13 @@ The method name becomes the default bean name, and the return type is what other
 
 Singleton is the default: one instance per container, shared by every injection and every concurrent request. Prototype gives a new instance each time the bean is requested from the container.
 
-A prototype injected into a singleton is created once, when the singleton is built. It does not renew per call.
-
 Because singletons are shared, instance fields act as shared memory. Two requests running at once can overwrite each other, so keep per-request data in local variables or parameters.
 
-A code review finds the `CartService` shown in the editor below. Two requests reach the one shared instance at once: A starts with alice, B starts with bob, and A's greeting then says Hello bob.
+Two requests reach `CartService` in the editor at once: A starts with alice, B with bob, and A's greeting then says Hello bob.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Stereotypes register your classes; `@Bean` methods register objects you cannot annotate.
 - Singleton is the default, with one shared instance per container.
@@ -48,18 +50,22 @@ Next step: You cannot put `@Service` on `Clock`, because you do not own that cla
 
 Printed alternative: Register a `Clock` bean with a method in a configuration class, because `Clock` is a class you do not own. Register `PriceFormatter`, a class you own, with a stereotype annotation so component scanning finds it. Starter file: `TimeConfig.java`.
 
-Where to act: Change one control at a time and read the output.
+Where to act: The second output line, about which user each request reads.
 
 Next step: Look at what happens to the username when the data is held in an instance field.
 
-Printed alternative: Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections.
+Printed alternative: Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
+
+Where to act: The `start` and `greeting` methods.
+
+Next step: If `greeting` receives the user, nothing needs to remember it between calls.
 
 - `@Scope("prototype")` asks for a new instance per container lookup.
 - A prototype injected into a singleton is created only once.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
 - https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
@@ -72,8 +78,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Singleton is the default scope: one shared instance per container.
-- **B. Not this one:** That describes prototype scope, which you must ask for.
+- **A. Not this one:** That describes prototype scope, which you must ask for.
+- **B. Correct answer:** Right. Singleton is the default scope: one shared instance per container.
 - **C. Not this one:** That is closer to request scope, which you must also ask for.
 - **D. Not this one:** A bean is an ordinary object with an identity.
 
@@ -83,7 +89,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 ### explore
 
-**Printed alternative:** Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections.
+**Printed alternative:** Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
 
 ### terminal
 

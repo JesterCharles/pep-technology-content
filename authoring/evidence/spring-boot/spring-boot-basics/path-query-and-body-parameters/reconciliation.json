@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-basics-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 0d91ebb9)",
+  "reviewedPath": "spring-boot/spring-boot-basics/path-query-and-body-parameters/artifact.html",
+  "reviewedSha256": "25375fb519f64c590382627770d6e7ea6aafc21cd386c07b4a49058bbf23d888",
+  "decisions": [
+    {
+      "findingId": "C2E-BAS-pq-01",
+      "decision": "accept",
+      "rationale": "True and verified (reconciler-work/pq.cases.json): '@RequestParam(required = true) int min' gets a near-miss, '@RequestParam(name = \"min\", required = true) final Integer min' fails, and '@RequestParam(required = false) final String sort' and 'final Optional<String> sort' get near-misses, all with false reasons. The task says 'a required query parameter', so writing required = true is a natural correct form (html-artifact-contract.md section 5 'Good-enough practice checks' (on main; it postdates this worktree) rule 1). Same defects as C2S-BAS-params-01; both ids get this one fix. Fix: rules[2].re '\\bseats\\s*\\([^{]*@RequestParam(\\s*\\((?![^)]*(required\\s*=\\s*false|defaultValue))[^)]*\\))?\\s+(final\\s+)?(int|Integer)\\s+min\\b'; rules[3].re '\\bseats\\s*\\([^{]*@RequestParam\\s*(\\([^)]*(required\\s*=\\s*false|defaultValue\\s*=)[^)]*\\)\\s+(final\\s+)?String|(\\([^)]*\\))?\\s*(final\\s+)?Optional\\s*<\\s*String\\s*>)\\s+sort\\b'. Verified on a patched copy (reconciler-work/pq.patch.json): before 4 of 9 cases wrong, after all 9 right. Must pass: the taught form, required = true, name + required with final Integer, final String sort with required = false or defaultValue, final Optional<String>; must fail: min made optional with required = false, min with defaultValue, sort left required, id bound with @RequestParam."
+    },
+    {
+      "findingId": "C2E-BAS-pq-02",
+      "decision": "accept",
+      "rationale": "True (C1, starred; a graded fact not in any reading column). Activity 4 (graded, with confidence) and objective o2 turn on 'a missing required @RequestParam gives 400', but the teaching says only 'It is required by default'; the 400 appears only in Activity 2's post-task 'What the requirements protect' block, which is collapsed with Activity 2 when Activity 4 is open. Fix: extend the Activity 2 bullet to 'It is required by default: if it is missing, Spring answers 400 before your method runs, and required = false or defaultValue relaxes that.' (about 10 words; worst path 13.67 has room); mirror in artifact.md."
+    },
+    {
+      "findingId": "C2E-BAS-pq-03",
+      "decision": "accept",
+      "rationale": "True (D5 and semantic disclosure). The hint step restates the teaching's three-way rule, and two row legends reuse its keywords ('A filter that...', 'A page number for a listing'), so sorting them is keyword matching. Fix: legends 'Only workshops that still have free seats' (for the filter row) and 'Show the second screen of results' (for the page row), with the same text in the answer-and-reason list and any static alternative; hint step 'Ask whether the request would still point at the same thing if you removed this value.' Keys and order are unchanged; the legends are about the same length."
+    },
+    {
+      "findingId": "C2S-BAS-params-01",
+      "decision": "accept",
+      "rationale": "Same defects as C2E-BAS-pq-01 (final refused on sort; required = true and name + required refused on min), decided the same way. Fix: the single change to rules[2] and rules[3] recorded under C2E-BAS-pq-01. Its min rule is the SME's negative-lookahead form, and the sort rule adds '(final\\s+)?' before both String and Optional. It was run with the same nine cases."
+    }
+  ]
+}

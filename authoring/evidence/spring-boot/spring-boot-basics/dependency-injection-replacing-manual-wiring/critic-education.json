@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-basics-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+  "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c",
+  "artifactHashes": {
+    "artifact.html": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+  },
+  "findings": [
+    {
+      "id": "C2E-BAS-di-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E3 (check rejects correct code; practice-feedback-policy 1.1; verified with the page's own normalize and rule logic): (1) `@RestController @RequestMapping(\"/workshops\") class WorkshopController { ... }` fails rule 1, \"The class is not marked as a REST controller.\", because the regex requires `class` immediately after `@RestController`. (2) A constructor body `this.service = Objects.requireNonNull(service);` fails rule 3, \"No constructor receives the service and assigns the field.\", because the regex requires `= identifier;`.",
+      "evidence": [],
+      "recommendation": "Rule 1: `@RestController\\s+(@\\w+(\\s*\\([^)]*\\))?\\s+)*(public\\s+)?(final\\s+)?class WorkshopController` (the form the rest-controllers page already uses). Rule 3: relax the assignment tail to `(this\\.)?\\w+\\s*=\\s*[^;]*\\b\\w+\\b[^;]*;`, or at least accept `Objects.requireNonNull(\\w+)`.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2E-BAS-di-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-4 #a4-code"
+      },
+      "claim": "E3 (check rejects correct code; practice-feedback-policy 1.1; verified): declaring the fake as a test field, `class WorkshopControllerTest { private final WorkshopService fake = new FakeWorkshopService(); @Test void listsWorkshopsWithoutSpring() { WorkshopController controller = new WorkshopController(fake); ... } }`, is a common and correct test layout. It fails with \"Keep the @Test method listsWorkshopsWithoutSpring from the starter.\", because the rule requires `@Test` to follow `class WorkshopControllerTest {` directly. The message also sends the learner to the wrong place.",
+      "evidence": [],
+      "recommendation": "Loosen the rule to `@Test\\s+void\\s+listsWorkshopsWithoutSpring\\s*\\(\\s*\\)\\s*\\{` (drop the class-opening prefix), or add one starter line saying fakes are created inside the method.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2E-BAS-di-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching], #on-the-job-3 ~ [data-pep-fit-interview]"
+      },
+      "claim": "B1/C1: \"field injection\" is the contrast that Activity 4 and objective o3 turn on (\"A class uses field injection with `@Autowired`\", lead \"a field-injected class\", the In interviews row \"constructor injection over field injection\"). It is never shown or defined. The page shows only constructor injection, and the one mention of `@Autowired` says it is not needed. The learner cannot picture the class the colleague cannot test.",
+      "evidence": [],
+      "recommendation": "Replace the Activity 4 teaching sentence with a two-line example: \"Field injection: Spring sets a field directly, `@Autowired private ReportRepository repo;`, so no constructor takes it.\" To stay within the 15-minute budget (worst path 14.99), cut \"A startup failure is good news: the mistake is found before any learner or customer sends a request.\" from Activity 3.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2E-BAS-di-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-4 #a4-check, #a4-feedback"
+      },
+      "claim": "D1/E1/D5: one Check answer button grades the choice, the editor and the Consequence field together. If the test code still fails a rule and Consequence is empty, the record part returns \"incomplete\" first, so the feedback reads \"Not checked yet. Consequence: fill in every finding first.\" But the learner cannot fill Consequence until the code passes, because the exception appears in Output only then. The Problems tab and the editor status still list the failing rule; only the feedback line names the wrong next step. The editor part, which can stall, also has no hint.",
+      "evidence": [],
+      "recommendation": "Give the editor its own Run button, as in Activity 2, so code problems get their own feedback, and keep Check answer for the choice plus Consequence. If that is not possible, change the record's incomplete text to \"Consequence: make the test meet every requirement first; the exception then appears in Output.\" Add one hint inside `#task-4`, for example: \"Where to act: the `___` line. Next step: the constructor you wrote in Activity 2 is how the fake gets in.\"",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2E-BAS-di-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#activity-3 #a3-feedback"
+      },
+      "claim": "E1: the nudge \"Read the startup output: it names what is missing or ambiguous.\" is the only wrong-attempt message. For the wrong settings \"Only InMemoryWorkshopRepository\" and \"Both repositories\" with \"@Primary on InMemoryWorkshopRepository\", the output shows a successful start (\"WorkshopService received: InMemoryWorkshopRepository\"), so nothing is missing or ambiguous and the nudge does not say what to do next.",
+      "evidence": [],
+      "recommendation": "Use a nudge that covers both failure shapes: \"Read the last output line: if startup failed, it names what is missing or ambiguous; if it started, check which repository the service received.\"",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    },
+    {
+      "id": "C2E-BAS-di-06",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-boot-basics/dependency-injection-replacing-manual-wiring/artifact.html",
+        "selector": "#a3-model[aria-label]"
+      },
+      "claim": "B4: the explore output region carries `aria-label=\"Simulated model output\"`. The feedback policy (section 1.2) names `aria-label` text and \"the model\" meaning the page's simulator as grader vocabulary. This is page markup, not a versioned component.",
+      "evidence": [],
+      "recommendation": "Rename it to `aria-label=\"Simulated startup output\"`.",
+      "reviewedSha256": "5372a47538c780dce6fb24605f545a6e857fc75fd6ddb8512af8af0932ebc16c"
+    }
+  ]
+}

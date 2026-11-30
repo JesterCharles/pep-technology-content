@@ -8,6 +8,8 @@
 
 ## Teaching
 
+OpenAPI documents describe HTTP APIs; you have not read one, so guess.
+
 An OpenAPI document contains this fragment:
 
 ```
@@ -15,9 +17,7 @@ paths:
   /workshops/{id}:
     get:
       parameters:
-        - name: id
-          in: path
-          required: true
+        - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
         "200": { description: found }
         "404": { description: missing }
@@ -35,23 +35,17 @@ requestBody:
         $ref: "#/components/schemas/NewWorkshop"
 ```
 
-The third-party `springdoc-openapi` library generates the document from your controllers and serves Swagger UI. Pin the version its compatibility table lists for your Boot line: 3.1.x to 3.2.x for Spring Boot 4.1. The `-webmvc-ui` starter serves the document and the UI; the `-webmvc-api` starter serves only the document.
+The third-party `springdoc-openapi` library generates the document from your controllers and serves Swagger UI. Pin the version its compatibility table lists for your Boot line: 3.0.x for Spring Boot 4.0, and 3.1.x to 3.2.x for 4.1. The `-webmvc-ui` starter serves the document and the UI; the `-webmvc-api` starter serves only the document.
 
-```
-<dependency>
-  <groupId>org.springdoc</groupId>
-  <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-  <version>3.2.0</version>
-</dependency>
-```
+A Spring MVC app on Boot 4.0 adds `org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0` (group:artifact:version).
 
-The document is at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`, where Try it out and Execute send a real request and show its response beside the documented ones.
+The document is at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`, where Try it out and Execute send a real request and show its response beside the documented ones. This controller declares its 404 with an `@ApiResponse` annotation, so the generated document lists it.
 
 Swagger UI documents `POST /workshops` as returning 201. You press Try it out with valid input and see 200.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Read an operation by path, then method, then parameters, body and responses.
 - springdoc serves `/v3/api-docs` and Swagger UI locally.
@@ -61,7 +55,7 @@ Every activity is answered, but this topic is not complete: 0 of 4 activities ea
 
 Where to act: Use the teaching panel to find each section name.
 
-Next step: Decide whether the question is about input, output or a JSON shape.
+Next step: Decide whether the question is about a value in the URL, the request body, the possible status codes or the fields of a named type.
 
 Where to act: Start with the dependency list above the Swagger UI panel.
 
@@ -73,7 +67,7 @@ Printed alternative: With `springdoc-openapi-starter-webmvc-ui:3.2.0` on the cla
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://springdoc.org/
 - https://swagger.io/specification/
@@ -86,17 +80,17 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. An OpenAPI document describes operations, parameters and responses.
-- **B. Not this one:** A spec describes the HTTP contract, not the implementation.
-- **C. Not this one:** OpenAPI describes the API. It says nothing about storage.
-- **D. Not this one:** A document can drift from behavior, which is why you compare it with actual responses.
+- **A. Not this one:** A spec describes the HTTP contract, not the implementation.
+- **B. Not this one:** OpenAPI describes the API. It says nothing about storage.
+- **C. Not this one:** A document can drift from behavior, which is why you compare it with actual responses.
+- **D. Correct answer:** Right. An OpenAPI document describes operations, parameters and responses.
 
 ### drag
 
 **Answer and reason for each row**
 
 - **Is `min` a required query value?: parameters.** Query and path values are listed in parameters.
-- **What JSON does a create call send?: requestBody.** The operation names the body content type and schema there.
+- **Which body does a create call take?: requestBody.** The operation names the body content type and schema there.
 - **Can this call answer 404?: responses.** Responses are keyed by status code.
 - **Which fields does `NewWorkshop` have?: components/schemas.** The named shape is defined under components.
 

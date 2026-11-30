@@ -4,9 +4,11 @@
 
 - Write a @RestController with @GetMapping and @PostMapping methods that return Java records serialized as JSON
 - Map a Javalin route and handler from Java Foundations to the equivalent Spring MVC controller method and request mapping
-- Send requests to a running controller with curl and match each response to the handler method that produced it
+- Send GET and POST requests to a running controller with curl and read each response
 
 ## Teaching
+
+Spring controllers are new here, so make a guess. The next activity explains the answer.
 
 Your Javalin app has `app.get("/workshops", ctx -> ctx.json(service.all()))`. You write this Spring class instead:
 
@@ -25,11 +27,18 @@ class WorkshopController {
 
 A Java record makes a concise response shape, and Spring serializes its components to JSON fields.
 
+The workshop controller's record and methods:
+
 ```
 record Workshop(long id, String title) {}
+
+@GetMapping("/workshops")
+List<Workshop> all() { return service.all(); }
+@PostMapping("/workshops")
+Workshop add(@RequestBody Workshop workshop) { return service.add(workshop); }
 ```
 
-Compared with Javalin: the route path moves into an annotation, the handler becomes a method, and `ctx.json(value)` becomes `return value`. `@RequestBody` on a parameter reads the JSON request body into that type, like Javalin's `ctx.bodyAsClass`.
+Compared with the Javalin routes from Java Foundations: the route path moves into an annotation, the handler becomes a method, and `ctx.json(value)` becomes `return value`. `@RequestBody` on a parameter reads the JSON request body into that type, like Javalin's `ctx.bodyAsClass`.
 
 A request reaches a handler by method plus path. The same path can have a GET and a POST with different methods.
 
@@ -44,7 +53,7 @@ You port `app.post("/items", ctx -> ctx.json(service.add(ctx.bodyAsClass(Item.cl
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@RestController` plus mapping annotations connect requests to methods.
 - Return values become JSON; records are a concise response shape.
@@ -66,7 +75,7 @@ Printed alternative: Declare the Booking record with its two components, add the
 
 Where to act: Use the command box under the log.
 
-Next step: Your first command needs no method flag; the second needs a method, a content type and a body.
+Next step: Your first command needs no method flag; the second needs a content-type header and a body.
 
 Printed alternative: Run the GET and see the JSON list, then run the POST with its content type and JSON body and see the created workshop.
 
@@ -75,7 +84,7 @@ Printed alternative: Run the GET and see the JSON list, then run the POST with i
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/guides/gs/rest-service/
 - https://docs.spring.io/spring-boot/reference/web/servlet.html
@@ -90,8 +99,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 **Why each option is right or wrong**
 
 - **A. Not this one:** A `@RestController` writes the return value to the response body. It does not choose a view.
-- **B. Correct answer:** Right. The return value is serialized to JSON, and a normal return defaults to 200.
-- **C. Not this one:** Spring writes the returned value for you. There is no context object to call.
+- **B. Not this one:** Spring writes the returned value for you. There is no context object to call.
+- **C. Correct answer:** Right. The return value is serialized to JSON, and a normal return defaults to 200.
 - **D. Not this one:** Spring registers annotated handler methods during startup.
 
 ### terminal
@@ -106,7 +115,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The annotation maps the route, `@RequestBody` replaces `bodyAsClass` and `return` replaces `ctx.json`.
-- **B. Not this one:** The HTTP method must stay POST, and no annotation here reads the JSON body.
+- **A. Not this one:** The HTTP method must stay POST, and no annotation here reads the JSON body.
+- **B. Correct answer:** Right. The annotation maps the route, `@RequestBody` replaces `bodyAsClass` and `return` replaces `ctx.json`.
 - **C. Not this one:** `Context` is a Javalin type, so this method is not the Spring approach.
 - **D. Not this one:** These two annotations have swapped roles.

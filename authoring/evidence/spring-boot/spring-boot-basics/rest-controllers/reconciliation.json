@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-basics-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 0d91ebb9)",
+  "reviewedPath": "spring-boot/spring-boot-basics/rest-controllers/artifact.html",
+  "reviewedSha256": "51258b126aa4b309c9b2d9168b064dc22f27b19d679573100a99c3ccc415e894",
+  "decisions": [
+    {
+      "findingId": "C2E-BAS-rest-01",
+      "decision": "accept",
+      "rationale": "True and verified (reconciler-work/rest.cases.json): 'curl localhost:8080/workshops -i' and 'curl http://localhost:8080/workshops -s' answer 'Not available'. Flags after the URL are a common correct curl form (the critic brief names curl flag order explicitly), so html-artifact-contract.md section 5 'Good-enough practice checks' (on main; it postdates this worktree) rule 2 applies. Fix: set commands[0].re to '^curl( -s| -i| -X GET)* ['\"]?(http://)?localhost:8080/workshops['\"]?( -s| -i| -X GET)*$' (verified on a patched copy, reconciler-work/rest.patch.json); must pass: the taught GET, '-i' before and after the URL, '-s' after a full URL; the POST without a content type must still hit the 415 command, not the post flag."
+    },
+    {
+      "findingId": "C2E-BAS-rest-02",
+      "decision": "accept",
+      "rationale": "True (G3, C1). The task asks for a @GetMapping method returning a list, but Activity 2's reading column shows only the record and the POST method and points at Activity 1's code, which is collapsed into a Done path row while Activity 2 is open. The page is at 14.92, and two code lines cost about 0.13 minutes, so the lead-in cut is mandatory, not optional. Applied with C2E-BAS-rest-03 and C2E-BAS-rest-04 to a patched copy and measured: P50 12.40, worst path 14.90. Fix: add '@GetMapping(\"/workshops\")' and 'List<Workshop> all() { return service.all(); }' between the record and @PostMapping in the Activity 2 code block, and replace the lead-in 'Put this record and this POST method beside the GET method from Activity 1, and the workshop controller is complete:' with 'The workshop controller's record and methods:'; mirror in artifact.md and re-measure minutes."
+    },
+    {
+      "findingId": "C2E-BAS-rest-03",
+      "decision": "accept",
+      "rationale": "True (A2, G4). On a Spring Boot service 'Should this endpoint be an annotated controller method?' has a fixed answer, and its boundary only says to keep using the other framework; the At work row already names the decision a junior actually meets. The new alternative (a new @RestController class) is taught on this page. Fix: Decision 'New method on an existing controller, or a new controller class?'; Use it when 'The endpoint serves the same resource and base path, such as another /bookings operation.'; Choose something else when 'It is a different resource, such as /invoices; create a new @RestController class instead.'; keep both career rows. This removes about 13 words (measured with C2E-BAS-rest-02)."
+    },
+    {
+      "findingId": "C2E-BAS-rest-04",
+      "decision": "accept",
+      "rationale": "Accepted by narrowing the objective; adding a matching check is declined. True: o3 promises 'match each response to the handler method that produced it', but Activity 3 checks only that a GET and a POST were sent. Declined alternative: a new two-row choice, because an added interaction costs about 0.75 minutes on a page already at 14.92. Fix: change o3 to 'Send GET and POST requests to a running controller with curl and read each response' in topic.json, the page's Topic objectives list and artifact.md (gate 14 objective parity); measured with C2E-BAS-rest-02."
+    },
+    {
+      "findingId": "C2S-BAS-rest-01",
+      "decision": "accept",
+      "rationale": "True and verified (reconciler-work/rest.cases.json): 'Booking saved = service.save(booking); return saved;' and the 'var stored = this.service.save(b); return stored;' form get a near-miss with a false reason. The task wording ('passes it to service.save(...) and returns the result') invites this two-line form (html-artifact-contract.md section 5 'Good-enough practice checks' (on main; it postdates this worktree) rule 1). Fix: set rules[5].re to '@PostMapping[^{]*@RequestBody\\s+(final\\s+)?Booking\\s+(\\w+)\\s*\\)\\s*\\{\\s*(return\\s+(this\\s*\\.\\s*)?service\\s*\\.\\s*save\\s*\\(\\s*\\2\\s*\\)\\s*;|(final\\s+)?(Booking|var)\\s+(\\w+)\\s*=\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*save\\s*\\(\\s*\\2\\s*\\)\\s*;\\s*return\\s+\\7\\s*;)\\s*\\}'. Unlike the SME's version, it requires the returned local to be the saved one (\\7), so 'saves but returns the request body' still fails. Verified on the patched copy: before 2 of 6 code cases wrong, after all 6 right. Must pass: the taught one-liner, a Booking local, a var local with this.service, a class-level @RequestMapping with value=/path= attributes; must fail: POST without @RequestBody (core misconception) and returning the request body instead of the saved booking."
+    },
+    {
+      "findingId": "C2S-BAS-rest-02",
+      "decision": "reject-with-evidence",
+      "rationale": "Rejected with evidence under html-artifact-contract.md section 5 'Good-enough practice checks' (on main; it postdates this worktree) rule 2, not rule 4: 'curl --json ...' is a correct but uncommon command, and the page already handles it as rule 2 requires. Verified (reconciler-work/restjson.cases.json): it gets the honest 'Not available in this practice terminal. Supported here: ...' report, which uses no attempt and lists the taught form. The accepted terminal widenings (C2E-BAS-rest-01's flag order, C2E-BAS-gen-02's -q and clean, C2E-BAS-boot-01's ./ prefix) differ because those are common ways of writing the taught command, which rule 2 says must never be reported as unsupported; --json is a newer shortcut the teaching never shows. Known limit: 'curl --json' is reported as not available in this practice terminal."
+    }
+  ]
+}
