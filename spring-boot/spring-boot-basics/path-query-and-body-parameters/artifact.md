@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Request binding is new here, so guess; the next activity explains.
+
 This handler exists:
 
 ```
@@ -28,6 +30,15 @@ GET /workshops/7/seats?min=2&sort=name
 POST /workshops  {"title":"Intro"}
 ```
 
+A handler that uses all three kinds of value for a different resource:
+
+```
+@GetMapping("/rooms/{roomId}/bookings")
+List<Booking> bookings(@PathVariable long roomId,
+    @RequestParam int from,
+    @RequestParam(required = false) String guest) { ... }
+```
+
 Use the path to identify a resource, the query string to filter, sort or page what you get back, and the body for structured data the client sends to create or change something.
 
 A GET normally carries no meaningful body, so put its inputs in the path and query. Secrets do not belong in URLs at all, because URLs reach logs and browser history.
@@ -36,7 +47,7 @@ A handler declares `@RequestParam int min`. A client calls `GET /workshops/7/sea
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@PathVariable`, `@RequestParam` and `@RequestBody` each read a different part of the request.
 - A failed conversion or a missing required parameter returns 400.
@@ -65,7 +76,7 @@ Next step: Does it identify one thing, refine a list or carry new data?
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
@@ -78,8 +89,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Not this one:** Spring does not substitute a default for a value it cannot convert.
-- **B. Correct answer:** Right. A failed type conversion on a path variable is a client error.
+- **A. Correct answer:** Right. A failed type conversion on a path variable is a client error.
+- **B. Not this one:** Spring does not substitute a default for a value it cannot convert.
 - **C. Not this one:** The path pattern matches any segment. Conversion happens after matching.
 - **D. Not this one:** The handler never runs. Spring treats this as a bad request.
 
@@ -100,7 +111,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. `@RequestParam` is required by default.
-- **B. Not this one:** An `int` cannot be left absent, and Spring does not pick 0. Use `defaultValue` if a default is what you want.
-- **C. Not this one:** The mapping matched. Query parameter binding fails after matching.
-- **D. Not this one:** Status 204 means success with no body. This request failed.
+- **A. Not this one:** An `int` cannot be left absent, and Spring does not pick 0. Use `defaultValue` if a default is what you want.
+- **B. Not this one:** The mapping matched. Query parameter binding fails after matching.
+- **C. Not this one:** Status 204 means success with no body. This request failed.
+- **D. Correct answer:** Right. `@RequestParam` is required by default.

@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Status control is new here, so guess; the next activity explains.
+
 This handler creates a workshop:
 
 ```
@@ -44,7 +46,7 @@ A handler runs: `return ResponseEntity.status(HttpStatus.ACCEPTED).header("X-Que
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - A plain return defaults to 200; use `ResponseEntity` to vary status and headers.
 - 201 pairs with `Location`; 204 and 404 usually use `.build()` with no body.
@@ -72,7 +74,7 @@ Next step: Ask who needs to act next: a success, a client mistake or a missing r
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
@@ -107,7 +109,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Each builder call sets one part of the response.
-- **B. Not this one:** The status was set explicitly first, and `.body` does not reset it.
-- **C. Not this one:** A builder can chain headers and then a body.
+- **A. Not this one:** The status was set explicitly first, and `.body` does not reset it.
+- **B. Not this one:** A builder can chain headers and then a body.
+- **C. Correct answer:** Right. Each builder call sets one part of the response.
 - **D. Not this one:** Custom headers are sent to the client.

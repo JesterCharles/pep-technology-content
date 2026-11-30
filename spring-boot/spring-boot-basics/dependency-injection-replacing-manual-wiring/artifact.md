@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Spring wiring is new here, so guess; the next activity explains.
+
 Your handler builds its own collaborators:
 
 ```
@@ -18,7 +20,7 @@ var controller = new WorkshopController(service);
 
 You mark the three classes as Spring components and delete those lines. Each class now asks for what it needs through its constructor.
 
-Spring finds classes marked with stereotypes such as `@RestController`, `@Service` and `@Repository`. Each one becomes a bean in the container.
+Spring finds classes marked with stereotype annotations, labels that name a class's role, such as `@RestController`, `@Service` and `@Repository`. Each one becomes a bean in the container.
 
 A class states its dependencies as constructor parameters and keeps them in `final` fields. With a single constructor, no `@Autowired` is required.
 
@@ -40,11 +42,15 @@ The container resolves each constructor parameter by type at startup, so wiring 
 
 A startup failure is good news: the mistake is found before any learner or customer sends a request.
 
+JPA is taught in a later module; here it is just a second repository.
+
 A class uses field injection with `@Autowired`. A colleague wants to unit-test it without starting Spring, using a fake repository.
+
+A plain unit test builds the object itself: `new ReportService(new FakeReportRepository())`.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Stereotype annotations register beans; constructors declare what each bean needs.
 - Missing or ambiguous beans stop startup with a message naming the problem.
@@ -75,7 +81,7 @@ Printed alternative: None present fails: no qualifying bean. Both present with n
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html
 - https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
@@ -90,8 +96,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 **Why each option is right or wrong**
 
 - **A. Not this one:** Constructor parameters are filled by the container, so the service is not null.
-- **B. Correct answer:** Right. The container builds the graph in dependency order and injects through constructors.
-- **C. Not this one:** The point of the change is that your code no longer calls `new` for these beans.
+- **B. Not this one:** The point of the change is that your code no longer calls `new` for these beans.
+- **C. Correct answer:** Right. The container builds the graph in dependency order and injects through constructors.
 - **D. Not this one:** The JVM creates nothing by itself. The Spring container does this.
 
 ### terminal
@@ -106,10 +112,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A constructor parameter lets the test pass the fake directly, with no container.
+- **A. Not this one:** That works but is slow, and it is the opposite of a plain unit test.
 - **B. Not this one:** `@Primary` belongs on a bean and does not change how a test can supply a value.
 - **C. Not this one:** A shared static dependency makes tests order-dependent and hides the requirement.
-- **D. Not this one:** That works but is slow, and it is the opposite of a plain unit test.
+- **D. Correct answer:** Right. A constructor parameter lets the test pass the fake directly, with no container.
 
 ### terminal
 

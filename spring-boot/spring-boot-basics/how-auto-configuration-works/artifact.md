@@ -8,7 +8,11 @@
 
 ## Teaching
 
+Auto-configuration is new here, so guess; the next activity explains.
+
 Your project has `spring-boot-starter-webmvc` and H2 on the classpath, and no bean of type `DataSource`. You add nothing else and start the app with `spring-boot-starter-data-jpa` present.
+
+H2 is a small database that runs inside the app, and a `DataSource` is the object that hands out database connections.
 
 `@SpringBootApplication` combines three annotations. `@SpringBootConfiguration` makes the class a source of bean definitions, `@ComponentScan` finds your components in and below its package, and `@EnableAutoConfiguration` applies auto-configuration classes. Given explicit base packages, as in `@ComponentScan({"com.example.a", "com.example.b"})`, `@ComponentScan` scans only those.
 
@@ -31,11 +35,11 @@ Negative matches:
 
 Positive matches applied. Negative matches were skipped, with the reason. Exclusions were switched off deliberately.
 
-You define your own `ObjectMapper` bean. A teammate worries that Boot will now also create one and that the two will conflict.
+You define your own `ObjectMapper` bean, the object that turns Java objects into JSON. A teammate worries that Boot will now also create one and that the two will conflict.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@SpringBootApplication` turns on auto-configuration and scanning.
 - Conditions on the classpath, missing beans and properties decide what is created.
@@ -62,7 +66,7 @@ Next step: A line under Positive matches means the feature applied.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
 - https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html
@@ -76,9 +80,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 **Why each option is right or wrong**
 
 - **A. Not this one:** Boot exists to avoid this for common cases.
-- **B. Correct answer:** Right. The class is on the classpath and you defined no bean of your own, so the conditions match.
-- **C. Not this one:** Boot does not download or install anything at startup.
-- **D. Not this one:** Auto-configuration runs while the application context starts.
+- **B. Not this one:** Boot does not download or install anything at startup.
+- **C. Not this one:** Auto-configuration runs while the application context starts.
+- **D. Correct answer:** Right. The class is on the classpath and you defined no bean of your own, so the conditions match.
 
 ### explore
 
@@ -101,7 +105,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Auto-configurations commonly guard beans with a missing-bean condition, so yours wins.
-- **B. Not this one:** A missing-bean condition is there to prevent exactly this.
-- **C. Not this one:** Running later is what lets it see that your bean already exists.
+- **A. Not this one:** A missing-bean condition is there to prevent exactly this.
+- **B. Not this one:** Running later is what lets it see that your bean already exists.
+- **C. Correct answer:** Right. Auto-configurations commonly guard beans with a missing-bean condition, so yours wins.
 - **D. Not this one:** Boot never removes a bean you defined in order to add its own.
