@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-shearwater (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "e8ff166ec720fe2030e7af5b7e8cf77e0a807b6bd7dcdfb8749bc89595fa5824",
+  "reviewedCommit": "829dc33ec473d9b7f79cdcd0de9d24b490195abd",
+  "artifactHashes": {
+    "artifact.html": "e8ff166ec720fe2030e7af5b7e8cf77e0a807b6bd7dcdfb8749bc89595fa5824",
+    "artifact.md": "1fbf45b6e95cca967bc656e7eb186beb316baad1c6eae2687a7e9bc5af93e8ac",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01",
+    "video-artifact.md": "114ef462dd4a0fd651842d75dad86a7edde2f69921bed9040a148cb656cc3da5"
+  },
+  "findings": [
+    {
+      "id": "C2L2-SME-MOD-01",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "TOPIC.run fallback: else if((cmd==='source'||cmd==='.')&&/\\/bin\\/activate$/.test(rest)){o('e','bash: '+rest+': No such file or directory');...}"
+      },
+      "claim": "html-artifact-contract §5 ('no invented error'; rule 2: an uncommon form is reported as unsupported). This is a residual of C2L1-SME-MOD-01, not introduced by loop 2. Loop 2 maps the '/home/sam/shop/' and '~/shop/' prefixes to the project folder, but the fallback branch is unchanged. After 'python3 -m venv .venv', 'source $PWD/.venv/bin/activate' prints 'bash: $PWD/.venv/bin/activate: No such file or directory', and 'source $HOME/shop/.venv/bin/activate' prints 'bash: $HOME/shop/.venv/bin/activate: No such file or directory', each with 'Your environment folder is .venv: activate it with source .venv/bin/activate'. Real bash expands $PWD to /home/sam/shop and $HOME to /home/sam, finds the file, and activates. Both outputs were reproduced through the page's own TOPIC.run in headless Chromium. The quoted form 'source \"$HOME/shop/.venv/bin/activate\"' gets the honest 'source: not available in this practice terminal'.\nSeverity: rated low under the brief's standing rule 2, because typing $PWD or $HOME in an activate path is rare and the taught, absolute and ~ forms all work. A strict reading of workflow §2.3 line 38 would rate it high, as loop 1 did for the absolute paths. That departure is flagged for the reconciler.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/venv.html",
+          "section": "How venvs work (activation table, POSIX bash/zsh row)",
+          "retrievedAt": "2026-11-30T15:59:23.000Z",
+          "quotedText": "The invocation of the activation script is platform-specific (<venv> must be replaced by the path to the directory containing the virtual environment):",
+          "textSha256": "79ad17cf0b82a3991d73e3294c74ea21b4e5f960256f300a988138120e29f9fd"
+        },
+        {
+          "url": "https://docs.python.org/3/library/venv.html",
+          "section": "How venvs work (activation table, POSIX bash/zsh row)",
+          "retrievedAt": "2026-11-30T15:59:23.000Z",
+          "quotedText": "$ source <venv>/bin/activate",
+          "textSha256": "c68f30743b6316a9820529566b6bb882825944b37c357c29b495b844c4b5850b"
+        }
+      ],
+      "recommendation": "In the fallback branch, answer any path that contains '$' with the honest 'This practice terminal does not expand shell variables; try source .venv/bin/activate. Nothing changed.' Keep 'No such file or directory' only for literal paths that do not exist.",
+      "reviewedSha256": "e8ff166ec720fe2030e7af5b7e8cf77e0a807b6bd7dcdfb8749bc89595fa5824"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L1-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "e8ff166ec720fe2030e7af5b7e8cf77e0a807b6bd7dcdfb8749bc89595fa5824",
+        "note": "TOPIC.run now strips a leading '~/shop/' or '/home/sam/shop/' from every word before matching. Through the page's own TOPIC.run in headless Chromium, after 'python3 -m venv .venv': 'source /home/sam/shop/.venv/bin/activate', 'source ~/shop/.venv/bin/activate', '. /home/sam/shop/.venv/bin/activate' and '. ~/shop/.venv/bin/activate' each activate ('Activated: the prompt shows (.venv) ...'), and 'python -m pip --version' then reports the .venv path. Before creation, the absolute path gets an error and 'Create the environment first.' The error is true, but it echoes the stripped path ('bash: .venv/bin/activate: No such file or directory') where real bash echoes the path as typed. That is a cosmetic difference. The taught forms ('source .venv/bin/activate', '. .venv/bin/activate', 'source ./.venv/bin/activate') still activate. The stripping also lets full paths work elsewhere: 'python3 -m venv /home/sam/shop/.venv', '~/shop/.venv/bin/python -m pip install -r requirements.txt', 'cat /home/sam/shop/requirements.txt', 'python3 ~/shop/app.py', and a full record-and-rebuild cycle written with ~/shop/ paths, which completes. A wrong folder still gets an error that is true for the real file system ('source venv/bin/activate', 'source /home/sam/other/.venv/bin/activate'). Ruled resolved because the fix implements the finding's own first recommended option, and both named inputs (the absolute path and the ~ path) now activate. The fallback branch the claim described still answers other spellings with an invented error: 'source $HOME/shop/.venv/bin/activate' and 'source $PWD/.venv/bin/activate'. That residual is filed as the new low C2L2-SME-MOD-01. Cosmetic, not filed: for 'source ~/shop/venv/bin/activate' the error echoes 'venv/bin/activate' rather than the expanded path. 'ls /home/sam/shop' gets the honest 'Listing other folders is not supported' line, although that is the project folder. The venv docs' activation row ('source <venv>/bin/activate', <venv> being the path to the environment) was re-fetched at 2026-11-30T15:59:23.000Z."
+      }
+    ]
+  }
+}
