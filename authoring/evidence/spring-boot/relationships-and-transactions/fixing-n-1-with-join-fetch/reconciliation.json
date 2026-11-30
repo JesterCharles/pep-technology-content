@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-rel-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 4a883ea1)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+  "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d",
+  "decisions": [
+    {
+      "findingId": "C2E-REL-fix-01",
+      "decision": "accept",
+      "rationale": "False near-miss confirmed: a redundant but legal public modifier on the interface method gets \"Almost: Keep the @Query on List<Workshop> findAllWithSessions() ...\" because the rule allows no modifier; the same happens with @Query on the same line. This is correct code given a near-miss and a false reason, so it is fixed in this loop. Verified on a patched copy (reconciler-work/fixn1.patch.json, reconciler-work/fixn1.cases.json; before: 2 disagreements in reconciler-work/fixn1.before.txt, after: all as expected in reconciler-work/fixn1.after.txt; both critics' case files also pass on the patched copy). Fix: Apply rule index 1 from reconciler-work/fixn1.patch.json, which allows (public\\s+)? before List<Workshop>. Must pass: canonical \"select w from Workshop w left join fetch w.sessions\"; uppercase with DISTINCT; value = with left outer join fetch and a fetch alias; from-only HQL with order by; \"as\" alias; public method; @Query on the same line as a public method. Must fail: inner \"join fetch\" (and \"inner join fetch\"), the core misconception, and \"left join\" without fetch. @EntityGraph stays reported unsupported.",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-fix-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-REL-fix-01, decided the same way with one wording. The decision \"JOIN FETCH or batch fetching?\" does not match a boundary that names neither batch fetching nor a case where it wins, and its reason (\"most callers do not need them\") does not apply to a fetch join written in one use-case query. The SME's boundary (\"The list is paged and must page in the database on any database; set default_batch_fetch_size instead\") is technically right but is not adopted: the card sits in Activity 3's reading column and DESIGN.md \"Where this fits\" says the card contains no answer to the activity, and Activity 3's task is to find that portable paged fix. The education framing makes the decision and boundary match without that answer; the boundary's alternative (a plain query and a DTO without the children) is taught on this page and in DTOs and mapping. Fix: Decision: \"Should this listing load its children with JOIN FETCH?\"; Use it when: \"An unpaged list or a single parent, where the use case reads the children.\"; → Choose something else when: \"The use case never reads the children; leave the join out, return a DTO without them, and the mapping stays lazy.\" Mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-fix-03",
+      "decision": "accept",
+      "rationale": "A5 holds: the left-versus-inner rule is exactly what sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins practised, and the checklist's own A5 example asks a JPA page to link back to SQL joins. That course precedes Spring Boot on both tracks. Fix: In #activity-2 [data-pep-teaching] (and artifact.md) change \"Workshops with no sessions need left join fetch, or an inner join drops them.\" to \"Workshops with no sessions need left join fetch, or an inner join drops them, as with LEFT JOIN in the SQL course (Inner and left joins).\"",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-fix-04",
+      "decision": "accept",
+      "rationale": "D1 and F4 hold in the page-owned part: four actions over two skills sit in one paragraph, and \"pages in the database on any database\" repeats in the lead, body and checks. The one combined button is engine-owned and stays; its label follows the same rule as C2E-REL-otm-02 (\"Check this setting\" is false when the button also checks the counts; DESIGN.md Buttons names \"Check\"). Fix: In #task-3 replace the paragraph after the lead with <ol><li>Set <strong>Listing</strong> to Paged and try each <strong>Fix</strong>.</li><li>Keep the fix that meets the goal above.</li><li>Choose the three statement counts below the output.</li><li>Press <strong>Check</strong>.</li></ol>; rename #a3-check to \"Check\"; mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-fix-05",
+      "decision": "accept",
+      "rationale": "B1 holds, accepted in parts. Lazy: on Fast this page is FT6 row 3 and lazy-and-eager-loading row 4; the prerequisite the-n-1 page will define \"lazy\" after C2E-REL-n1-01, but \"LAZY\" as a FetchType value still needs a clause here. Staging: undefined; the same clause as C2E-REL-n1-04 is used. Cuts: the Sybase ASE example and the fail_on_pagination clause are accepted (the flag moves to the cheat sheet, so the frozen GIFT feedback \"or fails if configured to\" stays consistent with the page). The distinct sentence is rewritten in plain words rather than cut, because the Activity 2 check accepts distinct and learners meet it in older examples; Hibernate 6 and later return each root once for a collection fetch join. Fix: Activity 2: \"the mapping stays LAZY\" -> \"the mapping stays LAZY (loaded only when first read)\"; replace \"Hibernate 6 and later deduplicate root entities automatically, so distinct is no longer needed for that.\" with \"You no longer need distinct for this: Hibernate 6 and later return each workshop once.\"; Activity 3: delete \", such as Sybase ASE,\" and \", or fails if hibernate.query.fail_on_pagination_over_collection_fetch is set\"; add cheat-sheet item \"hibernate.query.fail_on_pagination_over_collection_fetch=true makes that in-memory fallback fail instead.\"; Activity 4 lead: \"After a change, staging (the shared test server) logs a paging warning. What does it mean?\"; mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-fix-06",
+      "decision": "accept",
+      "rationale": "E3 holds: \"join fetch\" (missing left) and \"left join\" (missing fetch) both get the same whole-requirement nudge. Splitting the fourth rule into a fetch rule and a join-type rule keeps exactly the same passing set (both regexes are anchored to the first join after \"from Workshop <alias>\", so both match only on \"left (outer)? join fetch <alias>.sessions\") and adds no new token constraint. Messages are worded so they stay true for every input that fails them (including no join and an untouched placeholder) and do not write the clause. Verified with reconciler-work/fixn1.patch.json and reconciler-work/fixn1.cases.json together with fix-01 (results in reconciler-work/fixn1.after.txt). The low D5 part also holds: the hint restates the teaching sentence. Fix: Apply the raw replacement in reconciler-work/fixn1.patch.json, which replaces the fourth rule with two: fetch rule \"The query should fill each workshop's sessions in the same statement; a join without the loading keyword only filters.\" and join-type rule \"The query should keep workshops that have no sessions; check the join type in the @Query.\" Must pass: the seven pass cases in reconciler-work/fixn1.cases.json. Must fail: inner join fetch (near-miss naming the join type), left join without fetch (near-miss naming the loading keyword). Hint Next step: \"The query has two jobs: keep every workshop, and fill each one's sessions. Which word in the join does each job?\"",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-fix-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-REL-fix-02, decided the same way with one wording; the SME's technical points are confirmed (a fetch join is per query, and Hibernate 7.4 pages a collection fetch join in the database only where limits in subqueries are supported). The SME's boundary text is not used because it names Activity 3's answer inside Activity 3's card (DESIGN.md \"Where this fits\": the card contains no answer to the activity); the page's teaching already names batch fetching as the portable paged choice. Fix: Decision: \"Should this listing load its children with JOIN FETCH?\"; Use it when: \"An unpaged list or a single parent, where the use case reads the children.\"; → Choose something else when: \"The use case never reads the children; leave the join out, return a DTO without them, and the mapping stays lazy.\" Mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html"
+    }
+  ]
+}

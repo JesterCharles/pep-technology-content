@@ -1,11 +1,72 @@
 {
   "schemaVersion": 1,
   "role": "education",
-  "author": "Claude subagent acting as education critic for the final-round single writer (cc/final-round, 2026-11-20). Not independent of the change author. Reviewed: Activity 1 option C feedback (cdca940a) in artifact.html (page and PEP_CONFIG) and artifact.md: the feedback now says why the option is wrong for this mapping and what orphanRemoval would do; the other options and the correct answer are unchanged. No findings on the reviewed bytes.",
+  "author": "c2-sb-rel-edu-critic (independent education critic subagent, fresh context, read-only)",
   "reviewedPath": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
-  "reviewedSha256": "446aa8fef9b8634f0a18bc22e76f197f61e9b674c4f009cf1053afdc21066e0c",
+  "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab",
   "artifactHashes": {
-    "artifact.html": "446aa8fef9b8634f0a18bc22e76f197f61e9b674c4f009cf1053afdc21066e0c"
+    "artifact.html": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "C2E-REL-pit-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#a1-why li:nth-child(2)"
+      },
+      "claim": "E1 (feedback correctness): After the guess, the engine shows both the per-option feedback and the 'Why each option is right or wrong' list (reveal() unhides #a1-why). For option B ('Its workshop_id is set to NULL, and the session row stays in the table.') they contradict. The live feedback and the static alternative say 'Not with this mapping: mappedBy makes Session.workshop the owner, so removing from the list never sets workshop_id to NULL.' The revealed list says 'That can happen without orphanRemoval. With it, the row goes.' That is false for this mappedBy mapping (removing from the inverse list changes nothing in the database) and contradicts the owning-side rule taught in one-to-many-and-many-to-one-relationships. Found with edu-cases/whydiff.cjs; it is the only mismatch in the module.",
+      "evidence": [],
+      "recommendation": "Replace the #a1-why option B text with the PEP_CONFIG why.c text the static alternative already carries.",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    },
+    {
+      "id": "C2E-REL-pit-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "B1 (starred, fails clearly) and B2 on the Fast order, plus A5: 'Return DTOs' (Activity 3 teaching), 'Return a response DTO' (Activity 4 option B) and the recap rely on DTO, which is never defined here, and the page's only prerequisite is entities-and-ids. On Fast this page is read on FT3 (row 4), before dtos-and-mapping (FT4). Intake line 409 moves its practice-quiz items to FT6, but the reading itself is on FT3. The FT3 bridge in Activity 1 explains owning side and mappedBy, but not what @OneToMany or an 'association' is; intake line 409 asks the bridge to cover that. On Standard, the page does not point back to dtos-and-mapping, where learners built exactly these response records.",
+      "evidence": [],
+      "recommendation": "At first use, change 'Return DTOs' to 'Return DTOs (plain records with only the fields the response needs; see DTOs and mapping)'. Open Activity 1's bridge with one clause, such as 'A Workshop has many Sessions (an association, mapped with @OneToMany on the list)'. Together that adds about 25 words, within the page's 0.55 minutes of headroom (worst path 13.45 of 14); 'and so on,' in the same Activity 3 sentence can go.",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    },
+    {
+      "id": "C2E-REL-pit-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#activity-3 [data-interaction=\"drag\"]"
+      },
+      "claim": "D7: In all three Activity 3 rows the correct option is the longest by a wide margin (73 vs 52 and 21 characters; 68 vs 53 and 23; 66 vs 57 and 22). Each correct option also reuses the teaching's wording ('throw once the entity is detached', 'answer changes as sessions are added', 'lost in a HashSet'), so a learner can pick by length and echo rather than by reasoning.",
+      "evidence": [],
+      "recommendation": "In each row, give one distractor the same length and the same 'because' shape. For example, toString: 'Is safe, because a logger prints only the fields that are already in memory'; equals: 'Is safest, because comparing more fields makes equality stricter for every caller'. Or trim the correct options to around 50 characters.",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    },
+    {
+      "id": "C2E-REL-pit-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#task-3"
+      },
+      "claim": "D1 (starred; not a clear failure, because the two steps are already ordered with 'First' and 'Then'): Activity 3 has two checked things, the three method rows and the toString edit. The page-owned text joins them in prose ('First, in the rows above the editor, choose ... Then, in Workshop.java, fix toString ... and press Run.'). The engine-owned part, one Run button that checks both, is noted only. Variants run (edu-cases/relationship-pitfalls.cases.json): removing the sessions part, getters with this., String.format, a same-line @Override and a char-literal ']' all pass; keeping sessions, sessions.size() and getSessions() fail, so E7 holds. An IDE-generated toString ending '+ '}'' is reported unsupported (unbalanced braces) by the shared balancer, which is acceptable for this starter.",
+      "evidence": [],
+      "recommendation": "Number the steps: 1. In each row above the editor, choose what goes wrong when the method reads sessions. 2. In Workshop.java, change toString so it uses only id and title. 3. Press Run (it checks both).",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    },
+    {
+      "id": "C2E-REL-pit-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/relationship-pitfalls/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:nth-of-type(2)"
+      },
+      "claim": "F3: Activity 3's second teaching paragraph runs to about 84 words. It carries four separate ideas: toString runs SQL, detached throws, equals drifts, and hashCode loses the entity in a HashSet.",
+      "evidence": [],
+      "recommendation": "Split it after '...once the entity is detached (no longer tracked by Hibernate).' into two paragraphs, or make the equals and hashCode sentences 'If ..., then ...' lines. No words are added.",
+      "reviewedSha256": "b0be492620fe3c6f55d8aa56a4df08d5704bf799dba87f8de0e9cfb356aa01ab"
+    }
+  ]
 }

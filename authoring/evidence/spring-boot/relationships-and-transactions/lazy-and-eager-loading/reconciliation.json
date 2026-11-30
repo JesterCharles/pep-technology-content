@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-rel-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 4a883ea1)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html",
+  "reviewedSha256": "d6c4384daa160ea1e1496239595d1c154225b9abebc7765a34bd3a5d6af78eac",
+  "decisions": [
+    {
+      "findingId": "C2E-REL-lazy-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-REL-lazy-02, decided the same way with one wording. The decision \"Should a use case rely on open-in-view?\" is not a per-use-case choice (spring.jpa.open-in-view is one application-wide property; Spring Boot 4.1 reference, Open EntityManager in View), and the Use it when row argues for turning it off, so the card contradicts itself. The SME's per-endpoint boundary (\"turn it off one endpoint at a time\") is not used because the property is global; the education boundary is accurate. Fix: Decision: \"Should you turn open-in-view off?\"; Use it when: \"New code, or a service layer that already fetches what each use case needs; data access becomes explicit and SQL stays in the service layer.\"; → Choose something else when: \"A large app depends on it today; keep it on until its endpoints fetch inside the service, then turn it off.\" Mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-lazy-02",
+      "decision": "accept",
+      "rationale": "D5 fails: with four lines, \"Look for the line that commits, and then for the code that runs after it and touches a collection\" names both lines to tick, leaving no reasoning. The replacement keeps the reasoning link (a commit closes the persistence context) for the learner to make. Fix: In #task-3 hint, Next step: \"A lazy read fails only after the persistence context has closed. Which line closes it, and which later line still needs it?\"",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-lazy-03",
+      "decision": "accept",
+      "rationale": "B2 holds on Standard only, both parts accepted: on Standard this page is S7 row 1 and how-transactions-work-in-spring is S8 row 0, and fixing-n-1-with-join-fetch is S8 row 2, so @Transactional (option D and its feedback) and \"fetch join\" (Activity 1 option B feedback) are used before they are taught; only the later integration test page and this module's transactions page use @Transactional. On Fast both come earlier (FT6 rows 1 and 3 before row 4). Fix: Change option D (visible option, static alternative, artifact.md) to \"Add @Transactional (which keeps a database transaction open for the whole method) to the controller class.\"; in Activity 1's option B feedback (visible #a1-why, data-static-alt, PEP_CONFIG why, artifact.md) replace \"for example with a fetch join\" with \"in the query\". Check that the correct option A is still not the longest (it is not: D becomes the longest).",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-lazy-04",
+      "decision": "accept",
+      "rationale": "D5 (low) holds: the Where-to-act line mentions only the Fetch type, not the read toggle the goal needs, and the Next step restates the teaching sentence on LAZY. Fix: In #task-2 hint, Where to act: \"Change one control at a time and watch when a second statement appears.\"; Next step: \"Under LAZY, what has to happen in the code before the sessions table is queried?\"",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-lazy-05",
+      "decision": "accept",
+      "rationale": "B1 (low): these learners know rendering only as writing a JSON response from a REST controller. The frozen GIFT bank's open-in-view item uses \"rendering\" in its feedback (artifact.gift line 28, byte-frozen), so the page keeps the word and explains it rather than replacing it. Fix: In #activity-3 [data-pep-teaching] and artifact.md, change \"during rendering\" to \"during rendering (while the JSON response is written)\".",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2E-REL-lazy-06",
+      "decision": "accept",
+      "rationale": "A5 holds on both tracks: spring-data-jpa/dtos-and-mapping is S6 and FT4, before this page (S7, FT6), and its objective covers lazy loading during serialization. Fix: In #activity-3 [data-pep-teaching] and artifact.md, change \"and map to a DTO before returning.\" to \"and map to a DTO before returning, as in DTOs and mapping.\"",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-lazy-01",
+      "decision": "accept",
+      "rationale": "Verified: Hibernate 7.4 AbstractPersistentCollection.throwLazyInitializationException builds \"Cannot lazily initialize collection of role '<role>' with key '<key>' (<reason>)\", and withTemporarySessionIfNeeded passes \"no session\" when the collection has no session (raw.githubusercontent.com/hibernate/hibernate-orm/7.4/.../AbstractPersistentCollection.java, retrieved 2026-11-30, copy in reconciler-work/fetch/apc.java). The page's \"failed to lazily initialize a collection: could not initialize proxy - no Session\" is the Hibernate 5 text, which a Boot 4.1 learner will not find in a log. Fix: Replace the <pre> in #activity-3 [data-pep-teaching] (and artifact.md line 30) with one line: org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.Workshop.sessions' with key '1' (no session)",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-lazy-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-REL-lazy-01, decided the same way with one wording (the SME's technical points are confirmed: Boot registers OpenEntityManagerInViewInterceptor by default and spring.jpa.open-in-view=false turns it off). The SME's proposed boundary \"turn it off one endpoint at a time\" is not adopted because the property is application-wide. Fix: Decision: \"Should you turn open-in-view off?\"; Use it when: \"New code, or a service layer that already fetches what each use case needs; data access becomes explicit and SQL stays in the service layer.\"; → Choose something else when: \"A large app depends on it today; keep it on until its endpoints fetch inside the service, then turn it off.\" Mirror in artifact.md.",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    },
+    {
+      "findingId": "C2S-REL-lazy-03",
+      "decision": "accept",
+      "rationale": "Verified in Spring Framework 7.0.x source: AbstractPlatformTransactionManager logs \"Creating new transaction with name [\" + def.getName() + \"]: \" + def, and JpaTransactionManager logs \"Committing JPA transaction on EntityManager [...]\" (reconciler-work/fetch/aptm.java line 391, reconciler-work/fetch/jtm.java line 536). This is the activity where learners practise reading these lines, so the shape should be real. Fix: In the #activity-3 log fieldset (and artifact.md), line 1: \"DEBUG o.s.orm.jpa.JpaTransactionManager : Creating new transaction with name [com.example.WorkshopService.get]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\"; line 2: \"DEBUG o.s.orm.jpa.JpaTransactionManager : Committing JPA transaction on EntityManager [SessionImpl(...)]\". Keep the mark flags and line explanations.",
+      "file": "spring-boot/relationships-and-transactions/lazy-and-eager-loading/artifact.html"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-rel-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+  "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d",
+  "artifactHashes": {
+    "artifact.html": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+  },
+  "findings": [
+    {
+      "id": "C2E-REL-fix-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#a2-editor"
+      },
+      "claim": "E7: A correct, valid style gets a near-miss with a false reason. The input `interface WorkshopRepository extends JpaRepository<Workshop, Long> {\\n  @Query(\"select w from Workshop w left join fetch w.sessions\")\\n  public List<Workshop> findAllWithSessions();\\n}` (a redundant but legal public modifier on an interface method) gets 'Almost: Keep the @Query on List<Workshop> findAllWithSessions() inside the interface.' The rule's pattern `\\)\\s*List<Workshop>\\s+findAllWithSessions` allows no modifier. Other variants pass: canonical, uppercase with DISTINCT, value = with left outer join fetch and an alias, from-only with order by, and a long alias. Inner join fetch and left join without fetch fail, so the core misconception is caught. @EntityGraph is reported unsupported with an honest message, which is acceptable because the ticket asks for JPQL (edu-cases/fixing-n-1-with-join-fetch.cases.json).",
+      "evidence": [],
+      "recommendation": "In the second rule, allow `(public\\s+)?` before `List<Workshop>`. Rerun the case file before and after the change.",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    },
+    {
+      "id": "C2E-REL-fix-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits]"
+      },
+      "claim": "A2/G4: The card's decision, 'JOIN FETCH or batch fetching?', and its boundary do not match. The boundary, 'The children are huge and most callers do not need them; project to a smaller DTO instead.', names neither batch fetching nor the paged case where batch fetching is the choice, and 'project to a DTO' (a projection) is never taught. The career rows are concrete and answer-free (not verified).",
+      "evidence": [],
+      "recommendation": "Make the decision fit the boundary without giving away Activity 3: Decision 'Should this listing load its children with JOIN FETCH?'; Use it when 'An unpaged list or a single parent, where the use case reads the children.'; Choose something else when 'Most callers never read the children; return a DTO without them and leave the mapping lazy.'",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    },
+    {
+      "id": "C2E-REL-fix-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "A5: 'Workshops with no sessions need left join fetch, or an inner join drops them.' is the exact INNER versus LEFT JOIN rule learners practised in sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins. The page never points back to it, which is the checklist's own example of a JDBC/JPA page that should link to SQL joins.",
+      "evidence": [],
+      "recommendation": "Change the sentence to '... need left join fetch, or an inner join drops them, as with LEFT JOIN in the SQL course (Inner and left joins).' Cover it with the fix-05 cut.",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    },
+    {
+      "id": "C2E-REL-fix-04",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#task-3"
+      },
+      "claim": "D1 (starred, fails clearly) and cognitive load: Activity 3 joins two skills, choosing a fix for paging and counting statements before and after, in one unnumbered paragraph of four actions ('Set the listing type and the fix, and read the result. Find the portable fix ... Then fill in the statement counts below the output, and press Check this setting.'). The goal line is present. The page-owned failure is the missing numbered steps. The engine-owned part, one button that checks both, is noted only. The phrase 'pages in the database on any database' appears in the lead, the body and the checks (F4).",
+      "evidence": [],
+      "recommendation": "Number it: 1. Set Listing to Paged and try each Fix. 2. Keep the fix that pages in the database on any database. 3. Choose the three statement counts below the output. 4. Press Check. Drop the repeated phrase from the body, since the lead already has it.",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    },
+    {
+      "id": "C2E-REL-fix-05",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "B1 (starred, fails clearly) and cognitive load: 'LAZY' (Activity 2: 'the mapping stays LAZY') and 'lazy loads' (Activity 3) are used undefined, and on Fast lazy-and-eager-loading comes after this page (FT6 row 4 after row 3), with neither prerequisite defining it. Activity 4's lead uses 'staging', which is also undefined. Several other terms are neither defined nor graded: Activity 2's 'Hibernate 6 and later deduplicate root entities automatically, so distinct is no longer needed for that.', and Activity 3's 'such as Sybase ASE' and 'or fails if hibernate.query.fail_on_pagination_over_collection_fetch is set'.",
+      "evidence": [],
+      "recommendation": "Cut the 'deduplicate root entities' sentence and the Sybase ASE and fail_on_pagination clauses (about 30 words; the cheat sheet can keep the flag). Use part of the saving to define lazy at first use ('stays LAZY (loaded only when first read)'), and change 'staging logs' to 'the test server logs'.",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    },
+    {
+      "id": "C2E-REL-fix-06",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/fixing-n-1-with-join-fetch/artifact.html",
+        "selector": "#a2-editor"
+      },
+      "claim": "E3: Activity 2's two distinct near-misses get the same nudge. 'select w from Workshop w join fetch w.sessions' (missing left) and 'select w from Workshop w left join w.sessions' (missing fetch) both get 'Almost: The query should load each workshop with its sessions in the same statement, and keep workshops that have none.' That restates the whole requirement rather than naming the one detail to change. Separately (low, D5), the hint 'Which join keeps a parent that has no children, and which keyword makes it initialize the collection?' only restates the teaching sentence 'Workshops with no sessions need left join fetch'.",
+      "evidence": [],
+      "recommendation": "Split the fourth rule into two, each naming its detail without writing the clause: one for the fetch keyword ('Almost: this join filters but does not fill sessions; in the @Query, add the keyword that loads the collection.') and one for the join type ('Almost: workshops with no sessions are dropped; change the join type in the @Query.'). Rerun edu-cases/fixing-n-1-with-join-fetch.cases.json before and after.",
+      "reviewedSha256": "1aaa66a3e45e2a9146c5b5d53449dbd37aeb6288def342dc8e01e55263dac76d"
+    }
+  ]
+}

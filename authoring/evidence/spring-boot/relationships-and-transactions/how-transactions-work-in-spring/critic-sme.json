@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-rel-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/relationships-and-transactions/how-transactions-work-in-spring/artifact.html",
+  "reviewedSha256": "3c4fbe0785d5ee0fcaf65259721794d2c3ff80c907b8893b65eb2b082ae0d49b",
+  "artifactHashes": {
+    "artifact.html": "3c4fbe0785d5ee0fcaf65259721794d2c3ff80c907b8893b65eb2b082ae0d49b"
+  },
+  "findings": [
+    {
+      "id": "C2S-REL-tx-01",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/how-transactions-work-in-spring/artifact.html",
+        "selector": "#a2-output"
+      },
+      "claim": "Simulator fidelity: the success output 'Creating new transaction for SeatService.move / Committing JPA transaction for SeatService.move' is not the shape Spring logs. Spring logs 'Creating new transaction with name [<fully.qualified.method>]: ...' and '... transaction on <resource> [...]'. The output is labelled 'Simulated log', so the impact is small.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/data-access/transaction/declarative/first-example.html",
+          "section": "Example of Declarative Transaction Implementation, log output: 'Creating new transaction with name [x.y.service.FooService.insertFoo]' ... 'Rolling back JDBC transaction on Connection [...]'",
+          "retrievedAt": "2026-11-30T18:20:42Z",
+          "textSha256": "913ac1b7a9c4f53c1044b4f08143abb65607926cddef41701e2ab7f0727fcead"
+        }
+      ],
+      "recommendation": "Set PEP_CONFIG activities[1].output to 'Simulated log:\\nCreating new transaction with name [com.example.SeatService.move]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\\nCommitting JPA transaction on EntityManager [SessionImpl(...)]'.",
+      "reviewedSha256": "3c4fbe0785d5ee0fcaf65259721794d2c3ff80c907b8893b65eb2b082ae0d49b"
+    },
+    {
+      "id": "C2S-REL-tx-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/relationships-and-transactions/how-transactions-work-in-spring/artifact.html",
+        "selector": "#activity-3 [data-pep-fit-boundary]"
+      },
+      "claim": "A2/G4 (boundary): the row 'A long operation that calls a remote service; holding a database transaction during the remote call ties up a connection' is technically right. It never names what to use instead, and DESIGN.md asks that the boundary end with the alternative.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/data-access/transaction/declarative/annotations.html",
+          "section": "Using @Transactional: transactional semantics apply to the whole proxied method invocation",
+          "retrievedAt": "2026-11-30T18:19:51Z",
+          "textSha256": "4631676b27cb6a9df86fb3be1ca9171b7b5d04e26c5be5fcafd6dc56ed032201"
+        }
+      ],
+      "recommendation": "Append: '; make the remote call outside it and keep @Transactional on a method that only does the database writes.'",
+      "reviewedSha256": "3c4fbe0785d5ee0fcaf65259721794d2c3ff80c907b8893b65eb2b082ae0d49b"
+    }
+  ]
+}
