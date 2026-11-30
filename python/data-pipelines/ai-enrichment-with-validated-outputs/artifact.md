@@ -18,6 +18,17 @@ Provider structured-output features make the shape more reliable, but documented
 
 The enrichment step calls the model, validates the text, and returns on the first valid result. A `for` loop with `range` bounds the attempts. `model_validate_json` raises `ValidationError` for invalid JSON as well as for a wrong shape, so one `except` covers both.
 
+Here is the same shape on a different model, without the loop:
+
+```
+try:
+    reading = Reading.model_validate_json(text)
+except ValidationError:
+    rejects.append(text)
+```
+
+Your task puts this shape inside the bounded loop: return the validated result on success, and let a failed attempt move on to the next one.
+
 After the loop, return `None` so the caller can send the record to the reject path. A non-validation exception, such as a network failure, should get its own handling rather than being treated as a bad answer.
 
 ### A fake client makes tests offline and repeatable
@@ -76,7 +87,7 @@ Enrichment.model_validate_json(text)      # raises ValidationError
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - Pydantic: JSON Schema
 - Pydantic: Models

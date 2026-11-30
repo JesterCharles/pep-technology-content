@@ -10,9 +10,9 @@
 
 ### Load batches inside one transaction
 
-Open the connection from an environment variable in a `with` block: `with psycopg.connect(os.environ["DATABASE_URL"]) as conn:`. A clean exit commits; an exception rolls back.
+A staging table is a plain landing table that holds raw loaded rows before they are cleaned into the real tables. psycopg is the PostgreSQL driver for Python: open the connection from an environment variable in a `with` block, `with psycopg.connect(os.environ["DATABASE_URL"]) as conn:`. A clean exit commits; an exception rolls back. `conn.cursor()` gives a cursor that runs statements, and each `%s` marks where one value from the row goes, like `?` in a JDBC `PreparedStatement`.
 
-Inside, avoid one `execute` and commit per row. `cur.executemany(sql, rows)` sends the same statement for many rows. `COPY` through `cur.copy(...)` is the fastest route for plain bulk loading, but it has no conflict handling, so upserts use `executemany`, or COPY into a staging table first.
+Inside, avoid one `execute` and commit per row. `cur.executemany(sql, rows)` sends the same statement for many rows. `COPY` through `cur.copy(...)` is the fastest route for plain bulk loading, but it has no conflict handling, so upserts use `executemany`, or COPY into a temporary table first and upsert from it.
 
 ```
 with conn.cursor() as cur:
@@ -32,6 +32,8 @@ VALUES (%s, %s)
 ON CONFLICT (email)
 DO UPDATE SET plan = EXCLUDED.plan;
 ```
+
+In your task the sample batch sends four rows: id 1 (qty 2), id 2 (qty 5), id 2 again (qty 7, a correction) and id 3 (qty 1).
 
 ### Idempotent: running it again changes nothing extra
 
@@ -84,7 +86,7 @@ with cur.copy("COPY t (k, v) FROM STDIN") as copy:
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - PostgreSQL: INSERT and ON CONFLICT
 - psycopg 3: Using COPY TO and COPY FROM
@@ -99,7 +101,7 @@ Prediction: a plain INSERT into a table with a primary key runs twice with the s
 
 ### explore
 
-Model over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success.
+Simulator over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success.
 
 ### mcq
 

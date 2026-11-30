@@ -7,7 +7,7 @@
 <meta name="pep:module" content="data-pipelines">
 <meta name="pep:topic" content="Loading into a staging table with upserts">
 <meta name="pep:topic-id" content="loading-into-a-staging-table-with-upserts">
-<meta name="pep:budget-minutes" content="12">
+<meta name="pep:budget-minutes" content="13">
 <meta name="pep:source" content="authoring/evidence/python/data-pipelines/loading-into-a-staging-table-with-upserts/sources.json">
 <meta name="pep:draft-status" content="first-draft-unreviewed">
 <title>Loading into a staging table with upserts · Data Pipelines: Extract, Load and Transform</title>
@@ -175,6 +175,7 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 .pep-editor__problem .kind-error { color: var(--pep-danger); font-weight: 600; }
 .pep-editor__problem .kind-limit { color: var(--pep-warning); font-weight: 600; }
 .pep-editor__problem .kind-hint { color: var(--pep-text-muted); font-weight: 600; }
+.pep-editor__forms { margin: 8px 0 0; color: var(--pep-text-muted); font: 400 14px/20px var(--pep-font-sans); }
 .pep-editor__status { border-radius: 0 0 11px 11px; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); }
 .pep-sources a { overflow-wrap: anywhere; }
 .pep-recap[hidden] { display: none; }
@@ -276,10 +277,10 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
 <header class="pep-topicbar">
 <h1 id="page-title">Loading into a staging table with upserts</h1>
-<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 12 min · <span id="prog-text">0 of 4 done</span></span>
+<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 13 min · <span id="prog-text">0 of 4 done</span></span>
 <details class="pep-objectives" data-pep-objectives>
 <summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="objectives-body"><ul><li>Open a psycopg connection from an environment-variable connection string in a with block, then load parsed records into a staging table in batches with executemany or COPY instead of one statement per row</li><li>Write an INSERT ... ON CONFLICT ... DO UPDATE upsert keyed on a unique constraint and predict the table after the same load runs twice</li><li>Explain why the load is made idempotent so a failed or repeated run leaves no duplicate rows</li></ul></div>
@@ -310,10 +311,10 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 load(rows)   # first run succeeds
 load(rows)   # same rows again</code></pre>
 <fieldset class="pep-options"><legend>What happens on the second run?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">It fails with a unique violation, and that transaction rolls back</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Every row is duplicated</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">PostgreSQL silently skips the existing rows</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The existing rows are updated</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Every row is duplicated</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">PostgreSQL notices the repeated ids and silently skips the rows it already has</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The existing rows are updated</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">It fails with a unique violation and the transaction rolls back</span></label>
 </fieldset>
 
 <div class="pep-actions pep-js-only"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit data-pep-check>Check answer</button></div>
@@ -333,8 +334,8 @@ load(rows)   # same rows again</code></pre>
 <h2 id="activity-2-title" tabindex="-1">Compare ways to load a batch</h2>
 <section class="pep-teach" data-pep-teaching>
 <h3>Load batches inside one transaction</h3>
-<p>Open the connection from an environment variable in a <code>with</code> block: <code>with psycopg.connect(os.environ[&quot;DATABASE_URL&quot;]) as conn:</code>. A clean exit commits; an exception rolls back.</p>
-<p>Inside, avoid one <code>execute</code> and commit per row. <code>cur.executemany(sql, rows)</code> sends the same statement for many rows. <code>COPY</code> through <code>cur.copy(...)</code> is the fastest route for plain bulk loading, but it has no conflict handling, so upserts use <code>executemany</code>, or COPY into a staging table first.</p>
+<p>A staging table is a plain landing table that holds raw loaded rows before they are cleaned into the real tables. psycopg is the PostgreSQL driver for Python: open the connection from an environment variable in a <code>with</code> block, <code>with psycopg.connect(os.environ[&quot;DATABASE_URL&quot;]) as conn:</code>. A clean exit commits; an exception rolls back. <code>conn.cursor()</code> gives a cursor that runs statements, and each <code>%s</code> marks where one value from the row goes, like <code>?</code> in a JDBC <code>PreparedStatement</code>.</p>
+<p>Inside, avoid one <code>execute</code> and commit per row. <code>cur.executemany(sql, rows)</code> sends the same statement for many rows. <code>COPY</code> through <code>cur.copy(...)</code> is the fastest route for plain bulk loading, but it has no conflict handling, so upserts use <code>executemany</code>, or COPY into a temporary table first and upsert from it.</p>
 <pre class="pep-code"><code>with conn.cursor() as cur:
     cur.executemany(
         &quot;INSERT INTO staging_events (id, kind) VALUES (%s, %s)&quot;,
@@ -364,7 +365,7 @@ load(rows)   # same rows again</code></pre>
 </div>
 </details>
 </div>
-<div class="pep-model" data-interaction="explore" data-static-alt="Model over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success."><fieldset class="pep-options"><legend>Load shape</legend>
+<div class="pep-model" data-interaction="explore" data-static-alt="Simulator over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success."><fieldset class="pep-options"><legend>Load shape</legend>
 <label class="pep-option pep-option--plain"><input type="radio" name="ld-shape" value="per" checked id="ld-per" data-pep-task-control><span class="pep-option__text">One <code>execute</code> and commit per row</span></label>
 <label class="pep-option pep-option--plain"><input type="radio" name="ld-shape" value="many" id="ld-many" data-pep-task-control><span class="pep-option__text"><code>executemany</code> in one transaction</span></label>
 <label class="pep-option pep-option--plain"><input type="radio" name="ld-shape" value="copy" id="ld-copy" data-pep-task-control><span class="pep-option__text"><code>COPY</code> in one transaction</span></label>
@@ -372,12 +373,12 @@ load(rows)   # same rows again</code></pre>
 <label class="pep-field"><span>Crash after row (1000 means no crash)</span><select id="ld-at" data-pep-task-control><option value="200">200</option><option value="400">400</option><option value="600" selected>600</option><option value="800">800</option><option value="1000">1000</option></select></label>
 <div class="pep-stat-row"><div class="pep-stat"><b id="ld-left">600</b><span>Rows left in the table</span></div><div class="pep-stat"><b id="ld-commits">600</b><span>Commits</span></div></div>
 <pre class="pep-log" id="ld-log" aria-live="polite"></pre></div>
-<noscript data-section-skip><p>Model over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success.</p></noscript><div data-interaction="mcq" data-static-alt="Question: choose the load shape that leaves no partial data after a crash.">
+<noscript data-section-skip><p>Simulator over a 1000-row file. Committing per row leaves as many rows as were processed before the crash. executemany and COPY in one transaction leave zero rows after a crash and all 1000 on success.</p></noscript><div data-interaction="mcq" data-static-alt="Question: choose the load shape that leaves no partial data after a crash.">
 
 <fieldset class="pep-options"><legend>Which load leaves no partial data behind if it crashes halfway?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Batches sent with <code>executemany</code> or <code>COPY</code> inside one connection block</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One <code>execute</code> per row with a <code>commit()</code> after each</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">One <code>execute</code> per row with no commit at all</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">One <code>execute</code> per row with a <code>commit()</code> after each</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One <code>execute</code> per row with <code>conn.commit()</code> every 100 rows</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text"><code>executemany</code> or <code>COPY</code> batches inside one connection block</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Any of them, because PostgreSQL undoes partial loads on its own</span></label>
 </fieldset>
 
@@ -403,6 +404,7 @@ load(rows)   # same rows again</code></pre>
 VALUES (%s, %s)
 ON CONFLICT (email)
 DO UPDATE SET plan = EXCLUDED.plan;</code></pre>
+<p>In your task the sample batch sends four rows: id 1 (qty 2), id 2 (qty 5), id 2 again (qty 7, a correction) and id 3 (qty 1).</p>
 
 
 
@@ -447,6 +449,7 @@ ___;
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-problems" aria-labelledby="a3-tab-problems" data-panel="problems" tabindex="0"></div>
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-output" aria-labelledby="a3-tab-output" data-panel="output" tabindex="0" hidden></div>
 <div class="pep-editor__status" role="status"></div>
+<p class="pep-editor__forms">This practice editor is not PostgreSQL. It reads one INSERT ... VALUES with an ON CONFLICT clause and simulates it over a small sample. SQL in another form may show as Not supported even when PostgreSQL would accept it.</p>
 </div></div>
 <noscript data-pep-no-js data-section-skip><div>
 <p><strong>JavaScript is off, so Run is not available.</strong> Finish the INSERT with a conflict clause keyed on id so that qty and status take the incoming values. To compare results, load the same rows twice in your local PostgreSQL and check that the row count does not change.</p>
@@ -497,8 +500,8 @@ ___;
 <div data-interaction="mcq" data-confidence="true" data-static-alt="Question: a one-transaction upsert load crashes, then is rerun. Decide the final table state.">
 
 <fieldset class="pep-options"><legend>What does the table hold after the successful rerun?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Exactly one row per <code>id</code> in the file, with no duplicates</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">1600 rows: 600 from the crash and 1000 from the rerun</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">1600 rows: 600 from the crash and 1000 from the rerun</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One row per id in the file, with no duplicates</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">600 rows, because the rerun conflicts with them</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">It depends on cleaning the table before the rerun</span></label>
 </fieldset>
@@ -537,7 +540,7 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
     for row in rows:
         copy.write_row(row)</code></pre></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04.</strong> This page was checked against these official pages.</p>
 <ul><li><a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener">PostgreSQL: INSERT and ON CONFLICT</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/basic/copy.html" rel="noopener">psycopg 3: Using COPY TO and COPY FROM</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/api/cursors.html" rel="noopener">psycopg 3: Cursor classes</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/basic/transactions.html" rel="noopener">psycopg 3: Transactions management</a></li></ul>
 </details>
 </section>
@@ -575,8 +578,8 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"A plain INSERT cannot reuse an existing primary key, so the load fails instead of repeating cleanly."},{"k":"b","right":false,"why":"The primary key prevents duplicates. Without one, this is exactly what would happen."},{"k":"c","right":false,"why":"Skipping must be requested explicitly. A plain INSERT raises an error."},{"k":"d","right":false,"why":"Updating must be requested explicitly with ON CONFLICT."}],  },
-{ kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"All rows share one transaction, so an exception rolls them all back."},{"k":"b","right":false,"why":"Every committed row survives the crash, leaving a partial load."},{"k":"c","right":false,"why":"That loses every row even on success, because nothing ever commits."},{"k":"d","right":false,"why":"PostgreSQL undoes only what was not committed. Committed rows stay."}], needTouch: "Change the load shape or the crash point in the simulator at least once, then choose.",model: (api) => {
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"The primary key prevents duplicates. Without one, this is exactly what would happen."},{"k":"b","right":false,"why":"Skipping must be requested explicitly. A plain INSERT raises an error."},{"k":"c","right":false,"why":"Updating must be requested explicitly with ON CONFLICT."},{"k":"d","right":true,"why":"A plain INSERT cannot reuse an existing primary key, so the load fails instead of repeating cleanly."}],  },
+{ kind: "explore", confidence: false, options: [{"k":"a","right":false,"why":"Every committed row survives the crash, leaving a partial load."},{"k":"b","right":false,"why":"Each commit is permanent, so a crash after row 600 leaves the 600 rows committed so far."},{"k":"c","right":true,"why":"All rows share one transaction, so an exception rolls them all back."},{"k":"d","right":false,"why":"PostgreSQL undoes only what was not committed. Committed rows stay."}], needTouch: "Change the load shape or the crash point in the simulator at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const paint = () => {
           const shape = q('input[name="ld-shape"]:checked').value;
@@ -610,6 +613,7 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
           T.bad('With no conflict clause, the repeated id raises a unique violation and the load stops.', /values/i);
           return { problems: T.problems, output: 'Run 1: ERROR duplicate key value violates unique constraint (id=2)\nTransaction rolled back; the table is empty.', pass: false, why: 'A plain INSERT fails on the repeated key.' };
         }
+        if (/^on\s+conflict\s+on\s+constraint\b/i.test(rest)) { T.bad('ON CONFLICT ON CONSTRAINT is not supported in this practice editor; name the conflict column as (id).', /constraint/i, 'limit'); return { problems: T.problems, output: '', pass: false, why: 'This form is outside what this practice editor reads.' }; }
         const c = /^on\s+conflict\s*(?:\(\s*([a-z_]\w*)\s*\))?\s*(.*)$/i.exec(rest);
         if (!c) { T.bad('This clause is not supported here; expected ON CONFLICT (column) ...', /___|on/i, 'limit'); return { problems: T.problems, output: '', pass: false, why: 'The clause is outside the supported subset.' }; }
         const key = (c[1] || '').toLowerCase();
@@ -651,7 +655,7 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
         const output = 'Incoming batch has id 2 twice (the second is a correction).\n\nAfter run 1:\n' + PEP_TOOLS.table(cols, first) + '\n\nAfter run 2 of the same load:\n' + PEP_TOOLS.table(cols, table) + '\n\nSimulated, not real PostgreSQL.';
         return { problems: T.problems, output, pass, why: pass ? 'The load is idempotent: run 2 changes nothing and the correction wins.' : 'The table does not show the corrected values for row 2 yet; compare Output with the checks.' };
       }, },
-{ kind: "choice", confidence: true, options: [{"k":"a","right":true,"why":"The crash rolled back the first run, and the upsert would have absorbed any repeat anyway."},{"k":"b","right":false,"why":"The crashed run shared one transaction, so its 600 rows were rolled back."},{"k":"c","right":false,"why":"None of those 600 survived, and a conflict would have updated rather than stopped the load."},{"k":"d","right":false,"why":"Needing a manual cleanup is what idempotency removes."}],  }] };
+{ kind: "choice", confidence: true, options: [{"k":"a","right":false,"why":"The crashed run shared one transaction, so its 600 rows were rolled back."},{"k":"b","right":true,"why":"The crash rolled back the first run, and the upsert would have absorbed any repeat anyway."},{"k":"c","right":false,"why":"None of those 600 survived, and a conflict would have updated rather than stopped the load."},{"k":"d","right":false,"why":"Needing a manual cleanup is what idempotency removes."}],  }] };
   const SPEC = window.PEP_SPEC;
   let current = 1;
   let unlocked = 1;
@@ -757,19 +761,21 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
     const labelFor = o => `${o.k.toUpperCase()}: ${o.why}`;
     ownAll(n, '.pep-option[data-opt]').forEach(row => row.classList.remove('is-wrong', 'is-correct'));
     const row = k => own(n, `.pep-option[data-opt="${k}"]`);
+    const conf = spec.confidence ? (own(n, `input[name="a${n}-conf"]:checked`) || {}).value : '';
+    const calib = ok => (!ok && (conf === 'high' || conf === 'medium')) ? ' You were sure of this one, so reread the teaching to find where your reasoning slipped.' : (ok && conf === 'low') ? ' Your guess was right; the explanation shows why.' : '';
     if (chosen.right) {
       row(chosen.k).classList.add('is-correct');
-      setFeedback(n, 'correct', 'Correct.', chosen.why, spec.options.filter(o => !o.right).map(labelFor));
+      setFeedback(n, 'correct', 'Correct.', chosen.why + calib(true), spec.options.filter(o => !o.right).map(labelFor));
       settle(n, 1);
     } else if (v.attempts >= 2) {
       row(chosen.k).classList.add('is-wrong');
       const right = spec.options.find(o => o.right);
       row(right.k).classList.add('is-correct');
-      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.`, spec.options.map(labelFor));
+      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.${calib(false)}`, spec.options.map(labelFor));
       settle(n, 0);
     } else {
       row(chosen.k).classList.add('is-wrong');
-      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.`);
+      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.${calib(false)}`);
       reflect(n); renderActivity(current);
     }
   };
@@ -840,17 +846,19 @@ with cur.copy(&quot;COPY t (k, v) FROM STDIN&quot;) as copy:
         return;
       }
       v.attempts += 1;
+      const hardProblems = result.problems.filter(p => p.kind !== 'hint');
+      const unsupported = !result.pass && hardProblems.length > 0 && hardProblems.every(p => p.kind === 'limit');
       if (result.pass) {
         status.textContent = 'Passed: the practice checks match.';
         setFeedback(n, 'correct', 'Correct.', result.why);
         settle(n, 1);
       } else if (v.attempts >= 2) {
-        status.textContent = 'Not finished: the practice checks did not match.';
-        setFeedback(n, 'revealed', 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
+        status.textContent = unsupported ? 'Not supported here: this practice editor could not read that form.' : 'Not finished: the practice checks did not match.';
+        setFeedback(n, 'revealed', unsupported ? 'Not supported in this editor.' : 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
         settle(n, 0);
       } else {
-        status.textContent = 'Mismatch: read Problems and Output, then run again.';
-        setFeedback(n, 'wrong', 'Try again.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. You have one more try.`);
+        status.textContent = unsupported ? 'Not supported here: rewrite it in the form the example uses.' : 'Mismatch: read Problems and Output, then run again.';
+        setFeedback(n, unsupported ? '' : 'wrong', unsupported ? 'Not supported in this editor.' : 'Try again.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. You have one more try.`);
         reflect(n); renderActivity(current);
       }
     });

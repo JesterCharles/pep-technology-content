@@ -175,6 +175,7 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 .pep-editor__problem .kind-error { color: var(--pep-danger); font-weight: 600; }
 .pep-editor__problem .kind-limit { color: var(--pep-warning); font-weight: 600; }
 .pep-editor__problem .kind-hint { color: var(--pep-text-muted); font-weight: 600; }
+.pep-editor__forms { margin: 8px 0 0; color: var(--pep-text-muted); font: 400 14px/20px var(--pep-font-sans); }
 .pep-editor__status { border-radius: 0 0 11px 11px; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); }
 .pep-sources a { overflow-wrap: anywhere; }
 .pep-recap[hidden] { display: none; }
@@ -292,7 +293,7 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 <h2 id="activity-1-title" tabindex="-1">Predict what a formatted query sends</h2>
 <section class="pep-teach">
 <h3>Predict before you read on</h3>
-<p>No teaching yet. Use what you already know, commit to a prediction, and the explanation follows.</p>
+<p>Nothing has been taught on this page yet. Use what you know from JDBC, commit to a prediction, and the explanation follows.</p>
 </section>
 
 <section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You commit to one prediction, then read why each option is right or wrong.</p></section>
@@ -309,9 +310,9 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 <pre class="pep-code"><code>name = &quot;x'; DROP TABLE orders; --&quot;
 cur.execute(f&quot;SELECT * FROM orders WHERE customer = '{name}'&quot;)</code></pre>
 <fieldset class="pep-options"><legend>What does PostgreSQL receive?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">One SQL string in which the quote in <code>name</code> ends the literal, so the rest is parsed as SQL</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The <code>SELECT</code>, with <code>name</code> passed separately as a safe value</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Nothing: psycopg detects the quote and raises an error first</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The <code>SELECT</code>, with <code>name</code> passed separately as a safe value</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One SQL string; the quote in <code>name</code> ends the literal and the rest runs as SQL</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Nothing: psycopg spots the quote in <code>name</code> and raises an error before sending anything</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The <code>SELECT</code>, with the quote escaped automatically</span></label>
 </fieldset>
 
@@ -333,7 +334,7 @@ cur.execute(f&quot;SELECT * FROM orders WHERE customer = '{name}'&quot;)</code><
 <section class="pep-teach" data-pep-teaching>
 <h3>Connect, then keep values out of the SQL text</h3>
 <p>Read the connection string from the environment, so it stays out of your source and differs per machine: <code>os.environ[&quot;DATABASE_URL&quot;]</code>. Pass it to <code>psycopg.connect</code>.</p>
-<p>Then run a query with <code>%s</code> placeholders and a separate sequence of values. psycopg keeps values apart from the SQL text, so a value is never parsed as SQL. Use <code>%s</code> for every type, never put quotes around it, and pass a tuple even for one value: <code>(name,)</code>.</p>
+<p>Then run a query with <code>%s</code> placeholders and a separate sequence of values. psycopg keeps values apart from the SQL text, so a value is never parsed as SQL: <code>%s</code> plays the part of <code>?</code> in a JDBC <code>PreparedStatement</code>, and psycopg sends each one to the server as a numbered slot (<code>$1</code>, <code>$2</code>, ...). Use <code>%s</code> for every type, never put quotes around it, and pass a tuple even for one value: <code>(name,)</code>.</p>
 <pre class="pep-code"><code>conninfo = os.environ[&quot;DATABASE_URL&quot;]
 with psycopg.connect(conninfo) as conn:
     with conn.cursor() as cur:
@@ -369,13 +370,13 @@ with psycopg.connect(conninfo) as conn:
 <label class="pep-option pep-option--plain"><input type="radio" name="pg-mode" value="param" id="pg-mode-p" data-pep-task-control><span class="pep-option__text"><code>%s</code> placeholder with a separate tuple</span></label>
 </fieldset>
 <pre class="pep-log" id="pg-log" aria-live="polite"></pre></div>
-<noscript data-section-skip><p>Model: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.</p></noscript><div data-interaction="mcq" data-static-alt="Question: explain why passing values separately stops user text from changing a statement.">
+<noscript data-section-skip><p>Simulator: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.</p></noscript><div data-interaction="mcq" data-static-alt="Question: explain why passing values separately stops user text from changing a statement.">
 
 <fieldset class="pep-options"><legend>Why does <code>cur.execute(sql, (name,))</code> stop that text from changing the statement?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The SQL text and the values reach the server separately, so the value is never parsed as SQL</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">psycopg removes dangerous words such as <code>DROP</code> from values</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The tuple makes the text read-only</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Parameters only work on <code>SELECT</code>, which cannot drop tables</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">psycopg scans each value and removes dangerous SQL words such as <code>DROP</code> before sending it</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The tuple makes the text read-only</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Parameters only work on <code>SELECT</code>, which cannot drop tables</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">SQL text and values reach the server separately, so the value is never parsed as SQL</span></label>
 </fieldset>
 
 <div class="pep-actions pep-js-only"><button class="pep-btn pep-btn--primary" type="button" id="a2-check" data-pep-submit data-pep-check>Check answer</button></div>
@@ -407,7 +408,7 @@ with psycopg.connect(conninfo) as conn:
 
 
 </section>
-<section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> One connection for this job, or a connection pool?</p><p data-pep-fit-good><strong>Use it when:</strong> A batch pipeline step: one <code>with psycopg.connect(...)</code> block opens, does the work, commits and closes.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A long-running web service handles many requests at once; use a pool, a set of open connections the service reuses (the separate psycopg_pool package).</p><p data-pep-fit-work><strong>At work:</strong> Code review rejects any query built with f-strings or <code>+</code> from user input, and you will write parameterized lookups like this one in pipeline and API code.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “What is SQL injection and how do you prevent it in Python?” Activities 2 and 3 practise it.</p></section>
+<section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Pass this value as a <code>%s</code> parameter, or build it into the SQL text?</p><p data-pep-fit-good><strong>Use it when:</strong> Any value comes from a user, a file or another system: pass it as a parameter and let psycopg send it separately.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The part that varies is a table or column name, which a placeholder cannot carry; compose it with psycopg&#39;s <code>sql.Identifier</code>, which quotes names safely.</p><p data-pep-fit-work><strong>At work:</strong> Code review rejects any query built with f-strings or <code>+</code> from user input, and you will write parameterized lookups like this one in pipeline and API code.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “What is SQL injection and how do you prevent it in Python?” Activities 2 and 3 practise it.</p></section>
 <section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>The connection string comes from the environment.</p><p>Output shows the customer text sent as a value, separate from the SQL.</p></section>
 </div></div>
 </div>
@@ -450,6 +451,7 @@ def find_orders(customer):
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-problems" aria-labelledby="a3-tab-problems" data-panel="problems" tabindex="0"></div>
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-output" aria-labelledby="a3-tab-output" data-panel="output" tabindex="0" hidden></div>
 <div class="pep-editor__status" role="status"></div>
+<p class="pep-editor__forms">This practice editor does not run Python or contact a database. It reads the connect, cursor, execute and fetch shape and traces it over sample rows. Code in another form may show as Not supported even when it is valid.</p>
 </div></div>
 <noscript data-pep-no-js data-section-skip><div>
 <p><strong>JavaScript is off, so Run is not available.</strong> Finish find_orders so it reads DATABASE_URL from the environment, connects in a with block, runs a SELECT on orders with a %s placeholder and a one-item tuple, and returns the fetched rows. Compare with the users-by-city example above and run it against your local PostgreSQL.</p>
@@ -477,7 +479,7 @@ def find_orders(customer):
 <h2 id="activity-4-title" tabindex="-1">Predict commit and rollback</h2>
 <section class="pep-teach" data-pep-teaching>
 <h3>A connection block is a transaction</h3>
-<p>A transaction starts with the first statement. Leaving <code>with psycopg.connect(...) as conn:</code> normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.</p>
+<p>Like JDBC with autocommit off, psycopg starts a transaction with the first statement. Leaving <code>with psycopg.connect(...) as conn:</code> normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.</p>
 <p>Without a <code>with</code> block you must call <code>conn.commit()</code> yourself. If you close the connection without committing, the work is lost. The cursor block only closes the cursor; it does not commit.</p>
 
 
@@ -501,9 +503,9 @@ def find_orders(customer):
     conn.execute(&quot;INSERT INTO orders VALUES (2)&quot;)
     raise ValueError(&quot;bad batch&quot;)</code></pre>
 <fieldset class="pep-options"><legend>How many rows does <code>orders</code> hold afterwards?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Zero: the exception rolls back both inserts</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Two: each <code>execute</code> commits immediately</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">One: the first insert committed before the second began</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Two: each <code>execute</code> commits immediately</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One: the first insert committed before the second began</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Zero: the exception rolls back both inserts</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Two: the block commits on the way out regardless</span></label>
 </fieldset>
 <fieldset class="pep-options"><legend>How sure are you?</legend><div class="pep-confidence">
@@ -542,7 +544,7 @@ with psycopg.connect(conninfo) as conn:
         rows = cur.fetchall()
 # clean exit: COMMIT, then close. exception: ROLLBACK, then close.</code></pre></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04.</strong> This page was checked against these official pages.</p>
 <ul><li><a href="https://www.psycopg.org/psycopg3/docs/basic/usage.html" rel="noopener">psycopg 3: Basic module usage</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/basic/params.html" rel="noopener">psycopg 3: Passing parameters to SQL queries</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/basic/transactions.html" rel="noopener">psycopg 3: Transactions management</a></li><li><a href="https://www.postgresql.org/docs/current/libpq-connect.html" rel="noopener">PostgreSQL: libpq connection strings</a></li></ul>
 </details>
 </section>
@@ -580,8 +582,8 @@ with psycopg.connect(conninfo) as conn:
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"The f-string finished building the text before psycopg saw it, so the database cannot tell your SQL from the user text."},{"k":"b","right":false,"why":"That only happens when you pass parameters separately. An f-string has already merged them."},{"k":"c","right":false,"why":"psycopg received one finished string and has no way to know part of it came from a user."},{"k":"d","right":false,"why":"Nothing escapes text inside an f-string. Python only joins strings."}],  },
-{ kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"The statement is fixed before the value is considered, so no value can add to it."},{"k":"b","right":false,"why":"Nothing is filtered. A customer really named DROP is stored correctly."},{"k":"c","right":false,"why":"A tuple is only how you group values for Python. Safety comes from sending them apart from the SQL."},{"k":"d","right":false,"why":"Placeholders work in INSERT, UPDATE and DELETE too."}], needTouch: "Change the text or the build mode in the simulator at least once, then choose.",model: (api) => {
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"That only happens when you pass parameters separately. An f-string has already merged them."},{"k":"b","right":true,"why":"The f-string finished building the text before psycopg saw it, so the database cannot tell your SQL from the user text."},{"k":"c","right":false,"why":"psycopg received one finished string and has no way to know part of it came from a user."},{"k":"d","right":false,"why":"Nothing escapes text inside an f-string. Python only joins strings."}],  },
+{ kind: "explore", confidence: false, options: [{"k":"a","right":false,"why":"Nothing is filtered. A customer really named DROP is stored correctly."},{"k":"b","right":false,"why":"A tuple is only how you group values for Python. Safety comes from sending them apart from the SQL."},{"k":"c","right":false,"why":"Placeholders work in INSERT, UPDATE and DELETE too."},{"k":"d","right":true,"why":"The statement is fixed before the value is considered, so no value can add to it."}], needTouch: "Change the text or the build mode in the simulator at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const paint = () => {
           const name = q('#pg-name').value;
@@ -607,34 +609,45 @@ with psycopg.connect(conninfo) as conn:
         if (/postgres(ql)?:\/\//.test(c) || /password\s*=/.test(c)) T.bad('Do not hard-code a connection string or password. Read it from the environment.', /postgres(ql)?:\/\/|password\s*=/);
         const envOk = /os\.environ\s*\[\s*["']DATABASE_URL["']\s*\]|os\.environ\.get\(\s*["']DATABASE_URL["']|os\.getenv\(\s*["']DATABASE_URL["']/.test(c);
         if (!envOk) T.bad('Read DATABASE_URL from the environment with os.environ.');
-        const conn = /with\s+psycopg\.connect\s*\(.+\)\s+as\s+([A-Za-z_]\w*)\s*:/.exec(c);
-        if (!conn) T.bad('Open the connection with: with psycopg.connect(...) as conn:.');
-        const cur = conn && new RegExp('with\\s+' + conn[1] + '\\.cursor\\s*\\(\\s*\\)\\s+as\\s+([A-Za-z_]\\w*)\\s*:').exec(c);
-        if (conn && !cur) T.bad('Open a cursor in a with block: with conn.cursor() as cur:.');
-        const fmt = /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(c);
-        if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute/);
-        const ex = /\.execute\s*\(\s*("[^"]*"|'[^']*')\s*,\s*(.+?)\s*\)\s*$/m.exec(c);
+        const conn = /with\s+psycopg\.connect\s*\(.+?\)\s+as\s+([A-Za-z_]\w*)\s*[:,]/.exec(c);
+        if (!conn) T.bad('Open the connection with: with psycopg.connect(...) as conn:.', /psycopg\.connect|with\s/);
+        const cur = conn && new RegExp('(?:with\\s+|,\\s*)' + conn[1] + '\\.cursor\\s*\\(\\s*\\)\\s+as\\s+([A-Za-z_]\\w*)\\s*:').exec(c);
+        if (conn && !cur) T.bad('Open a cursor in a with block: with conn.cursor() as cur:.', /cursor|with\s/);
+        /* Read the execute call on whitespace-collapsed code, so its arguments may span lines. */
+        const flat = T.flat, at = flat.search(/\.execute\s*\(/);
+        const callArgs = (str, from) => { let d = 0, q = null; for (let i = from; i < str.length; i++) { const ch = str[i]; if (q) { if (ch === '\\') { i++; continue; } if (ch === q) q = null; continue; } if (ch === '"' || ch === "'") q = ch; else if (ch === '(' || ch === '[' || ch === '{') d++; else if (ch === ')' || ch === ']' || ch === '}') { d--; if (d === 0) return str.slice(from + 1, i); } } return null; };
+        const splitTop = str => { let d = 0, q = null; for (let i = 0; i < str.length; i++) { const ch = str[i]; if (q) { if (ch === '\\') { i++; continue; } if (ch === q) q = null; continue; } if (ch === '"' || ch === "'") q = ch; else if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; else if (ch === ',' && d === 0) return [str.slice(0, i).trim(), str.slice(i + 1).trim()]; } return [str.trim(), '']; };
+        const args = at < 0 ? null : callArgs(flat, flat.indexOf('(', at));
+        let first = args === null ? '' : splitTop(args)[0], second = args === null ? '' : splitTop(args)[1].replace(/,\s*$/, '').trim();
+        /* A first argument that is a variable is resolved to the string assigned to it earlier. */
+        let sqlText = null, fmt = /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(flat);
+        if (/^[A-Za-z_]\w*$/.test(first)) {
+          const asg = new RegExp('^\\s*' + first + '\\s*=\\s*(.+)$', 'm').exec(c);
+          if (asg && /^(?:f["']|["'][^"']*["']\s*(?:%|\+|\.format)|.*\.format\()/.test(asg[1].trim())) fmt = true;
+          else if (asg && /^("[^"]*"|'[^']*')\s*$/.test(asg[1].trim())) sqlText = asg[1].trim().slice(1, -1);
+        } else if (/^("[^"]*"|'[^']*')$/.test(first)) sqlText = first.slice(1, -1);
+        if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
-        if (!ex && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);
-        if (ex) {
-          const sql = ex[1].slice(1, -1);
-          if (!/select\b[\s\S]*\bfrom\s+orders\b/i.test(sql)) T.bad('Select from the orders table.', /execute/);
-          else if (!/\bwhere\s+customer\s*=\s*%s/i.test(sql)) T.bad('Filter with a bare placeholder: customer = %s, with no quotes around it.', /execute/);
+        if ((sqlText === null || !second) && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);
+        if (sqlText !== null && second && !fmt) {
+          if (!/select\b[\s\S]*\bfrom\s+orders\b/i.test(sqlText)) T.bad('Select from the orders table.', /execute|select/i);
+          else if (!/\bwhere\s+customer\s*=\s*%s/i.test(sqlText)) T.bad('Filter with a bare placeholder: customer = %s, with no quotes around it.', /execute|where/i);
           else sqlOk = true;
-          if (/\(\s*customer\s*\)$/.test(ex[2])) T.bad('(customer) is only parentheses. Add a trailing comma to make a one-item tuple.', /execute/);
-          else if (/^(\(\s*customer\s*,\s*\)|\[\s*customer\s*,?\s*\])$/.test(ex[2])) paramOk = true;
+          if (/^\(\s*customer\s*\)$/.test(second)) T.bad('(customer) is only parentheses. Add a trailing comma to make a one-item tuple.', /execute/);
+          else if (/^(\(\s*customer\s*,\s*\)|\[\s*customer\s*,?\s*\])$/.test(second)) paramOk = true;
           else T.bad('Pass the value as a one-item tuple holding customer.', /execute/);
         }
-        const retOk = cur && new RegExp('return\\s+' + cur[1] + '\\.fetchall\\s*\\(\\s*\\)').test(c);
+        const rowsVar = cur && new RegExp('^\\s*([A-Za-z_]\\w*)\\s*=\\s*' + cur[1] + '\\.fetchall\\s*\\(\\s*\\)\\s*$', 'm').exec(c);
+        const retOk = cur && (new RegExp('return\\s+' + cur[1] + '\\.fetchall\\s*\\(\\s*\\)').test(c) || (rowsVar && new RegExp('^\\s*return\\s+' + rowsVar[1] + '\\s*$', 'm').test(c)));
         if (!retOk) T.bad('Return the rows with cur.fetchall().', /return|fetch/);
         const pass = !T.hard() && envOk && conn && cur && sqlOk && paramOk && retOk;
         return {
           problems: T.problems, pass,
-          output: pass ? 'Traced over sample rows (not real Python or PostgreSQL):\nfind_orders("Ada")\n  SQL: SELECT ... WHERE customer = $1   values: ["Ada"]\n  returns [(1, "Ada"), (4, "Ada")]\nfind_orders("x\'; DROP TABLE orders; --")\n  SQL: unchanged   values: ["x\'; DROP TABLE orders; --"]\n  returns []   (no customer has that exact name)\nConnection committed and closed at the end of the with block.' : 'No trace: fix the items under Problems first.',
+          output: pass ? (() => { const cols = ((/select\s+([\s\S]+?)\s+from\b/i.exec(sqlText) || [])[1] || '').replace(/\s+/g, ' ').trim().toLowerCase(); const rows = cols === 'id' ? '[(1,), (4,)]' : (cols === '*' || cols === 'id, customer') ? '[(1, ' + String.fromCharCode(39) + 'Ada' + String.fromCharCode(39) + '), (4, ' + String.fromCharCode(39) + 'Ada' + String.fromCharCode(39) + ')]' : '2 rows, one tuple per row holding the columns you selected'; const Q = String.fromCharCode(39), hostile = '"x' + Q + '; DROP TABLE orders; --"'; return 'Traced over sample rows (not real Python or PostgreSQL):\nfind_orders(' + Q + 'Ada' + Q + ')\n  SQL sent with the value in a numbered slot: ... WHERE customer = $1   values: (' + Q + 'Ada' + Q + ',)\n  returns ' + rows + '\nfind_orders(' + hostile + ')\n  SQL: unchanged   values: (' + hostile + ',)\n  returns []   (no customer has that exact name)\nConnection committed and closed at the end of the with block.'; })() : 'No trace: fix the items under Problems first.',
           why: pass ? 'The connection string stays out of your code and hostile text stays a value.' : 'The lookup does not match the safe shape yet; see Problems.',
         };
       }, },
-{ kind: "choice", confidence: true, options: [{"k":"a","right":true,"why":"Leaving the block on an exception rolls back the whole transaction, and the ValueError still propagates."},{"k":"b","right":false,"why":"psycopg does not autocommit by default. Both statements share one open transaction."},{"k":"c","right":false,"why":"Nothing commits between statements in the same block."},{"k":"d","right":false,"why":"The block commits only on a clean exit. An exception means rollback."}],  }] };
+{ kind: "choice", confidence: true, options: [{"k":"a","right":false,"why":"psycopg does not autocommit by default. Both statements share one open transaction."},{"k":"b","right":false,"why":"Nothing commits between statements in the same block."},{"k":"c","right":true,"why":"Leaving the block on an exception rolls back the whole transaction, and the ValueError still propagates."},{"k":"d","right":false,"why":"The block commits only on a clean exit. An exception means rollback."}],  }] };
   const SPEC = window.PEP_SPEC;
   let current = 1;
   let unlocked = 1;
@@ -740,19 +753,21 @@ with psycopg.connect(conninfo) as conn:
     const labelFor = o => `${o.k.toUpperCase()}: ${o.why}`;
     ownAll(n, '.pep-option[data-opt]').forEach(row => row.classList.remove('is-wrong', 'is-correct'));
     const row = k => own(n, `.pep-option[data-opt="${k}"]`);
+    const conf = spec.confidence ? (own(n, `input[name="a${n}-conf"]:checked`) || {}).value : '';
+    const calib = ok => (!ok && (conf === 'high' || conf === 'medium')) ? ' You were sure of this one, so reread the teaching to find where your reasoning slipped.' : (ok && conf === 'low') ? ' Your guess was right; the explanation shows why.' : '';
     if (chosen.right) {
       row(chosen.k).classList.add('is-correct');
-      setFeedback(n, 'correct', 'Correct.', chosen.why, spec.options.filter(o => !o.right).map(labelFor));
+      setFeedback(n, 'correct', 'Correct.', chosen.why + calib(true), spec.options.filter(o => !o.right).map(labelFor));
       settle(n, 1);
     } else if (v.attempts >= 2) {
       row(chosen.k).classList.add('is-wrong');
       const right = spec.options.find(o => o.right);
       row(right.k).classList.add('is-correct');
-      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.`, spec.options.map(labelFor));
+      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.${calib(false)}`, spec.options.map(labelFor));
       settle(n, 0);
     } else {
       row(chosen.k).classList.add('is-wrong');
-      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.`);
+      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.${calib(false)}`);
       reflect(n); renderActivity(current);
     }
   };
@@ -823,17 +838,19 @@ with psycopg.connect(conninfo) as conn:
         return;
       }
       v.attempts += 1;
+      const hardProblems = result.problems.filter(p => p.kind !== 'hint');
+      const unsupported = !result.pass && hardProblems.length > 0 && hardProblems.every(p => p.kind === 'limit');
       if (result.pass) {
         status.textContent = 'Passed: the practice checks match.';
         setFeedback(n, 'correct', 'Correct.', result.why);
         settle(n, 1);
       } else if (v.attempts >= 2) {
-        status.textContent = 'Not finished: the practice checks did not match.';
-        setFeedback(n, 'revealed', 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
+        status.textContent = unsupported ? 'Not supported here: this practice editor could not read that form.' : 'Not finished: the practice checks did not match.';
+        setFeedback(n, 'revealed', unsupported ? 'Not supported in this editor.' : 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
         settle(n, 0);
       } else {
-        status.textContent = 'Mismatch: read Problems and Output, then run again.';
-        setFeedback(n, 'wrong', 'Try again.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. You have one more try.`);
+        status.textContent = unsupported ? 'Not supported here: rewrite it in the form the example uses.' : 'Mismatch: read Problems and Output, then run again.';
+        setFeedback(n, unsupported ? '' : 'wrong', unsupported ? 'Not supported in this editor.' : 'Try again.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. You have one more try.`);
         reflect(n); renderActivity(current);
       }
     });

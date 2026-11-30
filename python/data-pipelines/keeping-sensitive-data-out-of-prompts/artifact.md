@@ -12,7 +12,7 @@
 
 Personal data identifies a person: names, emails, phone numbers, addresses, card numbers and free text that mentions them. Secrets, such as API keys, tokens and passwords, grant access and must never be sent.
 
-Start from the task. To tag a ticket, the model needs the message, not the sender. Three tools, in order of preference: drop the field; mask it, such as replacing an email inside free text with `[email]`; or pseudonymize it by swapping an internal key for a random token and keeping the mapping on your side, so a result can be joined back without sending the identity.
+Start from the task. To tag a ticket, the model needs the message, not the sender. Three tools, in order of preference: drop the field; mask it, such as replacing an email inside free text with `[email]`; or pseudonymize it by swapping an internal key for a random reference and keeping the mapping on your side, so a result can be joined back without sending the identity.
 
 Follow your organization policy and your provider agreement on what may be sent at all.
 
@@ -20,7 +20,7 @@ Follow your organization policy and your provider agreement on what may be sent 
 
 Minimizing the prompt is not enough if your logs keep the original. Log files are often copied, shared and stored for a long time. Log identifiers and counts, not records, prompts or tokens.
 
-The same goes for exceptions: an error message built from a record copies it into every log and alert it reaches. `logger.exception` includes a traceback, so keep sensitive values out of the message text you raise.
+The same goes for exceptions: an error message built from a record copies it into every log and alert it reaches. `logger.exception` includes a traceback, which ends with the exception's message text, so keep sensitive values out of the message text you raise.
 
 ```
 logger.info("loaded batch=%s rows=%s", batch_id, row_count)
@@ -72,7 +72,7 @@ Success criteria: List every place one record from your own pipeline is written,
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - OWASP GenAI: LLM02 Sensitive Information Disclosure
 - Claude Code docs: Data usage

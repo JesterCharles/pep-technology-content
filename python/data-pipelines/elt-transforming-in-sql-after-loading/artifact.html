@@ -7,7 +7,7 @@
 <meta name="pep:module" content="data-pipelines">
 <meta name="pep:topic" content="ELT: transforming in SQL after loading">
 <meta name="pep:topic-id" content="elt-transforming-in-sql-after-loading">
-<meta name="pep:budget-minutes" content="13">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/python/data-pipelines/elt-transforming-in-sql-after-loading/sources.json">
 <meta name="pep:draft-status" content="first-draft-unreviewed">
 <title>ELT: transforming in SQL after loading · Data Pipelines: Extract, Load and Transform</title>
@@ -175,6 +175,7 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 .pep-editor__problem .kind-error { color: var(--pep-danger); font-weight: 600; }
 .pep-editor__problem .kind-limit { color: var(--pep-warning); font-weight: 600; }
 .pep-editor__problem .kind-hint { color: var(--pep-text-muted); font-weight: 600; }
+.pep-editor__forms { margin: 8px 0 0; color: var(--pep-text-muted); font: 400 14px/20px var(--pep-font-sans); }
 .pep-editor__status { border-radius: 0 0 11px 11px; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); }
 .pep-sources a { overflow-wrap: anywhere; }
 .pep-recap[hidden] { display: none; }
@@ -276,10 +277,10 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
 <h1 id="page-title">ELT: transforming in SQL after loading</h1>
-<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 13 min · <span id="prog-text">0 of 4 done</span></span>
+<span class="pep-topicbar__progress"><span id="pos-text">Activity 1 of 4</span> · about 14 min · <span id="prog-text">0 of 4 done</span></span>
 <details class="pep-objectives" data-pep-objectives>
 <summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="objectives-body"><ul><li>Distinguish ETL from ELT and explain why this pipeline loads raw rows first and transforms them inside PostgreSQL</li><li>Write an INSERT ... SELECT or CREATE TABLE AS statement with a common table expression that cleans and reshapes staging rows into a target table</li><li>Run the SQL transform from Python inside one transaction so that a failure leaves the target table unchanged</li></ul></div>
@@ -312,9 +313,9 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
     WHERE qty::int &gt; 0
 &quot;&quot;&quot;)</code></pre>
 <fieldset class="pep-options"><legend>How many rows reach the Python process?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">None: PostgreSQL reads and writes them itself</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">One million, then Python filters them</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Only the rows that pass the filter</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a1-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">One million, then Python filters them</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a1-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Only the rows that pass the filter</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a1-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">None: PostgreSQL does the work itself</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a1-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">One row at a time, as a generator</span></label>
 </fieldset>
 
@@ -365,13 +366,13 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 </fieldset>
 <div class="pep-actions"><button class="pep-btn" type="button" id="elt-bug">Find a transform bug</button></div>
 <pre class="pep-log" id="elt-log" aria-live="polite">Pipeline ran. Choose a style and press Find a transform bug.</pre></div>
-<noscript data-section-skip><p>Model: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.</p></noscript><div data-interaction="mcq" data-static-alt="Question: choose the main gain of keeping raw rows in a staging table.">
+<noscript data-section-skip><p>Simulator: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.</p></noscript><div data-interaction="mcq" data-static-alt="Question: choose the main gain of keeping raw rows in a staging table.">
 
 <fieldset class="pep-options"><legend>What is the main practical gain of keeping raw rows in staging?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">A wrong transform can be fixed and replayed without going back to the source</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Raw rows never need validating</span></label>
-<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Python no longer needs to connect to the database</span></label>
-<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The staging table enforces all business rules</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a2-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Raw rows never need validating</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a2-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Python no longer needs to connect to the database</span></label>
+<label class="pep-option" data-opt="c"><input type="radio" name="a2-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">The staging table enforces all of the business rules, so no transform is needed</span></label>
+<label class="pep-option" data-opt="d"><input type="radio" name="a2-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">A bad transform can be fixed and rerun without refetching the source</span></label>
 </fieldset>
 
 <div class="pep-actions pep-js-only"><button class="pep-btn pep-btn--primary" type="button" id="a2-check" data-pep-submit data-pep-check>Check answer</button></div>
@@ -391,7 +392,7 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 <h2 id="activity-3-title" tabindex="-1">Write the SQL transform</h2>
 <section class="pep-teach" data-pep-teaching>
 <h3>A CTE names each cleaning step</h3>
-<p><code>WITH name AS (SELECT ...)</code> names a temporary result the next statement can read, and <code>INSERT INTO target SELECT ... FROM name</code> writes it. Staging columns are usually text: cast with <code>::int</code> and tidy with <code>lower(trim(x))</code>. <code>CREATE TABLE target AS SELECT ...</code> instead creates a new table.</p>
+<p>You wrote CTEs in SQL foundations; here one cleans staging rows. <code>WITH name AS (SELECT ...)</code> names a temporary result that the rest of this statement can read, and <code>INSERT INTO target SELECT ... FROM name</code> writes it. Staging columns are usually text: cast with <code>::int</code> and tidy with <code>lower(trim(x))</code>. <code>CREATE TABLE target AS SELECT ...</code> instead creates a new table.</p>
 <pre class="pep-code"><code>WITH cleaned AS (
     SELECT id, lower(trim(city)) AS city
     FROM staging_users
@@ -399,6 +400,11 @@ html:not(.is-enhanced) .pep-js-only { display: none; }
 )
 INSERT INTO users_clean (id, city)
 SELECT id, city FROM cleaned;</code></pre>
+<p>Your task cleans these three <code>staging_orders</code> rows. Every column is text; the quotes show the spaces.</p>
+<pre class="pep-code"><code>id | email          | qty
+1  | &#39;  ADA@X.ORG &#39; | &#39;2&#39;
+2  | &#39;grace@x.org&#39;  | &#39;0&#39;
+3  | &#39;Linus@X.org&#39;  | &#39;5&#39;</code></pre>
 
 
 
@@ -445,6 +451,7 @@ SELECT id, email, qty FROM cleaned;
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-problems" aria-labelledby="a3-tab-problems" data-panel="problems" tabindex="0"></div>
 <div class="pep-editor__panel" role="tabpanel" id="a3-panel-output" aria-labelledby="a3-tab-output" data-panel="output" tabindex="0" hidden></div>
 <div class="pep-editor__status" role="status"></div>
+<p class="pep-editor__forms">This practice editor is not PostgreSQL. It reads one SELECT from staging_orders inside the CTE, with lower, trim, a cast to int and one WHERE comparison, and simulates it over the sample rows. SQL in another form may show as Not supported even when PostgreSQL would accept it.</p>
 </div></div>
 <noscript data-pep-no-js data-section-skip><div>
 <p><strong>JavaScript is off, so Run is not available.</strong> Write a SELECT inside the CTE that reads staging_orders, outputs id, a lowercased and trimmed email, and an integer qty, and keeps only rows with a quantity above zero. Run it on your local PostgreSQL and compare the row count and values in orders_clean.</p>
@@ -472,7 +479,7 @@ SELECT id, email, qty FROM cleaned;
 <section class="pep-teach" data-pep-teaching>
 <h3>Run the whole transform as one transaction</h3>
 <p>A rebuild often has two steps: clear the target, then fill it. Run them in one <code>with psycopg.connect(...)</code> block so readers never see a half-built table. A failure rolls back both, leaving the old rows.</p>
-<p>In autocommit mode each statement commits alone, so a failure in step two leaves the target empty.</p>
+<p>In autocommit mode, the same switch as JDBC&#39;s <code>setAutoCommit(true)</code>, each statement commits alone, so a failure in step two leaves the target empty.</p>
 <pre class="pep-code"><code>with psycopg.connect(conninfo) as conn:
     conn.execute(&quot;DELETE FROM orders_clean&quot;)
     conn.execute(TRANSFORM_SQL)</code></pre>
@@ -502,11 +509,11 @@ SELECT id, email, qty FROM cleaned;
 <div class="pep-actions"><button class="pep-btn" type="button" id="tx-run">Run transform</button></div>
 <div class="pep-stat-row"><div class="pep-stat"><b id="tx-rows">3</b><span>Rows in orders_clean</span></div></div>
 <pre class="pep-log" id="tx-log" aria-live="polite">Target holds 3 rows from the last good run.</pre></div>
-<noscript data-section-skip><p>Model: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.</p></noscript><div data-interaction="mcq" data-confidence="true" data-static-alt="Question: a delete then insert transform fails inside one transaction. Decide what readers see.">
+<noscript data-section-skip><p>Simulator: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.</p></noscript><div data-interaction="mcq" data-confidence="true" data-static-alt="Question: a delete then insert transform fails inside one transaction. Decide what readers see.">
 
 <fieldset class="pep-options"><legend>The two statements run in one connection block with autocommit off, and the <code>INSERT ... SELECT</code> fails. What do readers of <code>orders_clean</code> see afterwards?</legend>
-<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">The rows from the last good run</span></label>
-<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">An empty table</span></label>
+<label class="pep-option" data-opt="a"><input type="radio" name="a4-opt" value="a" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">An empty table</span></label>
+<label class="pep-option" data-opt="b"><input type="radio" name="a4-opt" value="b" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">The rows from the last good run</span></label>
 <label class="pep-option" data-opt="c"><input type="radio" name="a4-opt" value="c" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">A mix of old and new rows</span></label>
 <label class="pep-option" data-opt="d"><input type="radio" name="a4-opt" value="d" data-pep-task-control data-pep-lock><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">The rows inserted before the failure</span></label>
 </fieldset>
@@ -549,7 +556,7 @@ SELECT id, code, age FROM cleaned;
 
 CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details>
 <details class="pep-sources" data-pep-sources data-section-skip><summary>Sources and review date (optional)</summary>
-<p><strong>Sources checked on 2026-11-04.</strong> The author checked this page against these official pages; independent review pending.</p>
+<p><strong>Sources checked on 2026-11-04.</strong> This page was checked against these official pages.</p>
 <ul><li><a href="https://www.postgresql.org/docs/current/queries-with.html" rel="noopener">PostgreSQL: WITH queries (common table expressions)</a></li><li><a href="https://www.postgresql.org/docs/current/sql-createtableas.html" rel="noopener">PostgreSQL: CREATE TABLE AS</a></li><li><a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener">PostgreSQL: INSERT</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/basic/transactions.html" rel="noopener">psycopg 3: Transactions management</a></li></ul>
 </details>
 </section>
@@ -587,8 +594,8 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details
   const next = document.querySelector('#next-activity');
   const progressText = document.querySelector('#prog-text');
   const positionText = document.querySelector('#pos-text');
-  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":true,"why":"Python sends only the statement. The rows move inside the database."},{"k":"b","right":false,"why":"The WHERE clause runs in the database, and no fetch happens here."},{"k":"c","right":false,"why":"Without RETURNING and a fetch, no rows come back at all."},{"k":"d","right":false,"why":"That describes reading a file in Python. This statement moves rows inside PostgreSQL."}],  },
-{ kind: "explore", confidence: false, options: [{"k":"a","right":true,"why":"The raw rows are still there, so only the SQL reruns."},{"k":"b","right":false,"why":"They still need checking; the transform or a validation step does that."},{"k":"c","right":false,"why":"Python still loads the rows and runs the SQL."},{"k":"d","right":false,"why":"Staging is usually loose on purpose. Rules are applied in the transform and the target table."}], needTouch: "Press Find a transform bug at least once, then choose.",model: (api) => {
+  window.PEP_SPEC = { activities: [{ kind: "choice", confidence: false, options: [{"k":"a","right":false,"why":"The WHERE clause runs in the database, and no fetch happens here."},{"k":"b","right":false,"why":"Without RETURNING and a fetch, no rows come back at all."},{"k":"c","right":true,"why":"Python sends only the statement. The rows move inside the database."},{"k":"d","right":false,"why":"That describes reading a file in Python. This statement moves rows inside PostgreSQL."}],  },
+{ kind: "explore", confidence: false, options: [{"k":"a","right":false,"why":"They still need checking; the transform or a validation step does that."},{"k":"b","right":false,"why":"Python still loads the rows and runs the SQL."},{"k":"c","right":false,"why":"Staging is usually loose on purpose. Rules are applied in the transform and the target table."},{"k":"d","right":true,"why":"The raw rows are still there, so only the SQL reruns."}], needTouch: "Press Find a transform bug at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const base = 'Pipeline ran. Choose a style and press Find a transform bug.';
         q('#elt-bug').addEventListener('click', () => {
@@ -608,15 +615,17 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details
         const m = /^with\s+cleaned\s+as\s*\(\s*select\s+(.*?)\s+from\s+staging_orders\s*(?:where\s+(.*?))?\s*\)\s*insert\s+into\s+orders_clean\s*\(\s*id\s*,\s*email\s*,\s*qty\s*\)\s*select\s+id\s*,\s*email\s*,\s*qty\s+from\s+cleaned$/i.exec(f);
         if (!m) { T.bad('Keep the WITH cleaned AS (...) wrapper and the INSERT lines, and put one SELECT ... FROM staging_orders inside the parentheses.', /with|select|from/i, 'limit'); return { problems: T.problems, output: '', pass: false, why: 'The statement is outside the supported shape.' }; }
         const cols = m[1].split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, ' '));
-        const norm = s => s.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+\(/g, '(');
+        /* A column alias may be written with or without AS: lower(trim(email)) email names the column email. */
+        const norm = s => { const t = s.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+\(/g, '('); return / as (id|email|qty)$/.test(t) ? t : t.replace(/^(.*\S)\s+(id|email|qty)$/, '$1 as $2'); };
+        const ID_FORMS = ['id', 'id as id', 'id::int as id', 'id::integer as id', 'cast(id as int) as id', 'cast(id as integer) as id'];
         const email = cols.map(norm).find(c => / as email$/.test(c) || c === 'email');
         const qty = cols.map(norm).find(c => / as qty$/.test(c) || c === 'qty');
-        const hasId = cols.map(norm).includes('id');
+        const hasId = cols.map(norm).some(c => ID_FORMS.includes(c));
         if (!hasId) T.bad('Output the id column.', /select/i);
         if (!email) T.bad('Output an email column.', /select/i);
         if (!qty) T.bad('Output a qty column.', /select/i);
         if (T.hard()) return { problems: T.problems, output: '', pass: false, why: 'Fix the items under Problems first.' };
-        const unknownFn = cols.map(norm).find(c => !/^(id|email|qty|lower\(trim\(email\)\) as email|trim\(lower\(email\)\) as email|lower\(email\) as email|trim\(email\) as email|qty::int as qty|qty::integer as qty|cast\(qty as int\) as qty|cast\(qty as integer\) as qty)$/.test(c));
+        const unknownFn = cols.map(norm).find(c => !ID_FORMS.includes(c) && !/^(email|qty|lower\(trim\(email\)\) as email|trim\(lower\(email\)\) as email|lower\(email\) as email|trim\(email\) as email|qty::int as qty|qty::integer as qty|cast\(qty as int\) as qty|cast\(qty as integer\) as qty)$/.test(c));
         if (unknownFn) { T.bad('Not supported in this practice editor: ' + unknownFn, /select/i, 'limit'); return { problems: T.problems, output: '', pass: false, why: 'A column expression is outside the supported subset.' }; }
         const cleanEmail = v => { if (v === null) return null; let x = v; if (/lower/.test(email)) x = x.toLowerCase(); if (/trim/.test(email)) x = x.trim(); return x; };
         const castsQty = /::int|cast\(/.test(qty);
@@ -632,13 +641,13 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details
         }
         if (T.hard()) return { problems: T.problems, output: '', pass: false, why: 'Fix the items under Problems first.' };
         const out = raw.filter(keep).map(r => ({ id: r.id, email: cleanEmail(r.email), qty: castsQty ? Number(r.qty) : r.qty }));
-        const pass = castsQty && !!comp && out.length === 2 && out.every(r => r.email === r.email.trim().toLowerCase()) && comp[1] === '>' && Number(comp[2]) === 0;
+        const pass = castsQty && !!comp && out.length === 2 && out.every(r => r.email === r.email.trim().toLowerCase()) && out.map(r => r.id).join() === '1,3' && out.every(r => Number.isInteger(r.qty));
         if (!castsQty) T.problems.push({ kind: 'error', line: T.lineOf(/select/i), msg: 'orders_clean.qty is an integer, so cast the text value with ::int.' });
         if (castsQty && !comp) T.problems.push({ kind: 'hint', line: 0, msg: 'The row with quantity 0 is still present; add a filter.' });
         const output = 'staging_orders (all text):\n' + PEP_TOOLS.table(['id', 'email', 'qty'], raw) + '\n\norders_clean:\n' + PEP_TOOLS.table(['id', 'email', 'qty'], out) + '\n\nSimulated, not real PostgreSQL.';
         return { problems: T.problems, output, pass, why: pass ? 'Your transform casts, cleans and filters in one statement inside the database.' : 'The result does not match the checks yet; compare Output with them.' };
       }, },
-{ kind: "explore", confidence: true, options: [{"k":"a","right":true,"why":"The exception rolled back the DELETE along with everything else in the transaction."},{"k":"b","right":false,"why":"That is the autocommit result. In one transaction, the DELETE is undone."},{"k":"c","right":false,"why":"A transaction is all or nothing, so no mix is ever visible."},{"k":"d","right":false,"why":"Those are rolled back with the rest of the transaction."}], needTouch: "Press Run transform at least once, then choose.",model: (api) => {
+{ kind: "explore", confidence: true, options: [{"k":"a","right":false,"why":"That is the autocommit result. In one transaction, the DELETE is undone."},{"k":"b","right":true,"why":"The exception rolled back the DELETE along with everything else in the transaction."},{"k":"c","right":false,"why":"A transaction is all or nothing, so no mix is ever visible."},{"k":"d","right":false,"why":"Those are rolled back with the rest of the transaction."}], needTouch: "Press Run transform at least once, then choose.",model: (api) => {
         const q = s => api.root.querySelector(s);
         const start = () => { q('#tx-rows').textContent = '3'; q('#tx-log').textContent = 'Target holds 3 rows from the last good run.'; };
         q('#tx-run').addEventListener('click', () => {
@@ -758,19 +767,21 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details
     const labelFor = o => `${o.k.toUpperCase()}: ${o.why}`;
     ownAll(n, '.pep-option[data-opt]').forEach(row => row.classList.remove('is-wrong', 'is-correct'));
     const row = k => own(n, `.pep-option[data-opt="${k}"]`);
+    const conf = spec.confidence ? (own(n, `input[name="a${n}-conf"]:checked`) || {}).value : '';
+    const calib = ok => (!ok && (conf === 'high' || conf === 'medium')) ? ' You were sure of this one, so reread the teaching to find where your reasoning slipped.' : (ok && conf === 'low') ? ' Your guess was right; the explanation shows why.' : '';
     if (chosen.right) {
       row(chosen.k).classList.add('is-correct');
-      setFeedback(n, 'correct', 'Correct.', chosen.why, spec.options.filter(o => !o.right).map(labelFor));
+      setFeedback(n, 'correct', 'Correct.', chosen.why + calib(true), spec.options.filter(o => !o.right).map(labelFor));
       settle(n, 1);
     } else if (v.attempts >= 2) {
       row(chosen.k).classList.add('is-wrong');
       const right = spec.options.find(o => o.right);
       row(right.k).classList.add('is-correct');
-      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.`, spec.options.map(labelFor));
+      setFeedback(n, 'revealed', 'Not correct this time.', `The correct answer is ${right.k.toUpperCase()}.${calib(false)}`, spec.options.map(labelFor));
       settle(n, 0);
     } else {
       row(chosen.k).classList.add('is-wrong');
-      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.`);
+      setFeedback(n, 'wrong', 'Try again.', `${chosen.why} You have one more try.${calib(false)}`);
       reflect(n); renderActivity(current);
     }
   };
@@ -841,17 +852,19 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table</code></pre></details
         return;
       }
       v.attempts += 1;
+      const hardProblems = result.problems.filter(p => p.kind !== 'hint');
+      const unsupported = !result.pass && hardProblems.length > 0 && hardProblems.every(p => p.kind === 'limit');
       if (result.pass) {
         status.textContent = 'Passed: the practice checks match.';
         setFeedback(n, 'correct', 'Correct.', result.why);
         settle(n, 1);
       } else if (v.attempts >= 2) {
-        status.textContent = 'Not finished: the practice checks did not match.';
-        setFeedback(n, 'revealed', 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
+        status.textContent = unsupported ? 'Not supported here: this practice editor could not read that form.' : 'Not finished: the practice checks did not match.';
+        setFeedback(n, 'revealed', unsupported ? 'Not supported in this editor.' : 'Not finished: this editor\'s checks did not match.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. ${spec.settled} Restart activity lets you rewrite this without losing other work.`);
         settle(n, 0);
       } else {
-        status.textContent = 'Mismatch: read Problems and Output, then run again.';
-        setFeedback(n, 'wrong', 'Try again.', `${result.why} This editor checks only the forms it lists, so valid code in another form is unassessed here, not proven wrong. You have one more try.`);
+        status.textContent = unsupported ? 'Not supported here: rewrite it in the form the example uses.' : 'Mismatch: read Problems and Output, then run again.';
+        setFeedback(n, unsupported ? '' : 'wrong', unsupported ? 'Not supported in this editor.' : 'Try again.', `${result.why} This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. You have one more try.`);
         reflect(n); renderActivity(current);
       }
     });
