@@ -32,7 +32,7 @@ class BookingService {
 }
 ```
 
-The service throws a domain exception when the rule fails, and the web layer maps it to a status.
+The service throws its own exception, such as `WorkshopFull`, when the rule fails; a later module shows how the web layer turns it into an HTTP status.
 
 A service class imports `HttpServletRequest` and reads a header to decide a discount.
 
@@ -48,7 +48,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Read each row against the three labels in the diagram.
 
-Next step: Ask: is it about HTTP, a rule of the business, or storage?
+Next step: Ask: is it about HTTP, a rule of the business, or storage? For a row about several writes, ask which layer knows that they belong to one business operation.
 
 Where to act: Start with the two field lines.
 

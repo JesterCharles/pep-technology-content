@@ -15,9 +15,10 @@ A controller returns its entity directly:
 ```
 @Entity
 class User {
-  @Id Long id;
-  String email;
-  String passwordHash;
+  @Id private Long id;
+  private String email;
+  private String passwordHash;
+  // public getters for id, email and passwordHash
 }
 
 @GetMapping("/users/{id}")
@@ -61,7 +62,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Replace each `___` with record components.
 
-Next step: Each record lists only what that direction of the contract needs.
+Next step: For each record, ask who fills it in: the client sending a request, or your server answering one.
 
 Printed alternative: Declare the request record with email and password, and the response record with id and email only. Starter file: `UserDtos.java`.
 

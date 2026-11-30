@@ -23,21 +23,23 @@ Extending `JpaRepository<Workshop, Long>` gives `save`, `findById`, `findAll`, `
 A derived query is built from the method name: `findBy` plus property expressions and keywords such as `And`, `Or`, `Containing`, `IgnoreCase`, `GreaterThan` and `OrderBy...Desc`.
 
 ```
-findByCapacityGreaterThan(int n)
-findByCityAndOpenTrue(String city)
-findByCityOrderByTitleDesc(String city)
+List<Workshop> findByCapacityGreaterThan(int n);
+List<Workshop> findByCityAndOpenTrue(String city);
+List<Workshop> findByCityOrderByTitleDesc(String city);
 ```
 
 A property name that does not exist fails at startup, so typos surface early.
 
 When a name stops being readable, write JPQL with `@Query`. JPQL talks about entity classes and fields, not tables and columns.
 
+Workshop has the fields title, city, capacity and a boolean open.
+
 ```
 @Query("select w from Workshop w where w.city = :city and w.capacity >= :min")
 List<Workshop> findLargeIn(@Param("city") String city, @Param("min") int min);
 ```
 
-Named parameters avoid string concatenation, and therefore SQL injection. Never build a query by joining user text.
+Like the `?` placeholders in your JDBC `PreparedStatement` from the SQL course, a named parameter keeps user text out of the query string, so it cannot inject SQL. Never build a query by joining user text.
 
 A teammate writes `findByTitel(String t)`. The entity field is `title`.
 
@@ -53,15 +55,15 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Add the `extends` clause first, then each method on its own line.
 
-Next step: Build each name from `findBy`, a property name and, if needed, keywords.
+Next step: Which method does every `JpaRepository` already have for removing a row by its id?
 
 Printed alternative: Declare the interface as a JpaRepository, add the two derived query methods, and delete by id in cancel with an inherited method. Starter file: `Bookings.java`.
 
 Where to act: Replace the `___` in the annotation.
 
-Next step: JPQL names the entity class and its fields, with an alias, as in the teaching panel.
+Next step: List the two conditions in the ticket; which one's value comes from the caller?
 
-Printed alternative: Write a JPQL query that selects open workshops in a city by a named parameter, and bind the parameter. Starter file: `WorkshopRepository.java`.
+Printed alternative: Write a JPQL query that selects open workshops in a city by the named parameter :city, and bind it. Starter file: `WorkshopRepository.java`.
 
 - Keywords: `And`, `Or`, `Containing`, `IgnoreCase`, `GreaterThan`, `OrderBy`.
 - JPQL uses entity names, not table names.
@@ -93,7 +95,7 @@ Status: Sources checked on 30 November 2026.
 
 ### terminal
 
-**Printed alternative:** Write a JPQL query that selects open workshops in a city by a named parameter, and bind the parameter. Starter file: `WorkshopRepository.java`.
+**Printed alternative:** Write a JPQL query that selects open workshops in a city by the named parameter :city, and bind it. Starter file: `WorkshopRepository.java`.
 
 ### mcq
 

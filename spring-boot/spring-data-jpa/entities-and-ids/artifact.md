@@ -28,7 +28,7 @@ w = repository.save(w);
 System.out.println(w.getId());
 ```
 
-`@Entity` marks a persistent class. `@Id` marks the primary key. `@GeneratedValue` lets the database or provider assign it. `@Table` and `@Column` rename things or add constraints when defaults do not fit.
+`@Entity` marks a persistent class. `@Id` marks the primary key, as in your SQL course `CREATE TABLE`. `@GeneratedValue` lets the database or provider assign it. `@Table` and `@Column` rename things or add constraints when defaults do not fit.
 
 JPA needs a no-argument constructor (public or protected) so that it can create instances when loading rows.
 
@@ -38,21 +38,18 @@ JPA needs a no-argument constructor (public or protected) so that it can create 
 class Workshop {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+  protected Workshop() { }
 
   @Column(nullable = false, length = 80)
   private String title;
 }
 ```
 
-`save` asks whether the entity is new. By default, a `null` id (or a primitive `0`) counts as new, so it calls `persist` and an insert follows. Otherwise it calls `merge`, and an update follows if something changed.
+`save` asks whether the entity is new. For an entity without a version field, a `null` id (or a primitive `0`) counts as new, so it calls `persist` (JPA's call for a new entity) and an insert follows. Otherwise it calls `merge` (JPA's call that copies your object onto the stored row), and an update follows if something changed.
 
-```
-IDENTITY   database assigns on insert
-SEQUENCE   provider asks a database sequence first
-AUTO       provider chooses
-```
+`IDENTITY`: the database assigns the id on insert; `SEQUENCE`: Hibernate reads a sequence first; `AUTO`: Hibernate chooses.
 
-A generated id is `null` until saved, so `equals` and `hashCode` based on the id change their answer after saving, which breaks entities stored in a `HashSet`. Base them on a stable business key, or use only the id with a null check and a constant `hashCode`.
+A generated id is `null` until saved, so `equals` and `hashCode` based on the id change after saving and break a `HashSet`. Base them on a stable business key, or on the id with a constant `hashCode`.
 
 An entity overrides `equals` and `hashCode` using only `id`. Code adds a new, unsaved entity to a `HashSet`, saves it, then asks `set.contains(entity)`.
 
@@ -68,7 +65,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Work from the top of the class down.
 
-Next step: Each TODO needs one annotation or one member. The teaching panel has a similar class.
+Next step: The first TODO has two parts, being an entity and naming its table; each later TODO needs one annotation or one member.
 
 Another hint Hint 2 of 2 for Activity 2
 

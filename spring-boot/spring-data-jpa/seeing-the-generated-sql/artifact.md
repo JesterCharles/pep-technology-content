@@ -22,7 +22,7 @@ logging.level.com.acme.booking=debug
 
 | Logger | Level | Shows |
 | --- | --- | --- |
-| `org.hibernate.SQL` | debug | Each statement, with `?` placeholders |
+| `org.hibernate.SQL` | debug | Each statement, with `?` placeholders like your JDBC `PreparedStatement` |
 | `org.hibernate.orm.jdbc.bind` | trace | Values bound to each `?` |
 
 Bound values may contain personal data, so keep this off in production.
@@ -36,11 +36,15 @@ service.rename(7L, "New"):
   // transaction commits
 ```
 
-Writes usually flush at commit, so the `update` comes after your last line of Java, not at the setter. Hibernate compares the loaded entity with its snapshot to find changes. This is called dirty checking.
+Hibernate usually flushes, that is, sends pending writes to the database, at commit, so the `update` comes after your last line of Java, not at the setter. Hibernate compares the loaded entity with its snapshot to find changes. This is called dirty checking.
+
+Within one transaction Hibernate keeps every entity it has loaded in its persistence context (also called the first-level cache), so a second `findById(7L)` is answered from memory, and that same copy is what dirty checking compares with its snapshot.
 
 An endpoint returns 12 workshops. The log shows 1 select on `workshops` and 12 selects on `sessions`, each with a different `workshop_id`.
 
 A lazy association is a related collection, such as a workshop's sessions, that loads only when code first reads it.
+
+This pattern is called the N+1 query problem; the next module shows how to fix it, and interviewers ask about it often.
 
 ## Recap
 
@@ -54,7 +58,7 @@ Every activity is answered, but this topic is not complete yet: 0 of 4 activitie
 
 Where to act: Add one line per logger.
 
-Next step: Each key starts with `logging.level.` followed by the logger name.
+Next step: Read the Level column: which logger only shows its values at a more detailed level than debug?
 
 Printed alternative: Add the two logging.level lines for the Hibernate SQL and bind loggers. Starter file: `application-dev.properties`.
 
@@ -80,8 +84,8 @@ Status: Sources checked on 30 November 2026.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Within one transaction, the first-level cache already holds entity 7.
-- **B. Not this one:** Not for the same id in one persistence context.
+- **A. Correct answer:** Right. Within one transaction Hibernate already holds entity 7 in memory.
+- **B. Not this one:** Not for the same id within one transaction.
 - **C. Not this one:** The first read must reach the database.
 - **D. Not this one:** The SQL log shows this directly, which is the point of this topic.
 
@@ -94,7 +98,7 @@ Status: Sources checked on 30 November 2026.
 **What each line shows**
 
 - **Line 1: `findById(7L)`.** It loads workshop 7 by id.
-- **Line 2: nothing in this code.** Nothing shown reads sessions, so other code, such as a `toString` or a mapper, loaded them. That line is the finding.
+- **Line 2: nothing in this code.** Nothing shown reads sessions, so other code, such as a `toString` or code that builds a response, loaded them. That line is the finding.
 - **Line 3: the dirty-checked `setTitle`.** Hibernate found the changed title and flushed the update at commit.
 
 ### mcq

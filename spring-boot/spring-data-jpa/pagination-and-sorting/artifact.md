@@ -12,7 +12,7 @@ Paging is new here, so guess; the next activity explains.
 
 A table has 25 workshops. A client calls `GET /workshops?page=1&size=10&sort=title,asc` on a handler that takes a `Pageable`.
 
-Spring MVC builds a `Pageable` from `page`, `size` and `sort` query parameters when a handler declares one. Pass it to a repository method and you get a `Page`.
+Spring Data's web support, which Boot turns on, builds a `Pageable` from `page`, `size` and `sort` query parameters when a handler declares one. Pass it to a repository method and you get a `Page`.
 
 ```
 @GetMapping("/workshops")
@@ -35,7 +35,7 @@ Serializing Spring Data `PageImpl` directly has no stable JSON guarantee. Wrap t
 }
 ```
 
-Always give a sort when paging. Without a stable order, rows can appear on two pages or none.
+Always give a sort when paging, just as you used `ORDER BY` in the SQL course; without a stable order, rows can appear on two pages or none.
 
 A client pages through a list sorted by `city`, where many workshops share the same city. Some rows show up twice, while others never appear.
 

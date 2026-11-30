@@ -33,9 +33,24 @@ Add `spring-boot-starter-data-jpa` and the `com.h2database:h2` runtime dependenc
 </dependency>
 ```
 
-For an embedded database with no schema manager, `ddl-auto` defaults to `create-drop`, so the schema is built from entities at startup and dropped at shutdown.
+With no migration tool such as Flyway, Hibernate's `ddl-auto` setting (whether it builds tables from your entity classes) defaults to `create-drop` for an embedded database, so the schema is built from entities at startup and dropped at shutdown.
 
-Compare two ways of counting workshops. JDBC takes a connection, a prepared statement, a result set and cleanup. The repository takes `repository.count()`.
+Compare two ways of counting workshops. From your SQL course JDBC work:
+
+```
+try (Connection c = dataSource.getConnection();
+     PreparedStatement ps = c.prepareStatement("select count(*) from workshops");
+     ResultSet rs = ps.executeQuery()) {
+  rs.next();
+  long n = rs.getLong(1);
+}
+```
+
+With the repository:
+
+```
+long n = repository.count();
+```
 
 ## Recap
 
@@ -53,13 +68,13 @@ The specification is the menu, Hibernate the kitchen, and Spring Data the waiter
 
 Where to act: Use the layers in the diagram.
 
-Next step: Is the statement about a standard API, about issuing SQL, or about generating a repository?
+Next step: Look for a named Java type or annotation: which layer defines names that every provider must support?
 
-Where to act: Read the model output after each change.
+Where to act: Read the simulated output after each change.
 
-Next step: Auto-configuration needs the classes present, and it backs off when you specify a URL yourself.
+Next step: Turn on one switch at a time from all-off and note which change makes the startup error go away.
 
-Printed alternative: Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot connects to that URL.
+Printed alternative: Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot uses that URL instead of an embedded database.
 
 - Starter: `spring-boot-starter-data-jpa`.
 - Embedded default: `ddl-auto=create-drop` when no schema manager is present.
@@ -101,7 +116,7 @@ Status: Sources checked on 30 November 2026.
 
 ### explore
 
-**Printed alternative:** Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot connects to that URL.
+**Printed alternative:** Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot uses that URL instead of an embedded database.
 
 ### mcq
 
@@ -118,4 +133,4 @@ Status: Sources checked on 30 November 2026.
 
 - **JDBC version: you write the SQL.** You prepare the statement, read the result set and close everything yourself.
 - **Repository version: Hibernate writes the SQL.** Spring Data implements the interface, and Hibernate issues the statement.
-- **What you still provide: the entity mapping and the interface.** Connections, statements and result-set loops move into the framework.
+- **What you still provide: the @Entity class and the interface.** Connections, statements and result-set loops move into the framework.
