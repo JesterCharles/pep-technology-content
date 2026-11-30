@@ -56,7 +56,7 @@ A sushi counter makes one plate when a diner reaches for it, while a banquet cat
 
 Streaming reads a little at a time; loading everything first holds it all at once.
 
-Where to act: Watch the Records held in memory number in the model.
+Where to act: Watch the Records held in memory number in the simulator.
 
 Next step: Compare that number after the first press for each of the three sources.
 
@@ -100,7 +100,7 @@ Prediction: a function containing yield is called once and a message is printed 
 
 ### explore
 
-Model with three sources over a six-record file. CSV rows and JSON Lines hold one record at a time: each next reads one record and yields it. json.load reads all six records on the first next, then yields them one by one while still holding all six. After the last record, next raises StopIteration.
+Simulator with three sources over a six-record file. CSV rows and JSON Lines hold one record at a time: each next reads one record and yields it. json.load reads all six records on the first next, then yields them one by one while still holding all six. After the last record, next raises StopIteration.
 
 ### mcq
 

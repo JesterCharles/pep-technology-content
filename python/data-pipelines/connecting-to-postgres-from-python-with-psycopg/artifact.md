@@ -55,7 +55,7 @@ A bank teller reads a form with a printed box for the amount. Whatever you write
 
 Separate values are the printed box; a formatted string is the handwritten letter.
 
-Where to act: The SQL text box in the model.
+Where to act: The SQL text box in the simulator.
 
 Next step: Look for the customer text inside the SQL text, then switch modes and look again.
 
@@ -99,7 +99,7 @@ Prediction: a user-supplied value containing a quote is formatted into a SQL str
 
 ### explore
 
-Model: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.
+Simulator: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.
 
 ### mcq
 

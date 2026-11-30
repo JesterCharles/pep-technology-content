@@ -51,7 +51,7 @@ A club secretary gets several membership forms from one person. Keeping whicheve
 
 Position in the pile can differ from the true date, so compare the date.
 
-Where to act: The Surviving row for id 1 line in the model.
+Where to act: The Surviving row for id 1 line in the simulator.
 
 Next step: Choose one strategy, then shuffle several times and see whether the survivor changes.
 
@@ -98,7 +98,7 @@ Prediction: a dict comprehension keyed on id runs over three rows where one id r
 
 ### explore
 
-Model with three rows for one id, updated at 09:00, 10:00 and 11:00. Keeping the first or keeping the last gives a different survivor when the arrival order changes. Comparing updated_at always keeps the 11:00 row.
+Simulator with three rows for one id, updated at 09:00, 10:00 and 11:00. Keeping the first or keeping the last gives a different survivor when the arrival order changes. Comparing updated_at always keeps the 11:00 row.
 
 ### mcq
 

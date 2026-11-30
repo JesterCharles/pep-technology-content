@@ -45,7 +45,7 @@ When you ask a neighbour to pick up a parcel, you hand over the collection slip.
 
 Share what the task needs, and keep everything else at home.
 
-Where to act: The Field controls in the model.
+Where to act: The Field controls in the simulator.
 
 Next step: Start by dropping every field, then add back only what tagging a ticket really needs.
 
@@ -87,7 +87,7 @@ Prediction: a whole record is formatted into a prompt. Decide what the external 
 
 ### explore
 
-Model: a support record has id, email, card_last4, api_token and message fields. The preview shows the prompt built from your choices and warns about any personal field or secret sent. The message also contains an email address, which masking replaces with a placeholder.
+Simulator: a support record has id, email, card_last4, api_token and message fields. The preview shows the prompt built from your choices and warns about any personal field or secret sent. The message also contains an email address, which masking replaces with a placeholder.
 
 ### mcq
 

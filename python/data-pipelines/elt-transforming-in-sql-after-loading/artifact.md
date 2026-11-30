@@ -49,7 +49,7 @@ with psycopg.connect(conninfo) as conn:
 
 ## Cheat sheet
 
-Where to act: The Must rerun line in the model.
+Where to act: The Must rerun line in the simulator.
 
 Next step: Press Find a transform bug under each style and compare how far back each must go.
 
@@ -100,7 +100,7 @@ Prediction: Python executes an INSERT ... SELECT over a large staging table. Dec
 
 ### explore
 
-Model: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.
+Simulator: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.
 
 ### mcq
 
@@ -112,7 +112,7 @@ Coding task: write a common table expression that cleans staging rows and insert
 
 ### explore
 
-Model: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.
+Simulator: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.
 
 ### mcq
 

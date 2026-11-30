@@ -51,7 +51,7 @@ Moving house, you can carry one box per trip and lock the door each time, or loa
 
 One transaction is the single van trip: all of it arrives or none of it.
 
-Where to act: The Rows left in the table number in the model.
+Where to act: The Rows left in the table number in the simulator.
 
 Next step: Set the crash to row 600 and compare the number across the three shapes.
 

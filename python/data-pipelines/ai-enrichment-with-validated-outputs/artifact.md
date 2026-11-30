@@ -50,7 +50,7 @@ A translator returns your letter with a neat form attached. You still check the 
 
 Check before filing, retry a limited number of times, then set aside for a person.
 
-Where to act: The Fake response list in the model.
+Where to act: The Fake response list in the simulator.
 
 Next step: Run each response once and note which ones reach load, then look closely at the one that loads with a poor value.
 
@@ -92,7 +92,7 @@ Prediction: a model response with a non-numeric confidence value is validated wi
 
 ### explore
 
-Model with fixed fake responses. Valid JSON loads. Invalid JSON, a missing field and a wrong type fail validation and are retried up to the limit, then rejected. A well-formed but wrong category passes validation, showing that a schema cannot prove truth.
+Simulator with fixed fake responses. Valid JSON loads. Invalid JSON, a missing field and a wrong type fail validation and are retried up to the limit, then rejected. A well-formed but wrong category passes validation, showing that a schema cannot prove truth.
 
 ### mcq
 

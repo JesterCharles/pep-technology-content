@@ -65,7 +65,7 @@ A border officer checks each form against a fixed list: a date written with dots
 
 Validation repairs what is safe to repair and reports what is not.
 
-Where to act: The Raw qty value list in the model.
+Where to act: The Raw qty value list in the simulator.
 
 Next step: Try each value in turn and note which ones produce an error type rather than a number.
 
