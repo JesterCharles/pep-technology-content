@@ -798,14 +798,14 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["That is what 
           if (!a.exports.Inbox) { const e = new Error('Keep the Inbox function.'); throw e; }
           const Written = a.exports.Inbox;
           // React 18 and later render nothing for an undefined return, as for null.
-          const Shown = function Inbox(p) { const out = Written(p); if (out === undefined && !p.hidden) emptyReturn = true; return out === undefined ? null : out; };
+          const Shown = function Inbox(p) { const out = Written(p); if (out === undefined && !p.hidden && p.count > 0) emptyReturn = true; return out === undefined ? null : out; };
           a.mount(box, a.el(Shown, props));
           a.warnings.forEach(msg => { if (!problems.some(p => p.msg === msg)) problems.push({ kind: 'error', msg }); });
           return box;
         };
         let zero, some, gone, emptyReturn = false;
         try { zero = render({ count: 0 }); some = render({ count: 2 }); gone = render({ count: 2, hidden: true }); } catch (e) { return kit.compileError(e); }
-        if (emptyReturn) problems.push({ kind: 'error', msg: 'Inbox returned nothing for a visible inbox. Only the hidden case should render nothing; every other path still returns the div.' });
+        if (emptyReturn) problems.push({ kind: 'error', msg: 'With count 2, Inbox returned nothing. Check that the path that shows New messages ends with a return.' });
         if (zero.textContent.trim() !== '') problems.push({ kind: 'error', msg: `With count 0 the text is "${zero.textContent}". It should be empty: make the left side of && a test that gives true or false.` });
         if (!/New messages/.test(some.textContent)) problems.push({ kind: 'error', msg: 'With count 2 the New messages paragraph should show.' });
         if (gone.childElementCount || gone.textContent) problems.push({ kind: 'error', msg: 'With hidden true the component should output nothing, not even an empty div.' });

@@ -837,7 +837,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["The array did
         if (!fns.renamed || !fns.moved) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep both function names: renamed and moved.' }] };
         const problems = []; const lines = [];
         const user = freeze({ name: 'Ada', address: { city: 'Leeds', zip: 'LS1' } });
-        const attempt = (label, fn) => { try { return fn(); } catch (e) { problems.push({ kind: 'error', msg: `${label} threw: ${e.message}. Assigning to a frozen object means it tried to change its input: build a new object with spread at each level you change.` }); return undefined; } };
+        const attempt = (label, fn) => { try { return fn(); } catch (e) { const frozen = e instanceof TypeError && /read only|not extensible|Cannot (assign|add|define|delete)/i.test(e.message || ''); problems.push({ kind: 'error', msg: frozen ? `${label} threw: ${e.message}. Assigning to a frozen object means it tried to change its input: build a new object with spread at each level you change.` : `${label} threw: ${e.message}. Build the result only from the function's own parameters (user, name, city), copying with spread.` }); return undefined; } };
         const a = attempt('renamed', () => fns.renamed(user, 'Grace'));
         if (a !== undefined) {
           if (a === user) problems.push({ kind: 'error', msg: 'renamed returned the same object it received. Return a new one.' });
