@@ -1175,20 +1175,25 @@ act:function(a,b,S,api){var t=S.t,self=this;
    if(/___/.test(src)){return {msg:'Replace both ___ placeholders first.'};}
    var ls=src.replace(/\r/g,'').split('\n').map(function(l){return l.replace(/#.*$/,'').replace(/\s+$/,'');}).filter(function(l){return l.trim();});
    if(!ls.length){return {msg:'Write the for line and its body.'};}
+   var off=0;if(ls.length>1&&/^total\s*=\s*0\s*;?$/.test(ls[0].trim())){ls=ls.slice(1);off=1;}
+   var at=function(r){if(r.line){r.line+=off;}return r;};
    var m=/^for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(([^)]*)\)\s*(:?)\s*(.*)$/.exec(ls[0].trim());
-   if(!m){return {msg:'Start the first line with for, a loop variable, in and range(...), as in for s in scores: from Activity 2.',line:1};}
-   if(!m[3]){return {msg:'End the for line with a colon.',line:1};}
+   if(!m){return at({msg:'Start the first line with for, a loop variable, in and range(...), as in for s in scores: from Activity 2.',line:1});}
+   if(!m[3]){return at({msg:'End the for line with a colon.',line:1});}
    var args=m[2].split(',').map(function(s){return s.trim();}).filter(function(s){return s!=='';});
-   if(!args.length||args.length>3||args.some(function(s){return !/^-?\d+$/.test(s);})){return {msg:'Give range() whole numbers: a stop, or a start and a stop.',line:1};}
+   if(!args.length||args.length>3||args.some(function(s){return !/^-?\d+$/.test(s);})){return at({msg:'Give range() whole numbers: a stop, or a start and a stop.',line:1});}
    var n=args.map(Number),from=n.length>1?n[0]:0,stop=n.length>1?n[1]:n[0],step=n.length>2?n[2]:1;
-   if(step===0){return {msg:'A range() step cannot be 0.',line:1};}
+   if(step===0){return at({msg:'A range() step cannot be 0.',line:1});}
    var body=m[4]?[m[4]]:ls.slice(1);
-   if(!body.length){return {msg:'Add the loop body on the next line, indented under the for line.',line:2};}
-   if(!m[4]){if(!/^[ \t]+/.test(ls[1])){return {msg:'Indent the body under the for line: the indentation is the block in Python.',line:2};}
-     for(var k=2;k<ls.length;k++){if(!/^[ \t]/.test(ls[k])){return {msg:'Only the loop is needed here; the line after the body is not indented, so it is outside the loop.',line:k+1};}}}
+   if(!body.length){return at({msg:'Add the loop body on the next line, indented under the for line.',line:2});}
+   if(!m[4]){if(!/^[ \t]+/.test(ls[1])){return at({msg:'Indent the body under the for line: the indentation is the block in Python.',line:2});}
+     for(var k=2;k<ls.length;k++){if(!/^[ \t]/.test(ls[k])){var after=ls.slice(k).map(function(x){return x.trim();}).join('\n');return at({limit:!/^total\s*(?:\+=|=)/m.test(after),msg:'Only the loop is needed here; the line after the body is not indented, so it is outside the loop.',line:k+1});}}}
    var v=m[1],acc=new RegExp('^total\\s*(?:\\+=\\s*'+v+'|=\\s*(?:total\\s*\\+\\s*'+v+'|'+v+'\\s*\\+\\s*total))$');
    var norm=function(b){var t=b.trim().replace(/\s*;\s*$/,''),p;do{p=t;t=t.replace(/(^|[^\w])\(\s*([\w\s+]*?)\s*\)/g,function(_,a,x){return a+x;});}while(t!==p);return t;};
-   if(!body.some(function(b){return acc.test(norm(b));})){if(body.some(function(b){return /;/.test(b.trim().replace(/\s*;\s*$/,''));})){return {limit:true,msg:'This practice editor reads one statement per line, so it cannot check a body with several ; statements. Put total += '+v+' on its own line.',line:m[4]?1:2};}return {msg:'In the body, add the loop variable '+v+' to total, as total += i does in the Java.',line:m[4]?1:2};}
+   var other=new RegExp('^total\\s*(?:\\+=|=)(?=.*\\b'+v+'\\b)');
+   if(!body.some(function(b){return acc.test(norm(b));})){if(body.some(function(b){return /;/.test(b.trim().replace(/\s*;\s*$/,''));})){return at({limit:true,msg:'This practice editor reads one statement per line, so it cannot check a body with several ; statements. Put total += '+v+' on its own line.',line:m[4]?1:2});}
+     if(body.some(function(b){return other.test(norm(b));})){return at({limit:true,msg:'This practice editor checks total += '+v+' or total = total + '+v+'; it cannot work out that form of the body.',line:m[4]?1:2});}
+     return at({msg:'In the body, add the loop variable '+v+' to total, as total += i does in the Java.',line:m[4]?1:2});}
    var seq=[];for(var i=from;step>0?i<stop:i>stop;i+=step){seq.push(i);if(seq.length>50){break;}}
    var t=seq.reduce(function(s,x){return s+x;},0);
    return {ok:seq.join(',')==='0,1,2,3,4',total:t,seq:seq};};
