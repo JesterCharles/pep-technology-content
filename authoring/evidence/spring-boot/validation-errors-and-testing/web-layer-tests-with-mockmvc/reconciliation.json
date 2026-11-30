@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-valid-reconciler (independent non-author reconciliation subagent, read-only; round 1 on f23f29db)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html",
+  "reviewedSha256": "c57c0d97510b5435106869a3c8c34236acfd9f78f75f2e0fbc5b32f817c9b531",
+  "decisions": [
+    {
+      "findingId": "C2E-VAL-WL-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-mvc-01; both decided accept. Reproduced in round1/reconcile-cases/web.before.out: `perform(get(\"/workshops/{id}\", 7))` (the Spring reference's own style), `perform(get(\"/workshops/7\").accept(MediaType.APPLICATION_JSON))`, the non-static-import `MockMvcRequestBuilders.get`/`MockMvcResultMatchers.status()`/`jsonPath` form and `Matchers.is(\"Intro\")` get near-miss or fail with false reasons. With the rules in round1/reconcile-cases/web.patch.cjs (after: round1/reconcile-cases/web.after.out) all pass, together with the canonical chain, is()/status().is(200) in reverse order, equalTo plus a content-type check and the TODO comment left in place; the core misconception (status only, body never checked) and perform with no expectation still fail. Fix: replace the three rules with those in round1/reconcile-cases/web.patch.cjs (perform rule no longer requires the closing parenthesis and accepts the URI template and MockMvcRequestBuilders prefix; status and jsonPath rules accept an optional MockMvcResultMatchers prefix; the title rule accepts an optional Matchers/CoreMatchers prefix) and ship round1/reconcile-cases/web.cases.json.",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-WL-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-mvc-02; both decided accept. Objective o2's parenthetical \"(stubbing it with @MockitoBean is taught later in mockito-in-spring-at-mockitobean)\" shows a raw slug (B4) and is false against module.json topicOrder and the Standard calendar; Activity 4's \"the team has not covered @MockitoBean yet\" and \"no mocks yet\" repeat it. On Fast the order is reversed, and topic order is outside a page re-authoring, so the fix is track-neutral wording, not a reorder. Fix: delete the parenthetical from o2 on the page and in topic.json; in Activity 4 replace \"the team has not covered @MockitoBean yet\" with \"the team wants a hand-written fake here, so the test needs no mocking library\", and change the task lead to \"You need a 404 test with no database and a hand-written fake. How do you supply the service?\"",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-WL-03",
+      "decision": "accept",
+      "rationale": "D3 holds: the lane \"Request input\" is never taught, and the hint (\"Is the failure about the status code or about a JSON value?\") steers the 201-vs-400 row toward \"Routing or handler outcome\" while the key is \"Request input\". Fix: add to Activity 3's teaching \"A 400 usually means the request input was rejected, for example by validation, before the handler ran.\" and change the hint step to \"Is it a status or a JSON value? For a status, did the request even reach the handler?\"",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-WL-04",
+      "decision": "accept",
+      "rationale": "C1 holds: Activity 4's key is \"A @TestConfiguration with a fake service that throws not found for 99\" and o2 names a @TestConfiguration fake, but no fake is ever shown; the teaching only says \"Use a @TestConfiguration to give the slice a simple fake service\". Showing it in Activity 2's teaching (not Activity 4's scenario) avoids giving away Activity 4's choice. This is one paragraph edit together with C2E-VAL-WL-06. Fix: in Activity 2's teaching replace the paragraph \"In current Boot, @WebMvcTest comes from the spring-boot-webmvc-test module ... MockMvcTester offers an AssertJ-style alternative.\" (the cheat sheet keeps it) with a short worked example: a nested `@TestConfiguration static class Fakes { @Bean WorkshopService service() { ... } }` whose fake returns Intro for 7 and throws WorkshopNotFound for any other id (not \"for 99\", which is Activity 4's keyed wording).",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-WL-05",
+      "decision": "accept",
+      "rationale": "A5 holds. Verified: java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs has \"Activity 3 of 4: Write a fake that works in memory\". Fix: add to Activity 4's teaching \"a fake like the in-memory ones you wrote in Java Foundations, registered as a bean\".",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-WL-06",
+      "decision": "accept",
+      "rationale": "F4/cognitive load holds: the spring-boot-webmvc-test/MockMvcTester paragraph is not needed for the task, introduces \"AssertJ\" undefined, and is repeated in the cheat sheet. Fix: delete it from Activity 2's teaching as part of the C2E-VAL-WL-04 edit; the cheat sheet keeps the module and MockMvcTester names, with its line changed to \"MockMvcTester is an alternative with fluent assertions.\" so AssertJ is not named undefined.",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-mvc-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-WL-01, decided the same way (accept); variant results recorded there (round1/reconcile-cases/web.before.out, round1/reconcile-cases/web.after.out). Fix: apply the three rules in round1/reconcile-cases/web.patch.cjs; the URI template, trailing .accept(...), MockMvcRequestBuilders/MockMvcResultMatchers-qualified and Matchers.is forms must pass and status-only must fail.",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-mvc-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-WL-02, decided the same way (accept). Topic order is not changed in a page re-authoring; the false \"taught later\" claim is removed instead. Fix: as for C2E-VAL-WL-02, delete o2's parenthetical (page and topic.json) and make Activity 4's premise track-neutral (\"the team wants a hand-written fake here\").",
+      "file": "spring-boot/validation-errors-and-testing/web-layer-tests-with-mockmvc/artifact.html"
+    }
+  ]
+}

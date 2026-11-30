@@ -8,6 +8,10 @@
 
 ## Teaching
 
+`@MockitoBean` is new here, so guess; the next activity explains.
+
+`@WebMvcTest` starts only the web layer for one controller, a slice of the app, and `MockMvc` sends that controller requests without a server; the topic Web-layer tests with MockMvc covers both.
+
 A test replaces a bean in the context:
 
 ```
@@ -34,6 +38,8 @@ A method with no stub returns a default such as `null` or an empty list, so a te
 
 `verify` checks that a call happened: `verify(service).book(3L, "a@b.c");` and `verify(service, never()).delete(anyLong());`.
 
+You stubbed and verified plain Mockito mocks in Java Foundations; `@MockitoBean` puts the same kind of mock into Spring's context.
+
 A plain Mockito mock made with `@Mock` or `mock(...)` lives in the test alone, and Spring knows nothing about it. `@MockitoBean` is needed only when Spring builds the object under test.
 
 | Test style | Good for |
@@ -46,7 +52,7 @@ A test has `@Mock WorkshopService service;` on a `@WebMvcTest` class. Startup fa
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@MockitoBean` puts a mock into the Spring test context.
 - Stub with `when(...).thenReturn(...)`, and check with `verify`.
@@ -62,9 +68,9 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Then fill the `___`.
 
-Next step: Write a stub with `when` for the exact call, then say what it returns.
+Next step: Write a stub with `when` for the exact call and say what it returns; after the request, check the same call with `verify`.
 
-Printed alternative: Annotate the service field with @MockitoBean, and stub get(7L) to return the workshop. Starter file: `WorkshopControllerTest.java`.
+Printed alternative: Replace the service bean with a mock, stub get(7L) to return the workshop, and after the request check that get(7L) was called. Starter file: `WorkshopControllerTest.java`.
 
 Where to act: Use the table in the teaching panel.
 
@@ -75,7 +81,7 @@ Next step: Does the test need Spring at all? If so, how much of it?
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/testing/index.html
 - https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
@@ -95,7 +101,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 ### terminal
 
-**Printed alternative:** Annotate the service field with @MockitoBean, and stub get(7L) to return the workshop. Starter file: `WorkshopControllerTest.java`.
+**Printed alternative:** Replace the service bean with a mock, stub get(7L) to return the workshop, and after the request check that get(7L) was called. Starter file: `WorkshopControllerTest.java`.
 
 ### drag
 
@@ -103,13 +109,13 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 - **A pricing service with discount rules and one repository: Plain test with fake.** No Spring behavior is under test.
 - **A controller that returns 404 when the service throws: @MockitoBean slice.** The mapping needs the web layer, and the service can be mocked.
-- **A request flowing through security, service and H2: Full context test.** The behavior is several real parts working together.
+- **A request flowing through the controller, service and an H2 database: Full context test.** The behavior is several real parts working together.
 
 ### mcq
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Only `@MockitoBean` registers the mock in the application context.
-- **B. Not this one:** Slices commonly use `@MockitoBean`.
-- **C. Not this one:** Controllers are ordinary instances.
-- **D. Not this one:** That would not put it in the context.
+- **A. Not this one:** Slices commonly use `@MockitoBean`.
+- **B. Not this one:** Controllers are ordinary instances.
+- **C. Not this one:** That would not put it in the context.
+- **D. Correct answer:** Right. `@Mock` is not a bean, so the context still has no `WorkshopService`; `@MockitoBean` registers one.

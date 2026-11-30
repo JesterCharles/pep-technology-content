@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-valid-reconciler (independent non-author reconciliation subagent, read-only; round 1 on f23f29db)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+  "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50",
+  "decisions": [
+    {
+      "findingId": "C2E-VAL-GEH-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2S-VAL-geh-01 and C2S-VAL-geh-02; all three decided accept. Reproduced with the page's own check code (round1/reconcile-cases/global.cases.json, before: round1/reconcile-cases/global.before.out): `@ExceptionHandler(value = WorkshopNotFound.class)`, `@ExceptionHandler({WorkshopNotFound.class})` and bare `@ExceptionHandler` with the exception as the method parameter each get \"Almost | No method handles WorkshopNotFound yet.\"; `new ResponseEntity<>(..., HttpStatus.NOT_FOUND)` gets \"Almost | The handler should produce status 404.\"; `@ControllerAdvice` with a ResponseEntity return gets \"Almost | The class should be @RestControllerAdvice.\" All are correct (Spring Framework 7.0 @ExceptionHandler reference, fetched 2026-11-30: \"preferably declare the target exception as a method argument\"; array form shown; ResponseEntity is a documented return value). After the rules in round1/reconcile-cases/global.patch.cjs (after: round1/reconcile-cases/global.after.out) every one passes; the core misconception (no advice annotation, with either return style), @RestController instead of advice, @ControllerAdvice with a plain ErrorBody return (not JSON without @ResponseBody) and a handler for RuntimeException still fail. Fix: replace rules 1-3 with the three regexes in round1/reconcile-cases/global.patch.cjs and ship round1/reconcile-cases/global.cases.json (value =, array, bare-with-parameter, ResponseEntity constructor and @ControllerAdvice+ResponseEntity must pass; a class with no advice annotation must fail).",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-GEH-02",
+      "decision": "accept",
+      "rationale": "D5 holds for both hints: Activity 3's step \"A local match wins over advice, and a specific match wins over a general one.\" restates the teaching and, with three toggles, nearly states the target; Activity 2 hint 1 \"Use the annotation that applies across all controllers.\" repeats the teaching's first sentence. Fix: Activity 3 step -> \"Read the output line: which handler answered? Switch off only the thing that outranks the handler you want, then check that handler exists.\"; Activity 2 hint 1 step -> \"Compare the first line of BillingErrors with the first line of your class.\"",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-GEH-03",
+      "decision": "accept",
+      "rationale": "A5 holds. Verified: the prerequisite java-foundations/exceptions-and-logging/custom-exceptions has \"Activity 2: Define, throw and wrap\"; WorkshopNotFound and SeatTaken are exactly such exceptions and the page does not say so. Fix: after \"Throw domain exceptions from the service\" add \"(custom exceptions like those you wrote in Java Foundations); here you decide which response each one becomes.\"",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-GEH-04",
+      "decision": "accept",
+      "rationale": "D1 holds: four checked requirements sit in one unnumbered sentence while Problems reports them one by one. Fix: turn the Activity 2 task into a numbered list: 1. Mark the class so it applies to all controllers. 2. Add a handler method for WorkshopNotFound. 3. Make it answer 404. 4. Return an ErrorBody built from the exception message.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-GEH-05",
+      "decision": "reject-with-evidence",
+      "rationale": "The validation-failure half of o1 is not unchecked. The module coding lab claims spring-boot/validation-errors-and-testing/global-error-handling#o1 in coding-lab/lab.json, and its README \"Task 3: problem details for validation failures\" has the learner add a second ApiErrors handler for MethodArgumentNotValidException returning a 400 that names the failing fields; on Fast, the FT5 project brief error-handling-project#o2 (\"Handle not-found, conflict and validation failures for every...\") carries the same skill. Both proposed fixes would do harm: narrowing o1 would make the lab.json claim and the course-level references to global-error-handling#o1 (authoring/evidence/spring-boot/intake.md, final-coding evidence) understate what is practised, and adding a fifth graded requirement with its own two rules to Activity 2 adds load to a task the page keeps focused on the custom exception. The page's one-sentence lead-in (\"Validation failures can be handled the same way, through MethodArgumentNotValidException\") points at that practice. No change.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2E-VAL-GEH-06",
+      "decision": "accept",
+      "rationale": "B1 holds: \"correlation id\" is defined nowhere in the course before this page; option C (\"only on Fridays\") is a joke distractor that leaves effectively three options. The GIFT bank has no matching item, so nothing frozen is coupled. Fix: in option B's feedback delete \"A correlation id serves that need.\"; replace option C with a plausible wrong review comment such as \"Return the trace only to logged-in users.\" and its feedback (\"Logged-in users can still be attackers, and they do not need internals either.\"); rerun authoring/tools/html/answer-order.mjs so the correct option is not the longest.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-geh-01",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-GEH-01, decided the same way (accept); variant results recorded there (round1/reconcile-cases/global.before.out, round1/reconcile-cases/global.after.out). Fix: apply rule 2 from round1/reconcile-cases/global.patch.cjs, which accepts X.class, value = X.class, {X.class} and bare @ExceptionHandler with a WorkshopNotFound parameter; a handler for another exception must still fail.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-geh-02",
+      "decision": "accept",
+      "rationale": "Same defect as C2E-VAL-GEH-01, decided the same way (accept): `new ResponseEntity<>(new ErrorBody(e.getMessage()), HttpStatus.NOT_FOUND)` returns 404 and gets a false \"Almost\" reason. Fix: apply rule 3 from round1/reconcile-cases/global.patch.cjs (adds `|new\\s+ResponseEntity\\s*(<[^>]*>)?\\s*\\([\\s\\S]*?HttpStatus\\.NOT_FOUND\\s*\\)`) and keep the constructor form in the shipped cases as must-pass.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-geh-03",
+      "decision": "accept",
+      "rationale": "Correct and common: handlers in an @ControllerAdvice class apply to every controller, and a ResponseEntity return is written to the body without @ResponseBody (Spring Framework 7.0 Controller Advice and @ExceptionHandler return values). The page gives it \"Almost | The class should be @RestControllerAdvice.\", a false reason. The rule in round1/reconcile-cases/global.patch.cjs accepts @ControllerAdvice only when the class returns ResponseEntity, so @ControllerAdvice with a plain ErrorBody return (which would not be written as JSON) still fails with a true reason, and a class with no advice annotation (the core misconception) still fails; run results in round1/reconcile-cases/global.after.out. Fix: replace rule 1 with `@RestControllerAdvice(\\s*\\([^)]*\\))?\\s+(public\\s+)?class ApiErrors|@ControllerAdvice(\\s*\\([^)]*\\))?\\s+(public\\s+)?class ApiErrors[\\s\\S]*ResponseEntity\\s*<`.",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    },
+    {
+      "findingId": "C2S-VAL-geh-04",
+      "decision": "accept",
+      "rationale": "Technically correct and actionable: an advice @ExceptionHandler(Exception.class) also matches Spring MVC's own exceptions, because ExceptionHandlerExceptionResolver runs before DefaultHandlerExceptionResolver; that is why Spring documents ResponseEntityExceptionHandler as \"convenient base class for an @ControllerAdvice that handles all Spring MVC exceptions\" (Spring Framework 7.0 Error Responses, fetched 2026-11-30). Without the warning, the page's catch-all advice would turn the previous topic's validation 400 into a generic 500. Fix: after the catch-all sentence in Activity 3's teaching add \"It also catches Spring's own errors, such as a validation 400, so give those their own handlers first.\" and, to hold time, delete \"A stack trace reveals class names and libraries, which help attackers, and it helps no API client.\" (Activity 4 and its feedback repeat it).",
+      "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html"
+    }
+  ]
+}

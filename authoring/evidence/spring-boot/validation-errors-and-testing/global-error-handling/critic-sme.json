@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-valid-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+  "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50",
+  "artifactHashes": {
+    "artifact.html": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50"
+  },
+  "findings": [
+    {
+      "id": "C2S-VAL-geh-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace]"
+      },
+      "claim": "E7: the rule '@ExceptionHandler\\s*\\(\\s*WorkshopNotFound\\.class\\s*\\)' refuses valid declarations, each with 'near-miss (Almost) | No method handles WorkshopNotFound yet.', which is a false reason. Refused inputs: (1) '@ExceptionHandler' with no attribute and the method parameter 'WorkshopNotFound e', which the Spring reference calls the preferred style ('preferably declare the target exception as a method argument'); (2) '@ExceptionHandler(value = WorkshopNotFound.class)'; (3) the array form '@ExceptionHandler({WorkshopNotFound.class})'. All were run against the page's own check code (global-error-handling.cases.json). Three common correct variants pass: @ResponseStatus, ResponseEntity.status(...).body(...) and code = / final. The core misconception, no advice annotation or @RestController, is caught.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+          "section": "Spring Framework 7.0.11, Web MVC > Exceptions (@ExceptionHandler) > Exception Mapping: 'preferably declare the target exception as a method argument'; the annotation may narrow types with '@ExceptionHandler({FileSystemException.class, RemoteException.class})'",
+          "retrievedAt": "2026-11-30T15:33:48Z",
+          "textSha256": "ce7f519df73d3ebf5fdf7e725c9f9964b83500eb8694fa16ba594b29c70b64b3"
+        }
+      ],
+      "recommendation": "Replace the rule with one that accepts any of these forms: '@ExceptionHandler\\s*\\(\\s*(value\\s*=\\s*)?\\{?\\s*WorkshopNotFound\\.class\\s*\\}?\\s*\\)|@ExceptionHandler(\\s*\\(\\s*\\))?\\s+(@\\w+(\\([^)]*\\))?\\s+)*(public\\s+)?[\\w<>]+\\s+\\w+\\s*\\(\\s*(final\\s+)?WorkshopNotFound\\s+\\w+\\s*\\)'. Add the three inputs to the cases.",
+      "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50"
+    },
+    {
+      "id": "C2S-VAL-geh-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace]"
+      },
+      "claim": "E7: the status rule accepts only '@ResponseStatus(HttpStatus.NOT_FOUND)' or 'ResponseEntity.status(404|HttpStatus.NOT_FOUND)'. It refuses the common constructor form 'return new ResponseEntity<>(new ErrorBody(e.getMessage()), HttpStatus.NOT_FOUND);' with 'near-miss (Almost) | The handler should produce status 404.', a false reason for a handler that does return 404. ResponseEntity is a documented @ExceptionHandler return value.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+          "section": "Spring Framework 7.0.11, @ExceptionHandler > Return Values: 'HttpEntity<B>, ResponseEntity<B>: The return value specifies that the full response (including the HTTP headers and the body) be converted … and written to the response'",
+          "retrievedAt": "2026-11-30T15:33:48Z",
+          "textSha256": "ce7f519df73d3ebf5fdf7e725c9f9964b83500eb8694fa16ba594b29c70b64b3"
+        }
+      ],
+      "recommendation": "Add an alternative to the status rule: '|new\\s+ResponseEntity\\s*(<[^>]*>)?\\s*\\([\\s\\S]*?(HttpStatus\\.NOT_FOUND|HttpStatusCode\\.valueOf\\s*\\(\\s*404\\s*\\))\\s*\\)'. Add the input to the cases.",
+      "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50"
+    },
+    {
+      "id": "C2S-VAL-geh-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace]"
+      },
+      "claim": "E7: '@ControllerAdvice class ApiErrors' whose handler returns 'ResponseEntity<ErrorBody>' does what the task asks ('mark the class so it applies to all controllers' and return 404 with an ErrorBody). ResponseEntity needs no @ResponseBody. The check refuses it with 'near-miss (Almost) | The class should be @RestControllerAdvice.' The core misconception, a class with no advice annotation, must still fail.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-advice.html",
+          "section": "Spring Framework 7.0.11, Web MVC > Controller Advice: handlers in an @ControllerAdvice or @RestControllerAdvice class 'apply to any controller'; '@RestControllerAdvice is a shortcut annotation that combines @ControllerAdvice with @ResponseBody'",
+          "retrievedAt": "2026-11-30T15:33:49Z",
+          "textSha256": "240d3d0b653702f267e5ae2b0f47d97ee185cbcec2d7ed862a510ca10b15fb42"
+        }
+      ],
+      "recommendation": "Accept '@ControllerAdvice' on the class when the handler returns ResponseEntity, for example class rule '@(Rest)?ControllerAdvice(\\s*\\([^)]*\\))?\\s+(public\\s+)?class ApiErrors'. Or, if only the taught annotation should pass, report @ControllerAdvice as unsupported with a neutral message rather than a near-miss.",
+      "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50"
+    },
+    {
+      "id": "C2S-VAL-geh-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/global-error-handling/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "Technical completeness of advice a learner will act on: 'A catch-all handler for Exception protects clients from stack traces. Log the details on the server, and return a generic message'. The page does not warn that an advice @ExceptionHandler(Exception.class) also matches Spring MVC's own exceptions. ExceptionHandlerExceptionResolver runs before DefaultHandlerExceptionResolver, so MethodArgumentNotValidException (the previous topic's 400) or a 405 is turned into the catch-all's generic response, typically 500. This is a classic regression on real teams, and the explore's 'catch-all' toggle invites copying the pattern.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/7.0.11/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport.html",
+          "section": "Spring Framework 7.0.11 WebMvcConfigurationSupport: HandlerExceptionResolverComposite chain order ExceptionHandlerExceptionResolver, then ResponseStatusExceptionResolver, then DefaultHandlerExceptionResolver",
+          "retrievedAt": "2026-11-30T15:33:52Z",
+          "textSha256": "b5172234f1ba22ff699b82e7e65e536a0f7f2d8dfba17b1510f457773f58f7f7"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+          "section": "Spring Framework 7.0.11, @ExceptionHandler > Exception Mapping: matching by exception type, ExceptionDepthComparator",
+          "retrievedAt": "2026-11-30T15:33:48Z",
+          "textSha256": "ce7f519df73d3ebf5fdf7e725c9f9964b83500eb8694fa16ba594b29c70b64b3"
+        }
+      ],
+      "recommendation": "Add one clause after the catch-all sentence: 'It also catches Spring's own errors, such as a validation 400, so give those their own handlers first.' To stay within the timing budget, cut the sentence 'A stack trace reveals class names and libraries, which help attackers, and it helps no API client.', which Activity 4 repeats.",
+      "reviewedSha256": "7c01ffa63b6ed940b689c3f8b61ac0c67526df67919a5700efdcb316e2d4fd50"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-valid-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+  "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e",
+  "artifactHashes": {
+    "artifact.html": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+  },
+  "findings": [
+    {
+      "id": "C2S-VAL-bean-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-3 [data-pep-instructions]"
+      },
+      "claim": "C2 / answer-key truth: row 3 of Activity 3 is keyed '{\"title\":\"Spring Boot Advanced\",\"capacity\":5}: 400 title. The title is over 10 characters.' No size limit of 10 is shown anywhere on the page. The only record shown is Activity 1's 'record NewWorkshop(@NotBlank String title, @Positive int capacity)', which has no @Size, and the teaching table shows only '@Size(max = 80)'. Under the visible record, Bean Validation passes this body (non-blank title, capacity 5 > 0), so the true answer is 200. A learner who reasons correctly from the code shown is marked wrong, and the hint 'Remember the size limit' points to a constraint that does not exist on the page.",
+      "evidence": [
+        {
+          "url": "https://jakarta.ee/specifications/bean-validation/3.1/jakarta-validation-spec-3.1.html",
+          "section": "Jakarta Validation 3.1, section 8 Built-in Constraint definitions: @NotBlank, @Positive and @Size semantics (a constraint applies only where it is declared)",
+          "retrievedAt": "2026-11-30T15:27:27Z",
+          "textSha256": "ee0788edd40e360342dcdb66877739f886051b5776400b5ccece625758b78d43"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-validation.html",
+          "section": "Spring Framework 7.0.11, Web MVC > Annotated Controllers > Validation: @Valid @RequestBody is validated against the constraints declared on the object",
+          "retrievedAt": "2026-11-30T15:33:49Z",
+          "textSha256": "85eba8804f6b34c91c3db20c5e14f82b9dcf49da6b75d982edf4da7d82bf4cbe"
+        }
+      ],
+      "recommendation": "In #activity-3's reading column, show the record the rows are checked against, for example 'record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}'. Then keep the existing key and the 'Remember the size limit' hint.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2S-VAL-bean-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "Technical truth: the page says the 400 response names the failing fields. Activity 3 teaching says 'so one response can name several fields'. The recap says 'Failures produce 400 before the handler body runs, and name every failing field.' The At work row says teammates rely on '400 responses that name the bad fields'. With Spring Boot 4.1 defaults this is false. The /error body is {timestamp,status,error,path}, because spring.web.error.include-binding-errors defaults to never and include-message defaults to never, and no field is named. Activity 2's simulated Output ('-> 400, fields failing: email (must be a well-formed email address), seats (must be greater than 0)') implies the same. The module's own ProblemDetail page says 'The default body names no fields.' The exception (MethodArgumentNotValidException) collects every field error; the default response does not show them. A learner would expect field names in a default 400 body and debug the wrong thing.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html",
+          "section": "Spring Boot 4.1.3 Common Application Properties, Web properties: spring.web.error.include-binding-errors default 'never'; spring.web.error.include-message default 'never'",
+          "retrievedAt": "2026-11-30T15:32:45Z",
+          "textSha256": "d2f1363fc0a2f1d39ce6024a6cdb4f8c97eb8b243c681cf2f226fffe9b29fee8"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-validation.html",
+          "section": "Spring Framework 7.0.11, Web MVC Validation: MethodArgumentNotValidException is the exception raised when validating a method parameter individually",
+          "retrievedAt": "2026-11-30T15:33:49Z",
+          "textSha256": "85eba8804f6b34c91c3db20c5e14f82b9dcf49da6b75d982edf4da7d82bf4cbe"
+        }
+      ],
+      "recommendation": "Reword the claim to describe the exception rather than the default body. For example, Activity 3: 'Validation collects every failure, so the exception lists every failing field; a handler (next topics) can return them in the 400 body.' Recap: '…and the exception lists every failing field.' Keep the At work row, but add 'once a handler returns them'. In Activity 2's simulated output, label the field list as what validation found, for example '-> 400 (validation failed: email …, seats …)', not as response content.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2S-VAL-bean-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace]"
+      },
+      "claim": "E7: a correct, equivalent constraint is refused. The task step 'Make seats positive' is met by '@Min(1) int seats' (for an int, at least 1 is the same as greater than 0). The check returns 'near-miss (Almost) | seats needs @Positive.', which is a false reason for correct code. It was run against the page's own check code (cases file bean-validation-on-requests.cases.json). Three common correct variants pass: one-line, own-line order, and messages/Integer/final/@Validated. The core misconception, constraints without @Valid, is caught. A fully qualified '@jakarta.validation.constraints.*' form also fails, but it is uncommon and only noted here.",
+      "evidence": [
+        {
+          "url": "https://jakarta.ee/specifications/bean-validation/3.1/jakarta-validation-spec-3.1.html",
+          "section": "Jakarta Validation 3.1, 8.5 @Min constraint ('value must be higher or equal to the specified minimum'; int supported) and 8.11 @Positive constraint",
+          "retrievedAt": "2026-11-30T15:27:27Z",
+          "textSha256": "ee0788edd40e360342dcdb66877739f886051b5776400b5ccece625758b78d43"
+        }
+      ],
+      "recommendation": "Widen the seats rule to '(@Positive(\\s*\\([^)]*\\))?|@Min\\s*\\(\\s*(value\\s*=\\s*)?1L?\\s*\\))\\s+(int|Integer)\\s+seats'. Add the @Min(1) case to the page's variant cases.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    },
+    {
+      "id": "C2S-VAL-bean-04",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/bean-validation-on-requests/artifact.html",
+        "selector": "#activity-2 noscript[data-pep-no-js]"
+      },
+      "claim": "Semantic answer leakage: the 'Without JavaScript' and 'Printed alternative' readings say 'Add @NotBlank and @Email to email, @Positive to seats, and @Valid to the handler parameter'. That lists every graded token, while the same text claims 'this reading does not include a finished answer'. html-artifact-contract §'Editor workspace' says the noscript reading 'does not reveal a graded answer'. Impact is low: the text shows only without JavaScript or in print, the practice is formative, and the visible task is close to it.",
+      "evidence": [],
+      "recommendation": "Restate the visible task instead ('Make email non-blank and a valid email, make seats positive, and trigger validation on the request body'), so the reading points at the teaching table rather than naming each annotation.",
+      "reviewedSha256": "03955c856af29100ce023165f77603834fe5e54c0ecac10a86ba1da76b0a829e"
+    }
+  ]
+}
