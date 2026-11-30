@@ -10,7 +10,7 @@
 
 ### Guess how wide a padded card renders
 
-A card has this CSS and nothing else that sets its size:
+A CSS rule names the elements it styles (`.card` means elements with `class="card"`) and sets `property: value` pairs inside the braces. A card has this CSS and nothing else that sets its size:
 
 ```
 .card { width: 200px; padding: 20px; border: 5px solid; }
@@ -49,8 +49,6 @@ With `box-sizing: border-box`, `width` already includes padding and border; the 
 
 Worked example: padding 10px and border 2px on each side, target 200px. With `content-box`, width = 200 − 10 − 10 − 2 − 2 = 176px. With `border-box`, width = 200px.
 
-The practice box in the task panel is a real element; this browser measures its width.
-
 ### On the job
 
 Decision: Should this component use `box-sizing: border-box`?
@@ -72,11 +70,11 @@ In progress
 
 ### Predict the gap between stacked blocks
 
-In normal block layout, when the bottom margin of one block adjoins the top margin of its next sibling, with no border, padding or clearance between them and no new formatting context, two positive margins collapse into one the size of the larger.
+In normal block layout, when one block's bottom margin meets the next block's top margin with nothing between them, two positive margins collapse into one the size of the larger.
 
 - 24px below and 12px above gives a 24px gap, not 36px.
 - Horizontal margins never collapse.
-- Flex and grid items keep both margins: their margins do not collapse.
+- Items in a flex or grid container (later topics) keep both margins.
 - Negative margins and a parent's margin meeting its child's follow other rules, not covered here.
 
 The two blocks in the task panel are real paragraphs; this browser measures the gap.

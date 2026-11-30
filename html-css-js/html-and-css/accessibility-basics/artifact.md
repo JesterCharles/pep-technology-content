@@ -38,11 +38,11 @@ Each of the six sample-page items is sorted into the barrier it has, or No probl
 
 ### Fix a Save control that ignores the keyboard
 
-ARIA attributes such as `role="button"` change only what assistive technology is told. They add no behavior: the browser does not make the element focusable or respond to keys.
+ARIA attributes such as `role="button"` change only what assistive technology is told. They add no behavior: the browser does not make the element focusable or respond to keys. Control B in the task panel also has `tabindex="0"`, which puts a `div` in the Tab order but adds no key behavior.
 
 A native `<button>` brings everything at once: it is in the Tab order, Enter and Space press it, and it is announced as a button. So when a native element gives the behavior you need, use it. Keep ARIA for the gaps HTML cannot fill.
 
-Worked example: a dialog's close control was `<div class="close" onclick="closeDialog()">Close</div>`. As `<button type="button" class="close" onclick="closeDialog()">Close</button>` it is reached by Tab, pressed by Enter or Space and announced as a button, with no extra code.
+Worked example: a dialog's close control was `<div class="close" onclick="closeDialog()">Close</div>`. As `<button type="button" class="close" onclick="closeDialog()">Close</button>` it is reached by Tab, pressed by Enter or Space and announced as a button.
 
 ### On the job
 

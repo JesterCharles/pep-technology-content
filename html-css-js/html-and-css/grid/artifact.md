@@ -57,7 +57,7 @@ Each child then takes its place with `grid-area: head;`. Every named area must b
 
 In progress
 
-Header, side, main and footer each fill one rectangle in the area map, and the browser places them.
+Header, side, main and footer each fill one rectangle in the area map, with side in the 100px left column beside main.
 
 ### Choose Grid or Flexbox for five layouts
 
@@ -174,7 +174,7 @@ Steps: 1. Where to look: The 3-row, 2-column area map in the live panel below, a
 
 ### drag
 
-Steps: 1. Where to look: The layout described above the two buttons; layouts appear one at a time. 2. What to do: Press Grid or Flexbox. 3. What to expect: A right choice shows the next layout; a wrong choice explains why and lets you choose again. 4. How to know it is done: The counter reads 5 of 5 sorted and Continue becomes available. Grid or Flexbox sorter. Worked answer: a page shell with header, sidebar, main and footer is Grid, because the regions line up in rows and columns; a set of tags of different widths that wraps is Flexbox, content-sized items along one axis whose wrapped lines need not share columns; a photo gallery whose photos line up in rows and columns is Grid; a nav bar with links on the left and a button on the right is Flexbox, items spaced along one axis; a form whose labels line up in one column and fields in another is Grid, because both columns must align across rows.
+Steps: 1. Where to look: The layout described above the two buttons; layouts appear one at a time. 2. What to do: Press Grid or Flexbox. 3. What to expect: A right choice shows the next layout; a wrong choice explains why and lets you choose again. 4. How to know it is done: The counter reads 5 of 5 sorted and Continue becomes available. Grid or Flexbox sorter. Worked answer: a month calendar with seven day columns and one row per week is Grid, because each day lines up under its weekday and beside its week; a breadcrumb trail in one line is Flexbox, links along one axis; a phone keypad of three rows of three is Grid, because the keys line up across and down; a card footer with Cancel and Save pushed to the right is Flexbox, two buttons spaced along one axis; a dashboard of equal tiles, three per row, is Grid, because the tiles align across rows and down columns.
 
 ### mcq
 

@@ -33,7 +33,7 @@ Mobile-first CSS starts with the base styles, outside any media query, for the n
 
 - A `min-width` query matches at its width and everything wider.
 - Write the queries from small to large: when two match, the later rule wins.
-- Below the smallest breakpoint, no query matches, so only the base styles apply.
+- Below the smallest query width (a breakpoint), no query matches, so only the base styles apply.
 
 Worked example, a nav that stacks on phones and becomes a row from 768px:
 
@@ -50,7 +50,7 @@ Decision: Mobile-first `min-width` queries, or desktop-first `max-width`?
 
 Use it when: You build a new page or component. Write the one-column phone layout as the base, then add columns with `min-width` queries ordered small to large.
 
-→ Choose something else when: You are changing a stylesheet already written desktop-first with `max-width` queries. Follow its existing style rather than mixing both in one file.
+→ Choose something else when: You are changing a stylesheet already written desktop-first, with `max-width` queries that match at a width and narrower. Follow its existing style.
 
 At work: Responsive bugs are common early tickets, such as “the page scrolls sideways on small phones” or “the cards overlap on tablets”; you reproduce them with the device mode in your browser's developer tools, then fix the CSS.
 

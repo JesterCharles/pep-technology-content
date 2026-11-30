@@ -110,7 +110,7 @@ function checkPredict(){
   var html='<p class="verdict">Practice prediction, not scored. '+(ch===P.correct?'Your prediction was correct.':'Your prediction was not correct; the correct answer is marked.')+' Each option, explained:</p><ul class="explain">';
   Object.keys(P.why).forEach(function(k){var i=qa('input[name="predict"][value="'+k+'"]')[0];
     html+='<li'+(k===ch?' class="mine"':'')+'><span class="on">'+(k===P.correct?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>')+esc(optLabel(i).querySelector('span').firstChild.textContent.trim())+(k===ch?' <em>(your prediction)</em>':'')+'</span><span class="ex">'+P.why[k]+'</span></li>';});
-  say(html+'</ul><p class="conf-report">Your confidence: '+esc(pc)+' (not graded).</p>'+(P.after||''),n);complete(n,0,false);}
+  say(html+'</ul><p class="conf-report">Your confidence: '+esc(pc)+' (not graded).'+calibrate(pc,ch===P.correct)+'</p>'+(P.after||''),n);complete(n,0,false);}
 
 /* Apply: a confidence rating first, one retry in a new form, then the answer is revealed and locked. */
 function explainList(set,chosen,mark){
@@ -128,7 +128,8 @@ function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="
 function annotate(set,chosen){qa('input',$(set.fs)).forEach(function(i){var sp=optLabel(i).querySelector('span');var w=d.createElement('span');w.className='why';
   w.innerHTML=badges(i.value===set.correct,i.value===chosen,'Your answer')+set.why[i.value];sp.appendChild(w);});}
 function focusVerdict(n){var v=fbFor(n).querySelector('.verdict');if(v){v.setAttribute('tabindex','-1');v.focus();}}
-function confText(){return '<p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(S.conf)+' (reported to you, never graded).</p>';}
+function calibrate(level,right,retry){if(right===false&&level==='high'){return retry?' You were sure, so read the reason above closely before your second try.':' You were sure, so this one is worth a second look: find the idea in the explanations that surprised you.';}if(right===true&&level==='low'){return ' You were unsure but got it right, so your reasoning is better than you thought.';}return '';}
+function confText(right,retry){return '<p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(S.conf)+' (reported to you, never graded).'+calibrate(S.conf,right,retry)+'</p>';}
 function syncApply(){var p=numOf('predict'),a=numOf('apply');
   var pb=$('predict-check');if(pb&&!A[p-1].completed){pb.disabled=!(checked('predict')&&checked('pconf'));}
   var b=$('apply-check');if(b&&!A[a-1].completed&&S.tries===0){b.disabled=!(checked('apply-a')&&checked('conf'));}
@@ -138,9 +139,9 @@ function checkApply(which){
   if(which==='a'){
     var ch=checked('apply-a');S.conf=checked('conf');if(!ch||!S.conf||S.tries!==0){return;}
     S.tries=1;s.attempts=1;qa('input[name="conf"]').forEach(function(i){i.disabled=true;});$('apply-check').disabled=true;markOpts(AA,ch);
-    if(ch===AA.correct){S.tries=2;annotate(AA,ch);$('apply-check').hidden=true;say('<p class="verdict ok">Correct.</p>'+AA.okNote+'<p>Each option is explained in the list.</p>'+confText(),n);complete(n,1,false);focusVerdict(n);return;}
+    if(ch===AA.correct){S.tries=2;annotate(AA,ch);$('apply-check').hidden=true;say('<p class="verdict ok">Correct.</p>'+AA.okNote+'<p>Each option is explained in the list.</p>'+confText(true),n);complete(n,1,false);focusVerdict(n);return;}
     S.firstPick=optLabel(qa('input[name="apply-a"][value="'+ch+'"]')[0]).textContent.trim();
-    say('<p class="verdict no">Not yet. Try once more with the same goal shown a different way.</p><p>Your first answer, <span class="on">'+esc(S.firstPick)+'</span>: '+AA.miss[ch]+'</p><p>'+AA.hint+'</p>'+confText(),n);
+    say('<p class="verdict no">Not yet. Try once more with the same goal shown a different way.</p><p>Your first answer, <span class="on">'+esc(S.firstPick)+'</span>: '+AA.miss[ch]+'</p><p>'+AA.hint+'</p>'+confText(false,true),n);
     qa('[data-retry]',section(n)).forEach(function(x){x.hidden=false;});qa('[data-first]',section(n)).forEach(function(x){x.hidden=true;});render();
     var t=$('task-apply-b');if(t){t.focus();}
   } else {

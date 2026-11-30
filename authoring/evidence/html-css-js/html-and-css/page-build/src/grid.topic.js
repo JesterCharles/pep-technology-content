@@ -1,17 +1,18 @@
 var TOPIC=(function(){
 var COLS=['1fr 1fr 1fr','repeat(3, 1fr)','100px 1fr','100px 100px','repeat(3, 90px)','repeat(auto-fill, minmax(90px, 1fr))'];
 var NAMES=['header','side','main','footer'];
-var LAYS=[{n:'A page shell: header on top, sidebar beside main, footer at the bottom',k:'grid',ok:'the regions line up in rows and columns, so this is two-dimensional.'},
- {n:'A row of tags of different widths that wraps onto new lines',k:'flex',ok:'content-sized items along one axis; when they wrap, each line is laid out on its own, and the tags need not line up in columns.'},
- {n:'A photo gallery whose photos line up in rows and columns',k:'grid',ok:'the photos must align both across and down: two dimensions.'},
- {n:'A nav bar with links on the left and a Sign in button on the right',k:'flex',ok:'items spaced along one axis, with nothing to line up in a second direction.'},
- {n:'A form whose labels line up in one column and fields in another',k:'grid',ok:'labels and fields must line up across every row and down both columns.'}];
+var LAYS=[{n:'A month calendar: seven day columns and one row per week',k:'grid',ok:'each day must sit under its weekday and beside the other days of its week: two dimensions.'},
+ {n:'A breadcrumb trail such as Home › Shoes › Running, in one line',k:'flex',ok:'links placed one after another along one axis, with nothing to line up in a second direction.'},
+ {n:'A phone keypad: the digits 1 to 9 in three rows of three',k:'grid',ok:'the keys line up across each row and down each column: two dimensions.'},
+ {n:'A card footer with Cancel and Save buttons pushed to the right',k:'flex',ok:'two buttons spaced along one axis; nothing lines up in a second direction.'},
+ {n:'A dashboard of equal tiles, three per row, that line up down the page',k:'grid',ok:'the tiles align across each row and down each column: two dimensions.'}];
 var LW={grid:'Grid is for rows and columns that line up together; these items only need laying out along one axis, so Flexbox fits.',flex:'Flexbox works along one dimension at a time, and wrapped flex lines do not share columns; here things must line up in both directions, so Grid fits.'};
 function R(e){return e.getBoundingClientRect();}
 function near(a,b){return Math.abs(a-b)<1.5;}
 function colWidths(api){var cs=api.qa('#g1 .gc').map(R);var top=cs[0].top;return cs.filter(function(r){return near(r.top,top);}).map(function(r){return Math.round(r.width);});}
 function setCols(api,v,w){var g=api.$('g1');g.style.display='grid';g.style.gridTemplateColumns=v;g.style.width=w+'px';}
 function areaStr(cells){return '"'+cells[0]+' '+cells[1]+'" "'+cells[2]+' '+cells[3]+'" "'+cells[4]+' '+cells[5]+'"';}
+function sideRight(api){var g=api.$('g2'),h=R(api.$('ga-header')),s=R(api.$('ga-side')),m=R(api.$('ga-main')),f=R(api.$('ga-footer'));var w=g.clientWidth;return near(h.width,w)&&near(f.width,w)&&near(s.top,m.top)&&s.left>=m.right-1;}
 function shellOk(api){var g=api.$('g2'),I=R(g),h=R(api.$('ga-header')),s=R(api.$('ga-side')),m=R(api.$('ga-main')),f=R(api.$('ga-footer'));var w=g.clientWidth;
  return near(h.width,w)&&near(f.width,w)&&near(s.top,m.top)&&s.right<=m.left+1&&h.bottom<=s.top+1&&m.bottom<=f.top+1&&near(s.width,100);}
 return {
@@ -61,6 +62,7 @@ act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='areas'){var str=areaStr(t.cells);var g=api.$('g2');g.style.gridTemplateAreas='';g.style.gridTemplateAreas=str;var accepted=!!g.style.gridTemplateAreas;t.applied=str;this.render(S,api);
   if(!accepted){api.say('<p class="verdict no">The browser rejected these areas.</p><p>Every named area must be one filled rectangle; check for a name split across cells that do not touch, or an L-shape.</p>');return;}
   if(shellOk(api)){if(!S.done.areas){api.complete('areas');}api.say('<p class="verdict ok">Shell laid out by the browser.</p><p><code>"header header" "side main" "footer footer"</code>: header and footer span both columns, and side sits left of main.</p>');}
+  else if(sideRight(api)&&NAMES.every(function(n){return t.cells.indexOf(n)>=0;})){api.say('<p class="verdict near">Almost: side and main are swapped.</p><p>Side is in the wide column. Put side in the 100px left column and main beside it, then apply again.</p>');}
   else{var miss=NAMES.filter(function(n){return t.cells.indexOf(n)<0;});api.say('<p class="verdict no">Accepted, but not the shell yet.</p><p>'+(miss.length?'No cell is named '+miss.join(', ')+', so that item is placed automatically. ':'')+'The header must fill the whole top row, side and main share the middle row, and the footer fills the bottom row.</p>');}}
  if(p[0]==='lay'){if(t.li>=LAYS.length){return;}var L=LAYS[t.li];
   if(p[1]===L.k){t.li++;t.sorted++;var m='<p class="verdict ok">'+(L.k==='grid'?'Grid':'Flexbox')+'.</p><p>Yes: '+L.ok+'</p>';

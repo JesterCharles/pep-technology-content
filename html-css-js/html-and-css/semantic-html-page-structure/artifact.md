@@ -8,7 +8,7 @@
 
 ## Teaching
 
-### Guess what landmarks give a screen reader
+### Guess what header, nav and main give a screen reader
 
 Two pages look identical on screen. Page A is built only from `div` elements, plain boxes that carry no meaning. Page B uses `header`, `nav`, `main` and `footer`.
 
@@ -131,7 +131,7 @@ Next step: Start at the h1 and read down the outline. Each heading may be at mos
 
 Where to act: The tags in the recipe markup, the element buttons, then Check markup.
 
-Next step: For each div, ask what its content is: a self-contained item, a themed group with a heading, tangential tips or closing information. A wrapper that exists only to place things side by side stays a div.
+Next step: For each div, ask what its content is: a self-contained item, a themed group with its own heading, or closing information. A wrapper that exists only to place things side by side stays a div.
 
 |  |  |
 | --- | --- |
@@ -157,7 +157,7 @@ Checked against these live sources on 2026-10-13.
 
 ### predict
 
-Prediction (practice, not scored): two pages look identical; page A uses only div elements, page B uses header, nav, main and footer. What can a screen reader user do on page B only? Options: jump to the navigation or the main content by landmark (correct: these elements expose landmark roles that assistive technology lists); nothing different, identical layout means identical meaning (layout is visual, meaning comes from the element); hear class names such as nav announced as landmarks (class names carry no meaning to assistive technology); see a different visual style (the elements look the same unless CSS changes them).
+Prediction (practice, not scored): two pages look identical; page A uses only div elements, page B uses header, nav, main and footer. What can a screen reader user do on page B only? Options: jump to the navigation or the main content by landmark (correct: these elements are landmarks, named regions a screen reader can list and jump to); nothing different, identical layout means identical meaning (layout is visual, meaning comes from the element); hear class names such as nav announced as page regions (class names carry no meaning to a screen reader); see a different visual style (the elements look the same unless CSS changes them).
 
 ### drag
 

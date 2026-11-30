@@ -12,7 +12,7 @@ function names(fx){var host=el('div');host.hidden=true;document.body.appendChild
  var ls=el('label');var cb=el('input');cb.type='checkbox';cb.id='pv-sub';ls.appendChild(cb);ls.appendChild(document.createTextNode(' Subscribe'));if(fx.sub==='aria'){cb.setAttribute('aria-label','Subscribe');}if(fx.sub==='for'){ls.htmlFor='pv-sub';}host.appendChild(ls);
  var sb=el('button');sb.type='button';if(fx.search==='aria'){sb.setAttribute('aria-label','Search');}host.appendChild(sb);
  function row(label,e,vis){var labs=e.labels?Array.prototype.map.call(e.labels,function(x){return x.textContent.trim();}):[];var aria=e.getAttribute('aria-label');
-  out.push({c:label,labels:labs.length,name:aria||labs.join(' ')||(e.tagName==='BUTTON'?e.textContent.trim():''),visible:labs.length>0});}
+  out.push({c:label,labels:labs.length,name:aria||labs.join(' ')||(e.tagName==='BUTTON'?e.textContent.trim():''),ph:(!aria&&!labs.length&&e.placeholder)?e.placeholder:'',visible:labs.length>0});}
  row('Full name field',n);row('Email field',em);row('Subscribe checkbox',cb);row('Search button',sb);
  document.body.removeChild(host);return out;}
 var QV=['','0','3','6','7'],QE=[0,0,1,1,0],PV=['','1234','12345','12a45','123456'],PE=[0,0,1,0,0];
@@ -46,8 +46,8 @@ apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>The number type makes <code>min</c
 render:function(S,api){var t=S.t,st=S.step;
  api.$('live-model').hidden=(st===1&&!S.done.predict);api.qa('.ly').forEach(function(n){n.classList.toggle('hl',st===4||st===1);});
  var pv=api.$('lab-preview');pv.hidden=(st!==2);pv.innerHTML='';
- if(st===2){var fx=t.applied||{name:'ok',email:'ok',sub:'ok',search:'ok'};var rs=names(fx);pv.appendChild(el('p','ph',t.applied?'Preview after your fixes, read from this browser':'Preview before fixes, read from this browser'));
-  var ul=el('ul');rs.forEach(function(r){var li=el('li');li.appendChild(el('strong',null,r.c+': '));li.appendChild(document.createTextNode('linked labels '+r.labels+'; name '+(r.name?'"'+r.name+'"':'none')));ul.appendChild(li);});pv.appendChild(ul);}
+ if(st===2){var fx=t.applied||{name:'ok',email:'ok',sub:'ok',search:'ok'};var rs=names(fx);pv.appendChild(el('p','ph',t.applied?'Preview after your fixes: linked labels read from this browser':'Preview before fixes: linked labels read from this browser'));
+  var ul=el('ul');rs.forEach(function(r){var li=el('li');li.appendChild(el('strong',null,r.c+': '));li.appendChild(document.createTextNode('linked labels '+r.labels+'; name '+(r.name?'"'+r.name+'"':(r.ph?'"'+r.ph+'" from the placeholder only, which vanishes once someone types and is not a label':'none'))));ul.appendChild(li);});pv.appendChild(ul);}
  var vt=api.$('val-table');vt.hidden=(st!==3);vt.innerHTML='';
  if(st===3){api.qa('.tg').forEach(function(b){var p=b.getAttribute('data-act').split(':');b.setAttribute('aria-pressed',t[p[1]][p[2]]?'true':'false');});
   [['Tickets',qAttrs(t),QV,QE],['Postcode',pAttrs(t),PV,PE]].forEach(function(F){var res=runField(F[1],F[2]);var tb=el('table');var cap=el('caption',null,F[0]+': '+Object.keys(F[1]).filter(function(k){return F[1][k]!==false;}).map(function(k){return F[1][k]===true?k:k+'="'+F[1][k]+'"';}).join(' '));tb.appendChild(cap);
