@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Derived queries are new here, so guess; the next activity explains.
+
 You declare this method and write no implementation:
 
 ```
@@ -41,7 +43,7 @@ A teammate writes `findByTitel(String t)`. The entity field is `title`.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `JpaRepository` gives CRUD; a method name can define a query.
 - Use `@Query` with JPQL and named parameters when a name stops being readable.
@@ -66,7 +68,7 @@ Printed alternative: Write a JPQL query that selects open workshops in a city by
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html
 - https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html
@@ -80,9 +82,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The method name is the query definition.
-- **B. Not this one:** Repository interfaces have no bodies. Spring Data supplies the implementation.
-- **C. Not this one:** `@Query` is optional. The name alone is enough here.
+- **A. Not this one:** Repository interfaces have no bodies. Spring Data supplies the implementation.
+- **B. Not this one:** `@Query` is optional. The name alone is enough here.
+- **C. Correct answer:** Right. The method name is the query definition.
 - **D. Not this one:** It builds an ordinary query with a case-insensitive `like`.
 
 ### terminal
@@ -97,7 +99,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Derived queries are validated while the repository is created.
-- **B. Not this one:** A method name is just a name to the compiler.
+- **A. Not this one:** A method name is just a name to the compiler.
+- **B. Correct answer:** Right. Derived queries are validated while the repository is created.
 - **C. Not this one:** Derived queries are created eagerly, so it fails earlier.
 - **D. Not this one:** An unknown property is an error, not an empty result.

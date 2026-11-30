@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Spring Data is new here, so guess; the next activity explains.
+
 In the SQL course you wrote JDBC by hand: get a connection, prepare a statement, loop over a `ResultSet`, close everything. Now look at this:
 
 ```
@@ -37,7 +39,7 @@ Compare two ways of counting workshops. JDBC takes a connection, a prepared stat
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Spring Data generates repositories; JPA is the standard; Hibernate issues the SQL.
 - With the starter and H2 and no URL, Boot configures an embedded database.
@@ -64,7 +66,7 @@ Printed alternative: Starter and H2 with no URL: embedded in-memory H2 with a un
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/projects/spring-data-jpa/
 - https://docs.spring.io/spring-boot/reference/data/sql.html
@@ -80,8 +82,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. You declare the interface; Spring Data supplies the implementation; Hibernate issues the SQL.
-- **B. Not this one:** Inherited methods such as `findAll` need no query from you.
+- **A. Not this one:** Inherited methods such as `findAll` need no query from you.
+- **B. Correct answer:** Right. You declare the interface; Spring Data supplies the implementation; Hibernate issues the SQL.
 - **C. Not this one:** A database only runs the SQL it is given.
 - **D. Not this one:** A relational database still runs SQL. You can see it in the log.
 
@@ -105,9 +107,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The SQL still exists, and you can see it in the log.
-- **B. Not this one:** SQL still runs. A careless JPA call can even be slower than a tuned query.
-- **C. Not this one:** The data stays in the database.
+- **A. Not this one:** SQL still runs. A careless JPA call can even be slower than a tuned query.
+- **B. Not this one:** The data stays in the database.
+- **C. Correct answer:** Right. The SQL still exists, and you can see it in the log.
 - **D. Not this one:** Spring Data JPA works with relational databases that Hibernate supports.
 
 ### drag

@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Entities are new here, so guess.
+
 An entity uses a database-generated id:
 
 ```
@@ -18,7 +20,6 @@ class Workshop {
   private String title;
   protected Workshop() { }
   Workshop(String title) { this.title = title; }
-  // getters
 }
 
 Workshop w = new Workshop("Intro");
@@ -57,7 +58,7 @@ An entity overrides `equals` and `hashCode` using only `id`. Code adds a new, un
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@Entity`, `@Id` and a no-argument constructor make a class persistent.
 - `save` inserts a new entity and merges an existing one, based on `isNew`.
@@ -88,7 +89,7 @@ Printed alternative: Null id: insert. Existing id with changed title: update. Ex
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
 - https://jakarta.ee/specifications/persistence/3.2/
@@ -101,10 +102,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A new entity has no id until the insert runs and returns one.
-- **B. Not this one:** The type is `Long`, a reference, so unset is `null`. A primitive `long` would be 0.
-- **C. Not this one:** `new` runs your constructor. Nothing assigns an id there.
-- **D. Not this one:** `save` returns the saved entity, with its id set.
+- **A. Not this one:** The type is `Long`, a reference, so unset is `null`. A primitive `long` would be 0.
+- **B. Not this one:** `new` runs your constructor. Nothing assigns an id there.
+- **C. Not this one:** `save` returns the saved entity, with its id set.
+- **D. Correct answer:** Right. A new entity has no id until the insert runs and returns one.
 
 ### terminal
 

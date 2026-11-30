@@ -8,7 +8,11 @@
 
 ## Teaching
 
+Reading SQL logs is new here, so guess; the next activities explain.
+
 You call `repository.findById(7L)` twice in a row, inside one transaction.
+
+A transaction groups database work so that it all commits, or all rolls back, together.
 
 Two ways to see SQL. `spring.jpa.show-sql=true` prints to standard output. A better choice is the logger, because it goes through normal logging, where any logger level is set like this:
 
@@ -36,9 +40,11 @@ Writes usually flush at commit, so the `update` comes after your last line of Ja
 
 An endpoint returns 12 workshops. The log shows 1 select on `workshops` and 12 selects on `sessions`, each with a different `workshop_id`.
 
+A lazy association is a related collection, such as a workshop's sessions, that loads only when code first reads it.
+
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Use the `org.hibernate.SQL` logger, and the bind logger only in development.
 - Match each statement to a call; an unexplained statement is a finding.
@@ -61,7 +67,7 @@ Next step: The code loads one workshop and changes its title. Does anything in i
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-boot/reference/features/logging.html
 - https://docs.spring.io/spring-boot/reference/data/sql.html
@@ -95,7 +101,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. One select per workshop, each with its own `workshop_id`, comes from walking a lazy association row by row.
-- **B. Not this one:** One `findAll` issues one select for the workshops; the extra selects go to a different table.
-- **C. Not this one:** A retry would repeat the same statement, not query `sessions` with a new id each time.
-- **D. Not this one:** Logging settings change what is printed, not which statements run.
+- **A. Not this one:** One `findAll` issues one select for the workshops; the extra selects go to a different table.
+- **B. Not this one:** A retry would repeat the same statement, not query `sessions` with a new id each time.
+- **C. Not this one:** Logging settings change what is printed, not which statements run.
+- **D. Correct answer:** Right. One select per workshop, each with its own `workshop_id`, comes from walking a lazy association row by row.

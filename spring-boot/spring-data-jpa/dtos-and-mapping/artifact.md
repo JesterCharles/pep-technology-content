@@ -8,6 +8,8 @@
 
 ## Teaching
 
+DTOs are new here, so guess; the next activity explains.
+
 A controller returns its entity directly:
 
 ```
@@ -43,13 +45,13 @@ record WorkshopResponse(long id, String title) {
 }
 ```
 
-Keep entities out of controller signatures. Returning an entity also lets the JSON writer walk its getters, which can trigger lazy loading while the response is written.
+Keep entities out of controller signatures. Returning an entity also lets the JSON writer walk its getters, which can load related data you never asked for while the response is written.
 
 A client sends `{"email":"a@b.c","role":"ADMIN"}` to an endpoint that binds directly to the `User` entity, which has a `role` field.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - DTO records define the API contract in each direction.
 - Map in one place, and keep entities out of controller signatures.
@@ -74,7 +76,7 @@ Printed alternative: Change the return type to UserResponse, and convert the ent
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
 - https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html
@@ -86,10 +88,10 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Serialization writes the properties it can see, so the hash leaks unless you shape the response.
-- **B. Not this one:** JPA has no idea which fields are sensitive.
-- **C. Not this one:** Returning entities works, which is why this mistake is easy to make.
-- **D. Not this one:** `@Id` marks the primary key. It does not limit the JSON.
+- **A. Not this one:** JPA has no idea which fields are sensitive.
+- **B. Not this one:** Returning entities works, which is why this mistake is easy to make.
+- **C. Not this one:** `@Id` marks the primary key. It does not limit the JSON.
+- **D. Correct answer:** Right. Serialization writes the properties it can see, so the hash leaks unless you shape the response.
 
 ### terminal
 
