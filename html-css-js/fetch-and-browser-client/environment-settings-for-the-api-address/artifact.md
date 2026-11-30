@@ -7,7 +7,7 @@
 
 ## Teaching
 
-Your project has this `.env` file and this line in `api.js`. Predict what the page sees during `npm run dev`.
+Vite reads a `.env` file of `NAME=value` settings, and your code reads Vite settings through `import.meta.env`. How the two connect has not been taught yet, so guess.
 
 ```
 # .env
@@ -27,11 +27,11 @@ VITE_FEATURE_NAME=search
 const feature = import.meta.env.VITE_FEATURE_NAME;
 ```
 
-This keeps the address out of your code, so the same code can talk to different servers.
+This keeps the address out of your code, so the same code can talk to different servers, like the base URL your Spring `RestClient` read from configuration.
 
-This model is a different project. Its page calls a reports service, so its setting has its own name and address.
+This simulator shows another project: its page calls a reports service, so its setting has its own name.
 
-`npm run dev` uses `development` mode, and `npm run build` uses `production`. Vite loads `.env` and `.env.[mode]`, and a mode-specific file wins over the generic one. A `.local` variant wins over its twin, and is for values not committed.
+`npm run dev` uses `development` mode, and `npm run build` uses `production`. Vite loads `.env` and `.env.[mode]`, and a mode-specific file wins over the generic one.
 
 At build time, Vite replaces `import.meta.env.VITE_*` with the literal value in the JavaScript it outputs. Anyone can read that file.
 
@@ -43,16 +43,16 @@ During review you find `VITE_ADMIN_TOKEN` in `.env`, read by a page that has bee
 
 ## Recap
 
-Only `VITE_`-prefixed values reach client code, through `import.meta.env`. Mode-specific files win over `.env`, so one codebase can target different servers. Vite inlines the values into the bundle as literal text, so they are public. Secrets stay on the server, and an exposed secret must be rotated.
+Only `VITE_`-prefixed values reach client code, through `import.meta.env`. Mode-specific files win over `.env`. Vite inlines the values into the bundle as literal text, so they are public. Secrets stay on the server, and an exposed secret must be rotated.
 
 ## Cheat sheet
 
 What is logged?
 
-- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
 - `http://localhost:8080`: not correct. That would need the `VITE_` prefix.
 - A ReferenceError: not correct. Reading a missing property gives `undefined` rather than an error.
 - The value, but only in production: not correct. The prefix rule applies in every mode.
+- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
 
 Where to act: The `___` in `api.js`.
 
@@ -84,8 +84,8 @@ Next step: Ask what an attacker could do if they read this value in your downloa
 
 What should you do?
 
-- Treat it as leaked: rotate the token, move its use to the server, and remove it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
-- Delete the line and redeploy, which removes it: not correct. New bundles will not have it, but copies and caches of the old one remain.
+- Delete the line and redeploy, so the new bundle no longer contains the token: not correct. New bundles will not have it, but copies and caches of the old one remain.
+- Rotate the token, move its use to the server, and drop it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
 - Rename it without the `VITE_` prefix, and keep the page as it is: not correct. The page would then get `undefined`, and the leaked value would still work.
 - Add `.env` to `.gitignore`: not correct. That only affects Git. The value was exposed through the built JavaScript.
 
@@ -101,7 +101,7 @@ const base = import.meta.env.VITE_REPORTS_URL;
 - Vite: Server options, retrieved 2026-11-04
 - Vite: Env variables and modes, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -111,10 +111,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What is logged?
 
-- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
 - `http://localhost:8080`: not correct. That would need the `VITE_` prefix.
 - A ReferenceError: not correct. Reading a missing property gives `undefined` rather than an error.
 - The value, but only in production: not correct. The prefix rule applies in every mode.
+- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
 
 ### terminal
 
@@ -144,7 +144,7 @@ In development, VITE_REPORTS_URL is http://localhost:9090 from .env. In producti
 
 What should you do?
 
-- Treat it as leaked: rotate the token, move its use to the server, and remove it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
-- Delete the line and redeploy, which removes it: not correct. New bundles will not have it, but copies and caches of the old one remain.
+- Delete the line and redeploy, so the new bundle no longer contains the token: not correct. New bundles will not have it, but copies and caches of the old one remain.
+- Rotate the token, move its use to the server, and drop it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
 - Rename it without the `VITE_` prefix, and keep the page as it is: not correct. The page would then get `undefined`, and the leaked value would still work.
 - Add `.env` to `.gitignore`: not correct. That only affects Git. The value was exposed through the built JavaScript.

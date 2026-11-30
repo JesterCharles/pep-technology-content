@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Think about two separate failures: the API answers with status 500, and the API server is switched off. Predict what this code logs in each case.
+Think about two separate failures: the API answers with status 500, and the API server is switched off. This page has not explained the difference yet, so make your best guess.
 
 ```
 try {
@@ -19,13 +19,14 @@ try {
 }
 ```
 
-A network failure rejects the `fetch` promise. An HTTP error fulfills it with `ok` false. Spring Boot can describe HTTP errors with RFC 9457 problem details: JSON with the type `application/problem+json`, and the members `type`, `title`, `status`, `detail` and `instance`.
+A network failure rejects the `fetch` promise. An HTTP error fulfills it with `ok` false. In the Spring Boot course, `ProblemDetail` sent errors as RFC 9457 problem details: JSON of content type `application/problem+json` with `type`, `title`, `status`, `detail` and `instance`.
 
-`title` summarizes the kind of problem, and `detail` explains this occurrence. Do not assume every error body is JSON: a gateway may send HTML.
+`title` summarizes the kind of problem, and `detail` explains this occurrence. Do not assume every error body is JSON: a gateway (a server in front of your API) may send HTML.
 
 A loader that handles three outcomes separates success, a described failure, and everything else.
 
 ```
+const res = await fetch("/api/users/" + id);
 const type = res.headers.get("content-type") || "";
 if (type.includes("application/problem+json")) {
   const problem = await res.json();
@@ -33,11 +34,13 @@ if (type.includes("application/problem+json")) {
 }
 ```
 
-Return a small result object, so the caller decides what to show. In Spring, `ProblemDetail` provides this body, for example from an `@ExceptionHandler` method.
+Return a small result object, so the caller decides what to show. On the Spring side, your `@ExceptionHandler` methods returned this body as a `ProblemDetail`.
 
 The message should help the person do something next. Client errors (4xx) usually mean they can act, while server errors (5xx) are not their fault. RFC 9110 defines these meanings: 400 is a bad request, 401 means authentication is needed, 403 means refused, and 404 means not found.
 
 A rejection means nothing arrived, so point to the connection and offer a retry.
+
+“401 or 403?” is a classic interview question; Spring Security sends both.
 
 A page shows "Check your internet connection" during a backend outage, and users are confused because their connection works. The gateway is returning a 502 with an HTML page.
 
@@ -59,10 +62,10 @@ A rejection means no response arrived. An HTTP error fulfills with `ok` false, a
 
 What is logged in each case?
 
-- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
 - Both log `no response`: not correct. That treats a 500 as a rejection. The server did answer.
+- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
 - Both log a status: not correct. With the server off, there is no status to log.
-- 500 logs `no response`; server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
+- 500 logs `no response`, and server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
 
 Where to act: The readout for the 502 scenario.
 
@@ -96,10 +99,10 @@ Next step: Ask whether the server knows who the user is yet. One status means it
 
 What is the best fix?
 
-- Check `res.ok`, and the content type, before parsing, so an HTTP failure gets its own message: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
-- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.
+- Check `res.ok` and the content type before calling `res.json()`: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
 - Replace `res.json()` with `JSON.parse(res)`: not correct. `res` is a Response object, so that fails too.
-- Add a second `catch` block: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
+- Add a second `catch` block for HTTP errors, after the first one: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
+- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.
 
 ```
 const res = await fetch(url);       // rejects: no response
@@ -117,7 +120,7 @@ if (type.includes("problem+json")) {
 - RFC 9110: HTTP semantics, retrieved 2026-11-04
 - RFC 9457: Problem Details for HTTP APIs, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -127,10 +130,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What is logged in each case?
 
-- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
 - Both log `no response`: not correct. That treats a 500 as a rejection. The server did answer.
+- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
 - Both log a status: not correct. With the server off, there is no status to log.
-- 500 logs `no response`; server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
+- 500 logs `no response`, and server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
 
 ### explore
 
@@ -160,7 +163,7 @@ Test res.ok and return the data. Otherwise read the content type header. If it i
 
 What is the best fix?
 
-- Check `res.ok`, and the content type, before parsing, so an HTTP failure gets its own message: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
-- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.
+- Check `res.ok` and the content type before calling `res.json()`: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
 - Replace `res.json()` with `JSON.parse(res)`: not correct. `res` is a Response object, so that fails too.
-- Add a second `catch` block: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
+- Add a second `catch` block for HTTP errors, after the first one: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
+- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.

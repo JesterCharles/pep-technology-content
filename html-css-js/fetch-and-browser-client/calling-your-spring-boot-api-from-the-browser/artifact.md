@@ -7,7 +7,7 @@
 
 ## Teaching
 
-Your Spring controller has `@PostMapping` with an `@RequestBody` record. Predict what happens with this call.
+Your Spring controller has `@PostMapping` with an `@RequestBody` record, as in the Spring Boot course. You have not been taught what `fetch` sends here yet, so guess.
 
 ```
 await fetch("/api/records", {
@@ -26,7 +26,7 @@ const res = await fetch(url, {
 });
 ```
 
-Spring reads that body into your `@RequestBody` type. A create usually answers 201 with the new record. The server in this editor is a page-local practice stand-in for your API.
+Spring reads that body into your `@RequestBody` type. A create usually answers 201 with the new record, as your `ResponseEntity.created(...)` methods did. The server in this editor is a page-local practice stand-in for your API.
 
 Each response deserves a matching page update: 201 adds to the list, 400 shows what to fix, and 415 is a bug in your code. A rejected `fetch` means the server was unreachable.
 
@@ -54,15 +54,15 @@ await fetch("/api/records", {
 
 ## Recap
 
-A GET needs a URL. A JSON POST needs the method, a `Content-Type` of `application/json` and a `JSON.stringify` body. Map each outcome to a page update: 201 adds what the server returned, 400 shows the detail, other statuses show a generic message, and a rejection offers a retry. The Network panel shows what was really sent.
+A JSON POST needs the method, a `Content-Type` of `application/json` and a `JSON.stringify` body. Map each answer to a page update: 201 adds the returned record, 400 shows the detail, anything else a generic message, and a rejection offers a retry.
 
 ## Cheat sheet
 
 What does Spring answer?
 
-- 415 Unsupported Media Type: correct. With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses.
 - 201 Created: not correct. `JSON.stringify` makes JSON text, but nothing tells the server it is JSON.
 - A CORS error, always: not correct. This could be same-origin. A missing content type is a separate issue.
+- 415 Unsupported Media Type: correct. With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses.
 - `fetch` throws before sending: not correct. The call is valid and it is sent.
 
 Where to act: The `fetch` call in `createRecord`.
@@ -95,10 +95,10 @@ Await the POST, and parse the JSON body once. On status 201, append a list item 
 
 What is the fix?
 
-- Use `body: JSON.stringify({ title: "New" })`: correct. `fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON.
 - Change the header to `application/object`: not correct. No such media type would help. The header is right; the body is wrong.
 - Move `title` into the URL query string: not correct. Your `@RequestBody` expects JSON in the body.
-- Add `@CrossOrigin` to the controller: not correct. This is not a CORS failure: the server received the request and answered.
+- Add `@CrossOrigin` to the controller so the browser can send the body: not correct. This is not a CORS failure: the server received the request and answered.
+- Use `body: JSON.stringify({ title: "New" })`: correct. `fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON.
 
 | JSON POST needs | Why |
 | --- | --- |
@@ -113,7 +113,7 @@ What is the fix?
 - Spring Framework: CORS, retrieved 2026-11-04
 - Spring Framework: Mapping requests, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -123,9 +123,9 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does Spring answer?
 
-- 415 Unsupported Media Type: correct. With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses.
 - 201 Created: not correct. `JSON.stringify` makes JSON text, but nothing tells the server it is JSON.
 - A CORS error, always: not correct. This could be same-origin. A missing content type is a separate issue.
+- 415 Unsupported Media Type: correct. With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses.
 - `fetch` throws before sending: not correct. The call is valid and it is sent.
 
 ### terminal
@@ -152,7 +152,7 @@ Await the POST, and parse the JSON body once. On status 201, append a list item 
 
 What is the fix?
 
-- Use `body: JSON.stringify({ title: "New" })`: correct. `fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON.
 - Change the header to `application/object`: not correct. No such media type would help. The header is right; the body is wrong.
 - Move `title` into the URL query string: not correct. Your `@RequestBody` expects JSON in the body.
-- Add `@CrossOrigin` to the controller: not correct. This is not a CORS failure: the server received the request and answered.
+- Add `@CrossOrigin` to the controller so the browser can send the body: not correct. This is not a CORS failure: the server received the request and answered.
+- Use `body: JSON.stringify({ title: "New" })`: correct. `fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON.

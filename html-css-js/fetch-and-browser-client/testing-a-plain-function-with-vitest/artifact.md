@@ -8,7 +8,7 @@
 
 ## Teaching
 
-You know JUnit's `assertEquals`. Predict what this Vitest test does.
+Vitest is a test runner for Vite projects, like JUnit in the Java course. Its matchers have not been taught yet, so guess.
 
 ```
 test("makes a user", () => {
@@ -17,7 +17,7 @@ test("makes a user", () => {
 // makeUser returns { name } as a new object
 ```
 
-A pure function returns a result from its inputs alone, with no page or network, so it is the easiest thing to test. `test(name, fn)` declares a test, and `expect(value)` starts an assertion.
+A pure function returns a result from its inputs alone, with no page or network, so it is the easiest thing to test. `test(name, fn)` declares a test, and `expect(value)` starts an assertion. Unlike JUnit's `assertEquals(expected, actual)`, the actual value goes inside `expect`.
 
 ```
 test("adds tax", () => {
@@ -54,16 +54,16 @@ AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ]
 
 ## Recap
 
-Vitest runs test files with `npm test`. `test(name, fn)` declares a test, and `expect(value)` asserts. Use `toBe` for primitives and `toEqual` for objects and arrays. A failure names the test, then shows Expected and Received, so read it before you change anything. Keep logic in plain functions, because they are the easiest to test.
+`test(name, fn)` declares a test, and `expect(value)` asserts. Use `toBe` for primitives and `toEqual` for objects and arrays. A failure names the test, then shows Expected and Received, so read it before you change anything. Keep logic in plain functions, because they are the easiest to test.
 
 ## Cheat sheet
 
 Does this test pass?
 
-- It fails: `toBe` needs the very same object, not an equal one: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
+- It fails: `toBe` wants the very same object: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
+- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
 - It passes, because both have the same name: not correct. That describes `toEqual`, which compares contents.
 - It fails because `test` must be async: not correct. A synchronous test function is fine.
-- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
 
 Where to act: Where the `___` is.
 
@@ -97,10 +97,10 @@ Pick each matcher by whether the expected value is a primitive or a new containe
 
 What is going on?
 
-- They used `toBe` on arrays. Two separate arrays are never the same object, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
 - Vitest compares arrays by length only: not correct. It printed them both, and `toBe` compares identity, not length.
 - The function is wrong, and the test is right: not correct. The contents are exactly what was expected. The matcher is the problem.
-- Arrays cannot be tested, so loop over the items instead: not correct. `toEqual` compares arrays directly.
+- `toBe` needs the same array object; these are two arrays, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
+- Arrays cannot be compared by a matcher, so loop over the items and compare each one: not correct. `toEqual` compares arrays directly.
 
 ```
 import { test, expect } from "vitest";
@@ -116,7 +116,7 @@ test("name", () => {
 - Vitest: test, retrieved 2026-11-04
 - Vitest: Getting started, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -126,10 +126,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 Does this test pass?
 
-- It fails: `toBe` needs the very same object, not an equal one: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
+- It fails: `toBe` wants the very same object: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
+- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
 - It passes, because both have the same name: not correct. That describes `toEqual`, which compares contents.
 - It fails because `test` must be async: not correct. A synchronous test function is fine.
-- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
 
 ### terminal
 
@@ -155,7 +155,7 @@ Pick each matcher by whether the expected value is a primitive or a new containe
 
 What is going on?
 
-- They used `toBe` on arrays. Two separate arrays are never the same object, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
 - Vitest compares arrays by length only: not correct. It printed them both, and `toBe` compares identity, not length.
 - The function is wrong, and the test is right: not correct. The contents are exactly what was expected. The matcher is the problem.
-- Arrays cannot be tested, so loop over the items instead: not correct. `toEqual` compares arrays directly.
+- `toBe` needs the same array object; these are two arrays, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
+- Arrays cannot be compared by a matcher, so loop over the items and compare each one: not correct. `toEqual` compares arrays directly.
