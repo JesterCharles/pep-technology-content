@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/spring-data-jpa-with-hibernate/artifact.html",
+  "reviewedSha256": "979edc74474790065076f0c4021f4269f048d3c145242a5290a9069749d51fb2",
+  "artifactHashes": {
+    "artifact.html": "979edc74474790065076f0c4021f4269f048d3c145242a5290a9069749d51fb2"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-hib-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/spring-data-jpa-with-hibernate/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace]"
+      },
+      "claim": "F5 / simulator fidelity (html-artifact-contract.md §5: a simulator never shows behaviour the real tool would not show). With the switch 'spring.datasource.url set to a PostgreSQL URL' on, the model prints 'DataSource connects to the configured PostgreSQL URL.' and the printed alternative says 'A URL set: Boot connects to that URL.' Nothing in the modelled project supplies a PostgreSQL driver (the dependency list offers only the JPA/JDBC/WebFlux starters and H2), and Boot verifies that the driver class it deduces from the URL is loadable before it creates the pooled DataSource; connecting also needs a reachable server. The real app would fail at startup, so the simulator shows a success the real tool would not reach. The teaching point (an explicit URL makes Boot skip the embedded database) is correct.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/data/sql.html",
+          "section": "Connection to a Production Database > DataSource Configuration: driver class deduced from the URL must be loadable",
+          "retrievedAt": "2026-11-30T15:23:38Z",
+          "textSha256": "197757e495a90af7bba4f17f6e59398eeb1b1e16f770b5dc22eb56c50c6948dc"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/data/sql.html",
+          "section": "Connection to a Production Database: 'You should at least specify the URL ... Otherwise, Spring Boot tries to auto-configure an embedded database.'",
+          "retrievedAt": "2026-11-30T15:23:38Z",
+          "textSha256": "197757e495a90af7bba4f17f6e59398eeb1b1e16f770b5dc22eb56c50c6948dc"
+        }
+      ],
+      "recommendation": "Reword the model line to 'DataSource uses the configured PostgreSQL URL, so Boot creates no embedded database (the app also needs the PostgreSQL driver and a running server).' and the printed alternative to 'A URL set: Boot uses that URL instead of an embedded database.'",
+      "reviewedSha256": "979edc74474790065076f0c4021f4269f048d3c145242a5290a9069749d51fb2"
+    },
+    {
+      "id": "C2S-JPA-hib-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/spring-data-jpa-with-hibernate/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace]"
+      },
+      "claim": "E1 / E7 (discrete choice, not code): the H2 'Scope for H2' radio treats compile as wrong with 'Check when the H2 driver is needed.' Compile scope builds and runs the same app; runtime is the convention Boot's own embedded-database POM example uses, because application code never imports H2 classes. The worked explanation ('H2 is needed only when the app runs, so it takes runtime scope') is right, but the failure message implies compile scope would not work.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/data/sql.html",
+          "section": "Embedded Database Support: typical POM dependency with <scope>runtime</scope>",
+          "retrievedAt": "2026-11-30T15:23:38Z",
+          "textSha256": "197757e495a90af7bba4f17f6e59398eeb1b1e16f770b5dc22eb56c50c6948dc"
+        }
+      ],
+      "recommendation": "Keep runtime as the expected value, and make the compile-scope message say why it is not the convention: 'Compile scope also works, but your code never uses H2 classes directly, so it belongs at runtime scope.'",
+      "reviewedSha256": "979edc74474790065076f0c4021f4269f048d3c145242a5290a9069749d51fb2"
+    }
+  ]
+}

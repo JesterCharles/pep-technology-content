@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-jpa-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+  "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173",
+  "artifactHashes": {
+    "artifact.html": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+  },
+  "findings": [
+    {
+      "id": "C2E-JPA-layer-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#a3-editor"
+      },
+      "claim": "E7: two correct refactors get a near-miss with a false reason; both were run with the page's own check code (controller-service-and-repository-layers.cases-education.json). (1) The common beginner shape 'Booking booking = service.book(id, body.email()); return booking;' gets 'The method should return what the service booking call returns.', although it does. (2) A package-private field 'final BookingService service;' gets 'Add a private final BookingService field.' Constructor injection works with either visibility, and the task asks only to 'inject BookingService'. These pass: the canonical answer, this.-prefixed calls with a final parameter and a public constructor, and old lines left as comments. The core misconception, keeping the isFull check and a repository in the controller, fails as it should.",
+      "evidence": [],
+      "recommendation": "Field rule: '(private\\s+)?final\\s+(private\\s+)?BookingService\\s+\\w+\\s*;'. Return rule: accept a returned variable that was assigned from the book call, '(return\\s+(this\\s*\\.\\s*)?\\w+\\s*\\.\\s*book\\s*\\(|=\\s*(this\\s*\\.\\s*)?\\w+\\s*\\.\\s*book\\s*\\([^;]*;\\s*return\\s+\\w+\\s*;)'. Verified: with this change every correct variant in the cases file passes, and the core misconceptions still fail.",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    },
+    {
+      "id": "C2E-JPA-layer-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#task-2 [data-pep-hint]"
+      },
+      "claim": "D5: the Activity 2 hint misleads on the hardest row. It says 'Read each row against the three labels in the diagram' and 'Ask: is it about HTTP, a rule of the business, or storage?' The diagram labels are 'Controller: HTTP mapping and status', 'Service: business rules' and 'Repository: persistence'. For the row 'Commit two writes together', that test points to storage, so to Repository, but the key is Service. The only cue is the clause 'and transaction boundaries' in the teaching.",
+      "evidence": [],
+      "recommendation": "Change the diagram label to 'Service: business rules and transactions'. Extend the hint step: '… or storage? For a row about several writes, ask which layer knows that they belong to one business operation.'",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    },
+    {
+      "id": "C2E-JPA-layer-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#activity-3 [data-pep-where-fits] [data-pep-fit-boundary]"
+      },
+      "claim": "G4 / A2: the boundary 'A pure read-through with no rule; a thin service mostly adds a pass-through method, though some teams keep one for consistency.' describes a cost but never says what to do instead. DESIGN.md requires the boundary to end by naming the alternative.",
+      "evidence": [],
+      "recommendation": "Rewrite it as 'A pure read with no rule; the controller can call the repository directly, though some teams keep a thin service for consistency.'",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    },
+    {
+      "id": "C2E-JPA-layer-04",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:last-of-type"
+      },
+      "claim": "B1/B2: 'The service throws a domain exception when the rule fails, and the web layer maps it to a status.' 'Domain exception' is undefined, and mapping exceptions to statuses is taught later, in validation-errors-and-testing/global-error-handling.",
+      "evidence": [],
+      "recommendation": "Rewrite as 'The service throws its own exception, such as WorkshopFull, when the rule fails; a later module shows how the web layer turns it into an HTTP status.'",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    },
+    {
+      "id": "C2E-JPA-layer-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/controller-service-and-repository-layers/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks] p"
+      },
+      "claim": "G5: the Activity 3 check 'Every requirement under Output passes.' names no criterion and points at a panel that is empty before Run. The noscript reading sends the learner to 'the requirements listed under What success looks like', which lists none, so a no-JS reader has nothing to compare with. The reading column also shows only the service skeleton, not a controller that delegates (C1, low on its own, because constructor injection was taught in porting-and-configuration).",
+      "evidence": [],
+      "recommendation": "Check: 'Run reports no problems: the controller holds only the service and returns what book returns.' Noscript: point to 'the task under Your task'.",
+      "reviewedSha256": "1a07066c188c7948220bf3dfa5a128a8face76e580c291d7983c4af7f2990173"
+    }
+  ]
+}

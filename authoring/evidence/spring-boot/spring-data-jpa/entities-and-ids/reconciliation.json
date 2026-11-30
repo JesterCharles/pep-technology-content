@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-jpa-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 778a71a8)",
+  "reviewedPath": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html",
+  "reviewedSha256": "ef0c316c04ed649efda0d88c05021dc7733fd65b97c89853f163e9a11e98caed",
+  "decisions": [
+    {
+      "findingId": "C2E-JPA-ent-01",
+      "decision": "accept",
+      "rationale": "DESIGN.md On the job requires the boundary to end by naming the alternative. The Spring Data JPA entity-persistence reference (fetched 2026-11-30) confirms 'Implementing Persistable' as the way to take over new-entity detection, so the recommended alternative is true. Timing is covered by the measured cut plan in fixes.md (P50 12.40, worst path 14.90 after all entities fixes and cuts). Fix: set the boundary to 'Clients assign ids such as UUIDs; implement Persistable, a Spring Data interface, so save can still tell new from saved.'",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-ent-02",
+      "decision": "accept",
+      "rationale": "B1 holds: persist and merge are named but never defined, and 'batch inserts' is undefined. The page is at the cap (P50 12.50, worst path 15.00), so the fix must carry its own cuts. I applied every accepted entities text fix plus the cuts to a scratch copy and ran the frozen estimator (recon-verify/entities-timing.py): additions alone give P50 12.77; with the four cuts listed in fixes.md, P50 is 12.40 (worst path 14.90), and the Activity 3 teaching stays at 119 words, inside DESIGN's 120-word concept limit. The critic's two cuts are not enough on their own (12.55) once C2S-JPA-ent-03 and the code line from C2E-JPA-ent-04 are counted. Fix: add the clauses '(JPA's call for a new entity)' after persist and '(JPA's call that copies your object onto the stored row)' after merge, change 'SEQUENCE lets Hibernate batch inserts' to 'SEQUENCE lets Hibernate send several inserts in one round trip', and apply the four entities cuts in fixes.md, then re-measure (P50 must be 12.50 or less).",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-ent-03",
+      "decision": "accept",
+      "rationale": "D5 holds: 'Each TODO needs one annotation or one member' is false for the first TODO, which needs @Entity and @Table; a learner following it gets 'The class should map to table bookings.' Hints are excluded from timing. Fix: replace the hint 1 step with 'The first TODO has two parts, being an entity and naming its table; each later TODO needs one annotation or one member.'",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-ent-04",
+      "decision": "accept",
+      "rationale": "C1/G3 hold: the task asks for the no-argument constructor and the check requires one, but Activity 2's worked example has none; the only example sits in Activity 1's reading column. The added code line is inside the measured cut plan (fixes.md). Fix: add '  protected Workshop() { }' to the Activity 2 example after the id field.",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-ent-05",
+      "decision": "accept",
+      "rationale": "A5 holds: the prerequisite is sql-jdbc-foundations/relational-design/tables-keys-and-relationships (topic.json), and the page maps a class to a table without linking back to that work. The added words are inside the measured cut plan. Fix: change '@Id marks the primary key.' to '@Id marks the primary key, as in your SQL course CREATE TABLE.'",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-ent-06",
+      "decision": "accept",
+      "rationale": "B4 ('the model' in the Activity 3 check and the 'Simulated model output' aria-label) and G5 (Activity 2 check and noscript pointing at each other) are the shared defects the author already fixes module-wide; the page-specific check text still needs its word changed. Fix: make the Activity 3 check read 'The simulated SQL shows an update, and your rows fit an auto-increment column.', relabel the region 'Simulated SQL output', and in the module-wide G5 pass make the Activity 2 check read 'Run reports no problems for any of the four ticket steps.' with the noscript pointing to the numbered steps under Your task (re-measure: these words count toward the 12.50 cap).",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2S-JPA-ent-01",
+      "decision": "accept",
+      "rationale": "Confirmed: an id with '@Column(name = \"id\")' among its annotations, and '@Table(name = \"bookings\", schema = \"public\")', both get near-miss verdicts with false reasons; both are valid Jakarta Persistence 3.2 mappings, and @Column on an id is common. The SME's one-pattern id rule replaces both branches; verified on a patched copy (21/21 cases as expected, recon-verify/entities-and-ids.after.txt). Fix: change the table rule to '@Table\\s*\\([^)]*\\bname\\s*=\\s*\"bookings\"' (ok label 'mapped to table bookings') and the id rule to '@Id\\s+(@\\w+(\\s*\\([^)]*\\))?\\s+)*(private\\s+|protected\\s+)?Long\\s+id\\b'; must pass: canonical, annotations on separate lines, @GeneratedValue before @Id, '@Id @GeneratedValue(...) @Column(name = \"id\") private Long id;', '@Table(name = \"bookings\", schema = \"public\")' and '@Table(schema = \"app\", name = \"bookings\")'; must fail: an id without @Id, and no (or a private) no-argument constructor.",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2S-JPA-ent-02",
+      "decision": "accept",
+      "rationale": "html-artifact-contract.md §5: a simulator never shows behaviour the real tool would not show. The checker accepts plain @GeneratedValue (AUTO) and SEQUENCE, for which Hibernate 7.4 (cited introduction, 3.5) uses a sequence, not an identity column, yet the Output always prints identity DDL. The output is a static string in PEP_CONFIG (not counted by the estimator), so a neutral text costs no time. Fix: replace the Activity 2 output with strategy-neutral text that is true for IDENTITY, SEQUENCE and AUTO and does not claim DDL, for example 'Simulated mapping: Booking -> table bookings; id: generated primary key (bigint); email: varchar(255) not null'.",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    },
+    {
+      "findingId": "C2S-JPA-ent-03",
+      "decision": "accept",
+      "rationale": "Verified in the Spring Data JPA entity-persistence reference (fetched 2026-11-30): the default strategy first inspects a non-primitive version property and only then the id. The interview row asks exactly how save chooses, so the omission matters even at low severity. The added words are inside the measured cut plan. Fix: change the sentence start to 'By default, for an entity without a version field, a null id (or a primitive 0) counts as new'.",
+      "file": "spring-boot/spring-data-jpa/entities-and-ids/artifact.html"
+    }
+  ]
+}

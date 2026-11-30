@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+  "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e",
+  "artifactHashes": {
+    "artifact.html": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-sql-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/seeing-the-generated-sql/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct, less common properties are refused with false reasons instead of an unsupported report. (1) 'logging.level.sql=debug' uses Spring Boot's predefined 'sql' log group, which contains org.hibernate.SQL, and gets near-miss 'Turn on the SQL statement logger at the level in the table.' (2) 'logging.level.org.hibernate.SQL: debug' / 'logging.level.org.hibernate.orm.jdbc.bind: trace' use the ':' key-value separator that .properties files allow, and fail both rules. The common forms (=, spaces around =, upper-case levels, SQL at trace, either order) pass; the core misconceptions (show-sql, the Hibernate 5 BasicBinder logger, the bind logger at debug) fail correctly. Logger names and levels on the page match Hibernate 7.4. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-seeing-the-generated-sql.json against the page's own check code (results-seeing-the-generated-sql.txt).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html",
+          "section": "Log Groups: pre-defined 'sql' group = org.springframework.jdbc.core, org.hibernate.SQL, LoggerListener",
+          "retrievedAt": "2026-11-30T15:23:39Z",
+          "textSha256": "81b1fdbcf9c9536dd2c3fbfbe09fb204d57d884abbe08a3412fd22b181aeb1e9"
+        },
+        {
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Properties.html",
+          "section": "load(Reader): the key ends at the first unescaped '=', ':' or white space",
+          "retrievedAt": "2026-11-30T15:29:29Z",
+          "textSha256": "579a7338c5677a62d73d971ed50a9ba96428f90505c750a80a908c912506af38"
+        },
+        {
+          "url": "https://docs.hibernate.org/orm/7.4/introduction/html_single/",
+          "section": "2.9 Logging the generated SQL: org.hibernate.SQL at debug, org.hibernate.orm.jdbc.bind at trace",
+          "retrievedAt": "2026-11-30T15:23:42Z",
+          "textSha256": "04c565ae0c16829e951a1f749b71bb354f53f6e3b81a39a3e4efa16e1595bd2d"
+        }
+      ],
+      "recommendation": "In both rules replace '\\s*=\\s*' with '\\s*[=:]\\s*', and let rule 1 also accept 'logging\\.level\\.sql\\s*[=:]\\s*(debug|trace)' (or add a limits entry for 'logging.level.sql' so it is reported as unsupported).",
+      "reviewedSha256": "dcd09b7e49f7606befed7c32cd3ac788903577abd46b0c5fba3ae4941e3e483e"
+    }
+  ]
+}

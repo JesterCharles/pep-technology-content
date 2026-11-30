@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-jpa-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+  "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670",
+  "artifactHashes": {
+    "artifact.html": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+  },
+  "findings": [
+    {
+      "id": "C2E-JPA-repo-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#a3-editor"
+      },
+      "claim": "E7: the Activity 3 rules reject correct JPQL and give false reasons. Each input below was run with the page's own check code; the cases are in repositories-derived-queries-and-at-query.cases-education.json. (1) The task says only 'using a named parameter', but @Query(\"select w from Workshop w where w.city = :name and w.open = true\") with findOpenIn(@Param(\"name\") String name) fails, reporting 'The query should compare city with the named parameter :city' and 'Bind the method parameter with @Param(\"city\")'. (2) @Param(value = \"city\") String city gets a near-miss ('Bind the method parameter with @Param(\"city\")'). (3) An alias written with AS, 'from Workshop as w where', gets a near-miss ('…with an alias and a where clause'). These pass: the canonical query, conditions swapped with uppercase keywords, and @Query(value = \"…\"). The core misconceptions fail as they should: string concatenation, and the table name 'workshops' instead of the entity.",
+      "evidence": [],
+      "recommendation": "Relax the entity rule to '@Querys*(s*(values*=s*)?\"s*selects+w+s+froms+Workshops+(ass+)?w+s+where' and the @Param rule to '@Params*(s*(values*=s*)?\"w+\"s*)'. For the parameter name, either say ':city' in the task text, or accept any consistently bound name by changing the city rule to '.citys*=s*:(w+)[sS]*@Params*(s*(values*=s*)?\"\u0001\"s*)'. Verified: with this change every correct variant in the cases file passes, and the core misconceptions still fail.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2E-JPA-repo-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#a2-editor"
+      },
+      "claim": "E7: the Activity 2 rules reject correct code. (1) List<Booking> findByEmail(final String email); gets a near-miss with the false reason 'Add a method finding bookings by exact email.' because the rule demands '\\(\\s*String' straight after the name. (2) In cancel, repo.findById(id).ifPresent(repo::delete); is a correct use of inherited methods, but it gets a near-miss: 'cancel should delete the booking by id with an inherited repository method.' These pass: the canonical answer, and this.repo with findAllByEmail and findByNoteContainsIgnoreCase. The core misconception, a note finder without IgnoreCase, fails as it should.",
+      "evidence": [],
+      "recommendation": "Change the email rule to '\\bfind(All)?ByEmail(Is|Equals)?\\s*\\(\\s*(final\\s+)?String\\b' and the delete rule to '\\brepo\\s*\\.\\s*(delete\\w*\\s*\\(\\s*id\\s*\\)|findById\\s*\\(\\s*id\\s*\\)[^;]*delete)'. Verified: with this change every correct variant in the cases file passes, and the core misconceptions still fail.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2E-JPA-repo-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] pre"
+      },
+      "claim": "C1 / G3: the Activity 2 worked examples are bare names with no return type ('findByCapacityGreaterThan(int n)', 'findByCityAndOpenTrue(String city)', 'findByCityOrderByTitleDesc(String city)'), yet the check requires both finders to return List<Booking> ('Both finder methods should return List<Booking>'). The only full declaration is in Activity 1's reading column, which is not this activity's reading. This is medium rather than high: Activity 1's reading column shows a full declaration with List<Workshop>, so the pattern has been seen once on the page.",
+      "evidence": [],
+      "recommendation": "Write the three examples as full declarations, for example 'List<Workshop> findByCapacityGreaterThan(int n);'. This adds no lines.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2E-JPA-repo-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "C2: the Activity 3 task asks for 'open workshops in a matching city', and the check requires the exact fields '.open = true' and '.city = :city', but the Workshop entity's fields are never shown. The learner has to infer a boolean field named open from the derived name findByCityAndOpenTrue in Activity 2. 'w.isOpen = true' or 'w.status = 'OPEN'' are reasonable guesses that fail.",
+      "evidence": [],
+      "recommendation": "Add one line before the example: 'Workshop has the fields title, city, capacity and a boolean open.'",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2E-JPA-repo-05",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:last-of-type"
+      },
+      "claim": "A5: 'Named parameters avoid string concatenation, and therefore SQL injection.' does not link back to the SQL course, where the learner already guarded against SQL injection with PreparedStatement ? placeholders. The On the job interview probe ('how do you prevent SQL injection with Spring Data?') would land better with that bridge.",
+      "evidence": [],
+      "recommendation": "Rewrite the sentence as 'Like the ? placeholders in your JDBC PreparedStatement from the SQL course, a named parameter keeps user text out of the query string, so it cannot inject SQL.' The length is about the same.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2E-JPA-repo-06",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-2 [data-pep-activity-checks] p"
+      },
+      "claim": "G5 / D5: both code activities' checks read 'Every requirement under Output passes.', which names no criterion and points at a panel that says 'Press Run to see results here.' before the first Run. The noscript reading points back to 'the requirements listed under What success looks like', which lists none. Separately, both hints restate the teaching: 'Build each name from findBy, a property name and, if needed, keywords' and 'JPQL names the entity class and its fields, with an alias, as in the teaching panel'. Neither helps with the return type, the cancel step or which conditions to filter on.",
+      "evidence": [],
+      "recommendation": "Checks: 'Run reports no problems for any step of the ticket.' Noscript: point to 'the numbered steps under Your task'. Hint steps: Activity 2, 'Which method does every JpaRepository already have for removing a row by its id?'. Activity 3, 'List the two conditions in the ticket; which one's value comes from the caller?'.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    }
+  ]
+}

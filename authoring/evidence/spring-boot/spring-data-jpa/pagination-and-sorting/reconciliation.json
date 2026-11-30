@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-jpa-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 778a71a8)",
+  "reviewedPath": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html",
+  "reviewedSha256": "65c33bf46226975445650fe044ed3681a39d157c3d5aa32eb158cf4a0090c8b8",
+  "decisions": [
+    {
+      "findingId": "C2E-JPA-page-01",
+      "decision": "accept",
+      "rationale": "Confirmed: 'list(final Pageable pageable)' gets a near-miss with the false reason 'The handler should take a Pageable parameter.'; final parameters are valid Java (JLS 8.4.1). Both critics report this defect (C2E-JPA-page-01, C2S-JPA-page-01); both ids are decided the same way with one shared fix. Verified on a patched copy (19/19 cases as expected, recon-verify/pagination-and-sorting.after.txt). Fix: change the parameter rule to '\\blist\\s*\\(\\s*((@\\w+(\\s*\\([^)]*\\))?|final)\\s+)*Pageable\\s+\\w+\\s*\\)' and the map rule's lambda branch to '\\(?\\s*(\\w+\\s+)?\\w+\\s*\\)?\\s*->\\s*WorkshopResponse\\s*\\.\\s*from\\s*\\(\\s*\\w+\\s*\\)'; must pass: canonical, 'final Pageable pageable', @PageableDefault, '.map(w -> WorkshopResponse.from(w))', '.map((w) -> WorkshopResponse.from(w))', '.map((Workshop w) -> WorkshopResponse.from(w))'; must fail: loading everything and streaming it, and returning Page directly.",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "C2S-JPA-page-01",
+      "decision": "accept",
+      "rationale": "Confirmed: the final parameter and both parenthesised lambdas ('(w) ->', '(Workshop w) ->', valid per JLS 15.27.1) get near-miss verdicts with false reasons. Both critics report this defect (C2E-JPA-page-01, C2S-JPA-page-01); both ids are decided the same way with one shared fix. The SME's two regexes were run on a patched copy (19/19 as expected). Fix: apply the shared fix under C2E-JPA-page-01 (parameter rule accepts final and annotations; map rule accepts parenthesised and typed lambda parameters); must pass: canonical, final Pageable, '(w) ->', '(Workshop w) ->'; must fail: load-all-then-stream and returning Page directly.",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-page-02",
+      "decision": "accept",
+      "rationale": "B4 holds: 'The model reports 5 rows in the content.' uses the grader word; the aria-label part is the shared module-wide fix. Fix: make the check read 'The simulated response shows 5 rows in content.' and relabel the region 'Simulated paged response'.",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-page-03",
+      "decision": "accept",
+      "rationale": "A5 holds: the prerequisite is sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting (topic.json), and the page needs a stable sort without linking back. That SQL page teaches ORDER BY, but I found no taught row-limiting clause there (OFFSET/FETCH or LIMIT), so the link must not claim the learner met OFFSET in the SQL course. There is ample time (worst path 11.45). Fix: extend the sentence to 'Always give a sort when paging, just as you used ORDER BY in the SQL course; without a stable order, rows can appear on two pages or none.', without naming Activity 4's tie-breaker.",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "C2E-JPA-page-04",
+      "decision": "accept",
+      "rationale": "G5 holds (shared module-wide defect). Fix: in the module-wide G5 pass make the Activity 2 check read 'Run reports no problems for the three ticket steps.' and point the noscript text to the numbered steps under Your task.",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "C2S-JPA-page-02",
+      "decision": "accept",
+      "rationale": "Verified in the Spring Data reference (repositories/core-extensions, Web support, fetched 2026-11-30): Spring Data's web support registers PageableHandlerMethodArgumentResolver; plain Spring MVC does not know Pageable. Fix: change the sentence to 'Spring Data's web support, which Boot turns on, builds a Pageable from page, size and sort query parameters when a handler declares one.'",
+      "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html"
+    }
+  ]
+}

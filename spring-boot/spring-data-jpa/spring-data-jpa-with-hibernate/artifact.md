@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Spring Data is new here, so guess; the next activity explains.
+
 In the SQL course you wrote JDBC by hand: get a connection, prepare a statement, loop over a `ResultSet`, close everything. Now look at this:
 
 ```
@@ -31,13 +33,28 @@ Add `spring-boot-starter-data-jpa` and the `com.h2database:h2` runtime dependenc
 </dependency>
 ```
 
-For an embedded database with no schema manager, `ddl-auto` defaults to `create-drop`, so the schema is built from entities at startup and dropped at shutdown.
+With no migration tool such as Flyway, Hibernate's `ddl-auto` setting (whether it builds tables from your entity classes) defaults to `create-drop` for an embedded database, so the schema is built from entities at startup and dropped at shutdown.
 
-Compare two ways of counting workshops. JDBC takes a connection, a prepared statement, a result set and cleanup. The repository takes `repository.count()`.
+Compare two ways of counting workshops. From your SQL course JDBC work:
+
+```
+try (Connection c = dataSource.getConnection();
+     PreparedStatement ps = c.prepareStatement("select count(*) from workshops");
+     ResultSet rs = ps.executeQuery()) {
+  rs.next();
+  long n = rs.getLong(1);
+}
+```
+
+With the repository:
+
+```
+long n = repository.count();
+```
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Spring Data generates repositories; JPA is the standard; Hibernate issues the SQL.
 - With the starter and H2 and no URL, Boot configures an embedded database.
@@ -51,20 +68,20 @@ The specification is the menu, Hibernate the kitchen, and Spring Data the waiter
 
 Where to act: Use the layers in the diagram.
 
-Next step: Is the statement about a standard API, about issuing SQL, or about generating a repository?
+Next step: Look for a named Java type or annotation: which layer defines names that every provider must support?
 
-Where to act: Read the model output after each change.
+Where to act: Read the simulated output after each change.
 
-Next step: Auto-configuration needs the classes present, and it backs off when you specify a URL yourself.
+Next step: Turn on one switch at a time from all-off and note which change makes the startup error go away.
 
-Printed alternative: Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot connects to that URL.
+Printed alternative: Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot uses that URL instead of an embedded database.
 
 - Starter: `spring-boot-starter-data-jpa`.
 - Embedded default: `ddl-auto=create-drop` when no schema manager is present.
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/projects/spring-data-jpa/
 - https://docs.spring.io/spring-boot/reference/data/sql.html
@@ -80,8 +97,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. You declare the interface; Spring Data supplies the implementation; Hibernate issues the SQL.
-- **B. Not this one:** Inherited methods such as `findAll` need no query from you.
+- **A. Not this one:** Inherited methods such as `findAll` need no query from you.
+- **B. Correct answer:** Right. You declare the interface; Spring Data supplies the implementation; Hibernate issues the SQL.
 - **C. Not this one:** A database only runs the SQL it is given.
 - **D. Not this one:** A relational database still runs SQL. You can see it in the log.
 
@@ -99,15 +116,15 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 ### explore
 
-**Printed alternative:** Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot connects to that URL.
+**Printed alternative:** Starter and H2 with no URL: embedded in-memory H2 with a unique generated name. No starter: no repository support. No H2 and no URL: Failed to configure a DataSource. A URL set: Boot uses that URL instead of an embedded database.
 
 ### mcq
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. The SQL still exists, and you can see it in the log.
-- **B. Not this one:** SQL still runs. A careless JPA call can even be slower than a tuned query.
-- **C. Not this one:** The data stays in the database.
+- **A. Not this one:** SQL still runs. A careless JPA call can even be slower than a tuned query.
+- **B. Not this one:** The data stays in the database.
+- **C. Correct answer:** Right. The SQL still exists, and you can see it in the log.
 - **D. Not this one:** Spring Data JPA works with relational databases that Hibernate supports.
 
 ### drag
@@ -116,4 +133,4 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 - **JDBC version: you write the SQL.** You prepare the statement, read the result set and close everything yourself.
 - **Repository version: Hibernate writes the SQL.** Spring Data implements the interface, and Hibernate issues the statement.
-- **What you still provide: the entity mapping and the interface.** Connections, statements and result-set loops move into the framework.
+- **What you still provide: the @Entity class and the interface.** Connections, statements and result-set loops move into the framework.

@@ -8,9 +8,11 @@
 
 ## Teaching
 
+Paging is new here, so guess; the next activity explains.
+
 A table has 25 workshops. A client calls `GET /workshops?page=1&size=10&sort=title,asc` on a handler that takes a `Pageable`.
 
-Spring MVC builds a `Pageable` from `page`, `size` and `sort` query parameters when a handler declares one. Pass it to a repository method and you get a `Page`.
+Spring Data's web support, which Boot turns on, builds a `Pageable` from `page`, `size` and `sort` query parameters when a handler declares one. Pass it to a repository method and you get a `Page`.
 
 ```
 @GetMapping("/workshops")
@@ -33,13 +35,13 @@ Serializing Spring Data `PageImpl` directly has no stable JSON guarantee. Wrap t
 }
 ```
 
-Always give a sort when paging. Without a stable order, rows can appear on two pages or none.
+Always give a sort when paging, just as you used `ORDER BY` in the SQL course; without a stable order, rows can appear on two pages or none.
 
 A client pages through a list sorted by `city`, where many workshops share the same city. Some rows show up twice, while others never appear.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - A `Pageable` parameter reads `page`, `size` and `sort`; `page` starts at 0.
 - A `Page` includes totals, and needs a count query.
@@ -71,7 +73,7 @@ Printed alternative: For 25 rows: size 10 gives 3 pages, and page 2 holds rows 2
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html
 - https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html
@@ -83,9 +85,9 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Page 0 holds rows 1 to 10, so page 1 holds rows 11 to 20.
-- **B. Not this one:** Spring Data pages start at 0 by default.
-- **C. Not this one:** The server limits the query itself. That is the benefit.
+- **A. Not this one:** Spring Data pages start at 0 by default.
+- **B. Not this one:** The server limits the query itself. That is the benefit.
+- **C. Correct answer:** Right. Page 0 holds rows 1 to 10, so page 1 holds rows 11 to 20.
 - **D. Not this one:** The sort applies first, and page boundaries are multiples of the size.
 
 ### terminal
@@ -100,7 +102,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Ties leave the row order undefined, so a unique tie-breaker makes page boundaries stable.
-- **B. Not this one:** It may hide the symptom, but the order is still undefined.
+- **A. Not this one:** It may hide the symptom, but the order is still undefined.
+- **B. Correct answer:** Right. Ties leave the row order undefined, so a unique tie-breaker makes page boundaries stable.
 - **C. Not this one:** That defeats the purpose of paging and costs far more.
 - **D. Not this one:** With no sort, the order is even less defined.

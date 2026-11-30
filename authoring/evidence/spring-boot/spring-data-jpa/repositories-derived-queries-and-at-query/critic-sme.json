@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+  "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670",
+  "artifactHashes": {
+    "artifact.html": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-repo-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct repository code is refused. (1) 'List<Booking> findByEmail(final String email);' gets near-miss 'Add a method finding bookings by exact email.' because the rule requires 'String' immediately after '('; a final (or annotated) parameter is valid Java. (2) 'repo.findById(id).ifPresent(repo::delete);' gets near-miss 'cancel should delete the booking by id with an inherited repository method.' although findById and delete(T) are both inherited CrudRepository methods, which is what the task asks for. Common variants that pass: findByEmail/findAllByEmail/findByEmailIs, Containing/Contains with IgnoreCase, this.repo.deleteById(id). The core misconception (an exact-match note finder) fails correctly. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-repositories-derived-queries-and-at-query.json against the page's own check code (results-repositories-derived-queries-and-at-query.txt).",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.4.1 Formal Parameters: FormalParameter ::= {VariableModifier} UnannType VariableDeclaratorId; VariableModifier ::= Annotation | final",
+          "retrievedAt": "2026-11-30T15:29:28Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        },
+        {
+          "url": "https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html",
+          "section": "CrudRepository Interface: findById(ID), void delete(T entity)",
+          "retrievedAt": "2026-11-30T15:29:32Z",
+          "textSha256": "de2049dbea1bf62e77ee5098da6813a63495585c688fd28bb3d3df1a8cf5671e"
+        }
+      ],
+      "recommendation": "Email rule: '\\bfind(All)?ByEmail(Is|Equals)?\\s*\\(\\s*(final\\s+|@\\w+(\\s*\\([^)]*\\))?\\s+)*String\\b'. Delete rule: also accept 'repo::delete\\b' or '\\brepo\\s*\\.\\s*delete\\s*\\(' (or narrow the task to 'delete it by id in one call').",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2S-JPA-repo-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct JPQL is refused. (1) 'select w from Workshop as w where w.open = true and w.city = :city' gets near-miss 'The query should select from the Workshop entity with an alias and a where clause.' because the rule is 'from\\s+Workshop\\s+\\w+\\s+where'; JPQL allows the optional AS keyword. (2) A query split over constant literals, '@Query(\"select w from Workshop w \" + \"where w.open = true and w.city = :city\")', fails with the false reason 'Do not build the query by concatenating strings.': joining two literals is a compile-time constant, not user text, and keeps :city as a bound parameter. The core misconceptions (table/column SQL instead of JPQL; user text concatenated) fail correctly; canonical, value =, uppercase keywords and reversed conditions pass. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-repositories-derived-queries-and-at-query.json against the page's own check code (results-repositories-derived-queries-and-at-query.txt).",
+      "evidence": [
+        {
+          "url": "https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2",
+          "section": "4.12 BNF: range_variable_declaration ::= entity_name [AS] identification_variable",
+          "retrievedAt": "2026-11-30T15:23:43Z",
+          "textSha256": "956e60be6d163a84983e9a2be23d156a4376dcebd4c3fd0f1039c429678402c3"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html",
+          "section": "15.29 Constant Expressions (string literals joined with + are constant expressions)",
+          "retrievedAt": "2026-11-30T15:30:48Z",
+          "textSha256": "829701f2d3efe55e03598155b2be2a2e19e9b3a0f1e9ca5c2401b616a8baae19"
+        }
+      ],
+      "recommendation": "Alias rule: 'from\\s+Workshop\\s+(as\\s+)?\\w+\\s+where'. For split literals, add a limits entry '\"\\s*\\+\\s*\"' with 'query split across several string literals' so it is reported as unsupported, and keep the no-'+' rule for '+' next to a non-literal.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    },
+    {
+      "id": "C2S-JPA-repo-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/artifact.html",
+        "selector": "#activity-3 [data-pep-task]"
+      },
+      "claim": "E7: the task says only 'using a named parameter', but the rules demand the exact name :city and @Param(\"city\"). 'w.city = :name' with '@Param(\"name\") String name' fails with 'The query should compare city with the named parameter :city.', a correct named parameter. 'w.city = :city' with 'findOpenIn(String city)' and no @Param gets near-miss 'Bind the method parameter with @Param(\"city\").', yet Spring Data resolves named parameters without @Param when the code is compiled with -parameters, which the course's spring-boot-starter-parent does. (A positional ?1 is still refused, which fits the task.)",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html",
+          "section": "Using Named Parameters: 'you can omit the @Param annotation for named parameters' with -parameters",
+          "retrievedAt": "2026-11-30T15:23:39Z",
+          "textSha256": "8de771989a7e2ee5a10e78ae6058771cff60413d2161379e971e3d2498c2c02c"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/maven-plugin/using.html",
+          "section": "Using the Plugin: spring-boot-starter-parent provides 'Compilation with -parameters'",
+          "retrievedAt": "2026-11-30T15:23:41Z",
+          "textSha256": "6b9fd7d28fbd44d8a3adb21790479570627477a192eb78194625b4caccc6f96b"
+        }
+      ],
+      "recommendation": "Name the parameter in the task ('... using the named parameter :city') and accept either binding: rule '@Param\\s*\\(\\s*\"city\"\\s*\\)|\\(\\s*(final\\s+)?String\\s+city\\s*\\)'. The teaching can keep @Param as the recommended explicit form.",
+      "reviewedSha256": "dcf36fdb2bd032ce821a2a643c2748f687df96372cb2a1c0e913bc7f7667f670"
+    }
+  ]
+}

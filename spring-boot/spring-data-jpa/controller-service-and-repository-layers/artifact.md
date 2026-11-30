@@ -8,6 +8,8 @@
 
 ## Teaching
 
+Layering is new here, so guess; the next activity explains.
+
 A rule says: a workshop cannot be booked when it is full. A team writes this check in the controller, and then adds a second endpoint and a scheduled job that also book workshops.
 
 A request travels down through three layersThe controller handles HTTP, the service owns business rules, and the repository handles persistence, each calling only the layer below it. Controller: HTTP mapping and status Service: business rules Repository: persistence
@@ -30,13 +32,13 @@ class BookingService {
 }
 ```
 
-The service throws a domain exception when the rule fails, and the web layer maps it to a status.
+The service throws its own exception, such as `WorkshopFull`, when the rule fails; a later module shows how the web layer turns it into an HTTP status.
 
 A service class imports `HttpServletRequest` and reads a header to decide a discount.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete: 0 of 4 activities earned credit. An activity that settles without passing earns no credit. Use Restart activity on it to try again.
+Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Controller for HTTP, service for rules and transactions, repository for data.
 - Dependencies point down: controller to service to repository.
@@ -46,7 +48,7 @@ Every activity is answered, but this topic is not complete: 0 of 4 activities ea
 
 Where to act: Read each row against the three labels in the diagram.
 
-Next step: Ask: is it about HTTP, a rule of the business, or storage?
+Next step: Ask: is it about HTTP, a rule of the business, or storage? For a row about several writes, ask which layer knows that they belong to one business operation.
 
 Where to act: Start with the two field lines.
 
@@ -64,7 +66,7 @@ Printed alternative: Inject BookingService instead of the repositories, and make
 
 ## Sources
 
-Status: Sources checked on 8 November 2026; independent review pending.
+Status: Sources checked on 30 November 2026.
 
 - https://spring.io/guides/gs/rest-service/
 - https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html
@@ -76,8 +78,8 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. A business rule belongs below the web layer, so every caller shares it.
-- **B. Not this one:** A scheduled job never goes through a controller.
+- **A. Not this one:** A scheduled job never goes through a controller.
+- **B. Correct answer:** Right. A business rule belongs below the web layer, so every caller shares it.
 - **C. Not this one:** A database only knows the rules you put in it.
 - **D. Not this one:** Spring never relocates your code.
 
@@ -98,7 +100,7 @@ Status: Sources checked on 8 November 2026; independent review pending.
 
 **Why each option is right or wrong**
 
-- **A. Correct answer:** Right. Dependencies point down, so the service stays callable without HTTP.
-- **B. Not this one:** The change is right but the reason is not: speed is not the point. Pointing dependencies down keeps the service free of HTTP.
-- **C. Not this one:** It can compile, but a job or test now needs a fake HTTP request.
+- **A. Not this one:** The change is right but the reason is not: speed is not the point. Pointing dependencies down keeps the service free of HTTP.
+- **B. Not this one:** It can compile, but a job or test now needs a fake HTTP request.
+- **C. Correct answer:** Right. Dependencies point down, so the service stays callable without HTTP.
 - **D. Not this one:** That spreads the HTTP dependency even lower; repositories read data, not headers.

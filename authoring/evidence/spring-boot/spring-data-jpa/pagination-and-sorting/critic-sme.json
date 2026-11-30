@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html",
+  "reviewedSha256": "65c33bf46226975445650fe044ed3681a39d157c3d5aa32eb158cf4a0090c8b8",
+  "artifactHashes": {
+    "artifact.html": "65c33bf46226975445650fe044ed3681a39d157c3d5aa32eb158cf4a0090c8b8"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-page-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct handlers are refused. (1) 'PagedModel<WorkshopResponse> list(final Pageable pageable)' gets near-miss 'The handler should take a Pageable parameter.' (the parameter rule allows only annotations before Pageable). (2) '.map((w) -> WorkshopResponse.from(w))' and '.map((Workshop w) -> WorkshopResponse.from(w))' get near-miss 'The page content should be converted to the response type.' (the map rule only allows an unparenthesised lambda parameter). Common variants that pass: canonical one-liner, local Page variable with 'w -> ...', @PageableDefault with explicit type argument and this.repository. The core misconceptions (load all then page in memory; return Page directly) fail correctly. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-pagination-and-sorting.json against the page's own check code (results-pagination-and-sorting.txt).",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.4.1 Formal Parameters: VariableModifier ::= Annotation | final",
+          "retrievedAt": "2026-11-30T15:29:28Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        },
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html",
+          "section": "15.27.1 Lambda Parameters: LambdaParameters ::= ( [LambdaParameterList] ) | ConciseLambdaParameter",
+          "retrievedAt": "2026-11-30T15:30:48Z",
+          "textSha256": "829701f2d3efe55e03598155b2be2a2e19e9b3a0f1e9ca5c2401b616a8baae19"
+        }
+      ],
+      "recommendation": "Parameter rule: '\\blist\\s*\\(\\s*((@\\w+(\\s*\\([^)]*\\))?|final)\\s+)*Pageable\\s+\\w+\\s*\\)'. Map rule lambda branch: '\\(?\\s*(\\w+\\s+)?(\\w+)\\s*\\)?\\s*->\\s*WorkshopResponse\\s*\\.\\s*from\\s*\\(\\s*\\w+\\s*\\)'.",
+      "reviewedSha256": "65c33bf46226975445650fe044ed3681a39d157c3d5aa32eb158cf4a0090c8b8"
+    },
+    {
+      "id": "C2S-JPA-page-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/pagination-and-sorting/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "Attribution: 'Spring MVC builds a Pageable from page, size and sort query parameters when a handler declares one.' The Pageable argument is resolved by Spring Data's web support (PageableHandlerMethodArgumentResolver), which Spring Boot registers inside Spring MVC; plain Spring MVC does not know Pageable.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-data/jpa/reference/repositories/core-extensions.html",
+          "section": "Web support > Basic Web Support: registers a PageableHandlerMethodArgumentResolver and SortHandlerMethodArgumentResolver",
+          "retrievedAt": "2026-11-30T15:23:40Z",
+          "textSha256": "e8e4b138267b4733d40a511459587ddbea0e4f2c572d6299fb84b8b4ca3d590a"
+        }
+      ],
+      "recommendation": "Change to 'Spring Data's web support, which Boot turns on, builds a Pageable from page, size and sort query parameters when a handler declares one.'",
+      "reviewedSha256": "65c33bf46226975445650fe044ed3681a39d157c3d5aa32eb158cf4a0090c8b8"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-jpa-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+  "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80",
+  "artifactHashes": {
+    "artifact.html": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+  },
+  "findings": [
+    {
+      "id": "C2S-JPA-dto-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#activity-1 [data-pep-teaching]"
+      },
+      "claim": "Technical truth of the keyed answer: the printed User has package-private fields (Long id; String email; String passwordHash;) and no getters. Spring Boot 4.1 serializes with Jackson 3, whose default visibility auto-detects only public fields and public getters, and Jackson 3.0 disables FAIL_ON_EMPTY_BEANS, so this exact class is written as {} rather than id, email and passwordHash (option D, keyed correct, whose reason is 'Serialization writes the properties it can see'). The lesson is right for a typical entity with public getters, but a learner reasoning from the code shown would conclude that non-public fields are serialized. Source note: the Jackson evidence is the vendor's own source at release tag jackson-databind-3.0.0 (github.com/FasterXML), outside the four hosts named for this review.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/json.html",
+          "section": "JSON > Jackson 3: 'Jackson 3 is the preferred and default library'",
+          "retrievedAt": "2026-11-30T15:23:44Z",
+          "textSha256": "9872aeca557cb7d352724feba324f497b72598b6db777ebc728295144ee4c681"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/FasterXML/jackson-databind/jackson-databind-3.0.0/src/main/java/tools/jackson/databind/introspect/VisibilityChecker.java",
+          "section": "VisibilityChecker.DEFAULT: field PUBLIC_ONLY, getter PUBLIC_ONLY, is-getter PUBLIC_ONLY, setter ANY",
+          "retrievedAt": "2026-11-30T15:29:31Z",
+          "textSha256": "e8e47d1fe36a7b4c05026e5953ef17e115e518616139006256e39b8ef88fafa9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/FasterXML/jackson-databind/jackson-databind-3.0.0/src/main/java/tools/jackson/databind/SerializationFeature.java",
+          "section": "FAIL_ON_EMPTY_BEANS(false): 'disabled by default as of Jackson 3.0'",
+          "retrievedAt": "2026-11-30T15:29:31Z",
+          "textSha256": "7fffa4dfd13c887a0a1f2f30dec2492219664fc3d5db726897aa653da86ff6b4"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/FasterXML/jackson-databind/jackson-databind-3.0.0/src/main/java/tools/jackson/databind/MapperFeature.java",
+          "section": "INFER_PROPERTY_MUTATORS(true): a non-visible field is used as mutator when a visible getter exists",
+          "retrievedAt": "2026-11-30T15:35:24Z",
+          "textSha256": "c2e8dc632f1f5d02091f86c71c38688e9cfd70fc2942ca09295ca7750d6db135"
+        }
+      ],
+      "recommendation": "Make the fields private and add one line to the snippet: '  // public getters for id, email and passwordHash' (or the three getter methods). No option or reason text needs to change. With public getters, Activity 4's mass-assignment outcome also holds without setters, because Jackson infers the private field as the mutator (INFER_PROPERTY_MUTATORS is on by default).",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    },
+    {
+      "id": "C2S-JPA-dto-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/spring-data-jpa/dtos-and-mapping/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: a correct record with annotated components is refused with a false reason. 'record NewUser(@NotBlank String email, @Size(min = 8) String password) {}' gets near-miss 'NewUser should have a String password.' because the component rules use '[^)]*', which stops at the ')' of @Size(min = 8). Bean Validation is taught in a later module, so this form is uncommon here; the contract still requires an unsupported report rather than a near-miss. Common variants pass (canonical; Long id with reversed component order; multi-line public records), and the core misconception (password hash in UserResponse) fails correctly. Variant runs: C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/508c43ff-2499-4e1b-a50c-fe06147a8bba/scratchpad/c2/review/spring-data-jpa/round1/cases-dtos-and-mapping.json against the page's own check code (results-dtos-and-mapping.txt).",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+          "section": "8.10.1 Record Components: RecordComponentModifier ::= Annotation",
+          "retrievedAt": "2026-11-30T15:29:28Z",
+          "textSha256": "02358c18e0e9a16c3f0a6492478f5108b673162dc1bd822971037ba4a3fe3259"
+        }
+      ],
+      "recommendation": "Replace '[^)]*' in the five component rules (including the UserResponse no-secret rule) with '([^()]|\\([^()]*\\))*' so one level of annotation parentheses is allowed, or add a limits entry 'record\\s+\\w+\\s*\\([^)]*@\\w+\\s*\\(' reported as 'annotated record components'.",
+      "reviewedSha256": "a824670ef0ddfd04b6ace9747dcb8395c2ff747d868cfb32419735816d4dce80"
+    }
+  ]
+}
