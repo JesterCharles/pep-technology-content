@@ -630,6 +630,11 @@ with psycopg.connect(conninfo) as conn:
           const asg = a1 && a1.text === undefined ? new RegExp('^\\s*' + first + '\\s*=\\s*(.+)$', 'm').exec(c) : null;
           if (asg && /^(?:f["']|["'][^"']*["']\s*(?:%|\+|\.format)|.*\.format\()/.test(asg[1].trim())) fmt = true;
           else if (asg && /^("[^"]*"|'[^']*')\s*$/.test(asg[1].trim())) sqlText = asg[1].trim().slice(1, -1);
+          if (sqlText === null && !fmt && a1 && a1.line && /^\(/.test(a1.line)) {
+            const parts = /^\(\s*((?:[rR]?(?:"[^"]*"|'[^']*')\s*)+)\)$/.exec(a1.line);
+            if (parts) sqlText = parts[1].match(/"[^"]*"|'[^']*'/g).map(x => x.slice(1, -1)).join('');
+            else if (/\bf["']|["']\s*(?:%|\+)|\.format\s*\(/.test(a1.line)) fmt = true;
+          }
         } else if (lit(first) !== null) sqlText = lit(first);
         if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
@@ -639,7 +644,8 @@ with psycopg.connect(conninfo) as conn:
           else if (!/\bwhere\s+customer\s*=\s*%s/i.test(sqlText)) T.bad('Filter with a bare placeholder: customer = %s, with no quotes around it.', /execute|where/i);
           else sqlOk = true;
           if (/^\(\s*customer\s*\)$/.test(second)) T.bad('(customer) is only parentheses. Add a trailing comma to make a one-item tuple.', /execute/);
-          else if (/^(\(\s*customer\s*,\s*\)|\[\s*customer\s*,?\s*\])$/.test(second)) paramOk = true;
+          else if (/^(\(\s*customer\s*,\s*\)|\[\s*customer\s*,?\s*\]|customer\s*,|tuple\s*\(\s*\[\s*customer\s*\]\s*\))$/.test(second)) paramOk = true;
+          else if (second !== 'customer' && /\bcustomer\b/.test(second)) T.bad('This practice editor cannot read that form of the values argument. Pass (customer,) as the example does.', /execute/, 'limit');
           else T.bad('Pass the value as a one-item tuple holding customer.', /execute/);
         }
         const rowsVar = cur && new RegExp('^\\s*([A-Za-z_]\\w*)\\s*=\\s*' + cur[1] + '\\.fetchall\\s*\\(\\s*\\)\\s*$', 'm').exec(c);
