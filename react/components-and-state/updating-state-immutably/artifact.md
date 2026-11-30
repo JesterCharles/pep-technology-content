@@ -8,9 +8,9 @@
 
 ## Teaching
 
-Lists and objects in state have a trap that plain numbers do not. Predict this one before any teaching.
+Lists and objects in state have a trap that plain numbers do not. This page has not shown how React notices a change to them yet, so make a guess; Activity 2 explains.
 
-React decides whether to render by comparing the old and new state with `Object.is`. For objects and arrays that compares identity, not contents. Hand it the same object and it sees no change.
+React decides whether to render by comparing the old and new state with `Object.is`. For objects and arrays that compares identity, meaning whether it is the very same object, not what it contains. Hand it the same object and it sees no change.
 
 So treat state as read-only. Create a new array or object and pass that to the setter:
 
@@ -18,7 +18,7 @@ So treat state as read-only. Create a new array or object and pass that to the s
 setItems([...items, 'b']);
 ```
 
-Spread copies an object's properties into a new one, and a later property overrides an earlier one:
+As in the JavaScript fundamentals module, spread copies an object's properties into a new one, and a later property overrides an earlier one:
 
 ```
 const next = { ...user, name: 'Grace' };
@@ -38,7 +38,7 @@ Arrays follow the same rule. Use operations that return a new array:
 
 Avoid `push`, `splice`, `pop` and `sort` on state directly: each changes the original array. To sort, copy first: `[...items].sort()`.
 
-When a screen does not change after an update, look for a mutation first. Watch for assignment into state (`state.x = y`) and for array methods that change their array, such as `push` and `sort`.
+When a screen does not change after an update, look for a mutation first. Watch for assignment into state (`state.x = y`) and for array methods that change their array, such as `push` and `sort`. Below, `byDate` is a function that tells `sort` how to order two to-dos.
 
 ## Recap
 
@@ -95,7 +95,7 @@ setItems([...items].sort(byDate));
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax: Description
 - react.dev/learn/updating-arrays-in-state: Updating arrays without mutation; Updating objects inside arrays

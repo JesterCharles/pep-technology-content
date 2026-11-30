@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Components become useful when a parent can configure them. Before any teaching, predict what this code puts on screen.
+Components become useful when a parent can configure them. The values a parent hands to a component are called props. Props are new here, so guess what this code puts on screen; Activity 2 explains.
 
 Props are how a parent passes data to a child. The parent writes them like attributes, and the child receives one object. Destructuring pulls out the names it needs, and `=` sets a default for a missing prop.
 
@@ -85,7 +85,7 @@ function Card({ title = 'Untitled', children }) {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/passing-props-to-a-component: Passing props to a component; Specifying a default value for a prop; Passing JSX as children; How props change over time
 

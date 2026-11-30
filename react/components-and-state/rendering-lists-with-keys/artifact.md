@@ -7,9 +7,9 @@
 
 ## Teaching
 
-Almost every app renders lists, and each row can hold its own state. Predict this case before any teaching.
+Almost every app renders lists, and each row can hold its own state, such as text typed into an input. React asks for a key on each row: a value it uses to tell the rows apart. This page has not shown how keys behave yet, so make a guess; Activity 3 explains.
 
-To render a list, transform your data into JSX with `map`. Use `filter` first to show a subset. Each element from `map` needs a `key` from the data.
+To render a list, transform your data into JSX with `map`, the array method from the JavaScript fundamentals module. Use `filter` first to show a subset. Each element from `map` needs a `key` from the data.
 
 ```
 const open = tasks.filter(t => !t.done);
@@ -22,7 +22,7 @@ A key tells React which item is which between renders. State belongs to the key,
 
 Choose a key that is stable and unique, usually an id from your data. An array index changes meaning when items are reordered or removed, so state attaches to the wrong item. A random key changes on every render, so React recreates the row and loses its state.
 
-Two rules decide a key: unique among siblings, and stable across renders. If your data has no id, create one when the item is created, and store it with the item, not during render.
+Two rules decide a key: unique among siblings (the rows of one list), and stable across renders. If your data has no id, create one when the item is created, and store it with the item, not during render.
 
 ## Recap
 
@@ -55,7 +55,7 @@ const open = tasks.filter(t => !t.done);
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/rendering-lists: Rendering data from arrays; Filtering arrays of items; Keeping list items in order with key
 

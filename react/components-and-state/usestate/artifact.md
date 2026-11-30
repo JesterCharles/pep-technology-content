@@ -8,19 +8,29 @@
 
 ## Teaching
 
-Interfaces need to remember things between clicks. Predict what happens here before any teaching.
+Interfaces need to remember things between clicks, such as a count. React calls your component function each time it renders, and calling it again to update the screen is a re-render. A value React keeps for a component between renders is called state.
+
+This page has not shown how a component remembers values yet, so make a guess; Activity 2 explains.
 
 A local variable fails for two reasons: changing it does not trigger a render, and each render reruns the function, so it starts from scratch.
 
-State solves both. React keeps the value between renders, and calling the setter asks for a new render. Each component instance keeps its own private state.
+State solves both. React keeps the value between renders, and calling its setter, the function that changes it, asks for a new render. Each copy of a component on the screen keeps its own state.
 
 Call `useState` at the top of a component. It returns the current value and a setter, which you name with array destructuring:
 
 ```
-const [name, setName] = useState('Ada');
+import { useState } from 'react';
+
+function Greeting() {
+  const [name, setName] = useState('Ada');
+  function handleClick() {
+    setName('Grace');
+  }
+  return <button onClick={handleClick}>Hi {name}</button>;
+}
 ```
 
-Then call the setter from an event handler, and React re-renders with the new value. Pass handlers as functions: `onClick={handleClick}`, not `onClick={handleClick()}`, which would run during render.
+Clicking calls the setter from the event handler, and React re-renders with the new value. Pass handlers as functions: `onClick={handleClick}`, not `onClick={handleClick()}`, which would run during render.
 
 Each render has a snapshot of its state. Inside one event handler, `score` does not change, so `setScore(score + 1)` written three times sets the same value three times.
 
@@ -78,7 +88,7 @@ setN(x => x + 1);  // next depends on previous
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/state-a-components-memory: When a regular variable isn't enough; Adding a state variable; State is isolated and private
 - react.dev/learn/state-as-a-snapshot: Setting state triggers renders; State over time

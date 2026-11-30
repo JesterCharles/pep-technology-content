@@ -8,13 +8,15 @@
 
 ## Teaching
 
-Screens change with data: a badge appears only when there are unread messages. Predict this case before any teaching.
+Screens change with data: a badge appears only when there are unread messages. In JavaScript, `0`, `''`, `null`, `undefined` and `false` are falsy, meaning a condition treats them as false.
+
+This page has not shown conditions inside JSX yet, so make a guess; Activity 2 explains.
 
 Because JSX is JavaScript, you choose what to show with ordinary logic.
 
 - if before the return: `if (count === 0) return <p>Empty</p>;`
-- Ternary in JSX: `{count > 0 ? <Badge /> : <p>None</p>}`
-- Logical && in JSX: `{isNew && <Badge />}`
+- Ternary, `condition ? a : b`, which gives `a` when the condition is true and `b` otherwise, in JSX: `{count > 0 ? <Badge /> : <p>None</p>}`
+- Logical && in JSX: `{isNew && <Badge />}`. When the left side is falsy, `&&` gives back that left side; otherwise it gives the right side.
 
 React renders nothing for `false`, `null` and `undefined`, but it does render numbers. That one fact causes the stray zero.
 
@@ -70,7 +72,7 @@ if (!show) return null;               // render nothing
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/conditional-rendering: Conditionally returning JSX; Conditionally including JSX
 
