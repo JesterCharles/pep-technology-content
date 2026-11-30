@@ -10,7 +10,7 @@
 
 Screens should change based on who is signed in. How much that protects is new here, so guess; Activity 3 explains.
 
-A route guard is a wrapper component: if nobody is signed in, it renders React Router's `<Navigate>`, which redirects when rendered. Otherwise it renders its children.
+A route guard is a wrapper component: if nobody is signed in, it renders React Router's `<Navigate>`, which redirects when rendered. Otherwise it renders its children. In event handlers, use the `navigate` function from `useNavigate` instead; a guard redirects while rendering, so it returns `<Navigate>`.
 
 ```
 if (!member) return <Navigate to="/sign-in" replace />;

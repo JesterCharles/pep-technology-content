@@ -11,16 +11,16 @@ This review page mixes everything from the course. Interviewers often ask what m
 
 Most React bugs fall into a few families: mutated state (screen stays stale), unstable keys (state lands on the wrong row), wrong dependency array (stale data, or endless fetching), and unhandled error status (error body treated as data). Name the family first, and the fix usually follows.
 
-Combine two earlier fixes here. Rendering a list needs a stable key from the data. Toggling one item needs a new array and a new object for that item, not an assignment into state. For example, pinning one note in a list:
+Rendering a list needs a stable key from the data. Toggling one item needs a new array and a new object for that item, not an assignment into state. For example, pinning one note held in state, and keying a list row:
 
 ```
-setNotes(notes.map(n => (n.id === id ? { ...n, pinned: true } : n)));
+setNote({ ...note, pinned: !note.pinned });
 <li key={note.id}>
 ```
 
 Work one bug at a time: Problems reports what the practice runtime sees, and the check then clicks a row.
 
-An Effect's dependency array must match what it reads. With no array, it runs after every render; with `[]`, once; with values, when they change. A fetch that stores a new object in state after every render is a loop.
+An Effect's dependency array must match what it reads. With no array, it runs after every render; with `[]`, once (twice in development's Strict Mode); with values, when they change. A fetch that stores a new object in state after every render is a loop.
 
 Good React code has one owner for each value, and data flowing down through props or context, with events flowing back up. Forms are controlled, Effects sync with the outside, and the server enforces the rules.
 
@@ -40,7 +40,7 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Any case you are unsure about.
 
-Next step: Match the words: a stale screen after an update points to identity, a value on the wrong row points to keys, and `undefined` or an error body shown as data points to status handling.
+Next step: For each case, ask what React or `fetch` does with the code quoted in the symptom: when does the Effect run again, was the status checked, is React handed the same object, and does each row keep its identity?
 
 Without JavaScript the clinic cannot run. On paper, name the bug family and fix for each: push and then set with the same array; notes jumping with index keys; a stale profile with an empty array; and an error body added to a list after a failed save.
 

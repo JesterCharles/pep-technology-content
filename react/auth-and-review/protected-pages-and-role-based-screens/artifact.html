@@ -346,7 +346,7 @@ body{background:#FFF}
 <div class="pep-regions pep-regions--path">
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
 <h2 id="activity-2-title" tabindex="-1">Guard a page and an admin-only button</h2>
-<div data-pep-teaching><p>A <strong>route guard</strong> is a wrapper component: if nobody is signed in, it renders React Router's <code>&lt;Navigate&gt;</code>, which redirects when rendered. Otherwise it renders its children.</p>
+<div data-pep-teaching><p>A <strong>route guard</strong> is a wrapper component: if nobody is signed in, it renders React Router's <code>&lt;Navigate&gt;</code>, which redirects when rendered. Otherwise it renders its children. In event handlers, use the <code>navigate</code> function from <code>useNavigate</code> instead; a guard redirects while rendering, so it returns <code>&lt;Navigate&gt;</code>.</p>
 <pre class="pep-code"><code>if (!member) return &lt;Navigate to=&quot;/sign-in&quot; replace /&gt;;
 return page;</code></pre>
 <p><code>replace</code> stops Back from returning to the guarded page. Show or hide individual controls with ordinary conditional JSX on the role:</p>
@@ -408,7 +408,7 @@ function Toolbar({ user }) {
 <section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You rate your confidence before any feedback appears, and you can explain why the guard cannot be the only protection.</p></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="mcq" data-confidence>
-<div id="task-4" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A reviewer asks on your pull request: the admin page is behind <code>RequireAdmin</code>, so do its endpoints still need a server check?</p><p>Read the route setup in the code below, choose your answer, rate how sure you are, then press <strong>Check answer</strong>.</p></div>
+<div id="task-4" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A reviewer asks on your pull request: the admin page is behind <code>RequireAdmin</code>, so do its endpoints still need a server check?</p><p><code>RequireAdmin</code> is a guard like your <code>RequireAuth</code>, used here as a layout route. Read the route setup in the code below, choose your answer, rate how sure you are, then press <strong>Check answer</strong>.</p></div>
 <div class="q"><pre class="pep-code"><code>&lt;Route element={&lt;RequireAdmin /&gt;}&gt;
   &lt;Route path=&quot;admin&quot; element={&lt;AdminPage /&gt;} /&gt;
 &lt;/Route&gt;</code></pre><fieldset class="pep-options"><legend>Do the endpoints still need a server check?</legend><label class="pep-option" id="a4-opt-1-row"><input type="radio" name="a4-choice" id="a4-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Yes: the guard only shapes the screen; the server must check every request<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Requests can be sent without your UI, so only a server check protects the data.</span></span></label><label class="pep-option" id="a4-opt-3-row"><input type="radio" name="a4-choice" id="a4-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">No: minified JavaScript cannot be changed<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Browser code can be read and changed by the user, minified or not.</span></span></label><label class="pep-option" id="a4-opt-2-row"><input type="radio" name="a4-choice" id="a4-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">No: users cannot reach the admin page or its buttons without passing the guard<span class="pep-explain" hidden><strong class="pep-verdict"></strong>They do not need the page. They can call the endpoint directly.</span></span></label><label class="pep-option" id="a4-opt-4-row"><input type="radio" name="a4-choice" id="a4-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Only if the app is public<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Internal users can make requests as well. Authorization is needed either way.</span></span></label></fieldset><fieldset class="pep-confidence" data-confidence-group><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-1" value="Guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-2" value="Fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-3" value="Certain"><span class="pep-option__text">Certain</span></label></div></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-4" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: an admin route sits behind a RequireAdmin guard, and a reviewer asks if the endpoints need server checks. Compare the four answers, and choose using the rule of thumb in the teaching text.</p></div></noscript></div>
@@ -530,7 +530,7 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+(function|const|let)/gm, '$1');
+  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -564,7 +564,8 @@ window.PEP_KIT = (() => {
     };
     let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), ...env };
+    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
     const params = ['__K', ...Object.keys(scope)];
@@ -764,11 +765,13 @@ window.PEP_KIT = (() => {
 })();
 window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["The button is only one way to send a request.","React is not involved in a request someone sends themselves.","Anyone can send requests without using your UI. Only the server can enforce the rule.","Browsers will happily send any request a user makes."]},
 {kind:'editor',reveal:"Return Navigate early with no user, otherwise children; wrap Delete in a role comparison.",success:"The route and the control both follow who is signed in.",evaluate:(code, { kit, preview }) => {
+        const src = code.split('\n'); const bare = src.findIndex((l, i) => /^\s*(?:else\s+)?if\s*\(.*\)\s*<[A-Za-z]/.test(l) || (i > 0 && /^\s*<[A-Za-z]/.test(l) && /^\s*(?:else\s+)?if\s*\(.*\)\s*$/.test(src[i - 1])));
+        if (bare >= 0) return { ok: false, problems: [{ kind: 'error', line: bare + 1, msg: 'The JSX after this if is created but not returned, so it does nothing: with no user, nothing redirects and the page inside still renders. Return it.' }], output: 'Not run: the element after the if is never returned.' };
         const problems = []; const lines = [];
         const run = (fnName, props) => {
           const redirects = [];
           const Navigate = ({ to, replace }) => { redirects.push({ to, replace }); return null; };
-          const a = kit.app(code, ['RequireAuth', 'Toolbar'], { Navigate });
+          const a = kit.app(code, ['RequireAuth', 'Toolbar'], { Navigate, useNavigate: () => { const e = new Error('useNavigate is outside this practice runtime. Here, return <Navigate> from the guard instead.'); e.limit = true; throw e; } });
           if (!a.exports[fnName]) throw new Error(`Keep the ${fnName} function.`);
           const box = document.createElement('div');
           a.mount(box, a.el(a.exports[fnName], props));

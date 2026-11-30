@@ -8,15 +8,15 @@
 
 ## Teaching
 
-Once a user signs in, the browser must hold some proof of that, called a credential. Where it lives matters. Browser storage risks are new here, so guess; Activity 2 explains.
+Once a user signs in, the browser must hold some proof of that, called a credential. Where it lives matters. You met these browser storage risks in the HTML, CSS & JS course; answer from memory, and Activity 2 revisits them.
 
-You compared these from the server side in the Spring Boot course; here is the browser side.
+You compared these from the server side in the Spring Boot course, and their browser storage on the HTML, CSS & JS page Cookies vs localStorage, where tokens should live; here they are side by side.
 
-Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that.
+Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that; Spring Security expects a CSRF token on POST and other unsafe methods by default.
 
 JWT in JavaScript: your code keeps it and adds it to each request. It is not sent automatically, so classic CSRF does not apply, but XSS can steal it if it is kept in `localStorage`.
 
-A login form POSTs the credentials. On success, keep the signed-in user in application state, such as a context. On failure, show a message. The same shape on another screen:
+A login form POSTs the credentials. On success, keep the signed-in user in application state, such as a context. On failure, show a message. The same shape, for notes:
 
 ```
 async function saveNote(fetch, text) {
@@ -33,9 +33,9 @@ fetch(url, { credentials: 'include' });           // cookie
 fetch(url, { headers: { Authorization: 'Bearer ' + token } }); // JWT
 ```
 
-`credentials: 'include'` lets the browser send and store cookies even across origins, which the server's CORS setup must also allow.
+Same-origin requests send cookies by default; `credentials: 'include'` also sends and stores them across origins, such as the Vite dev server calling `localhost:8080`, which the server's CORS setup must also allow.
 
-Keep three things separate. The credential proves who you are, and is sent with requests. The user in app state is only a copy that decides what the screen shows. A JWT can be decoded by anyone holding it, so never put secrets in it. Sensitive data in `localStorage` is readable by any script on the page.
+The credential proves who you are, and is sent with requests. The user in app state is only a copy that decides what the screen shows. A JWT can be decoded by anyone holding it, so never put secrets in it. Sensitive data in `localStorage` is readable by any script on the page.
 
 ## Recap
 
