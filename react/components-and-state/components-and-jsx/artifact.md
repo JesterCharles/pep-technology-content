@@ -30,9 +30,9 @@ JSX has three rules that plain HTML does not:
 
 - One root. A component returns one outer element, its root. Wrap side-by-side elements in a parent or in a fragment, `<>...</>`, which groups them without adding an element to the page.
 - Close every tag. Tags that never wrap content, such as `br` and `img`, end with a slash: `<br />`.
-- camelCase attribute names, with a capital for each later word. `class` and `for` already mean something in JavaScript, so they become `className` and `htmlFor`; `onclick` becomes `onClick`.
+- camelCase attribute names, with a capital for each later word; `aria-*` and `data-*` attributes keep their dashes. `class` and `for` already mean something in JavaScript, so they become `className` and `htmlFor` (the label-to-input link from the Forms and HTML5 validation topic); `onclick` becomes `onClick`.
 
-One conversion: two lines of HTML, then the same markup as JSX.
+Two lines of HTML, then the same markup as JSX.
 
 ```
 <h3 class="title">Hours</h3>
@@ -51,7 +51,7 @@ return <p>Hi {name.toUpperCase()}</p>;
 
 Braces hold expressions only, such as a variable, a calculation or a function call. Statements such as `if` or `for` do not fit inside them. Text outside braces is literal, so `<p>price</p>` shows the word price.
 
-One idea ties this together: JSX is JavaScript that describes the screen. A component is a function and braces mix in values, which is why the rules are stricter than HTML.
+One idea ties this together: JSX is JavaScript that describes the screen.
 
 ## Recap
 
@@ -118,8 +118,8 @@ Official sources checked on 30 November 2026:
 - react.dev/learn/writing-markup-with-jsx: Converting HTML to JSX; The Rules of JSX
 - react.dev/learn/your-first-component: Components: UI building blocks; Defining a component; Using a component
 - react.dev/versions: Latest version: 19.3
-- registry.npmjs.org/react-dom/latest: version 19.3.0 (npm registry metadata)
-- registry.npmjs.org/react/latest: version 19.3.0 (npm registry metadata)
+- registry.npmjs.org/react-dom/latest: version 19.3.1 (npm registry metadata)
+- registry.npmjs.org/react/latest: version 19.3.1 (npm registry metadata)
 
 ## Static interaction alternatives
 

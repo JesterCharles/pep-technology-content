@@ -30,7 +30,7 @@ function Greeting() {
 }
 ```
 
-Clicking calls the setter from the event handler, and React re-renders with the new value. Pass handlers as functions: `onClick={handleClick}`, not `onClick={handleClick()}`, which would run during render.
+Clicking calls the setter from the event handler, like the click listeners in the Events and event bubbling topic, and React re-renders with the new value. Pass handlers as functions: `onClick={handleClick}`, not `onClick={handleClick()}`, which would run during render.
 
 Each render has a snapshot of its state. Inside one event handler, `score` does not change, so `setScore(score + 1)` written three times sets the same value three times.
 

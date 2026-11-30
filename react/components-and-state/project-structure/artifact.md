@@ -2,7 +2,7 @@
 
 ## Objectives
 
-- Scaffold a React project with Vite and state the role of index.html, src/main.jsx, src/App.jsx and package.json
+- State the role of index.html, src/main.jsx, src/App.jsx and package.json in a starter React project created with Vite
 - Move components into their own modules with default and named exports and import them correctly
 - Distinguish npm run dev from npm run build by what each one produces
 
@@ -27,9 +27,9 @@ import Page from './Page.jsx';      // no braces
 import { Footer } from './Page.jsx'; // braces, same name
 ```
 
-A default import can use any local name. A named import must use the exported name. Use `./` for your own files.
+A default import can use any local name. A named import uses the exported name in the braces, or renames it with `as`. Use `./` for your own files.
 
-`npm run dev` starts a development server for coding, with hot reload, meaning the page updates as soon as you save: it serves your source live and writes no files. `npm run build` creates production files, the small, fast files real users load, in `dist/`. Those are what you deploy, meaning copy to a server that users reach.
+`npm run dev` starts a development server for coding, with hot reload, meaning the page updates as soon as you save: it serves your source live and writes nothing to `dist/`. `npm run build` creates production files, the small, fast files real users load, in `dist/`. Those are what you deploy, meaning copy to a server that users reach.
 
 So dev is for working, and build is for shipping. Neither command deploys anything by itself.
 
@@ -88,7 +88,7 @@ Official sources checked on 30 November 2026:
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules: Default exports versus named exports
 - react.dev/learn/build-a-react-app-from-scratch: Step 1: Install a build tool
 - react.dev/learn/importing-and-exporting-components: The root component file; Exporting and importing a component
-- registry.npmjs.org/vite/latest: version 8.3.4 (npm registry metadata)
+- registry.npmjs.org/vite/latest: version 8.4.0 (npm registry metadata)
 - vite.dev/guide/: Scaffolding Your First Vite Project; index.html and Project Root; Command Line Interface
 
 ## Static interaction alternatives

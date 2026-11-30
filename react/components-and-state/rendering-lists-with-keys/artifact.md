@@ -3,7 +3,7 @@
 ## Objectives
 
 - Render an array of data as a list of JSX elements with map, and show a subset with filter
-- Choose a stable, unique key from the data and explain why an array index or a random key can attach state to the wrong item after reordering
+- Choose a stable, unique key from the data and explain why an array index attaches state to the wrong item after reordering and a random key loses it
 
 ## Teaching
 
@@ -12,8 +12,8 @@ Almost every app renders lists, and each row can hold its own state, such as tex
 To render a list, transform your data into JSX with `map`, the array method from the JavaScript fundamentals module. Use `filter` first to show a subset. Each element from `map` needs a `key` from the data.
 
 ```
-const open = tasks.filter(t => !t.done);
-return <ul>{open.map(t => <li key={t.id}>{t.title}</li>)}</ul>;
+const inStock = books.filter(b => b.inStock);
+return <ul>{inStock.map(b => <li key={b.isbn}>{b.name}</li>)}</ul>;
 ```
 
 Parentheses return JSX directly from an arrow function. With curly braces, you must write `return`.
@@ -34,7 +34,7 @@ Static version: a list uses index keys, and each row has an input. A note is typ
 
 Where to act: Inside the `ul` in the return.
 
-Next step: You need two steps on the array, one to narrow it and one to turn each lesson into JSX. The teaching example has the same shape.
+Next step: You need two steps on the array, one to narrow it and one to turn each lesson into JSX.
 
 Without JavaScript the editor cannot run. Data: three lessons with id, title and done, where only JSX is done. On paper, write the ul so it shows only the unfinished lessons with a key from the data. Compare with the tasks example.
 
@@ -47,9 +47,9 @@ Without JavaScript the lab cannot run. On paper, trace a note typed beside Apple
 Static version: items are { sku, name, qty } with a unique sku, and the list reorders. Compare sku, index, a random number and qty as keys, then choose using the two rules.
 
 ```
-const open = tasks.filter(t => !t.done);
+const inStock = books.filter(b => b.inStock);
 <ul>
-  {open.map(t => <li key={t.id}>{t.title}</li>)}
+  {inStock.map(b => <li key={b.isbn}>{b.name}</li>)}
 </ul>
 ```
 
