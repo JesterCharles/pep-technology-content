@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-sec-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+  "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0",
+  "artifactHashes": {
+    "artifact.html": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+  },
+  "findings": [
+    {
+      "id": "C2S-SEC-roles-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "line": 459
+      },
+      "claim": "E7: Activity 3's USER-test rule needs exactly '.with(user(\"<word>\").roles(\"USER\")))' immediately followed by '.andExpect(status().isForbidden()|is(403))'. Correct tests get a near-miss with the false reason 'The second test does not yet run as a USER and expect the not-allowed status.' Rejected: (a) '@WithMockUser(roles = \"USER\")' on userCannotDelete with 'mvc.perform(delete(\"/workshops/1\")).andExpect(status().isForbidden());' (the reference names annotations as one of the two simple ways to run as a user); (b) '.with(user(\"ana@example.com\").roles(\"USER\"))', because the username pattern is \\w+; (c) '.with(user(\"user\").roles(\"USER\")).with(csrf())'; (d) '.with(jwt().authorities(new SimpleGrantedAuthority(\"ROLE_USER\")))', the resource-server test support that matches this page's oauth2ResourceServer chain. Passed as expected: the canonical answer and is(401)/is(403). Core misconceptions fail as they should: swapped 401/403, and an ADMIN user expecting 403. Variant cases and verdicts: scratchpad c2/review/api-security/round1/sme-cases/<topic>.sme-cases.json and variants-results.txt (run with variants.mjs against the page's own check code).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/test/mockmvc/authentication.html",
+          "section": "Running a Test as a User in Spring MVC Test: two simple ways, RequestPostProcessor (user(...)) and annotations (@WithMockUser)",
+          "retrievedAt": "2026-11-30T15:36:51Z",
+          "textSha256": "cf3fc95cbd40121b7c961e9687b5e3e2804b3a703ebbcb34b38d41e3c0d40d37"
+        },
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/test/mockmvc/oauth2.html",
+          "section": "Testing JWT Authentication > jwt() RequestPostProcessor, jwt().authorities(...)",
+          "retrievedAt": "2026-11-30T15:36:52Z",
+          "textSha256": "bfe29362a4a3499f0c3f730bc54d00ccf0b53679424a9a22949b0b15ab15f9c9"
+        },
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/test/method.html",
+          "section": "Testing Method Security > @WithMockUser",
+          "retrievedAt": "2026-11-30T15:36:54Z",
+          "textSha256": "8360d651129ea7e37351453d1555b58dd715f04e5c85870dbae39b5bf9ce3e12"
+        }
+      ],
+      "recommendation": "Change the username to '\"[^\"]*\"' and allow further '.with(...)' calls before the closing parenthesis. Report @WithMockUser and jwt() forms as unsupported, not near-miss, or accept '@WithMockUser\\s*\\(\\s*roles\\s*=\\s*\\{?\\s*\"USER\"' together with the isForbidden expectation. Re-run the case set.",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    },
+    {
+      "id": "C2S-SEC-roles-02",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+        "line": 459
+      },
+      "claim": "E7: Activity 2's DELETE rule accepts only hasRole(\"ADMIN\") or hasAuthority(\"ROLE_ADMIN\"). The documented equivalent '.requestMatchers(HttpMethod.DELETE, \"/workshops/**\").hasAnyRole(\"ADMIN\")' gets a near-miss with the false reason 'There is no rule limiting DELETE on the workshops path to ADMIN.' This form is less common, but contract §5 rule 2 requires an unrecognised correct answer to be reported as unsupported, not as a near-miss. Passed as expected: the canonical answer, hasAuthority with DELETE first, and the closing paren on the same line. Core misconceptions fail as they should: anyRequest first, GET permitAll without a method, hasRole(\"ROLE_ADMIN\"). Variant cases and verdicts: scratchpad c2/review/api-security/round1/sme-cases/<topic>.sme-cases.json and variants-results.txt (run with variants.mjs against the page's own check code).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html",
+          "section": "Authorize HttpServletRequests > Authorizing Requests: hasAnyRole, a shortcut for hasAnyAuthority that prefixes ROLE_",
+          "retrievedAt": "2026-11-30T15:36:51Z",
+          "textSha256": "c5be782caddd394af1751a51ca9a919c2c9c77a24cd11a9b2d7ea779aed11db5"
+        }
+      ],
+      "recommendation": "Add '|hasAnyRole\\s*\\(\\s*\"ADMIN\"\\s*\\)|hasAnyAuthority\\s*\\(\\s*\"ROLE_ADMIN\"\\s*\\)' to the DELETE rule's alternatives.",
+      "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0"
+    }
+  ]
+}

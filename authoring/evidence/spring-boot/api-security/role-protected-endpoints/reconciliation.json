@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-sec-reconciler (independent non-author reconciliation subagent, read-only; round 1 on be69de2a)",
+  "reviewedPath": "spring-boot/api-security/role-protected-endpoints/artifact.html",
+  "reviewedSha256": "082be19190cf0a1d614cc4fea135630e55585d18723859aa724078419924a6c0",
+  "decisions": [
+    {
+      "findingId": "C2E-SEC-role-01",
+      "decision": "accept",
+      "rationale": "Verified on be69de2a with variants.mjs. activities[2].rules[2] pins the username to user(\"\\w+\"). So user(\"ana@example.com\"), user(\"ana.lee\"), user(\"user-1\"), and user(...).roles(\"USER\") followed by .with(csrf()), all get the near-miss 'The second test does not yet run as a USER and expect the not-allowed status.' That reason is false for correct code (html-artifact-contract.md section 5 rule 1; workflow.md section 2.3: high). This is the same defect as C2S-SEC-roles-01, decided the same way. The finding's secondary hasAnyRole case is decided with C2S-SEC-roles-02. Patched copy: c2/review/api-security/round1/reconciler-work/role.patch.json, cases c2/review/api-security/round1/reconciler-work/role.cases.json (30: both critics' cases plus reconciler cases), results c2/review/api-security/round1/reconciler-work/role.results.txt. Before: 7 cases disagree. After: 0. The core misconception still fails: swapped 401/403 gets 'fail', and an ADMIN user expecting 403 and a USER expecting 401 get a near-miss. @WithMockUser and the jwt() helper now print 'unsupported' instead of a near-miss. Fix: apply role.patch.json entries 2 and 3 (fixes.md role step 2). Any string-literal username and extra no-argument .with(x()) calls must pass. Swapped 401/403 and an ADMIN user expecting 403 must fail. @WithMockUser and jwt() must report unsupported.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-roles-01",
+      "decision": "accept",
+      "rationale": "Same defect and same decision as C2E-SEC-role-01, verified with the same patched copy and case set (c2/review/api-security/round1/reconciler-work/role.results.txt: before 7 disagree, after 0). The SME evidence (Spring Security MockMvc testing reference: user(...) and @WithMockUser are the two simple ways) supports treating @WithMockUser as correct. It is uncommon here, because the starter scaffolds '.with(___)'. Section 5 rule 2 allows an uncommon correct form to be reported as unsupported through a limits entry, and the patch does that for @WithMockUser and jwt(). Fix: apply role.patch.json entries 2 and 3 (fixes.md role step 2). Email, dotted, hyphenated and digit usernames and .with(csrf()) before or after user() must pass. Swapped 401/403 and an ADMIN user expecting 403 must fail. @WithMockUser and jwt() must print unsupported.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-roles-02",
+      "decision": "accept",
+      "rationale": "Verified: '.hasAnyRole(\"ADMIN\")' on the DELETE matcher gets the near-miss 'There is no rule limiting DELETE on the workshops path to ADMIN.' That reason is false; the authorize-http-requests reference documents hasAnyRole as the role-prefixing variant. The reconciler loosened the rule rather than adding a limit, as the brief prefers. Results: c2/review/api-security/round1/reconciler-work/role.results.txt (hasAnyRole and hasAnyAuthority now pass). hasRole(\"ROLE_ADMIN\"), hasAnyRole(\"ROLE_ADMIN\"), hasRole(\"USER\"), anyRequest first and GET permitAll without a method still fail. This also closes the secondary case in C2E-SEC-role-01. Fix: apply role.patch.json entry 1 (fixes.md role step 1). hasRole/hasAnyRole(\"ADMIN\") and hasAuthority/hasAnyAuthority(\"ROLE_ADMIN\") must pass. hasRole(\"ROLE_ADMIN\") and anyRequest-first must fail.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-role-02",
+      "decision": "accept",
+      "rationale": "The graded fact is true. In Spring Security 7.1.2, the version Spring Boot 4.1.2 manages, AbstractRequestMatcherRegistry asserts \"Can't configure requestMatchers after anyRequest\", so the configuration fails at startup (source fetched 2026-11-30, sha256 ae1b4369...). The reading column only gives the advice 'anyRequest last', so Activity 4's key is not taught first (C1). Timing: the page is at P50 12.5 with no headroom. The sentence is folded into the C2E-SEC-role-04 rewrite, which is net -9 words, and the reconciler measured the page at 1075 words, P50 12.47 (c2/review/api-security/round1/reconciler-work/role-text.patch.json). Fix: replace Activity 2's last teaching paragraph with the exact text in fixes.md role step 3, which includes 'Spring refuses to start if a rule follows anyRequest().'",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-role-03",
+      "decision": "accept",
+      "rationale": "Confirmed. The Use it when row answers both sides of the decision. The boundary row names an ownership check, which is a different problem, not the alternative to URL rules. @PreAuthorize is neither taught nor glossed, so G4 and the DESIGN.md On the job rule (the alternative is taught or explained in a clause) fail. The reconciler shortened the critic's wording to fit the zero-headroom budget (net +1 word, inside the measured -6 total). Fix: set the two rows to the exact texts in fixes.md role step 4.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-role-04",
+      "decision": "accept",
+      "rationale": "Confirmed (B1): 'authority', 'stateless' and 'resource server' are used without a gloss. The fix is scoped. Unlike the recommendation, a short JwtAuthenticationConverter clause stays in the reading column, for two reasons. The page's own chain combines hasRole with o.jwt(withDefaults()), which needs that mapping (OAuth 2.0 Resource Server JWT reference: scopes map to SCOPE_ authorities by default). And C2S-SEC-jwt-02, accepted, now points learners from the previous topic to this one for it. Only the SCOPE_* detail moves to the cheat sheet, which already has it. Fix: replace the paragraph with the exact text in fixes.md role step 3. It glosses 'authority', keeps the converter clause and drops 'stateless token API'. Net -9 words.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-role-05",
+      "decision": "accept",
+      "rationale": "Verified. issuing-and-checking-a-jwt Activity 3 grades 401 against 403 and its teaching states the rule, and topic.json lists that topic and web-layer-tests-with-mockmvc as prerequisites, so 'Access control is new here' is false. No spring-boot page links to another topic by href, so the fix names the title instead. The wording is shortened to keep the page net <= 0 words. The title and criterion change from 'guess' to recall wording, matching the review page's recall activity. Measured with all role text steps: 1075 words, P50 12.47 (c2/review/api-security/round1/reconciler-work/role-text.patch.json). Fix: apply fixes.md role step 5: the two replacements, plus the required retitle to 'Recall 401 or 403' and 'Commit to one answer; every option is then explained.'",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-role-06",
+      "decision": "accept",
+      "rationale": "Confirmed (D5): the only hint step points back to the teaching and adds no reasoning. The hint is data-section-skip, so the change costs no modeled time. Fix: set the Activity 3 hint step to the text in fixes.md role step 6.",
+      "file": "spring-boot/api-security/role-protected-endpoints/artifact.html"
+    }
+  ]
+}

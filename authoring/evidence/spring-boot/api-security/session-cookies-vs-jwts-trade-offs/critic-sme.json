@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-sec-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/artifact.html",
+  "reviewedSha256": "28e2ed89c69434a7aa3d94b725a16b40f09757ea5e777ae7fea3f6c9fc1a9d3d",
+  "artifactHashes": {
+    "artifact.html": "28e2ed89c69434a7aa3d94b725a16b40f09757ea5e777ae7fea3f6c9fc1a9d3d"
+  },
+  "findings": [
+    {
+      "id": "C2S-SEC-session-01",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/artifact.html",
+        "selector": "#activity-3 [data-interaction=\"explore\"]"
+      },
+      "claim": "F5 / simulator fidelity: the Credential control offers 'Session cookie, SameSite=None', but the printed alternative (data-static-alt) says 'Cookie with no SameSite: the cross-site request carries it.' The two describe different cookies, and the printed claim is not reliably true: MDN notes that some browsers use Lax as the default when SameSite is not specified, which withholds the cookie from most cross-site requests. A SameSite=None cookie is also only accepted with Secure.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "section": "Attributes > SameSite (Strict, Lax, None; 'Some browsers use Lax as the default value if SameSite is not specified'; SameSite=None requires Secure)",
+          "retrievedAt": "2026-11-30T15:36:53Z",
+          "textSha256": "ba1b7c16983e4d4772f950a3aa04d42fd225bc273da1d148358fc2e2f44a3312"
+        }
+      ],
+      "recommendation": "Change the printed alternative's first sentence to 'Cookie with SameSite=None; Secure: the cross-site request carries it.' Optionally relabel the option 'Session cookie, SameSite=None; Secure'. No model or check change is needed.",
+      "reviewedSha256": "28e2ed89c69434a7aa3d94b725a16b40f09757ea5e777ae7fea3f6c9fc1a9d3d"
+    },
+    {
+      "id": "C2S-SEC-session-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/artifact.html",
+        "line": 412
+      },
+      "claim": "Technical truth of feedback (E1/F5): Activity 3's goal accepts both 'bearer' and 'strict', but the single success message is 'The credential only goes out when your code adds it.' For the SameSite=Strict cookie that is false: the browser still attaches a Strict cookie automatically to every same-site request; it is only withheld from cross-site requests.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "section": "Attributes > SameSite (Strict, Lax, None; 'Some browsers use Lax as the default value if SameSite is not specified'; SameSite=None requires Secure)",
+          "retrievedAt": "2026-11-30T15:36:53Z",
+          "textSha256": "ba1b7c16983e4d4772f950a3aa04d42fd225bc273da1d148358fc2e2f44a3312"
+        }
+      ],
+      "recommendation": "Change Activity 3's success string to one that is true of both goal states, for example 'The cross-site request now carries no credential.' Keep the bearer-specific sentence in the worked explanation, where it already sits.",
+      "reviewedSha256": "28e2ed89c69434a7aa3d94b725a16b40f09757ea5e777ae7fea3f6c9fc1a9d3d"
+    },
+    {
+      "id": "C2S-SEC-session-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks]"
+      },
+      "claim": "B4: the learner-visible check line 'The model reports that the cross-site request carries no credential.' uses 'the model', which the checklist lists as authoring/grader vocabulary.",
+      "evidence": [],
+      "recommendation": "Reword to 'The result shows that the cross-site request carries no credential.'",
+      "reviewedSha256": "28e2ed89c69434a7aa3d94b725a16b40f09757ea5e777ae7fea3f6c9fc1a9d3d"
+    }
+  ]
+}

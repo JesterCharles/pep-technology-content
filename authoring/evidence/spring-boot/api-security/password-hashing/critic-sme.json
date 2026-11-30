@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-sec-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/password-hashing/artifact.html",
+  "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5",
+  "artifactHashes": {
+    "artifact.html": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+  },
+  "findings": [
+    {
+      "id": "C2S-SEC-pwd-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "line": 430
+      },
+      "claim": "E7: Activity 2's login rule requires the exact text 'return encoder.matches(raw, stored)', so correct logins in other shapes get a near-miss with the false reason 'Login should ask the encoder to compare the raw value with the stored hash.' Rejected: 'boolean ok = encoder.matches(raw, stored); return ok;' (the shape of the teaching panel's own example 'boolean ok = encoder.matches(raw, hash);') and 'return stored != null && encoder.matches(raw, stored);'. Passed as expected: the canonical answer, this. prefixes, a local hash variable, final parameters. Core misconceptions fail as they should: 'return encoder.encode(raw).equals(stored);', storing raw, swapped matches arguments. Variant cases and verdicts: scratchpad c2/review/api-security/round1/sme-cases/<topic>.sme-cases.json and variants-results.txt (run with variants.mjs against the page's own check code).",
+      "evidence": [],
+      "recommendation": "Drop the leading 'return\\s+' from the login rule: '(this\\s*\\.\\s*)?encoder\\s*\\.\\s*matches\\s*\\(\\s*raw\\s*,\\s*stored\\s*\\)'. The existing raw.equals rule, the missing-encode rule and argument order still catch the misconceptions. Re-run the same case set.",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    },
+    {
+      "id": "C2S-SEC-pwd-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "line": 430
+      },
+      "claim": "Simulator fidelity (F5): for a stored hash with no {id} prefix, Activity 3's model prints 'matches(): IllegalArgumentException: there is no id prefix to select an algorithm.' The Spring Security reference documents this failure as 'java.lang.IllegalArgumentException: There is no PasswordEncoder mapped for the id \"null\"'. The page invents an error text that a learner will not find when they meet the real error.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html",
+          "section": "Password Storage > Troubleshooting: java.lang.IllegalArgumentException: There is no PasswordEncoder mapped for the id \"null\"",
+          "retrievedAt": "2026-11-30T15:36:50Z",
+          "textSha256": "5b0916d42bf4ef810fc302a2b0cd22f3d7e8082b6119e372c19a37bbcb0e216b"
+        }
+      ],
+      "recommendation": "Replace the model's message with the documented one: 'matches(): IllegalArgumentException: There is no PasswordEncoder mapped for the id \"null\"'. Keep the printed alternative's plain explanation.",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    },
+    {
+      "id": "C2S-SEC-pwd-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/password-hashing/artifact.html",
+        "selector": "#activity-3 [data-pep-activity-checks]"
+      },
+      "claim": "B4: the learner-visible check line 'The model reports a successful match.' uses 'the model', which the checklist lists as authoring/grader vocabulary.",
+      "evidence": [],
+      "recommendation": "Reword to 'matches returns true for the right password.'",
+      "reviewedSha256": "cb156c2bf85e5a072d129608a34c5af7cf3be089ac39636dd0d7fb6407d4c1e5"
+    }
+  ]
+}

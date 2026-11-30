@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-sec-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+  "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d",
+  "artifactHashes": {
+    "artifact.html": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+  },
+  "findings": [
+    {
+      "id": "C2S-SEC-jwt-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "line": 434
+      },
+      "claim": "E7: Activity 2's expiry rule accepts only now.plus(15, [ChronoUnit.]MINUTES), now.plusSeconds(900) and now.plus(Duration.ofMinutes(15)). Correct 15-minute expiries get a near-miss with 'Set expiresAt to now plus 15 minutes.' (a false reason): '.expiresAt(now.plusSeconds(15 * 60))', '.expiresAt(now.plus(15L, ChronoUnit.MINUTES))', and 'var expiry = now.plus(15, ChronoUnit.MINUTES);' followed by '.expiresAt(expiry)'. Passed as expected: the canonical answer, and Duration.ofMinutes(15) with the builder calls reordered. Core misconceptions fail as they should: no expiresAt, and 15 HOURS. Variant cases and verdicts: scratchpad c2/review/api-security/round1/sme-cases/<topic>.sme-cases.json and variants-results.txt (run with variants.mjs against the page's own check code).",
+      "evidence": [],
+      "recommendation": "Widen the expiry alternatives: allow '15L?' in the plus forms, 'plusSeconds\\(\\s*(900|15\\s*\\*\\s*60)\\s*\\)', and an '.expiresAt(<name>)' whose name is assigned one of these expressions. Otherwise report those forms as unsupported, not near-miss. Re-run the case set.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2S-SEC-jwt-02",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#activity-3"
+      },
+      "claim": "Technical completeness: the page issues a custom 'roles' claim and configures oauth2ResourceServer(o -> o.jwt(withDefaults())). Activity 3's rows assume a token 'for an endpoint this caller has the role for' gets 200. With that default configuration, Spring Security maps only the scope/scp claim to SCOPE_ authorities, so a roles claim alone never satisfies a role rule until a JwtAuthenticationConverter is configured. The next topic explains this, but this page gives no pointer, and a learner who wires both today will see 403s.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html",
+          "section": "OAuth 2.0 Resource Server JWT > Extracting Authorities Manually (scopes mapped to authorities with the SCOPE_ prefix; JwtAuthenticationConverter to change claim and prefix)",
+          "retrievedAt": "2026-11-30T15:36:50Z",
+          "textSha256": "a4dc3328c5b41f6f1d0e8f9399d7260c8c024328ac65ca46b8b9f901a24f49c4"
+        }
+      ],
+      "recommendation": "Add one clause after 'A valid token that lacks a required role gets 403.': '(mapping the roles claim to Spring roles is set up in the next topic)'.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-sec-reconciler (independent non-author reconciliation subagent, read-only; round 1 on be69de2a)",
+  "reviewedPath": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+  "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46",
+  "decisions": [
+    {
+      "findingId": "C2E-SEC-dev-01",
+      "decision": "accept",
+      "rationale": "Verified on be69de2a. @Profile(value = \"dev\") and @Profile({\"dev\"}) are valid forms of @Profile's String[] value, yet they get the near-miss 'Add @Profile(\"dev\") to the open chain.', a false reason for correct code. This is the same defect as part (a) of C2S-SEC-devprofile-03, decided the same way. Patched copy: c2/review/api-security/round1/reconciler-work/dev.patch.json, cases c2/review/api-security/round1/reconciler-work/dev.cases.json (17), results c2/review/api-security/round1/reconciler-work/dev.results.txt. Before: 5 disagree. After: 0. Still failing: no profile, @Profile(\"!dev\"), @Profile({\"dev\", \"prod\"}), @Bean replaced by @Profile, a \"*\" origin and only /api/** permitted. Fix: apply dev.patch.json (fixes.md dev step 1). Every annotation form listed there must pass, directly above or below @Bean, which stays required, with optional public. No profile and @Profile(\"!dev\") must fail.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-devprofile-03",
+      "decision": "accept",
+      "rationale": "Verified all three parts on be69de2a. (a) The @Profile attribute forms are the same as C2E-SEC-dev-01, decided the same way. (b) c.addAllowedOrigin(\"http://localhost:5173\") is correct (CorsConfiguration Javadoc) but gets 'Allow exactly the local front-end origin.' (c) .requestMatchers(\"/**\").permitAll() permits every request but gets 'This chain does not yet permit all requests.' The reconciler loosened the rules rather than adding limits. Wildcard origins through either setter still fail. Results: c2/review/api-security/round1/reconciler-work/dev.results.txt (before 5 disagree, after 0). Fix: apply dev.patch.json entries 1 to 3 (fixes.md dev step 1).",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-devprofile-01",
+      "decision": "accept",
+      "rationale": "Independently verified. Spring Security 7.1.2 CorsConfigurer.getCorsConfigurationSource uses context.containsBeanDefinition(\"corsConfigurationSource\"); otherwise it falls back to Spring MVC's HandlerMappingIntrospector, never to a CorsConfigurationSource bean of another name. Sources: the raw 7.1.2 source fetched 2026-11-30T15:57Z (sha256 472836e5...), the same lookup on main, and the HttpSecurity#cors Javadoc (re-fetched, sha256 b2011225..., matching the critic's). The module lab's README Task 6 hint also names the bean corsConfigurationSource. As written, the starter's corsSource bean is never used, so the simulated 'CORS allowed' output is false for that code. Fix: rename the bean method to corsConfigurationSource in every copy of the starter (fixes.md dev step 2). No rule depends on the name; the renamed-starter canonical case passes.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-devprofile-02",
+      "decision": "accept",
+      "rationale": "Verified in the CorsConfiguration Javadoc (setAllowedHeaders: 'By default this is not set'; only Cache-Control, Content-Language, Expires, Last-Modified and Pragma need not be listed). A JSON POST's preflight lists content-type and would be refused, so the page's promise to unblock the front-end team would not hold. The module lab's Task 6 also asks for any request header. Fix: add c.setAllowedHeaders(List.of(\"*\")); after setAllowedMethods in every copy of the starter (fixes.md dev step 3). One code line, within the headroom.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-dev-02",
+      "decision": "accept",
+      "rationale": "Confirmed. The three criteria restate the explore's goal settings (s.local && !s.prod && s.guard). Because checks precede the task on narrow frames (DESIGN.md Path anatomy), the learner can match settings without reasoning (workflow section 2.3: semantic disclosure). The outcome criteria remain observable in the simulated output. Fix: replace the criteria with the two outcome lines in fixes.md dev step 5.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-dev-03",
+      "decision": "accept",
+      "rationale": "Confirmed (B1). CORS and origin are used without a definition. Neither prerequisite (role-protected-endpoints, configuration-files-and-profiles) teaches them, and the task and hint depend on them. 'Defense in depth' is also undefined. Fix: use the exact sentence and the label change in fixes.md dev step 4. About 25 words, within the 170-word headroom.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-dev-04",
+      "decision": "reject-with-evidence",
+      "rationale": "The page does not have an activity for o2, but the module does. Evidence: spring-boot/api-security/coding-lab/lab.json 'objectives' declares this objective. The lab is the module's required Standard practice (trackRequirement standard: required). authoring/docs/lab-contract.md section 2 makes a module lab the place for objectives that need real-toolchain practice the page simulator cannot honestly give. The objective is therefore observable and checked by the lab's tests. Rewording it to 'Explain' would weaken an objective that the lab declares and tests. README Task 5 states that the learner's test run includes SecurityLabTest, which 'keeps proving, on the same run, that the default profile stays locked down'. That is exactly o2, running the security tests without the dev profile, and the page's Activity 3 worked example shows the test. On the Fast track, where coding labs are skipped (lab.json trackRequirement fast: not-required; module.json), the same FT7 day's project brief api-security-project carries the practice. Its topic.json objective o2 is 'Protect write endpoints by role with a SecurityFilterChain that validates JWTs...', and o3 is 'Keep a dev profile that opens endpoints for local front-end work while the default profile stays protected, proven by the public tests run with mvn -q -o test'. The same rule decides C2E-SEC-jwt-04 and the objective part of C2E-SEC-owasp-02.",
+      "file": "authoring/catalog/spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/topic.json"
+    },
+    {
+      "findingId": "C2E-SEC-dev-05",
+      "decision": "accept",
+      "rationale": "Verified. The Spring Boot externalized-configuration order puts OS environment variables, such as SPRING_PROFILES_ACTIVE, above application.properties packaged in the jar, so 'every environment starts open' overstates, as option A's own feedback concedes. This is the same issue as C2S-SEC-devprofile-04, decided the same way. Both critics' wordings (76 to 83 characters) would make the keyed option the longest; option A is 63 characters (D7/T26). Fix: set option C to \"The jar's default opens any environment that sets no profile.\" (61 characters), keeping its position and key (fixes.md dev step 6).",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-devprofile-04",
+      "decision": "accept",
+      "rationale": "Same issue and decision as C2E-SEC-dev-05: the external-config property order makes the keyed option an overstatement. The fix uses the reconciler's shorter wording so that option C does not become the longest option (D7/T26). Fix: set option C to \"The jar's default opens any environment that sets no profile.\" (fixes.md dev step 6).",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-dev-06",
+      "decision": "accept",
+      "rationale": "(a) A5 confirmed. Activity 4 relies on profile activation and on overriding packaged defaults, taught in the prerequisite 'Configuration files and profiles' (title verified). No spring-boot page uses cross-topic hrefs, so the fix names the topic. (b) The static topic-bar 'about N min' text must match data-pep-required-minutes. This is the module-wide topic-bar finding that the author is already fixing in this loop. Fix: add '(see Configuration files and profiles)' after application.properties in the Activity 4 scenario (fixes.md dev step 7); the topic-bar text follows the module-wide fix.",
+      "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html"
+    }
+  ]
+}

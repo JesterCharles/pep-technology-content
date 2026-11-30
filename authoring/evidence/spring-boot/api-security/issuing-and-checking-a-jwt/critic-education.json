@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "c2-sb-sec-edu-critic (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+  "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d",
+  "artifactHashes": {
+    "artifact.html": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+  },
+  "findings": [
+    {
+      "id": "C2E-SEC-jwt-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#a2-editor (PEP_CONFIG activities[1].rules[2])"
+      },
+      "claim": "E7 (★): the expiry rule accepts only `now.plus(15, [ChronoUnit.]MINUTES)`, `now.plusSeconds(900)` or `now.plus(Duration.ofMinutes(15))`. The common beginner form `.expiresAt(now.plusSeconds(15 * 60))` gets \"One requirement is left: Set expiresAt to now plus 15 minutes.\" That reason is false, and after two runs it becomes \"Almost: not passed this time\". `now.plus(15L, ChronoUnit.MINUTES)` is treated the same way. Passing: canonical ChronoUnit, Duration.ofMinutes, and any builder-call order. Failing as expected: no expiry (the core misconception), and copying the example's 5 minutes.",
+      "evidence": [],
+      "recommendation": "Extend the expiry alternatives to accept `plusSeconds\\s*\\(\\s*(900|15\\s*\\*\\s*60|60\\s*\\*\\s*15)\\s*\\)` and `15L?` in the ChronoUnit form.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2E-SEC-jwt-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching], #pep-objectives-body li:nth-child(2), #activity-2 [data-pep-teaching]"
+      },
+      "claim": "B1/B2: Activity 3 says \"enable JWT handling in the filter chain\". The security filter chain is first taught on the next topic, role-protected-endpoints, and this page's prerequisites are password-hashing and secrets-from-the-environment. Objective o2's \"OAuth 2.0 resource server\" and the starter name are never explained. \"claims\" and \"payload\" are never defined, and the JWT's three parts (header, payload, signature) appear only in Activity 1 feedback (\"The signature covers the header and payload\"), never in a reading column.",
+      "evidence": [],
+      "recommendation": "In Activity 2's last paragraph add: \"A JWT has three dot-separated parts: a header, a payload of claims (named facts such as subject and roles) and a signature over both.\" In Activity 3 replace \"in the filter chain\" with \"in Spring Security's request checks (the next topic shows the full SecurityFilterChain)\", and add \"a resource server is an API that accepts tokens instead of handling logins itself\". To stay within 15 minutes, cut the WWW-Authenticate clause.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2E-SEC-jwt-03",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#activity-3 [data-pep-fit-interview]"
+      },
+      "claim": "A1/A4: the In interviews row reads \"Expect 'what is inside a JWT, and how does the server know it was not changed?'; Activity 3 practises it.\" Activity 3 practises choosing 200/401/403 per token. Tampering is practised in Activity 1, and \"what is inside a JWT\" is never taught (see C2E-SEC-jwt-02). The pointer sends the learner to the wrong activity for an untaught answer. topic.json career.interviewProbe mirrors the same text.",
+      "evidence": [],
+      "recommendation": "Once the three-part sentence from C2E-SEC-jwt-02 is in place, change the pointer to \"Activities 1 and 3 practise it.\" and mirror the change in topic.json career.interviewProbe.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2E-SEC-jwt-04",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#pep-objectives-body li:nth-child(2), #activity-3"
+      },
+      "claim": "Objective/check alignment (workflow §2.3): o2, \"Configure the OAuth 2.0 resource server to validate the JWT signature and expiry on each request with a key read from the environment\", has no activity behind it. The decoder bean is shown only as a worked example, and Activity 3 grades responses (o3). Nothing asks the learner to write or even recognise the configuration.",
+      "evidence": [],
+      "recommendation": "Reword o2 to what is practised and observable: \"Explain how the resource server validates the JWT signature and expiry on each request, using a key read from the environment\". Mirror it in topic.json. A new activity would not fit the 14-minute budget.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2E-SEC-jwt-05",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] pre"
+      },
+      "claim": "A5: the decoder reads `@Value(\"${app.jwt.key}\")`. The prerequisite secrets-from-the-environment taught this same JWT secret as `app.jwt.secret-key` / `APP_JWT_SECRETKEY`. The page neither links back nor keeps the name, so the learner may think it is a different setting.",
+      "evidence": [],
+      "recommendation": "Use `${app.jwt.secret-key}` and add \"(the APP_JWT_SECRETKEY variable from Secrets from the environment)\" after \"read the key from the environment\".",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    },
+    {
+      "id": "C2E-SEC-jwt-06",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+        "selector": "#pep-position"
+      },
+      "claim": "F/honest timing (low): the no-JavaScript topic-bar text reads \"4 activities · about 12 min\" while data-pep-required-minutes, pep:budget-minutes and topic.json minutes.aboutLabel are 14. The engine overwrites the text with 14 when JavaScript runs, so only the static and printed reading understates the worst path (html-artifact-contract.md: the about label covers the worst required path).",
+      "evidence": [],
+      "recommendation": "Change the static #pep-position text to \"4 activities · about 14 min\" so it matches data-pep-required-minutes.",
+      "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d"
+    }
+  ]
+}

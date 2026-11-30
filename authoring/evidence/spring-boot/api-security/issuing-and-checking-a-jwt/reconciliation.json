@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-spring-boot-author (author of the C2 re-authoring; did not decide)",
+  "decidedBy": "c2-sb-sec-reconciler (independent non-author reconciliation subagent, read-only; round 1 on be69de2a)",
+  "reviewedPath": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html",
+  "reviewedSha256": "aa6d31dbb0e4babd141795e0209e4e6683cf551f09d52e69e0a5c1fe6b1e111d",
+  "decisions": [
+    {
+      "findingId": "C2E-SEC-jwt-01",
+      "decision": "accept",
+      "rationale": "Verified on be69de2a. now.plusSeconds(15 * 60), now.plus(15L, ChronoUnit.MINUTES), now.plus(Duration.ofMinutes(15L)) and a local expiry variable all get the near-miss 'Set expiresAt to now plus 15 minutes.', a false reason for correct code. This is the same defect as C2S-SEC-jwt-01, decided the same way. Patched copy: c2/review/api-security/round1/reconciler-work/jwt.patch.json, cases c2/review/api-security/round1/reconciler-work/jwt.cases.json (15), results c2/review/api-security/round1/reconciler-work/jwt.results.txt. Before: 6 disagree. After: 0. Still failing: no expiresAt (the core misconception), 15 HOURS inline or through a variable, 5 minutes, and .expiresAt(now). Fix: apply jwt.patch.json (fixes.md jwt step 1). The 15-minute forms listed there, inline or through a local variable, must pass. A missing expiresAt and 15 hours must fail.",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-jwt-01",
+      "decision": "accept",
+      "rationale": "Same defect and decision as C2E-SEC-jwt-01. The SME's local-variable case is covered by loosening, not by a limit: the patch accepts '= now.<15-minute form>;' followed by '.expiresAt(<name>)', where the name is not 'now'. Results: c2/review/api-security/round1/reconciler-work/jwt.results.txt (before 6 disagree, after 0). Fix: apply jwt.patch.json (fixes.md jwt step 1).",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-jwt-02",
+      "decision": "accept",
+      "rationale": "Confirmed against topic.json prerequisites (password-hashing, secrets-from-the-environment) and topicOrder. The filter chain is first taught in the next topic. 'Resource server', 'claims' and 'payload' are never glossed, and the three JWT parts appear only in option feedback (B1/B2). Fix: apply fixes.md jwt steps 2 and 3, which cover the parts sentence, the request-checks wording and the resource-server gloss, and cut the WWW-Authenticate clause. About 35 words net, within the 114-word headroom.",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-jwt-03",
+      "decision": "accept",
+      "rationale": "Confirmed. Activity 3 practises choosing 200, 401 or 403. Tampering is practised in Activity 1. 'What is inside a JWT' becomes taught only with the C2E-SEC-jwt-02 fix. Fix: change the pointer to 'Activities 1 and 3 practise it.' and mirror it in topic.json career.interviewProbe (fixes.md jwt step 4).",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-jwt-04",
+      "decision": "reject-with-evidence",
+      "rationale": "Evidence: spring-boot/api-security/coding-lab/lab.json 'objectives' declares this objective. The lab is the module's required Standard practice (trackRequirement standard: required). authoring/docs/lab-contract.md section 2 makes a module lab the place for objectives that need real-toolchain practice the page simulator cannot honestly give. The objective is therefore observable and checked by the lab's tests. Rewording it to 'Explain' would weaken an objective that the lab declares and tests. For o2 specifically, README Task 2 wires .oauth2ResourceServer(...) with the converter, and the Task 4 test sends a real token (200) and a tampered one (401) through the configured resource server, with the key from configuration. The page's worked example and Activity 3 prepare for it. On the Fast track, where coding labs are skipped (lab.json trackRequirement fast: not-required; module.json), the same FT7 day's project brief api-security-project carries the practice. Its topic.json objective o2 is 'Protect write endpoints by role with a SecurityFilterChain that validates JWTs...', and o3 is 'Keep a dev profile that opens endpoints for local front-end work while the default profile stays protected, proven by the public tests run with mvn -q -o test'. The same rule decides C2E-SEC-dev-04 and the objective part of C2E-SEC-owasp-02.",
+      "file": "authoring/catalog/spring-boot/api-security/issuing-and-checking-a-jwt/topic.json"
+    },
+    {
+      "findingId": "C2E-SEC-jwt-05",
+      "decision": "accept",
+      "rationale": "Verified: spring-boot/porting-and-configuration/secrets-from-the-environment/artifact.html uses app.jwt.secret-key and APP_JWT_SECRETKEY. The canonical kebab-case form in @Value keeps relaxed binding to that environment variable working. Fix: use @Value(\"${app.jwt.secret-key}\") and add the parenthetical naming 'Secrets from the environment' (fixes.md jwt step 3), keeping artifact.md in step.",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2E-SEC-jwt-06",
+      "decision": "accept",
+      "rationale": "The static topic-bar 'about N min' text must match data-pep-required-minutes. This is the module-wide topic-bar finding that the author is already fixing in this loop. Fix: set the static #pep-position text to '4 activities · about 14 min', or whatever the re-measured label is, via the module-wide fix.",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    },
+    {
+      "findingId": "C2S-SEC-jwt-02",
+      "decision": "accept",
+      "rationale": "Verified in the OAuth 2.0 Resource Server JWT reference (fetched by the critic and re-read): by default, scopes map to SCOPE_ authorities, and a JwtAuthenticationConverter changes the claim and prefix. A learner who wires this page's roles claim directly would see 403s. This is coordinated with C2E-SEC-role-04, where the converter clause is kept on the next page so that the pointer has a target. Fix: add '(The next topic maps the roles claim to Spring roles.)' after the 403 sentence (fixes.md jwt step 3).",
+      "file": "spring-boot/api-security/issuing-and-checking-a-jwt/artifact.html"
+    }
+  ]
+}

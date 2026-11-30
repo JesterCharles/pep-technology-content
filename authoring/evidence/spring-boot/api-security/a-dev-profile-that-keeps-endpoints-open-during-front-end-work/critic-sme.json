@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-sb-sec-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+  "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46",
+  "artifactHashes": {
+    "artifact.html": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46"
+  },
+  "findings": [
+    {
+      "id": "C2S-SEC-devprofile-01",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+        "selector": "#activity-2 .pep-editor"
+      },
+      "claim": "Technical truth and simulator fidelity: the starter declares the CORS bean as 'CorsConfigurationSource corsSource()', so its bean name is corsSource. HttpSecurity.cors(...) uses a bean named corsFilter, else a bean named corsConfigurationSource, and otherwise falls back to Spring MVC's own CORS configuration. With '.cors(withDefaults())', this dev chain never picks up the page's CorsConfiguration, and requests from http://localhost:5173 get no CORS allowance. Yet the simulated output says 'GET /workshops from localhost:5173 -> 200, CORS allowed'. A learner who copies this configuration stays blocked, which is exactly what the topic promises to fix. (Supplementary, Spring Security 7.0.x source checked the same day: CorsConfigurer resolves the source by the bean name corsConfigurationSource. The reference note that CORS is configured automatically when a UrlBasedCorsConfigurationSource is present comes from HttpSecurityConfiguration.applyCorsIfAvailable, which only calls http.cors(withDefaults()) when such a bean exists; the by-name lookup still decides which source is used, so a bean named corsSource is not used.)",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/site/docs/current/api/org/springframework/security/config/annotation/web/builders/HttpSecurity.html",
+          "section": "HttpSecurity#cors(Customizer) (spring-security 7.0.0 API): 'If a bean by the name of corsFilter is provided, that CorsFilter is used. Else if corsConfigurationSource is defined, then that CorsConfiguration is used.'",
+          "retrievedAt": "2026-11-30T15:41:23Z",
+          "textSha256": "b201122542c0b6dfd548ae7eef40ba0baa85b0e31ec309d05cd8cba19fcbfd92"
+        },
+        {
+          "url": "https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html",
+          "section": "CORS > Providing a CorsConfigurationSource (example bean method corsConfigurationSource())",
+          "retrievedAt": "2026-11-30T15:36:54Z",
+          "textSha256": "0fed31fde9b0f9a32027bb5c6a541447e4d428e2e2f779c2c91fa4f73281ebcd"
+        }
+      ],
+      "recommendation": "Rename the starter's bean method to 'corsConfigurationSource()', as in the Spring Security reference example. Alternatively wire it explicitly with '.cors(c -> c.configurationSource(corsSource()))'. No check rule depends on the method name.",
+      "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46"
+    },
+    {
+      "id": "C2S-SEC-devprofile-02",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+        "selector": "#activity-2 .pep-editor"
+      },
+      "claim": "Technical truth: the starter's CorsConfiguration sets origins and methods but no allowed headers. allowedHeaders is not set by default, and only Cache-Control, Content-Language, Expires, Last-Modified and Pragma need not be listed. A front end that sends JSON (Content-Type: application/json) or an Authorization header triggers a preflight that lists those headers, and this configuration rejects it. The 'unblocked' front-end team would still fail on every JSON POST or PUT.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/cors/CorsConfiguration.html",
+          "section": "CorsConfiguration Javadoc > setAllowedHeaders (By default this is not set; only Cache-Control, Content-Language, Expires, Last-Modified, Pragma need not be listed) and addAllowedOrigin(String)",
+          "retrievedAt": "2026-11-30T15:36:52Z",
+          "textSha256": "982591235d804360d2d27b563313133556ce054fe574ba31d43aaa8a4badd26a"
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+          "section": "Simple requests (Content-Type limited to form/text types) and Preflighted requests (Access-Control-Request-Headers: content-type)",
+          "retrievedAt": "2026-11-30T15:36:55Z",
+          "textSha256": "2dfb05080db49d22537cf5606087c469c07d0cd82ef0dd0f5c0b03bd650b21f7"
+        }
+      ],
+      "recommendation": "Add 'c.setAllowedHeaders(List.of(\"*\"));' after setAllowedMethods in the starter. This adds one line, and no rule changes.",
+      "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46"
+    },
+    {
+      "id": "C2S-SEC-devprofile-03",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+        "line": 456
+      },
+      "claim": "E7: Activity 2 rejects correct code with near-miss false reasons. (a) '@Profile(value = \"dev\")' and '@Profile({\"dev\"})', both valid forms of @Profile's String[] value element, get 'Add @Profile(\"dev\") to the open chain.' (b) 'c.addAllowedOrigin(\"http://localhost:5173\");' in place of the setAllowedOrigins line gets 'Allow exactly the local front-end origin.' (c) '.requestMatchers(\"/**\").permitAll()' gets 'This chain does not yet permit all requests.' Passed as expected: the canonical answer, and @Profile placed before @Bean. Core misconceptions fail as they should: wildcard origin \"*\", no @Profile, @Profile(\"!dev\"). Variant cases and verdicts: scratchpad c2/review/api-security/round1/sme-cases/<topic>.sme-cases.json and variants-results.txt (run with variants.mjs against the page's own check code).",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html",
+          "section": "@Profile Javadoc > Required Element Summary: String[] value",
+          "retrievedAt": "2026-11-30T15:42:46Z",
+          "textSha256": "94c81b67aa74daaba0adaab1ccedd8c61229935ff11950ab81b813522df11703"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/cors/CorsConfiguration.html",
+          "section": "CorsConfiguration Javadoc > setAllowedHeaders (By default this is not set; only Cache-Control, Content-Language, Expires, Last-Modified, Pragma need not be listed) and addAllowedOrigin(String)",
+          "retrievedAt": "2026-11-30T15:36:52Z",
+          "textSha256": "982591235d804360d2d27b563313133556ce054fe574ba31d43aaa8a4badd26a"
+        }
+      ],
+      "recommendation": "Profile rule: '@Profile\\s*\\(\\s*(value\\s*=\\s*)?\\{?\\s*\"dev\"\\s*\\}?\\s*\\)' in both annotation orders. Origin rule: also accept 'addAllowedOrigin\\s*\\(\\s*\"http:\\/\\/localhost:5173\"\\s*\\)'. Permit rule: also accept 'requestMatchers\\s*\\(\\s*\"\\/\\*\\*\"\\s*\\)\\s*\\.\\s*permitAll\\(\\)', or report it as unsupported. Re-run the case set.",
+      "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46"
+    },
+    {
+      "id": "C2S-SEC-devprofile-04",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/artifact.html",
+        "selector": "#activity-4"
+      },
+      "claim": "Technical precision: the keyed option 'The file ships in the jar, so every environment starts open.' overstates. An OS environment variable such as SPRING_PROFILES_ACTIVE overrides application.properties packaged in the jar, so only environments that do not set their own profile start open. The option A explanation ('Only if every deployment remembers to do that') already implies this.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "section": "Externalized Configuration: property source order (OS environment variables override application properties packaged inside your jar)",
+          "retrievedAt": "2026-11-30T15:36:53Z",
+          "textSha256": "92d4adf55fa6e3dbb468bf657cb49923637f209d849ed54f965b0a78997c5119"
+        }
+      ],
+      "recommendation": "Reword option C to 'The file ships in the jar, so any environment without its own profile starts open.' Check option length with the answer-order tool (D7).",
+      "reviewedSha256": "4b2f7b2cadccb6faf621441aab797a2ebd0dd2d511814cba8095050f5528ae46"
+    }
+  ]
+}
