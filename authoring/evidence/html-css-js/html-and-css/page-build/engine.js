@@ -2,7 +2,8 @@
    object unchanged from the pre-DESIGN pages (activities, live layouts, checks, feedback text) inside the DESIGN.md
    activity anatomy. State lives only in this page: no storage, network, telemetry, form submission or dialogs.
    Navigation changes only the current activity; completion advances a monotonic unlocked frontier; Restart resets
-   only the current activity. */
+   only the current activity. Path anatomy (DESIGN.md): each render moves the lesson-path rows into the current
+   activity's before- and after-slots and the activity navigation group into its workspace foot; nothing is cloned. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -14,6 +15,8 @@ function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 var acts=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=acts.length,NAMES=TOPIC.acts;
 var prevBtn=$('previous-activity'),nextBtn=$('next-activity'),resetBtn=$('reset'),model=$('live-model');
 var MIN=main.getAttribute('data-pep-required-minutes');
+var pathHome=d.querySelector('[data-pep-path-home]'),rows=qa('[data-pep-path-row]'),navGroup=d.querySelector('[data-pep-activity-nav]');
+var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function blank(){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:false,missed:false};}
 var A=acts.map(blank),unlocked=1,pageDone=false;
 /* S keeps the shape the TOPIC code reads: step is the current activity, done and settled are keyed by activity name. */
@@ -45,11 +48,10 @@ function progress(){var done=0,missed=0,segs=qa('#progress .seg');
   $('prog-text').textContent='Activity '+S.step+' of '+N+' · '+done+' of '+N+' done'+(missed?' ('+missed+' answered, not marked correct)':'')+' · about '+MIN+' min';}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
-  links.forEach(function(a,i){var n=i+1,s=A[i],st=a.querySelector('.pep-step__state');
+  links.forEach(function(a,i){var n=i+1,s=A[i];
     if(n===S.step){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
-    if(n>unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}
-    a.classList.toggle('is-done',s.completed);
-    st.textContent=n>unlocked?', locked':(s.completed?', done':(n===S.step?', current':''));});
+    if(n>unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}});
+  placePath();
   prevBtn.disabled=S.step===1;
   nextBtn.disabled=S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue;
   var slot=section(S.step).querySelector('[data-model-slot]');if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
@@ -58,6 +60,20 @@ function render(){
   if(TOPIC.prep){TOPIC.prep(api);}
   tracked(function(){TOPIC.render(S,api);});
   progress();reflect();}
+/* Lesson path: earlier rows and the current row sit in the current activity's before-slot, later rows in its
+   after-slot, each with a Done, Open or Locked status word; the activity checks show In progress or Done. */
+function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  function fill(list,want){if(!list){return;}var same=list.children.length===want.length&&want.every(function(r,k){return list.children[k]===r;});
+    if(!same){want.forEach(function(r){list.appendChild(r);});}}
+  fill(before,rows.slice(0,S.step));fill(after,rows.slice(S.step));
+  rows.forEach(function(r,i){var n=i+1,s=A[i],w=s.completed?'Done':(n>unlocked?'Locked':'Open'),st=r.querySelector('[data-pep-path-status]');
+    if(st.textContent!==w){st.textContent=w;}
+    r.classList.toggle('is-current',n===S.step);r.classList.toggle('is-done',s.completed);r.classList.toggle('is-locked',n>unlocked);});
+  if(pathHome&&before){pathHome.hidden=true;}
+  var slot=sec.querySelector('[data-pep-actions-slot]');if(navGroup&&slot&&navGroup.parentNode!==slot){slot.appendChild(navGroup);}
+  acts.forEach(function(x,i){var tag=x.querySelector('[data-pep-checks-status]');if(!tag){return;}var dn=A[i].completed;
+    if(tag.getAttribute('data-state')===String(dn)){return;}
+    tag.setAttribute('data-state',String(dn));tag.classList.toggle('is-done',dn);tag.innerHTML=dn?CHECK+'Done':'In progress';});}
 function go(n,mode,focus){
   if(!(n>=1&&n<=N&&n<=unlocked)){return false;}
   S.step=n;
@@ -132,7 +148,7 @@ function checkApply(which){
     S.tries=2;s.attempts=2;$('apply-check-b').hidden=true;markOpts(B,c2);annotate(B,c2);
     if(c2===B.correct){say('<p class="verdict ok">Correct on the second try.</p><p>Each option is explained in the list.</p>'+firstDetails()+confText(),n);complete(n,1,false);}
     else{S.settled.apply=true;qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      say('<p class="verdict set">Answered, not marked correct: settled, no penalty.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText(),n);complete(n,0,true);}
+      say('<p class="verdict set">Answered, not marked correct. No penalty: read why below, then continue.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText(),n);complete(n,0,true);}
     focusVerdict(n);}}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every

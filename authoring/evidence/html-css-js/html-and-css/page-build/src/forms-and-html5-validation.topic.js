@@ -75,7 +75,7 @@ act:function(a,b,S,api){var t=S.t,p=a.split(':');
   if(p[1]===c.k){t.sorted.push(t.ci);t.ci++;var msg='<p class="verdict ok">'+api.esc(c.n)+': '+LANEN[c.k]+'.</p><p>Yes: '+c.ok+'</p>';
    if(t.ci>=CH.length){msg+='<p>All five sorted. Anything that protects your data runs on the server, whatever the browser does.</p>';api.qa('#lane-btns button').forEach(function(x){x.disabled=true;});if(!S.done.where){api.complete('where');}}
    api.say(msg);}
-  else{api.say('<p class="verdict no">Not '+LANEN[p[1]]+' for: '+api.esc(c.n)+'.</p><p>'+c.w[p[1]]+' Choose another lane.</p>');}
+  else{api.say('<p class="verdict no">Not '+LANEN[p[1]]+' for: '+api.esc(c.n)+'.</p><p>'+c.w[p[1]]+' Press another button.</p>');}
   this.render(S,api);}
 }
 };})();
