@@ -1187,13 +1187,15 @@ act:function(a,b,S,api){var t=S.t,self=this;
    if(!m[4]){if(!/^[ \t]+/.test(ls[1])){return {msg:'Indent the body under the for line: the indentation is the block in Python.',line:2};}
      for(var k=2;k<ls.length;k++){if(!/^[ \t]/.test(ls[k])){return {msg:'Only the loop is needed here; the line after the body is not indented, so it is outside the loop.',line:k+1};}}}
    var v=m[1],acc=new RegExp('^total\\s*(?:\\+=\\s*'+v+'|=\\s*(?:total\\s*\\+\\s*'+v+'|'+v+'\\s*\\+\\s*total))$');
-   if(!body.some(function(b){return acc.test(b.trim().replace(/;\s*$/,''));})){return {msg:'In the body, add the loop variable '+v+' to total, as total += i does in the Java.',line:2};}
+   var norm=function(b){var t=b.trim().replace(/\s*;\s*$/,''),p;do{p=t;t=t.replace(/(^|[^\w])\(\s*([\w\s+]*?)\s*\)/g,function(_,a,x){return a+x;});}while(t!==p);return t;};
+   if(!body.some(function(b){return acc.test(norm(b));})){if(body.some(function(b){return /;/.test(b.trim().replace(/\s*;\s*$/,''));})){return {limit:true,msg:'This practice editor reads one statement per line, so it cannot check a body with several ; statements. Put total += '+v+' on its own line.',line:m[4]?1:2};}return {msg:'In the body, add the loop variable '+v+' to total, as total += i does in the Java.',line:m[4]?1:2};}
    var seq=[];for(var i=from;step>0?i<stop:i>stop;i+=step){seq.push(i);if(seq.length>50){break;}}
    var t=seq.reduce(function(s,x){return s+x;},0);
    return {ok:seq.join(',')==='0,1,2,3,4',total:t,seq:seq};};
   var r=forCheck(src);
   if(r.ok){api.out('out-for',[['','Loop header and indented body found. With total starting at 0, your loop ends with total = 10, as the Java does.'],['','This practice editor reads only this loop; it does not run other Python.']]);api.hit('for','Your Python loop counts the same numbers as the Java and builds the same total.');}
   else if(r.total!==undefined){api.out('out-for',[['e','Not yet: your loop counts '+(r.seq.length?r.seq.slice(0,8).join(', ')+(r.seq.length>8?', ...':''):'nothing')+'; the Java counts 0, 1, 2, 3, 4.']]);api.hit(null,'Check the numbers in range(): Python stops before the stop value, as Java stops at i &lt; 5.');}
+  else if(r.limit){api.out('out-for',[['','Not supported (line '+r.line+'): '+r.msg]]);api.hit(null,r.msg);}
   else{api.out('out-for',[['e','Not yet'+(r.line?' (line '+r.line+')':'')+': '+r.msg]]);api.hit(null,r.msg);}
   return;}
  if(a==='ex-run'){var l=api.checked('ex-l'),o=api.checked('ex-op');if(!l||!o){api.say('<p>Choose a left operand and an operator first.</p>');return;}var k=l+' '+o+' 2',r=this.EX[k],ty=r.indexOf('.')>=0?'float':'int';
