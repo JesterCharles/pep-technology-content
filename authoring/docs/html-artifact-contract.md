@@ -86,12 +86,24 @@ In print, both disclosure bodies expand and retain their **Optional example** / 
 
 - A simulator says plainly when something is unsupported, for example "not available in this practice terminal".
 - Tasks check the resulting state, not the exact keystrokes.
-- A simulator never shows behavior the real tool would not show.
+- A simulator never shows behavior the real tool would not show: no invented error, output or rejection for code the real tool accepts. It does not have to reproduce every error the real tool would raise; see **Good-enough practice checks** below.
 - A code-writing activity uses the standalone Monaco-style shell in root `DESIGN.md`; it never loads Monaco or another runtime. Use `data-pep-workspace="code"` on the workspace and place its matching `[data-pep-instructions]` first.
 - At widths below 480 px, collapse secondary editor chrome (extra file metadata, shortcut legends and decorative status items), but never the file name, Run, Reset code, Problems, Output or the plain-language status. The toolbar and tabs wrap; Run and Reset remain visible 44 px targets. Bound the code area to 240 px and Problems/Output to 180 px on phones; at larger widths their maxima are 400 px and 240 px. Neither region sets the page height or becomes sticky.
 - Problems and Output remain adjacent to the editor and reachable after its controls. Their tab buttons use native buttons with tab names and selected state; panels are labeled and focusable only when scrolling is possible. A learner can scroll to the boundary and continue through the page without a keyboard or touch scroll trap.
 - Text entry is at least 16 px on phone layouts and has `scroll-margin-block: 16px`, so focusing it with a virtual keyboard does not trigger browser zoom or hide it behind fixed UI (fixed UI is forbidden).
 - A coding workspace includes a visible `<noscript data-pep-no-js>` reading in the workspace. It restates the task, starter code, supported subset and expected way to compare results as plain text; it does not reveal a graded answer. JavaScript enhances that complete reading into the editor rather than supplying the only instructions.
+
+### Good-enough practice checks
+
+In-page practice checks emulate a language or tool with parsing and pattern checks, not with the real compiler, runtime or database, so they cannot judge every possible answer. They follow these rules, in order:
+
+1. **Common correct answers pass.** Another valid style, an equivalent form or a common beginner-correct shape of the taught thing passes. It never gets a failure verdict, a near-miss verdict or a false reason.
+2. **What the checker cannot judge is reported honestly.** A correct answer the checker cannot recognise, such as an uncommon form or a feature outside the activity's supported subset, is reported as unsupported (the first bullet of this section), not given a failure or near-miss verdict. "Not supported" is never the response to a common way of writing the taught thing. Whether an unsupported report uses up an attempt follows the engine's rules until the captain decides `authoring/docs/practice-feedback-policy.md` §2.
+3. **The topic's core misconception is caught.** A check exists to catch the misconception the topic teaches. Prefer a behaviour probe, meaning the resulting state or output, to a rule about how the code is spelled. A rule on the code's exact text needs a reason tied to that misconception.
+4. **Other wrong variants are known limits.** A wrong answer outside the core misconception, or a slip in output shape, may pass. At most the page adds an ungraded note pointing to the expected output. This is a known limit of the checker, not a defect. Critics record it at `low` severity at most, and reconcilers close requests to grade it as `reject-with-evidence` (`authoring/docs/workflow.md` §2.4).
+5. **Every change carries its cases.** A check that is added or tightened ships with at least three common correct variants that must pass, and the core misconception that must fail, run against the page's own check code.
+
+These rules decide which verdict a check gives an input. They do not change attempt budgets or credit rules. Those are set by section 4 and the engine's own rules, and the open questions in `authoring/docs/practice-feedback-policy.md` §2 still wait for the captain's decision.
 
 ### Python Slicing and Comprehensions Activity 3 correction boundary
 
