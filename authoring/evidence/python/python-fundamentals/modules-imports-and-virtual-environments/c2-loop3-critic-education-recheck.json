@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Kestrel-rechecker (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+  "artifactHashes": {
+    "artifact.html": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+    "artifact.md": "1fbf45b6e95cca967bc656e7eb186beb316baad1c6eae2687a7e9bc5af93e8ac",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01"
+  },
+  "findings": [
+    {
+      "id": "C2L3-EDU-MOD-01",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "TOPIC.run in the Activity 2 practice terminal (#cmd-2): the $-path exclusion at line 764 falls through to the final branch at line 783"
+      },
+      "claim": "Contract section 5 (simulator honesty), learner-text clarity: after loop 3, `source $PWD/.venv/bin/activate`, `source $HOME/shop/.venv/bin/activate` and `. ${PWD}/.venv/bin/activate` no longer get the invented \"No such file or directory\" (good), but the terminal now prints \"source: not available in this practice terminal\" (or \".: not available ...\"). source and . are available here; what the terminal does not do is expand $PWD/$HOME. This is the same wrong-part wording C2-EDU-MOD-03 objected to for `source venv/bin/activate`. This fall-through is the fix the reconciler specified under C2L2-SME-MOD-01, and it removes the invented error; this finding only refines the wording of that line. Low: the form is rare, the step feedback says \"Not available in this practice terminal; nothing changed.\" with no failure verdict, and the taught command still works.",
+      "evidence": [],
+      "recommendation": "For a source/. path containing $, print a line naming the real limit, e.g. \"Variables such as $PWD are not expanded in this practice terminal: type source .venv/bin/activate\". No other change.",
+      "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2-EDU-MOD-03",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+        "note": "C2-EDU-MOD-03 was filed in c2-critic-education-recheck.json and closed in c2-final-critic-education-recheck.json. Loop 3 (85cec237) added only `&&rest.indexOf('$')<0` to the \"No such file\" fallback for source/. paths ending in /bin/activate, so $-paths fall through to the honest final branch. Method: Playwright (worktree node_modules, Node 22) headless Chromium on the file:// page, no page errors. Commands typed into #cmd-2 through the real keydown (Enter) handler on a fresh page per sequence; I read the #log-2 lines and the pip path. I did not drive the UI to Activity 2, so I make no claim here about the goal list. Still true on the current bytes: `python3 -m venv venv` and `python3 -m venv env` give \"This practice terminal uses the folder name .venv, which the project .gitignore already ignores: type python3 -m venv .venv\" with \"Not available in this practice terminal; nothing changed.\" (no \"python3: not available\", no \"did not work\"). `python3 -m venv .venv/` creates the venv; `source .venv/bin/activate` then activates and `python -m pip --version` reports the .venv path. `source venv/bin/activate` gives \"bash: venv/bin/activate: No such file or directory\" plus \"Your environment folder is .venv: activate it with source .venv/bin/activate\". Bare `pip install -r requirements.txt` gives the honest note naming python -m pip with \"Not available in this practice terminal; nothing changed.\" `/home/sam/shop/` and `~/shop/` activate paths activate; `/home/sam/other/.venv/bin/activate` still gets the true bash error. The core misconception still fails: before activation `python3 -m pip install -r requirements.txt` gives \"error: externally-managed-environment\" and \"Nothing installed. Activate .venv first.\"; `python -m pip ...` gives \"bash: python: command not found\". The taught sequence (venv, activate, pip --version, install -r, freeze >, cat, reinstall) runs to \"The record-and-rebuild cycle is complete.\" The new $-path route has no failure verdict; its wording names the wrong part (filed separately as low C2L3-EDU-MOD-01). Resolved."
+      }
+    ]
+  }
+}
