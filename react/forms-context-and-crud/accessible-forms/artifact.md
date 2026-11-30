@@ -31,6 +31,7 @@ Add both only when there is an error, because `aria-describedby` must point at a
 This example, for a different field, adds both attributes and the message only while `problem` has text:
 
 ```
+<label htmlFor="phone">Phone</label>
 <input id="phone"
   aria-invalid={problem ? 'true' : undefined}
   aria-describedby={problem ? 'phone-help' : undefined} />
@@ -84,7 +85,8 @@ Static version: compare four password fields: a full set of label, invalid and d
 <label htmlFor="phone">Phone (required)</label>
 <input id="phone" required
   aria-invalid={problem ? 'true' : undefined}
-  aria-describedby={problem ? 'phone-help' : undefined} />
+  aria-describedby={problem ? 'phone-hint phone-help' : 'phone-hint'} />
+<p id="phone-hint">Include the area code.</p>
 {problem && <p id="phone-help">{problem}</p>}
 <div role="status">{message}</div>
 ```

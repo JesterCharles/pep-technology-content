@@ -357,12 +357,12 @@ body{background:#FFF}
 });</code></pre>
 <ul><li><strong>POST</strong> to the collection, the URL for the whole list such as <code>/api/items</code>, creates an item.</li><li><strong>PUT</strong> to one item replaces it; <strong>PATCH</strong> changes part of it.</li><li><strong>DELETE</strong> to one item removes it, with no body needed.</li></ul>
 <p><code>JSON.stringify</code> makes the body, and the header tells the server what it is.</p></div>
-<section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Should this edit send PUT or PATCH?</p><p data-pep-fit-good><strong>Use it when:</strong> Send PUT when the form sends the whole item, and PATCH when it sends only the fields that changed.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The API's documentation lists only one method for that URL; use the one it lists, because the server decides what it accepts.</p><p data-pep-fit-work><strong>At work:</strong> Edit-screen tickets ask you to call an existing endpoint, so you check the API documentation or the Spring Boot controller's <code>@PutMapping</code> or <code>@PatchMapping</code> to see which method it takes.</p><p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask how PUT differs from PATCH, or ask you to write a fetch call that creates or deletes an item, as in Activity 3.</p></section>
+<section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Should this edit send PUT or PATCH?</p><p data-pep-fit-good><strong>Use it when:</strong> Send PUT when the form sends the whole item, and PATCH when it sends only the fields that changed.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The API's documentation lists only one method for that URL; use the one it lists, because the server decides what it accepts.</p><p data-pep-fit-work><strong>At work:</strong> Edit-screen tickets ask you to call an existing endpoint, so you check the API documentation or the Spring Boot controller's mapping annotation, <code>@PutMapping</code> or <code>@PatchMapping</code> (siblings of the <code>@PostMapping</code> you have used), to see which method it takes.</p><p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask how PUT differs from PATCH, or ask you to write a fetch call that creates or deletes an item, as in Activity 3.</p></section>
 <section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>The server list holds exactly <code>Desk lamp</code> and <code>Mouse</code>.</p></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="explore">
 <div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">Bring the practice server in line with a product owner's list: rename <code>Lamp</code> to <code>Desk lamp</code>, remove <code>Chair</code> and add <code>Mouse</code>.</p><p>In the <strong>request builder</strong> below, make one change at a time:</p><ol><li>Choose the method, the URL and, if one is needed, the name.</li><li>Press <strong>Send</strong> and read the response.</li><li>Repeat for the other changes, then press <strong>Check result</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Method and URL lists.</p><p data-pep-hint-step><strong>Next step:</strong> Do one change at a time. For each, decide whether you are talking to the collection or to one item, and whether a name is needed.</p></div></details></div>
-<div class="q"><div class="pep-sim pep-js-only" data-pep-sim><fieldset class="pep-choice" id="p23-m" data-pep-choice><legend>Method</legend><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-0" value="POST" checked> POST</label><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-1" value="PUT"> PUT</label><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-2" value="DELETE"> DELETE</label></fieldset>
+<div class="q"><div class="pep-sim pep-js-only" data-pep-sim><fieldset class="pep-choice" id="p23-m" data-pep-choice><legend>Method</legend><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-0" value="POST" checked> POST</label><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-1" value="PUT"> PUT</label><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-3" value="PATCH"> PATCH</label><label class="pep-check"><input type="radio" name="p23-m" id="p23-m-2" value="DELETE"> DELETE</label></fieldset>
 <fieldset class="pep-choice" id="p23-u" data-pep-choice><legend>URL</legend><label class="pep-check"><input type="radio" name="p23-u" id="p23-u-0" value="/api/items" checked> /api/items</label><label class="pep-check"><input type="radio" name="p23-u" id="p23-u-1" value="/api/items/1"> /api/items/1</label><label class="pep-check"><input type="radio" name="p23-u" id="p23-u-2" value="/api/items/2"> /api/items/2</label></fieldset>
 <label for="p23-n">Name in the JSON body</label><input type="text" id="p23-n" autocomplete="off">
 <label class="pep-check"><input type="checkbox" id="p23-h" checked> Send Content-Type: application/json</label>
@@ -384,15 +384,19 @@ body{background:#FFF}
 <h2 id="activity-3-title" tabindex="-1">Keep the list in step with the server</h2>
 <div data-pep-teaching><p>A successful mutation changes the server, so the screen must catch up. Two options:</p>
 <ul><li><strong>Apply the response:</strong> add the returned item or remove it from the array, using the non-mutating updates you already know.</li><li><strong>Reload:</strong> fetch the list again. It is simpler, at the cost of another request.</li></ul>
-<p>Only update after success: check <code>res.ok</code> first, or the screen will claim something that did not happen. A DELETE often returns 204 with no body, so do not parse JSON there.</p><p>For example, after creating a note, where <code>options</code> holds the method, header and body as in Activity 2:</p>
-<pre class="pep-code"><code>const reply = await fetch('/api/notes', options);
+<p>Only update after success: check <code>res.ok</code> first, or the screen will claim something that did not happen. A DELETE often returns 204 with no body, so do not parse JSON there.</p><p>For example, after creating a note:</p>
+<pre class="pep-code"><code>const reply = await fetch('/api/notes', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ text }),
+});
 if (!reply.ok) throw new Error('Save failed: ' + reply.status);
 const saved = await reply.json();
 return [...notes, saved];</code></pre></div>
 <section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li><code>addItem</code> sends POST to <code>/api/items</code> with a JSON body and a Content-Type header, and returns a list including the server's item.</li><li><code>removeItem</code> sends DELETE to <code>/api/items/</code> plus the id, and returns a list without it.</li><li>A failed response throws, and leaves the input list unchanged.</li></ul></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">A ticket for the items screen: adding and removing must reach the server, and the list must change only after the server agrees.</p><p>In the <code>items.js</code> editor below, which runs your code against a practice <code>fetch</code>:</p><ol><li>Fix <code>addItem</code> so it sends a JSON POST and returns a new list with the server's item.</li><li>Write <code>removeItem</code> so it sends the DELETE and returns a new list without that item.</li><li>In both, throw an <code>Error</code> when the response is not ok.</li><li>Press <strong>Run</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options object of the <code>fetch</code> call in <code>addItem</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Compare it with the teaching example from Activity 2. Then parse the response and add that object to a new array.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> <code>removeItem</code>.</p><p data-pep-hint-step><strong>Next step:</strong> No body is sent and none comes back, so there is nothing to parse. After the ok check, filter the list you already have.</p></div></details></div></details></div>
+<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">A ticket for the items screen: adding and removing must reach the server, and the list must change only after the server agrees.</p><p>In the <code>items.js</code> editor below, which runs your code against a practice <code>fetch</code>:</p><ol><li>Fix <code>addItem</code> so it sends a JSON POST and returns a new list with the server's item.</li><li>Write <code>removeItem</code> so it sends the DELETE and returns a new list without that item.</li><li>In both, throw an <code>Error</code> when the response is not ok.</li><li>Press <strong>Run</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options object of the <code>fetch</code> call in <code>addItem</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Compare it with the example above. Then parse the response and add that object to a new array.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> <code>removeItem</code>.</p><p data-pep-hint-step><strong>Next step:</strong> No body is sent and none comes back, so there is nothing to parse. After the ok check, filter the list you already have.</p></div></details></div></details></div>
 <div class="q"><div class="pep-editor pep-js-only" id="editor-task-3" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="addItem removeItem"><div class="pep-editor__bar"><span class="pep-editor__file">items.js</span><button type="button" class="pep-btn pep-btn--primary" id="run-3" data-pep-run data-pep-submit data-pep-complete-activity>Run</button><button type="button" class="pep-btn" id="reset-code-3" data-pep-reset-code>Reset code</button></div><div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true"></div><textarea class="pep-editor__input" id="editor-3" aria-label="Code editor for items.js" spellcheck="false" autocapitalize="off" autocomplete="off" rows="10">async function addItem(fetch, items, name) {
   const res = await fetch('/api/items', { method: 'POST', body: { name } });
   items.push({ name });
@@ -478,7 +482,7 @@ try {
 } finally {
   setBusy(false);
 }</code></pre></div></details>
-<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Official sources checked on 30 November 2026:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch</a>: Making a request</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/RequestInit" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/RequestInit</a>: Instance properties (method, headers, body)</li><li><a href="https://react.dev/learn/updating-arrays-in-state" rel="noopener">react.dev/learn/updating-arrays-in-state</a>: Updating arrays without mutation</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">www.rfc-editor.org/rfc/rfc9110.html</a>: 9.3 Method Definitions (POST, PUT, DELETE)</li></ul></div></details>
+<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Official sources checked on 30 November 2026:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch</a>: Making a request</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/RequestInit" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/RequestInit</a>: Instance properties (method, headers, body)</li><li><a href="https://react.dev/learn/updating-arrays-in-state" rel="noopener">react.dev/learn/updating-arrays-in-state</a>: Updating arrays without mutation</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">www.rfc-editor.org/rfc/rfc9110.html</a>: 9.3 Method Definitions (POST, PUT, DELETE)</li><li><a href="https://www.rfc-editor.org/rfc/rfc5789.html" rel="noopener">www.rfc-editor.org/rfc/rfc5789.html</a>: 2. The PATCH Method</li></ul></div></details>
 </main>
 <script>
 // Radio groups stand in for native selects: each [data-pep-choice] fieldset reads and sets like a select.
@@ -588,7 +592,7 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+(function|const|let)/gm, '$1');
+  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -622,7 +626,8 @@ window.PEP_KIT = (() => {
     };
     let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), ...env };
+    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
     const params = ['__K', ...Object.keys(scope)];
@@ -821,7 +826,7 @@ window.PEP_KIT = (() => {
   return { compile, app, runJs, compileError, fakeFetch, rtl };
 })();
 window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["fetch converts a plain object to a string this way. You must call JSON.stringify yourself.","fetch does not turn objects into JSON for you.","A body is sent, just not the one you intended.","It does not throw here. It stringifies the object, which is worse because it fails quietly."]},
-{kind:'sim',reveal:"PUT /api/items/1 with Desk lamp, DELETE /api/items/2, and POST /api/items with Mouse reach that state.",success:"Create, edit and delete, each with its own method.",setup:(root, api) => {
+{kind:'sim',reveal:"PUT or PATCH /api/items/1 with Desk lamp, DELETE /api/items/2, and POST /api/items with Mouse reach that state.",success:"Create, edit and delete, each with its own method.",setup:(root, api) => {
         let items, next, sent;
         const res = root.querySelector('#p23-res'), list = root.querySelector('#p23-list');
         const draw = () => { list.textContent = items.map(i => `${i.id}: ${i.name}`).join('  |  ') || '(empty)'; };
@@ -837,7 +842,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["fetch convert
           else if (m === 'POST') { const it = { id: next++, name: n }; items.push(it); out = `201 Created\n${JSON.stringify(it)}`; }
           else if (!id) out = `405 Method Not Allowed\n${m} needs one item's URL.`;
           else if (!items.some(i => i.id === id)) out = '404 Not Found';
-          else if (m === 'PUT') { items = items.map(i => i.id === id ? { ...i, name: n } : i); out = `200 OK\n${JSON.stringify(items.find(i => i.id === id))}`; }
+          else if (m === 'PUT' || m === 'PATCH') { items = items.map(i => i.id === id ? { ...i, name: n } : i); out = `200 OK\n${JSON.stringify(items.find(i => i.id === id))}`; }
           else { items = items.filter(i => i.id !== id); out = '204 No Content'; }
           sent = true;
           res.textContent = `${m} ${u}\n${out}`;
@@ -850,7 +855,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["fetch convert
             if (!sent) return { incomplete: true, msg: 'Send a request first, then check.' };
             const names = items.map(i => i.name).sort().join('|');
             if (names === 'Desk lamp|Mouse') return { ok: true, msg: 'You used one method and one URL for each kind of change.' };
-            return { ok: false, msg: `The server holds: ${items.map(i => i.name).join(', ')}.` };
+            return { ok: false, msg: `The server holds: ${items.map(i => i.name).join(', ') || 'nothing'}. It should hold only Desk lamp and Mouse: send the request that fixes the difference, then check again.` };
           },
         };
       }},
@@ -860,16 +865,18 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["fetch convert
         if (!fns.addItem || !fns.removeItem) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep both function names.' }] };
         const problems = []; const lines = [];
         const list = Object.freeze([Object.freeze({ id: 1, name: 'Lamp' })]);
-        const add = kit.fakeFetch((url, init) => ({ status: 201, body: { id: 9, name: 'Mouse', serverStamp: true } }));
+        const isGet = init => String((init && init.method) || 'GET').toUpperCase() === 'GET';
+        const add = kit.fakeFetch((url, init) => isGet(init) ? { status: 200, body: [{ id: 1, name: 'Lamp' }, { id: 9, name: 'Mouse', serverStamp: true }] } : { status: 201, body: { id: 9, name: 'Mouse', serverStamp: true } });
         try {
           const r = await fns.addItem(add, list, 'Mouse');
           const c = add.calls[0];
           lines.push(`addItem request: ${c ? c.init.method + ' ' + c.url : 'none'}`);
           lines.push(`addItem result: ${JSON.stringify(r)}`);
-          if (!c || c.url !== '/api/items' || c.init.method !== 'POST') problems.push({ kind: 'error', msg: 'addItem should POST to /api/items.' });
+          if (!c || c.url !== '/api/items' || String(c.init.method || 'GET').toUpperCase() !== 'POST') problems.push({ kind: 'error', msg: 'addItem should POST to /api/items.' });
           if (c) {
-            const type = c.init.headers && (c.init.headers['Content-Type'] || c.init.headers['content-type']);
-            if (!/application\/json/.test(type || '')) problems.push({ kind: 'error', msg: 'addItem is missing the Content-Type header.' });
+            let type = null;
+            try { type = new Headers(c.init.headers || {}).get('content-type'); } catch (e) { type = null; }
+            if (!/application\/json/.test(type || '')) problems.push({ kind: 'error', near: true, msg: 'addItem is missing the Content-Type header. Add a headers object to its fetch options that says the body is JSON.' });
             let parsed = null;
             try { parsed = JSON.parse(c.init.body); } catch (e) { problems.push({ kind: 'error', msg: 'The body is not valid JSON. Use JSON.stringify.' }); }
             if (parsed && parsed.name !== 'Mouse') problems.push({ kind: 'error', msg: 'The JSON body should hold the name.' });
@@ -880,20 +887,21 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["fetch convert
         let threw = false;
         try { await fns.addItem(failAdd, list, 'Mouse'); } catch (e) { threw = true; }
         if (!threw) problems.push({ kind: 'error', msg: 'A 500 response to addItem should throw an Error. After the fetch, check res.ok and throw when it is false.' });
-        const del = kit.fakeFetch(() => ({ status: 204 }));
+        const del = kit.fakeFetch((url, init) => isGet(init) ? { status: 200, body: [] } : { status: 204 });
         try {
           const r = await fns.removeItem(del, list, 1);
           const c = del.calls[0];
           lines.push(`removeItem request: ${c ? c.init?.method + ' ' + c.url : 'none'}`);
           lines.push(`removeItem result: ${JSON.stringify(r)}`);
-          if (!c || c.url !== '/api/items/1' || c.init?.method !== 'DELETE') problems.push({ kind: 'error', msg: 'removeItem should DELETE /api/items/ plus the id.' });
+          if (!c || c.url !== '/api/items/1' || String(c.init?.method || 'GET').toUpperCase() !== 'DELETE') problems.push({ kind: 'error', msg: 'removeItem should DELETE /api/items/ plus the id.' });
           if (r === list || !Array.isArray(r) || r.length !== 0) problems.push({ kind: 'error', msg: 'removeItem should return a new list without that item.' });
         } catch (e) { problems.push({ kind: 'error', msg: `removeItem threw: ${e.message}. A 204 has no JSON to parse.` }); }
         const failDel = kit.fakeFetch(() => ({ status: 403, body: {} }));
         threw = false;
         try { await fns.removeItem(failDel, list, 1); } catch (e) { threw = true; }
         if (!threw) problems.push({ kind: 'error', msg: 'A 403 response to removeItem should throw an Error. After the fetch, check res.ok and throw when it is false.' });
-        return { ok: !problems.length, problems, output: lines.join('\n') };
+        const near = problems.length === 1 && Boolean(problems[0].near);
+        return { ok: !problems.length, near, msg: near ? problems[0].msg : undefined, problems, output: lines.join('\n') };
       }},
 {kind:'sim',reveal:"With Disable while saving on, the button is disabled from the first press until the response, so a second press sends nothing.",success:"One intent now makes one request.",setup:(root, api) => {
         const d = root.querySelector('#p24-d'), save = root.querySelector('#p24-save'), out = root.querySelector('#p24-out');

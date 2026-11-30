@@ -18,7 +18,7 @@ A controlled input gets its value from state and reports changes through `onChan
 
 Different controls read different properties: text fields and selects use `e.target.value`, and checkboxes use `checked` and `e.target.checked`.
 
-For submission, put `onSubmit` on the `form` and call `event.preventDefault()`, which stops the browser from reloading the page. Then read the values from state.
+For submission, put `onSubmit` on the `form` and call `event.preventDefault()` to stop the browser reloading the page, as you did in the html-css-js course's Events and event bubbling page.
 
 ```
 function handleSubmit(event) {

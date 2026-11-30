@@ -20,7 +20,7 @@ Either way, keep what the user typed. Only clear the form after success. In this
 Check required fields in the browser first, for a quick answer without waiting for the server, as the `required` attribute did in the html-css-js course's Forms and HTML5 validation page. That is only a convenience: the server remains the authority, because browser checks can be bypassed, and only the server knows things such as whether an email is already taken.
 
 ```
-if (!values.email) return { fieldErrors: { email: '...' } };
+if (!values.name) return { fieldErrors: { name: '...' } };
 ```
 
 Then send the request and sort what comes back. This example, for a different API, returns one result for each outcome:

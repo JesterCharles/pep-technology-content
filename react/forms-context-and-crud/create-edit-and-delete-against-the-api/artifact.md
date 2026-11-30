@@ -33,10 +33,14 @@ A successful mutation changes the server, so the screen must catch up. Two optio
 
 Only update after success: check `res.ok` first, or the screen will claim something that did not happen. A DELETE often returns 204 with no body, so do not parse JSON there.
 
-For example, after creating a note, where `options` holds the method, header and body as in Activity 2:
+For example, after creating a note:
 
 ```
-const reply = await fetch('/api/notes', options);
+const reply = await fetch('/api/notes', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ text }),
+});
 if (!reply.ok) throw new Error('Save failed: ' + reply.status);
 const saved = await reply.json();
 return [...notes, saved];
@@ -70,7 +74,7 @@ Without JavaScript the builder cannot run. On paper, starting from Lamp (id 1) a
 
 Where to act: The options object of the `fetch` call in `addItem`.
 
-Next step: Compare it with the teaching example from Activity 2. Then parse the response and add that object to a new array.
+Next step: Compare it with the example above. Then parse the response and add that object to a new array.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -112,6 +116,7 @@ Official sources checked on 30 November 2026:
 - developer.mozilla.org/en-US/docs/Web/API/RequestInit: Instance properties (method, headers, body)
 - react.dev/learn/updating-arrays-in-state: Updating arrays without mutation
 - www.rfc-editor.org/rfc/rfc9110.html: 9.3 Method Definitions (POST, PUT, DELETE)
+- www.rfc-editor.org/rfc/rfc5789.html: 2. The PATCH Method
 
 ## Static interaction alternatives
 
