@@ -357,31 +357,86 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 [data-pep-recap][hidden], [data-pep-recap-note][hidden] { display: none; }
 .pep-nojs [data-pep-recap-note] { display: none; }
 @media print { [data-pep-recap][hidden] { display: flex !important; } [data-pep-recap-note] { display: none !important; } }
+
+/* Path anatomy (DESIGN.md): lesson path rows, current marker, reading column, tracker, On the job, activity navigation */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary svg { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+@media (min-width: 640px) { .pep-objectives > div { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 5; width: 360px; } }
+.pep-scenario__label { display: block; margin-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+#pep-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+@media (forced-colors: active) { .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; } .pep-objectives > summary { border-color: CanvasText; } }
+@media print { [data-pep-path], .pep-path-home, .pep-actions-slot, #pep-actions { display: none !important; } .pep-path-rail { border-inline-start: 0; padding-left: 0; } .pep-objectives > div { position: static; width: auto; } }
+.pep-instructions { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; }
 </style>
 </head>
 <body>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
 <header class="pep-topicbar">
 <h1 id="page-title">Review scenarios: Python values, functions and scripts</h1>
 <span class="pep-topicbar__progress" data-pep-progress><span id="progress-text">Activity 1 of 3 · 0 of 3 done · about 15 min</span><span class="pep-progress" aria-hidden="true"><span></span><span></span><span></span></span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="objectives-body">Objectives</summary>
+<summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="objectives-body"><ul><li>Predict the output of code that slices a list, builds a list with a comprehension and floor division, tests a zero count in a condition and looks up a missing dict key with get</li><li>Predict what each parameter of a function with a default, *args and **kwargs receives when a call unpacks a list and a dict, given that type hints are not enforced at run time</li><li>Predict the exit status of a script whose main(argv) catches a specific exception, and the pytest result of a parametrized pytest.raises test that imports the same file</li></ul></div>
 </details>
-<button class="pep-btn" type="button" id="restart" data-pep-reset>Restart activity</button>
 </header>
-<nav class="pep-timeline" aria-label="Activities"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Predict the stock report</span><span class="pep-step__state"></span></a></li>
-<li><a class="pep-step" id="timeline-2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Trace the label calls</span><span class="pep-step__state"></span></a></li>
-<li><a class="pep-step" id="timeline-3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Check the order script</span><span class="pep-step__state"></span></a></li>
-</ol></nav>
+<nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Predict a stock report script's output</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-2" href="#activity-2" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Trace what a label helper receives</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-3" href="#activity-3" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Check an order script's exit status and tests</span><span class="pep-path__status"></span></a></li></ol></nav>
 <section class="pep-activity" id="activity-1" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 3: Predict the stock report</h2>
-<p>This page wraps up Python Fundamentals with new scenarios that mix its topics, all on the order tools of a small stationery shop. Answer from memory first; every option explains itself after you check.</p>
-<p>A teammate's stock report script runs on Python 3. Trace it and commit to the two lines it prints.</p>
+<h2 id="activity-1-title" tabindex="-1">Predict a stock report script's output</h2>
+<p>This page wraps up Python Fundamentals with scenarios from a small stationery shop's order tools. Answer from memory first.</p>
+<p>A teammate's stock report script runs on Python 3.</p>
 <pre class="pep-code"><code>prices = [12, 5, 30, 8, 25]
 last_three = prices[-3:]
 halves = [p // 2 for p in last_three if p &gt; 10]
@@ -391,15 +446,22 @@ if stock["ink"]:
     print("ink in stock", stock.get("pad"))
 else:
     print("ink sold out", stock.get("pad"))</code></pre>
+<p>Revisit: Python syntax for Java developers; Lists, dicts, sets and tuples; Slicing and comprehensions.</p>
 </div>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1">
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can name the rule each wrong option gets wrong.</li></ul>
+</section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-1" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Predict the two lines a teammate's stock report script prints.</p>
 <ol>
 <li>Trace the script line by line and write down the value of each variable.</li>
 <li>Below, choose the two lines the script prints.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-1" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 1</span></summary>
@@ -416,10 +478,6 @@ else:
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can name the rule each wrong option gets wrong.</li></ul>
-</section>
 <fieldset class="pep-q" data-pep-q data-interaction="predict" data-confidence data-static-alt="Question: What does the script print?. Option A: [25, 8, 30] [15.0, 12.5] ink sold out None - Not quite. The slice and the test are right, but // is floor division: on two ints it gives an int, so 30 // 2 is 15 and 25 // 2 is 12. Only / always gives a float. Option B: [25, 8, 30] [15, 12] ink sold out None - Correct. prices[-3:] is [30, 8, 25] and [::-1] reverses it. The comprehension keeps 30 and 25, the values over 10, and floors their halves to 15 and 12. A count of 0 is false in a condition, so the else branch runs, and get returns None for the missing key &quot;pad&quot;. Option C: [25, 8, 30] [15, 12] ink in stock None - Not quite. Zero, empty collections and None count as false in a condition, so stock[&quot;ink&quot;], which is 0, sends the code to the else branch. Option D: The first line is [25, 8, 30] [15, 12], then the script stops with KeyError: &#x27;pad&#x27;. - Not quite. Square brackets raise KeyError for a missing key, but get does not: with no default it returns None. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>What does the script print?</legend>
 <div class="pep-options">
@@ -445,14 +503,16 @@ ink in stock None</code></span><span class="pep-option__tag" aria-live="off"></s
 <button type="button" class="pep-btn" id="reveal-1" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-1" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 </section>
 <section class="pep-activity" id="activity-2" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 3: Trace the label calls</h2>
+<h2 id="activity-2-title" tabindex="-1">Trace what a label helper receives</h2>
 <p>The shop's label helper takes an item, an optional quantity, any number of extra notes and any keyword options. A teammate calls it twice, the first time by unpacking a list and a dict into the call.</p>
 <pre class="pep-code"><code>def line(item: str, qty: int = 1, *notes, **extra):
     print(item, qty * 2, notes, extra)
@@ -463,15 +523,22 @@ opts = {"gift": True}
 line(*args, "fragile", **opts)
 line("pen", gift=False)</code></pre>
 <p>Two reminders: <code>print</code> separates its arguments with spaces and shows a tuple, list or dict the way you would type it in code; and <code>* 2</code> doubles a number but repeats a string, so <code>"ab" * 2</code> is <code>"abab"</code>.</p>
+<p>Revisit: Functions and arguments.</p>
 </div>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which parameter receives each value in both calls.</li></ul>
+</section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Predict what each parameter of the shop's label helper receives.</p>
 <ol>
 <li>Match each value in the two calls to the parameter that receives it.</li>
 <li>Below, choose the two lines the calls print.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary>
@@ -488,10 +555,6 @@ line("pen", gift=False)</code></pre>
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which parameter receives each value in both calls.</li></ul>
-</section>
 <fieldset class="pep-q" data-pep-q data-interaction="predict" data-confidence data-static-alt="Question: What do the two calls print?. Option A: ink 6 (&#x27;fragile&#x27;,) {&#x27;gift&#x27;: True} pen 2 () {&#x27;gift&#x27;: False} - Not quite. Type hints are not enforced or applied at run time, so qty keeps the string &quot;3&quot; from the list. Multiplying a string by 2 repeats it, giving 33, not 6. Option B: The first call raises TypeError because &quot;3&quot; is not an int, so nothing is printed. - Not quite. Python does not check type hints when a function is called. The string &quot;3&quot; is accepted for qty; only a separate tool such as a type checker would flag it. Option C: ink 33 (&#x27;fragile&#x27;,) {&#x27;gift&#x27;: True} pen 2 () {&#x27;gift&#x27;: False} - Correct. *args spreads &quot;ink&quot; and &quot;3&quot; into item and qty, &quot;fragile&quot; lands in notes as a tuple, and **opts passes gift=True into extra. Hints are not enforced, so &quot;3&quot; * 2 is &quot;33&quot;. The second call uses the default qty=1, gets no notes, and its keyword argument lands in extra. Option D: ink 33 [&#x27;fragile&#x27;] {&#x27;gift&#x27;: True} pen 2 [] {&#x27;gift&#x27;: False} - Not quite. The values are right, but *notes gathers extra positional arguments into a tuple, not a list, so it prints (&#x27;fragile&#x27;,) and (). Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>What do the two calls print?</legend>
 <div class="pep-options">
@@ -517,15 +580,17 @@ pen 2 [] {'gift': False}</code></span><span class="pep-option__tag" aria-live="o
 <button type="button" class="pep-btn" id="reveal-2" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-2" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 <p class="pep-back"><a class="pep-back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
 </section>
 <section class="pep-activity" id="activity-3" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 3: Check the order script and its test</h2>
+<h2 id="activity-3-title" tabindex="-1">Check an order script's exit status and tests</h2>
 <p>The order tool is a script with a <code>main(argv)</code> function and a test file beside it. Both sit in the project folder, with the project's virtual environment active.</p>
 <p><code>order.py</code></p>
 <pre class="pep-code"><code>import logging
@@ -565,25 +630,27 @@ from order import parse_qty
 def test_rejects_bad_quantity(text):
     with pytest.raises(ValueError):
         parse_qty(text)</code></pre>
-<p>You run these three commands in that folder:</p>
+<p>You run these three commands in bash, in that folder:</p>
 <pre class="pep-code"><code>python3 order.py abc
 echo $?
 python -m pytest -q</code></pre>
+<p>Revisit: Writing and running script files; Exceptions and logging; Testing with pytest.</p>
 </div>
-<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-3">
-<h2 id="fit-3">Where this fits</h2>
-<p data-pep-fit-decision><strong>Decision:</strong> Which errors should a script catch and turn into an exit status, and which should it let propagate?</p>
-<p data-pep-fit-good><strong>Good fit:</strong> An expected problem with the input that you can name, such as a quantity that is not a whole number: catch that specific exception, log it and return a non-zero status, so the shell or a CI job sees the failure.</p>
-<p data-pep-fit-boundary><strong>Choose something else when:</strong> The error comes from a bug you did not expect: do not hide it behind a bare <code>except:</code>. Let it propagate, so its traceback shows where to fix the code.</p>
+<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-3"><h2 id="fit-3">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Catch this error in the script, or let it propagate?</p><p data-pep-fit-good><strong>Use it when:</strong> An expected input problem you can name, such as a quantity that is not a number: catch that exception, log it and return a non-zero status so CI sees the failure.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The error is a bug you did not expect; let it propagate rather than hide it behind a bare <code>except:</code>, so its traceback shows what to fix.</p><p data-pep-fit-work><strong>At work:</strong> Scheduled jobs report failure through their exit status, and reviewers check that a script catches only the errors it expects.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “What exit status does this script return for bad input, and how would you test it?” Activity 3 practises it.</p></section>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which line sets the exit status, and why each of the three test cases passes or fails.</li></ul>
 </section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Before the order script is merged, predict its exit status and pytest's report.</p>
 <ol>
 <li>Trace what <code>main</code> does with the argument <code>abc</code>, and what importing <code>order</code> does when pytest collects the test file.</li>
 <li>Below, choose what <code>echo $?</code> prints and what pytest reports.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary>
@@ -600,10 +667,6 @@ python -m pytest -q</code></pre>
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which line sets the exit status, and why each of the three test cases passes or fails.</li></ul>
-</section>
 <fieldset class="pep-q" data-pep-q data-interaction="mcq" data-confidence data-static-alt="Question: What does echo $? print, and what does pytest report?. Option A: echo $? prints 1; pytest reports 3 passed. - Correct. int(&quot;abc&quot;) raises ValueError; main catches it, logs it with its traceback and returns 1, which sys.exit hands to the shell. Importing order runs no main, because __name__ is &quot;order&quot; there. &quot;0&quot; and &quot;-4&quot; fail the range check and &quot;abc&quot; fails int(), so all three cases raise ValueError and pass. Option B: echo $? prints 2; pytest reports 3 passed. - Not quite. main returns 2 only when the argument is missing. Here argv has two items, so the code reaches parse_qty, and the caught ValueError returns 1. Option C: echo $? prints 1; pytest reports 3 failed, because main catches every ValueError before the test can see it. - Not quite. The test calls parse_qty directly, not main, so nothing catches the ValueError before pytest.raises sees it. Option D: echo $? prints 1; pytest stops before running any test, because importing order runs main and exits. - Not quite. The __name__ guard runs main only when the file is run as a script. When pytest imports order, __name__ is &quot;order&quot;, so the import only defines the functions. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>What does <code>echo $?</code> print, and what does pytest report?</legend>
 <div class="pep-options">
@@ -626,11 +689,14 @@ python -m pytest -q</code></pre>
 <button type="button" class="pep-btn" id="reveal-3" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-3" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 <p class="pep-back"><a class="pep-back-link" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
 </section>
-<div class="pep-activity-actions" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions" id="pep-actions" role="group" aria-label="Activity navigation">
+<button class="pep-btn" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button>
 <button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -734,6 +800,17 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
       if (st) st.textContent = state[i].completed ? '(done)' : (i + 1 > unlocked ? '(locked)' : (i + 1 === current ? '(current)' : '(open)'));
     });
   }
+  /* DESIGN.md path anatomy: the lesson path rows, the activity-check status and the activity-navigation group
+     follow the current activity. Rows move between the activity's two path slots; nothing is cloned. */
+  var ROWS = [].slice.call(lesson.querySelectorAll('[data-pep-path-row]')), PATH_HOME = lesson.querySelector('[data-pep-path-home]'), ACTIONS = document.getElementById('pep-actions');
+  function mark(el, on, word) { el.textContent = ''; el.classList.toggle('is-done', on); if (on) { var ic = document.createElement('span'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = '\u2713'; el.appendChild(ic); } el.appendChild(document.createTextNode(word)); }
+  function pathSync() {
+    var sec = activities[current - 1], before = sec.querySelector('[data-pep-path-slot="before"]'), after = sec.querySelector('[data-pep-path-slot="after"]');
+    ROWS.forEach(function (row, i) { var k = i + 1, st = state[i].completed ? 'Done' : (k <= unlocked ? 'Open' : 'Locked'); (k <= current ? before : after).appendChild(row); row.classList.toggle('is-current', k === current); row.classList.toggle('is-done', st === 'Done'); mark(row.querySelector('.pep-path__status'), st === 'Done', st); });
+    if (PATH_HOME) PATH_HOME.hidden = true;
+    var foot = sec.querySelector('[data-pep-actions-slot]'); if (foot && ACTIONS && ACTIONS.parentNode !== foot) foot.appendChild(ACTIONS);
+    activities.forEach(function (a, i) { var t = a.querySelector('[data-pep-checks-status]'); if (t) { var on = state[i].completed; mark(t, on, on ? 'Done' : 'In progress'); } });
+  }
   function render(n, mode, focus) {
     if (!(n >= 1 && n <= activities.length && n <= unlocked)) return false;
     current = n;
@@ -748,6 +825,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     var s = state[current - 1];
     nextBtn.disabled = current === activities.length || !s.canContinue || current >= unlocked;
     renderProgress();
+    pathSync();
     try {
       var target = location.href.split('#')[0] + '#activity-' + current;
       if (mode === 'push') history.pushState({ activity: current }, '', target);
@@ -800,14 +878,14 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
   }
   function checkChoice(i) {
     var s = state[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is settled. Use Restart activity to try it again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is finished. Use Restart activity to try it again.') + (w.lastHtml || '')); return; }
     var picked = chosen(w.q);
     if (!picked || (w.conf && !chosen(w.conf))) { feedback(i, '<div class="pep-callout pep-callout--danger"><p><strong>Not checked yet.</strong> Choose one answer' + (w.conf ? ' and how sure you are' : '') + ', then press Check.</p></div>'); return; }
     s.attempts += 1; reflect(i);
     var ex = w.q.querySelector('input[value="' + picked + '"]').closest('.pep-option').querySelector('.pep-explain');
     var why = ex ? ex.innerHTML : '';
     var conf = confLabel(w);
-    var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.</p>' : '';
+    var cv = w.conf && w.conf.querySelector('input:checked'); cv = cv ? cv.value : ''; var calib = picked === w.correct ? (cv === 'guess' ? ' You guessed right, so make sure you can say why it is right.' : '') : (cv === 'fair' || cv === 'certain' ? ' You felt sure, so this rule is worth a second look.' : ''); var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.' + calib + '</p>' : '';
     if (picked === w.correct) {
       lockChoice(i, picked);
       w.lastHtml = '<div class="pep-callout pep-callout--success">' + verdict('ok', s.attempts === 1 ? 'Correct' : 'Correct on your second try') + confNote + '<p>' + why + '</p><p>Every option is explained above.</p></div>';
@@ -816,15 +894,15 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
       feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not quite — try once more') + confNote + '<p>' + why + '</p><p>Change your answer and press Check again.</p></div>');
     } else {
       lockChoice(i, picked);
-      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Answered and settled, not correct') + confNote + '<p>' + why + '</p><p>The correct answer is marked above, and every option is explained.</p></div>';
+      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Not correct this time') + confNote + '<p>' + why + '</p><p>The correct answer is marked above, and every option is explained.</p></div>';
       settle(i, 0, w.lastHtml);
     }
   }
   function revealChoice(i) {
     var s = state[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (w.lastHtml || '')); return; }
     lockChoice(i, null);
-    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explained answer shown — settled without a grade') + '<p>The correct answer is marked above, and every option is explained. Restart activity if you want to try it yourself.</p></div>';
+    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explained answer shown') + '<p>The correct answer is marked above, and every option is explained. Restart activity if you want to try it yourself.</p></div>';
     settle(i, 0, w.lastHtml);
   }
 
@@ -843,7 +921,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     w.tabs.forEach(function (tab, k) { tab.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); var o = w.tabs[(k + 1) % w.tabs.length]; o.focus(); selectTab(w, o.getAttribute('data-tab')); } }); });
     var run = ed.querySelector('[data-run]'), reset = ed.querySelector('[data-reset-code]');
     run.addEventListener('click', function () { runCode(i); });
-    reset.addEventListener('click', function () { w.input.value = w.starter; lines(); w.status.textContent = 'Starter code restored. Your credit for this activity did not change.'; });
+    reset.addEventListener('click', function () { w.input.value = w.starter; lines(); w.status.textContent = 'Starter code restored. Your result for this activity did not change.'; });
     selectTab(w, 'output');
   }
   function selectTab(w, name) {
@@ -883,7 +961,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
   }
   function checkCode(i) {
     var s = state[i], w = widgets[i], a = activities[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is settled. Run still works for practice; use Restart activity to be checked again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is finished. Run still works for practice; use Restart activity to be checked again.') + (w.lastHtml || '')); return; }
     var res = runCode(i, true);
     s.attempts += 1; reflect(i);
     var fn = (PAGE.checks || {})[a.id];
@@ -895,23 +973,23 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     } else if (s.attempts < 2) {
       feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not yet — one more check before the explanation appears') + list + '<p>Edit the code, press Run to look at Output, then press Check again.</p></div>');
     } else {
-      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice and settled, not passing yet') + list + (PAGE.explain && PAGE.explain[a.id] ? '<p>' + PAGE.explain[a.id] + '</p>' : '') + '<p>You can keep editing and running for practice.</p></div>';
+      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice, not passing yet') + list + (PAGE.explain && PAGE.explain[a.id] ? '<p>' + PAGE.explain[a.id] + '</p>' : '') + '<p>You can keep editing and running for practice.</p></div>';
       settle(i, 0, w.lastHtml);
     }
   }
   function revealCode(i) {
     var s = state[i], w = widgets[i], a = activities[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (w.lastHtml || '')); return; }
-    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown — settled without a grade') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p><p>You can keep editing and running for practice.</p></div>';
+    if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (w.lastHtml || '')); return; }
+    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p><p>You can keep editing and running for practice.</p></div>';
     settle(i, 0, w.lastHtml);
   }
 
   /* ---- form activities (written records) ---- */
-  var RETRY = '<p><strong>To try again for credit:</strong> press <strong>Restart activity</strong> in the bar at the top of the lesson. It restores this activity\u2019s starting point; then work through the task and Check again.</p>';
+  var RETRY = '<p><strong>To try again:</strong> press <strong>Restart activity</strong> at the foot of this activity. It restores this activity\u2019s starting point; then work through the task and Check again.</p>';
   function editorOf(i) { return activities[i].querySelector('.pep-editor__input'); }
   function checkForm(i) {
     var s = state[i], a = activities[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', s.grade > 0 ? (editorOf(i) ? 'This activity is passed. Editing the code clears the pass; Restart activity starts it again.' : 'This activity is passed and settled. Use Restart activity to be checked again.') : 'This activity is settled without credit. To try again for credit, press Restart activity, then Check again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', s.grade > 0 ? (editorOf(i) ? 'This activity is passed. Editing the code clears the pass; Restart activity starts it again.' : 'This activity is passed. Use Restart activity to be checked again.') : 'This activity is not passed yet. To try again, press Restart activity, then Check again.') + (w.lastHtml || '')); return; }
     var fn = (PAGE.checks || {})[a.id];
     var v = fn ? fn(a) : { pass: false, notes: [] };
     var list = '<ul>' + v.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>';
@@ -919,7 +997,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     s.attempts += 1; reflect(i);
     if (v.pass) { w.lastHtml = '<div class="pep-callout pep-callout--success">' + verdict('ok', 'Record complete') + list + '</div>'; w.passed = editorOf(i) ? editorOf(i).value : undefined; settle(i, 1, w.lastHtml); }
     else if (s.attempts < 2) feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not yet \u2014 one more check before the explanation appears') + list + '</div>');
-    else { w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice and settled, not complete yet') + list + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + RETRY + '</div>'; settle(i, 0, w.lastHtml); }
+    else { w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice, not complete yet') + list + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + RETRY + '</div>'; settle(i, 0, w.lastHtml); }
   }
   /* A real edit after a pass (typing, pasting or Reset code) withdraws that pass; identical bytes, and on editor pages
      a change only to comments or spacing (the same tokens as the passing code), change nothing. */
@@ -930,7 +1008,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     var keep = s.canContinue;
     state[i] = freshState(); state[i].canContinue = keep; w.passed = undefined; w.lastHtml = '';
     reflect(i);
-    feedback(i, '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Edited after passing \u2014 check again to earn credit') + '<p>The code changed after it passed, so that pass no longer counts and this activity is not done. Press Check when your new version is ready; you have two fresh checks.</p></div>');
+    feedback(i, '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Edited after passing \u2014 check again to pass it') + '<p>The code changed after it passed, so that pass no longer counts and this activity is not done. Press Check when your new version is ready; you have two fresh checks.</p></div>');
     render(current);
   }
 
@@ -1016,7 +1094,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"b","activity-2":"c","activity-3":"a"
     var kind = a.getAttribute('data-kind');
     var ta = editorOf(i); if (ta && kind === 'form') ta.addEventListener('input', function () { invalidate(i); });
     if (check) check.addEventListener('click', function () { if (kind === 'code') checkCode(i); else if (kind === 'form') checkForm(i); else checkChoice(i); });
-    if (reveal) reveal.addEventListener('click', function () { if (kind === 'code') revealCode(i); else if (kind === 'form') { var s = state[i]; if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (widgets[i].lastHtml || '')); return; } widgets[i].lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown — settled without a grade') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + (a.querySelector('.pep-editor__input, .pep-tracer') ? RETRY : '') + '</div>'; settle(i, 0, widgets[i].lastHtml); } else revealChoice(i); });
+    if (reveal) reveal.addEventListener('click', function () { if (kind === 'code') revealCode(i); else if (kind === 'form') { var s = state[i]; if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (widgets[i].lastHtml || '')); return; } widgets[i].lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + (a.querySelector('.pep-editor__input, .pep-tracer') ? RETRY : '') + '</div>'; settle(i, 0, widgets[i].lastHtml); } else revealChoice(i); });
     reflect(i);
   });
   restartBtn.addEventListener('click', function () {

@@ -357,30 +357,85 @@ button, .pep-option, .pep-step { transition: background-color var(--pep-dur-1) v
 [data-pep-recap][hidden], [data-pep-recap-note][hidden] { display: none; }
 .pep-nojs [data-pep-recap-note] { display: none; }
 @media print { [data-pep-recap][hidden] { display: flex !important; } [data-pep-recap-note] { display: none !important; } }
+
+/* Path anatomy (DESIGN.md): lesson path rows, current marker, reading column, tracker, On the job, activity navigation */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary svg { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+@media (min-width: 640px) { .pep-objectives > div { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 5; width: 360px; } }
+.pep-scenario__label { display: block; margin-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+#pep-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+@media (forced-colors: active) { .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; } .pep-objectives > summary { border-color: CanvasText; } }
+@media print { [data-pep-path], .pep-path-home, .pep-actions-slot, #pep-actions { display: none !important; } .pep-path-rail { border-inline-start: 0; padding-left: 0; } .pep-objectives > div { position: static; width: auto; } }
+.pep-instructions { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; }
 </style>
 </head>
 <body>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
 <header class="pep-topicbar">
 <h1 id="page-title">Review scenarios: data pipeline and FastAPI service</h1>
 <span class="pep-topicbar__progress" data-pep-progress><span id="progress-text">Activity 1 of 3 · 0 of 3 done · about 15 min</span><span class="pep-progress" aria-hidden="true"><span></span><span></span><span></span></span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="objectives-body">Objectives</summary>
+<summary aria-controls="objectives-body"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="objectives-body"><ul><li>Predict how many model replies a generator-fed Pydantic validation step accepts and rejects, and what a second pass over the same generator yields</li><li>Choose the load step that is safe to rerun, leaves no partial batch when it fails, updates a changed record through an upsert and keeps personal data out of logs</li><li>Predict the status codes a FastAPI service returns for an invalid path parameter, a missing record and an upstream call that exceeds its httpx timeout</li></ul></div>
 </details>
-<button class="pep-btn" type="button" id="restart" data-pep-reset>Restart activity</button>
 </header>
-<nav class="pep-timeline" aria-label="Activities"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Predict the enrichment check</span><span class="pep-step__state"></span></a></li>
-<li><a class="pep-step" id="timeline-2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Choose the safe load</span><span class="pep-step__state"></span></a></li>
-<li><a class="pep-step" id="timeline-3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Predict the status codes</span><span class="pep-step__state"></span></a></li>
-</ol></nav>
+<nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Predict what the enrichment step keeps</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-2" href="#activity-2" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Choose a safe, rerunnable load</span><span class="pep-path__status"></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-3" href="#activity-3" data-pep-activity-link aria-disabled="true"><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict the service's status codes</span><span class="pep-path__status"></span></a></li></ol></nav>
 <section class="pep-activity" id="activity-1" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 3: Predict the enrichment check</h2>
-<p>This page wraps up Data Pipelines and FastAPI Services with new scenarios that mix its topics, all on a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first; every option explains itself after you check.</p>
+<h2 id="activity-1-title" tabindex="-1">Predict what the enrichment step keeps</h2>
+<p>This page wraps up Data Pipelines and FastAPI Services with scenarios from a support desk pipeline that tags tickets with a model and serves the results. Answer from memory first.</p>
 <p>The model's replies were saved one per line in <code>replies.jsonl</code>:</p>
 <pre class="pep-code"><code>{"ticket_id": "12", "label": "billing"}
 {"ticket_id": 13.5, "label": "login"}
@@ -410,15 +465,22 @@ for text in replies:
         rejected.append(text)
 
 print(len(accepted), len(rejected), len(list(replies)))</code></pre>
+<p>Revisit: Reading files with generators; Validating records with Pydantic.</p>
 </div>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1">
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can give the reason each of the four replies is accepted or rejected.</li></ul>
+</section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-1" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Predict the three numbers the support-desk enrichment script prints.</p>
 <ol>
-<li>Take each of the four lines through the model, then decide what the last pass over the generator yields.</li>
+<li>Take each of the four lines through <code>Tag</code>, then decide what the last pass over the generator yields.</li>
 <li>Below, choose the three numbers the script prints.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-1" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 1</span></summary>
@@ -435,10 +497,6 @@ print(len(accepted), len(rejected), len(list(replies)))</code></pre>
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can give the reason each of the four replies is accepted or rejected.</li></ul>
-</section>
 <fieldset class="pep-q" data-pep-q data-interaction="predict" data-confidence data-static-alt="Question: What does the script print?. Option A: 2 2 0 - Not quite. Lax mode accepts a float for an int field only when it has no fractional part. 13.5 would lose its .5, so Pydantic rejects it instead of cutting it to 13. Option B: 1 3 4 - Not quite. The counts are right, but a generator is single-use. The for loop ran it to the end, so list(replies) gets nothing and its length is 0. Call read_lines again for a fresh pass. Option C: 0 4 0 - Not quite. In the default lax mode, the string &quot;12&quot; is a safe conversion to the integer 12, so the first reply is accepted. Option D: 1 3 0 - Correct. Lax mode turns &quot;12&quot; into 12, so only the first reply is accepted. 13.5 has a fractional part, the third reply lacks the required label, and not json is invalid JSON, so model_validate_json raises ValidationError for all three. The loop exhausted the generator, so the last count is 0. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>What does the script print?</legend>
 <div class="pep-options">
@@ -461,14 +519,16 @@ print(len(accepted), len(rejected), len(list(replies)))</code></pre>
 <button type="button" class="pep-btn" id="reveal-1" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-1" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 </section>
 <section class="pep-activity" id="activity-2" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 3: Choose the safe, rerunnable load</h2>
+<h2 id="activity-2-title" tabindex="-1">Choose a safe, rerunnable load</h2>
 <p>Accepted customer records are loaded into PostgreSQL. The <code>customers</code> table has a unique constraint on <code>email</code>, and each record holds an email and a plan. The load must:</p>
 <ul>
 <li>be safe to rerun: yesterday's file sometimes arrives twice;</li>
@@ -481,21 +541,22 @@ print(len(accepted), len(rejected), len(list(replies)))</code></pre>
     with conn.cursor() as cur:
         cur.executemany(SQL, rows)
 logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
+<p>Revisit: Loading with upserts; Keeping sensitive data out of prompts.</p>
 </div>
-<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-2">
-<h2 id="fit-2">Where this fits</h2>
-<p data-pep-fit-decision><strong>Decision:</strong> Where should duplicate records be removed: by the load, in Python before it, or in SQL after it?</p>
-<p data-pep-fit-good><strong>Good fit:</strong> A unique key plus an upsert makes a repeated file or a rerun harmless, with no separate cleanup step.</p>
-<p data-pep-fit-boundary><strong>Choose something else when:</strong> One batch can hold several rows for the same key and you must keep the latest by its timestamp: remove duplicates on purpose first, in Python for a small batch or in SQL with <code>DISTINCT ON</code> or <code>ROW_NUMBER()</code> after loading, because file order is not time order.</p>
+<section class="pep-fit" data-pep-where-fits aria-labelledby="fit-2"><h2 id="fit-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Let an upsert absorb repeats, or remove duplicates before the load?</p><p data-pep-fit-good><strong>Use it when:</strong> A unique key plus an upsert makes a repeated file or a rerun harmless.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One batch holds several rows per key and the latest must win; remove duplicates first, in Python or with <code>DISTINCT ON</code> or <code>ROW_NUMBER()</code> in SQL, because file order is not time order.</p><p data-pep-fit-work><strong>At work:</strong> When last night's load fails, you rerun it the next morning; a rerunnable load makes that a simple retry.</p><p data-pep-fit-interview><strong>In interviews:</strong> Expect “How would you make this pipeline safe to rerun?” Activity 2 practises it.</p></section>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can name the requirement each wrong option breaks.</li></ul>
 </section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Choose the customer load that meets all four requirements.</p>
 <ol>
-<li>Read the four requirements and the shared starting point.</li>
 <li>Below, choose the load that meets all four requirements.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary>
@@ -512,17 +573,13 @@ logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can name the requirement each wrong option breaks.</li></ul>
-</section>
-<fieldset class="pep-q" data-pep-q data-interaction="mcq" data-confidence data-static-alt="Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info(&quot;loaded %s&quot;, rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch makes it all or nothing, and executemany avoids a commit per row. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
+<fieldset class="pep-q" data-pep-q data-interaction="mcq" data-confidence data-static-alt="Question: Which load meets all four requirements?. Option A: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING; the rest stays as shown. - Not quite. A rerun adds no duplicates, but DO NOTHING keeps the old row, so a customer who changed plan keeps the old plan. DO UPDATE SET plan = EXCLUDED.plan writes the new value. Option B: SQL is INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan; the rest stays as shown. - Correct. The upsert on the unique email inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count. Option C: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, and the log line becomes logger.info(&quot;loaded %s&quot;, rows). - Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records. Option D: SQL is the DO UPDATE SET plan = EXCLUDED.plan upsert, but the connection opens without a with block and a loop runs cur.execute(SQL, row) then conn.commit() for each row. - Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One with block around the batch commits once at the end, so it is all or nothing. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>Which load meets all four requirements?</legend>
 <div class="pep-options">
 <label class="pep-option" for="a2-a"><input type="radio" id="a2-a" name="a2" value="a"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text"><code>SQL</code> is <code>INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING</code>; the rest stays as shown.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun adds no duplicates, but <code>DO NOTHING</code> keeps the old row, so a customer who changed plan keeps the old plan. <code>DO UPDATE SET plan = EXCLUDED.plan</code> writes the new value.</span></label>
 <label class="pep-option" for="a2-b"><input type="radio" id="a2-b" name="a2" value="b"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text"><code>SQL</code> is <code>INSERT INTO customers (email, plan) VALUES (%s, %s) ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan</code>; the rest stays as shown.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Correct. The upsert on the unique <code>email</code> inserts new customers and updates the plan of existing ones, so a rerun leaves the same table. The connection block commits the whole batch on a clean exit and rolls it back on an exception. The log line holds only the batch name and a count.</span></label>
 <label class="pep-option" for="a2-c"><input type="radio" id="a2-c" name="a2" value="c"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, and the log line becomes <code>logger.info("loaded %s", rows)</code>.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. The load is right, but the log line writes every email into the log file, where it is copied, shared and kept for a long time. Log references and counts, not records.</span></label>
-<label class="pep-option" for="a2-d"><input type="radio" id="a2-d" name="a2" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, but the connection opens without a <code>with</code> block and a loop runs <code>cur.execute(SQL, row)</code> then <code>conn.commit()</code> for each row.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One <code>with</code> block around the batch makes it all or nothing, and <code>executemany</code> avoids a commit per row.</span></label>
+<label class="pep-option" for="a2-d"><input type="radio" id="a2-d" name="a2" value="d"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text"><code>SQL</code> is the <code>DO UPDATE SET plan = EXCLUDED.plan</code> upsert, but the connection opens without a <code>with</code> block and a loop runs <code>cur.execute(SQL, row)</code> then <code>conn.commit()</code> for each row.</span><span class="pep-option__tag" aria-live="off"></span><span class="pep-explain">Not quite. A rerun is still safe, but committing after each row means a failure partway leaves the earlier rows loaded and the rest missing. One <code>with</code> block around the batch commits once at the end, so it is all or nothing.</span></label>
 </div>
 </fieldset>
 <fieldset class="pep-q pep-confidence" data-confidence>
@@ -538,15 +595,17 @@ logger.info("loaded batch=%s rows=%s", batch_id, len(rows))</code></pre>
 <button type="button" class="pep-btn" id="reveal-2" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-2" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 <p class="pep-back"><a class="pep-back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
 </section>
 <section class="pep-activity" id="activity-3" data-pep-activity data-kind="choice" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="pep-instructions" data-pep-instructions>
 <div class="pep-teach" data-pep-teaching>
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 3: Predict the service's status codes</h2>
+<h2 id="activity-3-title" tabindex="-1">Predict the service's status codes</h2>
 <p>The FastAPI service serves the loaded customers and asks the Spring Boot API for their orders. Its outbound client is configured from settings:</p>
 <pre class="pep-code"><code>spring = httpx.Client(
     base_url=settings.spring_base_url,
@@ -581,15 +640,22 @@ def customer_orders(customer_id: int):
 <li><code>GET /customers/99</code>, and customer 99 is not in the database.</li>
 <li><code>GET /customers/7/orders</code>, while the Spring Boot API takes 30 seconds to answer.</li>
 </ol>
+<p>Revisit: FastAPI routes; Calling the Spring Boot API from FastAPI.</p>
 </div>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which line of code or which validation step decides each of the three codes.</li></ul>
+</section>
+</div></div>
 </div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div class="pep-task" id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Predict the status code each of the three requests gets.</p>
 <ol>
 <li>Take each request through its route, starting with the validation FastAPI runs before your function.</li>
 <li>Below, choose the three status codes in order.</li>
-<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to settle it without a grade.</li>
+<li>Choose how sure you are, then press <strong>Check</strong>. A wrong first try gives you one more. Or press <strong>Show the explained answer</strong> to skip checking.</li>
 </ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary>
@@ -606,10 +672,6 @@ def customer_orders(customer_id: int):
 </div>
 </details>
 </div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li>You chose one option and a confidence rating, then pressed Check.</li><li>You can say which line of code or which validation step decides each of the three codes.</li></ul>
-</section>
 <fieldset class="pep-q" data-pep-q data-interaction="predict" data-confidence data-static-alt="Question: Which status codes do the three requests get, in order?. Option A: 400, 404, 504 - Not quite. FastAPI reports a parameter that fails validation as 422, with a detail list whose loc names the path parameter, not as 400. Option B: 422, 404, 502 - Not quite. TimeoutException is a kind of TransportError, but the first matching except wins, and the timeout clause comes first, so the code is 504. Option C: 422, 404, 504 - Correct. abc is not an int, so validation returns 422 before read_customer runs. A missing row raises the 404 HTTPException. With a 5-second timeout, the slow upstream raises a TimeoutException, which the first except turns into 504. Option D: 422, 404, and the third request waits 30 seconds, then returns 200 - Not quite. The client sets httpx.Timeout(5.0, connect=2.0), so httpx gives up after 5 seconds without a reply and raises a timeout, which this route turns into 504. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.">
 <legend>Which status codes do the three requests get, in order?</legend>
 <div class="pep-options">
@@ -632,11 +694,14 @@ def customer_orders(customer_id: int):
 <button type="button" class="pep-btn" id="reveal-3" data-pep-complete-activity>Show the explained answer</button>
 </div>
 <div class="pep-feedback" id="feedback-3" data-pep-feedback aria-live="polite"></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
 <p class="pep-back"><a class="pep-back-link" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
 </section>
-<div class="pep-activity-actions" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions" id="pep-actions" role="group" aria-label="Activity navigation">
+<button class="pep-btn" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button>
 <button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -741,6 +806,17 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
       if (st) st.textContent = state[i].completed ? '(done)' : (i + 1 > unlocked ? '(locked)' : (i + 1 === current ? '(current)' : '(open)'));
     });
   }
+  /* DESIGN.md path anatomy: the lesson path rows, the activity-check status and the activity-navigation group
+     follow the current activity. Rows move between the activity's two path slots; nothing is cloned. */
+  var ROWS = [].slice.call(lesson.querySelectorAll('[data-pep-path-row]')), PATH_HOME = lesson.querySelector('[data-pep-path-home]'), ACTIONS = document.getElementById('pep-actions');
+  function mark(el, on, word) { el.textContent = ''; el.classList.toggle('is-done', on); if (on) { var ic = document.createElement('span'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = '\u2713'; el.appendChild(ic); } el.appendChild(document.createTextNode(word)); }
+  function pathSync() {
+    var sec = activities[current - 1], before = sec.querySelector('[data-pep-path-slot="before"]'), after = sec.querySelector('[data-pep-path-slot="after"]');
+    ROWS.forEach(function (row, i) { var k = i + 1, st = state[i].completed ? 'Done' : (k <= unlocked ? 'Open' : 'Locked'); (k <= current ? before : after).appendChild(row); row.classList.toggle('is-current', k === current); row.classList.toggle('is-done', st === 'Done'); mark(row.querySelector('.pep-path__status'), st === 'Done', st); });
+    if (PATH_HOME) PATH_HOME.hidden = true;
+    var foot = sec.querySelector('[data-pep-actions-slot]'); if (foot && ACTIONS && ACTIONS.parentNode !== foot) foot.appendChild(ACTIONS);
+    activities.forEach(function (a, i) { var t = a.querySelector('[data-pep-checks-status]'); if (t) { var on = state[i].completed; mark(t, on, on ? 'Done' : 'In progress'); } });
+  }
   function render(n, mode, focus) {
     if (!(n >= 1 && n <= activities.length && n <= unlocked)) return false;
     current = n;
@@ -755,6 +831,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     var s = state[current - 1];
     nextBtn.disabled = current === activities.length || !s.canContinue || current >= unlocked;
     renderProgress();
+    pathSync();
     try {
       var target = location.href.split('#')[0] + '#activity-' + current;
       if (mode === 'push') history.pushState({ activity: current }, '', target);
@@ -807,14 +884,14 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
   }
   function checkChoice(i) {
     var s = state[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is settled. Use Restart activity to try it again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is finished. Use Restart activity to try it again.') + (w.lastHtml || '')); return; }
     var picked = chosen(w.q);
     if (!picked || (w.conf && !chosen(w.conf))) { feedback(i, '<div class="pep-callout pep-callout--danger"><p><strong>Not checked yet.</strong> Choose one answer' + (w.conf ? ' and how sure you are' : '') + ', then press Check.</p></div>'); return; }
     s.attempts += 1; reflect(i);
     var ex = w.q.querySelector('input[value="' + picked + '"]').closest('.pep-option').querySelector('.pep-explain');
     var why = ex ? ex.innerHTML : '';
     var conf = confLabel(w);
-    var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.</p>' : '';
+    var cv = w.conf && w.conf.querySelector('input:checked'); cv = cv ? cv.value : ''; var calib = picked === w.correct ? (cv === 'guess' ? ' You guessed right, so make sure you can say why it is right.' : '') : (cv === 'fair' || cv === 'certain' ? ' You felt sure, so this rule is worth a second look.' : ''); var confNote = conf ? '<p>You rated your confidence: <strong>' + esc(conf) + '</strong>.' + calib + '</p>' : '';
     if (picked === w.correct) {
       lockChoice(i, picked);
       w.lastHtml = '<div class="pep-callout pep-callout--success">' + verdict('ok', s.attempts === 1 ? 'Correct' : 'Correct on your second try') + confNote + '<p>' + why + '</p><p>Every option is explained above.</p></div>';
@@ -823,15 +900,15 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
       feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not quite — try once more') + confNote + '<p>' + why + '</p><p>Change your answer and press Check again.</p></div>');
     } else {
       lockChoice(i, picked);
-      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Answered and settled, not correct') + confNote + '<p>' + why + '</p><p>The correct answer is marked above, and every option is explained.</p></div>';
+      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Not correct this time') + confNote + '<p>' + why + '</p><p>The correct answer is marked above, and every option is explained.</p></div>';
       settle(i, 0, w.lastHtml);
     }
   }
   function revealChoice(i) {
     var s = state[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (w.lastHtml || '')); return; }
     lockChoice(i, null);
-    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explained answer shown — settled without a grade') + '<p>The correct answer is marked above, and every option is explained. Restart activity if you want to try it yourself.</p></div>';
+    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explained answer shown') + '<p>The correct answer is marked above, and every option is explained. Restart activity if you want to try it yourself.</p></div>';
     settle(i, 0, w.lastHtml);
   }
 
@@ -850,7 +927,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     w.tabs.forEach(function (tab, k) { tab.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); var o = w.tabs[(k + 1) % w.tabs.length]; o.focus(); selectTab(w, o.getAttribute('data-tab')); } }); });
     var run = ed.querySelector('[data-run]'), reset = ed.querySelector('[data-reset-code]');
     run.addEventListener('click', function () { runCode(i); });
-    reset.addEventListener('click', function () { w.input.value = w.starter; lines(); w.status.textContent = 'Starter code restored. Your credit for this activity did not change.'; });
+    reset.addEventListener('click', function () { w.input.value = w.starter; lines(); w.status.textContent = 'Starter code restored. Your result for this activity did not change.'; });
     selectTab(w, 'output');
   }
   function selectTab(w, name) {
@@ -890,7 +967,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
   }
   function checkCode(i) {
     var s = state[i], w = widgets[i], a = activities[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is settled. Run still works for practice; use Restart activity to be checked again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', 'This activity is finished. Run still works for practice; use Restart activity to be checked again.') + (w.lastHtml || '')); return; }
     var res = runCode(i, true);
     s.attempts += 1; reflect(i);
     var fn = (PAGE.checks || {})[a.id];
@@ -902,23 +979,23 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     } else if (s.attempts < 2) {
       feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not yet — one more check before the explanation appears') + list + '<p>Edit the code, press Run to look at Output, then press Check again.</p></div>');
     } else {
-      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice and settled, not passing yet') + list + (PAGE.explain && PAGE.explain[a.id] ? '<p>' + PAGE.explain[a.id] + '</p>' : '') + '<p>You can keep editing and running for practice.</p></div>';
+      w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice, not passing yet') + list + (PAGE.explain && PAGE.explain[a.id] ? '<p>' + PAGE.explain[a.id] + '</p>' : '') + '<p>You can keep editing and running for practice.</p></div>';
       settle(i, 0, w.lastHtml);
     }
   }
   function revealCode(i) {
     var s = state[i], w = widgets[i], a = activities[i];
-    if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (w.lastHtml || '')); return; }
-    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown — settled without a grade') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p><p>You can keep editing and running for practice.</p></div>';
+    if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (w.lastHtml || '')); return; }
+    w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p><p>You can keep editing and running for practice.</p></div>';
     settle(i, 0, w.lastHtml);
   }
 
   /* ---- form activities (written records) ---- */
-  var RETRY = '<p><strong>To try again for credit:</strong> press <strong>Restart activity</strong> in the bar at the top of the lesson. It restores this activity\u2019s starting point; then work through the task and Check again.</p>';
+  var RETRY = '<p><strong>To try again:</strong> press <strong>Restart activity</strong> at the foot of this activity. It restores this activity\u2019s starting point; then work through the task and Check again.</p>';
   function editorOf(i) { return activities[i].querySelector('.pep-editor__input'); }
   function checkForm(i) {
     var s = state[i], a = activities[i], w = widgets[i];
-    if (s.settled) { feedback(i, verdict('info', s.grade > 0 ? (editorOf(i) ? 'This activity is passed. Editing the code clears the pass; Restart activity starts it again.' : 'This activity is passed and settled. Use Restart activity to be checked again.') : 'This activity is settled without credit. To try again for credit, press Restart activity, then Check again.') + (w.lastHtml || '')); return; }
+    if (s.settled) { feedback(i, verdict('info', s.grade > 0 ? (editorOf(i) ? 'This activity is passed. Editing the code clears the pass; Restart activity starts it again.' : 'This activity is passed. Use Restart activity to be checked again.') : 'This activity is not passed yet. To try again, press Restart activity, then Check again.') + (w.lastHtml || '')); return; }
     var fn = (PAGE.checks || {})[a.id];
     var v = fn ? fn(a) : { pass: false, notes: [] };
     var list = '<ul>' + v.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>';
@@ -926,7 +1003,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     s.attempts += 1; reflect(i);
     if (v.pass) { w.lastHtml = '<div class="pep-callout pep-callout--success">' + verdict('ok', 'Record complete') + list + '</div>'; w.passed = editorOf(i) ? editorOf(i).value : undefined; settle(i, 1, w.lastHtml); }
     else if (s.attempts < 2) feedback(i, '<div class="pep-callout pep-callout--danger">' + verdict('no', 'Not yet \u2014 one more check before the explanation appears') + list + '</div>');
-    else { w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice and settled, not complete yet') + list + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + RETRY + '</div>'; settle(i, 0, w.lastHtml); }
+    else { w.lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Checked twice, not complete yet') + list + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + RETRY + '</div>'; settle(i, 0, w.lastHtml); }
   }
   /* A real edit after a pass (typing, pasting or Reset code) withdraws that pass; identical bytes, and on editor pages
      a change only to comments or spacing (the same tokens as the passing code), change nothing. */
@@ -937,7 +1014,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     var keep = s.canContinue;
     state[i] = freshState(); state[i].canContinue = keep; w.passed = undefined; w.lastHtml = '';
     reflect(i);
-    feedback(i, '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Edited after passing \u2014 check again to earn credit') + '<p>The code changed after it passed, so that pass no longer counts and this activity is not done. Press Check when your new version is ready; you have two fresh checks.</p></div>');
+    feedback(i, '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Edited after passing \u2014 check again to pass it') + '<p>The code changed after it passed, so that pass no longer counts and this activity is not done. Press Check when your new version is ready; you have two fresh checks.</p></div>');
     render(current);
   }
 
@@ -1023,7 +1100,7 @@ window.PEP_PAGE = {"correct":{"activity-1":"d","activity-2":"b","activity-3":"c"
     var kind = a.getAttribute('data-kind');
     var ta = editorOf(i); if (ta && kind === 'form') ta.addEventListener('input', function () { invalidate(i); });
     if (check) check.addEventListener('click', function () { if (kind === 'code') checkCode(i); else if (kind === 'form') checkForm(i); else checkChoice(i); });
-    if (reveal) reveal.addEventListener('click', function () { if (kind === 'code') revealCode(i); else if (kind === 'form') { var s = state[i]; if (s.settled) { feedback(i, verdict('info', 'This activity is already settled.') + (widgets[i].lastHtml || '')); return; } widgets[i].lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown — settled without a grade') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + (a.querySelector('.pep-editor__input, .pep-tracer') ? RETRY : '') + '</div>'; settle(i, 0, widgets[i].lastHtml); } else revealChoice(i); });
+    if (reveal) reveal.addEventListener('click', function () { if (kind === 'code') revealCode(i); else if (kind === 'form') { var s = state[i]; if (s.settled) { feedback(i, verdict('info', 'This activity is already finished.') + (widgets[i].lastHtml || '')); return; } widgets[i].lastHtml = '<div class="pep-callout pep-callout--warning">' + verdict('info', 'Explanation shown') + '<p>' + ((PAGE.explain || {})[a.id] || '') + '</p>' + (a.querySelector('.pep-editor__input, .pep-tracer') ? RETRY : '') + '</div>'; settle(i, 0, widgets[i].lastHtml); } else revealChoice(i); });
     reflect(i);
   });
   restartBtn.addEventListener('click', function () {

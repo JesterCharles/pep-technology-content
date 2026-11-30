@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-skua (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-course-review/python-review-pipeline-and-service/artifact.html",
+  "reviewedSha256": "b6075adf12bf7b6201542fa211880a3146174c2bbac87721e2ff486677ccae34",
+  "artifactHashes": {
+    "artifact.html": "b6075adf12bf7b6201542fa211880a3146174c2bbac87721e2ff486677ccae34",
+    "artifact.md": "4777f7978849dc9a2e175116b91d9e2a3ed2f0111e5f7610c5e28b893079ccf9"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-RPS-01",
+      "severity": "low",
+      "location": {
+        "file": "python/python-course-review/python-review-pipeline-and-service/artifact.html",
+        "selector": "label[for=a2-d] .pep-explain, plus the matching sentence in fieldset[data-static-alt] of activity-2"
+      },
+      "claim": "Technical precision: option D's explanation ends \"One with block around the batch makes it all or nothing, and executemany avoids a commit per row.\" `executemany` never commits. psycopg documents it only as \"Execute the same command with a sequence of input data.\" What avoids per-row commits is not calling `conn.commit()` in the loop. psycopg: \"by default, any database operation will start a new transaction. As a consequence, changes made by any cursor of the connection will not be visible until Connection.commit() is called, and will be discarded by Connection.rollback().\" The connection block then commits once: \"Thankfully, if you use the connection context, Psycopg will commit the connection at the end of the block (or roll it back if the block is exited with an exception):\". A loop of `cur.execute` inside the `with` block would be all-or-nothing too. The preceding clause gives the true cause, so a learner is unlikely to write wrong code, but the sentence links `executemany` to transaction behaviour. Low. Not executed: no PostgreSQL server here, so this rests on the psycopg docs.",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/api/cursors.html",
+          "section": "Cursor classes: Cursor.executemany",
+          "retrievedAt": "2026-11-30T15:10:33Z",
+          "textSha256": "1bca277a5274d2bd3be036a432fa0550abc46c1a0381f58391fed1e1549d2904"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+          "section": "Transactions management (introduction)",
+          "retrievedAt": "2026-11-30T15:10:33Z",
+          "textSha256": "8bb6b44d7f527f75d1e66308f22f0738b847c6ece845c7836953a0047f99fe36"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+          "section": "Transactions management: connection context",
+          "retrievedAt": "2026-11-30T15:10:33Z",
+          "textSha256": "db25ed8439f3c71a09cbee3714235c24aec073aebf40e7dd22a81099ea5291be"
+        }
+      ],
+      "recommendation": "Replace the last clause with \"...makes it all or nothing, because nothing is committed until the block ends.\" (or \"...and executemany sends every row in one call\"). Mirror the change in data-static-alt and artifact.md.",
+      "reviewedSha256": "b6075adf12bf7b6201542fa211880a3146174c2bbac87721e2ff486677ccae34"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-course-review/python-review-pipeline-and-service/critic-sme.json",
+    "items": []
+  }
+}
