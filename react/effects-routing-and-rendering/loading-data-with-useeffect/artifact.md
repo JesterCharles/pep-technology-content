@@ -10,7 +10,7 @@
 
 Most screens load data from a server with `fetch`, as in the HTML, CSS and JavaScript course. In React, that code goes in an Effect: a function you pass to `useEffect`. Effects are new here, so guess; Activity 2 explains.
 
-An Effect runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering must stay pure, so fetching belongs in an Effect or an event handler, not in the render itself.
+An Effect runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering should only work out what to show, never change anything outside the component, so fetching belongs in an Effect or an event handler, not in the render itself.
 
 The dependency array says when to re-run:
 
@@ -22,7 +22,7 @@ List every prop or state value the Effect reads.
 
 Responses can arrive out of order. If you open user 1 and quickly switch to user 2, a slow response for user 1 can land last and overwrite the screen.
 
-An Effect can return a cleanup function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result, as below, or to cancel it with an `AbortController` (a browser object whose `abort()` stops a fetch):
+An Effect can return a cleanup function. React runs it before the next Effect run and when the component leaves the screen (unmounts). Use it to ignore a stale result, as below, or to cancel it with an `AbortController` (a browser object whose `abort()` stops a fetch):
 
 ```
 let ignore = false;
@@ -42,7 +42,7 @@ useEffect(() => {
 }, [query]);
 ```
 
-The first render happens before any data exists, so show something sensible, such as `Loading`. This practice editor uses a fake `fetch`, so nothing leaves your browser; an `AbortController` cleanup works too. It does not run Effects twice the way Strict Mode does (Activity 5).
+The first render happens before any data exists, so show something sensible, such as `Loading`. This practice editor uses a fake `fetch`, so nothing leaves your browser; an `AbortController` cleanup works too.
 
 In development, Strict Mode (turned on by wrapping the app in `<StrictMode>`) mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.
 

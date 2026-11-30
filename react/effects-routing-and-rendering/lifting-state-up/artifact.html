@@ -356,7 +356,7 @@ body{background:#FFF}
 <h2 id="activity-2-title" tabindex="-1">Compare local and lifted state</h2>
 <div data-pep-teaching><p>When two components must stay in sync, <strong>lift the state up</strong>: remove it from both, keep it in their <strong>closest common parent</strong>, and pass it down as props.</p>
 <p>The parent becomes the single owner. Each child receives what to show, and calls a function prop to ask for a change:</p>
-<pre class="pep-code"><code>&lt;Panel isActive={active === 0} onShow={() =&gt; setActive(0)} /&gt;</code></pre><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>Two siblings each keep their own note of who has the car, and the notes soon disagree. A single note on the fridge, kept by a parent, ends the arguments.</p><p data-pep-anecdote-map>One owner above both means one answer they can both read.</p></div></details></div>
+<pre class="pep-code"><code>&lt;Tab isCurrent={tab === 0} onPick={() =&gt; setTab(0)} /&gt;</code></pre><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>Two siblings each keep their own note of who has the car, and the notes soon disagree. A single note on the fridge, kept by a parent, ends the arguments.</p><p data-pep-anecdote-map>One owner above both means one answer they can both read.</p></div></details></div>
 <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Should this state stay in the component, or move up to a parent?</p><p data-pep-fit-good><strong>Use it when:</strong> Two or more components need the same value, or one must change what another shows.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Only one component uses the value; keep it local with <code>useState</code> in that component, so its updates re-render only that part.</p><p data-pep-fit-work><strong>At work:</strong> Tickets such as "opening one filter should close the others" or "the cart badge must match the cart page" usually mean lifting state to a shared parent.</p><p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask how two sibling components can share data, or ask you to lift state in a small component like the accordion in Activity 3.</p></section>
 <section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>The final design is lifted state.</li><li>Opening one panel closes the other, and the second panel is open at the end.</li></ul></section>
 </div></div></div>
@@ -562,7 +562,7 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+(function|const|let)/gm, '$1');
+  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -596,7 +596,8 @@ window.PEP_KIT = (() => {
     };
     let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), ...env };
+    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
     const params = ['__K', ...Object.keys(scope)];
@@ -824,8 +825,6 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["That needs th
         try { app = kit.app(code, ['Accordion', 'Panel']); } catch (e) { return kit.compileError(e); }
         if (!app.exports.Accordion) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep the Accordion function.' }] };
         const problems = [];
-        const panelSrc = /function\s+Panel[\s\S]*?\n\}/.exec(code)?.[0] || '';
-        if (/useState\s*\(/.test(panelSrc)) problems.push({ kind: 'error', msg: 'Panel still has its own state. Lift it to Accordion.' });
         try {
           app.mount(preview, app.el(app.exports.Accordion, {}));
           const texts = () => [...preview.querySelectorAll('section')].map(s => (s.querySelector('p') ? 'open' : 'closed')).join(', ');
@@ -838,7 +837,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:1,confidence:false,why:["That needs th
           if (btn && after !== 'closed, open') problems.push({ kind: 'error', msg: `After clicking the closed panel's button, it reads: ${after}. The click should call onShow, which sets activeIndex to that panel's index.` });
           app.warnings.forEach(msg => problems.push({ kind: 'error', msg }));
           return { ok: !problems.length, problems, output: `Start: ${start}\nAfter click: ${after}` };
-        } catch (e) { return kit.compileError(e); }
+        } catch (e) { if (e instanceof RangeError || /too much recursion|call stack|looped too many times/i.test(e.message)) return { ok: false, incomplete: true, problems: [{ kind: 'error', msg: 'State was set while rendering, so every render started another. If onClick calls onShow with parentheses, pass the function itself instead, so it runs only on click.' }] }; return kit.compileError(e); }
       }},
 {kind:'choice',key:0,confidence:true,why:["items is the source of truth, and the total can never disagree with it when it is computed.","That adds an extra render and more code to keep a copy in step. Computing it is simpler.","That just moves the duplicate. It can still fall out of step.","A sum cannot hold the items. items must remain the source of truth."]}];
 (() => {

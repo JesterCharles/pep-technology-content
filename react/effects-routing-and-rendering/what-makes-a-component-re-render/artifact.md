@@ -15,7 +15,7 @@ So far, two things cause a re-render:
 - A state update in the component.
 - Its parent re-rendering, which by default re-renders every child below it.
 
-A render flows down the tree from the component that updated. Parents and siblings of that component are not affected.
+A render flows down the component tree (which components sit inside which) from the component that updated. Parents and siblings of that component are not affected.
 
 Rendering means React calling your component function to find out what the screen should look like. It is just computing.
 
@@ -43,9 +43,9 @@ Next step: See which counts change and which stay put. Then find where each of t
 
 Without JavaScript the tree cannot run. On paper: App contains Header and Counter, and Counter contains Display. List which components render after a state update in Counter, and after a state update in App.
 
-Where to act: The "Last update" panel.
+Where to act: The list and the "Last update" line.
 
-Next step: Function calls and DOM changes are counted separately there. Only an item whose output differs from last time needs a DOM change.
+Next step: That line counts function calls only. Only an item whose output differs from last time needs a DOM change.
 
 Without JavaScript the lab cannot run. On paper, a list has five items and only the Count item shows changing data. After one update, say how many item functions run, and how many DOM nodes change. Explain the difference in one sentence.
 

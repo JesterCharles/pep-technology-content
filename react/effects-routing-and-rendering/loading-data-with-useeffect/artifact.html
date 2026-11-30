@@ -354,7 +354,7 @@ body{background:#FFF}
 <div class="pep-regions pep-regions--path">
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
 <h2 id="activity-2-title" tabindex="-1">Choose when a data Effect runs again</h2>
-<div data-pep-teaching><p>An <strong>Effect</strong> runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering must stay pure, so fetching belongs in an Effect or an event handler, not in the render itself.</p>
+<div data-pep-teaching><p>An <strong>Effect</strong> runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering should only work out what to show, never change anything outside the component, so fetching belongs in an Effect or an event handler, not in the render itself.</p>
 <p>The <strong>dependency array</strong> says when to re-run:</p>
 <ul><li>No array: after every render.</li><li><code>[]</code>: only once, after the component first appears on screen. React calls that first appearance <strong>mounting</strong>.</li><li><code>[userId]</code>: after mount, and whenever <code>userId</code> changes.</li></ul>
 <p>List every prop or state value the Effect reads.</p><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A pharmacist checks a prescription whenever the patient or the dose changes, not each time someone walks past the counter.</p><p data-pep-anecdote-map>The array names the only changes that should cause the work to run again.</p></div></details></div>
@@ -380,7 +380,7 @@ body{background:#FFF}
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
 <h2 id="activity-3-title" tabindex="-1">Stop an old response replacing the screen</h2>
 <div data-pep-teaching><p>Responses can arrive out of order. If you open user 1 and quickly switch to user 2, a slow response for user 1 can land last and overwrite the screen.</p>
-<p>An Effect can return a <strong>cleanup</strong> function. React runs it before the next Effect run and on unmount. Use it to ignore a stale result, as below, or to cancel it with an <code>AbortController</code> (a browser object whose <code>abort()</code> stops a fetch):</p>
+<p>An Effect can return a <strong>cleanup</strong> function. React runs it before the next Effect run and when the component leaves the screen (unmounts). Use it to ignore a stale result, as below, or to cancel it with an <code>AbortController</code> (a browser object whose <code>abort()</code> stops a fetch):</p>
 <pre class="pep-code"><code>let ignore = false;
 fetchUser(id).then(u =&gt; { if (!ignore) setUser(u); });
 return () =&gt; { ignore = true; };</code></pre></div>
@@ -413,7 +413,7 @@ return () =&gt; { ignore = true; };</code></pre></div>
     .then(data =&gt; { if (!ignore) setResults(data); });
   return () =&gt; { ignore = true; };
 }, [query]);</code></pre>
-<p>The first render happens before any data exists, so show something sensible, such as <code>Loading</code>. This practice editor uses a fake <code>fetch</code>, so nothing leaves your browser; an <code>AbortController</code> cleanup works too. It does not run Effects twice the way Strict Mode does (Activity 5).</p></div>
+<p>The first render happens before any data exists, so show something sensible, such as <code>Loading</code>. This practice editor uses a fake <code>fetch</code>, so nothing leaves your browser; an <code>AbortController</code> cleanup works too.</p></div>
 <section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>It fetches once per <code>userId</code> and re-fetches when <code>userId</code> changes.</li><li>A late response for the old <code>userId</code> does not overwrite the new user's name.</li><li>It shows <code>Loading</code> before data arrives.</li></ul></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
@@ -573,7 +573,7 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+(function|const|let)/gm, '$1');
+  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -607,7 +607,8 @@ window.PEP_KIT = (() => {
     };
     let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), ...env };
+    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
     const params = ['__K', ...Object.keys(scope)];
@@ -883,7 +884,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["The array is 
           else if (!/\/api\/users\/1$/.test(fetchFake.calls[0].url)) problems.push({ kind: 'error', msg: `The first request went to ${fetchFake.calls[0].url}. Build the URL from /api/users/ and the userId prop.` });
           setId(2);
           await tick();
-          if (!fetchFake.calls.some(c => /\/api\/users\/2$/.test(c.url))) problems.push({ kind: 'error', msg: 'Changing userId did not send a new request. Check the dependency array.' });
+          if (!fetchFake.calls.some(c => /\/api\/users\/2$/.test(c.url))) { if (callsAtMount && /\/api\/users\/1$/.test(fetchFake.calls[0].url)) problems.push({ kind: 'error', msg: 'Changing userId did not send a new request. Check the dependency array.' }); return { ok: false, problems, output: `Requests: ${fetchFake.calls.map(c => c.url).join(', ') || 'none'}` }; }
           release['2']?.(); await tick(); await tick();
           const afterTwo = app.text();
           release['1']?.(); await tick(); await tick();
@@ -892,7 +893,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["The array is 
           if (end !== 'Grace') problems.push({ kind: 'error', msg: `The late response for user 1 overwrote the screen: "${end}". Return a cleanup that marks the old request as stale, as in Activity 3.` });
           if (fetchFake.calls.length > 2) problems.push({ kind: 'error', msg: `${fetchFake.calls.length} requests were sent where 2 were needed. Check the dependency array.` });
           return { ok: !problems.length, problems, output: `Requests: ${fetchFake.calls.map(c => c.url).join(', ') || 'none'}\nFinal text: ${end}` };
-        } catch (e) { return kit.compileError(e); }
+        } catch (e) { if (e instanceof TypeError && /cleanup is not a function/.test(e.message)) return { ok: false, incomplete: true, problems: [{ kind: 'error', msg: 'The function passed to useEffect returned a promise instead of a cleanup function: it is async, or it is an arrow without braces that returns the fetch chain. Give it a plain body with braces, call any async work from inside it, and return the cleanup.' }] }; return kit.compileError(e); }
       }},
 {kind:'choice',key:1,confidence:true,why:["Strict Mode double-invocation does not happen in production. A flag would just hide a missing cleanup.","The extra mount and cleanup cycle is deliberate, and it only happens in development.","That would make the Effect run after every render, which is much worse.","It is documented behavior, not a bug."]}];
 (() => {

@@ -3,7 +3,7 @@
 ## Objectives
 
 - Model a request as loading, success and error states and render a distinct screen for each
-- Treat a non-2xx response as an error by checking response.ok, because fetch does not reject merely because the server returned a non-2xx HTTP status; handle aborted and malformed requests separately
+- Treat a response whose status is outside 200 to 299 as an error by checking response.ok, because fetch does not reject just because the server returned an error status; handle aborted requests and malformed (non-JSON) responses separately
 - Show an empty result differently from an error
 
 ## Teaching
@@ -29,7 +29,7 @@ try {
 
 An abort is not an error to show the user: it means you cancelled the request because a newer one took over.
 
-The mental model: the request has a status, and the screen is a function of that status. Rendering is then one branch per state, with no overlapping flags that could say loading and error at the same time.
+The mental model: the request has a status, and the screen is a function of that status. Keep it in one state value, such as `useState('loading')`, set it to `'success'`, `'empty'` or `'error'`, and render one branch for each value.
 
 ## Recap
 
@@ -67,7 +67,7 @@ Next step: Every remaining failure lands here. Tell the cancellation apart by th
 
 Without JavaScript the editor cannot run. Starter: load awaits fetch and json and always returns success. On paper, add the status check, the length check and a try and catch that separates an abort from other failures. Check against the shape in the teaching text. When scripted, the function is run against a fake fetch.
 
-Static version: a search returning status 200 with an empty list currently displays an error. Compare an empty-result message, keeping the error, keeping the spinner, and retrying. Choose using the three states in Activity 2.
+Static version: a component keeps isLoading, hasError and data as separate state values and sometimes shows a spinner and an error together. Compare one status value, resetting isLoading where the error is set, hiding the spinner with CSS, and adding an isDone flag. Choose using the mental model above.
 
 ```
 // Each outcome (left) leads to its own screen (right):
@@ -103,4 +103,4 @@ Without JavaScript the editor cannot run. Starter: load awaits fetch and json an
 
 ### mcq
 
-Static version: a search returning status 200 with an empty list currently displays an error. Compare an empty-result message, keeping the error, keeping the spinner, and retrying. Choose using the three states in Activity 2.
+Static version: a component keeps isLoading, hasError and data as separate state values and sometimes shows a spinner and an error together. Compare one status value, resetting isLoading where the error is set, hiding the spinner with CSS, and adding an isDone flag. Choose using the mental model above.

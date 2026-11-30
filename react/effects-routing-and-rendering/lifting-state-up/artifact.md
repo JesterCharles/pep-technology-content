@@ -15,7 +15,7 @@ When two components must stay in sync, lift the state up: remove it from both, k
 The parent becomes the single owner. Each child receives what to show, and calls a function prop to ask for a change:
 
 ```
-<Panel isActive={active === 0} onShow={() => setActive(0)} />
+<Tab isCurrent={tab === 0} onPick={() => setTab(0)} />
 ```
 
 A child cannot change its parent's state directly. The parent passes an event handler prop, and the child calls it.

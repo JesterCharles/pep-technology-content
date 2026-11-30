@@ -13,7 +13,7 @@ gaps:
   - "o1: a layout route with Outlet is not covered"
   - "o3: the catch-all route is covered by the alternate"
 cautions:
-  - Codevolution React Router tutorial, published 2022-01-19 for React Router 6, which imports from react-router-dom; the page uses React Router 7, which imports the same components and hooks from react-router
+  - Codevolution React Router tutorial, published 2022-01-19 for React Router 6, which imports from react-router-dom; the page uses React Router 8 (declarative mode), which imports the same components and hooks from react-router
   - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end
 alternates:
   - title: React Router Tutorial - 7 - No Match Route (Codevolution)
@@ -51,7 +51,7 @@ Per the chapter markers on its YouTube watch page, its description and its capti
 
 ## Cautions
 
-- Codevolution React Router tutorial, published 2022-01-19 for React Router 6, which imports from react-router-dom; the page uses React Router 7, which imports the same components and hooks from react-router.
+- Codevolution React Router tutorial, published 2022-01-19 for React Router 6, which imports from react-router-dom; the page uses React Router 8 (declarative mode), which imports the same components and hooks from react-router.
 - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end.
 
 ## Alternates

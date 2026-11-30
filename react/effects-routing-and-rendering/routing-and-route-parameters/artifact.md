@@ -31,7 +31,7 @@ function Shell() {
 
 An `index` route is the default child at the parent's own URL. A child's path is usually written relative to its parent, with no leading slash. Read the value in the child: `const { name } = useParams();`
 
-Two details cause most route bugs. A parent with children must render an `Outlet`, or the children have nowhere to appear. And params are strings, so `id === 42` is false when `id` is `"42"`; convert first with `Number(id)`.
+Two details cause most route bugs. A parent with children must render an `Outlet`, or the children have nowhere to appear. The other is the kind of value `useParams()` gives you, which you checked in Activity 2.
 
 ## Recap
 
@@ -81,7 +81,7 @@ Official sources checked on 30 November 2026:
 - reactrouter.com/start/declarative/routing: Configuring Routes; Nested Routes; Layout Routes; Dynamic Segments; Splats
 - reactrouter.com/start/declarative/url-values: Route Params
 - reactrouter.com/start/modes: Declarative; API + Mode Availability Table
-- registry.npmjs.org/react-router/latest: version 8.4.0 (npm registry metadata)
+- registry.npmjs.org/react-router/latest: version 8.5.3 on 30 November 2026 (npm registry metadata); the course baseline is React Router 8.4.0, and the declarative-mode APIs on this page are unchanged in 8.x
 
 ## Static interaction alternatives
 

@@ -8,9 +8,9 @@
 
 ## Teaching
 
-When two components need the same logic that uses state (stateful logic), you can pull it into a function of your own. Custom Hooks are new here, so guess; Activity 2 explains.
+When two components need the same logic that uses state (stateful logic), you can pull it into a function of your own. React calls its built-in functions that start with `use`, such as `useState`, Hooks. Custom Hooks are new here, so guess; Activity 2 explains.
 
-A custom Hook is a function whose name starts with `use` and which calls other Hooks. It lets you reuse stateful logic instead of repeating it.
+A custom Hook is your own function whose name starts with `use` followed by a capital letter, such as `useOnlineStatus` below, and which calls other Hooks. It lets you reuse stateful logic instead of repeating it.
 
 ```
 function useOnlineStatus() {
@@ -42,7 +42,7 @@ Only make a Hook if it calls Hooks. A helper that just transforms its inputs sho
 
 ## Recap
 
-A custom Hook is a function whose name starts with `use` and which calls other Hooks, letting components reuse stateful logic. Each component that calls it gets its own independent state, so a Hook shares logic and not values. If a helper calls no Hooks, keep it a plain function.
+A custom Hook is a function whose name starts with `use` followed by a capital letter and which calls other Hooks, letting components reuse stateful logic. Each component that calls it gets its own independent state, so a Hook shares logic and not values. If a helper calls no Hooks, keep it a plain function.
 
 ## Cheat sheet
 
@@ -70,7 +70,7 @@ Next step: Replace the repeated state with a call to your Hook, passing the righ
 
 Without JavaScript the editor cannot run. Starter: Bulb and Fan each repeat a useState and a toggle. On paper, write useToggle(initial) to hold that logic and rewrite both components to call it. Compare with the useCounter example.
 
-Static version: compare a price formatter, a data loader using useState and useEffect, a window width tracker using useState and useEffect, and a form field holder using useState. Decide which one calls no Hooks.
+Static version: compare a helper that loads a user's orders when the page opens, one that keeps the window width up to date, one that formats a price as a currency string, and one that remembers whether a menu is open. Decide which one needs no state and no Effect, so calls no Hooks.
 
 ```
 function useStepper(start = 1) {
@@ -104,4 +104,4 @@ Without JavaScript the editor cannot run. Starter: Bulb and Fan each repeat a us
 
 ### mcq
 
-Static version: compare a price formatter, a data loader using useState and useEffect, a window width tracker using useState and useEffect, and a form field holder using useState. Decide which one calls no Hooks.
+Static version: compare a helper that loads a user's orders when the page opens, one that keeps the window width up to date, one that formats a price as a currency string, and one that remembers whether a menu is open. Decide which one needs no state and no Effect, so calls no Hooks.
