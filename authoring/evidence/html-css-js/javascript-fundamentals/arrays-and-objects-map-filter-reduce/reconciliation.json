@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "author": "C2 page author (Claude session, html-css-js sweep)",
+  "decidedBy": "Stilt (independent non-author reconciler, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html",
+  "reviewedSha256": "3f0d1c13d1a411fa7d9786fc531b90c59344e930c6621b890344ef031ea44b08",
+  "decisions": [
+    {
+      "findingId": "C2-SME-arr-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] Real false reason (contract §5 rule 1, E7): reproduced with variants.mjs; `console.log(cart.slice(-1)[0].price);` gets \"Almost: ... the last line uses a fixed index\", and so does `[...cart].pop().price`. Both are correct and keep working as the cart grows. The engine (line 1515) has no unsupported verdict for a check result, so the compliant option is to pass correct code and keep the near-miss for the real misconception, a fixed index. Fix (script only): in PEP_FN.a2.check replace `if (/\\.at\\(\\s*-\\s*1\\s*\\)/.test(r.sources['cart.js'])) return { ok: true, msg: 'You built an array of objects and read from it, and `at(-1)` keeps finding the last item as the cart grows.' }; v.near = true; v.msg = 'Your output is right, but the last line uses a fixed index. ...';` with `if (!/\\bcart\\s*\\[\\s*2\\s*\\]/.test(r.sources['cart.js'])) return { ok: true, msg: 'You built an array of objects and read from it, and reading the last item from the end keeps working as the cart grows.' }; v.near = true; v.msg = 'Your output is right, but the last item is read with a fixed index. Read it through `cart.length` so it still works when the cart grows.';`. Cases run on a patched copy, all as expected: pass `cart[cart.length - 1].price`, `cart.at(-1).price`, `cart.slice(-1)[0].price`, `[...cart].pop().price`, `const last = cart[cart.length - 1]; console.log(last.price)`, `cart[cart.length-1][\"price\"]`; near `cart[2].price` (core misconception), `cart[2][\"price\"]`, `const last = cart[2]; console.log(last.price)`; fail `cart[cart.length].price` (past-the-end message). Known limits after the change: `console.log(2)`, `cart[3 - 1].price` and an index held in a variable pass.",
+      "file": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-arr-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] Low, real provenance gap. Fix: set sectionsUsed for https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at to [\"MDN: Array.prototype.at() (a negative index counts back from the end, so at(-1) is the last item); backs activity 2's success message that at(-1) keeps finding the last item as the cart grows\"] and let `finalize --sources` fill retrievedAt, status and sha256. No learner text change.",
+      "file": "authoring/evidence/html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/sources.json"
+    },
+    {
+      "findingId": "C2-SME-arr-03",
+      "decision": "accept",
+      "file": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html",
+      "rationale": "[C2 loop 1, 99e0e710] Real false reason (contract §5 rule 1, E7), introduced by the round-1 C2-SME-arr-01 fix: reproduced with variants.mjs on the current bytes, where `cart[2] = { name: \"Pen\", price: 2, qty: 5 };` followed by `console.log(cart.at(-1).price);` (and the same with `cart.slice(-1)[0].price`) gets \"Almost: ... the last item is read with a fixed index\", although the last item is read from the end. Fix (script only, PEP_FN.a2.check): replace the test `if (!/\\bcart\\s*\\[\\s*2\\s*\\]/.test(r.sources['cart.js']))` with `if (!/\\bcart\\s*\\[\\s*2\\s*\\]\\s*(?:\\?\\.|\\.|\\[)/.test(r.sources['cart.js']))`, which matches a fixed index only when a property is read from it (`.`, `?.` or `[`), so an assignment `cart[2] = ...` no longer triggers it; the near message and the success message stay as they are. Cases run on a patched copy of the current bytes, all as expected: pass `cart[cart.length - 1].price`, `cart.at(-1).price`, `cart.slice(-1)[0].price`, `[...cart].pop().price`, `const last = cart[cart.length - 1]; console.log(last.price)`, `cart[cart.length-1][\"price\"]`, and `cart[2] = {...}` followed by `cart.at(-1).price` or `cart.slice(-1)[0].price`; near `cart[2].price` (core misconception), `cart[2][\"price\"]`, `cart[2]?.price`, and `cart[2] = {...}` followed by `cart[2].price`; fail `cart[cart.length].price` (past-the-end message). Known limits after the change (html-artifact-contract.md §5 rule 4): `const last = cart[2]; console.log(last.price)` now passes, joining `console.log(2)`, `cart[3 - 1].price` and an index held in a variable. Scratch harness: SC/stilt-jsf-work/patch-arr3.cjs and arr3.json."
+    }
+  ]
+}

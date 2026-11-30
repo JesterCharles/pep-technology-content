@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Avocet (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
+  "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86",
+  "artifactHashes": {
+    "artifact.html": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86",
+    "artifact.gift": "f0ca3ee0269458fb79acc508b213e19b1352a08ba10c8ec10d5efbca33a6d350"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-jj-01",
+      "severity": "high",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
+        "line": 927
+      },
+      "claim": "E7 (★) / contract §5 rule 1 (no invented error for a command the real tool accepts): in activity 4 (practice terminal; window.PEP_FN.a4.run, lines 913-931), two valid ways of running the file get a false 'file not found'. `node ./hello.js` prints \"Error: Cannot find module '/home/you/./hello.js'\" with the note \"Node could not find that file. Use `ls` to see the names.\", and `node hello` prints \"Cannot find module '/home/you/hello'\". Real Node.js runs both (checked locally on Node v22.21.0: `node ./hello.js` and `node hello` each printed the file's output and exited 0). The `./` form is a habit learners bring from the Git and Linux course, and the note tells them the file does not exist when it does. Cause, from reading the check code: `run()` matches only the exact strings `node hello.js` and `node broken.js` (line 921 and the next branch), then sends every other `node <x>` to the not-found branch on line 927. `cat ./hello.js` likewise gets 'cat: not available in this practice terminal', which is untrue. The engine trims the input before `run()` (setupTerminal), so trailing spaces are not affected. Basis: the check code plus the local Node run; variants.mjs cannot drive the terminal.",
+      "evidence": [],
+      "recommendation": "Normalise the command before matching, with no new learner text. In `run`, after collapsing spaces, strip a leading `./` from the file argument for both `node` and `cat`, and accept a missing `.js` for `node` only. For example: `const c = cmd.replace(/\\s+/g, ' ').replace(/ \\.\\//g, ' ').replace(/^node (hello|broken)$/, 'node $1.js');`. Do not add the extensionless rule for `cat`, because real `cat hello` fails. Keep the not-found branch for names that really do not exist.",
+      "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86"
+    },
+    {
+      "id": "C2-EDU-jj-02",
+      "severity": "medium",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
+        "selector": "#activity-2 [data-pep-fit-work]"
+      },
+      "claim": "DESIGN.md On the job (path anatomy), career rows contain no activity answer (A1/A2): the At work row, \"Java back ends often use 64-bit `long` IDs. If one shows up slightly wrong in the browser, check whether it passed through a `Number`\", is activity 5's ticket and its diagnosis in one sentence. Activity 5 then asks why an order ID from a Java service prints one lower in a Node.js script, and its correct option is the same diagnosis. The activity 2 teaching states the precision rule, so the activity stays answerable from teaching; the problem is that the career row also does the transfer step the graded activity is meant to test. The same text is mirrored in topic.json `career.atWork`.",
+      "evidence": [],
+      "recommendation": "Keep a team situation and drop the diagnosis. The row gets shorter, so timing goes down. For example: \"At work: Java back ends often use 64-bit `long` IDs, so API reviews with the back-end team decide how those IDs travel in JSON.\" Mirror it in topic.json `career.atWork`. The interview row can keep pointing to activity 5.",
+      "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86"
+    }
+  ]
+}

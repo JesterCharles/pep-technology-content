@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Turnstone (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html",
+  "reviewedSha256": "b5e3d0ec58c2c131a6b0b9b0880267e47c56c2ec50512487d025d120eed6125f",
+  "artifactHashes": {
+    "artifact.html": "b5e3d0ec58c2c131a6b0b9b0880267e47c56c2ec50512487d025d120eed6125f",
+    "artifact.gift": "097b273eafa17f2d6de2d795d8d58c0a848ba3a7e700bab53643facb413d9f56",
+    "video-artifact.md": "a05190836d36602bf2a72895313efef01339508b664941fd48e18b5541becd17"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-arr-03",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html",
+        "line": 930
+      },
+      "claim": "E7 rule 2 (false reason, new in loop 1, uncommon form): the new near-miss test looks for `cart[2]` anywhere in cart.js. A learner who adds the Pen with `cart[2] = { name: \"Pen\", price: 2, qty: 5 };` and then reads the last item with `cart.at(-1).price` (valid: at(-1) counts back from the end) now gets \"Almost: Your output is right, but the last item is read with a fixed index.\" The last item is not read with a fixed index. Before loop 1 this input passed. Low because adding by index assignment is uncommon next to editing the literal or `push`.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at",
+          "section": "Array.prototype.at() summary",
+          "retrievedAt": "2026-11-30T19:51:05Z",
+          "textSha256": "58032aedd5f065a1a99604d66a6c64e940231bd343cf13dc0a10a8e9dc2cad1a"
+        }
+      ],
+      "recommendation": "Match only a fixed index used for reading, for example `/\\bcart\\s*\\[\\s*2\\s*\\]\\s*(\\.|\\[)/` (a property access after the index) instead of any `cart[2]`. Re-run `cart[2].price` and `cart[2][\"price\"]` (must stay near-misses); `const last = cart[2]; console.log(last.price)` may become a known limit.",
+      "reviewedSha256": "b5e3d0ec58c2c131a6b0b9b0880267e47c56c2ec50512487d025d120eed6125f"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-arr-01",
+        "status": "resolved",
+        "file": "html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/artifact.html",
+        "reviewedSha256": "b5e3d0ec58c2c131a6b0b9b0880267e47c56c2ec50512487d025d120eed6125f",
+        "note": "`cart.slice(-1)[0].price` and `[...cart].pop().price` now pass with a true message; `cart[2].price` and `cart[2][\"price\"]` stay near-misses (\"the last item is read with a fixed index\"); `cart[cart.length].price` keeps the past-the-end message. One new edge with a false reason (index assignment of the Pen plus at(-1)) is filed as C2-SME-arr-03."
+      },
+      {
+        "findingId": "C2-SME-arr-02",
+        "status": "resolved",
+        "file": "authoring/evidence/html-css-js/javascript-fundamentals/arrays-and-objects-map-filter-reduce/sources.json",
+        "reviewedSha256": "4a2ca760a4f2a3664cb324ff6a9ff4244554ff16fd08b08abfc5ef1aaf55ee3b",
+        "note": "Array/at is now fetched (status 200, hash) with sectionsUsed naming the negative-index behaviour that backs the at(-1) message."
+      }
+    ]
+  }
+}
