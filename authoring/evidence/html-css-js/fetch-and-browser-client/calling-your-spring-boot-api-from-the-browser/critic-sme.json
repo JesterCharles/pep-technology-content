@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Whimbrel (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/fetch-and-browser-client/calling-your-spring-boot-api-from-the-browser/artifact.html",
+  "reviewedSha256": "01ae18572b9984043d73d1e7b40696fe2d02b0768ed55422ea7b8e6ad801c414",
+  "artifactHashes": {
+    "artifact.html": "01ae18572b9984043d73d1e7b40696fe2d02b0768ed55422ea7b8e6ad801c414",
+    "artifact.gift": "d30879b711f0a6a7a01fda35033e2db9b2aa1629e1213a8458cad19c88d223a3",
+    "video-artifact.md": "4a52e471a643a14ce1792e886336368f8c4eccb5747e5aa64cb970f54deebe69"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-calling-01",
+      "severity": "medium",
+      "location": {
+        "file": "html-css-js/fetch-and-browser-client/calling-your-spring-boot-api-from-the-browser/artifact.html",
+        "selector": "#activity-4 [data-pep-hint-step] (line 782), #activity-4 .pep-static (line 808), pep-data a4.settled"
+      },
+      "claim": "Technical consistency (D3; contradicts the prerequisite topic): activity 4's hint says 'Parse the body once, since both the 201 and 400 answers have JSON. Then branch on `res.status`.', the static alternative says 'Await the POST, and parse the JSON body once.' and the settled text says 'Parse once, then branch on `res.status`'. Parsing before branching means any non-JSON answer (for example a gateway's HTML 502, which the 'On anything else' branch exists for) makes `res.json()` reject with a SyntaxError before the 'Could not save' branch runs, so the generic message never shows and the error escapes. This is the bug the prerequisite topic handling-http-errors-and-problemdetail-responses teaches against (its activity 5 correct answer: 'Check `res.ok` and the content type before calling `res.json()`'; its recap: 'check the content type first because not every error body is JSON'). The practice server only returns JSON, so the checker passes either style (variants run: parse-once, parse-inside-branches and a switch all pass; adding the item without checking the status fails); the issue is the advice a learner carries to real code.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Response/json",
+          "section": "Exceptions: SyntaxError",
+          "retrievedAt": "2026-11-30T20:03:00Z",
+          "textSha256": "f7424853d83a9a6e1bc031c3a93c2949a570914faf609b0d862a1c1d3aff85bb"
+        }
+      ],
+      "recommendation": "Same length, no check change. Hint: 'Next step: Branch on `res.status` first. Parse the JSON only in the 201 and 400 branches; the last branch must not parse, because an outage page may not be JSON.' Static alternative: 'Await the POST. On status 201, parse the body, append a list item with the returned title and set the status to Saved. On 400, parse it and set the status to the detail field. Otherwise use Could not save, without parsing.' Settled text: 'Branch on `res.status` first, parse JSON only in the 201 and 400 branches, and write the outcome with `textContent`.'",
+      "reviewedSha256": "01ae18572b9984043d73d1e7b40696fe2d02b0768ed55422ea7b8e6ad801c414"
+    }
+  ]
+}

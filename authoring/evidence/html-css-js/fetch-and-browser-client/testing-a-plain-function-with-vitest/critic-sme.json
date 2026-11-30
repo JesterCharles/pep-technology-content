@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Whimbrel (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/fetch-and-browser-client/testing-a-plain-function-with-vitest/artifact.html",
+  "reviewedSha256": "4ba6852c43aca6ca152b997e9ef3aabe5be10f25c0dcebf2e7d721fb2bee4f34",
+  "artifactHashes": {
+    "artifact.html": "4ba6852c43aca6ca152b997e9ef3aabe5be10f25c0dcebf2e7d721fb2bee4f34",
+    "artifact.gift": "28b374247f70ebdb7ba49c3812c72237ef6336c3c400463219d9f96c5c633627",
+    "video-artifact.md": "fd6d7d9b1beb03ff04c3cabc2b365241a5b123da22a9a96856f7a6605c2814e4"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-vitest-01",
+      "severity": "medium",
+      "location": {
+        "file": "html-css-js/fetch-and-browser-client/testing-a-plain-function-with-vitest/artifact.html",
+        "selector": "window.PEP_FN.a2 check and setup (line 946; expect stub and __virtual.vitest)"
+      },
+      "claim": "E7 / html-artifact-contract section 5 ('A simulator never shows behavior the real tool would not show'; rule 2: a feature outside the supported subset is reported as unsupported, never failed with a false reason): in activity 2, the one free-form test, real-Vitest-valid tests outside the stub fail with a false reason. Run against the page's own check: `expect(formatPrice(5)).toMatch(\"$5.00\")` (real Vitest: 'toMatch asserts if a string matches a regular expression or a string') shows Output 'FAIL format.test.js > formats a whole number / TypeError: expect(...).toMatch is not a function / Tests 1 failed | 0 passed (1)' and feedback 'Not yet: Your test failed. Read the Expected and Received lines in Output.' (there are no Expected/Received lines), and it uses a try; `expect(formatPrice(5)).not.toBe(\"$5\")` gets the same verdict (\"Cannot read properties of undefined (reading 'toBe')\"); importing `describe` gives Not run with \"The requested module 'vitest' does not provide an export named 'describe'\", which is false for real Vitest. Plausibility for a learner following the teaching is low: the task says 'expect `formatPrice(5)` to be `\"$5.00\"`', the example and cheat sheet show only toBe/toEqual, and the supported note names 'test, it, expect, toBe, toEqual and toThrow'; activities 3 and 4 constrain the matcher, so only a2 is exposed. Hence medium, not high. Variants that pass as they should: toBe; it + toEqual; expression-bodied arrow with single quotes; function keyword + toStrictEqual. Core misconceptions fail as they should: no expect (call only); wrong expected value.",
+      "evidence": [
+        {
+          "url": "https://vitest.dev/api/expect",
+          "section": "toMatch",
+          "retrievedAt": "2026-11-30T20:02:30Z",
+          "textSha256": "b1e21b247cb0816a417219dabbd56db7e897a91f696ffb84dab0b1fe15a26f46"
+        }
+      ],
+      "recommendation": "Smallest fix inside the page's a2 setup/check, with no learner text added: (1) in the a2 check, before 'Your test failed', detect a missing matcher, e.g. if (tests.some((t) => !t.ok && t.error instanceof TypeError && /is not a function|reading 'to/.test(t.error.message))) return { ok: false, msg: 'That matcher is not supported in this practice runner. Use toBe, toEqual, toStrictEqual or toThrow.' }, giving it the engine's unsupported verdict if one is available; (2) add `describe: (name, fn) => fn()` to `__virtual.vitest` in the three setups so a describe wrapper runs. Rerun the variant set above.",
+      "reviewedSha256": "4ba6852c43aca6ca152b997e9ef3aabe5be10f25c0dcebf2e7d721fb2bee4f34"
+    },
+    {
+      "id": "C2-SME-vitest-02",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/fetch-and-browser-client/testing-a-plain-function-with-vitest/artifact.html",
+        "selector": "#activity-5 [data-pep-instructions] pre and .pep-task-steps (lines 854-876)"
+      },
+      "claim": "Simulator fidelity (D4/F5): activity 5 presents 'this output' a teammate saw from Vitest, but real Vitest prints a different message for toBe on deep-equal values. Vitest's generateToBeMessage keeps '// Object.is equality' on the AssertionError line and then appends 'If it should pass with deep equality, replace \"toBe\" with \"toStrictEqual\"', 'Expected: ...' and 'Received: serializes to the same string'. The page instead moves the comment onto its own (third) line of the block and shows a '- Expected / + Received' pair, while the task step says 'Read the failure, especially the comment on its second line.' The teaching (toBe is Object.is identity, use a deep matcher) is correct; only the shown output and the line reference are off. The activity 3 example ('- Expected: 12 / + Received: 11') is likewise simplified, which is acceptable for a practice-runner illustration.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/vitest-dev/vitest/v4.0.0/packages/expect/src/jest-utils.ts",
+          "section": "generateToBeMessage (Vitest v4.0.0 source)",
+          "retrievedAt": "2026-11-30T20:02:30Z",
+          "textSha256": "42b5bf7cdf429265fbfe6d1f96007ce46a4c3fb3dea7193a25aa3f06a15a7e4c"
+        }
+      ],
+      "recommendation": "Keep the block short but true: put '// Object.is equality' at the end of the AssertionError line (which also makes 'second line' correct) and either add Vitest's hint line or label the block as shortened. If the hint line is added, drop the two '- Expected / + Received' lines so the block does not grow.",
+      "reviewedSha256": "4ba6852c43aca6ca152b997e9ef3aabe5be10f25c0dcebf2e7d721fb2bee4f34"
+    }
+  ]
+}
