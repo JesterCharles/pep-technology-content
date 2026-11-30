@@ -699,7 +699,7 @@ listRecords()
 <h2 id="activity-3-title" tabindex="-1">Trace each answer from save to page</h2>
 <div data-pep-teaching>
 <p>Each response deserves a matching page update: 201 adds to the list, 400 shows what to fix, and 415 is a bug in your code. A rejected <code>fetch</code> means the server was unreachable.</p>
-<p>Use the Network panel when debugging: it shows what was really sent, whatever your code intended.</p>
+<p>Use the Network panel: it shows what was really sent, whatever your code intended.</p>
 
 </div>
 <section data-pep-where-fits aria-labelledby="on-the-job-3">
@@ -707,7 +707,7 @@ listRecords()
 <p data-pep-fit-decision><strong>Decision:</strong> Wait for the server's answer, or update the page straight away?</p>
 <p data-pep-fit-good><strong>Use it when:</strong> Wait for the 201 and show the returned record, which the server stored.</p>
 <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The action must feel instant, like a like button. Show the change first, and undo it if the request fails.</p>
-<p data-pep-fit-work><strong>At work:</strong> Reviewers check that every form answer, failures included, gives honest feedback.</p>
+<p data-pep-fit-work><strong>At work:</strong> Reviewers send back save forms that stay silent on a 400 or offline.</p>
 <p data-pep-fit-interview><strong>In interviews:</strong> “Walk me through a form submit, from the click to the database and back” is a favourite interview prompt.</p>
 </section>
 <section data-pep-activity-checks aria-labelledby="checks-3">
@@ -719,7 +719,7 @@ listRecords()
 <div id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
 <p class="pep-task-lead">Save a record four ways, and see each answer and the page update.</p>
-<ol class="pep-task-steps"><li>In the simulator below, press <strong>Save</strong> with the title as given, and see the record added.</li><li>Clear the <strong>Title field</strong> and save. Then restore a title, untick the header and save. Then tick <strong>The API server is switched off</strong> and save.</li><li>When you have seen all four outcomes, press <strong>Check what I covered</strong>.</li></ol>
+<ol class="pep-task-steps"><li>In the simulator below, press <strong>Save</strong> with the title as given, and see the record added.</li><li>Clear the <strong>Title field</strong> and save.</li><li>Restore a title, untick the header and save.</li><li>Tick <strong>The API server is switched off</strong> and save.</li><li>When you have seen all four outcomes, press <strong>Check what I covered</strong>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary>
 <div class="pep-hint__body">
@@ -779,7 +779,7 @@ else { /* generic message */ }</code></pre>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary>
 <div class="pep-hint__body">
 <p data-pep-hint-target><strong>Where to act:</strong> After the <code>await fetch</code> call.</p>
-<p data-pep-hint-step><strong>Next step:</strong> Parse the body once, since both the 201 and 400 answers have JSON. Then branch on <code>res.status</code>.</p>
+<p data-pep-hint-step><strong>Next step:</strong> Branch on <code>res.status</code> first. Parse the JSON only in the 201 and 400 branches; the last branch must not parse, because an error page from a proxy may not be JSON.</p>
 
 </div>
 </details>
@@ -805,7 +805,7 @@ save(&quot;Buy milk&quot;);</textarea></div>
 <div class="pep-editor__panel" role="tabpanel" id="a4-panel-output" data-panel="output" aria-labelledby="a4-tab-output" tabindex="0"></div>
 <div class="pep-editor__status" role="status" aria-live="polite">Ready. Nothing has run yet.</div>
 </div>
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>Await the POST, and parse the JSON body once. On status 201, append a list item with the returned title and set the status to Saved. On 400, set the status to the detail field. Otherwise use Could not save.</p></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>Await the POST. On status 201, parse the body, append a list item with the returned title and set the status to Saved. On 400, parse it and set the status to the detail field. Otherwise use Could not save, without parsing.</p></div>
 </div>
 <div class="pep-stage-wrap"><p class="pep-stage__label">Live preview: this box is the practice page your code changes</p><template><p id="status">Ready</p><ul id="records"></ul></template><div class="pep-stage" data-pep-stage aria-live="polite"></div></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
@@ -903,7 +903,7 @@ save(&quot;Buy milk&quot;);</code></pre><p>Supported in the practice editor: ord
 <div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">MDN: Using the Fetch API</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html" rel="noopener">Spring Framework: CORS</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html" rel="noopener">Spring Framework: Mapping requests</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
-<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"The header matters. You will send a complete request next.","options":[{"ok":false,"why":"`JSON.stringify` makes JSON text, but nothing tells the server it is JSON."},{"ok":false,"why":"This could be same-origin. A missing content type is a separate issue."},{"ok":true,"why":"With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses."},{"ok":false,"why":"The call is valid and it is sent."}]},{"type":"code","key":"a2","stage":false,"docMode":null,"capture":["listRecords","createRecord"],"modules":false,"settled":"A JSON POST needs all three: the method, the `Content-Type` header and a body from `JSON.stringify`."},{"type":"lab","key":"a3","explore":true},{"type":"code","key":"a4","stage":true,"docMode":"stage","capture":["save"],"modules":false,"settled":"Parse once, then branch on `res.status`, and write the outcome into the page with `textContent`."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"No such media type would help. The header is right; the body is wrong."},{"ok":false,"why":"Your `@RequestBody` expects JSON in the body."},{"ok":false,"why":"This is not a CORS failure: the server received the request and answered."},{"ok":true,"why":"`fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON."}]}]}</script>
+<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"The header matters. You will send a complete request next.","options":[{"ok":false,"why":"`JSON.stringify` makes JSON text, but nothing tells the server it is JSON."},{"ok":false,"why":"This could be same-origin. A missing content type is a separate issue."},{"ok":true,"why":"With a string body and no header, `fetch` sends `text/plain;charset=UTF-8`. Spring has no converter for that to your record, so it refuses."},{"ok":false,"why":"The call is valid and it is sent."}]},{"type":"code","key":"a2","stage":false,"docMode":null,"capture":["listRecords","createRecord"],"modules":false,"settled":"A JSON POST needs all three: the method, the `Content-Type` header and a body from `JSON.stringify`."},{"type":"lab","key":"a3","explore":true},{"type":"code","key":"a4","stage":true,"docMode":"stage","capture":["save"],"modules":false,"settled":"Branch on `res.status` first, parse JSON only in the 201 and 400 branches, and write the outcome into the page with `textContent`."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"No such media type would help. The header is right; the body is wrong."},{"ok":false,"why":"Your `@RequestBody` expects JSON in the body."},{"ok":false,"why":"This is not a CORS failure: the server received the request and answered."},{"ok":true,"why":"`fetch` does not serialize plain objects. It converted it to the string `[object Object]`, which is not valid JSON."}]}]}</script>
 <script>
 window.PEP_FN = {
   a2: { check: (r) => {

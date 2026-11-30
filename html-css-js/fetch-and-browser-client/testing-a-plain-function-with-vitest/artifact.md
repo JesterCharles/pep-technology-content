@@ -27,7 +27,7 @@ test("adds tax", () => {
 
 Install with `npm install --save-dev vitest`, and add a `test` script to `package.json`. Test files are usually named `*.test.js`.
 
-Run tests with `npm test`, using the script `"test": "vitest"`. Vitest stays in watch mode during development, and runs once in CI, or with `vitest run`. A failure names the test, then shows Expected and Received.
+Run tests with `npm test`, using the script `"test": "vitest"`. Vitest reruns on every save during development, and runs once in CI, or with `vitest run`. A failure names the test, then shows Expected and Received.
 
 ```
 FAIL  format.test.js > adds tax
@@ -46,10 +46,9 @@ A teammate shows you this output and says "the values are identical, so Vitest i
 
 ```
 FAIL  cart.test.js > lists tags
-AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ]
-// Object.is equality
-- Expected: [ 'new', 'sale' ]
-+ Received: [ 'new', 'sale' ]
+AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ] // Object.is equality
+Expected: [ 'new', 'sale' ]
+Received: serializes to the same string
 ```
 
 ## Recap

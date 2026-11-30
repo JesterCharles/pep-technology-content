@@ -34,7 +34,7 @@ server: {
 
 Your browser code then calls `fetch("/api/books")` with no host. Keep the production address in an environment setting, which is the next topic after calling your API.
 
-A POST with a JSON body fails in the browser. Postman works fine. The Network panel shows an `OPTIONS` preflight with status 401, and the server logs show no POST at all.
+A POST with a JSON body fails in the browser. `curl` works fine. The Network panel shows an `OPTIONS` preflight with status 401, and the server logs show no POST at all.
 
 ```
 Access to fetch at 'http://localhost:8080/api/records' from origin
@@ -82,7 +82,7 @@ Add one property to the proxy object. Its key is the /api prefix, and its value 
 What is the most likely cause, and fix?
 
 - The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
-- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all.
+- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
 - Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
 - Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
 
@@ -91,7 +91,7 @@ What is the most likely cause, and fix?
 | No `Access-Control-Allow-Origin` | Origin not allowed by the server |
 | `OPTIONS` fails, POST marked CORS error | Preflight failed, so the POST never reached the server |
 | `OPTIONS` returns 401 | Security runs before CORS handling |
-| Works in Postman only | Postman does not enforce CORS |
+| Works in `curl` only | `curl` does not enforce CORS |
 
 ## Sources
 
@@ -144,6 +144,6 @@ Add one property to the proxy object. Its key is the /api prefix, and its value 
 What is the most likely cause, and fix?
 
 - The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
-- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all.
+- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
 - Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
 - Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.

@@ -30,7 +30,7 @@ Spring reads that body into your `@RequestBody` type. A create usually answers 2
 
 Each response deserves a matching page update: 201 adds to the list, 400 shows what to fix, and 415 is a bug in your code. A rejected `fetch` means the server was unreachable.
 
-Use the Network panel when debugging: it shows what was really sent, whatever your code intended.
+Use the Network panel: it shows what was really sent, whatever your code intended.
 
 Now connect the response to the page. Read the status, then update one place for each outcome.
 
@@ -87,11 +87,11 @@ A valid save gives 201, and the page adds the record. A blank title gives 400 wi
 
 Where to act: After the `await fetch` call.
 
-Next step: Parse the body once, since both the 201 and 400 answers have JSON. Then branch on `res.status`.
+Next step: Branch on `res.status` first. Parse the JSON only in the 201 and 400 branches; the last branch must not parse, because an error page from a proxy may not be JSON.
 
 const list = document.querySelector("#records"); const status = document.querySelector("#status"); async function save(title) { ___ } save("Buy milk");
 
-Await the POST, and parse the JSON body once. On status 201, append a list item with the returned title and set the status to Saved. On 400, set the status to the detail field. Otherwise use Could not save.
+Await the POST. On status 201, parse the body, append a list item with the returned title and set the status to Saved. On 400, parse it and set the status to the detail field. Otherwise use Could not save, without parsing.
 
 What is the fix?
 
@@ -144,7 +144,7 @@ A valid save gives 201, and the page adds the record. A blank title gives 400 wi
 
 ### Static alternative
 
-Await the POST, and parse the JSON body once. On status 201, append a list item with the returned title and set the status to Saved. On 400, set the status to the detail field. Otherwise use Could not save.
+Await the POST. On status 201, parse the body, append a list item with the returned title and set the status to Saved. On 400, parse it and set the status to the detail field. Otherwise use Could not save, without parsing.
 
 ### mcq
 

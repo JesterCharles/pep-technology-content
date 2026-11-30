@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Think about two separate failures: the API answers with status 500, and the API server is switched off. This page has not explained the difference yet, so make your best guess.
+Think about two separate failures: the API answers with status 500, and the API server is switched off. Fetching data showed when `fetch` rejects, so predict from that, or guess.
 
 ```
 try {

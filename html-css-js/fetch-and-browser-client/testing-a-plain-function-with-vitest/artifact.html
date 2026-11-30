@@ -690,7 +690,7 @@ ___</code></pre><p><strong>format.js</strong></p><pre class="pep-code"><code>exp
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
 <h2 id="activity-3-title" tabindex="-1">Read a failing test, then fix the code</h2>
 <div data-pep-teaching>
-<p>Run tests with <code>npm test</code>, using the script <code>&quot;test&quot;: &quot;vitest&quot;</code>. Vitest stays in watch mode during development, and runs once in CI, or with <code>vitest run</code>. A failure names the test, then shows <strong>Expected</strong> and <strong>Received</strong>.</p>
+<p>Run tests with <code>npm test</code>, using the script <code>&quot;test&quot;: &quot;vitest&quot;</code>. Vitest reruns on every save during development, and runs once in CI, or with <code>vitest run</code>. A failure names the test, then shows <strong>Expected</strong> and <strong>Received</strong>.</p>
 <pre class="pep-code"><code>FAIL  format.test.js &gt; adds tax
 AssertionError: expected 11 to be 12 // Object.is equality
 - Expected: 12
@@ -858,10 +858,9 @@ export const tags = () =&gt; [&quot;new&quot;, &quot;sale&quot;];</code></pre><p
 <div data-pep-teaching>
 <p>A teammate shows you this output and says &quot;the values are identical, so Vitest is broken&quot;.</p>
 <pre class="pep-code"><code>FAIL  cart.test.js &gt; lists tags
-AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ]
-// Object.is equality
-- Expected: [ 'new', 'sale' ]
-+ Received: [ 'new', 'sale' ]</code></pre>
+AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ] // Object.is equality
+Expected: [ 'new', 'sale' ]
+Received: serializes to the same string</code></pre>
 
 </div>
 <section data-pep-activity-checks aria-labelledby="checks-5">
@@ -943,6 +942,7 @@ window.PEP_FN = {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
         const tests = r.tests || [];
         if (!tests.length) return { ok: false, msg: 'No tests ran. Call `test` with a name and a function.' };
+        const limited = tests.find((t) => t.error && t.error.pepLimit); if (limited) return { ok: false, msg: limited.error.message };
         if (tests.some((t) => !t.ok)) return { ok: false, msg: 'Your test failed. Read the Expected and Received lines in Output.' };
         if (!/formatPrice\s*\(\s*5\s*\)/.test(r.sources['format.test.js'])) return { ok: false, msg: 'The test should call `formatPrice(5)`.' };
         if (!r.asserts) return { ok: false, msg: 'Your test ran but checked nothing. Inside it, wrap `formatPrice(5)` in `expect(...)` and finish with a matcher such as `toBe`.' };
@@ -960,19 +960,19 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); return Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
       const out = fn();
       if (out && typeof out.then === 'function') {
         const done = ctx.pend();
-        out.then(() => results.push({ name, ok: true }), (error) => results.push({ name, ok: false, error })).finally(done);
+        out.then(() => results.push({ name, ok: true }), (error) => { if (error.pepLimit) ctx.r.limit = error.message; results.push({ name, ok: false, error }); }).finally(done);
       } else results.push({ name, ok: true });
-    } catch (error) { results.push({ name, ok: false, error }); }
+    } catch (error) { if (error.pepLimit) throw error; results.push({ name, ok: false, error }); }
   };
   return {
-    __virtual: { vitest: { test, it: test, expect } },
+    __virtual: { vitest: { test, it: test, expect, describe: (name, fn) => { fn(); } } },
     __finish: () => {
       const passed = results.filter((t) => t.ok).length; const failed = results.length - passed;
       results.forEach((t) => {
@@ -1007,19 +1007,19 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); return Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
       const out = fn();
       if (out && typeof out.then === 'function') {
         const done = ctx.pend();
-        out.then(() => results.push({ name, ok: true }), (error) => results.push({ name, ok: false, error })).finally(done);
+        out.then(() => results.push({ name, ok: true }), (error) => { if (error.pepLimit) ctx.r.limit = error.message; results.push({ name, ok: false, error }); }).finally(done);
       } else results.push({ name, ok: true });
-    } catch (error) { results.push({ name, ok: false, error }); }
+    } catch (error) { if (error.pepLimit) throw error; results.push({ name, ok: false, error }); }
   };
   return {
-    __virtual: { vitest: { test, it: test, expect } },
+    __virtual: { vitest: { test, it: test, expect, describe: (name, fn) => { fn(); } } },
     __finish: () => {
       const passed = results.filter((t) => t.ok).length; const failed = results.length - passed;
       results.forEach((t) => {
@@ -1055,19 +1055,19 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); return Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
       const out = fn();
       if (out && typeof out.then === 'function') {
         const done = ctx.pend();
-        out.then(() => results.push({ name, ok: true }), (error) => results.push({ name, ok: false, error })).finally(done);
+        out.then(() => results.push({ name, ok: true }), (error) => { if (error.pepLimit) ctx.r.limit = error.message; results.push({ name, ok: false, error }); }).finally(done);
       } else results.push({ name, ok: true });
-    } catch (error) { results.push({ name, ok: false, error }); }
+    } catch (error) { if (error.pepLimit) throw error; results.push({ name, ok: false, error }); }
   };
   return {
-    __virtual: { vitest: { test, it: test, expect } },
+    __virtual: { vitest: { test, it: test, expect, describe: (name, fn) => { fn(); } } },
     __finish: () => {
       const passed = results.filter((t) => t.ok).length; const failed = results.length - passed;
       results.forEach((t) => {
