@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "author": "c2-python module author (Claude Opus 5.5; authored the C2 re-author and correction loop; did not decide)",
-  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged",
+  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged; C2 loop-1 recheck findings decided by reconciler-tattler (independent non-author reconciler, Claude subagent, fresh context, read-only)",
   "reviewedPath": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
-  "reviewedSha256": "c2550985f47e3f92637134234069cfe7da3a61957ea442d1b3caf1c0de5645f8",
+  "reviewedSha256": "5a94c5cb57b56bb6f5846d55c2ae277b7343dacd1f7747fb569487822f1a3d51",
   "decisions": [
     {
       "findingId": "C2-EDU-DED-01",
@@ -45,6 +45,18 @@
       "findingId": "C2-SME-DED-03",
       "decision": "accept",
       "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-DED-04: \"Simulator with three rows...\" in the noscript caption and drop \"independent review pending\".",
+      "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-DED-05",
+      "decision": "accept",
+      "rationale": "[C2 loop-1 recheck, decided at ba7bf050] Real E7/E1 regression from the loop-1 module-wide unsupported verdict (C2-EDU-ELT-02): the same-SELECT window filter (SELECT ..., ROW_NUMBER() OVER (...) AS rn FROM staging_customers WHERE rn = 1;) is invalid PostgreSQL but was tagged kind 'limit'. Confirmed on ce800b48: run() returns only {kind: 'limit'}, so the page showed \"Not supported in this editor.\" Fixed at ba7bf050: YES. The rule is now kind 'error'; probed through run() and the UI at 570 px: status \"Mismatch: read Problems and Output, then run again.\", verdict \"Try again. Fix the items under Problems first. ...\", Problems \"Error line 2: A window function cannot be filtered in the same SELECT. Wrap it in a subquery or CTE.\"; second run \"Not finished: this editor's checks did not match.\" The generic catch-all keeps 'limit'. Correct forms still pass: CTE with ROW_NUMBER and WHERE rn = 1, subquery with ROW_NUMBER, SELECT DISTINCT ON (customer_id) ... ORDER BY customer_id, updated_at DESC, lowercase DISTINCT ON; the oldest-row core misconception (ascending sort) still fails with \"This keeps the oldest row per customer.\" Not part of this finding: every failure verdict on the module's editor pages ends with the generic sentence \"This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong.\" It is shared engine wording on both the wrong and unsupported branches, and was present in equivalent words before loop 1 (\"valid code in another form is unassessed here, not proven wrong\" at 2eddde72), when the loop-1 critic described this query's \"Try again.\" verdict as the correct state. No follow-up.",
+      "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-DED-L1-01",
+      "decision": "accept",
+      "rationale": "[C2 loop-1 recheck, decided at ba7bf050] Same defect as C2-EDU-DED-05, SME framing: the query is not valid PostgreSQL (an output-column alias such as rn is not visible in WHERE, and window functions are not allowed in WHERE), so labelling it unsupported presents a known SQL mistake as an unrecognised valid form (contract section 5 rule 2 reserves \"not supported\" for correct answers). Fixed at ba7bf050: YES, by the one-line retag from 'limit' to 'error'; verdict and status are now failure ones (see C2-EDU-DED-05 for the probe output and the must-pass set: CTE, subquery, DISTINCT ON, lowercase DISTINCT ON all pass). The recommended \"add it to the case set\" was not recorded in the repo by ba7bf050 (no qa-paths change); the must-fail case and its verdict are recorded here, as workflow 2.4 allows. The generic per-verdict editor-scope sentence remains as described in C2-EDU-DED-05; it is shared, pre-existing wording, not this finding.",
       "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html"
     }
   ]

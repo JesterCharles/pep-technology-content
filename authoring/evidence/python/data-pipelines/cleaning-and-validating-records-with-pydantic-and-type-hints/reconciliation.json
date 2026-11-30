@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "author": "c2-python module author (Claude Opus 5.5; authored the C2 re-author and correction loop; did not decide)",
-  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged",
+  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged; C2 loop-1 recheck findings decided by reconciler-tattler (independent non-author reconciler, Claude subagent, fresh context, read-only)",
   "reviewedPath": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html",
-  "reviewedSha256": "3f5803cfaa24aa9f66d41a91faaf49a7d5ee725538896b0e875e7924aec6d52f",
+  "reviewedSha256": "b47dd868e5a7d6b16dd6ab31ea939e8350f09fe3211a0e1af31476c99cf5b4ac",
   "decisions": [
     {
       "findingId": "C2-EDU-PYD-01",
@@ -57,6 +57,18 @@
       "findingId": "C2-SME-PYD-03",
       "decision": "accept",
       "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-PYD-06: drop \"independent review pending\" from the Sources disclosure; regenerate artifact.md.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PYD-07",
+      "decision": "accept",
+      "rationale": "[C2 loop-1 recheck, decided at ba7bf050] Real, in scope, fixable in this page (C1/G3/D5/E1, introduced by the C2-EDU-PYD-02 coupon step). Fixed at ba7bf050: PARTLY. Parts 1-3 are fixed; part 4 is fixed for a missing or non-None default but not for a missing coupon line (residual escalated below). Verified on the bytes: (1) Activity 3's reading column ([data-pep-teaching] inside #activity-3) now ends with \"An optional field needs a type that allows None and a default, as in Activity 2: note: str | None = None may be missing or None.\" (a recall on a different name, so the answer is not given). (2) Hint 1 now reads \"Where to act: The second ___ line, inside the for loop.\", so it no longer mis-targets when two placeholders exist; no field-specific hint was added, which I accept: D5 needs at least one reasoning-step hint per activity (Hints 1 and 2 still give one), and the field is now supported by step 1, the new reading-column line, the new check line and its Problems note. (3) Checks now include \"The Order model has an optional coupon field.\" (4) Probed through PEP_SPEC.activities[2].run and the UI (570 px): a correct loop with coupon: str | None (no default) now gets \"Try again. Almost: the loop is right. Finish the coupon field; see Problems.\" with \"Note line 6: Without a default, coupon is still required; give it the default None.\"; a default other than None (= \"\") gets the same Almost verdict with the hint \"An optional field that may be missing takes the default None.\" Known checker limit (contract section 5 rule 4): = \"\" fits step 1 literally, but the expected trace shows coupon=None and the reading line teaches None, so it is an output-shape divergence that is hinted, not a false reject. On ce800b48 both got \"The loop does not match the accept and reject shape yet\" (re-probed). RESIDUAL, ESCALATED AS FOLLOW-UP (no third loop): if the learner deletes the first ___ line and writes no coupon field, a correct loop still gets why \"The loop does not match the accept and reject shape yet; see Problems.\" (Problems is correct: \"Error line 5: Under qty, add an optional coupon field ...\"). Reason it is not fixed: the Almost branch requires !T.hard(), and the missing-field problem is a hard error. Follow-up fix: compute the Almost condition from the loop parts only (tryLine, build, goodAppend, ex, badAppend, keepsErrors, keepsRaw and no broad-except error), so any coupon-only miss names the field. Learner is not blocked (Problems names the fix), so this is low severity.",
+      "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PYD-L1-01",
+      "decision": "accept",
+      "rationale": "[C2 loop-1 recheck, decided at ba7bf050] Real E7 false reject (contract section 5 rule 1; workflow 2.3 makes correct code with a false reason at least high), regression of the loop-1 exBlock helper. Confirmed on ce800b48 bytes: the one-line except body (dict and tuple forms) got \"Error line 13: Keep the raw record ...\" and Field(default=None), Field(None) and Field(default=None, description=...) got the hint \"An optional field that may be missing takes the default None.\" with no pass. Fixed at ba7bf050: YES. exBlock now starts with the text after the colon on the except ValidationError line, and couponOk accepts None, Field(None) and Field(default=None, ...). Variant set run against the page's own run() at ba7bf050 (headless Chromium, Playwright from the worktree): must pass and do pass: base try/except with coupon: str | None = None; one-line except with a dict; one-line except with a tuple (raw, err.errors()); try/except/else with Order.model_validate(raw); two-step order = Order(**raw) then good.append(order); Optional[str] = None; None | str = None; = None with a trailing comment; Field(default=None); Field(None); Field(default=None, description=\"...\"). Must fail and do fail: except Exception (core misconception, error \"Catch only ValidationError\"), bare except, rejected entry without raw (multi-line and one-line bodies, both \"Keep the raw record ...\"), coupon with no default (Almost verdict, hint). The variant set is not recorded in the repo by ba7bf050 (no qa-paths change); workflow 2.4 allows it in this rationale, so it is recorded here.",
       "file": "python/data-pipelines/cleaning-and-validating-records-with-pydantic-and-type-hints/artifact.html"
     }
   ]
