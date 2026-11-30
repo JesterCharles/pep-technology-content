@@ -81,7 +81,7 @@ Official sources checked on 30 November 2026:
 - reactrouter.com/start/declarative/routing: Configuring Routes; Nested Routes; Layout Routes; Dynamic Segments; Splats
 - reactrouter.com/start/declarative/url-values: Route Params
 - reactrouter.com/start/modes: Declarative; API + Mode Availability Table
-- registry.npmjs.org/react-router/latest: version 8.5.3 on 30 November 2026 (npm registry metadata); the course baseline is React Router 8.4.0, and the declarative-mode APIs on this page are unchanged in 8.x
+- registry.npmjs.org/react-router/latest: version 8.5.3 on 30 November 2026 (npm registry metadata); the course baseline is React Router 8.4.0, and the declarative-mode APIs on this page are the same in 8.4.0 and 8.5.3
 
 ## Static interaction alternatives
 
