@@ -8,7 +8,7 @@
 
 ## Teaching
 
-The shop runs as one Spring Boot application. It handles checkout and it also generates reports.
+This is not taught yet, so guess. The shop you ran with Compose is one Spring Boot application: it handles checkout and also generates reports.
 
 A memory bug in the report code uses up the heap, and the JVM process exits.
 
@@ -28,6 +28,8 @@ Why so strict? If `api` reads the tables of `reports` directly, those tables hav
 
 The privacy can be separate tables, a separate schema or a separate database server. What matters is that no other service reads them.
 
+“Don’t query another service’s tables; call its API” is a common code-review comment.
+
 Microservices add costs a monolith does not have:
 
 - Network failures: a call that was in-process can now time out.
@@ -36,9 +38,11 @@ Microservices add costs a monolith does not have:
 
 A design review weighs those costs against what the system needs.
 
+The team: three developers ship the shop together once a week, and load is even across its modules.
+
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - A monolith deploys, scales and fails as one unit; microservices can do each per service.
 - Database per service: data stays private and is reached only through the owner’s API.
@@ -75,7 +79,7 @@ Success criteria: For a system you know, name one part that would gain from bein
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Microservices architecture style: independent deployment, fault isolation, challenges
 - Data considerations for microservices: two services should not share a data store, eventual consistency
@@ -98,4 +102,4 @@ Does this design fit database per service? Each row and its explanation follow i
 
 ### mcq
 
-Three developers ship the shop together once a week, and load is even across modules. A proposal splits it into nine services. Which comment fits? Each option is explained after the question in this reading.
+Three developers ship the shop together once a week, and load is even across its modules. A proposal splits this shop into nine services. Which comment fits? Each option is explained after the question in this reading.

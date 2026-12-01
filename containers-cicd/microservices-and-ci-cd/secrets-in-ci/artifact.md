@@ -8,7 +8,7 @@
 
 ## Teaching
 
-A repository secret is registered in GitHub. A step base64-encodes it and writes the encoded text to the run log.
+This is not taught yet, so guess. A repository secret is a value stored in GitHub’s settings, not in the code. A step encodes one with base64 (a reversible text encoding) and prints the result.
 
 Store a credential as a repository secret, then reference it with the `secrets` context. Passing it through `env` keeps it out of the command:
 
@@ -34,15 +34,13 @@ So never print a secret. Register other sensitive values, including derived ones
 echo "::add-mask::$DERIVED_VALUE"
 ```
 
-A run from a fork gets no repository secrets, except `GITHUB_TOKEN`.
+A run started from a fork (someone else’s copy of your repository) gets no repository secrets, except `GITHUB_TOKEN`.
 
-A job checks out code and pushes an image to the GitHub Container Registry, signing in with `GITHUB_TOKEN`. It does nothing else.
-
-That push with `GITHUB_TOKEN` needs `packages: write`.
+The job checks out code and pushes an image to the GitHub Container Registry, signing in with `GITHUB_TOKEN`; that push needs `packages: write`.
 
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - Reference a credential as `${{ secrets.NAME }}`; it never goes in the workflow file.
 - Redaction is best effort: never print a secret, mask other sensitive values with `add-mask`, and expect fork runs to get no secrets except `GITHUB_TOKEN`.
@@ -52,7 +50,7 @@ You finished 0 of 4 activities and got 0 right. Any settled activity shows what 
 
 Reading without JavaScript: decide first, then read on.
 
-Where to act: Start on the `REGISTRY_PASSWORD` line.
+Where to act: Start on the line under `env` that holds a value.
 
 Next step: Look at how the example reads a value through the secrets context.
 
@@ -82,7 +80,7 @@ Reading without JavaScript: decide first, then read on.
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Using secrets: secrets context, not passed to fork-triggered workflows except GITHUB_TOKEN
 - Secrets reference: redaction, structured data

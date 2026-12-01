@@ -8,20 +8,16 @@
 
 ## Teaching
 
-A team pushes an image as `ghcr.io/acme/shop-api:1.4.2`. A week later someone builds a different image and pushes it with the same tag.
+This is not taught yet, so guess. A team pushes an image as `ghcr.io/acme/shop-api:1.4.2`; the part after the colon is its tag, a name for one version.
 
-A declarative Jenkinsfile describes a pipeline, like a workflow:
+A declarative Jenkinsfile describes a pipeline for Jenkins, a CI server teams host, like a workflow:
 
 ```
 pipeline {
   agent any
   stages {
-    stage('Test') {
-      steps { sh './mvnw test' }
-    }
-    stage('Build') {
-      steps { sh 'docker build -t shop-api .' }
-    }
+    stage('Test') { steps { sh './mvnw test' } }
+    stage('Build') { steps { sh 'docker build -t shop-api .' } }
   }
 }
 ```
@@ -37,7 +33,7 @@ registry/repository  :tag
 
 Leave out the registry and Docker assumes Docker Hub (`docker.io`). Leave out the tag and it assumes `latest`, a name, not a promise of newest.
 
-Kubernetes runs containers across a cluster. A Deployment declares a desired state, such as three replicas of an image, and Kubernetes changes the actual state to match at a controlled rate. A Service gives those changing Pods one stable address, using a label selector.
+Kubernetes runs containers across a cluster of machines, in units called Pods. A Deployment declares a desired state, such as three copies of an image, and Kubernetes changes the actual state to match at a controlled rate. A Service gives those changing Pods one stable address, using a label selector.
 
 Continuous delivery means every change is built, tested and ready to release, with a manual approval for production. Continuous deployment removes that approval.
 
@@ -45,11 +41,11 @@ A team’s pipeline: tests pass, the image is pushed, staging updates automatica
 
 ## Recap
 
-You finished 0 of 5 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 5 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
-- A Jenkinsfile has stages and steps; a workflow has jobs and steps. Stages run in order; jobs run in parallel by default.
-- A registry stores images; a reference reads as registry, repository and tag.
-- A Deployment rolls out a pushed image, a Service gives stable access, and an approval separates continuous delivery from continuous deployment.
+- Jenkinsfile stages run in order; workflow jobs run in parallel by default.
+- A reference reads as registry, repository and tag.
+- A Deployment rolls out an image, a Service gives stable access, and an approval marks continuous delivery.
 
 ## Cheat sheet
 
@@ -76,7 +72,7 @@ Reading without JavaScript: decide first, then read on.
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Jenkins Pipeline: declarative pipeline, stages and steps
 - Using a Jenkinsfile
