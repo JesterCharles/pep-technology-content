@@ -77,3 +77,4 @@ The layout cannot supply these; the author writes them.
 - [ ] G6. **Pending captain decision.** Scenario cards present real situations. When the thing sorted is a code fragment, DESIGN.md's "scenario, never item" rule still applies; whether a plain label such as "code part" is allowed instead is not decided.
 - [ ] G7. The page is checked in the narrow frame (about 570 px) as the main learner view, not only at desktop width.
 - [ ] G8. On a context-first page, the current lesson-path row is the activity's visible name. No visible heading repeats it under the row; the activity's `h2` is visually hidden while JavaScript runs and shows in print and without JavaScript.
+- [ ] G9. On a context-first page there is no **Back to activity N** link; Previous activity and the lesson-path titles go back, with and without JavaScript.
