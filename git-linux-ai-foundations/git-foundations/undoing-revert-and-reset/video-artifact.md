@@ -4,7 +4,7 @@ channel: "GitHub"
 url: https://www.youtube.com/watch?v=a1oRZ1kAA6M
 runtimeMinutes: 0.7
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o1 and o3: if the commit is already pushed, revert it, which creates a new commit that undoes the changes (transcript, description)"
   - "o3: if the commit is not pushed yet, a reset can take the commit back while keeping your changes (transcript, description)"
@@ -31,7 +31,7 @@ rejected: []
 
 # Video companion: Undoing mistakes: revert and reset
 
-**Selected:** [How to undo a mistake on GitHub](https://www.youtube.com/watch?v=a1oRZ1kAA6M), GitHub (first-party), 42 s, checked live 2026-10-12.
+**Selected:** [How to undo a mistake on GitHub](https://www.youtube.com/watch?v=a1oRZ1kAA6M), GitHub (first-party), 42 s, checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

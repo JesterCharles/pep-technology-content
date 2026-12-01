@@ -4,7 +4,7 @@ channel: "GitHub"
 url: https://www.youtube.com/watch?v=FDXSgyDGmho
 runtimeMinutes: 3.4
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o1: a merge conflict occurs when changes are made to the same part of the same file on two different branches (transcript)"
   - "o2 in part: a terminal git merge main stops with a message and the file shows conflict markers (transcript)"
@@ -37,7 +37,7 @@ rejected:
 
 # Video companion: Merge conflicts
 
-**Selected:** [How to merge a pull request | Introduction to GitHub](https://www.youtube.com/watch?v=FDXSgyDGmho), GitHub (first-party), 203 s (3:23), checked live 2026-10-12.
+**Selected:** [How to merge a pull request | Introduction to GitHub](https://www.youtube.com/watch?v=FDXSgyDGmho), GitHub (first-party), 203 s (3:23), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

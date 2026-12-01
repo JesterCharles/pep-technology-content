@@ -4,7 +4,7 @@ channel: "Visual Studio Code"
 url: https://www.youtube.com/watch?v=b9LTz6joMf8
 runtimeMinutes: 4.2
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o2 in part: git branch <name> creates a branch and leaves you where you are, while git checkout -b <name> creates and switches (transcript, chapter 0:23)"
   - "o2 in part: switching with git switch <name> or git checkout <name> (transcript, chapter 1:55)"
@@ -33,7 +33,7 @@ rejected:
 
 # Video companion: Branches and switching between them
 
-**Selected:** [Git: branches in Visual Studio Code](https://www.youtube.com/watch?v=b9LTz6joMf8), Visual Studio Code (first-party), 254 s (4:14), checked live 2026-10-12.
+**Selected:** [Git: branches in Visual Studio Code](https://www.youtube.com/watch?v=b9LTz6joMf8), Visual Studio Code (first-party), 254 s (4:14), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives
