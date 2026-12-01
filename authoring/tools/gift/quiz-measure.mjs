@@ -140,6 +140,22 @@ function isOptionChrome(node) {
   );
 }
 
+const INLINE = new Set(["a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"]);
+const NAMED = { rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", mdash: "—", ndash: "–", hellip: "…", middot: "·", times: "×", rarr: "→", larr: "←" };
+
+// Text with tags removed and entities decoded (hex references and a few
+// typographic names on top of visibleText's set).
+function plainText(html) {
+  return visibleText(
+    String(html)
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+      .replace(/&([a-z]+);/gi, (entity, name) => NAMED[name.toLowerCase()] ?? entity),
+  );
+}
+
+// The visible text of an element, without the parts `skip` rejects. Inline
+// elements join their neighbours (<code>a</code>.b() reads as a.b()); every
+// other element is a word break.
 function text(node, skip = () => false) {
   let output = "";
   const walk = (item) => {
@@ -148,12 +164,13 @@ function text(node, skip = () => false) {
       return;
     }
     if (item !== node && skip(item)) return;
-    output += item.name === "br" ? " " : "";
+    const gap = INLINE.has(item.name) ? "" : " ";
+    output += gap;
     for (const child of item.children) walk(child);
-    output += " ";
+    output += gap;
   };
   walk(node);
-  return visibleText(output);
+  return plainText(output);
 }
 
 function isConfidence(node) {
@@ -249,7 +266,7 @@ export function pageQuestions(html) {
       if (node.name === "pre") stems.push(text(node));
     }
     stems.push(lead.join(" "));
-    const alt = visibleText(container.attrs["data-static-alt"] ?? "");
+    const alt = plainText(container.attrs["data-static-alt"] ?? "");
     if (alt) {
       const asked = /^Question:\s*(.*?)\s*(?:\.\s*)?Option [A-Z]:/.exec(alt);
       stems.push(asked ? asked[1] : alt);
