@@ -15,7 +15,7 @@ gaps:
   - "o2: that record fields are final is unconfirmed"
   - "o3: validation in a compact canonical constructor is not named"
 cautions:
-  - Independent Java educator channel (Sebastian Daschner), published 2022-11-16; records have been standard since JDK 16 (JEP 395) and are unchanged in Java 25
+  - Independent Java educator channel (Sebastian Daschner), published 2022-11-16; records have been standard since JDK 16 (JEP 395), and the record basics are the same in Java 25
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -29,7 +29,7 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: what records are (0:24, 2:33), a first record (1:40), defining methods (3:42) and a summary (6:33). The description cites JEP 395.
-It matches objective o1 and part of o2.
+It matches part of objectives o1 and o2.
 
 ## Gaps against the objectives
 

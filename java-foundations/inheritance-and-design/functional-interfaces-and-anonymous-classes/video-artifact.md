@@ -14,7 +14,6 @@ gaps:
   - "o3: Predicate, Function and Supplier are not covered; see the alternate"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-07-12; anonymous classes are unchanged in Java 25
-  - The description uses a playful Bigfoot framing
   - The description promotes the presenter's paid Java course and carries affiliate links
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates:
@@ -35,7 +34,7 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: anonymous inner classes (0:17), the `Runnable` interface (3:27) and an anonymous class that implements it (4:05).
-It matches objective o2.
+It matches objective o2. It is the main pick because it builds the anonymous-class syntax this topic uses (4:05); the alternate covers o1 and o3.
 
 ## Gaps against the objectives
 

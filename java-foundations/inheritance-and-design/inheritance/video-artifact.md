@@ -13,7 +13,7 @@ gaps:
   - "o3: the is-a test for choosing inheritance is not named"
 cautions:
   - Third-party educator channel (Bro Code), published 2024-12-05
-  - The track workbook points to 0:00 to 5:10; the watch page has only two chapter markers
+  - If short on time, watch 0:00 to 5:10 for o1; the multi-level example from 5:10 is optional
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []

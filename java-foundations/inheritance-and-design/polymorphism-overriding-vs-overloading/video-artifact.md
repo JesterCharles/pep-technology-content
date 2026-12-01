@@ -8,10 +8,11 @@ checkedAt: 2026-12-01
 covers:
   - A basic inheritance example (0:31 to 1:49)
   - Method overriding (1:49 to 4:16)
-  - Applying polymorphism through a superclass reference (4:16 to 5:07)
+  - Applying polymorphism (4:16 to 5:07)
   - Method overloading (5:07 to 7:16)
 gaps:
   - "o1: use of the @Override annotation is not named; unconfirmed"
+  - "o3: calling methods through a superclass reference that holds subclass objects is inferred from the chapter title Applying Polymorphism; unconfirmed"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-04-18; overriding and overloading rules are unchanged in Java 25
   - The description promotes the presenter's paid Java course and carries affiliate links
@@ -27,12 +28,13 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 
 ## What it covers
 
-Per its description and chapter markers: an inheritance example (0:31), overriding (1:49), polymorphism through a superclass reference (4:16) and overloading (5:07).
-It matches objectives o1, o2 and o3.
+Per its description and chapter markers: an inheritance example (0:31), overriding (1:49), applying polymorphism (4:16) and overloading (5:07).
+It matches objective o2 and, per its chapter titles, most of o1 and o3.
 
 ## Gaps against the objectives
 
 - o1: use of the @Override annotation is not named; unconfirmed.
+- o3: calling methods through a superclass reference that holds subclass objects is inferred from the chapter title Applying Polymorphism; unconfirmed.
 
 ## Alternates
 

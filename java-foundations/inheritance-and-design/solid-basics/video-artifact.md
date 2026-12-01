@@ -14,7 +14,7 @@ gaps:
   - "o3: a test supplying a different implementation is not named"
 cautions:
   - Third-party educator channel (Geekific), a 2025-07-05 remastered version
-  - The track workbook points to 0:57 to 3:10 and 8:03 to 9:17; open/closed, Liskov substitution and interface segregation (3:10 to 8:03) go beyond this topic
+  - If short on time, watch 0:57 to 3:10 and 8:03 to 9:17; open/closed, Liskov substitution and interface segregation (3:10 to 8:03) go beyond this topic
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []

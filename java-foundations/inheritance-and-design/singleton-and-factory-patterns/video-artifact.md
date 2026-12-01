@@ -16,7 +16,7 @@ gaps:
   - "o3: passing a dependency in instead of using a singleton is not covered"
 cautions:
   - Third-party educator channel (Geekific), published 2021-05-22, the first video of a design-patterns series
-  - The track workbook points to 0:15 to 3:37; the thread-safe and enhanced implementations (3:37 to 7:48) go beyond this reading
+  - If short on time, stop at 3:37; the thread-safe and enhanced versions (3:37 to 7:48) go beyond this topic. The description calls the singleton one of the most used design patterns; the topic page explains the risk of its hidden global state
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected:
@@ -43,7 +43,7 @@ It matches part of objective o1.
 
 ## Alternates
 
-- None recorded: only the workbook candidate was inspected for this topic.
+- None recorded: the only other inspected video, listed under Rejected, exceeds the 14-minute budget.
 
 ## Rejected
 
