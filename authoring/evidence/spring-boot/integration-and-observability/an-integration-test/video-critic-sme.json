@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "spring-sme-video-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/integration-and-observability/an-integration-test/video-artifact.md",
+  "reviewedSha256": "706b67a0831d3dc53753da474208bb28462000b0bd3820877592b8a7c345b211",
+  "findings": [
+    {
+      "id": "sme-video-ait-1",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/video-artifact.md",
+        "line": 19
+      },
+      "claim": "The caution says only 'Spring Boot 2 era'. It does not tell a learner what breaks on Boot 4.1 in the assigned segment. In Boot 4 the slice and MockMvc test annotations moved into separate test modules with new packages: @WebMvcTest comes from spring-boot-webmvc-test, @DataJpaTest from spring-boot-data-jpa-test, and @AutoConfigureMockMvc is now org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc. Boot 2 imports copied from the video (2:20 to 3:05) or its linked example repository will not compile against 4.1. The transcript cannot show whether the imports appear on screen. Everything else checked: the transcript at 4:50 says @DataJpaTest is transactional by default and @SpringBootTest is not, which matches the 4.1 testing reference ('By default, data JPA tests are transactional and roll back at the end of each test'; @SpringBootTest rolls back only 'If your test is @Transactional'). @AutoConfigureMockMvc being required with @SpringBootTest (transcript 2:20) also still holds in Boot 4.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/testing/spring-boot-applications.html",
+          "section": "Spring MVC Tests: 'To test whether Spring MVC controllers are working as expected, use the @WebMvcTest annotation from the spring-boot-webmvc-test module.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "fd352aad71aa3183b7e794112d4715364fe0e7dbe7ca974061cadee477fd6b9b"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/testing/spring-boot-applications.html",
+          "section": "Data JPA Tests: 'You can use the @DataJpaTest annotation from the spring-boot-data-jpa-test module to test Data JPA applications.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "86af7afbe9e6ff573250bf253d2d601799666cddbd19d8a6cdee2734932d1286"
+        },
+        {
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide",
+          "section": "Using MockMVC and @SpringBootTest: 'If you want to use MockMVC in your tests you should now add an @AutoConfigureMockMvc annotation to the test class.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "d7c871a1ef1f202b7b90c2f201e49066eb4b4e3913f7e915fb99afc89555685e"
+        }
+      ],
+      "recommendation": "Add a caution such as: 'Boot 4 moved @WebMvcTest, @DataJpaTest and @AutoConfigureMockMvc into separate test modules (spring-boot-webmvc-test, spring-boot-data-jpa-test) with new package names, so take the annotations from the topic page, not from the video or its repository.'",
+      "reviewedSha256": "706b67a0831d3dc53753da474208bb28462000b0bd3820877592b8a7c345b211"
+    },
+    {
+      "id": "sme-video-ait-2",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/video-artifact.md",
+        "line": 21
+      },
+      "claim": "The caution says Spring Boot 3.4 deprecated @MockBean in favour of @MockitoBean. That is true, but for this Boot 4.1 course it understates the change: Boot 4.0 removed @MockBean and @SpyBean, and the Boot 4.1 javadoc URL for org.springframework.boot.test.mock.mockito.MockBean returns HTTP 404 (the 3.4 javadoc says 'since 3.4.0 for removal in 4.0.0'). 'Deprecated' implies the code still compiles. My transcript excerpt ends at 5:45, so the use of @MockBean in the 5:28 chapter is inferred from the chapter title 'MOCK BEANS' and the 2022 date, not confirmed. The chapter is outside the assigned segment.",
+      "evidence": [
+        {
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide",
+          "section": "@MockBean and @SpyBean Removal: 'Spring Boot’s @MockBean and @SpyBean support has been removed in this release, in favor of @MockitoBean and @MockitoSpyBean support.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "12b305f364acfc89260bceb84447f323f3885dbe750ab82f2095d8c0dd3550f5"
+        }
+      ],
+      "recommendation": "Reword to: 'The mock beans chapter after 5:28 uses @MockBean, which Spring Boot 3.4 deprecated and Spring Boot 4.0 removed; use @MockitoBean. It is outside the assigned segment.'",
+      "reviewedSha256": "706b67a0831d3dc53753da474208bb28462000b0bd3820877592b8a7c345b211"
+    },
+    {
+      "id": "sme-video-ait-3",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/integration-and-observability/an-integration-test/video-artifact.md",
+        "line": 22
+      },
+      "claim": "The in-memory database caution is correct: the video says at about 3:08 that '@SpringBootTest sets up an in-memory database for tests by default', and Boot creates an embedded database only through ordinary DataSource auto-configuration. It could be clearer about why. @SpringBootTest does nothing database-specific. It is @DataJpaTest and @JdbcTest that replace a configured DataSource with an embedded one, through @AutoConfigureTestDatabase.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/data/sql.html",
+          "section": "Embedded Database Support: 'Spring Boot can auto-configure embedded H2, HSQL, and Derby (deprecated) databases.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "911bb97de990b9c50d40108351fa192eb509efaaee0697d4b4772e7de32a110c"
+        }
+      ],
+      "recommendation": "Optionally add: 'that is normal DataSource auto-configuration, not something @SpringBootTest adds; only slice tests such as @DataJpaTest swap in an embedded database for you.'",
+      "reviewedSha256": "706b67a0831d3dc53753da474208bb28462000b0bd3820877592b8a7c345b211"
+    }
+  ]
+}

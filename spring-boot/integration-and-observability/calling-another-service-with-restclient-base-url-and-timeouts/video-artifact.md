@@ -12,13 +12,16 @@ covers:
   - Connect and read timeouts as Spring Boot 4.1 properties spelled spring.http.clients (plural); a read timeout cancels a slow call; the old singular key changes nothing (2:33 to 3:36)
   - "What Boot's builder adds over RestClient.create: following redirects and observations (3:36 to 4:23)"
   - "When the other service fails inside your own request: an unhandled 4xx or 5xx becomes your own 500 (4:23 to 4:59)"
+  - "Your turn: a one-second read timeout that does not fire until one key is fixed, then a four-line recap (4:59 to 6:06)"
 gaps:
   - "o1: the base URL is not shown being read from configuration"
   - "o2: turning the failure into a clear error from your own API is shown only as the problem (an unhandled 500), not the fix"
   - "o3: MockRestServiceServer is not covered; the video calls a local stub server instead"
 cautions:
   - Learn Programming With Vivek, published 2026-10-28, unit 25 of a Spring Web MVC series; 21 views when checked, a small new channel
-  - It continues the series' own TiffinBox project and refers back to its Core Java II course; viewers who did not follow that series can skip those references
+  - "YouTube labels this video 'AI: Content was made with AI'. Its claims about Boot's RestClient.Builder bean, 4xx and 5xx errors, exchange, status handlers and the plural spring.http.clients timeout keys were checked against the Spring Boot 4.1 and Spring Framework 7 references and match"
+  - It continues the series' own TiffinBox project and refers back to its Core Java II course; viewers who did not follow that series can skip those references and skim the raw HTTP request details at 1:20 to 1:43 (an HTTP/2 upgrade offer, accept-encoding values, no Accept header)
+  - At 2:14 to 2:33 it sets a default status handler on a clone of the injected builder because it builds more than one client from it; each injection point already gets its own RestClient.Builder, so cloning matters only when one class builds several clients from the same builder
   - Redirects, observations and the Prometheus endpoint (3:36 to 4:23) go beyond this topic
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
@@ -64,6 +67,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 - Connect and read timeouts as Spring Boot 4.1 properties spelled spring.http.clients (plural); a read timeout cancels a slow call; the old singular key changes nothing (2:33 to 3:36).
 - What Boot's builder adds over RestClient.create: following redirects and observations (3:36 to 4:23).
 - When the other service fails inside your own request: an unhandled 4xx or 5xx becomes your own 500 (4:23 to 4:59).
+- Your turn: a one-second read timeout that does not fire until one key is fixed, then a four-line recap (4:59 to 6:06).
 
 ## Gaps against the objectives
 
@@ -74,7 +78,9 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 ## Cautions
 
 - Learn Programming With Vivek, published 2026-10-28, unit 25 of a Spring Web MVC series; 21 views when checked, a small new channel.
-- It continues the series' own TiffinBox project and refers back to its Core Java II course; viewers who did not follow that series can skip those references.
+- YouTube labels this video 'AI: Content was made with AI'. Its claims about Boot's RestClient.Builder bean, 4xx and 5xx errors, exchange, status handlers and the plural spring.http.clients timeout keys were checked against the Spring Boot 4.1 and Spring Framework 7 references and match.
+- It continues the series' own TiffinBox project and refers back to its Core Java II course; viewers who did not follow that series can skip those references and skim the raw HTTP request details at 1:20 to 1:43 (an HTTP/2 upgrade offer, accept-encoding values, no Accept header).
+- At 2:14 to 2:33 it sets a default status handler on a clone of the injected builder because it builds more than one client from it; each injection point already gets its own RestClient.Builder, so cloning matters only when one class builds several clients from the same builder.
 - Redirects, observations and the Prometheus endpoint (3:36 to 4:23) go beyond this topic.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "spring-sme-video-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/integration-and-observability/health-checks/video-artifact.md",
+  "reviewedSha256": "04d5c7379bec764d4eda336120ec7073ef03c3362f22821c68f54fb510cb205f",
+  "findings": [
+    {
+      "id": "sme-video-health-1",
+      "severity": "high",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/video-artifact.md",
+        "line": 14
+      },
+      "claim": "The covers bullet (also line 56) says 'a database outage marks readiness down but not liveness' as if that were default behavior. In the transcript (about 3:05 to 3:25), the narrator starts the app with a wrong database port, readiness reports down, and he says 'We added the database to readiness.' Spring Boot 4.1 puts no external checks in the readiness group by default. The reference says Boot 'does not include any additional health checks in the readiness probe', and that whether to check external systems there 'must be made carefully'. Read without that context, the bullet teaches a false default on o3. The rest of the line, that external systems never belong in liveness, matches the reference.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Kubernetes Probes: Checking External State With Kubernetes Probes: 'For this reason, Spring Boot does not include any additional health checks in the readiness probe.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "04a395dfd27ab9f61856eacfa65c25adebee7eff456ab52784a0076c985c50ea"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Kubernetes Probes: Checking External State With Kubernetes Probes: 'As for the “readiness” probe, the choice of checking external systems must be made carefully by the application developers.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "8cbe637d6198fe1f62ac4c360e288cdf1b43b2a817950d5954ce3d8350d96022"
+        }
+      ],
+      "recommendation": "Reword to: 'Liveness asks whether to restart, readiness whether to send traffic; after the video adds the database to the readiness group (Spring Boot does not do this by default), a database outage marks readiness down but not liveness; external systems never belong in liveness.'",
+      "reviewedSha256": "04d5c7379bec764d4eda336120ec7073ef03c3362f22821c68f54fb510cb205f"
+    },
+    {
+      "id": "sme-video-health-2",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/video-artifact.md",
+        "line": 19
+      },
+      "claim": "YouTube marks this video with the label 'AI: Content was made with AI' (seen on the watch page, 2026-12-01). The cautions do not say so. Its claims that I checked agree with the Boot 4.1 actuator reference: only health is exposed over HTTP by default; show-details defaults to never and show-components falls back to it; the db contributor checks that a connection can be obtained; AbstractHealthIndicator.health() catches an Exception and calls builder.down(ex) (v4.1.1 source); HealthEndpointSupport does not catch, so a throwing plain HealthIndicator surfaces as an error; and a custom status http-mapping disables the default mappings.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Security: 'For security purposes, only the /health endpoint is exposed over HTTP by default.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "6ac5f1b5dc1c16ddd06d9c37440adb8d3021bb5a52a1efc78dbbb5d323f84367"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Health Information: 'The default value is never.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "659572877daa12c18a7de2ab61f3216054a2366c24dfddc4abe9537d9805eb5e"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html",
+          "section": "management.endpoint.health.show-components: 'When to show components. If not specified the 'show-details' setting will be used.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "1f3f7c3fff97fd6e8938b7f138683a7465a9b243776798c36f9ed86fb70d822c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.1/module/spring-boot-health/src/main/java/org/springframework/boot/health/contributor/AbstractHealthIndicator.java",
+          "section": "health(): 'catch (Exception ex) { builder.down(ex); }'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "702c3ef3ece75db556419818b96d760daffd2888ce41543c3ad29538f9293d05"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html",
+          "section": "Writing Custom HealthIndicators: 'Configuring a custom mapping disables the defaults mappings for DOWN and OUT_OF_SERVICE.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "45b3f91a897f12966ab936c97671a0ca63cc9bd1d5a376626709118afeb6c29e"
+        }
+      ],
+      "recommendation": "Add a caution: 'YouTube labels this video as made with AI. Its Actuator claims match the Spring Boot 4.1 reference, except that the database is in readiness only because the video adds it.'",
+      "reviewedSha256": "04d5c7379bec764d4eda336120ec7073ef03c3362f22821c68f54fb510cb205f"
+    },
+    {
+      "id": "sme-video-health-3",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/health-checks/video-artifact.md",
+        "line": 22
+      },
+      "claim": "The caution (also lines 49 and 68) says the video has no chapter markers. The watch page lists 13 chapters: 0:00 Intro, 0:23 One starter, 0:49 Choosing what to expose, 1:16 Health with details, 1:46 A custom health indicator, 2:11 Trap 1, 2:36 Trap 2, 3:03 Liveness and readiness, 3:32 Info, 3:54 A separate management port, 4:13 recap, 4:38 task, 4:55 Subscribe. The covers ranges also cut across them. Liveness and readiness runs 3:03 to 3:32, not 3:05 to 3:50. Info and the management port run 3:32 to 4:13, not 3:50 to 4:30, which spills into the recap.",
+      "evidence": [],
+      "recommendation": "Say the fit was judged from the chapter markers, the description and the transcript, and re-derive the covers ranges from the markers: probes 3:03 to 3:32, info and management port 3:32 to 4:13.",
+      "reviewedSha256": "04d5c7379bec764d4eda336120ec7073ef03c3362f22821c68f54fb510cb205f"
+    }
+  ]
+}

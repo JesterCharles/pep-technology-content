@@ -14,12 +14,13 @@ covers:
 gaps:
   - "o1: the embedded H2 database this course uses is not shown; the video switches to PostgreSQL"
   - "o2: the three annotations are named and compared briefly; there is no choosing exercise"
-  - "o3: covered by the rollback chapter; @Sql data set-up is mentioned only in passing"
+  - "o3: covered by the rollback chapter for the default mock environment; @Sql data set-up is mentioned only in passing. The clean-up chapter (7:58 to 9:10), outside the segment, explains that @Transactional cannot roll back once a real server handles the request on another thread, and clears data in @AfterEach instead"
 cautions:
   - Code With Arho, published 2022-02-01 (Spring Boot 2 era), part 6 of a Spring Boot testing mini-series; 23,954 views when checked
-  - The Testcontainers database (3:05 to 3:40) needs a container engine, which this course does not use; the page stays on embedded H2
-  - The mock beans chapter after 5:28 uses @MockBean, which Spring Boot 3.4 deprecated in favour of @MockitoBean; it is outside the assigned segment
-  - The narration says @SpringBootTest sets up an in-memory database by default (about 3:08); Spring Boot does that only when an embedded database such as H2 is on the classpath and no other is configured
+  - Spring Boot 4 moved the slice and MockMvc test annotations (@WebMvcTest, @DataJpaTest, @AutoConfigureMockMvc) into separate test modules such as spring-boot-webmvc-test and spring-boot-data-jpa-test, with new package names; the annotation names and ideas carry over, but take imports and test dependencies from the topic page, not from the video or its example repository
+  - Testcontainers (named at about 1:17 and used at 3:05 to 3:40) needs a container engine, which this course does not use; the page stays on embedded H2. References back to earlier parts of the series (WebClient with MockWebServer at about 1:25, @TestPropertySource at about 3:08, @Sql at about 4:40) can be skipped
+  - The mock beans chapter after 5:28 uses @MockBean (about 6:28), which Spring Boot 3.4 deprecated and Spring Boot 4.0 removed in favour of @MockitoBean; it is outside the assigned segment
+  - The narration says @SpringBootTest sets up an in-memory database by default (about 3:08); Spring Boot does that only when an embedded database such as H2 is on the classpath and no other is configured, through ordinary DataSource auto-configuration rather than anything @SpringBootTest adds
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
   - title: "Spring Boot Tutorial 31: Integration tests and testing security | Spring Boot & Microservices (Shaaban Ebrahim)"
@@ -59,14 +60,15 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 
 - o1: the embedded H2 database this course uses is not shown; the video switches to PostgreSQL.
 - o2: the three annotations are named and compared briefly; there is no choosing exercise.
-- o3: covered by the rollback chapter; @Sql data set-up is mentioned only in passing.
+- o3: covered by the rollback chapter for the default mock environment; @Sql data set-up is mentioned only in passing. The clean-up chapter (7:58 to 9:10), outside the segment, explains that @Transactional cannot roll back once a real server handles the request on another thread, and clears data in @AfterEach instead.
 
 ## Cautions
 
 - Code With Arho, published 2022-02-01 (Spring Boot 2 era), part 6 of a Spring Boot testing mini-series; 23,954 views when checked.
-- The Testcontainers database (3:05 to 3:40) needs a container engine, which this course does not use; the page stays on embedded H2.
-- The mock beans chapter after 5:28 uses @MockBean, which Spring Boot 3.4 deprecated in favour of @MockitoBean; it is outside the assigned segment.
-- The narration says @SpringBootTest sets up an in-memory database by default (about 3:08); Spring Boot does that only when an embedded database such as H2 is on the classpath and no other is configured.
+- Spring Boot 4 moved the slice and MockMvc test annotations (@WebMvcTest, @DataJpaTest, @AutoConfigureMockMvc) into separate test modules such as spring-boot-webmvc-test and spring-boot-data-jpa-test, with new package names; the annotation names and ideas carry over, but take imports and test dependencies from the topic page, not from the video or its example repository.
+- Testcontainers (named at about 1:17 and used at 3:05 to 3:40) needs a container engine, which this course does not use; the page stays on embedded H2. References back to earlier parts of the series (WebClient with MockWebServer at about 1:25, @TestPropertySource at about 3:08, @Sql at about 4:40) can be skipped.
+- The mock beans chapter after 5:28 uses @MockBean (about 6:28), which Spring Boot 3.4 deprecated and Spring Boot 4.0 removed in favour of @MockitoBean; it is outside the assigned segment.
+- The narration says @SpringBootTest sets up an in-memory database by default (about 3:08); Spring Boot does that only when an embedded database such as H2 is on the classpath and no other is configured, through ordinary DataSource auto-configuration rather than anything @SpringBootTest adds.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 
 ## Alternates

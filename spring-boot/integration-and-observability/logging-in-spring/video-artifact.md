@@ -6,15 +6,15 @@ runtimeMinutes: 12
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - What each log level is for, with examples; production apps usually run at info and raise the detail when hunting a bug (1:07 to 2:41)
-  - "Securing logs: logs hold user ids, IP addresses, queries and internal error details; limit who can read them and keep sensitive data out of them in the first place (8:17 to 10:33)"
+  - Four levels (info, warning, error, fatal) with examples; production apps usually run at info and raise the detail when hunting a bug (1:07 to 2:25)
+  - "Securing logs: logs hold user ids, IP addresses, queries and internal error details; limit who can read them and keep sensitive data out of them in the first place, for example by logging only a user's id rather than the whole user object (8:17 to 10:04)"
 gaps:
-  - "o1: no Java, SLF4J or Spring code; logging.level properties per package are not shown"
+  - "o1: debug and trace are not explained; no Java, SLF4J or Spring code; logging.level properties per package are not shown"
   - "o2: Spring Boot's default console line is not read"
 cautions:
   - Better Stack, published 2024-11-17; a logging vendor's language-neutral best-practice video; 286,238 views when checked
-  - Its levels list includes a fatal level; SLF4J has trace, debug, info, warn and error, and no fatal
-  - At 8:26 it calls its advice a security-by-obscurity approach; the point that matters for this topic is keeping secrets and personal data out of logs
+  - Its levels list includes a fatal level; SLF4J has trace, debug, info, warn and error, and no fatal (Boot's logging.level accepts FATAL but maps it to ERROR on Logback)
+  - "At 8:26 it calls its advice 'security by obscurity', a phrase usually used for a weak practice; the sound point for this topic is the one it makes from 9:11: keep secrets and personal data out of log messages in the first place"
   - Its runtime equals the 12-minute budget exactly
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
@@ -42,25 +42,25 @@ This video is optional. The topic page teaches every objective without it, and n
 
 ## Assigned segment
 
-Watch 1:07 to 2:41 and 8:17 to 10:33 of the 12:00 video: 3.83 optional watch minutes. The rest (structured logging, sampling, central storage and retention) is beyond this topic.
+Watch 1:07 to 2:25 and 8:17 to 10:04 of the 12:00 video: 3.08 optional watch minutes. The first range reviews the level meanings from Java Foundations Logging; the second, on keeping secrets and personal data out of logs, is the part that serves this topic (o3). The rest (structured logging, performance and sampling, central storage and retention) is beyond this topic.
 
 ## What it covers
 
 Per the chapter markers on its YouTube watch page, its description and the transcript shown on that page:
 
-- What each log level is for, with examples; production apps usually run at info and raise the detail when hunting a bug (1:07 to 2:41).
-- Securing logs: logs hold user ids, IP addresses, queries and internal error details; limit who can read them and keep sensitive data out of them in the first place (8:17 to 10:33).
+- Four levels (info, warning, error, fatal) with examples; production apps usually run at info and raise the detail when hunting a bug (1:07 to 2:25).
+- Securing logs: logs hold user ids, IP addresses, queries and internal error details; limit who can read them and keep sensitive data out of them in the first place, for example by logging only a user's id rather than the whole user object (8:17 to 10:04).
 
 ## Gaps against the objectives
 
-- o1: no Java, SLF4J or Spring code; logging.level properties per package are not shown.
+- o1: debug and trace are not explained; no Java, SLF4J or Spring code; logging.level properties per package are not shown.
 - o2: Spring Boot's default console line is not read.
 
 ## Cautions
 
 - Better Stack, published 2024-11-17; a logging vendor's language-neutral best-practice video; 286,238 views when checked.
-- Its levels list includes a fatal level; SLF4J has trace, debug, info, warn and error, and no fatal.
-- At 8:26 it calls its advice a security-by-obscurity approach; the point that matters for this topic is keeping secrets and personal data out of logs.
+- Its levels list includes a fatal level; SLF4J has trace, debug, info, warn and error, and no fatal (Boot's logging.level accepts FATAL but maps it to ERROR on Logback).
+- At 8:26 it calls its advice 'security by obscurity', a phrase usually used for a weak practice; the sound point for this topic is the one it makes from 9:11: keep secrets and personal data out of log messages in the first place.
 - Its runtime equals the 12-minute budget exactly.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 
