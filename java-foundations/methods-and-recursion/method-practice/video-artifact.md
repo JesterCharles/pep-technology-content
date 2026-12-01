@@ -15,7 +15,7 @@ gaps:
   - "o2: testing a method with ordinary, boundary and invalid inputs is not covered"
   - "o3: the video splits one long method into one method per job; merging duplicated code into one reusable method is not named, checking that behavior is unchanged is unconfirmed, and the payoff (2:31) then adds a new discount"
 cautions:
-  - Small, new third-party channel (I'll Be Backend), published 2026-10-14
+  - Third-party channel (I'll Be Backend); the video was published 2026-10-14
   - The Java bonus (2:59) uses streams, which a later course teaches; the Split Variable refactoring also goes beyond this topic
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []

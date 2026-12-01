@@ -18,7 +18,7 @@ gaps:
 cautions:
   - First-party JetBrains channel for IntelliJ IDEA, published 2025-03-20; menus and shortcuts may differ in your IDE version
   - It starts from a failing unit test rather than from running main
-  - If short on time, watch 0:00 to 2:06; logging and conditional breakpoints (4:35 onward) go beyond this topic
+  - If short on time, watch 0:00 to 2:06 for o1 and o2, and 3:36 to 4:35 and 6:01 to the end for o3; logging and conditional breakpoints (4:35 to 6:01) go beyond this topic
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
