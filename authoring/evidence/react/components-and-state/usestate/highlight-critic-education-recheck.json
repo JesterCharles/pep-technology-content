@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "code-highlight-education-critic (independent education critic subagent; did not author the change), diff-only recheck of the code-highlight@1 pilot, first pass",
+  "reviewedPath": "react/components-and-state/usestate/artifact.html",
+  "reviewedSha256": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5",
+  "artifactHashes": {
+    "artifact.html": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5",
+    "artifact.gift": "e7743a02d93ee8b98485b495f5946970970b73c064ce257532f98a9e24880d80",
+    "video-artifact.md": "efa776d9b806691a22716a6df906f0e06afd04b97d2b78aa93999f012189d369"
+  },
+  "findings": [
+    {
+      "id": "EDUCATION-HL-usestate-01",
+      "severity": "high",
+      "location": {
+        "file": "react/components-and-state/usestate/artifact.html",
+        "selector": "pre.pep-ch .pep-ch-bad (component.js pairs(), embedded copy of components/code-highlight/component.js:486-501; component.css:18)"
+      },
+      "claim": "While a learner is correctly typing the answer, the danger-red wavy \"unmatched\" mark lands on correct starter code they never touched, far from the caret. Real-keyboard typing of ` onClick={() => setLikes(likes + 1` after `<button` in #editor-3: the function's opening `{` on line 3 (untouched starter) turns danger red while the caret is on line 5 (education-evidence/usestate-onclick-midtyping-light.png, -dark.png). Anchored-insert simulation of the state line plus the onClick handler: 44 of 77 keystrokes show a red bracket, 26 of them on line 3, away from the caret. Cause: pairs() matches each closer to the nearest open bracket of its kind. The starter's existing closing brace therefore pairs with the brace the learner just typed, and the outermost starter brace is left on the stack and marked bad (component.js:500, stack.forEach(... bad = true)). It also disagrees with the page's own checker, which only reports a problem after Run and never blames the untouched outer brace. A new programmer sees an apparent error on a line they did not edit, and is invited to \"fix\" correct code. Before Run, that reads as a verdict. It breaks DESIGN.md:929 (no red that could read as a verdict) and the new section's Scoped exception (DESIGN.md:1022, \"none reuses a status value\"), since .pep-ch-bad uses --pep-danger. Main shows no mark at all, so this is a learner-facing regression introduced by the pilot. Grading is unaffected. Component-wide; reported once for this page.",
+      "evidence": [],
+      "recommendation": "In component.js pairs(), reserve the error mark for a closing bracket that has no opener (a stray closer, which is definitely wrong wherever it sits). Never mark unclosed openers, including the inner openers skipped at line 496; leave them in their depth colour. Replace --pep-danger for this cue with a non-status cue, for example the wavy underline in --pep-text-muted, or drop the colour change and keep only the underline. Update the DESIGN.md:1023 'Same metrics' sentence and the 'bracket pairs' test in authoring/tests/code-highlight.test.mjs to match, then re-shoot the pilots.",
+      "reviewedSha256": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/react/components-and-state/usestate/critic-education.json",
+    "items": []
+  }
+}

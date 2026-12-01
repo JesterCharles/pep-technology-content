@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "code-highlight-sme-critic (independent SME critic subagent; did not author the change), diff-only recheck of the code-highlight@1 pilot, first pass",
+  "reviewedPath": "react/components-and-state/usestate/artifact.html",
+  "reviewedSha256": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5",
+  "artifactHashes": {
+    "artifact.html": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5",
+    "artifact.gift": "e7743a02d93ee8b98485b495f5946970970b73c064ce257532f98a9e24880d80",
+    "video-artifact.md": "efa776d9b806691a22716a6df906f0e06afd04b97d2b78aa93999f012189d369"
+  },
+  "findings": [
+    {
+      "id": "SME-HL-usestate-01",
+      "severity": "medium",
+      "location": {
+        "file": "react/components-and-state/usestate/artifact.html",
+        "selector": "textarea.pep-editor__input[data-pep-highlight=\"jsx\"] + pre.pep-ch"
+      },
+      "claim": "Plain (uncoloured-role) code becomes unreadable when the colour scheme changes while the page is open. The overlay copies the textarea's computed color into an inline style only inside layout() ('color' is in COPY), and nothing calls layout() when prefers-color-scheme or html[data-theme] changes; the textarea's glyphs are transparent, so identifiers, operators and punctuation keep the old theme's colour. Reproduction (pilot, headless Chromium): open the page in light, reveal #editor-3, then switch the emulated scheme to dark without touching the page: textarea color rgb(231, 235, 241) but overlay color stays rgb(23, 26, 32) on the rgb(22, 25, 31) editor well (about 1.0:1), so names such as the identifiers vanish while keywords, strings and brackets stay visible (screenshot critics/sme-evidence/theme-sql-dark-stale.png; same values on all five pilot pages). Setting data-theme=\"dark\" on <html> behaves the same. Scrolling the page does not repair it; the first click, key press or selection change anywhere does. On main the plain textarea recolours instantly, so this is a pilot-only regression. Trigger is an OS light/dark switch (manual or scheduled auto dark mode) or a host theme attribute during a session.",
+      "evidence": [],
+      "recommendation": "Stop pinning the colour, or re-copy it when the theme changes. Either drop 'color' from COPY and give the overlay its colour from CSS (for example .pep-ch { color: var(--pep-text-strong) } or a per-page custom property mirroring the textarea's colour), or in attach() add window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', later) plus a MutationObserver on document.documentElement with attributeFilter ['data-theme', 'class', 'style'] that calls later(), and remove both in detach(). Add a component test that flips the emulated colour scheme and asserts the overlay's computed colour equals the textarea's without any interaction. The issue is still present at e0bf5c1c.",
+      "reviewedSha256": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5"
+    },
+    {
+      "id": "SME-HL-usestate-02",
+      "severity": "low",
+      "location": {
+        "file": "components/code-highlight/component.js",
+        "line": 500
+      },
+      "claim": "At the reviewed bytes pairs() marks every unclosed opening bracket bad (red --pep-danger colour and wavy underline), and because a later closer pairs with the nearest opener, typing a new block inside existing code flags an untouched, correct opener instead of the new one. Reproduction with the reviewed component (5a5bfd74) in node: the starter with a half-typed function add() { flags the component function's { on line 3, not the new one. It is transient while typing and does not affect value or checks.",
+      "evidence": [],
+      "recommendation": "Already changed on the tooling branch by e0bf5c1c (only a stray closing bracket is marked, with a muted underline); confirm the refreshed page bytes carry it and re-pin the review sha.",
+      "reviewedSha256": "fc014d775b6636405df31f2a9dcc116cbd24915d2722b963c5487f23c107cca5"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/react/components-and-state/usestate/critic-sme.json",
+    "items": []
+  }
+}
