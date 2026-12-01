@@ -232,6 +232,22 @@ The narrower region holds the step heading, complete core concept, nearby succes
 
 New and re-authored pages open with a context step, not a question; see [Context-first flow](#context-first-flow-data-pep-flowcontext-first). [A]
 
+**Compare parallel items in a table.** On new and re-authored pages, when a teaching step presents three or more parallel items (path types, command options, status codes, annotations), show them as one compact comparison table rather than prose bullets. Use a real `<table class="pep-table">` inside `.pep-table-wrap`, with a `<caption>` that says what is compared and `<th scope="col">` / `<th scope="row">` headers. Every row has the same columns and, where possible, works on the same target (the same folder, the same request), so the rows compare at a glance. Keep it within the [table rules](#figures-diagrams-charts-and-tables): five columns or fewer, readable at 390 px without page-level horizontal scroll, and code in cells set in `<code>`. Two items, or items that are not parallel, stay in prose. [A]
+
+```html
+<div class="pep-table-wrap">
+  <table class="pep-table">
+    <caption>Three ways to reach <code>notes</code> from <code>/home/sam/project</code></caption>
+    <thead><tr><th scope="col">Path type</th><th scope="col">Example</th><th scope="col">Starts from</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Absolute</th><td><code>/home/sam/project/notes</code></td><td>The root, <code>/</code></td></tr>
+      <tr><th scope="row">Relative</th><td><code>notes</code></td><td>The current folder</td></tr>
+      <tr><th scope="row">Home</th><td><code>~/project/notes</code></td><td>Your home folder</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
 ### Interactive workspace (purple)
 
 The wider region opens with **Your task**, naming the exact action and where to perform it, then holds only the current activity's interaction and feedback: editor, model or manipulation; Run and Reset; Problems and Output; and status with verdict and explanation. Results appear next to the control that produced them. [R][A]
