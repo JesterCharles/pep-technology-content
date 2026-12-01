@@ -66,7 +66,22 @@ The gates relax only for pages that opt in with `data-pep-flow="context-first"` 
 
 Editing T08 and the harness changes the bytes that private-success QA receipts bind. On main, 107 of the 111 receipts already reported those bindings as stale. The other 4 already failed T06 for another reason, so whole-repo T06 output did not change.
 
-## 4. Process lessons
+## 4. Per-language fit check
+
+Before the updated design is final, the approved layout is rendered once per learner language and engine. The aim is to confirm that the context step, the guess, the single task checklist, the hands-on final task, the Quick reference and the Topic complete panel fit every editor and simulator. Each render is a review copy, as the pilot drafts were. A rule gap a render exposes is fixed as an amendment to the rules above and recorded here.
+
+| Language or engine | Review render | Fits the rules as written | Amendment |
+| --- | --- | --- | --- |
+| Shell (terminal simulator) | `git-linux-ai-foundations/linux-foundations/navigating-the-shell` (reference page) | Yes, approved as draft 10 | None |
+| Java (editor) | Java pilot | Pending | Pending |
+| SQL (query editor) | Pending | Pending | Pending |
+| Python (editor) | Pending | Pending | Pending |
+| JavaScript (editor) | Pending | Pending | Pending |
+| JSX (React editor) | Pending | Pending | Pending |
+| HTML and CSS (markup editor and preview) | Pending | Pending | Pending |
+| Dockerfile and YAML (config editor) | Pending | Pending | Pending |
+
+## 5. Process lessons
 
 - **Review drafts as single HTML files first.** Each pilot draft was a standalone review copy (`draft-N.html`) that the captain clicked through before any critic ran. Most of the decisions above came from using the page, not from reading rules, so authors should show a clickable draft early.
 - **Correction loops have a ceiling.** Run at most three correction loops, and run the third only with the captain's authorisation. After loop 2, the remaining findings were escalated with proposed fixes rather than looped again.
