@@ -29,7 +29,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 - [ ] ★ C1. Before any task asks the learner to write or recognise something, the reading column shows one complete worked example of exactly that thing (markup, a conflict block, a query with its result).
 - [ ] C2. Any data a question refers to (people, tables, files) is visible when the question is asked.
-- [ ] C3. Any guess comes after a context step and is just the question, its options and one check button: no task steps, checklist, Skip button, simulator panel, success box or confidence row, and no wording that calls it unscored or optional. Continue stays available whether or not the learner answers.
+- [ ] C3. Any guess comes after a context step and is just the question and its options: no task steps, checklist, Skip or Check button of its own, simulator panel, success box or confidence row, and no wording that calls it unscored or optional. The one primary button reads Continue, Check once an option is picked, then Continue again after feedback, and Continue stays available whether or not the learner answers.
 - [ ] C4. Notation in sample data (arrows, compressed rows) is explained or replaced with a plain table. Data the page never uses is removed.
 - [ ] ★ C5. **Context first.** The page opens with a context step, and each later activity that starts a new idea is preceded by one: the step heading and 2–3 plain sentences on what this is and why it matters on the job, then Continue. It has no task, steps, checklist, input or button of its own. The order is context, guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
 
@@ -76,3 +76,4 @@ The layout cannot supply these; the author writes them.
 - [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first. Not applicable on context-first pages, where the checklist sits inside the task (D8).
 - [ ] G6. **Pending captain decision.** Scenario cards present real situations. When the thing sorted is a code fragment, DESIGN.md's "scenario, never item" rule still applies; whether a plain label such as "code part" is allowed instead is not decided.
 - [ ] G7. The page is checked in the narrow frame (about 570 px) as the main learner view, not only at desktop width.
+- [ ] G8. On a context-first page, the current lesson-path row is the activity's visible name. No visible heading repeats it under the row; the activity's `h2` is visually hidden while JavaScript runs and shows in print and without JavaScript.

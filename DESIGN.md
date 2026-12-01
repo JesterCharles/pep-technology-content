@@ -334,7 +334,8 @@ Learner testing (2026-12-01) found pages that open with a question buried in a s
 
 - **Order.** Context, guess, teach, do, apply. Context and guess steps are their own lesson-path rows (`section[data-pep-activity]` with `data-pep-activity-kind="context"` or `"guess"`), carry no grade and never hold back Continue. [A]
 - **Context step.** The page opens with one, and each later activity that starts a new idea is preceded by one. It is the step heading and 2–3 plain sentences in one `[data-pep-context]` block on what this is and why it matters on the job, then Continue. No task, steps, checklist, input or button of its own. [A]
-- **Guess.** A plain question with its option rows and one check button, before the teaching it previews. No task steps, checklist, Skip button, simulator panel, success box or confidence row, and no wording that calls it unscored or optional: the learner just answers or moves on, and Continue stays available either way. Feedback follows [Assessment](#assessment-options-and-feedback). [A]
+- **Guess.** A plain question and its option rows, before the teaching it previews. No task steps, checklist, Skip or Check button of its own, simulator panel, success box or confidence row, and no wording that calls it unscored or optional: the learner just answers or moves on. The activity's one primary button changes with the state: **Continue** while nothing is picked, **Check** once an option is picked, **Continue** again after feedback. It carries `data-pep-next-mode="continue"` or `"check"`, and its accessible name is its visible text. Continue stays available either way, also after Restart. Feedback follows [Assessment](#assessment-options-and-feedback). [A]
+- **Activity name.** The current lesson-path row, with its title in bold, is the activity's visible name, so no visible heading repeats it under the row. The activity's `h2` (its `aria-labelledby` target, `tabindex="-1"`) stays for focus and screen readers, visually hidden while JavaScript runs (`.pep-js .pep-activity-heading`) and shown in print and without JavaScript, where the lesson path is not beside it. After explicit navigation, focus still moves to that heading, and screen readers announce it. [A]
 - **One list instead of two.** A task keeps its one-sentence **Your task** lead line. Directly under it, inside `data-pep-task`, one checklist (`data-pep-activity-checks` holding a single `ul` or `ol`, no heading) is both the steps and the success check. Each item shows its own state as the learner completes it: an unticked box and "To do", then the accent check icon and "Done", never colour alone, and never status green, because done is not the same as correct. Leave out mechanics the interface already makes obvious ("type X and press Enter", "Press Continue"). There is no separate **What success looks like** region and no other numbered list in the task; the reading column ends with the On the job card. [A]
 - **Say it once.** No sentence restates what a visible control, label or the checklist already says: no "Use the buttons below to…", no feedback line describing what the options now show, no task paragraph that repeats the checklist. [A]
 - **Compact topic bar.** At desktop width the topic bar is one line: the title takes the free space, then a progress block whose pills (`.pep-progress` segments) sit stacked above the "N activities · about M min" text, then the compact **Topic objectives** control, whose open body is anchored to the right. Below 640 px the bar wraps with the title on its own line, and the open body sits inline. Nothing scrolls sideways at 320 or 390 px. The text comes first in source order, so screen readers read it; the pills are `aria-hidden` and the text is their equivalent. The objectives stay a native disclosure that works by keyboard, touch and screen reader, and print in full. The lesson path and its rows (`data-pep-path`) are unchanged. [A]
@@ -376,6 +377,12 @@ Narrow frame (<640 px):
 ```
 
 ```css
+/* Activity name: the lesson-path row is visible; the heading is hidden only while JavaScript runs on screen. */
+@media screen {
+  .pep-js [data-pep-flow="context-first"] .pep-activity-heading {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
 /* Added after the topic-bar and progress recipes, for context-first pages. */
 [data-pep-flow="context-first"] .pep-topicbar { flex-wrap: nowrap; }
 [data-pep-flow="context-first"] .pep-topicbar h1 { flex: 1 1 auto; min-width: 0; }
@@ -395,9 +402,10 @@ Gate changes for the context-first flow (T08 and the QA harness):
 
 - The marker is valid only on a guidance-contract path page, and `data-pep-activity-kind` is valid only under it.
 - The first activity is a context activity. A context activity owns exactly one visible non-empty `[data-pep-context]` and no task, checklist, hint, input or button other than navigation and Restart.
-- A guess activity owns one `[data-interaction]` question with at least two radio options of one group, at most one button besides navigation, and no steps, checklist, hint, text field or select.
+- A guess activity owns one `[data-interaction]` question with at least two radio options of one group, no button besides navigation, and no steps, checklist, hint, text field or select. `data-pep-next-mode` is valid only on the Continue button (`button[data-pep-next]`) of a context-first page, with the value `continue` or `check`.
 - A task activity owns one visible checklist inside its task with at least one non-empty list item, and no other `ol` in the task outside hints. This replaces the labelled activity-check region and its placement rules on these pages; the **Your task** heading rule still applies.
-- The harness checks the rendered context text, guess question or task checklist for the current activity, and does not require an activity-check heading or surface on these pages.
+- The harness checks the rendered context text, guess question or task checklist for the current activity, and does not require an activity-check heading or surface on these pages. A guess keeps Continue available after Restart, and the harness refuses to navigate with a Continue button in check mode, so QA setup routes check a guess or leave it unpicked.
+- The visually hidden activity heading needs no gate change: T08 and the harness require a labelled, focusable heading, not a visible one.
 - The compact topic bar needs no gate change: the objectives disclosure stays inside `.pep-topicbar` with an accepted label, and the 320/390 px no-overflow checks still apply.
 
 ## Colors
