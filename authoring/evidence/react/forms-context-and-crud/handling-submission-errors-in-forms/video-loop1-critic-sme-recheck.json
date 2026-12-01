@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Redshank (independent sme critic subagent, fresh context, read-only on learner files)",
+  "reviewedPath": "react/forms-context-and-crud/handling-submission-errors-in-forms/video-artifact.md",
+  "reviewedSha256": "63a857de215e888ede4d33e16213d90b3dcda6c0ce117fb0df12b6a734bab09d",
+  "artifactHashes": {
+    "artifact.html": "d13ddde7fa277ff73d9c16812aae87d88199c0104b1cc7f5870389a7a0f1a976",
+    "artifact.gift": "3b3a8439853553834796b7c3f70bf351eb6d61c64a30e52f36b1131ac488e072",
+    "video-artifact.md": "63a857de215e888ede4d33e16213d90b3dcda6c0ce117fb0df12b6a734bab09d"
+  },
+  "findings": [
+    {
+      "id": "VID-SME-FORMERR-01",
+      "severity": "medium",
+      "location": {
+        "file": "react/forms-context-and-crud/handling-submission-errors-in-forms/video-artifact.md",
+        "line": 10
+      },
+      "claim": "The video's pattern (transcript 3:48 to 4:30, 5:42 to 5:57) is `if (!res.ok) throw Error('could not fetch the data for that resource')`, then one catch that stores err.message for both network failures and every error status. This matches MDN on fetch rejection (correct as far as it goes), but it never reads the response body and collapses all non-2xx into one generic message, which is exactly what a failed submit must not do: the topic page tells learners to \"test ok first, then the 400 status, and treat the rest as form-level\", reading the 400 field map. The caution on line 18 presents the video as a refresher on \"the network-failure versus error-response split\", yet in the video both routes end in the same catch and the same message. Gap o1 says field errors are \"not covered\" but not that copying the video's throw would discard them.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch",
+          "section": "Exceptions / Description",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "3121ba3a04c83ac143c38c83610cd89350a2f0ac2471557618eb3024c9e24064"
+        }
+      ],
+      "recommendation": "Add a caution: \"Its code throws one generic error for every non-ok status before reading the body, and sends network and server errors to the same message. For a form, check res.status before throwing: read a 400's field errors and show them by their fields, as the page does; only other statuses and network failures get the form-level message.\"",
+      "reviewedSha256": "63a857de215e888ede4d33e16213d90b3dcda6c0ce117fb0df12b6a734bab09d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/react/forms-context-and-crud/handling-submission-errors-in-forms/critic-sme.json",
+    "items": []
+  }
+}
