@@ -8,16 +8,16 @@
 
 ## Teaching
 
-`reports` calls `api` to look up a user. `api` accepts the connection, then sends nothing.
+This is not taught yet, so guess.
+
+`reports` calls `api` like this:
 
 ```
 async with httpx.AsyncClient(timeout=None) as client:
     resp = await client.get(f"{API_URL}/users/me")
 ```
 
-A bearer token travels in a header: `Authorization: Bearer <token>`. Anyone holding it can use it: keep it out of code and logs.
-
-A service can also send its own token from configuration:
+A bearer token is a string that proves who is calling. It travels as `Authorization: Bearer <token>`, and anyone holding it can use it, so keep it out of code and logs. Here a service sends its own configured token, with limits:
 
 ```
 headers = {"Authorization": f"Bearer {settings.api_token}"}
@@ -25,11 +25,9 @@ limits = httpx.Timeout(10.0, connect=60.0, read=30.0)
 await client.get(url, headers=headers, timeout=limits)
 ```
 
-`connect` limits opening the connection. `read` limits waiting for data.
+The required first value sets every limit not named; `connect` limits connecting, `read` limits waiting for data. To forward the caller’s token instead, send the incoming `authorization` value unchanged: it already starts with `Bearer`.
 
-When you forward a caller’s token instead, the incoming `authorization` value already includes `Bearer`: send it unchanged.
-
-Spring's `RestClient` sets timeouts on its request factory:
+Spring’s `RestClient` sets its timeouts on a request factory:
 
 ```
 var http = HttpClient.newBuilder()
@@ -40,9 +38,9 @@ var client = RestClient.builder()
     .baseUrl(reportsUrl).requestFactory(factory).build();
 ```
 
-HTTPX has a five-second inactivity default that `timeout=None` turns off. A JDK-backed RestClient has no read limit by default. Never rely on an unchecked default.
+HTTPX gives up after five idle seconds by default; `timeout=None` turns that off. A JDK-backed RestClient has no read limit by default.
 
-Turn a failed call into a clear status:
+Turn a failed call into a clear status (a common interview question):
 
 - 502 Bad Gateway: the downstream sent an invalid response.
 - 503 Service Unavailable: a temporary refusal that should pass.
@@ -55,7 +53,7 @@ except httpx.TimeoutException:
 
 For a refused connection, pick 502 or 503 consistently.
 
-Whenever `api` hangs, requests to `reports` pile up and never finish. The handler:
+The `reports` handler:
 
 ```
 async with httpx.AsyncClient(timeout=None) as client:
@@ -65,7 +63,7 @@ async with httpx.AsyncClient(timeout=None) as client:
 
 ## Recap
 
-You finished 0 of 5 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 5 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - Forward the request’s bearer token or read one from configuration; never hard-code it.
 - Set explicit connect and read limits on HTTPX and RestClient; defaults differ, and off means none.
@@ -87,7 +85,7 @@ Next step: Build a timeout object as the example does, and give it the connect a
 
 Printed alternative: On the outgoing call, send the caller’s token in the Authorization header and set a 2 second connect limit and a 3 second read limit. The starter is shown in the editor box above. Compare your edit with the requirements under What success looks like; this reading does not include a finished answer.
 
-Where to act: Set Downstream to the hanging option first.
+Where to act: Set Downstream to the hanging option, and leave it there.
 
 Next step: With that fixed, compare what each Setting does to the waiting time.
 
@@ -103,7 +101,7 @@ Reading without JavaScript: decide first, then read on.
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - RFC 6750: Authorization Request Header Field (Bearer)
 - RFC 9110: 502, 503 and 504 status codes

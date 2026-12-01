@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+  "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0",
+  "artifactHashes": {
+    "artifact.html": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0",
+    "artifact.gift": "df6bdd30cb72743172deb09ccc51a7f2ca0278b0397f60a28c3385ff7921f3f9"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-s2s-01",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E7/E3: two correct forms get a near-miss (\"Almost\") instead of a pass. (1) `timeout=httpx.Timeout(3.0, connect=2.0)` sets read to 3 s through the first, default value, as the HTTPX docs example shows (\"a 10s timeout elsewhere\"). The check gets \"Set the read limit the task names.\" because it needs a literal `read=3`. (2) `headers={\"Accept\": \"application/json\", \"Authorization\": authorization}` forwards the token correctly. The check gets \"The outgoing call does not yet send the caller's token in an Authorization header.\" because the regex requires Authorization to be the first key. Four other correct variants pass: an inline dict, variables as in the worked example, the timeout on the AsyncClient with single quotes and integers, and a multi-line call with swapped keyword order. The core misconception (`timeout=None`, or no timeout) fails as a core rule with \"Try again\".",
+      "evidence": [
+        {
+          "url": "https://www.python-httpx.org/advanced/timeouts/",
+          "section": "Fine tuning the configuration (comment: the first value is the limit 'elsewhere'; text hashed from the raw source encode/httpx docs/advanced/timeouts.md)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "7a91234309288ea89e89298e2145e5dc01459c53b46bd41d132cc7cc7d0ecff2"
+        },
+        {
+          "url": "https://www.python-httpx.org/advanced/timeouts/",
+          "section": "Fine tuning the configuration (code example; text hashed from the raw source encode/httpx docs/advanced/timeouts.md)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "b913c6c6f71fdd989edf1d168aded91a24fdb311b596c852b40e681a276bfba0"
+        }
+      ],
+      "recommendation": "In the check only (no learner words): accept the read limit as `read=3`, or as a first positional value of 3 when `read=` is absent (`/Timeout\\(\\s*3(\\.0+)?\\s*[,)]/`). Relax the forward test to `/headers\\s*=\\s*\\{[^}]*[\"'][Aa]uthorization[\"']\\s*:\\s*authorization\\s*[,}]/`, keeping the variable alternative. Both patterns were tested against every case in shrike/cases/regex-test.mjs: the correct forms pass, and the timeout misconceptions, the double Bearer and the hard-coded token still fail.",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    },
+    {
+      "id": "C2-SME-s2s-02",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "C1/technical accuracy: the worked example `httpx.Timeout(10.0, connect=60.0, read=30.0)` never says that its first value is required. Real HTTPX raises `ValueError` (\"httpx.Timeout must either include a default, or set all four parameters explicitly.\") for `httpx.Timeout(connect=2.0, read=3.0)`. That call is the most natural way to meet this task, which names only a connect and a read limit. Running it through the page's check gives a full pass (shrike/cases/service-to-service-calls.json), so a learner leaves with code that fails as soon as the call is built. The teaching sentence \"`connect` limits opening the connection; `read` limits waiting for data.\" covers only the keyword values.",
+      "evidence": [
+        {
+          "url": "https://github.com/encode/httpx/blob/master/httpx/_config.py",
+          "section": "class Timeout.__init__, line 124: the ValueError raised when no default is given and not all four limits are set",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "6af865967727ec105bbb47f8e3fde2037ddf0783e87cd3bcd8ac7aa099017440"
+        },
+        {
+          "url": "https://www.python-httpx.org/advanced/timeouts/",
+          "section": "Fine tuning the configuration (code example; text hashed from the raw source encode/httpx docs/advanced/timeouts.md)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "b913c6c6f71fdd989edf1d168aded91a24fdb311b596c852b40e681a276bfba0"
+        }
+      ],
+      "recommendation": "The page models at 14.99 min, and data-section-skip text (such as the cheat sheet) is not counted by estimate_reading.py, so the cut has to come from counted text. Replace \"`connect` limits opening the connection; `read` limits waiting for data.\" (10 words) with \"The required first value covers the rest; `connect` limits connecting, `read` limits waiting for data.\" (15 words). Pay for it by cutting \"Never rely on an unchecked default.\" (6 words) from activity 3's teaching, for a net change of -1 word. Optionally, the checker could also flag a Timeout with no first value. That would be a known-limit improvement, not a requirement.",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    },
+    {
+      "id": "C2-SME-s2s-03",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E3/E1: the likeliest slip after the worked example is `headers={\"Authorization\": f\"Bearer {authorization}\"}`, which copies the example's `f\"Bearer {...}\"`. It gets \"Almost\", and \"Almost\" fits, since one detail is wrong. But the nudge reads \"The outgoing call does not yet send the caller's token in an Authorization header.\", and that misdescribes what the learner did. The header is sent; its value is `Bearer Bearer <token>`, which no longer matches the RFC 6750 credentials form, so the downstream service rejects it. The page's own teaching already says the incoming value \"already starts with `Bearer `\".",
+      "evidence": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc6750",
+          "section": "2.1 Authorization Request Header Field (credentials syntax)",
+          "retrievedAt": "2026-12-01T15:57:06Z",
+          "textSha256": "28b6b19e8a15fa5864d9e9d9a3b7cdf277590ef9724c1199fb2eeb986ccf4d6a"
+        }
+      ],
+      "recommendation": "In the check, detect `Bearer {authorization}` (or `\"Bearer \" + authorization`) before the general forward rule. Give it the message \"The incoming value already starts with Bearer: send authorization unchanged.\" This is feedback text only, so no reading words are added.",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    }
+  ]
+}

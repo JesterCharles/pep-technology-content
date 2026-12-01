@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+  "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05",
+  "artifactHashes": {
+    "artifact.html": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05",
+    "artifact.gift": "fb459848ca378c57b0ef7fc1c9d9595f52242d1adea79e68b4b1cb177b47f56c"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-fastapi-01",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E7: a correct, standard Compose interpolation form gets a near-miss. With the required-variable form `${REPORTS_DB_PASSWORD:?set it}` in both POSTGRES_PASSWORD and DATABASE_URL, the page's check returns \"Almost\" with \"Both the database password and the URL password must come from a ${...} reference, not a literal.\" (shrike/cases/adding-fastapi-service-to-compose.json, run with variants-micro.mjs; outputs in shrike/cases/*.out.txt). Cause: the URL-password regex `/:([^:@\\/]+)@/` cannot cross the `:` inside `${NAME:?msg}`, so it falls back to `?set it}` and calls it a literal. The form is not taught here or in containers-and-compose, so a learner following this page is unlikely to write it; hence low. Five other correct variants pass (block-map and list `environment`, quoted scalars, keys reordered, `$VAR` unbraced, flow-list volumes, long-syntax volume, `build.context`, `postgresql+psycopg://`, extra `ports`/`depends_on`/`healthcheck`), and the core misconception (host `localhost` or `db`) fails as a core rule with \"Try again\". The `${REPORTS_DB_PASSWORD:-dev}` form also gets \"Almost\", which is defensible because it commits a default password.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/reference/compose-file/interpolation/",
+          "section": "Interpolation: required-variable syntax (raw source docker/docs content/reference/compose-file/interpolation.md)",
+          "retrievedAt": "2026-12-01T16:00:45Z",
+          "textSha256": "4cbeb33e66dc8905c34c61e6154e079a71029a2d9d0bd95fbf38e04223d3a1f0"
+        }
+      ],
+      "recommendation": "In the check, take the URL password from after the user name instead: `var urlPass = /\\/\\/[^:@\\/]+:(.+)@/.exec(url);`. Keep the `/^\\$\\{?\\w+/` test, so `${NAME:?msg}` passes and a literal still fails (tested in shrike/cases/regex-test.mjs). No learner-visible words change.",
+      "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05"
+    },
+    {
+      "id": "C2-SME-fastapi-02",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E7 known limit (one per page): the volume rule `/^reports-data:\\/var\\/lib\\/postgresql/` is a prefix match, so `reports-data:/var/lib/postgresql/data` passes on `postgres:18`. That is the most common legacy mount from older tutorials. On 18 and later the image's VOLUME and PGDATA moved under /var/lib/postgresql, so a /data mount does not hold the database's files. The page's teaching and starter correctly use /var/lib/postgresql, so this is only a checker leniency.",
+      "evidence": [
+        {
+          "url": "https://hub.docker.com/_/postgres",
+          "section": "Environment Variables > PGDATA, Important Change for 18 and above (raw source docker-library/docs postgres/content.md)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "60466fba1bea74ada41ccdd6ce9852c65dbf01a722a8b6f4e5ea2e78f9482e81"
+        }
+      ],
+      "recommendation": "Anchor the rule: `/^reports-data:\\/var\\/lib\\/postgresql\\/?(:|$)/`. This still accepts `:rw` and `:ro` suffixes; tested in shrike/cases/regex-test.mjs. Optionally give the /data case its own message: \"postgres:18 keeps its data under /var/lib/postgresql; mount the volume there, as db does.\" No reading words are added.",
+      "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05"
+    }
+  ]
+}

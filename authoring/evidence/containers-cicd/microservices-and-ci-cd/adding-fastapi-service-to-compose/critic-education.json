@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Kittiwake (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+  "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05",
+  "artifactHashes": {
+    "artifact.html": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05",
+    "artifact.gift": "fb459848ca378c57b0ef7fc1c9d9595f52242d1adea79e68b4b1cb177b47f56c"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-fastapi-01",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7 / html-artifact-contract §5 rules 1-2: valid Compose interpolation of the password in the required-variable form gets a near-miss with a false reason. Replacing both ${REPORTS_DB_PASSWORD} with ${REPORTS_DB_PASSWORD:?set it} gives “Almost … Both the database password and the URL password must come from a ${...} reference, not a literal.”, although no literal is present. Cause: the URL-password capture /:([^:@\\/]+)@/ stops at the colon inside the braces and captures “?set it}”. (${VAR:-devpw} gets the same message, which is defensible there because the default is a literal.) The four common correct variants (map and list environment, quoted values, depends_on with healthcheck, long volume syntax, postgresql+psycopg scheme, unbraced $VAR) pass, and the core misconception (localhost or the Spring db as the URL host) fails on the core rule. Severity is medium, not high, because neither this page nor its prerequisites teach the :? form, so a learner following the teaching is unlikely to write it. Cases and results recorded in the review folder: cases-fastapi.json, results-fastapi.txt.",
+      "evidence": [],
+      "recommendation": "Config-only change: read the URL password as everything between the user's colon and the last @ before the host (for example /^[a-z0-9+]+:\\/\\/[^:@\\/]+:(.+)@[^@\\/]+/), so ${NAME:?msg} and ${NAME?msg} count as references; or report those forms as unsupported. Ship with the existing pass cases plus this one, and the localhost core case. (Timing note: authoring/tools/timing/estimate_reading.py counts words inside <main> outside script and data-section-skip, so strings in PEP_CONFIG cost no modeled time.)",
+      "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05"
+    },
+    {
+      "id": "C2-EDU-fastapi-02",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/adding-fastapi-service-to-compose/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "B1: “interface” is never defined. Activity 1's correct-answer explanation (“Traffic arrives on the network interface, where the server is not listening”) uses it before any teaching, and activity 3's teaching rests the core idea on it: “0.0.0.0 accepts them on every interface.” The prerequisite ports topic taught loopback as “this machine only”, but not what other interfaces are.",
+      "evidence": [],
+      "recommendation": "In activity 3 replace “accepts them on every interface” with “accepts them on every network address” (+1 word). In the activity 1 explanation replace “the network interface” with “the container's network address” (+1), and make the same change in the matching PEP_CONFIG strings. Cut the fragment “A common on-call question.” from activity 4's teaching (−4). Net −2 words, which keeps the page within its 13-minute label (modeled worst path 12.99).",
+      "reviewedSha256": "637c92ecfa74080ef3a01f511422870f8e94ecf1da70c780d050be8c6fa20a05"
+    }
+  ]
+}

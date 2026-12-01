@@ -8,12 +8,11 @@
 
 ## Teaching
 
-Jobs `test` and `build` never mention each other. On a push, `test` fails.
+This is not taught yet, so guess. Two jobs (named groups of commands), `test` and `build`, never mention each other.
 
-A workflow is a YAML file in `.github/workflows/`, started by an event in `on`. It has jobs, each on a runner, with ordered steps.
+A workflow is a YAML file in `.github/workflows/`, started by an event in `on`. It has jobs, each with ordered steps on a runner, a fresh machine.
 
 ```
-name: ci
 on: [push, pull_request]
 jobs:
   test:
@@ -25,42 +24,35 @@ jobs:
 
 A step runs a command (`run`) or a packaged action (`uses`); the long commit pins its exact version.
 
-`needs` makes a job wait for another; if that one fails or is skipped, so is this one.
+`needs` makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so `actions/checkout` copies your repository first. This job builds an image after `lint` passes, without pushing:
 
 ```
   package:
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - run: npm pack
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./web
+          push: false
 ```
 
-`actions/checkout` copies your repository onto the fresh runner; the build needs it first. Pin the build action the same way:
-
-```
-- uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-  with:
-    context: .
-    push: false
-```
-
-`docker/build-push-action` builds the image; with `context: .` it reads the checked-out files.
-
-It pushes to a registry only when `push` is true. A common setting builds every pull request, pushing only from `main`:
+The build action publishes the image to a registry (an image server such as Docker Hub) only when `push` is true. A common setting:
 
 ```
 push: ${{ github.event_name != 'pull_request' }}
 ```
 
-A teammate removes the dependency on `test` from `build`, which still pushes on every push to `main`.
+After the change, `build` still pushes on every push to `main`.
 
 ## Recap
 
-You finished 0 of 5 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 5 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
-- A workflow is a trigger (`on`), jobs, a runner per job (`runs-on`) and ordered steps.
-- `needs` makes the build job wait for tests; without it, jobs run in parallel.
-- Checkout copies the repository to the runner; the build action pushes only when `push` is true.
+- A workflow: a trigger (`on`), jobs, a runner per job and ordered steps.
+- `needs` makes build wait for tests; otherwise jobs run in parallel.
+- Checkout copies the repository; the build action pushes only when `push` is true.
 
 ## Cheat sheet
 
@@ -70,7 +62,7 @@ Reading without JavaScript: decide first, then read on.
 
 Where to act: Add the new job under `jobs`, level with `test`.
 
-Next step: Compare with how `package` waits for `lint` in the example.
+Next step: Find the line that makes `package` wait in the example, and decide which job `build` waits for.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -98,7 +90,7 @@ Success criteria: Sketch a third job, deploy-staging, that runs only after build
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Understanding GitHub Actions: workflows, events, jobs, runners, steps
 - Workflow syntax: on, jobs, needs, runs-on, steps; jobs run in parallel by default

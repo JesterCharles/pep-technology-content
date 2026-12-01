@@ -8,25 +8,27 @@
 
 ## Teaching
 
+This is not taught yet, so guess. A key-value store saves one value under one key; a document store saves JSON-like documents you can search by field.
+
 Your shop keeps a cart per browser session. Code only reads or replaces the whole cart, by session id, and carts expire after 30 minutes.
 
 | Store | Schema | Querying | Consistency |
 | --- | --- | --- | --- |
-| Relational | Declared up front | Rich SQL, joins | ACID transactions across rows |
+| Relational | Declared up front | Rich SQL, joins | ACID: writes across rows succeed or fail together |
 | Document | Flexible per document | By fields inside a document | Often narrower transaction scope |
 | Key-value | None for the value | Mostly get and put by key | Varies; simple operations |
 
-Start from how the data is read and written.
+Start from how the data is read and written (its access pattern). For example, the cart is always read or replaced whole by its id: key-value.
 
 Database per service has a side effect: each service can choose its own store type. Using several types in one system is called polyglot persistence.
 
 Each store type is one more thing to learn, back up and run.
 
-The `reports` service stores pipeline results as nested records. Fields change between pipeline versions, pages filter by region and date, and nothing joins to another service’s data.
+The `reports` service stores report results as nested records. Fields change between report versions, pages filter by region and date, and nothing joins to another service’s data.
 
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - Relational: declared schema, rich SQL, ACID across rows.
 - Document: flexible fields and field queries. Key-value: simple, fast access by key.
@@ -51,7 +53,7 @@ Reading without JavaScript: decide first, then read on.
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Understand data store models: relational, document, key-value
 - Data considerations for microservices: polyglot persistence

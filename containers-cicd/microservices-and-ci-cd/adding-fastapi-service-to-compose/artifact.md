@@ -8,13 +8,11 @@
 
 ## Teaching
 
-A server inside a container is listening on `127.0.0.1:8000`. The Compose file publishes that port to your laptop:
+This is not taught yet, so guess. A server inside a container listens on `127.0.0.1:8000`, and the Compose file publishes that port to your laptop:
 
 `ports: ["127.0.0.1:8000:8000"]`
 
-You run `curl http://127.0.0.1:8000` on your laptop.
-
-Each service is built from its own Dockerfile, and its database is a second Compose service. Here is the shape for a different service, `notifier`:
+Each service is built from its own Dockerfile, and its database is a second Compose service. Here is a complete example for a different service, `notifier`:
 
 ```
   notifier:
@@ -33,7 +31,7 @@ Each service is built from its own Dockerfile, and its database is a second Comp
 
 The URL host is its own database’s service name. `${...}` reads a disposable local value from an untracked `.env`; that is wiring, not secret protection.
 
-`127.0.0.1` accepts connections only from inside the same container. `0.0.0.0` accepts them on every interface. So a FastAPI image starts with `fastapi run`, which listens on `0.0.0.0`; `fastapi dev` uses `127.0.0.1`.
+`127.0.0.1` accepts connections only from inside the same container. `0.0.0.0` accepts them on every network address. So a FastAPI image starts with `fastapi run`, which listens on `0.0.0.0`; `fastapi dev` uses `127.0.0.1`.
 
 ```
 CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
@@ -41,15 +39,15 @@ CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
 
 Do not confuse this with `127.0.0.1:8000:8000` under `ports`. That limits which laptop addresses are published. The bind address inside the container is a separate setting.
 
-You start the stack, and the `reports` logs show this:
+You start the stack, and the `reports` logs show:
 
 `could not connect to server at "localhost", port 5432: Connection refused`
 
-Its setting is `DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports`.
+Its setting is `DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports`. A common on-call question.
 
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - A new service gets its own `build`, its own database service and its own named volume.
 - Its database URL names its own database service, with passwords from `${...}`.
@@ -89,7 +87,7 @@ Success criteria: Add a health check to reports-db, and make reports wait for it
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - Compose services: build, environment, ports, volumes
 - Compose top-level volumes

@@ -8,26 +8,26 @@
 
 ## Teaching
 
-A mobile app calls three services directly, each at its own URL. The team splits `reports` into two services with new addresses.
+This is not taught yet, so guess. A mobile app calls three services directly, each at its own URL.
 
 An API gateway is one entry point in front of your services. Clients call it, and it routes each request to the right service.
 
-It can also handle shared concerns once, such as authentication and rate limiting.
+It can also handle shared concerns once, such as authentication (checking who is calling) and rate limiting (capping how often a client may call).
 
 Client, gateway and two servicesA client calls one gateway, which routes to two services. client gateway orders reports
 
 Clients know one address.
 
-Service discovery answers one question: where is an instance right now? A service registry keeps that list.
+Service discovery answers one question: where is an instance (a running copy of a service) right now? A service registry keeps that list.
 
 - Client-side discovery: the caller asks the registry, then chooses an instance itself.
-- Server-side discovery: the caller sends to a router at a well-known address. The router asks the registry and forwards the request.
+- Server-side discovery: the caller sends to a router at a well-known address, such as a load balancer or a proxy (a program that forwards calls for others). The router asks the registry and forwards the request.
 
-On a Compose network, containers find each other by service name, through DNS, as in `http://api:8080`. A recreated container can get a new address, but the name stays stable. Your code queries no registry, and this is not a gateway: it adds no routing rules or authentication.
+On a Compose network, containers find each other by service name, through DNS, as in `http://api:8080`. A recreated container can get a new address, but the name stays stable.
 
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any settled activity shows what to review; Restart activity lets you try it again.
+You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - An API gateway gives clients one entry point, routes requests and centralises shared concerns.
 - Client-side discovery: the caller asks the registry. Server-side discovery: a router asks it.
@@ -60,7 +60,7 @@ Reading without JavaScript: decide first, then read on.
 
 ## Sources
 
-Status: Sources fetched on 2026-11-04 and checked by the page author on 2026-11-08; independent review pending.
+Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
 
 - API gateways: routing, aggregation, offloading
 - Pattern: API Gateway
