@@ -780,12 +780,31 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   }
   await expectRenderedCurrentGuidance(target);
 
-  const completedNumber = restartedWrong.activities.findIndex((activity, index) =>
-    index < current - 1 && settledGradeZeroPair(activity)) + 1;
+  // Context-first pages: a context step has no controls, Continue completes it, and Restart leaves it complete.
+  // Prefer a prior settled activity that is not a context step for the Restart check.
+  const contextFirst = await root.getAttribute("data-pep-flow") === "context-first";
+  const kinds = contextFirst ? await activities.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-pep-activity-kind") ?? "task")) : [];
+  const priorSettled = restartedWrong.activities.map((_, index) => index)
+    .filter((index) => index < current - 1 && settledGradeZeroPair(restartedWrong.activities[index]));
+  const completedIndex = priorSettled.find((index) => kinds[index] !== "context") ?? priorSettled[0];
+  const completedNumber = completedIndex === undefined ? 0 : completedIndex + 1;
   if (!completedNumber) throw new Error("guidance setup has no prior settled activity for Restart verification");
   state = await guidanceState(target);
   await activateGuidance(links.nth(completedNumber - 1), mode);
   const completedBefore = await expectDestination(target, completedNumber, state);
+  if (kinds[completedNumber - 1] === "context") {
+    const beforeContextRestart = await guidanceState(target);
+    await activateGuidance(target.locator("[data-pep-reset]"), mode);
+    const afterContextRestart = await guidanceState(target);
+    sameState(afterContextRestart.activities, beforeContextRestart.activities, "Restart on a completed context step changed activity state");
+    sameState(afterContextRestart.controls, beforeContextRestart.controls, "Restart on a context step changed an activity input");
+    if (afterContextRestart.frontier !== completedBefore.frontier || afterContextRestart.requiredMinutes !== initial.requiredMinutes || afterContextRestart.complete !== completionCheckpoint) {
+      throw new Error("context-step Restart changed frontier, required time or page completion");
+    }
+    await expectRenderedCurrentGuidance(target);
+    if (await root.getAttribute("data-pep-current-activity") !== afterContextRestart.current) throw new Error("current activity hook drifted");
+    return;
+  }
   const authoredCompletedControls = initial.controls.filter((control) => control.activity === completedNumber);
   if (!authoredCompletedControls.length) throw new Error("prior completed activity has no authored controls for Restart verification");
   await divergeCurrentControls(target, completedNumber, authoredCompletedControls, "completed", mode);
@@ -794,8 +813,7 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   const restartedComplete = await guidanceState(target);
   const resetActivity = restartedComplete.activities[completedNumber - 1];
   // A context-first guess never holds back Continue, so its authored start keeps Continue available.
-  const keepsContinue = await root.getAttribute("data-pep-flow") === "context-first" &&
-    await activities.nth(completedNumber - 1).getAttribute("data-pep-activity-kind") === "guess";
+  const keepsContinue = kinds[completedNumber - 1] === "guess";
   if (resetActivity.attempts !== "0" || resetActivity.settled !== "false" || resetActivity.completed !== "false" ||
       resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== (keepsContinue ? "true" : "false") ||
       resetActivity.feedback.some((item) => item.text.trim())) {
