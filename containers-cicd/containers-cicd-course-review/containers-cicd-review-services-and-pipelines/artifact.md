@@ -31,6 +31,8 @@ Before the CI pipeline can push the API image, a job must sign in to the team's 
 
 The workflow file has no `permissions` block. The team wants no credential value in the file or in any log, and a `GITHUB_TOKEN` that can read the repository's contents and do nothing more. The registry password is already stored as the repository secret `REGISTRY_PASSWORD`.
 
+Interviewers often ask how you would keep a credential out of a pipeline's files and logs.
+
 ### Predict when the pipeline builds or pushes an image
 
 Revisit: A GitHub Actions pipeline: tests, then image builds.
@@ -102,7 +104,7 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: The `permissions` part of each option.
 
-Next step: Ask which access `GITHUB_TOKEN` has when a workflow lists no permissions, compared with a block that lists only `contents: read`.
+Next step: Ask whether anything in the file limits the token when there is no `permissions` block, and compare that with the team's second wish.
 
 Where to act: The `needs` line in the image job, for run 1.
 
@@ -150,7 +152,7 @@ Question: Which reviews setup works and keeps its data private?. Option A: No ne
 
 ### mcq
 
-Question: Which change keeps the credential safe and limits the token?. Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. - Not quite. Redaction is best effort, not a permission boundary: it matches exact values and can miss a changed or encoded form. Never print a secret. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. - Correct. The secrets context fills the value at run time, so the file holds only the reference, and nothing prints it. The permissions block grants contents: read, and every permission it does not list becomes none. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. - Not quite. The value is still written in the workflow file, where anyone who can read the repository can see it. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. - Not quite. Without a permissions block the token keeps the repository's default access, which can be broader than reading contents, and actions/checkout uses it by default. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which change keeps the credential safe and limits the token?. Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. - Not quite. GitHub says automatic redaction is not guaranteed, and a value it misses stays in the log until you delete the log and rotate the secret. Never print a secret. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. - Correct. The secrets context fills the value at run time, so the file holds only the reference, and nothing prints it. The permissions block grants contents: read, and every permission it does not list becomes none. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. - Not quite. The value is still written in the workflow file, where anyone who can read the repository can see it. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. - Not quite. Without a permissions block nothing in the file limits the token to reading contents, so the team's second wish is not met, even if your own steps never use it. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 

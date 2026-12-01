@@ -72,6 +72,8 @@ The stack now runs with the fixed file on a current Docker Engine (release 28 or
 2. The teammate runs `docker compose down`, then `docker compose up -d`, and lists the orders.
 3. The teammate runs `docker compose down -v`, then `docker compose up -d`, and lists the orders.
 
+Interviewers often ask what happens to a database's data when its containers are removed.
+
 ## Recap
 
 - `RUN`, `COPY` and `ADD` add layers, and a changed step rebuilds every later step: copy the dependency files, download, then copy `src`.
@@ -103,7 +105,7 @@ Next step: Ask whether a plain `depends_on` waits until PostgreSQL accepts conne
 
 Where to act: The address part, `127.0.0.1`, of api's ports entry.
 
-Next step: Ask which network interface a port published on 127.0.0.1 listens on, and whether a request from another machine arrives on it.
+Next step: Ask which host addresses a port published on 127.0.0.1 listens on, and whether a request from another machine arrives on it.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -114,6 +116,7 @@ Next step: List what a plain `docker compose down` removes, then what `-v` adds 
 ```
 FROM eclipse-temurin:25-jdk AS build       # build stage
 COPY mvnw pom.xml ./                       # dependency files first
+COPY .mvn .mvn
 RUN ./mvnw -q dependency:go-offline        # stays CACHED after a source edit
 COPY src ./src
 FROM eclipse-temurin:25-jre                # the last stage is the image
@@ -155,4 +158,4 @@ Question: Which change lets the API connect on every start?. Option A: Keep jdbc
 
 ### predict
 
-Question: What happens in each of the three steps?. Option A: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone. - Correct. Publishing on 127.0.0.1 makes the port reachable from this machine only, the development default. down removes the containers and the network but keeps named volumes, so the data stays. down -v also deletes pgdata, so PostgreSQL starts empty. Option B: 1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone. - Not quite. 8080:8080 without an address would listen on every host address, but 127.0.0.1:8080:8080 listens only on this machine, so other machines cannot connect. Option C: 1: the colleague cannot connect. 2: the orders are gone, because down removed the db container. 3: the orders are gone. - Not quite. The data lives in the named volume pgdata, not in the container. down removes containers and the network but keeps named volumes. Option D: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because -v only prints more detail. - Not quite. For docker compose down, -v means also remove the named volumes, so pgdata and the orders are deleted. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: What happens in each of the three steps?. Option A: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone. - Correct. Publishing on 127.0.0.1 makes the port reachable from this machine only, the safe choice for development. down removes the containers and the network but keeps named volumes, so the data stays. down -v also deletes pgdata, so PostgreSQL starts empty. Option B: 1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone. - Not quite. 8080:8080 without an address would listen on every host address, but 127.0.0.1:8080:8080 listens only on this machine, so other machines cannot connect. Option C: 1: the colleague cannot connect. 2: the orders are gone, because down removed the db container. 3: the orders are gone. - Not quite. The data lives in the named volume pgdata, not in the container. down removes containers and the network but keeps named volumes. Option D: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because -v only prints more detail. - Not quite. For docker compose down, -v means also remove the named volumes, so pgdata and the orders are deleted. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
