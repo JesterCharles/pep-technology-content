@@ -12,7 +12,7 @@ covers:
 gaps:
   - "o1: Link and NavLink, and what a full page reload loses, are not covered"
 cautions:
-  - Net Ninja React Router 6 tutorial, published 2022-01-25; React Router 7 keeps Navigate and useNavigate but imports them from react-router
+  - Net Ninja React Router 6 tutorial, published 2022-01-25; React Router 8, which this course uses, keeps Navigate and useNavigate and imports them from react-router
   - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end
 alternates: []
 rejected: []
@@ -43,7 +43,7 @@ Per the chapter markers on its YouTube watch page, its description and its capti
 
 ## Cautions
 
-- Net Ninja React Router 6 tutorial, published 2022-01-25; React Router 7 keeps Navigate and useNavigate but imports them from react-router.
+- Net Ninja React Router 6 tutorial, published 2022-01-25; React Router 8, which this course uses, keeps Navigate and useNavigate and imports them from react-router.
 - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end.
 
 ## Alternates

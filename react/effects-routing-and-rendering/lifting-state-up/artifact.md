@@ -8,14 +8,14 @@
 
 ## Teaching
 
-Sometimes two components must stay in step with each other. Predict what this code does before any teaching.
+Sometimes two components must stay in step with each other. Sharing state between them is new here, so guess what this code does; Activity 2 explains.
 
 When two components must stay in sync, lift the state up: remove it from both, keep it in their closest common parent, and pass it down as props.
 
 The parent becomes the single owner. Each child receives what to show, and calls a function prop to ask for a change:
 
 ```
-<Panel isActive={active === 0} onShow={() => setActive(0)} />
+<Tab isCurrent={tab === 0} onPick={() => setTab(0)} />
 ```
 
 A child cannot change its parent's state directly. The parent passes an event handler prop, and the child calls it.
@@ -23,6 +23,20 @@ A child cannot change its parent's state directly. The parent passes an event ha
 ```
 function Row({ selected, onSelect }) {
   return <button onClick={onSelect}>{selected ? 'Chosen' : 'Choose'}</button>;
+}
+```
+
+The parent owns the state and gives each child its part:
+
+```
+function Picker() {
+  const [chosen, setChosen] = useState(0);
+  return (
+    <div>
+      <Row selected={chosen === 0} onSelect={() => setChosen(0)} />
+      <Row selected={chosen === 1} onSelect={() => setChosen(1)} />
+    </div>
+  );
 }
 ```
 
@@ -75,7 +89,7 @@ const total = items.reduce((sum, i) => sum + i.price, 0); // computed
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/sharing-state-between-components: Lifting state up by example; A single source of truth for each state
 
