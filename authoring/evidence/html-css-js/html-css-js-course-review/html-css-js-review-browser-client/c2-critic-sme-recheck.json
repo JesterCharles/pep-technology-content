@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Merlin (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html",
+  "reviewedSha256": "4e9b29b8dc7df5d0c75c78cc1b5417c7818373a54d9ef869fab7fd699c7d84b9",
+  "artifactHashes": {
+    "artifact.html": "4e9b29b8dc7df5d0c75c78cc1b5417c7818373a54d9ef869fab7fd699c7d84b9"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-bc-01",
+      "severity": "medium",
+      "location": {
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html",
+        "selector": "#activity-3 #checks-3 ~ ul > li"
+      },
+      "claim": "Technical consistency in the success criterion: \"You can trace the 400, the 502 and a switched-off server through the chosen code.\" In this page's own setup a switched-off Spring Boot server IS the 502 case: the Vite dev proxy answers 502 text/plain, so fetch fulfils and option C shows the server message. Only a failure with no readable response (lost connection, or the dev server itself gone) rejects and reaches catch. Listing \"a switched-off server\" as the third case, distinct from the 502, invites exactly the misconception the activity corrects (server down means fetch rejects).",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/window/fetch/index.md",
+          "section": "MDN source of \"Window: fetch() method\", introduction; hashed text: lines 15-16 exactly, \"A fetch() promise only rejects when the request fails, for example, because of a badly-formed request URL or a network error. / A fetch() promise does not reject if the server responds with HTTP status codes that indicate errors (404, 504, etc.).\"",
+          "retrievedAt": "2026-11-30T19:14:57Z",
+          "textSha256": "91c25778f386423a24d1837383100c929ec582bdef2d86c037364c5ce40fb73b"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/v8.3.6/packages/vite/src/node/server/middlewares/proxy.ts",
+          "section": "Vite 8.3.6 (the version the course's fetch-and-browser-client lab lockfile pins) proxy middleware, proxy.on('error') handler; hashed text: lines 123-128 exactly, the res.writeHead(502, { 'Content-Type': 'text/plain' }).end() block",
+          "retrievedAt": "2026-11-30T19:20:02Z",
+          "textSha256": "67d675d9fad8feff3e83bb747e1309e2461f3223078ccc5e7777748f84ee1a04"
+        }
+      ],
+      "recommendation": "Word-neutral: \"You can trace the 400, the 502 and a network failure through the chosen code.\"",
+      "reviewedSha256": "4e9b29b8dc7df5d0c75c78cc1b5417c7818373a54d9ef869fab7fd699c7d84b9"
+    },
+    {
+      "id": "C2-SME-bc-02",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html",
+        "selector": "#activity-3 .pep-region--reading ol:not(.pep-path) > li:nth-child(2)"
+      },
+      "claim": "Source mapping and version: \"During a backend outage, the Vite proxy cannot reach Spring Boot and answers 502 with an empty plain-text body\" is true for Vite 8 (verified in the v8.3.6 source that the course's fetch-and-browser-client lab lockfile pins), but Vite 5.4 to 7.3 answer 500 there, and the only Vite proxy source in sources.json is the server.proxy docs page, which states no status code. The claim is unsourced and silently version-dependent.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/v8.3.6/packages/vite/src/node/server/middlewares/proxy.ts",
+          "section": "Vite 8.3.6 (the version the course's fetch-and-browser-client lab lockfile pins) proxy middleware, proxy.on('error') handler; hashed text: lines 123-128 exactly, the res.writeHead(502, { 'Content-Type': 'text/plain' }).end() block",
+          "retrievedAt": "2026-11-30T19:20:02Z",
+          "textSha256": "67d675d9fad8feff3e83bb747e1309e2461f3223078ccc5e7777748f84ee1a04"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/v7.3.0/packages/vite/src/node/server/middlewares/proxy.ts",
+          "section": "Vite 7.3.0 proxy middleware, proxy.on('error') handler; hashed text: lines 107-112 exactly, the res.writeHead(500, { 'Content-Type': 'text/plain' }).end() block (v5.4.0, v6.0.0 and v7.0.0 to v7.3.0 also write 500; v8.0.0 onward writes 502)",
+          "retrievedAt": "2026-11-30T19:17:10Z",
+          "textSha256": "9092f6b14c9a58f1a866eea360a9aa424fa3e0dc32f6268c49a3435bc3b6a2ce"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/main/docs/config/server-options.md",
+          "section": "Vite docs source of server.proxy (rendered at vite.dev/config/server-options); hashed text: line 106 exactly, \"Configure custom proxy rules for the dev server. ... If a request matches any of the configured proxy rules, the request won't be transformed by Vite.\" (no status code for an unreachable target is documented)",
+          "retrievedAt": "2026-11-30T19:15:19Z",
+          "textSha256": "323e2abe46b71764e1118758e44a2b0569466e6427277f456e8d212bc2ec5c4c"
+        }
+      ],
+      "recommendation": "No page text change needed. Add the Vite v8.3.6 proxy.ts error handler to sources.json as the source for the 502 with empty text/plain body claim, noting that Vite 7 and earlier answer 500.",
+      "reviewedSha256": "4e9b29b8dc7df5d0c75c78cc1b5417c7818373a54d9ef869fab7fd699c7d84b9"
+    },
+    {
+      "id": "C2-SME-bc-03",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/html-css-js/html-css-js-course-review/html-css-js-review-browser-client/topic.json",
+        "selector": "freshness.unverifiedItems[0]; artifacts.lab.reason"
+      },
+      "claim": "Freshness record accuracy: freshness.unverifiedItems[0] says \"The practice editors run learner code in a sandboxed page emulation, and the terminals, browser panels and models are simulations\", but this review page has no practice editor, terminal or browser panel; artifacts.lab.reason still cites a \"separate graded practical\" that module.json records as retired (2026-11-20). sources.json reviewedSha256 (acd5d35e...) binds the 2026-11-09 bytes, not the re-authored artifact.html (4e9b29b8...); I re-checked the claims against live sources today and found them supported, so that is a binding refresh only.",
+      "evidence": [],
+      "recommendation": "Reword unverifiedItems[0] to describe this page, drop \"and separate graded practical\" from the lab reason, and refresh sources.json checkedAt/reviewedSha256 (adding the C2-SME-bc-02 source).",
+      "reviewedSha256": "d263da3a5737f51f366b21911954e80b5fc31b9be615937610bed77c07e5cf88"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/html-css-js/html-css-js-course-review/html-css-js-review-browser-client/critic-sme.json",
+    "items": []
+  }
+}

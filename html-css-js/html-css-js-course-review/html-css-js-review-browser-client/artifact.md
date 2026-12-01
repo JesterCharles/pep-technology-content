@@ -8,9 +8,11 @@
 
 ## Teaching
 
-### Activity 1 of 3: Make the review list safe and clickable
+### Make a review list safe and clickable
 
-These scenarios mix the course's second half. On the Book Swap site, readers review books they borrowed and like each other's reviews. Answer from memory; every option explains itself after you check.
+These scenarios mix the course's second half, on Book Swap, where readers review borrowed books and like each other's reviews.
+
+Revisit: Selecting and changing the DOM; Events and event bubbling; Preventing cross-site scripting.
 
 Two bugs were reported. Clicking Like, on its word or on its heart icon, does nothing. And a review whose text is `<a href="#" onmouseover="stealData()">spoiler</a>` runs `stealData` for every reader who hovers over it.
 
@@ -29,9 +31,11 @@ list.addEventListener("click", (event) => {
 });
 ```
 
-### Activity 2 of 3: Predict the log order while the shelf loads
+### Predict the shelf loader's log order
 
-The shelf loader mixes plain code, an `async` function, a promise callback and a timer. Commit to an order first.
+Revisit: Promises; async and await; The event loop.
+
+The shelf loader mixes plain code, an `async` function, a promise callback and a timer.
 
 ```
 async function loadShelf() {
@@ -49,9 +53,13 @@ console.log("F");
 
 Calling an `async` function runs its body at once, up to its first `await`, then returns a promise.
 
-### Activity 3 of 3: Diagnose the review that saved nothing
+Interviewers often ask for exactly this log order.
 
-Posting a review calls the Spring Boot API. In development, `VITE_API_URL` is `/api` and the Vite dev proxy forwards `/api` to Spring Boot, so the page and API share one origin and CORS never blocks a response here. A tester reports two problems with this code.
+### Diagnose a review that saved nothing
+
+Revisit: Fetching data; Handling HTTP errors and ProblemDetail responses; Fixing CORS: Spring Security config vs Vite dev proxy.
+
+Posting a review calls the Spring Boot API. In development, `VITE_API_URL` is `/api` and the Vite dev proxy forwards `/api` to Spring Boot, so the page and API share one origin and CORS never blocks a response here.
 
 ```
 const API = import.meta.env.VITE_API_URL;
@@ -73,8 +81,10 @@ async function saveReview(review) {
 }
 ```
 
+Two bug reports came in:
+
 1. An empty review gets 400 from the API's exception handler, typed `application/problem+json`, with `title` `Bad Request` and `detail` `Review text must not be blank`. Yet the page says Saved and adds an empty review.
-2. During a backend outage, the Vite proxy cannot reach Spring Boot and answers 502 with an empty plain-text body, and the page tells people to check their internet connection, which works.
+2. During a backend outage, the Vite proxy cannot reach Spring Boot and answers 502 with an empty plain-text body, and the page tells people to check their internet connection, although it is fine.
 
 ## Recap
 
@@ -135,6 +145,7 @@ Claims on this page were checked against these official sources, retrieved 2026-
 - WHATWG HTML: Web application APIs — event loops, tasks and microtask checkpoints
 - MDN: Element.setAttribute() — security considerations for attributes that run script or load URLs
 - Vite: server.proxy — the dev server forwards matching request paths to another server
+- Vite 8.3.6 source: proxy middleware — an unreachable target gets 502 with an empty text/plain body (Vite 7 and earlier answer 500)
 - MDN: Using the Fetch API — fetch fulfills on HTTP error statuses and rejects on a network error or a CORS failure; checking response status
 - MDN: Response.ok — true for statuses 200 to 299
 - RFC 9457: Problem Details for HTTP APIs — application/problem+json and the title and detail members
@@ -145,12 +156,12 @@ Claims on this page were checked against these official sources, retrieved 2026-
 
 ### mcq
 
-Question: Which change fixes both bugs?. Built safely in an option means: each item is created with createElement, its data-id is set with setAttribute and the review text with textContent. Option A: Built safely. Listener: if (event.target.matches("button.like")), call like(event.target.closest("li").dataset.id). - Not quite. A click on the word Like has the button as its target, so that works, but a click on the heart icon has the span as its target. matches is then false and nothing happens. closest walks up from wherever the click started. Option B: Keep building the string, but insert it with list.insertAdjacentHTML("beforeend", ...). Listener: const button = event.target.closest("button.like"); return if it is null; call like(button.closest("li").dataset.id). - Not quite. The Like bug is fixed, but insertAdjacentHTML parses its string as HTML just like innerHTML, so the link's onmouseover handler is still created and runs. Visitor text must go in as text. Option C: Built safely. Listener: call like(event.currentTarget.dataset.id). - Not quite. In a delegated listener, event.currentTarget is the element whose listener is running: the ul, which has no data-id. So every Like calls like(undefined). The item is found from event.target. Option D: Built safely. Listener: const button = event.target.closest("button.like"); return if it is null; call like(button.closest("li").dataset.id). - Correct. textContent keeps visitor text inert, so the link shows as plain text, and setAttribute on a data- attribute stores only a value. Wherever the click starts, on the word or the icon, closest walks up from event.target to the button, then to its item. One listener on the list also covers items added later. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which change fixes both bugs?. Built as elements in an option means: each item is created with createElement, its data-id is set with setAttribute and the review text with textContent. Option A: Built as elements. Listener: if (event.target.matches("button.like")), call like(event.target.closest("li").dataset.id). - Not quite. A click on the word Like has the button as its target, so that works, but a click on the heart icon has the span as its target. matches is then false and nothing happens. closest walks up from wherever the click started. Option B: Keep building the string, but insert it with list.insertAdjacentHTML("beforeend", ...). Listener: const button = event.target.closest("button.like"); return if it is null; call like(button.closest("li").dataset.id). - Not quite. insertAdjacentHTML parses its string as HTML just like innerHTML, so the link's onmouseover handler is still created and runs. Visitor text must go in as text. Option C: Built as elements. Listener: call like(event.currentTarget.dataset.id). - Not quite. In a delegated listener, event.currentTarget is the element whose listener is running: the ul, which has no data-id. So every Like calls like(undefined). The item is found from event.target. Option D: Built as elements. Listener: const button = event.target.closest("button.like"); return if it is null; call like(button.closest("li").dataset.id). - Correct. textContent keeps visitor text inert, so the link shows as plain text, and setAttribute on a data- attribute stores only a value. Wherever the click starts, on the word or the icon, closest walks up from event.target to the button, then to its item. One listener on the list also covers items added later. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 
-Question: In what order do the lines appear?. Option A: C F A B E 2 D - Not quite. An async function is not postponed: the call runs its body at once up to the await, so A prints before the caller reaches F. Option B: C A F B E 2 D - Correct. C is plain code. Calling loadShelf prints A and pauses at await, so F is next. Then the microtasks: the rest of loadShelf prints B and fulfills its promise with 2, so the then callback prints E 2. The timer task prints D last. Option C: C A B F E 2 D - Not quite. await always pauses the function, even on a promise that is already fulfilled. The rest of the body is queued as a microtask, so F prints before B. Option D: C A F D B E 2 - Not quite. The await continuation and the then callback are microtasks, and all microtasks run before the next task. The timer callback is a task, so D prints last, even with a 0 ms delay. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: In what order do the lines appear?. Option A: C F A B E 2 D - Not quite. An async function is not postponed: the call runs its body at once up to the await, so A prints before the caller reaches F. Option B: C A F B E 2 D - Correct. C is plain code. Calling loadShelf prints A and pauses at await, so F is next. Then the microtasks: the rest of loadShelf prints B and fulfills its promise with 2, so the then callback prints E 2. The timer task prints D last. Option C: C A B F E 2 D - Not quite. await always pauses the function, even on a promise that is already fulfilled. The rest of the body is queued as a microtask, so F prints before B. Option D: C A F D B E 2 - Not quite. Which queue does the timer callback wait in, and which queue is emptied completely first? Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### mcq
 
-Question: Which code fixes both reports?. Option A: if (!res.ok) { throw new Error("Request failed: " + res.status); } - Not quite. Checking res.ok first is right, but throwing sends the 400 and the 502 into the same catch as a network failure, so both blame the connection, although a response did arrive. Option B: const body = await res.json(); if (body.detail) { showMessage(body.detail); return; } - Not quite. It parses before checking the status, so the 502's empty plain-text body makes res.json() reject and the page still blames the connection. Worse, a successful save then reads the same body a second time, which a body cannot allow, so it lands in catch too. Option C: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.detail); } else { showMessage("The server had a problem. Try again later."); } return; } - Correct. fetch fulfills on 400 and 502, so the status is checked before the body is read. A problem details body is parsed and its detail says what to fix. Any other error, such as the proxy's plain-text 502, gets a server message without parsing, and a network failure still reaches the connection message in catch. Option D: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.title); } else { showMessage("The server had a problem. Try again later."); } return; } - Not quite. The branches match the reports, but title only names the kind of problem, so the person sees "Bad Request" and still does not know what to fix. detail explains this occurrence: the text must not be blank. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which code fixes both reports?. Option A: if (!res.ok) { throw new Error("Request failed: " + res.status); } - Not quite. Checking res.ok first is right, but throwing sends the 400 and the 502 into the same catch as a network failure, so both blame the connection, although a response did arrive. Option B: const body = await res.json(); if (body.detail) { showMessage(body.detail); return; } - Not quite. It parses before checking the status, so the 502's empty plain-text body makes res.json() reject and the page still blames the connection. Worse, a successful save then reads the same body a second time, which a body cannot allow, so it lands in catch too. Option C: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage(problem.detail); } else { showMessage("The server had a problem. Try again later."); } return; } - Correct. fetch fulfills on 400 and 502, so the status is checked before the body is read. A problem details body is parsed and its detail says what to fix. Any other error, such as the proxy's plain-text 502, gets a server message without parsing, and a network failure still reaches the connection message in catch. Option D: if (!res.ok) { const type = res.headers.get("content-type") || ""; if (type.includes("application/problem+json")) { const problem = await res.json(); showMessage("Error: " + problem.title); } else { showMessage("The server had a problem. Try again later."); } return; } - Not quite. title only names the kind of problem, so the person sees "Error: Bad Request" and still does not know what to fix. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.

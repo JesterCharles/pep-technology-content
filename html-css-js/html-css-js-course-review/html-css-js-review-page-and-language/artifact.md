@@ -8,9 +8,11 @@
 
 ## Teaching
 
-### Activity 1 of 3: Repair the Book Swap sign-up form
+### Fix a sign-up form's fields and button
 
-These scenarios mix the course's first half, all on Book Swap, a small site where neighbours lend each other books. Answer from memory; every option explains itself after you check.
+These scenarios mix the course's first half, on Book Swap, a site where neighbours lend each other books.
+
+Revisit: Semantic HTML page structure; Forms and HTML5 validation; Accessibility basics.
 
 A teammate built this sign-up page. It works with a mouse, but its structure, its form and its Join control have problems.
 
@@ -31,7 +33,9 @@ A teammate built this sign-up page. It works with a mouse, but its structure, it
 
 Note: inside a `form`, a `<button>` submits the form when pressed, and submission is when the browser runs its checks.
 
-### Activity 2 of 3: Fix the book grid on a phone
+### Stop a card grid scrolling sideways
+
+Revisit: The box model; Grid; Responsive, mobile-first layout.
 
 Book Swap lists its books as cards. On a 390 px phone the list scrolls sideways. In DevTools the grid's single column measures 358 px. Here is the stylesheet:
 
@@ -43,11 +47,13 @@ Book Swap lists its books as cards. On a 390 px phone the list scrolls sideways.
 .card { width: 100%; padding: 16px; border: 3px solid; }
 ```
 
-One reminder: `width: 100%` means the full width of the space the card sits in, here its grid column, and the card's `box-sizing` decides what that width covers.
+One reminder: `width: 100%` means the full width of the space the card sits in, here its grid column, and the card's `box-sizing` decides what that width covers. Interviewers often ask you to explain the box model with numbers like these.
 
-### Activity 3 of 3: Predict the shelf report
+### Predict what a copied array shares
 
-A teammate backs up the shelf by copying each book with `map` and object spread, then edits the backup to try a change. Trace this Node.js script and commit to the two lines it prints.
+Revisit: Arrays and objects: map, filter, reduce; Destructuring and spread; let, const and ===.
+
+In this Node.js script, a teammate backs up the shelf by copying each book with `map` and object spread, then edits the backup to try a change.
 
 ```
 const shelf = [
@@ -62,6 +68,8 @@ const total = shelf.reduce((sum, book) => sum + book.copies, 0);
 console.log(total, shelf[0].tags.length);
 console.log(total == "2", total === "2");
 ```
+
+Interviewers often show a snippet like this and ask what it prints.
 
 ## Recap
 
@@ -105,7 +113,7 @@ Next step: Add up the copies of the books `shelf` holds now, starting from 0. Th
 ```
 <label for="field-id">Visible name</label>
 <input id="field-id" type="number" min="1" max="9" required>
-<!-- min and max work on number and date types, not on text -->
+<!-- min and max work on types such as number, date and time, not on text -->
 
 /* content-box: rendered width = width + padding + border, both sides */
 /* border-box: width already includes padding and border */
@@ -136,12 +144,12 @@ Claims on this page were checked against these official sources, retrieved 2026-
 
 ### mcq
 
-Question: Which set of changes fixes every problem?. Option A: The placeholders stay as the field names; email type="email" required; age type="number" min="16" max="120" required; Join becomes a <button>. - Not quite. The rules and the button are right, but a placeholder is not a label: it disappears as soon as someone types, and a screen reader may announce only "edit text". Each field needs a visible label linked to it. Option B: A visible label per field, its for matching the field's id; email type="email" required; age type="number" min="16" max="120" required; Join becomes a <button>. - Correct. Each field has a name that stays visible, and the browser can check an empty, malformed or out-of-range value. The native button is in the Tab order, works with Enter and Space, and submits the form, which is when those checks run. The server must still check every rule again. Option C: A visible label per field, its for matching the field's id; email type="email" required; age type="number" min="16" max="120" required; the Join div gets role="button" and tabindex="0". - Not quite. The role changes only what assistive technology is told, and tabindex only makes the div focusable. Enter and Space still do nothing, and a div never submits the form, so the browser checks never run. A native <button> gives all of this at once. Option D: A visible label per field, its for matching the field's id; email type="email" required; age stays type="text" with min="16" max="120" required; Join becomes a <button>. - Not quite. min and max apply to number and date fields and do nothing on a text field, so "abc" or 7 would pass the browser check. The age field needs type="number". Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which set of changes fixes every problem?. Option A: The placeholders stay as the field names; email type="email" required; age type="number" min="16" max="120" required; Join becomes a <button>. - Not quite. A placeholder is not a label: it disappears as soon as someone types, and a screen reader may announce only "edit text". Each field needs a visible label linked to it. Option B: A visible label per field, its for matching the field's id; email type="email" required; age type="number" min="16" max="120" required; Join becomes a <button>. - Correct. Each field has a name that stays visible, and the browser can check an empty, malformed or out-of-range value. The native button is in the Tab order, works with Enter and Space, and submits the form, which is when those checks run. The server must still check every rule again. Option C: A visible label per field, its for matching the field's id; email type="email" required; age type="number" min="16" max="120" required; the Join div gets role="button" and tabindex="0". - Not quite. The role changes only what assistive technology is told, and tabindex only makes the div focusable. Enter and Space still do nothing, and a div never submits the form, so the browser checks never run. A native <button> gives all of this at once. Option D: A visible label per field, its for matching the field's id; email type="email" required; age stays type="text" with min="16" max="120" required; Join becomes a <button>. - Not quite. min and max apply to types such as number and date and do nothing on a text field, so "abc" or 7 would pass the browser check. The age field needs type="number". Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 
-Question: How wide is each card on the phone, and which change fixes the sideways scrolling?. Option A: 358 px. Add overflow-x: hidden to body. - Not quite. The card is wider than its column, because padding and border are added to the 358 px, and hiding the scrollbar only cuts the overflowing part off. Fix the size that causes the overflow instead. Option B: 390 px. Add box-sizing: border-box to .card. - Not quite. The fix is right, but the width forgets the border. Under the default content-box, padding and border both apply on the left and the right: 358 + 16 + 16 + 3 + 3 = 396 px. Option C: 396 px. Add box-sizing: border-box to .card. - Correct. Under the default content-box, 100% sizes only the content: 358 + 16 + 16 of padding + 3 + 3 of border = 396 px, 38 px wider than the column. With border-box, the 358 px includes padding and border, and the content shrinks to fit. Option D: 396 px. Change the media query to max-width: 768px. - Not quite. The width is right, but max-width: 768px matches every screen up to 768 px, this 390 px phone included, so the phone gets three narrow columns instead of one. Each card is still 38 px wider than its column under content-box, so the page still scrolls. Mobile-first CSS keeps the narrow layout as the base and adds min-width queries. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: How wide is each card on the phone, and which change fixes the sideways scrolling?. Option A: 358 px. Add overflow-x: hidden to body. - Not quite. The card is wider than its column, because padding and border are added to the 358 px, and hiding the scrollbar only cuts the overflowing part off. Fix the size that causes the overflow instead. Option B: 390 px. Add box-sizing: border-box to .card. - Not quite. 390 px adds the padding but forgets the border: under the default content-box, the border is added on the left and the right too. Option C: 396 px. Add box-sizing: border-box to .card. - Correct. Under the default content-box, 100% sizes only the content: 358 + 16 + 16 of padding + 3 + 3 of border = 396 px, 38 px wider than the column. With border-box, the 358 px includes padding and border, and the content shrinks to fit. Option D: 396 px. Change the media query to max-width: 768px. - Not quite. max-width: 768px matches every screen up to 768 px, this 390 px phone included, so the phone gets three narrow columns instead of one, and each card still overflows its column. Mobile-first CSS keeps the narrow layout as the base and adds min-width queries. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 
-Question: What does the script print?. Option A: 2 2 true false - Correct. map returns a new object for each book, so setting backup[0].copies leaves shelf[0] at 2, and reduce from 0 gives 2 + 0 = 2. Spread copies only one level deep: the tags array is shared, so the push shows in shelf too, making its length 2. 2 == "2" converts and is true; 2 === "2" is false. Option B: 5 2 false false - Not quite. That would be true if backup held the same objects, as a plain array spread does. Here map builds a new object for each book, so shelf[0].copies stays 2. Only the nested tags array is shared. Option C: 2 1 true false - Not quite. The copies are separate, but object spread is shallow: the copy's tags points to the same array as the original's, so the push changes the array shelf sees too. Option D: 2 2 false false - Not quite. The first line is right, but == converts the string "2" to the number 2 before comparing, so it gives true. Only === refuses to compare across types. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: What does the script print?. Option A: 2 2 true false - Correct. map returns a new object for each book, so setting backup[0].copies leaves shelf[0] at 2, and reduce from 0 gives 2 + 0 = 2. Spread copies only one level deep: the tags array is shared, so the push shows in shelf too, making its length 2. 2 == "2" converts and is true; 2 === "2" is false. Option B: 5 2 false false - Not quite. That would be true if backup held the same objects, as a plain array spread does. Here map builds a new object for each book, so shelf[0].copies stays 2. Only the nested tags array is shared. Option C: 2 1 true false - Not quite. The copies are separate, but object spread is shallow: the copy's tags points to the same array as the original's, so the push changes the array shelf sees too. Option D: 2 2 false false - Not quite. == converts the string "2" to the number 2 before comparing, so it gives true. Only === refuses to compare across types. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
