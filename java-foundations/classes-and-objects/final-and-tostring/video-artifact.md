@@ -21,7 +21,7 @@ cautions:
 alternates:
   - title: Learn the toString() method in 5 minutes! 🎉 (Bro Code)
     url: https://www.youtube.com/watch?v=u3BGdOunOTI
-    reason: "5:52 (352 s). toString inherited from Object, its default class-name-and-hash output (2:03) and overriding it (3:28), per its description and chapters (o3); the workbook's second candidate, 2:03 to 4:46"
+    reason: "5:52 (352 s). toString inherited from Object, the default output (2:03) and overriding it (3:28), per its description and chapters (o3). Its code comment calls the default output a hash code used as a unique identifier; it is the class name, @ and a hexadecimal hash code, and hash codes are not guaranteed unique. If short on time, watch 2:03 to 4:46"
 rejected: []
 ---
 
@@ -42,7 +42,7 @@ It matches objective o1.
 
 ## Alternates
 
-- Bro Code, "Learn the toString() method in 5 minutes!", https://www.youtube.com/watch?v=u3BGdOunOTI, 5:52 (352 s). Default `toString` output and overriding it (o3).
+- Bro Code, "Learn the toString() method in 5 minutes!", https://www.youtube.com/watch?v=u3BGdOunOTI, 5:52 (352 s). Default `toString` output and overriding it (o3); its code comment calls the default hash code a unique identifier, which it is not guaranteed to be.
 
 ## Rejected
 

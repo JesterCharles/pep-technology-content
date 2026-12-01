@@ -15,8 +15,8 @@ covers:
 gaps:
   - "o2: using this to tell a field from a parameter with the same name, and chaining constructors with this(...), are not named in the chapters; unconfirmed"
 cautions:
-  - Third-party educator channel (Coding with John), published 2021-09-27; the constructor rules shown are unchanged in Java 25
-  - The track workbook points to 0:20 to 6:05; the last section, preventing object creation (6:05), goes beyond this topic
+  - Third-party educator channel (Coding with John), published 2021-09-27, before Java 25; if it says this(...) or super(...) must be the very first statement, that was the rule until Java 25, which now allows a few simple statements before it (JEP 513); default constructors and overloading are unchanged
+  - If short on time, watch 0:20 to 6:05; the last section, preventing object creation (6:05), goes beyond this topic
   - The description promotes the presenter's paid Java course and carries affiliate links
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []

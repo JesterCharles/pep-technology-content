@@ -6,7 +6,7 @@ runtimeMinutes: 9.85
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - An object as an entity that holds data (attributes) and can perform actions (methods), and is a reference data type (0:00 to 1:03)
+  - "What an object is: an entity that holds data (attributes) and can perform actions (methods) (0:00 to 1:03)"
   - A Car class with make, model, year, price and isRunning fields (1:03 to 2:26)
   - Creating a Car object with new (2:26 to 3:22)
   - Reading the object's attributes with the dot operator (3:22 to 5:11)
@@ -14,10 +14,11 @@ covers:
   - Limitations of the example and next steps (8:23 to 9:51)
 gaps:
   - "o2: the description's code creates one Car whose field values are fixed in the class, so several objects with their own field values are not confirmed"
-  - "o3: the code comment calls an object a reference data type, but telling a class, an object and a reference variable apart is not a chapter of its own"
+  - "o3: the code comment calls an object a reference data type, but telling a class, an object and a reference variable apart is not a chapter of its own; see the caution"
 cautions:
   - Third-party educator channel (Bro Code), published 2024-12-05
-  - The track workbook points to 1:03 to 8:23; the closing chapter (8:23) previews later topics such as constructors
+  - If short on time, watch 1:03 to 8:23; the closing chapter (8:23), on limitations and next steps, goes beyond this topic
+  - The description's code comment calls an object a reference data type; strictly, Car is the reference type, an object is one instance of it, and a variable such as car holds a reference to that object
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -36,7 +37,7 @@ It matches objective o1.
 ## Gaps against the objectives
 
 - o2: the description's code creates one Car whose field values are fixed in the class, so several objects with their own field values are not confirmed.
-- o3: the code comment calls an object a reference data type, but telling a class, an object and a reference variable apart is not a chapter of its own.
+- o3: the code comment calls an object a reference data type, but telling a class, an object and a reference variable apart is not a chapter of its own; see the caution.
 
 ## Alternates
 

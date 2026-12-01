@@ -12,9 +12,10 @@ covers:
   - An encapsulation summary (7:32 to 8:26)
 gaps:
   - "o2: whether a setter validates input and rejects an invalid state is not shown in the description or chapters; unconfirmed"
-  - "o3: deciding when a field should have no setter is not covered"
+  - "o3: deciding when a field should have no setter is not named in the chapters; unconfirmed"
 cautions:
   - Third-party educator channel (Bro Code), published 2020-10-06; the access and method rules shown are unchanged in Java 25
+  - Probably recorded in Eclipse, like the channel's Java String methods lesson from two weeks later (unconfirmed); the IDE differs from the course's IntelliJ IDEA
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -33,7 +34,7 @@ It matches objective o1.
 ## Gaps against the objectives
 
 - o2: whether a setter validates input and rejects an invalid state is not shown in the description or chapters; unconfirmed.
-- o3: deciding when a field should have no setter is not covered.
+- o3: deciding when a field should have no setter is not named in the chapters; unconfirmed.
 
 ## Alternates
 

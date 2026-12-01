@@ -16,7 +16,7 @@ gaps:
   - "o2: predicting whether code in another class or package compiles is not named in the chapters; unconfirmed"
   - "o3: the closing best-practices summary may advise the most restrictive access, but the chapter title alone does not confirm it"
 cautions:
-  - Third-party educator channel (Telusko), published 2023-01-18; lesson 54 of a numbered Java series, so it can refer back to earlier lessons; access rules are unchanged in Java 25
+  - Third-party educator channel (Telusko), published 2023-01-18; lesson 54 of a numbered Java series, so it can refer back to earlier lessons; the protected section (4:57) may use subclasses, which a later module teaches, and the topic page gives the rule you need; access rules are unchanged in Java 25
   - The description promotes the channel's paid courses with a coupon code
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []

@@ -18,11 +18,13 @@ gaps:
 cautions:
   - Third-party educator channel (Bill Barnum), published 2017-11-10 and aligned to AP Computer Science A
   - A chapter is titled Pointer; Java calls these references and has no pointer arithmetic
+  - "The video sorts variables by type (primitive or reference); what decides the place is where a variable is declared: local variables, primitive or reference, sit in the method's frame on the stack, and fields, primitive ones included, sit inside their object on the heap"
+  - If the Integer example (1:07) uses new Integer(...), that constructor is deprecated and marked for removal; current code writes Integer.valueOf(5) or lets autoboxing do it
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates:
   - title: Java's Garbage Collection Explained - How It Saves your Lazy Programmer Butt (Coding with John)
     url: https://www.youtube.com/watch?v=Mlbyft_MFYM
-    reason: "9:01 (541 s). Why Java needs a garbage collector, how it chooses what to remove, and other ways an object becomes abandoned, per its chapters (o3); the workbook's second candidate, 0:00 to 5:17"
+    reason: "9:01 (541 s). Why Java needs a garbage collector, how it chooses what to remove, and other ways an object becomes abandoned, per its chapters (o3); if short on time, watch 0:00 to 5:17"
 rejected: []
 ---
 
@@ -34,7 +36,7 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: primitive and reference variables in stack and heap memory, value and reference types (0:03), object types (0:30), a reference pointing to an object (1:55), arrays (3:30) and `String` (4:02).
-It matches objective o1 and part of o2.
+It matches objective o1; for o2 it shows one reference pointing to an object (1:55).
 
 ## Gaps against the objectives
 

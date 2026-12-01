@@ -17,7 +17,7 @@ gaps:
   - "o3: the chapter titles do not say whether hashCode is overridden alongside equals"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-01-30
-  - The track workbook points to 0:00 to 6:15; the interning section (6:15) explains why some String literals compare equal with ==, an advanced detail beyond this topic
+  - If short on time, watch 0:00 to 6:15; the interning section (6:15), per its title, likely explains why identical String literals can compare equal with ==, which the topic page also mentions; anything deeper is optional
   - The description promotes the presenter's paid Java course and carries affiliate links
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []

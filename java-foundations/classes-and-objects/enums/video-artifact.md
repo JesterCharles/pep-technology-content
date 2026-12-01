@@ -14,11 +14,11 @@ covers:
   - Final fields and a conclusion (4:48 to 5:58)
 gaps:
   - "o1: using an enum in a switch is not named in the chapters; unconfirmed"
+  - "o2: adding your own method to an enum is not named in the chapters; unconfirmed"
   - "o3: the description says when an enum makes sense, but a comparison with int or String constants is unconfirmed"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-10-11; enum syntax is unchanged in Java 25
   - Recorded in Eclipse; the IDE differs from the course's IntelliJ IDEA
-  - The track workbook points to 0:12 to 5:58
   - The description promotes the presenter's paid Java course and carries affiliate links
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
@@ -33,11 +33,12 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: what an enum is (0:12), creating one (0:37), using its values (1:39), built-in methods (2:42), and adding fields and a constructor (3:25).
-It matches objective o2 and parts of o1 and o3.
+It matches most of objective o2 (fields and a constructor) and parts of o1 and o3.
 
 ## Gaps against the objectives
 
 - o1: using an enum in a switch is not named in the chapters; unconfirmed.
+- o2: adding your own method to an enum is not named in the chapters; unconfirmed.
 - o3: the description says when an enum makes sense, but a comparison with int or String constants is unconfirmed.
 
 ## Alternates

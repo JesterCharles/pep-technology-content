@@ -13,13 +13,13 @@ gaps:
   - "o2: StringBuilder is not named in the description or chapters; see the alternate"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-09-06; String is still immutable in Java 25
-  - The track workbook points to 0:31 to 4:40
+  - Watch 0:31 to 4:40 for the core idea; the security section (4:40) is optional background for o3
   - The description promotes the presenter's paid Java course and carries affiliate links
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates:
   - title: StringBuffer and StringBuilder in Java (Alkademy Learning)
     url: https://www.youtube.com/watch?v=4G6hkhkZ6Vg
-    reason: "13:48 (828 s). StringBuilder and StringBuffer with append, reverse, delete, insert and replace, per its description and chapters (o2); captions not reviewed"
+    reason: "13:48 (828 s). StringBuilder and StringBuffer with append, reverse, delete, insert and replace, per its description and chapters (o2); StringBuffer goes beyond this topic, building a string inside a loop is unconfirmed, and the first chapter marker is at 3:00; captions not reviewed"
 rejected:
   - title: Java Basics - StringBuilder (MargretPosch)
     url: https://www.youtube.com/watch?v=MxfmXw2O64E
@@ -42,7 +42,7 @@ It matches objectives o1 and o3.
 
 ## Alternates
 
-- Alkademy Learning, "StringBuffer and StringBuilder in Java", https://www.youtube.com/watch?v=4G6hkhkZ6Vg, 13:48 (828 s). `StringBuilder` with `append` and other methods (o2).
+- Alkademy Learning, "StringBuffer and StringBuilder in Java", https://www.youtube.com/watch?v=4G6hkhkZ6Vg, 13:48 (828 s). `StringBuilder` with `append` and other methods (o2); its first chapter marker is at 3:00, `StringBuffer` goes beyond this topic, and building a string inside a loop is unconfirmed.
 
 ## Rejected
 
