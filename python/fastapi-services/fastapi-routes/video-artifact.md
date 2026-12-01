@@ -6,8 +6,8 @@ runtimeMinutes: 10.2
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - "Installing FastAPI, Uvicorn and Pydantic, creating the app and a Pydantic model for a joke (1:09 to 2:41)"
-  - "GET routes: one at /, one with an optional tag query parameter, and one with a typed joke_id path parameter, each raising HTTPException with 404 when nothing matches (2:41 to 5:08)"
+  - "Importing FastAPI, Uvicorn and Pydantic, creating the app and a Pydantic model for a joke (1:09 to 2:41)"
+  - "GET routes: one at /, one at /joke with an optional tag query parameter, and one with a typed joke_id path parameter; the last two raise HTTPException with 404 when nothing matches (2:41 to 5:08)"
   - "A POST route whose request body is validated against the Pydantic model (5:08 to 5:39)"
   - "Running the app with uvicorn.run on localhost port 8000 and calling the routes in a browser (5:39 to 7:00)"
   - "The generated /docs page, used to send a POST request (7:00 to 8:28)"
@@ -18,7 +18,8 @@ gaps:
   - "o3: testing routes with TestClient and pytest is not covered"
 cautions:
   - "Published 2026-08-19 and sponsored by the Zed editor (mentioned at 0:52); any editor works"
-  - "It says FastAPI is fast thanks to async support; the course's routes are plain def functions, which FastAPI runs in a thread pool"
+  - The course's routes are plain def functions, which FastAPI runs in a thread pool; you do not need async def for this topic
+  - "The video starts the server with uvicorn; the course page uses fastapi dev main.py, which also runs Uvicorn with auto-reload. Either works for this topic"
   - Fit was judged from the video's chapters, description and auto-generated captions; the video was not watched end to end
 alternates:
   - title: "FastAPI Path Parameters: Types, 422 Errors, Enum, :path and the Route Order Trap | FastAPI Ep. 7 (The Build Room Dev)"
@@ -33,7 +34,7 @@ alternates:
 rejected:
   - title: "Python FastAPI Tutorial (Part 4): Pydantic Schemas - Request and Response Validation (Corey Schafer)"
     url: https://www.youtube.com/watch?v=9GHxnttXxrA
-    reason: "The workbook's pick. 24:22 (1462 s) exceeds the 13-minute topic budget; its 12:51 to 20:40 segment cannot be linked on its own"
+    reason: "The workbook's pick (segment 12:51 to 20:40). The whole video runs 24:22 (1462 s), over the 13-minute budget that T17 applies to the full runtime"
 ---
 
 # Video: Learn FastAPI In Only 10 Minutes
@@ -46,7 +47,7 @@ Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true,
 Per its chapters and captions, the video builds a small joke API:
 
 - The app object and a Pydantic model for a joke (1:09).
-- GET routes at `/`, at `/joke` with an optional `tag` query parameter, and at `/joke/{joke_id}` with a typed path parameter. Each raises `HTTPException` with status 404 when nothing matches (2:41).
+- GET routes at `/`, at `/joke` with an optional `tag` query parameter, and at `/joke/{joke_id}` with a typed path parameter. The last two raise `HTTPException` with status 404 when nothing matches (2:41).
 - A POST route whose request body is validated against the Pydantic model (5:08).
 - Running the app with `uvicorn.run` on localhost port 8000 and calling the routes from a browser (5:39).
 - Sending a POST request from the generated `/docs` page (7:00).

@@ -17,8 +17,8 @@ gaps:
   - "o2: setting a timeout is covered; turning a timeout, connection error or non-2xx response into your own error response is not"
   - "o3: testing with httpx.MockTransport is not covered; its app-testing section uses an older shortcut (see cautions)"
 cautions:
-  - "Published 2022-07-28, about httpx 0.23. The course targets httpx 0.28.1, which removed the app= argument used at 6:20 to 7:33; current httpx passes the app through a transport (httpx.WSGITransport or httpx.ASGITransport)"
-  - "The speed tests call a public Pokémon API many times; you do not need to repeat them"
+  - "Published 2022-07-28, about httpx 0.23. httpx deprecated the app= argument used at 6:20 to 7:33 in 0.27 and removed it in 0.28, so the course's httpx 0.28.1 does not accept it; pass the app through a transport (httpx.WSGITransport or httpx.ASGITransport) instead"
+  - "The speed tests call a public API many times; you do not need to repeat them"
   - Fit was judged from the video's chapters, description and auto-generated captions; the video was not watched end to end
 alternates:
   - title: How to get better web requests in Python with httpx (InfoWorld)
@@ -27,7 +27,10 @@ alternates:
   - title: How to work with Environment variables and Configuration Files in FastAPI (ProgrammingKnowledge)
     url: https://www.youtube.com/watch?v=TI1jU2YbIPA
     reason: "5:40 (340 s). FastAPI settings from environment variables and a .env file, per its chapters (o1); captions not reviewed"
-rejected: []
+rejected:
+  - title: HTTPX is the ASYNC Requests I was Looking For (John Watson Rooney)
+    url: https://www.youtube.com/watch?v=2FNcJKCfrzI
+    reason: "7:22 (442 s). Sync and async requests and sessions, which the pick already covers, plus event hooks, per its chapters; nothing on settings, error mapping or MockTransport; published 2022-01-09, before httpx 0.23; captions not reviewed"
 ---
 
 # Video: HTTPX Tutorial - A next-generation HTTP client for Python
@@ -43,7 +46,7 @@ Per its chapters and captions, the video introduces httpx, the HTTP client the c
 - Requests with query parameters, headers, JSON bodies and authentication, and a timeout, which defaults to 5 seconds (2:25).
 - `httpx.Client` in a `with` block reuses connections and shares headers across requests (3:55).
 - `httpx.AsyncClient` with `async with` and `await` (5:27).
-- Testing a Flask app and a FastAPI app through httpx without starting a server (6:20).
+- Testing a Flask app and a FastAPI app through httpx without starting a server (6:20). This uses an `app=` argument that httpx 0.28 removed; current httpx passes the app through `httpx.WSGITransport` or `httpx.ASGITransport`. For this topic's tests, use `httpx.MockTransport` as the course page does.
 - Speed comparisons of requests, `Client` and `AsyncClient` (7:33).
 
 It matches parts of objectives o1 and o2.
@@ -59,6 +62,8 @@ It matches parts of objectives o1 and o2.
 - InfoWorld, "How to get better web requests in Python with httpx", https://www.youtube.com/watch?v=qdGwkbaiqKA, 4:04 (244 s). It is a short httpx overview (o1).
 - ProgrammingKnowledge, "How to work with Environment variables and Configuration Files in FastAPI", https://www.youtube.com/watch?v=TI1jU2YbIPA, 5:40 (340 s). It reads settings from environment variables (o1).
 
+The 2026-12-01 searches for `httpx.MockTransport` testing (o3) and for httpx timeout errors (o2) produced no candidate listed here.
+
 ## Rejected
 
-- None. The workbook's pick is kept.
+- John Watson Rooney, "HTTPX is the ASYNC Requests I was Looking For", https://www.youtube.com/watch?v=2FNcJKCfrzI: 7:22, but it repeats the requests and sessions the pick covers and shows nothing on settings, errors or MockTransport.

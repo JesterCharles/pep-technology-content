@@ -16,7 +16,7 @@ gaps:
   - "o2: returning 404 with HTTPException and paging with limit and offset are not covered"
   - "o3: providing the connection as a dependency and replacing it with a dependency override in tests are not covered"
 cautions:
-  - "Lesson 11 of a numbered FastAPI series from a small channel (published 2026-09-06); it builds on the series' earlier task API, so the first minute recaps lesson 10"
+  - "Lesson 11 of a numbered FastAPI series (published 2026-09-06); it builds on the series' earlier task API, so the first minute recaps lesson 10"
   - The data is an in-memory list of tasks, not database rows
   - Fit was judged from the video's chapters, description and auto-generated captions; the video was not watched end to end
 alternates:
@@ -35,7 +35,10 @@ alternates:
 rejected:
   - title: "Python FastAPI Tutorial (Part 13): Pagination - Loading More Data with Query Parameters (Corey Schafer)"
     url: https://www.youtube.com/watch?v=f1zggIOxmJg
-    reason: "The workbook's pick. 36:32 (2192 s) exceeds the 13-minute topic budget; its 5:57 to 15:51 segment cannot be linked on its own"
+    reason: "The workbook's pick (segment 5:57 to 15:51). The whole video runs 36:32 (2192 s), over the 13-minute budget that T17 applies to the full runtime"
+  - title: How Response Models Work in FastAPI Using Pydantic (Yash Jain)
+    url: https://www.youtube.com/watch?v=BPOZHGVhi18
+    reason: "7:41 (461 s). On topic for o1 per its description, but its only caption track on 2026-12-01 was auto-generated Hindi, so there are no English captions"
 ---
 
 # Video: FastAPI Tutorial #11 - Pydantic Response Models
@@ -71,3 +74,4 @@ It matches objective o1.
 ## Rejected
 
 - Corey Schafer, "Python FastAPI Tutorial (Part 13): Pagination - Loading More Data with Query Parameters", https://www.youtube.com/watch?v=f1zggIOxmJg: the workbook's pick, but 36:32 exceeds the 13-minute budget.
+- Yash Jain, "How Response Models Work in FastAPI Using Pydantic", https://www.youtube.com/watch?v=BPOZHGVhi18: on topic for o1, but it has no English captions.
