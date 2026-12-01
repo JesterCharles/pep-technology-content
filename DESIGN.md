@@ -46,6 +46,28 @@ colors:
   light-warning: "#B54708"
   light-warning-soft: "#F9F0EB"
   light-focus: "#5B3FD6"
+  dark-syntax-keyword: "#A595FF"
+  dark-syntax-string: "#F0A27A"
+  dark-syntax-comment: "#9AA2B1"
+  dark-syntax-number: "#F59CC9"
+  dark-syntax-type: "#4FD1C5"
+  dark-syntax-tag: "#79B8FF"
+  dark-syntax-attribute: "#E5C07B"
+  dark-syntax-bracket-1: "#FFD54F"
+  dark-syntax-bracket-2: "#E07EDC"
+  dark-syntax-bracket-3: "#5AAEFF"
+  dark-syntax-selection: "#2E2D4D"
+  light-syntax-keyword: "#5B3FD6"
+  light-syntax-string: "#9C3D18"
+  light-syntax-comment: "#555C69"
+  light-syntax-number: "#9E2169"
+  light-syntax-type: "#006570"
+  light-syntax-tag: "#1C59A3"
+  light-syntax-attribute: "#7E4D00"
+  light-syntax-bracket-1: "#7F5300"
+  light-syntax-bracket-2: "#9A2696"
+  light-syntax-bracket-3: "#165DB5"
+  light-syntax-selection: "#E4DFFB"
 typography:
   title:
     fontFamily: "Figtree, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
@@ -991,6 +1013,17 @@ This file styles that anatomy; it does not change the shell's behavior or bytes.
 - **Virtual keyboard.** Phone editor text is 16/24 px and the input has 16 px block scroll margin. No editor action is fixed or sticky, so Run/Reset stay discoverable above the field rather than being covered by the keyboard. [A]
 - **Loading and error states** use the empty and error patterns below. A `<noscript data-pep-no-js>` block inside `[data-pep-workspace="code"]` restates the task, starter, supported subset and how to compare expected results as honest plain text without exposing a graded answer. The editor is progressive enhancement of that complete reading. [A]
 
+### Editor syntax colouring (`code-highlight@1`)
+
+Editor pages may colour the code the learner types, the way a desktop editor does, with the shared `code-highlight@1` component. It is display only: the page's engine, starter, checks and grading stay byte-for-byte the same, and a page without it remains complete. [A]
+
+- **Setup.** Embed the component's `css` and `js` fragments ([Shared components](authoring/docs/tools/components.md)), declare `"code-highlight": "1"` in the topic manifest and add `data-pep-highlight="<language>"` to the editor `<textarea>`. Languages: `java`, `sql`, `python`, `javascript`, `jsx`, `html`, `css`, `yaml`, `dockerfile`, `shell`. The page's token block must include the `--pep-syntax-*` tokens from the [Token reference](#token-reference). [A]
+- **Roles.** Keyword, string, comment, number, type (class names, annotations, decorators, JSX components), tag and attribute, plus three bracket colours that repeat by nesting depth for `()`, `{}` and `[]`. Brackets inside strings and comments are text, not brackets. [A]
+- **Scoped exception.** These hues live only inside an editor well. They never colour UI chrome, labels, options or feedback, and none reuses a status value, so the [One Voice and Meaning-Only rules](#colors) still hold for everything outside the code. Static `.pep-code` blocks keep their three roles. [A]
+- **Same metrics.** Token styles change colour only: no bold, italic, size or border, so coloured text sits exactly on the textarea's own glyphs. The caret's bracket pair gets a 1 px `--pep-text-muted` outline. An unmatched bracket uses `--pep-danger` with a wavy underline, so the cue does not rely on colour alone. [A]
+- **Accessibility.** The `<textarea>` stays the only control and the only thing assistive technology reads; the coloured layer is `aria-hidden` and ignores the pointer. The component hides the textarea's glyphs with `-webkit-text-fill-color` only after it has attached, and leaves the textarea's `color` as the real text colour. Under `forced-colors: active`, in print, during IME composition and whenever the script fails, the coloured layer is hidden and the plain textarea shows normally. Nothing animates. [A]
+- **Behaviour it must not change.** Value, caret, selection, undo, IME composition, paste, the page's own Tab handling, Run and Reset, and every check, grading and QA hook. The component reads the value and never writes it; `authoring/tests/code-highlight.test.mjs` proves that the coloured text equals the textarea value after typing, paste, Tab, Shift+Tab, undo and a programmatic reset, and that the coloured glyphs sit on the textarea's own glyphs. [A]
+
 ### Empty, error and success states
 
 - **Empty** (nothing tried yet): a muted one-line prompt saying what to do next, inside the control's own card, with no illustration. [A]
@@ -1083,6 +1116,9 @@ Paste this block first in every page's `<style>`. Light values are the default a
   --pep-danger: #B42318; --pep-danger-soft: #F9EDED;
   --pep-warning: #B54708; --pep-warning-soft: #F9F0EB;
   --pep-focus: #5B3FD6;
+  --pep-syntax-keyword: #5B3FD6; --pep-syntax-string: #9C3D18; --pep-syntax-comment: #555C69;
+  --pep-syntax-number: #9E2169; --pep-syntax-type: #006570; --pep-syntax-tag: #1C59A3; --pep-syntax-attribute: #7E4D00;
+  --pep-syntax-bracket-1: #7F5300; --pep-syntax-bracket-2: #9A2696; --pep-syntax-bracket-3: #165DB5; --pep-syntax-selection: #E4DFFB;
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1095,6 +1131,9 @@ Paste this block first in every page's `<style>`. Light values are the default a
     --pep-danger: #FF6B6B; --pep-danger-soft: #362F37;
     --pep-warning: #FFC24D; --pep-warning-soft: #484237;
     --pep-focus: #8B78FF;
+    --pep-syntax-keyword: #A595FF; --pep-syntax-string: #F0A27A; --pep-syntax-comment: #9AA2B1;
+    --pep-syntax-number: #F59CC9; --pep-syntax-type: #4FD1C5; --pep-syntax-tag: #79B8FF; --pep-syntax-attribute: #E5C07B;
+    --pep-syntax-bracket-1: #FFD54F; --pep-syntax-bracket-2: #E07EDC; --pep-syntax-bracket-3: #5AAEFF; --pep-syntax-selection: #2E2D4D;
   }
 }
 @media screen {
@@ -1108,6 +1147,9 @@ Paste this block first in every page's `<style>`. Light values are the default a
     --pep-danger: #FF6B6B; --pep-danger-soft: #362F37;
     --pep-warning: #FFC24D; --pep-warning-soft: #484237;
     --pep-focus: #8B78FF;
+    --pep-syntax-keyword: #A595FF; --pep-syntax-string: #F0A27A; --pep-syntax-comment: #9AA2B1;
+    --pep-syntax-number: #F59CC9; --pep-syntax-type: #4FD1C5; --pep-syntax-tag: #79B8FF; --pep-syntax-attribute: #E5C07B;
+    --pep-syntax-bracket-1: #FFD54F; --pep-syntax-bracket-2: #E07EDC; --pep-syntax-bracket-3: #5AAEFF; --pep-syntax-selection: #2E2D4D;
   }
 }
 @media print {
@@ -1128,6 +1170,23 @@ Measured contrast (WCAG 2.x), lowest pairing per role:
 | Success / danger / warning on own soft tint | 6.07 / 4.68 / 6.20 | 5.08 / 5.75 / 4.83 |
 | Line strong on control (non-text, ≥3) | 3.33 | 3.69 |
 | Focus on control (non-text, ≥3) | 3.76 | 5.88 |
+
+Syntax tokens (`code-highlight@1`), measured 2026-12-01 with the WCAG 2.x formula the T12 contrast audit uses. "On sunken" is the editor well. "Lowest other" is the lowest ratio against page, card, control and `--pep-syntax-selection`, the selected-text background. Every token clears 4.5:1 against all five in both themes.
+
+| Token | Light | On sunken | Lowest other | Dark | On sunken | Lowest other |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--pep-syntax-keyword` | `#5B3FD6` | 6.27 | 5.20 | `#A595FF` | 6.99 | 5.04 |
+| `--pep-syntax-string` | `#9C3D18` | 6.33 | 5.25 | `#F0A27A` | 8.51 | 6.14 |
+| `--pep-syntax-comment` | `#555C69` | 6.28 | 5.21 | `#9AA2B1` | 6.85 | 4.94 |
+| `--pep-syntax-number` | `#9E2169` | 6.81 | 5.65 | `#F59CC9` | 8.79 | 6.33 |
+| `--pep-syntax-type` | `#006570` | 6.33 | 5.25 | `#4FD1C5` | 9.44 | 6.80 |
+| `--pep-syntax-tag` | `#1C59A3` | 6.51 | 5.40 | `#79B8FF` | 8.48 | 6.11 |
+| `--pep-syntax-attribute` | `#7E4D00` | 6.64 | 5.51 | `#E5C07B` | 10.19 | 7.35 |
+| `--pep-syntax-bracket-1` | `#7F5300` | 6.24 | 5.17 | `#FFD54F` | 12.48 | 8.99 |
+| `--pep-syntax-bracket-2` | `#9A2696` | 6.34 | 5.26 | `#E07EDC` | 6.86 | 4.95 |
+| `--pep-syntax-bracket-3` | `#165DB5` | 6.00 | 4.97 | `#5AAEFF` | 7.49 | 5.40 |
+
+The selection background is `#E4DFFB` light and `#2E2D4D` dark (the dark accent soft). Unmatched brackets reuse `--pep-danger`: 6.13 light and 6.34 dark on sunken, and 5.09 and 4.73 on the selection.
 
 ## Provenance
 
