@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "spring-sme-video-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/video-artifact.md",
+  "reviewedSha256": "031e021c01ec7837433ac37f813cb0a2674b3c6212aff7f2293b3537de15c431",
+  "recheck": {
+    "of": "authoring/evidence/spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/critic-sme.json",
+    "items": []
+  },
+  "findings": [
+    {
+      "id": "sme-video-restclient-1",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts/video-artifact.md",
+        "line": 20
+      },
+      "claim": "YouTube marks this video with the label 'AI: Content was made with AI' (seen on the watch page, 2026-12-01). The cautions do not say so. The page cites its experiments ('the singular spelling changed nothing', 'request cancelled') as evidence, and a learner should know the narration and demo are synthetic. I checked its technical claims against the docs and source, and they hold. Boot 4.1 binds only spring.http.clients.* (HttpClientsProperties is @ConfigurationProperties(\"spring.http.clients\") at v4.1.1). The singular spring.http.client.connect-timeout and read-timeout appear only in the additional metadata as deprecated since 4.0.0, with spring.http.clients.* as the replacement, so they are not bound. The 4.1 appendix lists no default for either timeout. Boot provides a prototype RestClient.Builder bean, which is stateful, so clone it before customising. Framework 7.1 RestClient throws on a 4xx or 5xx response from retrieve(), and exchange() bypasses status handlers.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/io/rest-client.html",
+          "section": "RestClient: 'Spring Boot creates and pre-configures a prototype RestClient.Builder bean for you.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "3c7b8fa36b489ce678c8c4c726745d94ea4fed084bc88ce9b879d1b67e6f1a1b"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/io/rest-client.html",
+          "section": "RestClient Customization: 'RestClient.Builder instances are stateful: Any change on the builder is reflected in all clients subsequently created with it.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "40638e3be372c3bbb3c0e3ba8676860239e46b7ffb0ce4615e657353dd3a4b17"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/io/rest-client.html",
+          "section": "Global HTTP Client Configuration: 'If you want to apply the same configuration to all auto-configured clients, you can use spring.http.clients properties to do so:'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "e8edcbd091eb37bb363ba3183454c013c48ff7035045f4ce2c2396de4c034ab7"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.1/module/spring-boot-http-client/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "section": "spring.http.client.read-timeout deprecation: '\"replacement\": \"spring.http.clients.read-timeout\", \"since\": \"4.0.0\"'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "eb7eeff065b08f9d141ce2c64a24fa98c98c75a70b14b71a1148e1f6093c1ca0"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/integration/rest-clients.html",
+          "section": "Error handling: 'By default, RestClient throws a subclass of RestClientException when retrieving a response with a 4xx or 5xx status code.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "21c9d56eab2c35577b09f2b51ac691e2b55cb0b9943951c5a48f6cec8253085e"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/integration/rest-clients.html",
+          "section": "Exchange: 'Status handlers are not applied when use exchange(), because the exchange function already provides access to the full response, allowing you to perform any error handling necessary.'",
+          "retrievedAt": "2026-12-01T16:00:38Z",
+          "textSha256": "37d8a0dea1fa4b31c8b42ee39d046d1ad2e848554851767fadd8b03338138cb9"
+        }
+      ],
+      "recommendation": "Add a caution: 'YouTube labels this video as made with AI. Its RestClient and timeout claims match the Spring Boot 4.1 and Spring Framework 7 references.'",
+      "reviewedSha256": "031e021c01ec7837433ac37f813cb0a2674b3c6212aff7f2293b3537de15c431"
+    }
+  ]
+}
