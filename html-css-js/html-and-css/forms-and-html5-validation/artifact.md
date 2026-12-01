@@ -8,19 +8,40 @@
 
 ## Teaching
 
-### Start with a guess
+### Guess what reaches the server when a rule is removed
 
-A sign-up page has an email field marked `required`. The browser will not send the form while the field is empty. Practice prediction, not scored.
+A sign-up page has an email field marked `required`. The browser will not send the form while the field is empty.
 
-### Every control needs a name
+Every browser has developer tools (F12 opens them) in which anyone can edit the page's HTML. What that means for your rules has not been explained yet, so make your best guess. This prediction is practice and is not scored.
+
+### Activity checks
+
+In progress
+
+Your prediction and confidence are in, and you have read why each option is right or wrong.
+
+### Give every sign-up control a name
 
 Give each visible control a visible `label`. Link them by setting the label's `for` to the control's `id`, or by wrapping the control inside the label. Clicking the label then focuses the control, and screen readers read the label as its name.
 
 - A `placeholder` is not a label: it disappears as soon as someone types.
 - A `for` value that does not match any `id` links nothing.
-- A control with no room for visible text, such as an icon-only button, still needs a name: add `aria-label`.
+- A control with no room for visible text, such as an icon-only button, still needs a name: add `aria-label`, an attribute whose text becomes the control's name without being shown.
 
-### Let the browser check the rules
+Worked example, a phone field linked by `for` and `id`. Clicking the word Phone focuses the field, and a screen reader announces it as Phone:
+
+```
+<label for="phone">Phone</label>
+<input id="phone" type="tel">
+```
+
+### Activity checks
+
+In progress
+
+Every control has a name, and every visible field has a visible label linked to it.
+
+### Set the browser's rules on a booking form
 
 - `required`: an empty value is invalid.
 - `type`: `email` must look like an address; `number` must be a number.
@@ -29,15 +50,56 @@ Give each visible control a visible `label`. Link them by setting the label's `f
 
 When a form is submitted, the browser checks every control and blocks the submission while one is invalid. This page has no real form, so the practice runs the same browser check, `checkValidity()`, on real fields.
 
-### The server must check again
+Worked example, an age field for adults and a three-letter airport code:
+
+```
+<input type="number" required min="18" max="120">
+<input type="text" required pattern="[A-Z]{3}">
+```
+
+### Activity checks
+
+In progress
+
+The browser blocks every bad Tickets and Postcode value and accepts every good one.
+
+### Decide where each form check must run
 
 Browser validation runs on the user's computer, so it is help for honest users, not protection. Anyone can remove an attribute in the browser's developer tools, or send a request to your server without using your page at all.
 
 So validate twice: in the browser for fast, friendly feedback, and on the server for every rule that protects your data. A rule that only the server can know, such as whether an email is already registered, lives on the server alone.
 
-### Apply it to a new field
+On a Spring Boot server, those rules are the Bean Validation you met in the Spring Boot course: annotations such as `@NotBlank` on the request class, checked by `@Valid`.
+
+### On the job
+
+Decision: Is the browser's check enough, or must the server check this too?
+
+Use it when: Use the HTML attributes for quick, friendly feedback while an honest user fills in the form.
+
+→ Choose something else when: The rule protects your data, or only the server can know it, such as whether an email is already registered. Check it on the server as well, for example with Bean Validation in Spring Boot.
+
+At work: A common bug ticket reads “the API saved an empty email”: the form checked it, the server did not. The fix adds the rule to the server, and a reviewer asks where each rule lives.
+
+In interviews: Expect “Why isn't client-side validation enough?” or “How would you validate a sign-up form from the browser to the database?”
+
+### Activity checks
+
+In progress
+
+Each of the five checks is placed where it must run: in the browser, on the server or in both.
+
+### Choose the rule for a number-of-guests field
 
 A booking page needs a number-of-guests field: it must be filled in, and it takes a whole number from 1 to 8. Pick the markup that makes the browser enforce all of that.
+
+Reviewers check form markup for exactly this: that the browser enforces every part of the field's rule.
+
+### Activity checks
+
+In progress
+
+You chose markup for the guests field, rated your confidence and read why each option is right or wrong.
 
 ## Model
 
@@ -95,15 +157,15 @@ Prediction (practice, not scored): someone removes required from an email field 
 
 ### explore
 
-Steps: 1. Where to look: The four controls described below the task, and the preview in the model. 2. What to do: Choose one fix for each control, then press Apply fixes. 3. What to expect: The preview reports each control's linked labels and name, read from this browser; the feedback names any control that still needs a different fix. 4. How to know it is done: The feedback says every control now has a name and Continue becomes available. Label fixer: four controls need names. Worked answer: the Full name field has only a placeholder, so add a visible label linked by for and id; the Email field's label says for=mail but the field's id is email, so fix the for value to match; the Subscribe checkbox is already wrapped in its label, so leave it; the search button shows only a magnifier icon and has no room for visible text, so add aria-label=Search. The preview reports each control's linked labels from the browser's labels property.
+Steps: 1. Where to look: The four controls described below the task, and the preview in the live panel. 2. What to do: Choose one fix for each control, then press Apply fixes. 3. What to expect: The preview reports each control's linked labels, read from this browser, and its resulting name; the feedback names any control that still needs a different fix. 4. How to know it is done: The feedback says every control now has a name and Continue becomes available. Label fixer: four controls need names. Worked answer: the Full name field has only a placeholder, so add a visible label linked by for and id; the Email field's label says for=mail but the field's id is email, so fix the for value to match; the Subscribe checkbox is already wrapped in its label, so leave it; the search button shows only a magnifier icon and has no room for visible text, so add aria-label=Search. The preview reports each control's linked labels from the browser's labels property.
 
 ### explore
 
-Steps: 1. Where to look: The two result tables in the model, one for Tickets and one for Postcode. 2. What to do: Press attribute buttons to switch them on or off, then press Check the rules. 3. What to expect: Each table row shows what this browser's own check says for that value, and whether that matches the rule. 4. How to know it is done: Every row says matches, Check the rules confirms it, and Continue becomes available. Rule builder: two fields, run through the browser's real checkValidity. Tickets must be filled in and be a whole number from 1 to 6: switch on type=number, required, min=1 and max=6; then the empty value, 0 and 7 are blocked and 3 and 6 are accepted. min and max do nothing without type=number. Postcode must be exactly five digits and filled in: switch on required and pattern=[0-9]{5}, and leave type=email off; then the empty value, 1234, 12a45 and 123456 are blocked and 12345 is accepted.
+Steps: 1. Where to look: The two result tables in the live panel, one for Tickets and one for Postcode. 2. What to do: Press attribute buttons to switch them on or off, then press Check the rules. 3. What to expect: Each table row shows what this browser's own check says for that value, and whether that matches the rule. 4. How to know it is done: Every row says matches, Check the rules confirms it, and Continue becomes available. Rule builder: two fields, run through the browser's real checkValidity. Tickets must be filled in and be a whole number from 1 to 6: switch on type=number, required, min=1 and max=6; then the empty value, 0 and 7 are blocked and 3 and 6 are accepted. min and max do nothing without type=number. Postcode must be exactly five digits and filled in: switch on required and pattern=[0-9]{5}, and leave type=email off; then the empty value, 1234, 12a45 and 123456 are blocked and 12345 is accepted.
 
 ### drag
 
-Steps: 1. Where to look: The check named above the three buttons; the checks appear one at a time. 2. What to do: Press Browser only, Server only or Both. 3. What to expect: A right choice adds the check to the sorted list and shows the next one; a wrong choice explains why and lets you choose again. 4. How to know it is done: The counter reads 5 of 5 sorted and Continue becomes available. Where-checks-run sorter. Worked answer: show a message before sending when the email field is empty runs in the browser, and the server checks again; reject a quantity of minus 3 sent with a hand-made request is the server, because that request never passed through the page; refuse an email that is already registered is the server only, because only the server knows its users; mark a field red while the user types is the browser only, because it is a display convenience; reject a postcode that is not five digits is both, because the browser helps honest users and the server protects the data.
+Steps: 1. Where to look: The check named above the three buttons in the panel below; the checks appear one at a time. 2. What to do: Press Browser only, Server only or Both. 3. What to expect: A right choice adds the check to the sorted list and shows the next one; a wrong choice explains why and lets you choose again. 4. How to know it is done: The counter reads 5 of 5 sorted and Continue becomes available. Where-checks-run sorter. Worked answer: show a message before sending when the email field is empty runs in the browser, and the server checks again; reject a quantity of minus 3 sent with a hand-made request is the server, because that request never passed through the page; refuse an email that is already registered is the server only, because only the server knows its users; mark a field red while the user types is the browser only, because it is a display convenience; reject a postcode that is not five digits is both, because the browser helps honest users and the server protects the data.
 
 ### mcq
 

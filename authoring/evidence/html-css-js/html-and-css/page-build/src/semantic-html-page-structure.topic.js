@@ -8,7 +8,7 @@ var HT=['City council approves new bike lanes','What changes','Which streets com
 var HSTART=[1,2,4,4,2,4],HGOAL=[1,2,3,3,2,3];
 var CK=['masthead','page','recipe','cols','tips','legal'];
 var CODE={masthead:'header',page:'main',recipe:'article',cols:'div',tips:'section',legal:'footer'};
-var CODEWHY={masthead:'the site name is introductory content: header.',page:'everything unique to this page is the dominant content: main.',recipe:'the recipe makes sense on its own: article.',cols:'this wrapper only places two lists side by side, so it stays div.',tips:'a themed group with its own heading: section.',legal:'the copyright line closes the page: footer.'};
+var CODEWHY={masthead:'the site name is introductory content; which element is for that?',page:'everything unique to this page is its dominant content; which element is for that?',recipe:'the recipe makes sense on its own; which element is for a self-contained item?',cols:'this wrapper only places two lists side by side, so it stays div.',tips:'the tips have their own heading and belong to this recipe, so they are not tangential side content; which element is for a themed group with a heading?',legal:'the copyright line closes the page; which element is for closing information?'};
 var LINES=[['masthead',0,'Soup Site'],['page',0,null],['recipe',1,null],['h1',2,'Lentil soup'],['cols',2,'ingredients list, method list'],['tips',2,'<h2>Chef\'s tips</h2> …'],['/recipe',1],['/page',0],['legal',0,'© 2026 Soup Site']];
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls){e.className=cls;}if(txt!=null){e.textContent=txt;}return e;}
 function probe(tags){var host=el('div');host.hidden=true;document.body.appendChild(host);var out=[];
@@ -18,9 +18,9 @@ return {
 steps:6,acts:['predict','regions','outline','swap','apply'],
 init:function(){return {ri:0,placed:{},lv:HSTART.slice(),code:{masthead:'div',page:'div',recipe:'div',cols:'div',tips:'div',legal:'div'},cur:null};},
 predict:{correct:'a',why:{
- a:'header, nav, main and footer expose landmark roles (banner, navigation, main, contentinfo) that assistive technology lists, so a user can jump straight to one.',
+ a:'header, nav, main and footer are landmarks: named regions a screen reader can list and jump to, so a user can go straight to one.',
  b:'layout is only what sighted users see. Meaning comes from the element, and a div carries none.',
- c:'class names are for your CSS and scripts; assistive technology does not read them as landmarks.',
+ c:'class names are for your CSS and scripts; a screen reader does not treat them as landmarks.',
  d:'these elements look like div by default. Any visual difference comes from CSS, not from the element.'}},
 apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>Billing is a themed group of main content, so <code>section</code>; its heading sits one level below the <code>h1</code>, and the questions one level below that.</p>',
   why:{a:'a themed group of main content with h2, and its questions one level down at h3.',b:'Billing is part of the help content itself, not tangential to it, so aside is wrong.',c:'going from h2 straight to h4 skips level 3.',d:'nav is for major blocks of navigation links, not for help content.'},
@@ -60,7 +60,7 @@ render:function(S,api){var t=S.t,st=S.step;
 act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='el'){if(t.ri>=RK.length){return;}var k=RK[t.ri],v=p[1];
   if(v===REG[k]){t.placed[k]=v;t.ri++;var msg='<p class="verdict ok">'+api.esc(REGN[k])+': '+v+'.</p><p>Yes: '+REGOK[k]+'</p>';
-   if(t.ri>=RK.length){msg+='<p>All six regions fit. Each element names the job of its content, which is what lets assistive technology list the landmarks.</p>';api.qa('#el-btns button').forEach(function(x){x.disabled=true;});if(!S.done.regions){api.complete('regions');}}
+   if(t.ri>=RK.length){msg+='<p>All six regions fit. Each element names the job of its content, which is what lets a screen reader list them as landmarks.</p>';api.qa('#el-btns button').forEach(function(x){x.disabled=true;});if(!S.done.regions){api.complete('regions');}}
    api.say(msg);}
   else{api.say('<p class="verdict no">Not '+api.esc(v)+' for '+api.esc(REGN[k])+'.</p><p>'+ELWHY[v]+' Choose another element.</p>');}
   this.render(S,api);var nb=api.$('el-btns').querySelector('button:not(:disabled)');if(nb&&t.ri<RK.length){b.focus();}}
