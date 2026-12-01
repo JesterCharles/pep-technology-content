@@ -8,7 +8,7 @@
 
 ## Teaching
 
-The folder tree shows the team's shared Linux machine in Ana's first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
+The folder tree shows the team's shared Linux machine, where Ana works. The shell always works from one folder, the working directory, marked you are here.
 
 | Command | What it shows |
 | --- | --- |
@@ -103,8 +103,6 @@ highlighted you are here · outlined last path read
 - Write a path that starts at the top folder (`/`), where you are (a name or `..`), or at home (`~`).
 - Move with `cd`, keeping a name with a space whole, and know that a failed `cd` leaves you where you were.
 
-The Quick reference keeps these commands handy.
-
 ## Cheat sheet
 
 Work in the practice terminal, in the folder you are in. If no name starting with a dot appears, `ls` did not get the option: type it as a separate word, with a space before the dash.
@@ -127,8 +125,11 @@ Partly checked against these live sources on 2026-12-01. Commands and messages f
 - GNU Coreutils manual: ls invocation
 - GNU Coreutils manual: Formatting the file names
 - GNU Coreutils manual: pwd invocation
+- GNU Bash 5.3 Reference Manual: what is a shell
+- GNU Bash 5.3 Reference Manual: shell scripts
+- Pro Git, 2nd edition: the command line
 
-Not confirmed by these sources: the exact wording of the "too many arguments" error and which folder a new terminal opens in. The page labels these as varying.
+Not confirmed by these sources: the exact wording of the "too many arguments" error, which folder a new terminal opens in, and that servers usually have no desktop. The page labels the first two as varying and hedges the third with "usually".
 
 ## Static interaction alternatives
 
