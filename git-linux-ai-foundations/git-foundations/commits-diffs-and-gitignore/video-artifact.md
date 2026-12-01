@@ -4,7 +4,7 @@ channel: "GitLab"
 url: https://www.youtube.com/watch?v=ddo6dL3eVe8
 runtimeMinutes: 3
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o1 where a change lives: the working directory as the folder where you edit, the staging area filled with git add, and a commit as a saved snapshot in the local repository (transcript)"
   - "o2 in part: git status lists changes, git add can stage all changed files or only some, and staged files appear under \"Changes to be committed\" (transcript)"
@@ -32,7 +32,7 @@ rejected:
 
 # Video companion: Commits, diffs and .gitignore
 
-**Selected:** [GitInGifs Working Directory & Staging Area](https://www.youtube.com/watch?v=ddo6dL3eVe8), GitLab (first-party), 181 s (3:01), checked live 2026-10-12.
+**Selected:** [GitInGifs Working Directory & Staging Area](https://www.youtube.com/watch?v=ddo6dL3eVe8), GitLab (first-party), 181 s (3:01), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

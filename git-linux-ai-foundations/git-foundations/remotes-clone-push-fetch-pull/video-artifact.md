@@ -4,7 +4,7 @@ channel: "JetBrains"
 url: https://www.youtube.com/watch?v=tnz2I9rxrfk
 runtimeMinutes: 3.1
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o3 in part: fetch gets the new commits but does not apply them to your local branch or working copy (transcript, description)"
   - "o2: after a fetch the log shows origin/main with two new commits while the local main does not have them (transcript)"
@@ -35,7 +35,7 @@ rejected:
 
 # Video companion: Remotes: SSH keys, clone, push, fetch vs pull
 
-**Selected:** [Fetch Changes in any JetBrains IDE](https://www.youtube.com/watch?v=tnz2I9rxrfk), JetBrains (first-party), 184 s (3:04), checked live 2026-10-12.
+**Selected:** [Fetch Changes in any JetBrains IDE](https://www.youtube.com/watch?v=tnz2I9rxrfk), JetBrains (first-party), 184 s (3:04), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

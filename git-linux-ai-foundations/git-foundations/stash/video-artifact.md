@@ -4,7 +4,7 @@ channel: "JetBrains"
 url: https://www.youtube.com/watch?v=rQXUSI50uhs
 runtimeMinutes: 2.7
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o2: the task switch the page teaches - uncommitted work on a feature branch, stash it, switch to main, commit a fix, come back, pop the stash (transcript)"
   - "o2 in part: listing stashes and \"pop stash\" deleting the stash after applying it (transcript)"
@@ -31,7 +31,7 @@ rejected:
 
 # Video companion: Stash: setting work aside
 
-**Selected:** [How to STASH in Your JetBrains IDE](https://www.youtube.com/watch?v=rQXUSI50uhs), JetBrains (first-party), 162 s (2:42), checked live 2026-10-12.
+**Selected:** [How to STASH in Your JetBrains IDE](https://www.youtube.com/watch?v=rQXUSI50uhs), JetBrains (first-party), 162 s (2:42), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

@@ -4,7 +4,7 @@ channel: "Microsoft Visual Studio"
 url: https://www.youtube.com/watch?v=8Hg9rNRVw7I
 runtimeMinutes: 2.1
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o1 in part: merging gives the primary branch a new merge commit and keeps the other branch's history as a detour in the graph (transcript)"
   - "o2: rebasing replays every commit of the secondary branch on top of the primary branch, giving a linear graph (transcript)"
@@ -34,7 +34,7 @@ rejected:
 
 # Video companion: Merge vs rebase
 
-**Selected:** [Branches: Merging, Rebasing, and Squashing in Visual Studio and GitHub [Ep 2] | Advanced Series](https://www.youtube.com/watch?v=8Hg9rNRVw7I), Microsoft Visual Studio (first-party), 126 s (2:06), checked live 2026-10-12.
+**Selected:** [Branches: Merging, Rebasing, and Squashing in Visual Studio and GitHub [Ep 2] | Advanced Series](https://www.youtube.com/watch?v=8Hg9rNRVw7I), Microsoft Visual Studio (first-party), 126 s (2:06), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 
 ## Fit against the topic objectives

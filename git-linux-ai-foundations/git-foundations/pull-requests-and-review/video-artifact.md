@@ -4,7 +4,7 @@ channel: "GitHub"
 url: https://www.youtube.com/watch?v=nCKdihvneS0
 runtimeMinutes: 3.7
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - "o1: a pull request is a proposal to merge changes from one branch into another, reviewed and discussed before they are integrated (transcript, description, chapter 00:17)"
   - "o1: the base branch is the one you merge into and the compare branch holds your changes; the PR shows the diff between them (transcript)"
@@ -31,7 +31,7 @@ rejected:
 
 # Video companion: Pull requests and review comments
 
-**Selected:** [How to create a pull request in 4 min | GitHub for Beginners](https://www.youtube.com/watch?v=nCKdihvneS0), GitHub (first-party), 224 s (3:44), checked live 2026-10-12.
+**Selected:** [How to create a pull request in 4 min | GitHub for Beginners](https://www.youtube.com/watch?v=nCKdihvneS0), GitHub (first-party), 224 s (3:44), checked live 2026-12-01.
 Public oEmbed returned HTTP 200 and the player reported status OK.
 This re-verifies the previous (legacy) pick.
 
