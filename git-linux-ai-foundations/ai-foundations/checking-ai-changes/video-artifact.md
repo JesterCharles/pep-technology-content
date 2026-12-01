@@ -4,7 +4,7 @@ channel: AI Coding Daily
 url: https://www.youtube.com/watch?v=cAJxt0rUOMY
 runtimeMinutes: 4.5
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - Why an AI-made change must be checked rather than trusted: the mistakes are now subtle wrong assumptions made on your behalf, not syntax errors
   - Comparing what was asked with what the agent decided on its own (defaults, access rules, business logic it was never told), the motive behind matching claims to evidence (objective o1)
@@ -40,7 +40,7 @@ rejected:
 - Runtime: 4:32 (272 s in the watch page's player data), within the 9-minute topic budget
 - Published: 2026-01-31
 - Embeddable: yes (oEmbed HTTP 200; player data `playabilityStatus` OK, `playableInEmbed` true, not private, not unlisted)
-- Checked: 2026-10-12
+- Checked: 2026-12-01
 
 ## How fit was judged
 

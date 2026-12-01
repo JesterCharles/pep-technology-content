@@ -4,7 +4,7 @@ channel: Scrum Inc.
 url: https://www.youtube.com/watch?v=x5mKltAb2-8
 runtimeMinutes: 4.5
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - The events of one sprint in order: Sprint Planning pulling the highest-priority items from the product backlog, the Sprint of one to four weeks, a Daily Scrum of no more than 15 minutes, the Sprint Review with stakeholders, then the Sprint Retrospective (objective o1)
   - The three accountabilities: the Product Owner ordering the product backlog, the Scrum Master coaching the team and facilitating events, and the Developers
@@ -40,7 +40,7 @@ rejected:
 - Runtime: 4:32 (272 s in the watch page's player data), within the 10-minute topic budget
 - Published: 2023-12-05
 - Embeddable: yes (oEmbed HTTP 200; player data `playabilityStatus` OK, `playableInEmbed` true, not private, not unlisted)
-- Checked: 2026-10-12
+- Checked: 2026-12-01
 
 ## How fit was judged
 
