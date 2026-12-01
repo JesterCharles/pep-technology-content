@@ -4,7 +4,7 @@ channel: The Program One
 url: https://www.youtube.com/watch?v=WbC0TAdUNC4
 runtimeMinutes: 2.1
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - localhost as 127.0.0.1, limited to the local machine and reachable without the internet
   - Ports introduced with localhost:5000 and several local servers on different ports
@@ -32,7 +32,7 @@ rejected:
 # Video: localhost and 127.0.0.1
 
 The Program One, 2:07 (127 s), https://www.youtube.com/watch?v=WbC0TAdUNC4.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted; published 2024-11-03).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted; published 2024-11-03).
 
 ## What it covers
 

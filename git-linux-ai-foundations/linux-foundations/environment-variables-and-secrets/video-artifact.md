@@ -4,7 +4,7 @@ channel: Microsoft Developer
 url: https://www.youtube.com/watch?v=aKghi0hI1OA
 runtimeMinutes: 5.5
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - What environment variables are, viewed with env and echo (chapter at 0:00)
   - The PATH environment variable
@@ -34,7 +34,7 @@ rejected:
 # Video: What are Environment variables?
 
 Microsoft Developer, Bash for Beginners part 10 of 20, 5:30 (330 s), https://www.youtube.com/watch?v=aKghi0hI1OA.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

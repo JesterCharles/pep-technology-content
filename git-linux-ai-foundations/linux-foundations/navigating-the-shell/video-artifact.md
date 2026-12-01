@@ -4,7 +4,7 @@ channel: Microsoft Developer
 url: https://www.youtube.com/watch?v=jq-it7dRpt4
 runtimeMinutes: 6.1
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - pwd to report the current working directory (chapter at 0:00)
   - cd to move between folders (chapter at 1:28)
@@ -39,7 +39,7 @@ rejected:
 # Video: How to Navigate the Terminal with Bash
 
 Microsoft Developer, Bash for Beginners part 5 of 20, 6:07 (367 s), https://www.youtube.com/watch?v=jq-it7dRpt4.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

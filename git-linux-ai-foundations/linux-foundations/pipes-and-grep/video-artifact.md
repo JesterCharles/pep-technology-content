@@ -4,7 +4,7 @@ channel: TechTooniya
 url: https://www.youtube.com/watch?v=lUd_rxHCiNI
 runtimeMinutes: 2.8
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - What a pipe passes from one command's output to the next command's input (animated)
   - Filtering lines with grep in pipelines such as cat /etc/passwd | grep root and ps aux | grep bash
@@ -33,7 +33,7 @@ rejected:
 # Video: Linux Pipes & Grep
 
 TechTooniya, 2:49 (169 s), https://www.youtube.com/watch?v=lUd_rxHCiNI.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
