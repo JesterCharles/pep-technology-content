@@ -15,7 +15,7 @@ gaps:
   - "o3: JDBC's limitations are discussed, but a side-by-side comparison of a repository call with hand-written JDBC code is not named in its chapters; unconfirmed"
 cautions:
   - "Java Master, a third-party channel, published 2021-01-04; that is before Spring Boot 3 moved to the jakarta.persistence package, so any imports it shows may use javax.persistence, and the course targets Spring Boot 4.1 with Hibernate ORM 7.4"
-  - Its description is one line with no timestamps, so the chapter markers appear to be YouTube-generated and their times are approximate; only auto-generated English captions are available. Fit was judged from the title, the description and those chapter markers; the video was not watched end to end and no transcript was read
+  - Its description is two sentences with no timestamps, so the chapter markers appear to be YouTube-generated and their times are approximate; only auto-generated English captions are available. Fit was judged from the title, the description and those chapter markers; the video was not watched end to end and no transcript was read
 alternates:
   - title: "Hibernate or JPA: Which One is Right for You? (in28minutes)"
     url: https://www.youtube.com/watch?v=hM9wkQBFdDw
@@ -53,7 +53,7 @@ It matches objective o1 and part of o3.
 ## Cautions
 
 - Java Master, a third-party channel, published 2021-01-04; that is before Spring Boot 3 moved to the jakarta.persistence package, so any imports it shows may use javax.persistence, and the course targets Spring Boot 4.1 with Hibernate ORM 7.4.
-- Its description is one line with no timestamps, so the chapter markers appear to be YouTube-generated and their times are approximate; only auto-generated English captions are available. Fit was judged from the title, the description and those chapter markers; the video was not watched end to end and no transcript was read.
+- Its description is two sentences with no timestamps, so the chapter markers appear to be YouTube-generated and their times are approximate; only auto-generated English captions are available. Fit was judged from the title, the description and those chapter markers; the video was not watched end to end and no transcript was read.
 
 ## Alternates
 
