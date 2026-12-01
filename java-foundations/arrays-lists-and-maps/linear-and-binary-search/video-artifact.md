@@ -14,7 +14,7 @@ gaps:
   - That binary search needs sorted input is stated but not explained, and how its step count grows with input size is not given; it only says it is much faster on large lists (objective o3, in part)
 cautions:
   - Third-party educator channel (Bill Barnum), published 2018-07-31, aligned to AP Computer Science A
-  - It names the bounds left and right; they are the page's low and high
+  - It names the bounds left and right; the lesson calls them low and high
   - The closing segment (6:21) only points to other videos in the series
   - Fit was judged from the description, YouTube's auto-generated chapters and the video's auto-generated caption track; the video was not watched end to end
 alternates: []
