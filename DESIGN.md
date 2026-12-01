@@ -275,6 +275,8 @@ Choose the workspace from the objective's verb. [R][A]
 
 **The Real Task Rule.** When typing a short statement is simpler and more authentic than choosing its pieces, the page MUST use the editor. Selectors are reserved for objectives that genuinely test a discrete choice. [R][A]
 
+**Edit the code, see the result.** On context-first pages, when an activity teaches syntax (passing props, writing a selector, calling a function), the learner edits that code in an editor with a live preview of the result, so they see how the code changes the output. Form fields, sliders or pickers must not stand in for the code, for example a text field that sets a prop's value while the JSX stays hidden. Fields and sliders stay right for exploring values that are not syntax, such as dragging a size to watch a layout change. [A]
+
 Execution stays honest and bounded:
 
 - Run evaluates only the supported subset, deterministically and offline.

@@ -37,7 +37,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 ## D. Exercises
 
 - [ ] ★ D1. The goal is stated in one sentence, the **Your task** lead line, before any controls, with one button per checked thing.
-- [ ] D2. If the objective is to write code or markup, the learner types it (the Real Task Rule). Selectors are used only for genuinely discrete choices.
+- [ ] D2. If the objective is to write code or markup, the learner types it (the Real Task Rule). Selectors are used only for genuinely discrete choices. When an activity teaches syntax (props, a selector, a function call), the learner edits the code in an editor with a live preview, never a form field or slider that stands in for it; fields and sliders are for exploring non-syntax values.
 - [ ] D3. Lanes and options use the vocabulary the page just taught. No item depends on an untaught distinction.
 - [ ] D4. A simulated tool that stands in for a real one names the real one (for example, "these buttons match VS Code's Accept Current Change and Accept Incoming Change").
 - [ ] D5. Every activity that can stall has at least one hint that adds a reasoning step. A hint never repeats the teaching and never gives the answer.
