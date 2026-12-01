@@ -4,19 +4,20 @@ channel: TechTooniya
 url: https://www.youtube.com/watch?v=lUd_rxHCiNI
 runtimeMinutes: 2.8
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
-  - What a pipe passes from one command's output to the next command's input (animated)
-  - Filtering lines with grep in pipelines such as cat /etc/passwd | grep root and ps aux | grep bash
-  - Inverting a match with grep -v (per the video description)
+  - "o1: stdin, stdout and stderr, and the pipe that takes one command's stdout into the next command's stdin, with stderr kept separate (0:00 to 0:42)"
+  - "o2: filtering lines with grep in pipelines, such as /etc/passwd filtered for root, ps aux piped into grep bash, and ls /usr/bin piped into grep zip (1:29 to 2:09 and 2:25 to 2:49)"
+  - "o2 in part: inverting a match with grep -v (2:09 to 2:25)"
 gaps:
-  - grep -i (ignore case) was not seen in the legacy frame review
-  - Counting matches by piping into wc -l was not seen
+  - "o2: grep -i (ignore case) is not mentioned in the transcript"
+  - "o3: counting matches by piping into wc -l is not mentioned in the transcript"
 cautions:
+  - "Labeled 'Made with AI' on its YouTube watch page ('Sounds or visuals were altered or fully generated'); its full auto-generated transcript was read on 2026-12-01 and its statements about streams, pipes, grep and grep -v are accurate and match the learner page; at 1:34 and 2:09 to 2:25, 'the root user' loosely means every line that contains root anywhere, which can include other accounts whose home directory is /root"
   - Third-party channel, not an official source
-  - Very new, low-audience channel (published 2026-06-08; 16 views at check time)
-  - Fit comes from the 2026-10-07 legacy storyboard-frame and description review; not watched end to end and no transcript was read
-  - Also covers stdin, stdout and stderr and head, beyond the page
+  - Very new, low-audience channel (published 2026-06-08; 20 views on 2026-12-01)
+  - "Fit was judged from the full auto-generated transcript (read 2026-12-01) and the 2026-10-07 legacy storyboard-frame and description review; the video was not watched end to end"
+  - Also uses clear and ls -l /etc | head to show five lines, beyond the page
 alternates:
   - title: "Pipes, Grep, Sort Commands: Linux Tutorial 9 (Guru99)"
     url: https://www.youtube.com/watch?v=VgbnndezHbw
@@ -24,7 +25,7 @@ alternates:
 rejected:
   - title: How to Use Redirection and Pipelines in Bash [11 of 20] | Bash for Beginners (Microsoft Developer)
     url: https://www.youtube.com/watch?v=l2kodNMKroQ
-    reason: first-party, but 9:50 (590 s) exceeds the 6-minute budget, and pipelines start only at 7:10
+    reason: first-party, but 9:50 (590 s) exceeds the 7-minute budget, and pipelines start only at 7:10
   - title: Using grep, sed, and awk in the real world | Into the Terminal 200 (Red Hat Enterprise Linux)
     url: https://www.youtube.com/watch?v=pWJq5vyMSaI
     reason: first-party, but 1:08:09 exceeds the budget
@@ -33,22 +34,23 @@ rejected:
 # Video: Linux Pipes & Grep
 
 TechTooniya, 2:49 (169 s), https://www.youtube.com/watch?v=lUd_rxHCiNI.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
-An animated explanation of a pipe and of grep filtering, with terminal demos such as `cat /etc/passwd | grep root`, `ps aux | grep bash`, `ls /usr/bin | grep zip` and `ls -l /etc | head -n 5`.
+Per its transcript: an animated explanation of stdin, stdout and stderr and of a pipe passing stdout into the next command's stdin, then terminal demos that filter `/etc/passwd` for `root`, pipe `ps aux` into `grep bash`, invert a match with `grep -v`, pipe `ls /usr/bin` into `grep zip`, and pipe `ls -l /etc` into `head` to show five lines.
 Matches objective o1 and most of o2.
 
 ## Gaps against the objectives
 
-- o2: `grep -i` not seen.
-- o3: `grep ... | wc -l` not seen.
+- o2: `grep -i` is not mentioned.
+- o3: `grep ... | wc -l` is not mentioned.
 
 ## Cautions
 
+Labeled "Made with AI" on its YouTube watch page. Its full auto-generated transcript was read on 2026-12-01, and its statements about streams, pipes, `grep` and `grep -v` are accurate and match the learner page; at 1:34 and 2:09 to 2:25, "the root user" loosely means every line that contains `root` anywhere, which can include other accounts whose home directory is `/root`.
 Third-party channel, not an official source.
-No first-party video within the 6-minute budget was found (see rejected).
+No first-party video within the 7-minute budget was found (see rejected).
 
 ## Alternates
 
@@ -56,6 +58,6 @@ No first-party video within the 6-minute budget was found (see rejected).
 
 ## Rejected
 
-- Microsoft Developer, "How to Use Redirection and Pipelines in Bash [11 of 20] | Bash for Beginners", https://www.youtube.com/watch?v=l2kodNMKroQ: first-party, but 9:50 (590 s) exceeds the 6-minute budget, and pipelines start only at 7:10.
+- Microsoft Developer, "How to Use Redirection and Pipelines in Bash [11 of 20] | Bash for Beginners", https://www.youtube.com/watch?v=l2kodNMKroQ: first-party, but 9:50 (590 s) exceeds the 7-minute budget, and pipelines start only at 7:10.
 - Red Hat Enterprise Linux, "Using grep, sed, and awk in the real world | Into the Terminal 200", https://www.youtube.com/watch?v=pWJq5vyMSaI: first-party, but 1:08:09 exceeds the budget.
 - Nir Lichtman, "Linux Pipes Explained in 3 Minutes": shows the C pipe() system call, not shell pipelines (legacy review).

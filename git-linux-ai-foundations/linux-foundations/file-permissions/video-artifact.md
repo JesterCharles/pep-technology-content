@@ -4,7 +4,7 @@ channel: Boot dev
 url: https://www.youtube.com/watch?v=36UZr9XQ9o4
 runtimeMinutes: 2.1
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - Reading a permission string such as drwxr-xr-- with the leading type character
   - The three rwx groups for owner, group and others, with read, write and execute per group
@@ -32,7 +32,7 @@ rejected:
 # Video: Linux File Permissions
 
 Boot dev, 2:08 (128 s), https://www.youtube.com/watch?v=36UZr9XQ9o4.
-Live, public and embeddable on 2026-10-12 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted; published 2024-04-04).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted; published 2024-04-04).
 
 ## What it covers
 
