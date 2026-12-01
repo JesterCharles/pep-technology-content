@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Python packaging and lab-environment SME critic (independent Claude subagent with fresh context, 2026-12-01)",
+  "reviewedPath": "python/data-pipelines/coding-lab/starter/requirements.txt",
+  "reviewedSha256": "d911077351b8815422d39c74cd54e6b8f8e67f4b3b4d4e9675d790b46ecbd852",
+  "artifactHashes": {
+    "coding-lab/starter/requirements.txt": "d911077351b8815422d39c74cd54e6b8f8e67f4b3b4d4e9675d790b46ecbd852",
+    "coding-lab/lab.json": "1feef7858da9dce72bb0c2c242bf3e17d50706f7232823c7d33cf8c2824f0297"
+  },
+  "findings": [],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/coding-lab-critic-sme.json",
+    "items": [
+      {
+        "findingId": "py-pipe-lab-sme-007",
+        "status": "resolved",
+        "file": "python/data-pipelines/coding-lab/starter/requirements.txt",
+        "reviewedSha256": "d911077351b8815422d39c74cd54e6b8f8e67f4b3b4d4e9675d790b46ecbd852",
+        "note": "Re-ruled on the current bytes with live fetches. The lab files equal de452c56 (git diff de452c56 -- python/ is empty). (1) https://pypi.org/pypi/psycopg/3.3.9/json, retrieved 2026-12-01T20:20:13Z, HTTP 200, body sha256 1f12c5d78952e3d48740ce71a57a600b4a35c19d4820dc3f38f744a5524472ca: requires_dist includes 'tzdata; sys_platform == \"win32\"' and 'typing-extensions>=4.6; python_version < \"3.13\"'. Every other entry is gated on an extra. (2) https://pypi.org/pypi/tzdata/json, retrieved 2026-12-01T20:20:13Z, HTTP 200, body sha256 d7bfa1388cc819c77ea79faf419f9f95a09f6a32350977dfdfb1aec0baa91cb0: the latest version is still 2026.6. Its py2.py3-none-any wheel and sdist were uploaded 2026-10-28 and are not yanked. https://pypi.org/pypi/tzdata/2026.6/json, retrieved 2026-12-01T20:20:14Z, HTTP 200, body sha256 82888ae1ccdc2ed984ce983353520631122c4504e5af2dc40b8eddf8398206a0, gives version 2026.6, requires_python '>=2', no requires_dist, yanked false. (3) requirements.txt line 14 pins `tzdata==2026.6 ; sys_platform == \"win32\"`. The marker matches psycopg's requirement exactly, and colorama is pinned with the same marker. I parsed all 14 lines with the packaging library vendored in pip (pip._vendor.packaging 25.0, run under python -I 3.14.0). Each line is a valid PEP 508 requirement with a single == pin. I then walked the dependency closure of psycopg, psycopg-binary, pydantic and pytest. I used each pinned release's requires_dist from https://pypi.org/pypi/<name>/<version>/json, retrieved 2026-12-01 at about 20:20Z for all 12 other pins, and evaluated the markers for CPython 3.12 and 3.14 on Linux x86_64, 3.12, 3.13 and 3.14 on Windows AMD64, and 3.15 on macOS arm64. Every required package is pinned, and every pin satisfies its dependents' specifiers. No marker excludes a needed package, and requires_python holds. No pin is unneeded on any platform. tzdata and colorama are needed on Windows only. No pinned release is yanked. (4) The lab.json cleanup.notes (current lab.json sha256 1feef7858da9dce72bb0c2c242bf3e17d50706f7232823c7d33cf8c2824f0297) record https://pypi.org/pypi/psycopg/3.3.9/json, which lists tzdata; sys_platform == \"win32\". They also record https://pypi.org/pypi/tzdata/json, which shows 2026.6 (uploaded 2026-10-28) as the latest release; both were retrieved 2026-11-18. Today's fetch confirms both values. Both parts of the decided fix are therefore present. Not checked: an actual Windows install, and the private re-recorded solved run, which I cannot see."
+      }
+    ]
+  }
+}
