@@ -7,10 +7,11 @@ embeddable: true
 checkedAt: 2026-12-01
 covers:
   - The default FetchType of each association type (1:26 to 2:26)
-  - The other FetchTypes and when Hibernate loads associated data (2:26 to 6:12)
+  - Setting the non-default fetch type on each association, and when Hibernate loads associated data (2:26 to 6:12)
   - Why FetchType.LAZY is the recommended choice (6:12 to the end)
+  - A logging configuration that makes these fetching problems visible, per its description (no time given)
 gaps:
-  - "o2: reading a LazyInitializationException stack trace and finding where the session closed is not covered"
+  - "o2: LazyInitializationException, its stack trace and where the session closed are not named in its chapters or description"
   - "o3: fetching an association explicitly for one use case is not named in its chapters; unconfirmed"
 cautions:
   - Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2024-10-10
@@ -32,15 +33,21 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 Per its chapter markers and description:
 
 - The default `FetchType` of each association type (1:26 to 2:26).
-- The other fetch types and when Hibernate loads associated data (2:26 to 6:12).
+- Setting the non-default fetch type on each association, and when Hibernate loads associated data (2:26 to 6:12).
 - Why `FetchType.LAZY` is the recommended choice (6:12 to the end).
+- A logging configuration that makes these fetching problems visible, per its description (no time given).
 
 It matches objective o1.
 
 ## Gaps against the objectives
 
-- o2: `LazyInitializationException` is not covered.
+- o2: `LazyInitializationException` is not named in its chapters or description.
 - o3: an explicit fetch for one use case is unconfirmed.
+
+## Cautions
+
+- Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2024-10-10.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 
 ## Alternates
 

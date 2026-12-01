@@ -7,7 +7,7 @@ embeddable: true
 checkedAt: 2026-12-01
 covers:
   - What a database transaction guarantees (ACID, all or nothing) and how JDBC starts, commits and rolls back one on a Connection (1:21 to 4:31)
-  - "Spring Boot needs only @Transactional; Spring wraps the service in a proxy that starts the transaction before the annotated method and commits after it, or rolls back if a RuntimeException or Error is thrown (4:31 to 5:51)"
+  - "Spring Boot needs only @Transactional; Spring wraps the service in a proxy that starts the transaction before the annotated method, commits it when the method returns normally, and rolls it back when the method throws a RuntimeException or Error (4:31 to 5:51)"
   - "The propagation attribute and its seven values, with REQUIRED as the default (6:05 to 7:27)"
   - "readOnly = true for read paths: since Spring 5.1 it sets Hibernate's read-only hint and skips dirty checks on loaded entities (7:27 to 7:53)"
   - "rollbackFor and noRollbackFor to change which exceptions roll back (7:53 to 8:34)"
@@ -18,7 +18,7 @@ cautions:
   - Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2020-06-11 (the Spring Framework 5 era); the course targets Spring Boot 4.1 and Spring Framework 7
   - The seven propagation values (6:05 to 7:27) and its advice to prefer DTO projections for reads are beyond this topic; the page uses only the default propagation
   - It also mentions distributed transactions and @EnableTransactionManagement for Spring without Boot; neither is needed in this course
-  - Fit was judged from the chapter markers, the description and the creator-uploaded English transcript; the video was not watched end to end
+  - Fit was judged from the chapter markers, the description and the creator-uploaded English transcript; the video was not watched end to end; the times given come from the transcript, not the chapter markers
 alternates:
   - title: "Why @Transactional Doesn't Work in Spring Boot: Proxy Bypass, Private Methods & Checked Exceptions (The Java Loom)"
     url: https://www.youtube.com/watch?v=lVxPDRkveHY
@@ -36,10 +36,10 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 
 ## What it covers
 
-Per its chapter markers, description and English transcript:
+Per its chapter markers (3:34 Database Transactions, 4:36 Transaction Management, 6:16 Propagation, 8:34 Summary), description and English transcript; the finer times below come from the transcript:
 
 - What a database transaction guarantees (ACID, all or nothing) and how JDBC starts, commits and rolls back a transaction on a `Connection` (1:21 to 4:31).
-- In Spring Boot, `@Transactional` is all you add. Spring wraps the service in a proxy that starts the transaction before the annotated method and, after it, commits or rolls back if a `RuntimeException` or `Error` was thrown (4:31 to 5:51).
+- In Spring Boot, `@Transactional` is all you add. Spring wraps the service in a proxy that starts the transaction before the annotated method, commits it when the method returns normally, and rolls it back when the method throws a `RuntimeException` or `Error` (4:31 to 5:51).
 - The `propagation` attribute and its seven values, with `REQUIRED` as the default (6:05 to 7:27).
 - `readOnly = true` for read paths, which skips Hibernate's dirty checks on loaded entities (7:27 to 7:53).
 - `rollbackFor` and `noRollbackFor` to change which exceptions roll back (7:53 to 8:34).
@@ -50,6 +50,13 @@ The part that matches this topic runs from 4:31 to 8:34. It matches objective o3
 
 - o1: no service method with several repository writes is shown rolling back together.
 - o2: that a checked exception commits by default is only implied, and self-invocation through `this` is not covered.
+
+## Cautions
+
+- Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2020-06-11 (the Spring Framework 5 era); the course targets Spring Boot 4.1 and Spring Framework 7.
+- The seven propagation values (6:05 to 7:27) and its advice to prefer DTO projections for reads are beyond this topic; the page uses only the default propagation.
+- It also mentions distributed transactions and @EnableTransactionManagement for Spring without Boot; neither is needed in this course.
+- Fit was judged from the chapter markers, the description and the creator-uploaded English transcript; the video was not watched end to end; the times given come from the transcript, not the chapter markers.
 
 ## Alternates
 
