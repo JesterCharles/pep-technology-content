@@ -256,7 +256,7 @@ The wider region opens with **Your task**, naming the exact action and where to 
 
 - **Wide frames** (≥960 px): two columns, `minmax(0, 5fr) minmax(0, 7fr)`, top-aligned, with a 24 px gap. [R][A]
 - **Narrow frames** (<960 px): one column in source order: topic bar → complete instruction → optional guidance → workspace → feedback → reversible navigation. [A]
-- **Bounded scrolling.** Only the editor body and Problems/Output may scroll internally, at the maxima in [Editor workspace](#editor-workspace). [T][A]
+- **Bounded scrolling.** Only the editor body, Problems/Output and the Quick reference dialog may scroll internally, at the maxima in [Editor workspace](#editor-workspace). [T][A]
 - **One activity at a time with reversible access.** JavaScript-enhanced pages show one current activity. Completed and current timeline steps are links; future steps remain visibly locked. **Previous activity** sits beside Continue/Next. Moving either direction preserves completed work, attempts, open feedback and current inputs. [A]
 - **State model.** Keep `currentActivity`, a monotonic `unlockedThrough` frontier, and each activity's live inputs, attempts, settled feedback, completion, credit, grade contribution and Continue availability separately. Navigation changes only `currentActivity`; it never issues credit, except that Continue on a context-first page's context step completes that step ([Context-first flow](#context-first-flow-data-pep-flowcontext-first)). Restart restores only the current authored controls, attempts, settled UI, feedback, completion, credit, grade and Continue state; it preserves every other activity, the unlocked frontier and required time. Because it clears that activity's credit, page completion is false until the activity passes again. The authored Restart route proves one bounded credit on re-completion; grade remains separate from settlement/completion. Expose these values through the stable `data-pep-current-activity`, `data-pep-unlocked-through`, `data-pep-required-minutes`, `data-pep-attempts`, `data-pep-settled`, `data-pep-completed`, `data-pep-credit`, `data-pep-grade`, `data-pep-continue` and `data-pep-feedback` QA hooks. [A]
 - **History and fallback.** Push `#activity-N` on explicit navigation and respond to Back/Forward (`popstate` or `hashchange`) without recreating activity state. Ignore a deep link beyond `unlockedThrough`. Without JavaScript, render every activity as an ordinary anchored section with a table-of-contents link and a **Back to activity N** link; do not author later sections with `hidden`. Context-first pages drop the **Back to activity N** link: the lesson-path links are that table of contents and the way back ([Context-first flow](#context-first-flow-data-pep-flowcontext-first)). [A]
@@ -357,10 +357,10 @@ Learner testing (2026-12-01) found pages that open with a question buried in a s
 - **One list instead of two.** A task keeps its one-sentence **Your task** lead line. Directly under it, inside `data-pep-task`, one checklist (`data-pep-activity-checks` holding a single `ul` or `ol`, no heading) is both the steps and the success check. Each item shows its own state as the learner completes it: an unticked box and "To do", then the accent check icon and "Done", never colour alone, and never status green, because done is not the same as correct. Leave out mechanics the interface already makes obvious ("type X and press Enter", "Press Continue"). There is no separate **What success looks like** region and no other numbered list in the task; the reading column ends with the On the job card. [A]
 - **Say it once.** No sentence restates what a visible control, label or the checklist already says: no "Use the buttons below to…", no feedback line describing what the options now show, no task paragraph that repeats the checklist. [A]
 - **Compact topic bar.** At desktop width the topic bar is one line: the title takes the free space, then a progress block whose pills (`.pep-progress` segments) sit stacked above the "N activities · about M min" text, then the compact **Topic objectives** control, whose open body is anchored to the right. Below 640 px the bar wraps with the title on its own line, and the open body sits inline. Nothing scrolls sideways at 320 or 390 px. The text comes first in source order, so screen readers read it; the pills are `aria-hidden` and the text is their equivalent. The objectives stay a native disclosure that works by keyboard, touch and screen reader, and print in full. The lesson path and its rows (`data-pep-path`) are unchanged. [A]
-- **Quick reference drawer.** Every page has a **Quick reference** control in the topic bar, right after **Topic objectives**. It is a native disclosure (`details.pep-quickref[data-pep-quickref][data-section-skip]`) whose body opens as a drawer over the left reading column at ≥960 px and as a full-width sheet below that, without fixed positioning and without moving the page. Focus stays on the summary when it opens; Escape and an outside click close it and return focus to the summary. It holds two sections, always in this order: [A]
+- **Quick reference modal.** Every page has a **Quick reference** control in the topic bar, right after **Topic objectives**: a link (`a[href="#pep-quickref"][data-pep-quickref-open]`, `aria-haspopup="dialog"`) that, with JavaScript, opens a native `<dialog id="pep-quickref" data-pep-quickref data-section-skip>` with `showModal()`, centred over the page. The dialog is about `min(720px, 92vw)` wide and at most about 80vh tall, scrolling inside, and nearly full-screen on phones. Escape, a click on the backdrop and its **Close** button all close it. Focus moves into it when it opens and returns to the trigger when it closes. The dialog sits at the end of `main` in source, so without JavaScript the trigger is an ordinary link to it and it reads as a section at the end of the page; in print it is expanded in place. It holds two sections, always in this order: [A]
   - **Cheat sheet** (`data-pep-cheat-sheet`): one table with the same three columns on every page, **Command or syntax**, **What it does** and **Example**, one row per command or construct the topic teaches. It is syntax reference only and never the finished answer to a graded task; the answer-safety scan covers it like the rest of the page.
   - **Sources** (`data-pep-sources`): the official sources and their review date, which replace the bottom-of-page "Sources and review date" disclosure.
-  It replaces the bottom-of-page cheat sheet and sources blocks. It stays out of required time (`data-section-skip`), reads in full without JavaScript as an ordinary disclosure, and prints expanded. [A]
+  It replaces the bottom-of-page cheat sheet and sources blocks and stays out of required time (`data-section-skip`). [A]
 - **Topic complete.** When the final required activity completes, its workspace ends with a completion panel instead of a Continue button: a `pep-callout` in success styling (success-soft surface, success rail, check icon plus words, never colour alone) headed **Topic complete**, one line on what the learner did ("You found, listed and moved between folders from the shell."), and **Next: take the topic quiz**, which points to the platform quiz that follows the page. The `data-pep-next` button stays in the DOM but is hidden on the completed final step. The topic bar text reads **Topic complete · N of N done** and every progress pill is filled. Completion is announced once through an `aria-live="polite"` region, and focus moves to the panel heading (`tabindex="-1"`). The panel uses the 200 ms reveal, or none under `prefers-reduced-motion`. Restart on the final activity removes the panel and restores Continue's authored state. The completion hooks (`data-pep-complete`, `data-pep-completed`, `data-pep-continue`) behave as before. [A]
 - **Recap in the last activity.** The recap (`data-pep-recap`) closes the final activity's reading column, after its teaching, instead of sitting under the whole page. With JavaScript it is revealed when that activity is complete; in source it is not `hidden`, so it reads in full without JavaScript and prints in full. [A]
 
@@ -368,7 +368,7 @@ Wide frame (≥640 px):
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Topic (h1)                     ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱  [ⓘ Topic objectives ▾]  [Quick reference ▾]   │
+│ Topic (h1)                     ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱  [ⓘ Topic objectives ▾]  [Quick reference]     │
 │                                5 activities · about 13 min                                             │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -381,7 +381,7 @@ Narrow frame (<640 px):
 │ ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱         │
 │ 5 activities · about 13 min      │
 │ [ⓘ Topic objectives ▾]           │
-│ [Quick reference ▾]              │
+│ [Quick reference]                │
 └──────────────────────────────────┘
 ```
 
@@ -397,25 +397,43 @@ Narrow frame (<640 px):
       <summary aria-controls="pep-objectives-body">Topic objectives</summary>
       <div id="pep-objectives-body"><ul><li>Explain the topic outcome.</li></ul></div>
     </details>
-    <details class="pep-quickref" data-pep-quickref data-section-skip>
-      <summary aria-controls="pep-quickref-body">Quick reference</summary>
-      <div id="pep-quickref-body" class="pep-quickref__body">
-        <section data-pep-cheat-sheet aria-labelledby="pep-cheat-title">
-          <h2 id="pep-cheat-title">Cheat sheet</h2>
-          <div class="pep-table-wrap"><table class="pep-table">
-            <caption>Commands from this topic</caption>
-            <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
-            <tbody><tr><th scope="row"><code>pwd</code></th><td>Prints the folder you are in</td><td><code>pwd</code> → <code>/home/sam</code></td></tr></tbody>
-          </table></div>
-        </section>
-        <section data-pep-sources aria-labelledby="pep-sources-title">
-          <h2 id="pep-sources-title">Sources</h2>
-          <ul><li><a href="https://example.org/docs">Official documentation, section name</a>, checked 2026-12-01</li></ul>
-        </section>
-      </div>
-    </details>
+    <a class="pep-quickref-trigger pep-noprint" href="#pep-quickref" aria-haspopup="dialog" data-pep-quickref-open>Quick reference</a>
   </div>
 </header>
+<!-- … activities … -->
+<!-- Last child of main: -->
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head">
+    <h2 id="pep-quickref-title">Quick reference</h2>
+    <button type="button" class="pep-btn" data-pep-quickref-close>Close</button>
+  </div>
+  <section data-pep-cheat-sheet aria-labelledby="pep-cheat-title">
+    <h3 id="pep-cheat-title">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption>Commands from this topic</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody><tr><th scope="row"><code>pwd</code></th><td>Prints the folder you are in</td><td><code>pwd</code> → <code>/home/sam</code></td></tr></tbody>
+    </table></div>
+  </section>
+  <section data-pep-sources aria-labelledby="pep-sources-title">
+    <h3 id="pep-sources-title">Sources</h3>
+    <ul><li><a href="https://example.org/docs">Official documentation, section name</a>, checked 2026-12-01</li></ul>
+  </section>
+</dialog>
+```
+
+```js
+// Quick reference: open as a modal; Escape closes natively; backdrop click and Close close it; focus returns to the trigger.
+const quickref = document.getElementById("pep-quickref");
+const quickrefOpen = document.querySelector("[data-pep-quickref-open]");
+quickrefOpen.addEventListener("click", (event) => { event.preventDefault(); quickref.showModal(); quickref.querySelector("[data-pep-quickref-close]").focus(); });
+quickref.querySelector("[data-pep-quickref-close]").addEventListener("click", () => quickref.close());
+quickref.addEventListener("click", (event) => {
+  const box = quickref.getBoundingClientRect();
+  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  if (event.target === quickref && outside) quickref.close();
+});
+quickref.addEventListener("close", () => quickrefOpen.focus());
 ```
 
 ```css
@@ -438,18 +456,17 @@ Narrow frame (<640 px):
   [data-pep-flow="context-first"] .pep-topicbar { flex-wrap: wrap; }
   [data-pep-flow="context-first"] .pep-topicbar h1 { flex-basis: 100%; }
 }
-/* Quick reference drawer: opens over the reading column (a full-width sheet below 960 px); no fixed positioning. */
-[data-pep-flow="context-first"] .pep-topicbar { position: relative; }
-.pep-quickref > summary { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; cursor: pointer; }
-.pep-quickref__body { padding: 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
-.pep-quickref__body > section + section { margin-top: 16px; }
-@media screen {
-  [data-pep-flow="context-first"] .pep-quickref[open] > .pep-quickref__body { position: absolute; left: 0; top: calc(100% + 8px); z-index: 3; width: 100%; }
-}
-@media screen and (min-width: 960px) {
-  [data-pep-flow="context-first"] .pep-quickref[open] > .pep-quickref__body { width: calc((100% - 24px) * 5 / 12); }
-}
-@media print { .pep-quickref > .pep-quickref__body { display: block !important; position: static; width: auto; } }
+/* Quick reference modal: centred dialog, scrolling inside, nearly full-screen on phones. */
+.pep-quickref-trigger { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
+.pep-quickref { box-sizing: border-box; width: min(720px, 92vw); max-height: 80vh; overflow: auto; padding: 0 24px 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); }
+.pep-quickref::backdrop { background: rgb(0 0 0 / 0.5); }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
+.pep-quickref > section + section { margin-top: 16px; }
+@media (max-width: 480px) { .pep-quickref { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--pep-radius-lg) var(--pep-radius-lg) 0 0; padding: 0 16px 16px; } }
+/* Without JavaScript and in print, the dialog is an ordinary section at the end of the page. */
+html:not(.pep-js) dialog.pep-quickref { display: block; position: static; width: auto; max-height: none; overflow: visible; margin: 24px 0 0; }
+html:not(.pep-js) [data-pep-quickref-close] { display: none; }
+@media print { dialog.pep-quickref { display: block; position: static; width: auto; max-height: none; overflow: visible; margin: 24px 0 0; border: 0; padding: 0; } [data-pep-quickref-close] { display: none; } }
 ```
 
 Gate changes for the context-first flow (T08 and the QA harness):
@@ -464,7 +481,7 @@ Gate changes for the context-first flow (T08 and the QA harness):
 - The visually hidden activity heading needs no gate change: T08 and the harness require a labelled, focusable heading, not a visible one.
 - The compact topic bar needs no gate change: the objectives disclosure stays inside `.pep-topicbar` with an accepted label, and the 320/390 px no-overflow checks still apply.
 - The Topic complete panel needs no gate change: the harness never presses Continue on the final step, its setup ends on an incomplete activity, and T08 only needs `button[data-pep-next]` to exist.
-- The Quick reference drawer and the recap in the last activity need no gate change: `artifact.md` derivation (T18) finds the recap, cheat sheet and sources by their hooks wherever they sit, T08's answer-safety scan covers the whole page, and `data-section-skip` keeps the drawer out of required time.
+- The Quick reference modal and the recap in the last activity need no gate change: `artifact.md` derivation (T18) finds the recap, cheat sheet and sources by their hooks wherever they sit, T08's answer-safety scan covers the whole page, and `data-section-skip` keeps the dialog out of required time.
 
 ## Colors
 
@@ -1353,7 +1370,7 @@ Measured contrast (WCAG 2.x), lowest pairing per role:
 - **System fonts.** Font files are not embedded, because the repository contract requires system font stacks.
 - **Layout and motion.** Breakpoints at 480 and 960 px, the 1200 px standalone max width, the 68ch measure, motion tokens, print scoping, the components bridge, and all recipe compositions.
 - **Anatomy.** The 5fr / 7fr split rounds the [R] proportions. The stacked order, bounded editor and output heights, topic-bar objectives, activity-local checks, reversible navigation and the minutes label keep required context without page-wide Goals furniture.
-- **Learner testing, 2026-12-01.** Captain decisions after learner testing: no confidence step, with settled feedback that explains why each other option is wrong; the context-first flow (a first activity of context with at most a plain guess, before teaching; readings left and interactions right; one goal line and one checklist per task; a hands-on last activity; each thing said once; a Quick reference drawer for the cheat sheet and sources; the recap inside the last activity; a Topic complete panel that points to the quiz); code font for commands and code in prose; tree glyphs over an accessible list for file trees. They apply to new and re-authored pages (`authoring/docs/html-artifact-contract.md` §4, transition).
+- **Learner testing, 2026-12-01.** Captain decisions after learner testing: no confidence step, with settled feedback that explains why each other option is wrong; the context-first flow (a first activity of context with at most a plain guess, before teaching; readings left and interactions right; one goal line and one checklist per task; a hands-on last activity; each thing said once; a Quick reference modal for the cheat sheet and sources; the recap inside the last activity; a Topic complete panel that points to the quiz); code font for commands and code in prose; tree glyphs over an accessible list for file trees. They apply to new and re-authored pages (`authoring/docs/html-artifact-contract.md` §4, transition).
 
 **Not carried over** (app or admin chrome, or print-only):
 
