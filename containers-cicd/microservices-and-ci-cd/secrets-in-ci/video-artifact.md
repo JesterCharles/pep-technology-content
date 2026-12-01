@@ -20,10 +20,11 @@ cautions:
   - CoderDave (Davide Benvegnù), published 2023-09-19, part of the channel's GitHub Security Hardening series; a third-party channel, not an official source
   - Its remark on which GitHub plans offer required reviewers for environment secrets dates from 2023; check GitHub's current documentation
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript panel (YouTube's automatic caption track, which garbles some words); the video was not watched end to end
+  - Its point that redaction also catches common encodings does not match GitHub's current secure-use guide, which says redaction relies on exact matches and that a Base64 or URL-encoded copy must be registered as a secret too, as this page teaches
 alternates:
   - title: "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations (CoderDave)"
     url: https://www.youtube.com/watch?v=jEK07KPEjnY
-    reason: 6:09, about five years old. Title and length from YouTube search results only; aimed at objective o3, content not reviewed
+    reason: 6:09, published 2021-07-08, before GitHub made read-only the default GITHUB_TOKEN permission for new repositories and organizations (February 2023), so its defaults may be out of date. Title and length from YouTube search results only; aimed at objective o3, content not reviewed
 rejected:
   - title: GitHub Actions Runners, Secrets, and Optimization - Full Course (ExamPro)
     url: https://www.youtube.com/watch?v=7hswbqK0O3o
@@ -68,10 +69,11 @@ This matches objective o2's point that redaction is not a permission boundary, a
 - CoderDave (Davide Benvegnù), published 2023-09-19, part of the channel's GitHub Security Hardening series; a third-party channel, not an official source.
 - Its remark on which GitHub plans offer required reviewers for environment secrets dates from 2023; check GitHub's current documentation.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript panel (YouTube's automatic caption track, which garbles some words); the video was not watched end to end.
+- Its point that redaction also catches common encodings does not match GitHub's current secure-use guide, which says redaction relies on exact matches and that a Base64 or URL-encoded copy must be registered as a secret too, as this page teaches.
 
 ## Alternates
 
-- CoderDave, "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations", https://www.youtube.com/watch?v=jEK07KPEjnY: 6:09, about five years old. Title and length from YouTube search results only; aimed at objective o3, content not reviewed.
+- CoderDave, "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations", https://www.youtube.com/watch?v=jEK07KPEjnY: 6:09, published 2021-07-08, before GitHub made read-only the default GITHUB_TOKEN permission for new repositories and organizations (February 2023), so its defaults may be out of date. Title and length from YouTube search results only; aimed at objective o3, content not reviewed.
 
 ## Rejected
 
