@@ -10,7 +10,7 @@
 
 This is not taught yet, so guess. A team pushes an image as `ghcr.io/acme/shop-api:1.4.2`; the part after the colon is its tag, a name for one version.
 
-A declarative Jenkinsfile describes a pipeline for Jenkins, a CI server teams host, like a workflow:
+A declarative Jenkinsfile describes a pipeline for Jenkins, a CI server, like a workflow:
 
 ```
 pipeline {
@@ -22,7 +22,7 @@ pipeline {
 }
 ```
 
-The difference: these stages run in order, while GitHub jobs run in parallel unless you add `needs`.
+`agent any` runs on any available machine. The difference: these stages run in order, while GitHub jobs run in parallel unless you add `needs`.
 
 A container registry stores images in repositories. A reference reads as registry, repository and tag:
 
@@ -33,7 +33,7 @@ registry/repository  :tag
 
 Leave out the registry and Docker assumes Docker Hub (`docker.io`). Leave out the tag and it assumes `latest`, a name, not a promise of newest.
 
-Kubernetes runs containers across a cluster of machines, in units called Pods. A Deployment declares a desired state, such as three copies of an image, and Kubernetes changes the actual state to match at a controlled rate. A Service gives those changing Pods one stable address, using a label selector.
+Kubernetes runs containers across a cluster of machines, in units called Pods. A Deployment declares a desired state, such as three copies of an image, and Kubernetes changes the actual state to match at a controlled rate. A Service gives those changing Pods one stable address.
 
 Continuous delivery means every change is built, tested and ready to release, with a manual approval for production. Continuous deployment removes that approval.
 

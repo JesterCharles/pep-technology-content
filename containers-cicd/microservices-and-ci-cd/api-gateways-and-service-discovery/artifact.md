@@ -23,7 +23,7 @@ Service discovery answers one question: where is an instance (a running copy of 
 - Client-side discovery: the caller asks the registry, then chooses an instance itself.
 - Server-side discovery: the caller sends to a router at a well-known address, such as a load balancer or a proxy (a program that forwards calls for others). The router asks the registry and forwards the request.
 
-On a Compose network, containers find each other by service name, through DNS, as in `http://api:8080`. A recreated container can get a new address, but the name stays stable. Your code queries no registry, and this is not a gateway: it adds no routing rules or authentication.
+On a Compose network, containers find each other by service name, through DNS, as in `http://api:8080`. A recreated container can get a new address, but the name stays stable.
 
 ## Recap
 

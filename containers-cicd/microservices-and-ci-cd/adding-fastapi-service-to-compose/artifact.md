@@ -31,7 +31,7 @@ Each service is built from its own Dockerfile, and its database is a second Comp
 
 The URL host is its own database’s service name. `${...}` reads a disposable local value from an untracked `.env`; that is wiring, not secret protection.
 
-`127.0.0.1` accepts connections only from inside the same container. `0.0.0.0` accepts them on every interface. So a FastAPI image starts with `fastapi run`, which listens on `0.0.0.0`; `fastapi dev` uses `127.0.0.1`.
+`127.0.0.1` accepts connections only from inside the same container. `0.0.0.0` accepts them on every network address. So a FastAPI image starts with `fastapi run`, which listens on `0.0.0.0`; `fastapi dev` uses `127.0.0.1`.
 
 ```
 CMD ["fastapi", "run", "app/main.py", "--port", "8000"]

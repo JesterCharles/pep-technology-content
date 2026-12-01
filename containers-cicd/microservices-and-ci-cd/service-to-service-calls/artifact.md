@@ -25,7 +25,7 @@ limits = httpx.Timeout(10.0, connect=60.0, read=30.0)
 await client.get(url, headers=headers, timeout=limits)
 ```
 
-`connect` limits opening the connection; `read` limits waiting for data. To forward the caller’s token instead, send the incoming `authorization` value unchanged: it already starts with `Bearer`.
+The required first value sets every limit not named; `connect` limits connecting, `read` limits waiting for data. To forward the caller’s token instead, send the incoming `authorization` value unchanged: it already starts with `Bearer`.
 
 Spring’s `RestClient` sets its timeouts on a request factory:
 
@@ -38,7 +38,7 @@ var client = RestClient.builder()
     .baseUrl(reportsUrl).requestFactory(factory).build();
 ```
 
-HTTPX gives up after five idle seconds by default; `timeout=None` turns that off. A JDK-backed RestClient has no read limit by default. Never rely on an unchecked default.
+HTTPX gives up after five idle seconds by default; `timeout=None` turns that off. A JDK-backed RestClient has no read limit by default.
 
 Turn a failed call into a clear status (a common interview question):
 

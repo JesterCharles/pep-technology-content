@@ -18,13 +18,13 @@ Your shop keeps a cart per browser session. Code only reads or replaces the whol
 | Document | Flexible per document | By fields inside a document | Often narrower transaction scope |
 | Key-value | None for the value | Mostly get and put by key | Varies; simple operations |
 
-Start from how the data is read and written. For example, the cart is always read or replaced whole by its id: key-value.
+Start from how the data is read and written (its access pattern). For example, the cart is always read or replaced whole by its id: key-value.
 
 Database per service has a side effect: each service can choose its own store type. Using several types in one system is called polyglot persistence.
 
 Each store type is one more thing to learn, back up and run.
 
-The `reports` service stores pipeline results as nested records. Fields change between pipeline versions, pages filter by region and date, and nothing joins to another service’s data.
+The `reports` service stores report results as nested records. Fields change between report versions, pages filter by region and date, and nothing joins to another service’s data.
 
 ## Recap
 
