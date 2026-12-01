@@ -26,9 +26,9 @@ An image is a read-only template, stored as stacked layers of files: the app's f
 
 A container is one instance of an image, with its own thin writable layer on top. Running or stopped, it exists until you remove it.
 
-`docker run IMAGE` creates a new container every time. `-d` (detached) runs it in the background and prints its ID. `--name demo` names it; otherwise Docker invents a name. Names are unique. `docker ps` lists running containers.
+`docker` is a shell command with options, like those in Linux foundations. `docker run IMAGE` creates a new container every time. `-d` (detached) runs it in the background and prints its ID. `--name demo` names it; otherwise Docker invents a name. Names are unique. `docker ps` lists running containers.
 
-Worked example (some columns left out):
+Worked example (shortened):
 
 ```
 $ docker run -d --name demo nginx:alpine

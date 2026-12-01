@@ -16,7 +16,7 @@ This has not been taught yet, so guess. Your stack has two services, `api` and `
 
 In progress
 
-You commit to one guess. It is not scored.
+You commit to one guess and say how sure you are.
 
 ### Find out why the API does not answer
 
@@ -74,7 +74,7 @@ The `web` service runs nginx, the web server from earlier topics, which serves f
 
 In progress
 
-You choose and rate your confidence; a miss gets one more try.
+You choose your first check and say how sure you are.
 
 ## Model
 

@@ -54,11 +54,11 @@ In progress
 
 ### Serve built files with nginx
 
-The front end needs Node only to build. `npm run build` (Vite) writes plain HTML, CSS and JavaScript into `dist`.
+The front end needs Node only to build. `npm run build` (Vite, React course) writes plain HTML, CSS and JavaScript into `dist`.
 
 The final stage starts `FROM nginx:alpine`, a web server that serves files from `/usr/share/nginx/html`. Copy only `dist` there.
 
-For example, a `docs` stage ends with `COPY --from=docs /site/public /usr/share/nginx/html`.
+A `docs` stage ends with `COPY --from=docs /site/public /usr/share/nginx/html`.
 
 ### Activity checks
 
@@ -94,7 +94,7 @@ You choose the cause and say how sure you are.
 
 ## Model
 
-Two stages; only the last ships
+Your back-end image (simulated)
 
 ### Build stage (JDK)
 
@@ -103,9 +103,9 @@ Two stages; only the last ships
 - Java source in `src`
 - The jar in `target`
 
-### Final stage: the image
+### The image
 
-- Only what you copy in
+- That is the question in your task.
 
 Left behind: whatever is not copied.
 
@@ -117,7 +117,7 @@ Left behind: whatever is not copied.
 
 ## Cheat sheet
 
-Where to look: The build stage's `WORKDIR` and its `package` line, then the first Problem.
+Where to look: The build stage's `WORKDIR` and its `package` line (the Maven `package` step from the Spring Boot course), then the first Problem.
 
 Next step: The jar lands in `target/` under that working directory. Copy it from there by stage name, and make the start command name the file you copied it to.
 

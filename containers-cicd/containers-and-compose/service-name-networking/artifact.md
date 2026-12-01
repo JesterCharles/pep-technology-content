@@ -3,20 +3,20 @@
 ## Objectives
 
 - Explain why localhost inside a container refers to that container itself, not to the host or to another service
-- Write a connection URL that reaches another Compose service by its service name and container port
+- Choose the connection URL that reaches another Compose service by its service name and container port
 - Tell the published host port used from a browser on the host apart from the container port one service uses to reach another
 
 ## Teaching
 
 ### Guess what `localhost` reaches in a container
 
-This has not been taught yet, so guess. Your stack runs `api`, the Spring Boot API, and `db`, PostgreSQL on port 5432 in its container. The API's datasource URL is `jdbc:postgresql://localhost:5432/shop`.
+You met `localhost` in Linux foundations and in the last Compose topic; commit to a guess before you check. Your stack runs `api`, the Spring Boot API, and `db`, PostgreSQL on port 5432 in its container. The API's datasource URL is `jdbc:postgresql://localhost:5432/shop`.
 
 ### Activity checks
 
 In progress
 
-You commit to one guess. It is not scored.
+You commit to one guess and say how sure you are.
 
 ### Test connections from inside the API container
 
@@ -63,7 +63,7 @@ The pull request changes the `db` mapping to `"127.0.0.1:6543:5432"`, because an
 
 In progress
 
-You choose and rate your confidence; a miss gets one more try.
+You choose the URL and say how sure you are.
 
 ## Model
 
@@ -117,7 +117,7 @@ Next step: For each caller, first ask whether it runs on the laptop or inside th
 
 ## Sources
 
-Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6 and Docker Engine 29 on the default bridge network. Connection results are simulated; real error text depends on the client (here the PostgreSQL JDBC driver).
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6 and Docker Engine 29 on the project's default network. Connection results are simulated; real error text depends on the client (here the PostgreSQL JDBC driver).
 
 - Docker Docs: Networking in Compose (default network, service discovery, HOST_PORT and CONTAINER_PORT)
 - Docker Docs: Networking overview (each container has its own network stack)

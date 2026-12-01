@@ -338,7 +338,7 @@ summary { display: flex; align-items: center; min-height: 44px; cursor: pointer;
 [data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
 [data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
-[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line-strong); border-inline-start: 2px solid var(--pep-accent); }
 [data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
 [data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
 [data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
@@ -415,7 +415,7 @@ html.pep-js .recap.is-pending { display: none; }
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
 <h2 id="teach-1-h" tabindex="-1">Guess where the API container went</h2>
 <div data-pep-teaching><p>This has not been taught yet, so guess. Your stack has two services, <code>api</code> and <code>db</code>. After <code>docker compose up -d</code>, the API does not answer, and <code>docker compose ps</code>, from the Compose topic, lists only <code>shop-db-1</code>.</p></div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a1-checks"><h3 id="a1-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You commit to one guess. It is not scored.</p></section>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a1-checks"><h3 id="a1-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You commit to one guess and say how sure you are.</p></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
 <div id="task-box-1" class="task" data-pep-task><h3 class="pep-task__h">Your task</h3><p class="pep-task-lead">After <code>docker compose up -d</code>, the API does not answer. What is its container's most likely state?</p><ol class="pep-steps-list" id="task-1"><li>Pick an answer and your confidence, then check.</li></ol></div>
@@ -525,7 +525,7 @@ html.pep-js .recap.is-pending { display: none; }
 <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div class="teach" data-pep-instructions>
 <h2 id="teach-5-h" tabindex="-1">Investigate a page that will not update</h2>
 <div data-pep-teaching><p>The <code>web</code> service runs nginx, the web server from earlier topics, which serves files from <code>/usr/share/nginx/html</code> in its container. The container is running, but the browser shows an old page, and you suspect old files in that folder.</p></div>
-<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a5-checks"><h3 id="a5-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You choose and rate your confidence; a miss gets one more try.</p></section>
+<section class="pep-activity-checks" data-pep-activity-checks aria-labelledby="a5-checks"><h3 id="a5-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You choose your first check and say how sure you are.</p></section>
 </div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
 <div id="task-box-5" class="task" data-pep-task><h3 class="pep-task__h">Your task</h3><p class="pep-task-lead">Find out why <code>web</code> still serves an old page, starting with the right check.</p><p id="task-apply">What is your first check?</p>
@@ -626,6 +626,10 @@ run:function(line,term,S,api){
   else if(svc==='db'){if(rest==='printenv POSTGRES_USER'){o('o','app');if(S.step===3){api.goal('user');}msg='The database was created for user app, but the API logs in as shop: a configuration mismatch, found without printing any password.';}
    else if(rest==='printenv POSTGRES_DB'){o('o','shop');msg='The database name matches. Check the user next.';}
    else if(rest==='printenv'||rest==='env'){o('e','The practice terminal stops here: printing the whole environment would show the database password. Print one variable, such as printenv POSTGRES_USER.');}
+   else if(/^printenv( [A-Za-z_][A-Za-z0-9_]*)+$/.test(rest)){var nm=rest.split(' ').slice(1),PV={POSTGRES_USER:'app',POSTGRES_DB:'shop'};
+    if(nm.indexOf('POSTGRES_PASSWORD')>=0){o('e','The practice terminal stops here: it does not print the password, so printing it is not available in this practice terminal. Print POSTGRES_USER or POSTGRES_DB.');}
+    else if(nm.length===1){o('e','In this practice terminal, db can print POSTGRES_USER or POSTGRES_DB; '+nm[0]+' is not available in this practice terminal.');}
+    else{nm.forEach(function(n){if(PV[n]){o('o',PV[n]);}});if(nm.indexOf('POSTGRES_USER')>=0){if(S.step===3){api.goal('user');}msg='The database was created for user app, but the API logs in as shop: a configuration mismatch, found without printing any password.';}else{msg='Printed the values this practice terminal holds. Check POSTGRES_USER next.';}}}
    else{o('e','In this practice terminal, exec runs printenv NAME only; '+rest.split(' ')[0]+' is not available in this practice terminal.');}}
   else{o('e','no such service: '+(svc||'(none)'));}}
  else if(w[0]==='docker'){o('e',cmd+': not available in this practice terminal (compose ps, ps -a, logs and exec are)');}

@@ -339,7 +339,7 @@ summary { display: flex; align-items: center; min-height: 44px; cursor: pointer;
 [data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
 [data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
-[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line-strong); border-inline-start: 2px solid var(--pep-accent); }
 [data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
 [data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
 [data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
@@ -610,9 +610,9 @@ act:function(a,b,S,api){var t=S.t;
 },
 run:function(line,term,S,api){
  var t=S.t,out=[],msg='',step=+term;function o(c,s){out.push([c,s]);}
- var w=line.trim().split(/\s+/).filter(Boolean);o('c',line);if(w[0]==='docker'&&w[1]==='container'&&w[2]){w.splice(1,1);if(w[1]==='ls'||w[1]==='list'){w[1]='ps';}}if(w[0]==='docker'&&w[1]==='ps'&&(w[2]==='-a'||w[2]==='--all')&&w.length===3){w.pop();}if(w[0]==='docker'&&w[1]==='rm'&&w[2]==='--force'){w[2]='-f';}
+ var w=[],qs=false,qc='',qq='',qh=false;for(var qi=0;qi<line.length;qi++){var ch=line.charAt(qi);if(qq){if(ch===qq){qq='';}else{if(/\s/.test(ch)){qs=true;}qc+=ch;}}else if(ch==='"'||ch==="'"){qq=ch;qh=true;}else if(/\s/.test(ch)){if(qc||qh){w.push(qc);}qc='';qh=false;}else{qc+=ch;}}if(qc||qh){w.push(qc);}o('c',line);if(w[0]==='docker'&&w[1]==='container'&&w[2]){w.splice(1,1);if(w[1]==='ls'||w[1]==='list'){w[1]='ps';}}if(w[0]==='docker'&&w[1]==='ps'&&(w[2]==='-a'||w[2]==='--all')&&w.length===3){w.pop();}if(w[0]==='docker'&&w[1]==='rm'&&w[2]==='--force'){w[2]='-f';}
  function pad(s,n){s=String(s);while(s.length<n){s+=' ';}return s;}
- if(!w.length){o('h','(nothing to run)');}
+ if(qs){o('e','Quoted values with spaces are not available in this practice terminal; write NAME=value without spaces.');}else if(!w.length){o('h','(nothing to run)');}
  else if(w[0]==='curl'){var cw=w.slice(1).filter(function(x){return !/^-[a-zA-Z]+$/.test(x);});var u=cw[0]||'';if(cw.length!==1){o('e','curl options other than -s, -i and -v are not available in this practice terminal; use curl URL.');}
   else if(/^(http:\/\/)?(localhost|127\.0\.0\.1):8080\/?$/.test(u)){if(t.ctr.some(function(c){return c.up;})){o('o','<!DOCTYPE html>');o('o','<html>');o('o','<head>');o('o','<title>Welcome to nginx!</title>');o('o','(output shortened)');if(t.ctr.some(function(c){return c.lo;})){api.goal('curl');msg='nginx answered through the published port, from this machine.';}else{msg='nginx answered. Your laptop can reach it either way; the goal is to reach it with a loopback-only binding.';}}else{o('e','curl: (7) Failed to connect to localhost port 8080: Connection refused');msg='Nothing is published on port 8080 yet.';}}
   else{o('e','Other addresses are not available in this practice terminal: curl opens http://localhost:8080.');}}
@@ -636,14 +636,23 @@ run:function(line,term,S,api){
      else if(t.ctr.some(function(c){return c.hp===hp;})){o('e','docker: Error response from daemon: driver failed programming external connectivity on endpoint '+(name||'container')+': Bind for '+(lo?'127.0.0.1':'0.0.0.0')+':'+hp+' failed: port is already allocated (shortened)');msg='Only one container can hold a host port. Remove the old one or choose another host port.';}
      else{t.ctr.push({name:name||'eager_hopper',img:img,up:true,lo:lo,hp:hp,ports:lo?'127.0.0.1:'+hp+'->80/tcp':'0.0.0.0:'+hp+'->80/tcp, [::]:'+hp+'->80/tcp'});o('o','5f2c8e1a9b'+(9+t.ctr.length)+'d0c4e7a1f3b2c5d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1');msg='Started. Check the PORTS column with docker ps.';if(hp!=='8080'){msg+=' The task asks for host port 8080.';}}}}
    else if(step===4){
-    if(img!=='alpine'||!/^(env|printenv)$/.test(cmd.join(' '))){o('e',img==='alpine'&&/^(env|printenv)$/.test(cmd[0]||'')&&cmd.length>1?'env: unrecognized option '+cmd[1]+'. Everything after the image name goes to the command inside the container, not to Docker: put -e or --env-file before alpine.':'In this step, run the alpine image with the env command: docker run --rm ... alpine env');}
-    else{var E=[['PATH','/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'],['HOSTNAME','3c1e5a7b9d2f']];var okE=true;
-     envs.forEach(function(e){var m=e.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);if(m){E.push([m[1],m[2]]);}else{okE=false;}});
-     if(ef!==null){if(ef!=='.env'){o('e','docker: open '+ef+': no such file or directory');okE=false;}else{E.push(['APP_MODE','dev']);E.push(['DB_PASSWORD','dev-only-1']);}}
-     if(okE){E.push(['HOME','/root']);E.forEach(function(x){o('o',x[0]+'='+x[1]);});
-      if(envs.length&&ef===null){api.goal('e');msg='Your -e value is inside the container. The image did not change.';}
-      if(ef==='.env'){api.goal('file');msg='Both lines from .env are now environment variables in the container.';}
-      if(!envs.length&&ef===null){msg='These are the image defaults. Add -e NAME=value.';}
+    var dash=cmd.filter(function(x){return x.charAt(0)==='-';})[0],efn=ef===null?null:ef.replace(/^\.\//,'');
+    if(img!=='alpine'||!cmd.length){o('e','In this step, run the alpine image with the env command: docker run --rm ... alpine env');}
+    else if(dash&&/^(env|printenv)$/.test(cmd[0])){o('e',cmd[0]+': unrecognized option '+dash+'. Everything after the image name goes to the command inside the container, not to Docker: put -e or --env-file before alpine.');}
+    else if(!(/^(env|printenv)$/.test(cmd[0])&&(cmd.length===1||(cmd[0]==='printenv'&&cmd.slice(1).every(function(x){return /^[A-Za-z_][A-Za-z0-9_]*$/.test(x);}))))){o('e','In this practice terminal, the container runs env or printenv NAME; '+cmd[0]+' with these words is not available in this practice terminal.');}
+    else{var E=[['PATH','/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'],['HOSTNAME','3c1e5a7b9d2f']],from={};var okE=true;
+     envs.forEach(function(e){var m=e.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);if(m){E.push([m[1],m[2]]);from[m[1]]='e';}else{okE=false;}});
+     if(efn!==null){if(efn!=='.env'){o('e','--env-file '+ef+' is not available in this practice terminal: this folder has only .env.');okE=false;}else{E.push(['APP_MODE','dev']);E.push(['DB_PASSWORD','dev-only-1']);from.APP_MODE='file';from.DB_PASSWORD='file';}}
+     if(okE){E.push(['HOME','/root']);
+      if(cmd.length===1){E.forEach(function(x){o('o',x[0]+'='+x[1]);});
+       if(envs.length&&efn===null){api.goal('e');msg='Your -e value is inside the container. The image did not change.';}
+       if(efn==='.env'){api.goal('file');msg='Both lines from .env are now environment variables in the container.';}
+       if(!envs.length&&efn===null){msg='These are the image defaults. Add -e NAME=value.';}}
+      else{var shown=[];cmd.slice(1).forEach(function(n){var hit=null;E.forEach(function(x){if(x[0]===n){hit=x;}});if(hit){o('o',hit[1]);shown.push(n);}});
+       if(!shown.length){msg='printenv printed nothing: that name is not set in the container.';}
+       else{if(efn===null&&shown.some(function(n){return from[n]==='e';})){api.goal('e');msg='Your -e value is inside the container. The image did not change.';}
+        if(efn==='.env'&&shown.some(function(n){return from[n]==='file';})){api.goal('file');msg='The values from .env are now environment variables in the container.';}
+        if(!msg){msg='printenv printed the values the container sees.';}}}
       if(!rm){msg+=' Tip: --rm cleans up this short-lived container.';}}
      else if(!out.some(function(x){return x[0]==='e';})){o('e','-e needs NAME=value');}}}}
   else{o('e','docker '+(sub||'')+': not available in this practice terminal (run, ps and rm -f are)');}}

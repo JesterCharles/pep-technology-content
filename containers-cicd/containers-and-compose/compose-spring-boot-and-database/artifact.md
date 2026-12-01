@@ -18,7 +18,7 @@ Your stack runs the Spring Boot API and PostgreSQL, which keeps its rows in a na
 
 In progress
 
-You commit to one guess. It is not scored.
+You commit to one guess and say how sure you are.
 
 ### Write the Compose file for the API and database
 
@@ -88,7 +88,7 @@ The Flyway migration failed halfway; the rows live in the named volume `pgdata`.
 
 In progress
 
-You choose and rate your confidence; a miss gets one more try.
+You choose the commands and say how sure you are.
 
 ## Model
 
@@ -122,7 +122,7 @@ Where to look: the Problems tab; each Problem names the line to change.
 
 Next step: Fix the first Problem only, run the checks again and repeat. A Problem about the volume usually means the top-level `volumes:` key is still missing.
 
-Where to look: the output of your last `docker volume ls`: is `shop_pgdata` listed?
+Where to look: the output of your last `docker volume ls`: is `shop_pgdata` listed? Compose prefixes names with the project folder, `shop`, so your `pgdata` is listed as `shop_pgdata`.
 
 Next step: Each check reads the volume list right after a take-down. Run that take-down command, then `docker volume ls` straight after it.
 

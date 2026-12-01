@@ -16,7 +16,7 @@ This has not been taught yet, so guess. In `compose.yaml`, `depends_on` lists th
 
 In progress
 
-You commit to one guess. It is not scored.
+You commit to one guess and say how sure you are.
 
 ### Compare two start-up timelines
 
@@ -35,7 +35,7 @@ In progress
 
 A `healthcheck` runs a test command inside the container. For PostgreSQL, `pg_isready` exits 0 once the server accepts connections.
 
-Then `depends_on` with `condition: service_healthy` makes Compose wait until `db` is healthy before starting `api`. Write `$$` in the test so the container, not Compose, expands the variable.
+Then `depends_on` with `condition: service_healthy` makes Compose wait until `db` is healthy before starting `api`. Write `$$` in the test so the container, not Compose, expands the variable. `CMD-SHELL` runs the test through the container's shell, which fills in the variables.
 
 A complete example for another stack, where `worker` waits for the database service `store`:
 
@@ -91,7 +91,7 @@ With this page's health check and `service_healthy`, `docker compose up -d` wait
 
 In progress
 
-You choose and rate your confidence; a miss gets one more try.
+You choose what the message means and say how sure you are.
 
 ## Model
 
