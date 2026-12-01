@@ -549,7 +549,8 @@
     }
     function layout() {
       if (!ta.isConnected) { detach(); return; }
-      if (!ta.getClientRects().length) { pre.style.display = 'none'; return; }
+      /* A hidden editor shows its own text again, so revealing it never paints transparent text without colours. */
+      if (!ta.getClientRects().length) { pre.style.display = 'none'; ta.classList.remove('pep-ch-on'); return; }
       pre.style.display = '';
       var cs = getComputedStyle(ta), ps = pre.style;
       COPY.forEach(function (p) { if (p in ps && cs[p] !== undefined) ps[p] = cs[p]; });
@@ -564,6 +565,7 @@
       ps.width = Math.max(0, tr.width - bl - br - sx) + 'px';
       ps.height = Math.max(0, tr.height - bt - bb - sy) + 'px';
       scroll();
+      ta.classList.add('pep-ch-on');
     }
     function scroll() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
     function caret() {
@@ -623,7 +625,7 @@
         if (typeof matchMedia === 'function') on(matchMedia(q), 'change', later);
       });
       if (typeof MutationObserver === 'function') { theme = new MutationObserver(later); theme.observe(document.documentElement, { attributes: true }); if (document.body) theme.observe(document.body, { attributes: true }); }
-      if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(later); ro.observe(ta); ro.observe(host); }
+      if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(function () { update(); }); ro.observe(ta); ro.observe(host); }
       if (typeof MutationObserver === 'function') { mo = new MutationObserver(function () { if (!ta.isConnected) detach(); }); mo.observe(host, { childList: true }); }
       ta.pepCodeHighlight = handle;
       render(); layout();

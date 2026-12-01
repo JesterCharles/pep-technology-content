@@ -452,6 +452,27 @@ test("theme and colour-scheme switches recolour the overlay without interaction"
   });
 });
 
+test("a revealed editor shows colours in its first frame and plain text while hidden", { timeout: 120000 }, async () => {
+  await withPage({}, async (page) => {
+    const hidden = await page.evaluate(async () => {
+      const box = document.querySelector(".pep-editor__code");
+      box.style.display = "none";
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return document.getElementById("java").classList.contains("pep-ch-on");
+    });
+    assert.equal(hidden, false, "a hidden editor drops the transparent-text class");
+    const revealed = await page.evaluate(async () => {
+      const box = document.querySelector(".pep-editor__code");
+      box.style.display = "";
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      const ta = document.getElementById("java");
+      const pre = ta.nextElementSibling;
+      return { on: ta.classList.contains("pep-ch-on"), display: getComputedStyle(pre).display, synced: pre.textContent === ta.value };
+    });
+    assert.deepEqual(revealed, { on: true, display: "block", synced: true }, "colours are in place by the end of the reveal frame");
+  });
+});
+
 test("forced colours and missing script fall back to the plain textarea", { timeout: 120000 }, async () => {
   await withPage({ forcedColors: "active" }, async (page) => {
     const s = await state(page, "java");
