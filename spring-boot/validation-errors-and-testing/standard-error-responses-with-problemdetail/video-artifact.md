@@ -17,6 +17,7 @@ gaps:
 cautions:
   - Spring Universe, published 2026-11-10; the description states Spring Boot 4, Spring Framework 7 and Java 25; 38 views when checked, a small new channel
   - The field list in the 400 comes from the video's own override; with only the property set, the validation detail stays the generic invalid request content (1:39 to 2:10)
+  - From 2:54 the advice extends ResponseEntityExceptionHandler. Spring Boot creates its own problem-details handler only when no such bean exists, so from then on the advice, not the property, answers Spring MVC's errors
   - Also the companion for Global error handling
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
@@ -65,6 +66,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 
 - Spring Universe, published 2026-11-10; the description states Spring Boot 4, Spring Framework 7 and Java 25; 38 views when checked, a small new channel.
 - The field list in the 400 comes from the video's own override; with only the property set, the validation detail stays the generic invalid request content (1:39 to 2:10).
+- From 2:54 the advice extends ResponseEntityExceptionHandler. Spring Boot creates its own problem-details handler only when no such bean exists, so from then on the advice, not the property, answers Spring MVC's errors.
 - Also the companion for Global error handling.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 

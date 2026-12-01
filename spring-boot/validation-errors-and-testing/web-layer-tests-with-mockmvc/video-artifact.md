@@ -27,7 +27,7 @@ alternates:
     reason: 6:06, 2026. Small channel; captions not reviewed
   - title: Setup MockMvc to Test Your Spring MVC @Controller and @RestController in Isolation (Philip Riecks)
     url: https://www.youtube.com/watch?v=sxWNJJ4dKJo
-    reason: 10:00, 2020. Established Spring testing author; older Spring Boot; captions not reviewed
+    reason: 10:00, 2020. Established Spring testing author; predates @MockitoBean, so any mocked bean it shows would be @MockBean, which Spring Boot 4.0 removed; captions not reviewed
 rejected:
   - title: "MockMvcTester vs RestTestClient: Which one Should You Use in Spring Boot 4? (Dan Vega)"
     url: https://www.youtube.com/watch?v=xWcqvrpj2PM
@@ -72,7 +72,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 ## Alternates
 
 - Learn Programming With Vivek, "Spring Boot @WebMvcTest and MockMvc Testing Tutorial | Spring Web MVC Unit 28", https://www.youtube.com/watch?v=esyC8eLqTyQ: 6:06, 2026. Small channel; captions not reviewed.
-- Philip Riecks, "Setup MockMvc to Test Your Spring MVC @Controller and @RestController in Isolation", https://www.youtube.com/watch?v=sxWNJJ4dKJo: 10:00, 2020. Established Spring testing author; older Spring Boot; captions not reviewed.
+- Philip Riecks, "Setup MockMvc to Test Your Spring MVC @Controller and @RestController in Isolation", https://www.youtube.com/watch?v=sxWNJJ4dKJo: 10:00, 2020. Established Spring testing author; predates @MockitoBean, so any mocked bean it shows would be @MockBean, which Spring Boot 4.0 removed; captions not reviewed.
 
 ## Rejected
 

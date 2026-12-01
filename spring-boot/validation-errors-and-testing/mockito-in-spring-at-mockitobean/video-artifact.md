@@ -13,7 +13,7 @@ covers:
   - Test 1 stubs the service, posts JSON and asserts 201 Created and a JSON total of 720 (1:51 to 2:15)
   - Test 2 posts zero seats, expects 400 and verifies the service is never called; with @Valid deleted it fails with status expected 400 but was 201 (2:15 to 2:55)
 gaps:
-  - "o2: verify with never() is shown; how a @MockitoBean differs from a plain Mockito mock gets only the one-line recap of the previous episode (0:00 to 0:14)"
+  - "o2: verify with never() is shown; the difference from a plain Mockito mock is stated in one line (about 1:40: Spring now puts the stand-in in place) after the 0:00 to 0:14 recap, with no worked contrast"
   - "o3: no comparison of a plain unit test with a fake, a @MockitoBean slice test and a full context test"
 cautions:
   - TheCodeStorm, published 2026-11-03, episode 4 of a Spring Boot 4 testing series; 49 views when checked, a small channel
@@ -33,7 +33,7 @@ rejected:
     reason: 20:46 (1246 s) exceeds the 14-minute budget. Workbook pick (segment 3:30 to 10:45)
   - title: "Spring Boot Testing part 3: MockBean (code215)"
     url: https://www.youtube.com/watch?v=hFXcIAqGm8I
-    reason: 4:15, 2024. Teaches @MockBean, which Spring Boot 3.4 deprecated in favour of @MockitoBean
+    reason: 4:15, 2024. Teaches @MockBean, deprecated in Spring Boot 3.4 and removed in Spring Boot 4.0 in favour of @MockitoBean; its code does not compile on Spring Boot 4.1
 ---
 
 # Video: Spring Boot 4 Controller Test: @WebMvcTest and MockMvc Tutorial
@@ -60,7 +60,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 
 ## Gaps against the objectives
 
-- o2: verify with never() is shown; how a @MockitoBean differs from a plain Mockito mock gets only the one-line recap of the previous episode (0:00 to 0:14).
+- o2: verify with never() is shown; the difference from a plain Mockito mock is stated in one line (about 1:40: Spring now puts the stand-in in place) after the 0:00 to 0:14 recap, with no worked contrast.
 - o3: no comparison of a plain unit test with a fake, a @MockitoBean slice test and a full context test.
 
 ## Cautions
@@ -78,4 +78,4 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 ## Rejected
 
 - Dan Vega, "MockMvcTester vs RestTestClient: Which one Should You Use in Spring Boot 4?", https://www.youtube.com/watch?v=xWcqvrpj2PM: 20:46 (1246 s) exceeds the 14-minute budget. Workbook pick (segment 3:30 to 10:45).
-- code215, "Spring Boot Testing part 3: MockBean", https://www.youtube.com/watch?v=hFXcIAqGm8I: 4:15, 2024. Teaches @MockBean, which Spring Boot 3.4 deprecated in favour of @MockitoBean.
+- code215, "Spring Boot Testing part 3: MockBean", https://www.youtube.com/watch?v=hFXcIAqGm8I: 4:15, 2024. Teaches @MockBean, deprecated in Spring Boot 3.4 and removed in Spring Boot 4.0 in favour of @MockitoBean; its code does not compile on Spring Boot 4.1.

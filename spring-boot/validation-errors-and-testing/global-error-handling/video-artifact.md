@@ -7,7 +7,7 @@ embeddable: true
 checkedAt: 2026-12-01
 covers:
   - An empty 404 body and a vague 400 body as the starting point (0:00 to 0:36)
-  - A @RestControllerAdvice whose exception handler runs when a controller throws, so the controller stays on the happy path (0:36 to 1:07)
+  - "What a @RestControllerAdvice does, explained before any code: its exception handler runs when a controller throws, so the controller stays on the happy path (0:36 to 1:07); the first advice handler is written at 2:10"
   - ProblemDetail's title, status, detail and instance members, and spring.mvc.problemdetails.enabled for Spring MVC's own errors, with Content-Type application/problem+json (1:07 to 2:10)
   - A ProductNotFoundException thrown from the read-one method and turned into a 404 ProblemDetail by an advice handler (2:10 to 2:54)
   - The advice extends ResponseEntityExceptionHandler and overrides its validation method to add an errors property with each field's message to the 400 (2:54 to 3:55)
@@ -18,6 +18,7 @@ gaps:
 cautions:
   - Spring Universe, published 2026-11-10; the description states Spring Boot 4, Spring Framework 7 and Java 25; 38 views when checked, a small new channel
   - Its error bodies are ProblemDetail, which the next topic, Standard error responses with ProblemDetail, teaches; the same video is that topic's companion
+  - "From 2:54 the advice extends ResponseEntityExceptionHandler and overrides its validation method; this page instead handles MethodArgumentNotValidException with its own @ExceptionHandler. Use one route in an advice, not both: the base class already handles that exception, so a second handler for it fails at startup as ambiguous. Once an advice extends that class, Spring Boot also stops creating its own problem-details handler"
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
   - title: "@ControllerAdvice vs @RestControllerAdvice Explained | Day 74 (Be Software Engineer)"
@@ -51,7 +52,7 @@ Watch the whole video, 0:00 to 4:26: 4.43 optional watch minutes. The advice and
 Per the chapter markers on its YouTube watch page, its description and the transcript shown on that page:
 
 - An empty 404 body and a vague 400 body as the starting point (0:00 to 0:36).
-- A @RestControllerAdvice whose exception handler runs when a controller throws, so the controller stays on the happy path (0:36 to 1:07).
+- What a @RestControllerAdvice does, explained before any code: its exception handler runs when a controller throws, so the controller stays on the happy path (0:36 to 1:07); the first advice handler is written at 2:10.
 - ProblemDetail's title, status, detail and instance members, and spring.mvc.problemdetails.enabled for Spring MVC's own errors, with Content-Type application/problem+json (1:07 to 2:10).
 - A ProductNotFoundException thrown from the read-one method and turned into a 404 ProblemDetail by an advice handler (2:10 to 2:54).
 - The advice extends ResponseEntityExceptionHandler and overrides its validation method to add an errors property with each field's message to the 400 (2:54 to 3:55).
@@ -66,6 +67,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 
 - Spring Universe, published 2026-11-10; the description states Spring Boot 4, Spring Framework 7 and Java 25; 38 views when checked, a small new channel.
 - Its error bodies are ProblemDetail, which the next topic, Standard error responses with ProblemDetail, teaches; the same video is that topic's companion.
+- From 2:54 the advice extends ResponseEntityExceptionHandler and overrides its validation method; this page instead handles MethodArgumentNotValidException with its own @ExceptionHandler. Use one route in an advice, not both: the base class already handles that exception, so a second handler for it fails at startup as ambiguous. Once an advice extends that class, Spring Boot also stops creating its own problem-details handler.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 
 ## Alternates

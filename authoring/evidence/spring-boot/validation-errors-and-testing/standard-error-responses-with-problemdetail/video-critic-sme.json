@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "spring-sme-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/video-artifact.md",
+  "reviewedSha256": "1c5f0b856784a4724565b92858ed43e4fa4c6662079f162227a69bc1b885ecfe",
+  "findings": [
+    {
+      "id": "sme-video-problemdetail-1",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/standard-error-responses-with-problemdetail/video-artifact.md",
+        "line": 19
+      },
+      "claim": "o2 is about enabling Spring MVC's built-in problem details and predicting the body, and the video demonstrates both the property (1:07 to 2:10) and an advice that extends ResponseEntityExceptionHandler (2:54 to 3:55). In Spring Boot 4.1.1, WebMvcAutoConfiguration.ProblemDetailsErrorHandlingConfiguration declares ProblemDetailsExceptionHandler with @ConditionalOnMissingBean(ResponseEntityExceptionHandler.class), so after 2:54 Boot's handler steps aside and the property no longer decides how Spring MVC's errors are rendered; the advice's inherited ResponseEntityExceptionHandler methods do. The Spring Framework 7 reference (Error Responses > Non-Standard Fields) notes that with the property you may prefer a separate @ControllerAdvice over extending ResponseEntityExceptionHandler. The page's caution on line 19 explains where the field list comes from but not this hand-off, which is the o2 model. Verified as correct on the page: the property enables application/problem+json responses (Boot 4.1 reference, Error Handling); the generic validation detail is \"Invalid request content.\" (Framework 7.0.9 MethodArgumentNotValidException); and type is optional, unset by default in Framework 7.0.9 ProblemDetail and omitted from JSON.",
+      "evidence": [
+        {
+          "url": "https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java#L727-L734",
+          "section": "Spring Boot v4.1.1 source, WebMvcAutoConfiguration.ProblemDetailsErrorHandlingConfiguration",
+          "retrievedAt": "2026-12-01T15:56:41Z",
+          "textSha256": "2ec811437bd902abe88b4d3d1d808eb9daa964899ed01231085c918216ca459f"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html#mvc-ann-rest-exceptions-non-standard",
+          "section": "Spring Framework 7 reference, Web MVC > Error Responses > Non-Standard Fields",
+          "retrievedAt": "2026-12-01T15:56:41Z",
+          "textSha256": "90057c416111f481f839dd4105a1e68e3eef5a567399c9f82402fc1842f9b9dd"
+        },
+        {
+          "url": "https://docs.spring.io/spring-boot/4.1/reference/web/servlet.html#web.servlet.spring-mvc.error-handling",
+          "section": "Spring Boot 4.1 reference, Servlet Web Applications > Spring Web MVC > Error Handling",
+          "retrievedAt": "2026-12-01T15:56:41Z",
+          "textSha256": "272e97c45f5dcea4ec5de239af9811ea7c79c007e94d3f002da99a49814be9fc"
+        }
+      ],
+      "recommendation": "Add a caution after line 19 (and body line 67): \"From 2:54 the advice extends ResponseEntityExceptionHandler. Spring Boot creates its own problem-details handler only when no such bean exists, so from then on the advice, not the property, answers Spring MVC's errors.\"",
+      "reviewedSha256": "1c5f0b856784a4724565b92858ed43e4fa4c6662079f162227a69bc1b885ecfe"
+    }
+  ]
+}
