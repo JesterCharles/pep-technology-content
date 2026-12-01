@@ -8,7 +8,7 @@
 
 ## Teaching
 
-The folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
+The folder tree shows the team's shared Linux machine in Ana's first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
 
 | Command | What it shows |
 | --- | --- |
@@ -33,10 +33,10 @@ A path tells the shell how to reach a folder, with `/` between folder names. How
 | --- | --- | --- |
 | Absolute | `/` (the top folder) | `/home/ana/notes` |
 | Relative | a name (where you are) | `notes` from `/home/ana` |
-| Home | `~` (your home folder) | `~/notes` |
+| Home | `~` (your own home folder: `/home/ana` for Ana) | `~/notes` |
 | Parent | `..` (one folder up) | `../notes` from `~/projects` |
 
-A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
+`~` always means your own home folder (Ana's, `/home/ana`), whoever's folder you are in; Sam's home is `/home/sam`. A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
 
 Example: from `/home/ana`, list `projects` two ways.
 
@@ -62,13 +62,13 @@ $ pwd
 $ cd ~
 ```
 
-Ana is in the team project, `/home/ana/projects/pep`. Her teammate Sam's home folder sits beside hers in `/home`.
+Ana is in the team project, `/home/ana/projects/pep`. Her teammate Sam's home folder, `/home/sam`, sits beside hers in `/home`.
 
-Any path type works if it starts in the right place. `~` is always your own home folder.
+Use an absolute or relative path. `~` cannot reach it: `~/notes` is Ana's own `/home/ana/notes`.
 
 ## Model
 
-Ana's folders (simulated)
+The team's shared Linux machine (simulated)
 
 - / (the top folder)
     - ├── home/
@@ -99,9 +99,11 @@ highlighted you are here · outlined last path read
 
 ## Recap
 
-- `pwd` shows where you are; `ls -a` lists a folder with its hidden names.
-- `/` starts at the top folder, a plain name where you are, `~` at home; `..` is one up.
-- `cd` moves you. Quote or escape spaces; a failed `cd` leaves you in place.
+- Check where you are with `pwd`, and list a folder with `ls`, or `ls -a` for hidden names too.
+- Write a path that starts at the top folder (`/`), where you are (a name or `..`), or at home (`~`).
+- Move with `cd`, keeping a name with a space whole, and know that a failed `cd` leaves you where you were.
+
+The Quick reference keeps these commands handy.
 
 ## Cheat sheet
 
@@ -111,17 +113,28 @@ In the folder tree, find the folder between `ana` and `pep`. A relative path sta
 
 Use one `cd` per move, and `pwd` whenever you are unsure. Before each move, find your folder in the tree: is the target inside it (use its name), above it (`..`) or somewhere else (start at `/`)?
 
-Find `pep` and `sam` in the folder tree. Count the folders up from `pep` to the folder that holds `sam`, or start the path at the top folder instead.
+Find `pep` and `sam` in the folder tree. Count the folders up from `pep` to the folder that holds `sam`, or start the path at the top folder instead; `~` only helps for the way home.
 
-|  |  |
-| --- | --- |
-| `pwd` | print the current folder |
-| `ls` / `ls -a` | list entries / include hidden ones |
-| `ls path` | list another folder without moving |
-| `cd path` | move to a folder |
-| `cd ..` | up one folder |
-| `cd ~` or `cd` | home |
-| `cd "class notes"` | a name with a space |
+### Quick reference
+
+Close
+
+### Cheat sheet
+
+| Command or syntax | What it does | Example |
+| --- | --- | --- |
+| `pwd` | Prints the folder you are in | `pwd` |
+| `ls` | Lists a folder, without hidden names | `ls` |
+| `ls -a` | Lists everything, with hidden names, `.` and `..` | `ls -a` |
+| `ls` path | Lists another folder without moving you | `ls docs` |
+| `cd` path | Moves you to a folder | `cd docs` |
+| `cd ..` | Moves you up one folder | `cd ..` |
+| `cd ~` or `cd` | Moves you to your home folder | `cd ~` |
+| `/`… | Absolute path: starts at the top folder | `/etc` |
+| name/… | Relative path: starts where you are | `docs/drafts` |
+| `~/`… | Home path: starts at your home folder | `~/Downloads` |
+| `../`… | Relative path that climbs one folder first | `../docs` |
+| `"`…`"` or `\` before a space | Keeps a name with a space as one word | `cd "my files"` |
 
 Error wording, the order and spacing of `ls` output and how it quotes names with spaces vary between shells and systems; the rules above do not.
 
@@ -158,4 +171,4 @@ Terminal activity: make three moves in any order. Into the folder with a space: 
 
 ### terminal
 
-Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with any working path, for example cd /home/sam/notes (absolute) or cd ../../../sam/notes (relative: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. Then list the folder with ls -a: .  ..  .todo  standup.md.
+Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with an absolute path (cd /home/sam/notes) or a relative one (cd ../../../sam/notes: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.

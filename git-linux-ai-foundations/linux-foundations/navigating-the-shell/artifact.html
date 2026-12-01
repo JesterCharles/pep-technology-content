@@ -300,9 +300,10 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .cmdline button { flex: 0 0 auto; }
 
 /* Recap */
-.recap { margin: 48px 0 0; padding: 24px 0 0; border-top: 1px solid var(--pep-line-strong); }
+.recap { margin: 24px 0 0; padding: 16px 0 0 16px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+.recap ul { margin: 8px 0 12px; } .recap li + li { margin-top: 8px; } .recap li { line-height: 1.6; }
 html.pep-js .recap.is-pending { display: none; }
-.recap > h2 { margin-bottom: 8px; }
+.recap > h3 { margin-bottom: 8px; }
 .complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); color: var(--pep-text-strong); font-weight: 600; }
 .complete:empty { display: none; }
 .recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
@@ -397,6 +398,34 @@ html.pep-js .recap.is-pending { display: none; }
 .pep-table td code { white-space: nowrap; }
 @media (max-width: 480px) { .pep-table td code { white-space: normal; } }
 @media (max-width: 400px) { .tree .node { font-size: 12px; } .pep-table th, .pep-table td { padding: 8px 6px; } }
+/* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
+   of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
+.pep-quickref-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; }
+.pep-quickref-btn:hover { border-color: var(--pep-accent); }
+.pep-quickref-btn[aria-expanded="true"] { background: var(--pep-accent-soft); border-color: var(--pep-accent); }
+.pep-quickref { margin: 48px 0 0; padding: 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+html.pep-js .pep-quickref:not(.is-open) { display: none; }
+html.pep-js .pep-quickref.is-open { margin: 0 0 16px; }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.pep-quickref__head h2 { margin: 0; font-size: 18px; }
+.pep-quickref__head h2:focus { outline: none; }
+.pep-quickref__head h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-quickref__part + .pep-quickref__part { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pep-line); }
+.pep-quickref__part h3 { margin: 0 0 8px; font-size: 15px; }
+.pep-quickref .pep-table th[scope="row"] { white-space: normal; }
+.pep-quickref var { font-style: italic; font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
+.pep-quickref__note, .pep-quickref .sources p, .pep-quickref .sources li { font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
+.pep-quickref .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+@media print { .pep-quickref, html.pep-js .pep-quickref:not(.is-open) { display: block !important; break-inside: auto; } #quickref-close, .pep-quickref-btn { display: none !important; } }
+/* Completion moment: success token with a check icon and words, never colour alone; a subtle fade unless motion is reduced. */
+.pep-done { padding: 12px 16px; border: 1px solid var(--pep-success); border-inline-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); animation: pep-done-in var(--pep-dur-2) var(--pep-ease); }
+.pep-done h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--pep-text-strong); }
+.pep-done h3:focus { outline: none; }
+.pep-done h3:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-done__icon { width: 20px; height: 20px; color: var(--pep-success); flex: 0 0 auto; }
+.pep-done p { margin: 4px 0 0; }
+@keyframes pep-done-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) { .pep-done { border-color: CanvasText; } .pep-done__icon { color: CanvasText; } }
 </style>
 </head>
 <body>
@@ -414,6 +443,7 @@ html.pep-js .recap.is-pending { display: none; }
         <li>Move with <code>cd</code>, including a folder name that contains a space</li>
       </ul></div>
     </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-expanded="false" aria-controls="quickref"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick reference</button>
   </div>
 </header>
 <nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
@@ -430,8 +460,8 @@ html.pep-js .recap.is-pending { display: none; }
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What the shell is and why you will use it</h2>
       <div class="pep-context" data-pep-context>
         <p>A terminal is a text window; the shell inside it, here bash on Linux, runs what you type.</p>
-        <p>On a team you use it from your first week: to find the team's project on your laptop, look inside it and get to the right folder before you run its commands.</p>
-        <p>Here you learn three commands for that: <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
+        <p>On a team you use it from your first week: to find the team's project, look inside it and get to the right folder before you run its commands.</p>
+        <p>You learn three commands for that: <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -453,7 +483,7 @@ html.pep-js .recap.is-pending { display: none; }
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Check where you are and what is in the folder</h2>
       <div data-pep-teaching>
-        <p>The folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked <strong>you are here</strong>.</p>
+        <p>The folder tree shows the team's shared Linux machine in Ana's first week as a junior developer. The shell always works from one folder, the working directory, marked <strong>you are here</strong>.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What each command shows</caption>
           <thead><tr><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
@@ -480,7 +510,7 @@ $ ls
       </div>
       <div data-model-slot>
 <figure id="live-model" class="model q" aria-labelledby="model-cap">
-  <figcaption id="model-cap">Ana's folders (simulated)</figcaption>
+  <figcaption id="model-cap">The team's shared Linux machine (simulated)</figcaption>
   <div class="navmodel">
     <ul class="tree" id="tree" aria-label="Folder tree, each folder listed inside the folder that holds it">
       <li class="dir" data-path="/"><span class="node"><span class="nm">/</span><span class="vh"> (the top folder)</span><span class="tag"></span></span>
@@ -555,11 +585,11 @@ $ ls
           <tbody>
             <tr><th scope="row">Absolute</th><td><code>/</code> (the top folder)</td><td><code>/home/<wbr>ana/<wbr>notes</code></td></tr>
             <tr><th scope="row">Relative</th><td>a name (where you are)</td><td><code>notes</code> from <code>/home/ana</code></td></tr>
-            <tr><th scope="row">Home</th><td><code>~</code> (your home folder)</td><td><code>~/notes</code></td></tr>
+            <tr><th scope="row">Home</th><td><code>~</code> (your own home folder: <code>/home/ana</code> for Ana)</td><td><code>~/notes</code></td></tr>
             <tr><th scope="row">Parent</th><td><code>..</code> (one folder up)</td><td><code>../notes</code> from <code>~/projects</code></td></tr>
           </tbody>
         </table></div>
-        <p>A <code>..</code> path is relative too: it starts where you are. <code>ls</code> plus a path lists that folder without moving you.</p>
+        <p><code>~</code> always means your own home folder (Ana's, <code>/home/ana</code>), whoever's folder you are in; Sam's home is <code>/home/sam</code>. A <code>..</code> path is relative too: it starts where you are. <code>ls</code> plus a path lists that folder without moving you.</p>
         <p class="ex-cap">Example: from <code>/home/ana</code>, list <code>projects</code> two ways.</p>
         <pre class="ex"><code>$ ls projects
 pep
@@ -646,20 +676,30 @@ $ cd ~</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Get to a teammate's notes from the project</h2>
       <div data-pep-teaching>
-        <p>Ana is in the team project, <code>/home/ana/projects/pep</code>. Her teammate Sam's home folder sits beside hers in <code>/home</code>.</p>
-        <p>Any path type works if it starts in the right place. <code>~</code> is always your own home folder.</p>
+        <p>Ana is in the team project, <code>/home/ana/projects/pep</code>. Her teammate Sam's home folder, <code>/home/sam</code>, sits beside hers in <code>/home</code>.</p>
+        <p>Use an absolute or relative path. <code>~</code> cannot reach it: <code>~/notes</code> is Ana's own <code>/home/ana/notes</code>.</p>
       </div>
-    </div></div></div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Check where you are with <code>pwd</code>, and list a folder with <code>ls</code>, or <code>ls -a</code> for hidden names too.</li>
+        <li>Write a path that starts at the top folder (<code>/</code>), where you are (a name or <code>..</code>), or at home (<code>~</code>).</li>
+        <li>Move with <code>cd</code>, keeping a name with a space whole, and know that a failed <code>cd</code> leaves you where you were.</li>
+      </ul>
+      <p>The Quick reference keeps these commands handy.</p>
+    </section></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-5-lead">Sam asks you to check the shared notes: go to <code>/home/sam/notes</code> and list everything in it.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="there"><span>Move into <code>/home/sam/notes</code></span><span class="st"></span></li><li data-goal="list"><span>List it, hidden names included</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find <code>pep</code> and <code>sam</code> in the folder tree.</span> <span data-pep-hint-step>Count the folders up from <code>pep</code> to the folder that holds <code>sam</code>, or start the path at the top folder instead.</span></div></details>
+        <p class="pep-task-lead" id="task-5-lead">Sam asks you to check the shared notes in <code>/home/sam/notes</code>, then get back to your own home folder.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="there"><span>Move into <code>/home/sam/notes</code></span><span class="st"></span></li><li data-goal="list"><span>List it, hidden names included</span><span class="st"></span></li><li data-goal="back"><span>Go back to your own home folder</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find <code>pep</code> and <code>sam</code> in the folder tree.</span> <span data-pep-hint-step>Count the folders up from <code>pep</code> to the folder that holds <code>sam</code>, or start the path at the top folder instead; <code>~</code> only helps for the way home.</span></div></details>
       </div>
       <div data-model-slot></div>
       <div class="control q" data-restore="5">
-        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with any working path, for example cd /home/sam/notes (absolute) or cd ../../../sam/notes (relative: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. Then list the folder with ls -a: .  ..  .todo  standup.md.">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with an absolute path (cd /home/sam/notes) or a relative one (cd ../../../sam/notes: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.">
           <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
           <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
           <div class="cmdline" data-term="5">
@@ -670,6 +710,11 @@ $ cd ~</code></pre>
         </div>
       </div>
       <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You found your way around a Linux machine with <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
       <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
     <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
@@ -682,21 +727,35 @@ $ cd ~</code></pre>
   <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
 </div>
 
-<section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
-  <h2 id="recap-h" tabindex="-1">Recap</h2>
-  <p id="complete-msg" class="complete pep-js-only"></p>
-  <ul>
-    <li><code>pwd</code> shows where you are; <code>ls -a</code> lists a folder with its hidden names.</li>
-    <li><code>/</code> starts at the top folder, a plain name where you are, <code>~</code> at home; <code>..</code> is one up.</li>
-    <li><code>cd</code> moves you. Quote or escape spaces; a failed <code>cd</code> leaves you in place.</li>
-  </ul>
-  <details data-section-skip>
-    <summary>Cheat sheet</summary>
-    <table><tr><td><code>pwd</code></td><td>print the current folder</td></tr><tr><td><code>ls</code> / <code>ls -a</code></td><td>list entries / include hidden ones</td></tr><tr><td><code>ls path</code></td><td>list another folder without moving</td></tr><tr><td><code>cd path</code></td><td>move to a folder</td></tr><tr><td><code>cd ..</code></td><td>up one folder</td></tr><tr><td><code>cd ~</code> or <code>cd</code></td><td>home</td></tr><tr><td><code>cd "class notes"</code></td><td>a name with a space</td></tr></table>
-    <p>Error wording, the order and spacing of <code>ls</code> output and how it quotes names with spaces vary between shells and systems; the rules above do not.</p>
-  </details>
-  <details data-section-skip class="sources" data-pep-sources><summary>Sources and review date</summary><p>Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: cd and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Quoting.html" rel="noopener">GNU Bash 5.3 Reference Manual: quoting</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html" rel="noopener">GNU Bash 5.3 Reference Manual: tilde expansion</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" rel="noopener">GNU Coreutils manual: ls invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html" rel="noopener">GNU Coreutils manual: Formatting the file names</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html" rel="noopener">GNU Coreutils manual: pwd invocation</a></li></ul><p>Not confirmed by these sources: the exact wording of the "too many arguments" error and which folder a new terminal opens in. The page labels these as varying.</p></details>
-</section>
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Shell commands and path syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>pwd</code></th><td>Prints the folder you are in</td><td><code>pwd</code></td></tr>
+        <tr><th scope="row"><code>ls</code></th><td>Lists a folder, without hidden names</td><td><code>ls</code></td></tr>
+        <tr><th scope="row"><code>ls -a</code></th><td>Lists everything, with hidden names, <code>.</code> and <code>..</code></td><td><code>ls -a</code></td></tr>
+        <tr><th scope="row"><code>ls</code> <var>path</var></th><td>Lists another folder without moving you</td><td><code>ls docs</code></td></tr>
+        <tr><th scope="row"><code>cd</code> <var>path</var></th><td>Moves you to a folder</td><td><code>cd docs</code></td></tr>
+        <tr><th scope="row"><code>cd ..</code></th><td>Moves you up one folder</td><td><code>cd ..</code></td></tr>
+        <tr><th scope="row"><code>cd ~</code> or <code>cd</code></th><td>Moves you to your home folder</td><td><code>cd ~</code></td></tr>
+        <tr><th scope="row"><code>/</code>…</th><td>Absolute path: starts at the top folder</td><td><code>/etc</code></td></tr>
+        <tr><th scope="row"><var>name</var>/…</th><td>Relative path: starts where you are</td><td><code>docs/drafts</code></td></tr>
+        <tr><th scope="row"><code>~/</code>…</th><td>Home path: starts at your home folder</td><td><code>~/Downloads</code></td></tr>
+        <tr><th scope="row"><code>../</code>…</th><td>Relative path that climbs one folder first</td><td><code>../docs</code></td></tr>
+        <tr><th scope="row"><code>"</code>…<code>"</code> or <code>\</code> before a space</th><td>Keeps a name with a space as one word</td><td><code>cd "my files"</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Error wording, the order and spacing of <code>ls</code> output and how it quotes names with spaces vary between shells and systems; the rules above do not.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: cd and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Quoting.html" rel="noopener">GNU Bash 5.3 Reference Manual: quoting</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html" rel="noopener">GNU Bash 5.3 Reference Manual: tilde expansion</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" rel="noopener">GNU Coreutils manual: ls invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html" rel="noopener">GNU Coreutils manual: Formatting the file names</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html" rel="noopener">GNU Coreutils manual: pwd invocation</a></li></ul><p>Not confirmed by these sources: the exact wording of the "too many arguments" error and which folder a new terminal opens in. The page labels these as varying.</p>
+  </section>
+</aside>
 </main>
 <script>
 var TOPIC={
@@ -827,13 +886,14 @@ run:function(line,term,S,api){
  msg=empty+msg;
  if(step===5){var SAM='/home/sam/notes';
   if(kind==='cd'){if(t.cwd===SAM){g.there=1;msg='You are in '+C(SAM)+', Sam\'s shared notes.';}
-   else if(t.cwd==='/home/ana/notes'){msg='That is '+C('/home/ana/notes')+', Ana\'s own notes: '+C('~')+' is Ana\'s home folder, not Sam\'s. Sam\'s notes are inside '+C('/home/sam')+'.';}
+   else if(t.cwd==='/home/ana/notes'){msg=C('~')+' is your home, Ana\'s, so '+C('~/notes')+' is '+C('/home/ana/notes')+', not Sam\'s notes. Sam\'s notes are in '+C(SAM)+'.';}
+   else if(t.cwd===HOME){if(g.there&&g.list){g.back=1;msg='You are back in your own home folder, '+C(HOME)+'.';}else{msg='You are in your own home folder, '+C(HOME)+'. Visit Sam\'s notes and list them first, then come back.';}}
    else{msg='Moved to '+C(t.cwd)+'. Sam\'s notes are in '+C(SAM)+'.';}}
   if(kind==='lsa'||kind==='ls'){var dest=res?res.dest:before;
    if(dest===SAM&&kind==='lsa'){g.list=1;msg='You listed Sam\'s notes, including the hidden '+C('.todo')+'.';}
    else if(dest===SAM){msg='Plain '+C('ls')+' skips hidden names. Add '+C('-a')+' to see them.';}
    else{msg='That listed '+C(dest)+', not Sam\'s notes.';}}}
- var need={2:['pwd','lsa'],3:['rel','home'],4:['space','up','tmp'],5:['there','list']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
+ var need={2:['pwd','lsa'],3:['rel','home'],4:['space','up','tmp'],5:['there','list','back']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
  var html='<p>'+(msg||'Command run.')+'</p>'+(left?'':'<p><strong>All done.</strong></p>');
  api.say(html);
  return {done:need.length>0&&!left};
@@ -889,13 +949,15 @@ function reflect(){
 function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
-  $('prog-text').textContent='Activity '+S.step+' of '+N+' · '+done+' of '+N+' done · about '+MIN+' min';}
+  $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
+  var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
+  nextBtn.hidden=pageDone&&S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
     if(n===S.step){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
     if(n>unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}});
-  placePath();
+  placePath();if(typeof qrDock==='function'){qrDock();}
   prevBtn.disabled=S.step===1;
   /* Context and guess steps ask for nothing, so their Continue is always available; pressing it finishes the step. */
   nextBtn.disabled=free(S.step)?false:(S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue);
@@ -977,7 +1039,10 @@ function runTerminal(box){
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
   var p=prompt();inp.value='';var r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
   qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
+  var wasDone=pageDone;
   if(r.done&&!A[S.step-1].completed){complete(S.step,1,false);}else{render();}
+  /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
+  if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
   inp.focus();}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
@@ -1021,6 +1086,16 @@ obj.addEventListener('mouseleave',function(){if(hoverOpened){obj.open=false;hove
 objSum.addEventListener('click',function(e){if(hoverOpened){e.preventDefault();hoverOpened=false;}});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open=false;hoverOpened=false;objSum.focus();}});
 d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
+
+/* Quick reference: the button docks the panel at the top of the current reading column; Esc or Close returns focus. */
+var qrBtn=$('quickref-btn'),qr=$('quickref'),qrHome=qr?qr.parentNode:null,qrNext=qr?qr.nextSibling:null;
+function qrDock(){if(!qr||!qr.classList.contains('is-open')){return;}var slot=section(S.step).querySelector('.pep-region--reading');
+  var before=slot&&slot.querySelector('[data-pep-path-slot="before"]');if(slot&&qr.parentNode!==slot){slot.insertBefore(qr,before?before.nextSibling:slot.firstChild);}}
+function qrOpen(){qr.classList.add('is-open');qrBtn.setAttribute('aria-expanded','true');qrDock();$('quickref-h').focus();}
+function qrClose(){qr.classList.remove('is-open');qrBtn.setAttribute('aria-expanded','false');if(qrHome){qrHome.insertBefore(qr,qrNext);}qrBtn.focus();}
+if(qrBtn&&qr){qrBtn.addEventListener('click',function(){if(qr.classList.contains('is-open')){qrClose();}else{qrOpen();}});
+  $('quickref-close').addEventListener('click',qrClose);
+  qr.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();qrClose();}});}
 
 /* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
 var printOpened=[];
