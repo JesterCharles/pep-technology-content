@@ -19,7 +19,10 @@ cautions:
   - Lack of protection from automated threats is the name from the 2023 release candidate; the final 2023 list names that entry API6 Unrestricted Access to Sensitive Business Flows
   - The Coinbase case is arguably a business-logic validation flaw as much as object-level authorization; the page's own BOLA example is a cleaner one
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
-alternates: []
+alternates:
+  - title: "Spring Boot Tutorial 23: Roles, authorization and method security | Spring Boot & Microservices (Shaaban Ebrahim)"
+    url: https://www.youtube.com/watch?v=7vVRpr-Qxbs
+    reason: "5:47 (347 s), 2026. For o2, watch 2:44 to 3:27: an ownership check in which a bean compares the post's author with the caller, so another user gets 403 and a missing post 404. It enforces ownership with @PreAuthorize method security, not in the service or query as the page does. Labelled \"AI: Content was made with AI\" on YouTube; the 2:44 to 3:27 claims were checked against its transcript"
 rejected: []
 ---
 
@@ -32,7 +35,7 @@ This video is optional. The topic page teaches every objective without it, and n
 
 ## Assigned segment
 
-Watch 1:33 to 8:53 of the 11:08 video: 7.33 optional watch minutes.
+Watch 1:33 to 8:53 of the 11:08 video: 7.33 optional watch minutes. You can skip the 2019 versus 2023 comparison (3:11 to 5:01) if you have not seen the 2019 list.
 
 ## What it covers
 
@@ -58,7 +61,7 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 
 ## Alternates
 
-- None recorded.
+- Shaaban Ebrahim, "Spring Boot Tutorial 23: Roles, authorization and method security | Spring Boot & Microservices", https://www.youtube.com/watch?v=7vVRpr-Qxbs: 5:47 (347 s), 2026. For o2, watch 2:44 to 3:27: an ownership check in which a bean compares the post's author with the caller, so another user gets 403 and a missing post 404. It enforces ownership with @PreAuthorize method security, not in the service or query as the page does. Labelled "AI: Content was made with AI" on YouTube; the 2:44 to 3:27 claims were checked against its transcript.
 
 ## Rejected
 

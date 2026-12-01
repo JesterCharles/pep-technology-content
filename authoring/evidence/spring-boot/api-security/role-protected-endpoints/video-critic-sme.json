@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-sec-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/api-security/role-protected-endpoints/video-artifact.md",
+  "reviewedSha256": "4622f904359e6cfbf6c98e3ca5666dfb53fa4f161061ae0aad3bb1b2c176a917",
+  "findings": [
+    {
+      "id": "sme-video-roles-1",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/video-artifact.md",
+        "line": 18
+      },
+      "claim": "The page says \"the video has no chapter markers\" (lines 18 and 60). The watch page shows 15 description chapters, including 0:21 \"401 or 403\", 0:44 \"Roles and authorities\", 1:12 \"URL rules: hasRole and hasAuthority\", 1:37 \"A trap: hasRole(\\\"ROLE_ADMIN\\\")\", 1:58 \"A role hierarchy\" and 2:18 \"Method security\". This is a factual error about the video. The assigned 0:00 to 2:18 ends exactly on the 2:18 chapter.",
+      "evidence": [],
+      "recommendation": "Say that fit was judged from the chapter markers, description and transcript.",
+      "reviewedSha256": "4622f904359e6cfbf6c98e3ca5666dfb53fa4f161061ae0aad3bb1b2c176a917"
+    },
+    {
+      "id": "sme-video-roles-2",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/video-artifact.md",
+        "line": 16
+      },
+      "claim": "The watch page carries YouTube's \"AI: Content was made with AI\" label, and the cautions omit it. Spot-checks agree with Spring Security 7.1. At 1:37 to 1:46 the video says hasRole adds ROLE_ and that writing it yourself makes Spring refuse to start. In 7.1.3, AuthorityAuthorizationManager rejects a role that starts with the prefix with an IllegalArgumentException while the chain is built (\"should not start with ROLE_ since ROLE_ is automatically prepended ... Consider using hasAnyAuthority instead\"), and the reference documents hasRole as a shortcut that prefixes ROLE_. The 401 (unauthenticated) versus 403 (authenticated, not allowed) explanation at 0:21 to 0:44 matches the ExceptionTranslationFilter model.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/authorize-http-requests.html#authorizing-endpoints",
+          "section": "Authorizing Endpoints",
+          "retrievedAt": "2026-12-01T15:55:15.477Z",
+          "textSha256": "429e834273c8f1a53eee34259c60bfed3f926eb20bd4a3f480f5f41811ff6d29"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/spring-projects/spring-security/7.1.3/core/src/main/java/org/springframework/security/authorization/AuthorityAuthorizationManager.java",
+          "section": "AuthorityAuthorizationManager.toNamedRolesArray (Spring Security 7.1.3 source)",
+          "retrievedAt": "2026-12-01T15:56:04.906Z",
+          "textSha256": "872be0304ad57a8e61cff3bd6e3dbe69b0726010068bcf25b8a433e6bea8d6ee"
+        }
+      ],
+      "recommendation": "Add a caution: labelled \"Made with AI\" on YouTube; the claims in the segment were checked against the Spring Security 7.1 reference and source.",
+      "reviewedSha256": "4622f904359e6cfbf6c98e3ca5666dfb53fa4f161061ae0aad3bb1b2c176a917"
+    },
+    {
+      "id": "sme-video-roles-3",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/video-artifact.md",
+        "line": 22
+      },
+      "claim": "The Philip Riecks alternate (2020) is kept with \"its security configuration predates Spring Security 6 and the captions do not show which style it uses\". A 2020 Spring Boot 2.x video almost certainly configures security with WebSecurityConfigurerAdapter, authorizeRequests and antMatchers. In Spring Security 7.1 none of these exist: HttpSecurity 7.1.3 has no authorizeRequests method and no no-argument DSL methods, and the reference says to use authorizeHttpRequests instead. The test-side APIs it shows (@WithMockUser, user().roles(), csrf()) are still current.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/authorize-http-requests.html#migrate-authorize-requests",
+          "section": "Migrating from authorizeRequests",
+          "retrievedAt": "2026-12-01T15:55:15.477Z",
+          "textSha256": "6f940f72443643a947bc50f51382c1dc288d0a163bd4a75e589a23c814a2f9b0"
+        }
+      ],
+      "recommendation": "State it plainly in the alternate's reason: its configuration style will not compile on Spring Security 7; only its test techniques (@WithMockUser, user(...).roles(...), csrf()) carry over.",
+      "reviewedSha256": "4622f904359e6cfbf6c98e3ca5666dfb53fa4f161061ae0aad3bb1b2c176a917"
+    },
+    {
+      "id": "sme-video-roles-4",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/role-protected-endpoints/video-artifact.md",
+        "line": 13
+      },
+      "claim": "The o1 gap \"rules by HTTP method are not shown separately from paths\" may be too strong. The transcript has reading posts public while creating a post needs post:write (about 1:00 to 1:15), and says at 2:18 \"URL rules are coarse. They only see the path and the method.\" That suggests method-specific matchers on the same path, though the code is not visible in the transcript.",
+      "evidence": [],
+      "recommendation": "Soften the gap, for example: method-based rules are implied (public reads, a permission for creating posts) but not explained.",
+      "reviewedSha256": "4622f904359e6cfbf6c98e3ca5666dfb53fa4f161061ae0aad3bb1b2c176a917"
+    }
+  ]
+}

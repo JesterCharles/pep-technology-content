@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-sec-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/video-artifact.md",
+  "reviewedSha256": "5e3e236b9ee651d1123847edf68f18195aa20195535f09a7e9bd5456383be500",
+  "findings": [
+    {
+      "id": "sme-video-sessions-1",
+      "severity": "medium",
+      "location": {
+        "file": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/video-artifact.md",
+        "line": 23
+      },
+      "claim": "Alternates and rejected are both empty, but the same in-budget Spring Security 7 series covers o2, the objective this pick leaves as a gap. Shaaban Ebrahim, \"Spring Boot Tutorial 26: CORS, CSRF and security best practices\" (SlQmRDSFUww, 6:48, within the 11-minute budget), chapter 1:58 \"When is it safe to turn CSRF off?\", says at 1:58 to 2:26 that CSRF works because the browser sends credentials automatically (session cookies, and HTTP Basic too), that a bearer token in a header is different because the other page cannot add it, and that non-browser clients face no CSRF attack. Episode 24 (MIx_s08vCrE, 6:48) at 4:59 to 5:30 contrasts local storage, which any page script can read, with an HttpOnly session cookie. This matches the Spring Security 7.1 reference: CSRF protection belongs on any request a browser could send for normal users, and basic authentication is CSRF-vulnerable. The ByteByteGo pick is still the better fit for o1 and o3, so this is an omission, not a wrong pick.",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/7.1/features/exploits/csrf.html#csrf-when",
+          "section": "When to use CSRF protection",
+          "retrievedAt": "2026-12-01T15:59:39.734Z",
+          "textSha256": "777de318d42015dffb9a1beed230c0d7df448170d12d62693f1e50270e1bd657"
+        },
+        {
+          "url": "https://docs.spring.io/spring-security/reference/7.1/features/exploits/csrf.html#csrf-when-stateless",
+          "section": "CSRF and Stateless Browser Applications",
+          "retrievedAt": "2026-12-01T15:59:39.734Z",
+          "textSha256": "090bff50af4307857ca82b64f0285b76fa60b0b3ae702468fe6a81cda9e2c744"
+        }
+      ],
+      "recommendation": "Record SlQmRDSFUww as an alternate for o2 (segment 1:58 to 2:26), noting it is a small channel labelled \"Made with AI\" on YouTube, and optionally MIx_s08vCrE 4:59 to 5:30 for where a browser should keep a token.",
+      "reviewedSha256": "5e3e236b9ee651d1123847edf68f18195aa20195535f09a7e9bd5456383be500"
+    },
+    {
+      "id": "sme-video-sessions-2",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/api-security/session-cookies-vs-jwts-trade-offs/video-artifact.md",
+        "line": 20
+      },
+      "claim": "The caution on JWT storage (about 2:10: \"The client stores the JWT, usually in local storage or a cookie\") names only the XSS risk. A JWT kept in a cookie is sent automatically like a session cookie, so CSRF follows how the credential travels, not whether it is a session or a JWT. The Spring Security 7.1 reference says an app whose authentication state lives in a custom cookie is still CSRF-vulnerable. Without this, a learner may read the video as \"JWT means no CSRF\".",
+      "evidence": [
+        {
+          "url": "https://docs.spring.io/spring-security/reference/7.1/features/exploits/csrf.html#csrf-when-stateless",
+          "section": "CSRF and Stateless Browser Applications",
+          "retrievedAt": "2026-12-01T15:59:39.734Z",
+          "textSha256": "a2250588a2a9bde58b1f49b2b15a7861e515261fc63d36cb09316473070f4c65"
+        }
+      ],
+      "recommendation": "Extend the caution: if the JWT is stored and sent as a cookie, the browser attaches it automatically and CSRF protection is needed again. Only a token the client code adds to the Authorization header avoids it.",
+      "reviewedSha256": "5e3e236b9ee651d1123847edf68f18195aa20195535f09a7e9bd5456383be500"
+    }
+  ]
+}

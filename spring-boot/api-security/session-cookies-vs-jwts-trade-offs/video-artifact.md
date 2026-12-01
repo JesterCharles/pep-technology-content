@@ -17,10 +17,13 @@ gaps:
   - "o3: the choice is framed by architecture (revocation, scaling, microservices), not by client type as the page frames it"
 cautions:
   - ByteByteGo, published 2024-07-23; animated system-design explainer with no code and no Spring
-  - The video says the client usually stores the JWT in local storage or a cookie (about 2:00) without the XSS risk of storage that page scripts can read; the page covers that risk and HttpOnly cookies
+  - The video says the client usually stores the JWT in local storage or a cookie (about 2:00) without the XSS risk of storage that page scripts can read, and without saying that a JWT kept in a cookie is sent automatically like a session cookie and so needs CSRF protection again; only a token the client code adds to the Authorization header avoids that. The page covers the XSS risk and HttpOnly cookies
   - Signing algorithms and refresh tokens (2:40 to 5:33) go beyond this topic; the page does not test them
   - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
-alternates: []
+alternates:
+  - title: "Spring Boot Tutorial 26: CORS, CSRF and security best practices | Spring Boot & Microservices (Shaaban Ebrahim)"
+    url: https://www.youtube.com/watch?v=SlQmRDSFUww
+    reason: "6:48 (408 s), 2026. For o2, watch 0:18 to 2:26: a hidden form on another site rides the session cookie and a CSRF token stops it; 1:58 to 2:26 explains that CSRF follows credentials the browser sends automatically (session cookies and HTTP Basic), while another page cannot add a bearer token to a header. Labelled \"AI: Content was made with AI\" on YouTube; the 0:18 to 2:26 claims were checked against its transcript and the Spring Security 7.1 CSRF reference. The rest covers CORS, security headers and a checklist"
 rejected: []
 ---
 
@@ -54,13 +57,13 @@ Per the chapter markers on its YouTube watch page, its description and the trans
 ## Cautions
 
 - ByteByteGo, published 2024-07-23; animated system-design explainer with no code and no Spring.
-- The video says the client usually stores the JWT in local storage or a cookie (about 2:00) without the XSS risk of storage that page scripts can read; the page covers that risk and HttpOnly cookies.
+- The video says the client usually stores the JWT in local storage or a cookie (about 2:00) without the XSS risk of storage that page scripts can read, and without saying that a JWT kept in a cookie is sent automatically like a session cookie and so needs CSRF protection again; only a token the client code adds to the Authorization header avoids that. The page covers the XSS risk and HttpOnly cookies.
 - Signing algorithms and refresh tokens (2:40 to 5:33) go beyond this topic; the page does not test them.
 - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 
 ## Alternates
 
-- None recorded.
+- Shaaban Ebrahim, "Spring Boot Tutorial 26: CORS, CSRF and security best practices | Spring Boot & Microservices", https://www.youtube.com/watch?v=SlQmRDSFUww: 6:48 (408 s), 2026. For o2, watch 0:18 to 2:26: a hidden form on another site rides the session cookie and a CSRF token stops it; 1:58 to 2:26 explains that CSRF follows credentials the browser sends automatically (session cookies and HTTP Basic), while another page cannot add a bearer token to a header. Labelled "AI: Content was made with AI" on YouTube; the 0:18 to 2:26 claims were checked against its transcript and the Spring Security 7.1 CSRF reference. The rest covers CORS, security headers and a checklist.
 
 ## Rejected
 

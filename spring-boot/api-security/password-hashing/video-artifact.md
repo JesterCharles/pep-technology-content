@@ -6,14 +6,16 @@ runtimeMinutes: 7.18
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - "Never store passwords, store hashes: the same password hashed twice with bcrypt gives two different hashes because of the salt stored inside each hash, and matches still returns true; bcrypt is slow on purpose, and each step of strength doubles the work, which hurts someone guessing billions of passwords (3:44 to 4:14)"
-  - The delegating password encoder hashes with bcrypt and writes the algorithm id in curly braces in front, so old hashes keep working when the default changes; a noop-marked plain-text hash and upgradeEncoding (4:14 to 4:47)
+  - "Never store passwords, store hashes: the same password hashed twice with bcrypt gives two different hashes because of the salt stored inside each hash, so precomputed tables are useless, and matches still returns true; bcrypt is slow on purpose, and each step of strength doubles the work, which hurts someone guessing billions of passwords (3:44 to 4:18)"
+  - The delegating password encoder hashes with bcrypt and writes the algorithm id in curly braces in front, so old hashes keep working when the default changes; a {noop}-prefixed plain-text password, which upgradeEncoding flags for re-hashing at the user's next login (4:18 to 4:48)
 gaps:
   - "o2: encryption and fast digests such as SHA-256 are not contrasted by name; the reason given is salt plus deliberate slowness"
 cautions:
   - Shaaban Ebrahim, published 2026-11-18, episode 22 of a free Spring Boot 4 course (Spring Security 7); 6 views when checked, a small new channel
+  - "YouTube labels this video \"AI: Content was made with AI\" (seen 2026-12-01); the claims in 3:44 to 4:48 were checked against its transcript and the Spring Security 7.1 password-storage reference and are accurate and current for Spring Boot 4.1 and Spring Security 7"
   - The assigned minute sits inside a wider episode; its users come from PostgreSQL through a UserDetailsService, which this course does not use
-  - Fit was judged from the description and the transcript shown on the YouTube watch page (the video has no chapter markers); the video was not watched end to end
+  - Outside the segment, at about 5:04, the episode says ignoring CSRF is fine for clients that send credentials in a header; its episode 26 (1:58 to 2:26) adds that this holds only for non-browser clients, because a browser resends HTTP Basic credentials automatically
+  - Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end
 alternates:
   - title: How NOT to Store Passwords! - Computerphile (Computerphile)
     url: https://www.youtube.com/watch?v=8ZtInClXe1Q
@@ -39,14 +41,14 @@ This video is optional. The topic page teaches every objective without it, and n
 
 ## Assigned segment
 
-Watch 3:44 to 4:47 of the 7:11 video: 1.05 optional watch minutes. The rest of the episode (the filter chain, users from a database and two CSRF and error-page traps) is extra.
+Watch 3:44 to 4:48 of the 7:11 video: 1.07 optional watch minutes. The rest of the episode (the filter chain, users from a database and two CSRF and error-page traps) is extra. It is dense, about one minute; pause on the hash table at about 4:28 to read the {bcrypt} and {noop} prefixes.
 
 ## What it covers
 
-Per its description and the transcript shown on its YouTube watch page:
+Per the chapter markers on its YouTube watch page, its description and the transcript shown on that page:
 
-- Never store passwords, store hashes: the same password hashed twice with bcrypt gives two different hashes because of the salt stored inside each hash, and matches still returns true; bcrypt is slow on purpose, and each step of strength doubles the work, which hurts someone guessing billions of passwords (3:44 to 4:14).
-- The delegating password encoder hashes with bcrypt and writes the algorithm id in curly braces in front, so old hashes keep working when the default changes; a noop-marked plain-text hash and upgradeEncoding (4:14 to 4:47).
+- Never store passwords, store hashes: the same password hashed twice with bcrypt gives two different hashes because of the salt stored inside each hash, so precomputed tables are useless, and matches still returns true; bcrypt is slow on purpose, and each step of strength doubles the work, which hurts someone guessing billions of passwords (3:44 to 4:18).
+- The delegating password encoder hashes with bcrypt and writes the algorithm id in curly braces in front, so old hashes keep working when the default changes; a {noop}-prefixed plain-text password, which upgradeEncoding flags for re-hashing at the user's next login (4:18 to 4:48).
 
 ## Gaps against the objectives
 
@@ -55,8 +57,10 @@ Per its description and the transcript shown on its YouTube watch page:
 ## Cautions
 
 - Shaaban Ebrahim, published 2026-11-18, episode 22 of a free Spring Boot 4 course (Spring Security 7); 6 views when checked, a small new channel.
+- YouTube labels this video "AI: Content was made with AI" (seen 2026-12-01); the claims in 3:44 to 4:48 were checked against its transcript and the Spring Security 7.1 password-storage reference and are accurate and current for Spring Boot 4.1 and Spring Security 7.
 - The assigned minute sits inside a wider episode; its users come from PostgreSQL through a UserDetailsService, which this course does not use.
-- Fit was judged from the description and the transcript shown on the YouTube watch page (the video has no chapter markers); the video was not watched end to end.
+- Outside the segment, at about 5:04, the episode says ignoring CSRF is fine for clients that send credentials in a header; its episode 26 (1:58 to 2:26) adds that this holds only for non-browser clients, because a browser resends HTTP Basic credentials automatically.
+- Fit was judged from the chapter markers on the YouTube watch page, its description and the transcript shown on that page; the video was not watched end to end.
 
 ## Alternates
 
