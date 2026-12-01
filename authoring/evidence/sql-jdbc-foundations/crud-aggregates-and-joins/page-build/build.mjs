@@ -6,6 +6,9 @@
 //   src/<topic>.body.html  the topic's learner markup (main and the no-JavaScript banner);
 //   src/<topic>.topic.js   the topic's SQL_TABLES and TOPIC data.
 // Metadata comes from the catalog topic.json and course.json; each fragment's sha256 is stamped in a meta tag.
+// A topic that declares components["code-highlight"] in topic.json opts in to editor syntax colouring: its page
+// embeds components/code-highlight@1 (css and js) and DESIGN.md's --pep-syntax-* tokens, and marks each editor
+// textarea data-pep-highlight="sql". Every other page is built byte-for-byte as before.
 // Body macros: {{MINUTES}} is the topic's aboutLabel. Run from the repository root:
 //   node authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/page-build/build.mjs [--check]
 import { createHash } from "node:crypto";
@@ -45,14 +48,14 @@ const LIMITS = [
   "Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.",
   "Run is deterministic and bounded: no network, no files and no real database.",
 ];
-function editor({ n, file, legend, alt }) {
+function editor({ n, file, legend, alt }, highlight) {
   if (!n || !file || !legend || !alt) throw new Error("pep:editor needs n, file, legend and alt");
   const e = `ed${n}`;
   return `<div class="pep-js-only">
 <fieldset class="le" id="${e}" data-interaction="explore" data-pep-explore aria-describedby="task-${n}" data-lesson-editor="3" data-lesson-editor-adapter="sql-practice@1" data-lesson-editor-source="head" data-le-state="loading" data-static-alt="${alt}">
 <legend>${legend}</legend>
 <div class="le-bar"><span class="le-file">${file}</span><span class="le-badge">Practice editor: imitates PostgreSQL on this page's sample tables, without a real server</span></div>
-<div class="le-main"><pre class="le-gutter" aria-hidden="true">1</pre><label class="vh" for="${e}-code">Code editor for ${file}</label><textarea id="${e}-code" class="le-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="${e}-keys"></textarea></div>
+<div class="le-main"><pre class="le-gutter" aria-hidden="true">1</pre><label class="vh" for="${e}-code">Code editor for ${file}</label><textarea id="${e}-code" class="le-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="${e}-keys"${highlight ? ' data-pep-highlight="sql"' : ""}></textarea></div>
 <div class="le-actions"><button type="button" class="primary le-run" id="${e}-run">Run</button><button type="button" class="ghost le-reset" id="${e}-reset">Reset code</button><p class="le-keys" id="${e}-keys">In the editor: Tab indents, Shift+Tab outdents, Ctrl+Enter (Cmd+Enter on a Mac) runs. To leave it, press Escape, then Tab.</p></div>
 <div class="le-tabs" role="tablist" aria-label="Editor panels for ${file}"><button type="button" role="tab" id="${e}-tab-p" aria-controls="${e}-p" aria-selected="true">Problems</button><button type="button" role="tab" id="${e}-tab-o" aria-controls="${e}-o" aria-selected="false" tabindex="-1">Output</button></div>
 <div class="le-problems" role="tabpanel" id="${e}-p" aria-labelledby="${e}-tab-p" tabindex="0"><ul><li class="p-none">Loading the editor...</li></ul></div>
@@ -93,8 +96,40 @@ function expand(body, topic) {
     .replace(/<!--pep:predict-confidence-->/g, `<div class="row">${CONF("pconf", "pconf", "Confidence, then check", "pconf-help")}<button type="button" class="primary" id="predict-check" data-pep-predict-check disabled aria-describedby="task-1 pconf-help">Check my prediction</button></div>`)
     .replace(/<!--pep:apply-confidence-->/g, `<div class="row">${CONF("conf", "conf", "Confidence, then check", "conf-help")}<button type="button" class="primary" id="apply-check" data-pep-apply-check disabled aria-describedby="task-apply conf-help">Check answer</button></div>`)
     .replace(/<!--pep:nav-->/g, NAV)
-    .replace(/<!--pep:editor ([^>]*?)-->/g, (_, a) => editor(attrs(a)));
+    .replace(/<!--pep:editor ([^>]*?)-->/g, (_, a) => editor(attrs(a), highlighted(topic)));
 }
+
+// Editor syntax colouring (components/code-highlight), opt-in per topic. The tokens are DESIGN.md's --pep-syntax-*.
+const highlighted = (topic) => {
+  const version = topic.components?.["code-highlight"];
+  if (version !== undefined && String(version) !== "1") throw new Error(`${topic.id}: unsupported code-highlight version ${version}`);
+  return version !== undefined;
+};
+const hlCss = await readFile(path.join(root, "components/code-highlight/component.css"), "utf8");
+const hlJs = await readFile(path.join(root, "components/code-highlight/component.js"), "utf8");
+const SYNTAX_LIGHT =
+  "  --pep-syntax-keyword: #5B3FD6; --pep-syntax-string: #9C3D18; --pep-syntax-comment: #555C69;\n" +
+  "  --pep-syntax-number: #9E2169; --pep-syntax-type: #006570; --pep-syntax-tag: #1C59A3; --pep-syntax-attribute: #7E4D00;\n" +
+  "  --pep-syntax-bracket-1: #7F5300; --pep-syntax-bracket-2: #9A2696; --pep-syntax-bracket-3: #165DB5; --pep-syntax-selection: #E4DFFB;\n";
+const SYNTAX_DARK =
+  "    --pep-syntax-keyword: #A595FF; --pep-syntax-string: #F0A27A; --pep-syntax-comment: #9AA2B1;\n" +
+  "    --pep-syntax-number: #F59CC9; --pep-syntax-type: #4FD1C5; --pep-syntax-tag: #79B8FF; --pep-syntax-attribute: #E5C07B;\n" +
+  "    --pep-syntax-bracket-1: #FFD54F; --pep-syntax-bracket-2: #E07EDC; --pep-syntax-bracket-3: #5AAEFF; --pep-syntax-selection: #2E2D4D;\n";
+// engine.css mixes LF and CRLF, so the token anchors accept either and the inserted lines reuse the anchor's ending.
+function swapAll(text, pattern, tokens, count) {
+  let n = 0;
+  const out = text.replace(pattern, (_, head, eol, tail) => { n++; return head + eol + tokens.replace(/\n/g, eol) + tail; });
+  if (n !== count) throw new Error(`engine.css: expected ${count} of ${pattern}, found ${n}`);
+  return out;
+}
+function pageCss(topic) {
+  if (!highlighted(topic)) return css;
+  let out = swapAll(css, /(  --pep-focus: #5B3FD6;)(\r?\n)(\})/g, SYNTAX_LIGHT, 1);
+  out = swapAll(out, /(    --pep-focus: #8B78FF;)(\r?\n)(  \})/g, SYNTAX_DARK, 2);
+  return `${out}/* pep:component code-highlight@1 css */\n${hlCss}/* /pep:component code-highlight css */\n`;
+}
+const pageJs = (topic) =>
+  highlighted(topic) ? `<script>\n/* pep:component code-highlight@1 js */\n${hlJs}/* /pep:component code-highlight js */\n</script>\n` : "";
 
 const moduleManifest = JSON.parse(await readFile(path.join(root, "authoring/catalog", course, moduleId, "module.json"), "utf8"));
 const courseManifest = JSON.parse(await readFile(path.join(root, "authoring/catalog", course, "course.json"), "utf8"));
@@ -119,12 +154,12 @@ ${metas}
 <title>${escAttr(topic.title)} · ${escAttr(courseManifest.title)}</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
-${css}</style>
+${pageCss(topic)}</style>
 </head>
 <body>
 ${expand(body, topic)}<script>
 ${engine}${data}${controller}</script>
-</body>
+${pageJs(topic)}</body>
 </html>
 `;
   const target = path.join(root, course, moduleId, topicId, "artifact.html");
