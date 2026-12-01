@@ -32,3 +32,12 @@ Searched and checked on 2026-10-14 between 21:09Z and 21:12Z (UTC).
 ## Follow-up
 
 The one-minute "Cracking the Java Coding Interview" candidates are first-party, short and embeddable. A later pass that can read their captions or watch them can verify each against the frozen sources and add a `video-artifact.md` with a `check-video.mjs` receipt.
+
+## 2026-12-01 update: video sweep
+
+The track workbooks select a video for eight of these topics. Captions are now readable through YouTube's transcript panel, so each candidate was checked on 2026-12-01 against its captions or, for the Stuart Marks talk, sampled slides. Each topic's `video-artifact.md` records the pick, alternates and rejected candidates with reasons; the receipts are `video.json`.
+
+- Kept the workbook pick: big-o-basics, generics, how-hashmap-works, lists-sets-and-maps-in-depth, the-equals-and-hashcode-contract, wrapper-types-and-autoboxing.
+- Replaced with a first-party "Cracking the Java Coding Interview" video: choosing-the-right-collection (the workbook pick's insertion-cost claims contradict the stated costs) and sorting-with-comparator (the workbook pick never covers `Comparator.comparing`, `thenComparing`, `reversed` or `nullsFirst`).
+- stacks-and-queues has no workbook video and stays absent with the 2026-10-14 reason.
+- Videos are optional and are not counted by the T14 topic budgets. Watched in full on the delivery schedule's days (`course-schedule.md`), they would add 41.9 minutes to F25 (3.5 spare) and 1.9 minutes to F26 (4 spare); the overflow is escalated in the sweep report rather than trimmed.
