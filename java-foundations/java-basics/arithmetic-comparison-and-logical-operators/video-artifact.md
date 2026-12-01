@@ -4,7 +4,7 @@ channel: Caleb Curry
 url: https://www.youtube.com/watch?v=avt4GQQ2z74
 runtimeMinutes: 7.6
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - The greater-than operator restricting access by age, with the result always true or false (2:38 to 3:00 and 3:45 to 4:05)
   - The comparison operators ==, !=, <, >, <= and >=, with the equals sign written after the angle bracket (2:59 to 3:45)
@@ -48,7 +48,7 @@ rejected:
 # Video: Comparison and Logical Operators
 
 Caleb Curry, Java Programming Tutorial part 20, 7:35 (455 s), https://www.youtube.com/watch?v=avt4GQQ2z74.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

@@ -4,7 +4,7 @@ channel: Amit Thinks
 url: https://www.youtube.com/watch?v=Eh9-txew5r8
 runtimeMinutes: 3.6
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - Downloading the JDK 25 Windows installer from Oracle's Java downloads page (0:06 to 0:47)
   - Running the installer with the default location under C:\Program Files (0:59 to 1:50)
@@ -43,7 +43,7 @@ rejected:
 # Video: How to Install Java JDK 25 on Windows 11
 
 Amit Thinks, 3:33 (213 s), https://www.youtube.com/watch?v=Eh9-txew5r8.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

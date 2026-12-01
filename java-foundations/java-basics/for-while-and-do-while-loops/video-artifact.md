@@ -4,7 +4,7 @@ channel: LinkedIn Learning
 url: https://www.youtube.com/watch?v=Ra9feLehKwA
 runtimeMinutes: 5.5
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - A while loop that checks its condition first, traced from x = 3 down to 0 with a flow diagram (0:13 to 2:06)
   - A do-while loop that runs its body before checking the condition, traced the same way (2:08 to 3:24)
@@ -43,7 +43,7 @@ rejected:
 # Video: Java Tutorial - LOOPS: while, do-while, and for
 
 LinkedIn Learning, 5:29 (329 s), https://www.youtube.com/watch?v=Ra9feLehKwA.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
