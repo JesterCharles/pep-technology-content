@@ -4,7 +4,7 @@ channel: "Cross Join"
 url: https://www.youtube.com/watch?v=V59DSCqvE2M
 runtimeMinutes: 4.6
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "Why constraints exist (0:04)"
   - "CHECK (1:02)"

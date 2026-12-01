@@ -4,7 +4,7 @@ channel: "CockroachDB"
 url: https://www.youtube.com/watch?v=5kiMg7GXAsY
 runtimeMinutes: 3.9
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "An example schema (0:21)"
   - "What a primary key is (0:32)"
