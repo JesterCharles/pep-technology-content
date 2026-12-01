@@ -110,9 +110,9 @@ def test_uses_fixture(room):
 ```
 
 ```
-@pytest.mark.parametrize("taken, left", [(3, 7), (10, 0)])
-def test_left(taken, left):
-    assert seats_left(10, taken) == left
+# seats_left(10, taken) must give:
+#   taken 3  -> 7 left
+#   taken 10 -> 0 left
 ```
 
 |  |  |
@@ -178,4 +178,4 @@ Coding activity: complete test_seats.py with one plain assert, pytest.raises(Val
 
 ### mcq
 
-Apply question: which test checks seats_left(10, taken) for several inputs without repeating code, reporting each case separately? Options: @pytest.mark.parametrize("taken, left", [(3, 7), (10, 0)]) on def test_left(taken, left) asserting seats_left(10, taken) == left (correct: one function, run once per tuple); the same decorator on def test_left() with no parameters (pytest reports an error: the function uses no argument named taken); one test with assert ... and ... (a single test, so the first failing case hides the second); @pytest.fixture on the test function (a fixture provides setup values; it does not run a test per case). Retry: with pytest.raises(ValueError): seats_left(10, -1) passes only if ValueError is raised. Comparing the result to ValueError compares a number with a class; try/except/pass also passes when nothing is raised; raises is not a built-in name.
+Apply question: which test checks seats_left(10, taken) for several inputs without repeating code, reporting each case separately? Options: @pytest.mark.parametrize("taken, left", [(3, 7), (10, 0)]) on def test_left(taken, left) asserting seats_left(10, taken) == left (correct: one function, run once per tuple); the same decorator on def test_left() with no parameters (pytest reports an error: the function uses no argument named taken); one test with assert ... and ... (a single test, so the first failing case hides the second); @pytest.fixture on the test function (a fixture provides setup values; it does not run a test per case). Retry: for seats_left(20, taken) == left with taken 5 and 20, @pytest.mark.parametrize("taken, left", [(5, 15), (20, 0)]) on test_big(taken, left) runs once per tuple and reports each case; one assert ... and ... stops at the first failing case; a fixture provides setup and does not run one test per case; the decorator on test_big() with no parameters makes pytest report an error.
