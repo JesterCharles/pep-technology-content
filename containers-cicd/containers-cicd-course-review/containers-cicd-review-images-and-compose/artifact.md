@@ -8,11 +8,13 @@
 
 ## Teaching
 
-### Activity 1 of 3: Fix the API image
+### Fix a slow, oversized API Dockerfile
 
-This page wraps up Containers and Compose with new scenarios that mix its topics, all on the shop stack: a Spring Boot API and its PostgreSQL database. Answer from memory first; every option explains itself after you check.
+These scenarios mix the Containers and Compose topics on the shop stack: a Spring Boot API and its PostgreSQL database.
 
-A teammate wrote the API's first Dockerfile:
+Revisit: Image layers and build caching; Multi-stage builds.
+
+A teammate opens a pull request with the API's first Dockerfile:
 
 ```
 FROM eclipse-temurin:25-jdk
@@ -24,7 +26,9 @@ ENTRYPOINT ["java", "-jar", "target/shop.jar"]
 
 It works, but it has two problems. Every edit to one Java file downloads all the Maven dependencies again, and the image ships the JDK and the source along with the jar.
 
-### Activity 2 of 3: Connect the API to its database
+### Fix an API that cannot reach its database
+
+Revisit: Service-name networking; depends_on with health checks; Debugging with logs and exec.
 
 With the image fixed, the teammate starts the stack with `docker compose up -d`. This is `compose.yaml`:
 
@@ -56,7 +60,11 @@ volumes:
 
 `docker compose ps -a` lists the api container as `Exited (1)`, and `docker compose logs api` ends with `Connection to localhost:15432 refused`. From the teammate's laptop, `psql` connects to `localhost` port 15432 without trouble.
 
-### Activity 3 of 3: Predict who can connect and what survives
+Interviewers often hand you a compose file like this and ask why the API cannot connect.
+
+### Predict who can connect and what data survives
+
+Revisit: Ports, volumes and environment variables; Compose: the Spring Boot service and its database.
 
 The stack now runs with the fixed file on a current Docker Engine (release 28 or later). api publishes `127.0.0.1:8080:8080`, db publishes `127.0.0.1:15432:5432`, and db keeps its data in the named volume `pgdata`. The teammate adds three orders through the API, then:
 
@@ -81,7 +89,7 @@ Another hint Hint 2 of 2 for Activity 1
 
 Where to act: The final stage of each option: its `FROM` line and its `COPY --from` line.
 
-Next step: List what that stage starts from and exactly which paths it copies out of the build stage, then compare the list with "a Java runtime and the jar".
+Next step: List what that stage starts from and exactly which paths it copies out of the build stage, then compare the list with what the running app needs: a Java runtime and the jar.
 
 Where to act: The host and port in `SPRING_DATASOURCE_URL`, read from inside the api container.
 
@@ -121,7 +129,7 @@ docker compose down                        # keeps named volumes
 docker compose down -v                     # also deletes them
 ```
 
-Claims on this page were checked against these official sources, retrieved 2026-11-19. Outputs are shortened examples, not captured from a running stack.
+Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026. Outputs are shortened examples, not captured from a running stack.
 
 - Docker Docs: Build cache invalidation: a changed step invalidates every later step
 - Docker Docs: Optimize cache usage: copy dependency files and install before the rest of the source; .dockerignore
@@ -139,11 +147,11 @@ Claims on this page were checked against these official sources, retrieved 2026-
 
 ### mcq
 
-Question: Which Dockerfile fixes both problems?. Option A: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app /app ENTRYPOINT ["java", "-jar", "target/shop.jar"] - Not quite. The build stage keeps the download cached, but COPY --from=build /app /app copies the whole build folder, so the source and the Maven wrapper files ship with the jar. Copy only the jar. Option B: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Correct. The build stage copies only the dependency files before dependency:go-offline, so a source-only edit first changes COPY src ./src and the download stays CACHED. The last stage starts from the JRE and copies only the jar, leaving the JDK, the Maven cache and the source behind. Option C: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY . . RUN ./mvnw -q dependency:go-offline RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. The final stage is right, but COPY . . comes before the download. Editing any source file changes that step, which invalidates it and every later step, so the dependencies download again. Option D: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jdk WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. The cache and the copy are right, but the last stage is the image, and it starts from the JDK, so the compiler and tools still ship. Start the last stage from eclipse-temurin:25-jre. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which Dockerfile fixes both problems?. Option A: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app /app ENTRYPOINT ["java", "-jar", "target/shop.jar"] - Not quite. COPY --from=build /app /app copies the whole build folder, so the source and the Maven wrapper files ship with the jar. Option B: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Correct. The build stage copies only the dependency files before dependency:go-offline, so a source-only edit first changes COPY src ./src and the download stays CACHED. The last stage starts from the JRE and copies only the jar, leaving the JDK, the Maven cache and the source behind. Option C: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY . . RUN ./mvnw -q dependency:go-offline RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. COPY . . comes before the download. Editing any source file changes that step, which invalidates it and every later step, so the dependencies download again. Option D: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jdk WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. The last stage is the image, and it starts from the JDK, so the compiler and tools still ship with the app. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### mcq
 
-Question: Which change lets the API connect on every start?. Option A: Keep jdbc:postgresql://localhost:15432/shop, since psql reaches it from the laptop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. Inside the api container, localhost is the api container itself, and nothing listens there on 15432. The laptop reaches 15432 only because Compose publishes that port on the host. Option B: Use jdbc:postgresql://db:15432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. db is the right name, but 15432 is the host port that Compose publishes for your laptop. On the Compose network, PostgreSQL listens on its container port, 5432. Option C: Use jdbc:postgresql://db:5432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Correct. Services reach each other by service name and container port, so the URL names db:5432. The healthcheck passes once PostgreSQL accepts connections, and condition: service_healthy makes Compose wait for that before it starts api. Option D: Use jdbc:postgresql://db:5432/shop and keep depends_on: - db as it is. - Not quite. The URL is right, but a plain depends_on only waits until the db container is running. PostgreSQL can still be initialising when the API connects, so on some starts the API hits a refused connection and exits. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which change lets the API connect on every start?. Option A: Keep jdbc:postgresql://localhost:15432/shop, since psql reaches it from the laptop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. Inside the api container, localhost is the api container itself, and nothing listens there on 15432. The laptop reaches 15432 only because Compose publishes that port on the host. Option B: Use jdbc:postgresql://db:15432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. 15432 is the host port that Compose publishes for your laptop. Other containers on the Compose network use the container port instead. Option C: Use jdbc:postgresql://db:5432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Correct. Services reach each other by service name and container port, so the URL names db:5432. The healthcheck passes once PostgreSQL accepts connections, and condition: service_healthy makes Compose wait for that before it starts api. Option D: Use jdbc:postgresql://db:5432/shop and keep depends_on: - db as it is. - Not quite. A plain depends_on only waits until the db container is running. PostgreSQL can still be initialising when the API connects, so on some starts the API hits a refused connection and exits. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 
