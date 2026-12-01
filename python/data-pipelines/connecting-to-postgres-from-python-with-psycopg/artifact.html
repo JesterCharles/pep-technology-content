@@ -626,7 +626,7 @@ with psycopg.connect(conninfo) as conn:
         if (/^[A-Za-z_]\w*$/.test(second) && second !== 'customer') { const a2 = assigned(second); if (a2 && a2.line) second = a2.line; }
         let sqlText = null, fmt = false;
         /* Judge every execute call on its own: a call whose first argument is not a run of plain literals and that formats a value into the SQL is injection. */
-        for (const m of flat.matchAll(/execute\s*\(/g)) { const a = callArgs(flat, m.index + m[0].length - 1); const call = a === null ? flat.slice(m.index) : 'execute(' + a + ')'; if (litRun(a === null ? '' : splitTop(a)[0]) === null && /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(call)) fmt = true; }
+        let fmtK = -1, k = -1; for (const m of flat.matchAll(/execute\s*\(/g)) { k++; const a = callArgs(flat, m.index + m[0].length - 1); const call = a === null ? flat.slice(m.index) : 'execute(' + a + ')'; if (litRun(a === null ? '' : splitTop(a)[0]) === null && /^(?:execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+)/.test(call)) { if (!fmt) fmtK = k; fmt = true; } }
         if (/^[A-Za-z_]\w*$/.test(first)) {
           const a1 = assigned(first);
           const joined = !a1 ? null : a1.text === undefined ? litRun(((a1.line || '') + ' ' + (a1.after || '')).trim()) : (/^\+/.test(a1.tail) && litRun(a1.tail.slice(1)) !== null ? a1.text + litRun(a1.tail.slice(1)) : null);
@@ -645,7 +645,7 @@ with psycopg.connect(conninfo) as conn:
           }
         } else if (lit(first) !== null) sqlText = lit(first);
         else if (litRun(first) !== null) sqlText = litRun(first);
-        if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
+        if (fmt && fmtK >= 0) { let n = -1, ln = 0; c.split('\n').some((l, i) => { n += (l.match(/execute\s*\(/g) || []).length; if (n >= fmtK) { ln = i + 1; return true; } return false; }); T.problems.push({ kind: 'error', line: ln, msg: 'This builds the SQL by formatting the value into it, which invites injection.' }); } else if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
         if ((sqlText === null || !second) && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);
         if (sqlText !== null && second && !fmt) {
