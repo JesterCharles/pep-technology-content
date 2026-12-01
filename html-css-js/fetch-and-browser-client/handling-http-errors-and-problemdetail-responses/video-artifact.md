@@ -15,13 +15,13 @@ gaps:
   - "o3: choosing the learner-facing message for a 4xx or 5xx response is not covered"
 cautions:
   - Amichai Mantinband, published 2024-03-11; the video builds its API in ASP.NET, and the assigned segment stops at 6:58, where the .NET implementation begins
-  - The 2026-11-09 curation passed over this video because it builds the response in ASP.NET; the assigned segment is the server-neutral description of the format
+  - At 5:48 it says instance points to the object you are working on; RFC 9457 defines instance as a URI reference that identifies this occurrence of the problem, not the resource the request acted on. The page reads type, title, status and detail
   - The segment includes a plug for the creator's paid courses (3:35 to 4:18)
   - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end
 alternates:
   - title: Your API Errors Suck (Here’s How to Fix Them) (CodeOpinion)
     url: https://www.youtube.com/watch?v=XXagEUbrIc8
-    reason: 8:16, about a year old per the YouTube search listing. Problem details from the API designer's side; captions not reviewed
+    reason: 8:16, about a year old according to YouTube's search listing. Problem details from the API designer's side; captions not reviewed
 rejected:
   - title: Your REST API Errors Are Wrong. Problem Details Will Fix This (Milan Jovanović)
     url: https://www.youtube.com/watch?v=eN4GX5WW87s
@@ -56,13 +56,13 @@ Per the chapter markers on its YouTube watch page, its description and its capti
 ## Cautions
 
 - Amichai Mantinband, published 2024-03-11; the video builds its API in ASP.NET, and the assigned segment stops at 6:58, where the .NET implementation begins.
-- The 2026-11-09 curation passed over this video because it builds the response in ASP.NET; the assigned segment is the server-neutral description of the format.
+- At 5:48 it says instance points to the object you are working on; RFC 9457 defines instance as a URI reference that identifies this occurrence of the problem, not the resource the request acted on. The page reads type, title, status and detail.
 - The segment includes a plug for the creator's paid courses (3:35 to 4:18).
 - Fit was judged from the chapter markers on the YouTube watch page (YouTube generates some of these automatically, so they need not appear in the description) and from the caption track; the video was not watched end to end.
 
 ## Alternates
 
-- CodeOpinion, "Your API Errors Suck (Here’s How to Fix Them)", https://www.youtube.com/watch?v=XXagEUbrIc8: 8:16, about a year old per the YouTube search listing. Problem details from the API designer's side; captions not reviewed.
+- CodeOpinion, "Your API Errors Suck (Here’s How to Fix Them)", https://www.youtube.com/watch?v=XXagEUbrIc8: 8:16, about a year old according to YouTube's search listing. Problem details from the API designer's side; captions not reviewed.
 
 ## Rejected
 
