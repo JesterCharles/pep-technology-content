@@ -145,11 +145,9 @@ Next step: Options go before the image name; everything after it is the command 
 
 Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 with nginx:alpine and alpine images. Output is simulated and shortened where marked. Whether another machine can really connect also depends on its network and the host firewall.
 
-- Docker Docs: Publishing and exposing ports
 - Docker Docs: Port publishing and mapping (publishing is insecure by default; 127.0.0.1)
 - Docker Docs: Volumes (a volume outlives its container)
 - Docker Docs: Bind mounts
-- Docker Docs: Overriding container defaults (-e, --env-file)
 - Docker CLI reference: docker container run (-p, -v, -e, --env-file)
 
 ## Static interaction alternatives
