@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Folders sit inside folders, like a tree: the folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
+The folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
 
 | Command | What it shows |
 | --- | --- |
@@ -29,22 +29,22 @@ $ ls
 
 A path tells the shell how to reach a folder, with `/` between folder names. How it starts decides where it begins.
 
-| Path type | Starts with | Example: reach `pep` |
+| Path type | Starts with | Example: reach `notes` |
 | --- | --- | --- |
-| Absolute | `/` (the top folder) | `/home/ana/projects/pep` |
-| Relative | a name (where you are) | `projects/pep` from `/home/ana` |
-| Home | `~` (your home folder) | `~/projects/pep` |
-| Parent | `..` (one folder up) | `../projects/pep` from `/home/ana/notes` |
+| Absolute | `/` (the top folder) | `/home/ana/notes` |
+| Relative | a name (where you are) | `notes` from `/home/ana` |
+| Home | `~` (your home folder) | `~/notes` |
+| Parent | `..` (one folder up) | `../notes` from `~/projects` |
 
-`ls` plus a path lists that folder without moving you.
+A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
 
-Example: from `/home/ana`, list `notes` two ways.
+Example: from `/home/ana`, list `projects` two ways.
 
 ```
-$ ls notes
-today.md
-$ ls ~/notes
-today.md
+$ ls projects
+pep
+$ ls ~/projects
+pep
 ```
 
 `cd` (change directory) plus a path moves you there. `cd ..` goes up one folder; `cd ~`, or `cd` alone, goes home.
@@ -62,7 +62,9 @@ $ pwd
 $ cd ~
 ```
 
-Ana is in the team project, `/home/ana/projects/pep`, and wants to open her notes folder, `/home/ana/notes`. The folder tree shows both.
+Ana is in the team project, `/home/ana/projects/pep`. Her teammate Sam's home folder sits beside hers in `/home`.
+
+Any path type works if it starts in the right place. `~` is always your own home folder.
 
 ## Model
 
@@ -70,15 +72,19 @@ Ana's folders (simulated)
 
 - / (the top folder)
     - ├── home/
-          - │ └── ana/ ~ home
-                  - │ ├── .profile
-                  - │ ├── class notes/
-                            - │ │ └── lesson.txt
-                  - │ ├── notes/
-                            - │ │ └── today.md
-                  - │ └── projects/
-                            - │ └── pep/ (the team project, /home/ana/projects/pep)
-                                        - │ └── README.md
+          - │ ├── ana/ ~ home
+                  - │ │ ├── .profile
+                  - │ │ ├── class notes/
+                            - │ │ │ └── lesson.txt
+                  - │ │ ├── notes/
+                            - │ │ │ └── today.md
+                  - │ │ └── projects/
+                            - │ │ └── pep/ (the team project, /home/ana/projects/pep)
+                                        - │ │ └── README.md
+          - │ └── sam/ (Sam's home folder, /home/sam)
+                  - │ └── notes/
+                            - │ ├── .todo
+                            - │ └── standup.md
     - └── tmp/
 
 Current folder
@@ -99,11 +105,13 @@ highlighted you are here · outlined last path read
 
 ## Cheat sheet
 
-Hidden names start with a dot. Which `ls` option from the teaching adds them to the listing?
+Work in the practice terminal, in the folder you are in. If no name starting with a dot appears, `ls` did not get the option: type it as a separate word, with a space before the dash.
 
 In the folder tree, find the folder between `ana` and `pep`. A relative path starts where you are; a `~` path starts at home.
 
 Use one `cd` per move, and `pwd` whenever you are unsure. Before each move, find your folder in the tree: is the target inside it (use its name), above it (`..`) or somewhere else (start at `/`)?
+
+Find `pep` and `sam` in the folder tree. Count the folders up from `pep` to the folder that holds `sam`, or start the path at the top folder instead.
 
 |  |  |
 | --- | --- |
@@ -134,7 +142,7 @@ Not confirmed by these sources: the exact wording of the "too many arguments" er
 
 ### predict
 
-Question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. The terminal does not follow other programs.
+Question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. A terminal window opened on its own usually starts in your home folder, whatever program you used last.
 
 ### terminal
 
@@ -148,6 +156,6 @@ Terminal activity: from /home/ana, list the pep folder twice. Relative path, whi
 
 Terminal activity: make three moves in any order. Into the folder with a space: cd "class notes" or cd class\ notes (quote or escape the space; cd class notes fails because cd receives two words). Up one folder: cd .. . To /tmp with an absolute path: cd /tmp. Check where you are with pwd after each move.
 
-### mcq
+### terminal
 
-Apply question: you are in /home/ana/projects/pep. Which command takes you to /home/ana/notes? Options: cd ../notes (one .. only reaches projects, which has no notes folder); cd ~/projects/notes (there is no notes folder inside projects); cd /notes (a leading / starts at the top folder, and there is no /notes); cd ../../notes (correct: climbs pep to projects to ana, then enters notes). cd ~/notes and cd /home/ana/notes also work from anywhere. Retry as routes: pep to projects to ana to notes is the working route.
+Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with any working path, for example cd /home/sam/notes (absolute) or cd ../../../sam/notes (relative: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. Then list the folder with ls -a: .  ..  .todo  standup.md.
