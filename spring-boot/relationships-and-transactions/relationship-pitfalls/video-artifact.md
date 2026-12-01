@@ -22,7 +22,7 @@ cautions:
 alternates:
   - title: Why you should avoid CascadeType.REMOVE for to-many associations and what to do instead (Thorben Janssen)
     url: https://www.youtube.com/watch?v=GFy8dJNCRcY
-    reason: "8:46, 2017. Screened 2026-12-01: live, public and embeddable; per its description, why REMOVE and ALL cause issues on to-many associations and should be used only for to-one relationships, and what to do instead (o1); the Hibernate 5 era, before jakarta.persistence"
+    reason: "8:46, 2017. Screened 2026-12-01: live, public and embeddable; per its description, why REMOVE and ALL cause issues on to-many associations and should be used only for to-one relationships, and what to do instead (o1); the Hibernate 5 era, before jakarta.persistence; this is the author's advice, stricter than Jakarta Persistence, which allows cascade remove on one-to-many; the page's ALL with orphanRemoval on a small parent-child collection is fine (see the cautions)"
   - title: "JPA orphanRemoval vs CascadeType.REMOVE, Measured | Data with JPA & Hibernate Unit 11 (Learn Programming With Vivek)"
     url: https://www.youtube.com/watch?v=M2bioUK0RoM
     reason: "6:07, 2026. Cascade types and orphanRemoval run against H2, per its description (o1); a new channel with very few views, written as a dense narrated trace rather than a beginner explanation"
@@ -41,7 +41,7 @@ Per its description:
 - Pitfalls of many-to-one and one-to-many mappings and the best practices that avoid them.
 - Cascade remove on to-many associations: its accompanying post, linked from the description, has the section "Think twice before using CascadeType.Remove", so the video probably discusses it, but its description does not say so; unconfirmed.
 
-It probably matches part of objective o1; this is unconfirmed.
+It probably matches part of objective o1; this is unconfirmed. It stays the primary video because its accompanying post weighs cascade remove by collection size, as the page does; the dedicated alternate below advises against cascade remove on every to-many association, which is stricter than the page and the specification.
 
 ## Gaps against the objectives
 
@@ -60,7 +60,7 @@ It probably matches part of objective o1; this is unconfirmed.
 
 ## Alternates
 
-- Thorben Janssen, "Why you should avoid CascadeType.REMOVE for to-many associations and what to do instead", https://www.youtube.com/watch?v=GFy8dJNCRcY, 8:46 (526 s), 2017. Screened 2026-12-01: live, public and embeddable. Per its description, why `REMOVE` and `ALL` cause issues on to-many associations and should be used only for to-one relationships, and what to do instead (o1); the Hibernate 5 era, before `jakarta.persistence`.
+- Thorben Janssen, "Why you should avoid CascadeType.REMOVE for to-many associations and what to do instead", https://www.youtube.com/watch?v=GFy8dJNCRcY, 8:46 (526 s), 2017. Screened 2026-12-01: live, public and embeddable. Per its description, why `REMOVE` and `ALL` cause issues on to-many associations and should be used only for to-one relationships, and what to do instead (o1); the Hibernate 5 era, before `jakarta.persistence`; this is the author's advice, stricter than Jakarta Persistence, which allows cascade remove on one-to-many; the page's ALL with orphanRemoval on a small parent-child collection is fine (see the cautions).
 - Learn Programming With Vivek, "JPA orphanRemoval vs CascadeType.REMOVE, Measured | Data with JPA & Hibernate Unit 11", https://www.youtube.com/watch?v=M2bioUK0RoM, 6:07 (367 s), 2026. Cascade types and `orphanRemoval` run against H2, per its description (o1); a new channel with very few views, written as a dense narrated trace rather than a beginner explanation.
 
 ## Rejected

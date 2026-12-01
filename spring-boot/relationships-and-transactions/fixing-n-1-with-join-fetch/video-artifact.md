@@ -47,7 +47,7 @@ It matches objective o2 and the `JOIN FETCH` half of o1.
 ## Gaps against the objectives
 
 - o1: `@EntityGraph` is not covered up to 5:23 and not named in its chapters or description.
-- o3: when a paged collection `JOIN FETCH` runs in the database or in memory with Hibernate 7.4, and the batch-query alternative, are not covered.
+- o3: when a paged collection `JOIN FETCH` runs in the database or in memory with Hibernate 7.4, and the batch-query alternative, are not covered up to 5:23 and not named in its chapters or description.
 
 ## Cautions
 
