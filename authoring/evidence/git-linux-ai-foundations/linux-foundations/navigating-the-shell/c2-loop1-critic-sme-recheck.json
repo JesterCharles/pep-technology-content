@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), loop1 recheck of the C2 pilot re-authoring",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+  "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+  "artifactHashes": {
+    "artifact.html": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+    "artifact.gift": "dde92816b8ccf83f629c5df16f8f3ff23e4a9e4b63582040f971451253e5e37a",
+    "video-artifact.md": "03c11230d2251c863f28063b87fa706bedcaaf8cefd1c8b83e0378ce88e76195"
+  },
+  "findings": [
+    {
+      "id": "C2S-L1-01",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, ls option loop (v==='--all' / v==='--almost-all' / /^-[aA]+$/ branch) and names=['.','..'].concat(names) when all"
+      },
+      "claim": "Simulator fidelity (contract §5: never show output the real tool would not show): when both -a and -A are given, GNU ls uses the last one, but the page lets -a win whenever it appears. Real coreutils 9.4: `ls -aA`, `ls -a -A` and `ls -a --almost-all` print '.profile  'class notes'  notes  projects' with no . and ..; `ls -Aa` prints . and ... The page prints '.  ..  .profile ...' for all four, and the feedback says '`ls -aA` showed the hidden .profile, plus . (this folder) and .. (the folder above).' The goal tick is right either way (hidden names are listed); only the printed output and the sentence about it are false, and only for an uncommon combined form, so low.",
+      "evidence": [
+        {
+          "url": "WSL Ubuntu, GNU bash 5.2.21, GNU coreutils 9.4, mirror of Ana's home in a throwaway mktemp -d /tmp dir, via script(1) for a tty (scratch-sme/real.sh, real-out.txt)",
+          "section": "ls -aA; ls -a -A; ls -Aa; ls -a --almost-all",
+          "retrievedAt": "2026-12-01T20:12:31Z"
+        },
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/Which-files-are-listed.html",
+          "section": "10.1.1 Which files are listed: -a/--all, -A/--almost-all (as retrieved by the first SME review at 2026-12-01T18:59:44Z, page sha256 d9bcc4b491ba0c30f37d775e08663b693dc4d6e16bb66f86f5847a865e0dbab4; a live re-fetch at 2026-12-01T20:08-20:12Z returned HTTP 403 / connection reset from www.gnu.org manual pages, so the behaviour is established on the real tool)",
+          "retrievedAt": "2026-12-01T20:10:08Z"
+        },
+        {
+          "url": "file: scratch-sme/probe2-out.txt (headless Chromium, page's own TOPIC.run)",
+          "section": "A3 'ls -aA', 'ls -a -A'",
+          "retrievedAt": "2026-12-01T20:05:00Z"
+        }
+      ],
+      "recommendation": "Let the last of -a/-A/--all/--almost-all win: in the option loop process characters in order, with 'a' or --all setting all=true, almost=false and 'A' or --almost-all setting almost=true, all=false. Keep the goal tick for either. Add ls -aA (no . and ..) and ls -Aa (with . and ..) to the probe list.",
+      "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936"
+    },
+    {
+      "id": "C2S-L1-02",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, step===3 kind==='lsa' branch (g.lsa=1 before the !here message); #activity-3 .goals li[data-goal=lsa]"
+      },
+      "claim": "F5 (status and message agree): after `ls -a ..`, `ls -a /tmp` or `ls -A /tmp` in activity 3, the checklist row 'See the hidden names with ls -a' turns Done (and with pwd the panel adds 'All done.'), while the feedback for that same line ends 'The task asks about the folder you are in.' The learner cannot tell whether the run counted. Keeping the credit was a reconciled decision (known checker limit), and the sentence itself is true; the mismatch between them is new in loop 1.",
+      "evidence": [
+        {
+          "url": "file: scratch-sme/probe2-out.txt (headless Chromium, page's own TOPIC.run)",
+          "section": "A3 'ls -a ..' -> goals lsa:Done, fb 'That listed /home with -a ... The task asks about the folder you are in.'; A3 'ls -a /tmp','pwd' -> All done.",
+          "retrievedAt": "2026-12-01T20:05:00Z"
+        }
+      ],
+      "recommendation": "Keep the credit and make the sentence agree with the tick, e.g. 'That listed ' + C(res.dest) + ' with ' + C(flag) + ': ' + C('.') + ' is that folder and ' + C('..') + ' the folder above it. Run it with no path to see the hidden names in your own folder too.' Or, if the reconciler prefers, leave the tick off for a different folder; either way the two must not disagree.",
+      "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-NTS-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "TOPIC.run now has why(): a failed path gets 'Nothing changed.' / 'You stay in <cwd>.' plus one next step chosen by path shape, all built with C(), never the finished command, and no colour reference ('grey line' is gone). Probed in headless Chromium (scratch-sme/probe2-out.txt): ls /projects/pep and ls /pep and cd /notes -> shape (a) 'A path that starts with / is read from the top folder. To start where you are, begin with a folder name; to start at home, begin with ~.'; cd tmp, cd ../tmp, cd home -> shape (b) '... sits directly under the top folder, so start the path with /.' (true for all three); ls pep, ls ../projects/pep -> shape (c) '... is not directly inside <dir>. Find the folder that holds it'; cd \"~/notes\", cd \"~/class notes\", cd \"~\"/notes, ls \"~/projects/pep\" -> shape (d) 'Inside quotes, ~ is an ordinary character...' (matches Bash Tilde Expansion: only an unquoted tilde expands; real bash 5.2.21 prints 'cd: ~/notes: No such file or directory' for all three); ls ~/pep, ls ~/nope, cd /TMP, cd class -> shape (e) spelling/tree check; cd notes/today.md, ls notes/today.md/, ls projects/pep/README.md/x -> shape (f) file note. Every error line matches real bash 5.2.21 / coreuti"
+      },
+      {
+        "findingId": "C2S-NTS-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "pwd -P, pwd foo, cd - and ls notes projects now give 'That was not run here, so nothing changed.' instead of 'Command run.'. ls class notes, ls -a class notes and ls ~/class notes now get the space explanation with a correct suggestion (ls \"class notes\", ls ~/\"class notes\" with ~ kept outside the quotes). 'Command run.' now appears only after lines that really ran (ls notes/today.md, pwd in activity 5)."
+      },
+      {
+        "findingId": "C2S-NTS-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "ls --all prints '.  ..  .profile  'class notes'  notes  projects' and ticks the goal with 'ls --all showed the hidden .profile, plus . and ..'; ls --almost-all ticks it with the -A text. The -l message now fires only for short clusters (ls -la, ls -al, ls -a -l); ls --al and ls -a -1 get 'Only the -a and -A options of ls work here.' with an honest 'not available' log line (real ls 9.4 calls --al ambiguous; reporting it unsupported is acceptable). See new finding C2S-L1-01 for a remaining -a/-A precedence slip."
+      },
+      {
+        "findingId": "C2S-NTS-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "No o('h',...) calls remain and the '.log .h' rule is gone; after cd tmp the log holds only '[c] cd tmp' and '[e] bash: cd: tmp: No such file or directory', and document.querySelectorAll('.log .h').length is 0. Across 80 probes the log contains only c (echo), o (output), e (real-tool errors) and w ('not available in this practice terminal' / unclosed quote) lines; every explanation is in the feedback panel."
+      },
+      {
+        "findingId": "C2S-NTS-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "Message half fixed as reconciled: ls -a .. -> 'That listed /home with -a: . is that folder and .. is the folder above it. The task asks about the folder you are in.' (true: real ls -a .. prints '.  ..  ana'); ls -A /tmp -> '/tmp is empty, so ls printed nothing. That listed /tmp with -A...'. The credit half was closed by decision (contract §5 rule 4 known limit) and still ticks the goal; that reasoning holds, but the tick now contradicts the new sentence, see new finding C2S-L1-02."
+      },
+      {
+        "findingId": "C2S-NTS-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "Cheat sheet note now reads 'Error wording, the order and spacing of ls output and how it quotes names with spaces vary between shells and systems'. Simulator spacing is unchanged; real ls 9.4 on a tty still adds the alignment space (' .   ..   .profile  'class notes'   notes   projects'), which the note now discloses."
+      },
+      {
+        "findingId": "C2S-NTS-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "Disclosure now says 'Partly checked against these live sources on 2026-12-01', matching sources.json checkedAt 2026-12-01T19:22:50Z and topic.json freshness.checkedAt 2026-12-01; adds 'GNU Coreutils manual: Formatting the file names' (https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html); the ls-quoting item left 'Not confirmed'. The two remaining unconfirmed items (exact 'too many arguments' wording, which folder a new terminal opens in) are still honestly labelled. sources.json records the 2026-12-01 retrievals (Bourne-Shell-Builtins, Quoting, Tilde-Expansion, Which-files-are-listed, CHANGES). Known pending, not counted here: sources.json reviewedSha256 (1cf29727...) still binds earlier bytes, not e839a678...."
+      },
+      {
+        "findingId": "C2S-NTS-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "TOPIC.predict.why.last is now 'A terminal window opened on its own usually starts in your home folder, whatever program you used last.' Hedged and true; confirmed in the rendered guess feedback (scratch-sme/apply-out.txt)."
+      },
+      {
+        "findingId": "C2S-NTS-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "e839a678f4dab9f340af0e1dbfcc0ad2e3c143e8df9c8abab5eee487128ae936",
+        "note": "split() builds the message from the typed words: cd class notes, cd ~/class notes, cd /home/ana/class notes, cd class notes/ name what was typed with a working suggestion; cd notes projects, cd /tmp class, cd ~ class and cd class notes from /tmp get 'cd takes one path, but the spaces gave it 2 words, so it did not move you. If a name has a space, put it in quotes.' No message names words the learner did not type. Real bash 5.2.21 prints 'cd: too many arguments' and stays put for all of these."
+      }
+    ]
+  }
+}

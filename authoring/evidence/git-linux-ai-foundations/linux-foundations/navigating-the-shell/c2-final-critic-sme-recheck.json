@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), final recheck of the C2 pilot re-authoring",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+  "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+  "artifactHashes": {
+    "artifact.html": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+    "artifact.gift": "dde92816b8ccf83f629c5df16f8f3ff23e4a9e4b63582040f971451253e5e37a",
+    "video-artifact.md": "03c11230d2251c863f28063b87fa706bedcaaf8cefd1c8b83e0378ce88e76195"
+  },
+  "findings": [
+    {
+      "id": "C2S-FIN-01",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, step===5: var leeNext=function(){return g.there&&g.list?' Last step: go back to your own home folder.':...}"
+      },
+      "claim": "This comes from the diff (C2E-L3-02 fix). leeNext ignores g.back, so after the task is complete any later successful cd away from home (other than into Lee's notes or home) still says the task's last step is outstanding while the panel says it is done. Probed: cd /home/lee/notes, ls -a, cd ~ (all three goals Done, topic complete), then cd .. -> feedback 'Moved to /home. Last step: go back to your own home folder. All done.' (F5: the message and the status disagree). Before the diff this read 'Moved to /home. Lee's notes are in /home/lee/notes. All done.' It occurs only after completion and changes no verdict or progress, so it is low. Every in-task message is true: before arriving 'Lee's notes are inside /home/lee.'; after arriving, e.g. cd .. -> 'Moved to /home/lee. List Lee's notes first: they are inside /home/lee.'; after listing, cd .. / cd / / cd ~/notes -> '... Last step: go back to your own home folder.'",
+      "evidence": [
+        {
+          "url": "local headless Chromium against final artifact.html (sha256 0f427a2a...), scratch-sme-final/probe.mjs, probe-out.txt",
+          "section": "first sequence: cd /home/lee/notes; ls -a; cd ~; cd ..",
+          "retrievedAt": "2026-12-01"
+        }
+      ],
+      "recommendation": "In leeNext, return '' (or ' Your task is done.') when g.back is set, e.g. return g.back?'':(g.there&&g.list?' Last step: ...':...). Not required for this release; it can be recorded with C2E-L3-04.",
+      "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-NTS-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "High, rechecked on the final bytes (scratch-sme-final/prior-out.txt). Failed paths get a next step built from the path shape, with no colour reference ('grey line' occurs 0 times): activity 3 'ls pep' -> 'Nothing changed. pep is not directly inside /home/ana. Find the folder that holds it in the folder tree, and start your path from where you are.'; 'ls /projects/pep' -> '... A path that starts with / is read from the top folder. To start where you are, begin with a folder name; to start at home, begin with ~.'; activity 4 'cd tmp' -> 'You stay in /home/ana. tmp is not inside /home/ana. It sits directly under the top folder, so start the path with /.' All true against bash 5.2.21."
+      },
+      {
+        "findingId": "C2S-NTS-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "cd -, pwd -P and ls notes projects log 'not available in this practice terminal' and the feedback says 'That was not run here, so nothing changed.' (NOTRUN); 'Command run.' is no longer paired with a not-run line."
+      },
+      {
+        "findingId": "C2S-NTS-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "ls --all ticks the goal with '. and ..' output and a true message; ls --almost-all ticks with the -A text. The -l message regex is now /^-[^-]*l/, so it no longer matches long options."
+      },
+      {
+        "findingId": "C2S-NTS-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "No o('h',...) calls remain and the probes found 0 '.log .h' lines; the log holds only echo, real output, real-tool errors and 'not available' lines."
+      },
+      {
+        "findingId": "C2S-NTS-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "'ls -a ..' in activity 2 prints '.  ..  ana  lee' and says 'That listed /home with -a: . is that folder and .. is the folder above it. Run it with no path to see the hidden names in your own folder too.' True. The credit half was closed by the loop-1 decision (known checker limit) and the message now agrees with the tick."
+      },
+      {
+        "findingId": "C2S-NTS-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "The cheat-sheet note still discloses that 'the order and spacing of ls output and how it quotes names with spaces vary'. The simulator spacing difference from a real tty was accepted as disclosed (loop-1 accept-modified)."
+      },
+      {
+        "findingId": "C2S-NTS-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "Sources section, now inside dialog#pep-quickref, reads 'Partly checked against these live sources on 2026-12-01', lists the six GNU Bash and Coreutils pages, including 'Formatting the file names', and still labels the 'too many arguments' wording and the first folder of a new terminal as not confirmed. Those two items are honestly labelled."
+      },
+      {
+        "findingId": "C2S-NTS-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "'The terminal does not follow other programs around' is gone. The hedged 'A terminal window opened on its own usually starts in your home folder ...' appears in the live feedback and the static alternative (2 occurrences)."
+      },
+      {
+        "findingId": "C2S-NTS-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "'cd class notes' names the typed words and suggests cd \"class notes\" or a backslash. 'cd notes projects' gets 'cd takes one path, but the spaces gave it 2 words, so it did not move you...'. No message names words the learner did not type."
+      },
+      {
+        "findingId": "C2S-L1-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "The last of the -a/-A options wins. 'ls -aA' prints '.profile  'class notes'  notes  projects' with no . and .., and 'ls -Aa' prints '.  ..  .profile ...'. This matches GNU coreutils 9.4."
+      },
+      {
+        "findingId": "C2S-L1-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "The tick and the message agree for 'ls -a ..' (see C2S-NTS-05); the message tells the learner to run it with no path."
+      },
+      {
+        "findingId": "C2S-L2-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "'laptop' occurs 0 times in artifact.html. The setting is the team's shared Linux machine, so two home folders under /home is plausible."
+      },
+      {
+        "findingId": "C2E-L2-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "Technical check only. The variants.mjs NEXT-STEP cases pass on the final bytes: cd ~/lee/notes says '~ is Ana's own home, /home/ana, and lee is not inside it. Lee's home sits beside hers, in /home.'; the one-.. -too-few route names where the steps reached; cd /lee/notes is told to name each folder from the top; and cd ~ then cd notes does not blame ~. Every one is true against bash 5.2.21."
+      },
+      {
+        "findingId": "C2S-L3-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "0f427a2ae1eb61c81c85a687eb01f490715b1f23d96b54904edf1ee6ec58c0db",
+        "note": "Medium, rechecked. 'cannot reach' and 'only helps for the way home' occur 0 times. Activity 5 teaching now reads 'Use an absolute or relative path. ~/notes will not do: it is Ana's own /home/ana/notes.' The hint ends '~ leads to Ana's home, not Lee's.' The activity 3 cell is '~ (your home folder)' and its prose is '~ is always your own home folder, /home/ana for Ana, whoever's folder you are in.' Each is true: ~ expands to HOME (/home/ana), and cd does not change HOME. None of them now claims a ~-based path cannot reach Lee's notes. cd ~/../lee/notes still works in real bash (WSL: lands in /home/lee/notes) and in the page's terminal, where it ticks there and list and then completes. scratch-sme-final/real-out.txt and probe-out.txt."
+      }
+    ]
+  }
+}

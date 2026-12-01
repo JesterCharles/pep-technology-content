@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first C2 review of the C2 pilot re-authoring",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+  "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe",
+  "artifactHashes": {
+    "artifact.html": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe",
+    "artifact.gift": "dde92816b8ccf83f629c5df16f8f3ff23e4a9e4b63582040f971451253e5e37a",
+    "video-artifact.md": "03c11230d2251c863f28063b87fa706bedcaaf8cefd1c8b83e0378ce88e76195"
+  },
+  "findings": [
+    {
+      "id": "C2S-NTS-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run: stopHint() and the fallback msg 'That command did not work, so nothing changed. The grey line under the error says why.' (#fb-3, #fb-4, #log-3, #log-4)"
+      },
+      "claim": "★ E1 fails for the topic's own core misconceptions: the error is translated but no next step is given. Probed in the page's terminal: activity 3 `ls pep` -> 'Stopped at \"pep\": there is nothing with that name in /home/ana.'; `ls /projects/pep` -> 'Stopped at \"projects\": there is nothing with that name in /.'; `ls ~/pep` -> same pattern; activity 4 `cd tmp` (relative route to /tmp) -> 'Stopped at \"tmp\": there is nothing with that name in /home/ana. You stay in /home/ana.'; `cd \"~/notes\"` (tilde inside quotes, a natural slip right after learning quotes) -> 'Stopped at \"~\" ...'. Every one of these ends with the same feedback, 'That command did not work, so nothing changed. The grey line under the error says why.' It says why but never what to do next, so a first-week learner who typed a leading / or a bare folder name gets no route back except opening the hint. The quoted-tilde case is also technically subtle: bash only expands an unquoted tilde, and nothing on the page says so. Only the unquoted-space case (`cd class notes`) has a real next step.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html",
+          "section": "3.5.2 Tilde Expansion: 'If a word begins with an unquoted tilde character...' (page sha256 67e545b301e1f9accf252b9558c6b1cb2e2d20b217bf0d40ddcd126abaa445ec)",
+          "retrievedAt": "2026-12-01T18:59:06Z"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html",
+          "section": "cd: 'Change the current working directory to directory.' (page sha256 db00db487e3090307949707c4880e7a1037479f3ef7ea80f7615b6a6fb28e98e)",
+          "retrievedAt": "2026-12-01T18:59:00Z"
+        },
+        {
+          "url": "file: scratch-sme/probe-out.txt (headless Chromium run of the page's own TOPIC.run)",
+          "section": "A3 'ls ~/pep', 'ls \"~/projects/pep\"'; A4 'cd tmp' (variants-stdout.txt), 'cd \"~/notes\"', 'cd /TMP'",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        }
+      ],
+      "recommendation": "Keep the real bash/ls error line, but replace the generic fallback feedback with a next step chosen by the failed path's shape (no answer given): path started with `/` and failed at the first part -> 'A leading / starts at the top folder. To start where you are, begin with a folder name; to start at home, begin with ~.'; relative path whose first part is missing from the current folder -> 'X is not directly in <cwd>. Find the folder that holds it in the tree and start the path there.'; first part is a literal `~` (quoted) -> 'Inside quotes ~ is just a character. Keep ~ outside the quotes: ~/\"name with space\".'; in activity 4 when the target name is tmp -> 'tmp is not inside <cwd>. A path that starts with / is read from the top folder.' Run the variant set again after the change.",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run: the o('w',...) branches for pwd with arguments, ls with several paths, and cd -<flag>; fallback 'Command run.'"
+      },
+      "claim": "F5 fails: the terminal says a line was not run while the feedback says it was. Probed: `cd -` -> log 'cd - is not available in this practice terminal.' and feedback 'Command run.'; `ls class notes` -> log 'ls: listing several paths at once is not available in this practice terminal.' and feedback 'Command run.'; `pwd foo` takes the same branch. The `ls class notes` case is the space misconception applied to ls (the learner has just seen 'class notes' quoted in the example output), and it gets neither the space explanation nor a next step.",
+      "evidence": [
+        {
+          "url": "file: scratch-sme/probe-out.txt",
+          "section": "A2 'ls class notes'; A4 'cd -'",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        }
+      ],
+      "recommendation": "Give every 'not available' branch a msg such as 'That was not run here, so nothing changed.' For ls with several path words where joining them with a space names an existing entry (e.g. 'class' + 'notes'), reuse the space explanation: 'The space split class notes into two words. Put the name in quotes or put a backslash before the space.'",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, ls branch: msg=/l/.test(bad)?'The long listing, -l, is not available...'"
+      },
+      "claim": "A correct answer gets a false reason (contract §5 rule 1 and 2). `ls --all` is the documented long form of `-a`, yet the page says 'The long listing, -l, is not available in this practice terminal.' The test /l/ matches the letter l inside 'all'; `ls --almost-all` (long form of -A) gets the same false reason. Reporting the long forms as unsupported is acceptable (they are uncommon for a first-week learner); blaming -l, which the learner did not type, is not.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/Which-files-are-listed.html",
+          "section": "10.1.1 Which files are listed: '-a' / '--all', '-A' / '--almost-all' (page sha256 d9bcc4b491ba0c30f37d775e08663b693dc4d6e16bb66f86f5847a865e0dbab4)",
+          "retrievedAt": "2026-12-01T18:59:44Z"
+        },
+        {
+          "url": "file: scratch-sme/probe-out.txt",
+          "section": "A2 'ls --all', 'ls --almost-all'",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        }
+      ],
+      "recommendation": "Accept `--all` and `--almost-all` as `-a` and `-A` (two lines in the option parser), or at least apply the -l message only to short-option clusters (/^-[^-]*l/) and otherwise say 'Only -a and -A work here.'",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-04",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#log-2, #log-3, #log-4 div.h lines ('Stopped at ...', 'The space split the name...', '\"today.md\" is a file; cd only enters folders...')"
+      },
+      "claim": "Simulator fidelity (contract §5, brief): the practice terminal prints teaching lines that bash never prints, inside the terminal log, marked only by grey text colour (computed rgb(90,97,110) vs error rgb(180,35,24); same font, no prefix). A screen reader reads them as terminal output, and a learner can expect 'Stopped at \"pep\"...' or 'You stay in /home/ana.' from a real terminal. The 'not available in this practice terminal' lines are honest; these are not marked at all.",
+      "evidence": [
+        {
+          "url": "file: scratch-sme/probe-out.txt",
+          "section": "computed styles of #log-4 > div after 'cd tmp'",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        },
+        {
+          "url": "WSL Ubuntu, GNU bash 5.2.21, GNU coreutils 9.4 (throwaway /tmp dir)",
+          "section": "real output of 'cd tmp', 'ls pep', 'ls /projects/pep', 'cd notes/today.md': error line only, no follow-up line",
+          "retrievedAt": "2026-12-01T19:00:30Z"
+        }
+      ],
+      "recommendation": "Move these explanations to the feedback panel (where they also satisfy C2S-NTS-01), or give each a visible text marker that is not colour only, e.g. a leading 'Note (practice terminal):', and keep the log to what bash and ls print.",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, step===2 kind==='lsa' message"
+      },
+      "claim": "False feedback for a wrong variant: `ls -a /tmp` prints '.  ..' but the feedback says 'ls -a showed the hidden .profile, plus . (this folder) and .. (the folder above).' and ticks 'See the hidden names'; `ls -a ..` (lists /home: '.  ..  ana') gets the same message. The terminal output is right; the sentence about it is not. Known checker limit at most, but the false sentence is cheap to fix.",
+      "evidence": [
+        {
+          "url": "file: scratch-sme/probe-out.txt",
+          "section": "A2 'ls -a /tmp'",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        }
+      ],
+      "recommendation": "Credit lsa only when the listed folder is the current folder (target.dest===before), and otherwise say 'That listed <dest>. The task asks for the folder you are in.'",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#activity-2 pre.ex and TOPIC.run ls output join('  ')"
+      },
+      "claim": "Output shape: on a terminal, GNU ls adds one alignment space before unquoted names whenever some name in the listing is quoted. Real output (bash 5.2.21, coreutils 9.4, tty, 80 columns): \"'class notes'   notes   projects\" and \" .   ..   .profile  'class notes'   notes   projects\". The page and simulator print \"'class notes'  notes  projects\" and \".  ..  .profile  'class notes'  notes  projects\". Spacing only; the names, order (C/C.UTF-8 locale) and quoting are right.",
+      "evidence": [
+        {
+          "url": "WSL Ubuntu, GNU bash 5.2.21, GNU coreutils 9.4, via script(1) for a tty",
+          "section": "ls; ls -a; ls -A in a mirror of Ana's home",
+          "retrievedAt": "2026-12-01T19:00:30Z"
+        }
+      ],
+      "recommendation": "Either reproduce the alignment space (prefix unquoted names with one space when any listed name is quoted) or add 'spacing' to the cheat-sheet note that already says ordering and quoting vary.",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#recap details.sources[data-pep-sources]"
+      },
+      "claim": "Sources disclosure is stale in two ways. (a) It lists 'GNU ls quoting a spaced name by default on a terminal' as not confirmed, but the cited Coreutils manual (ls invocation > Formatting the file names) states the default quoting style is shell-escape when the output is a terminal; the topic's own sources.json records the same. The label understates rather than overstates, so it is not dishonest, but it is wrong. (b) 'checked ... on 2026-10-12' matches neither topic.json freshness.checkedAt (2026-10-13) nor sources.json retrievedAt (2026-11-09). The other two unconfirmed items (exact 'too many arguments' wording, which folder a new terminal opens in) remain correctly labelled: the bash manual does not state the cd error text, and CHANGES (bash-4.4-beta2) says multiple directory arguments to cd being an error is a build-time option.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html",
+          "section": "10.1.6: 'the default value is shell-escape when the output is a terminal, and literal otherwise' (page sha256 cc7a3efb09bd0931f9c91fcf6724cf500a7a7bdfa8af78d82c5888245c9b5028)",
+          "retrievedAt": "2026-12-01T18:59:50Z"
+        },
+        {
+          "url": "https://tiswww.case.edu/php/chet/bash/CHANGES",
+          "section": "bash-4.4-beta2, New Features 3b: 'a new option settable in config-top.h that makes multiple directory arguments to cd a fatal error' (sha256 270856b93e0ed9bf088377165ca4db25fc1e6a68d6bd8ff2a4382ca15ab457fe)",
+          "retrievedAt": "2026-12-01T19:01:39Z"
+        }
+      ],
+      "recommendation": "Move the ls quoting item out of 'Not confirmed' and cite Formatting-the-file-names.html; update the checked date to the actual latest verification date recorded in sources.json, and record this review's retrievals in the topic evidence.",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#activity-1 TOPIC.predict.why.last"
+      },
+      "claim": "'The terminal does not follow other programs around.' is stated without a hedge and is untrue for the terminal a junior developer is most likely to open first: VS Code's integrated terminal opens at the folder open in the Explorer. The 'usually ... home folder' answer is fine for a terminal window opened on its own.",
+      "evidence": [
+        {
+          "url": "https://code.visualstudio.com/docs/terminal/basics",
+          "section": "Working directory: 'By default, the terminal will open at the folder that is opened in the Explorer.'",
+          "retrievedAt": "2026-12-01T19:03:20Z"
+        }
+      ],
+      "recommendation": "Reword to 'A terminal window opened on its own starts in your home folder, not wherever the last program was. (A terminal inside an editor such as VS Code starts in the project folder instead; pwd always tells you.)'",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    },
+    {
+      "id": "C2S-NTS-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "script TOPIC.run, cd args.length>1 branch msg"
+      },
+      "claim": "The too-many-arguments feedback always says 'The space split class notes into two words' whatever was typed, e.g. `cd notes projects` or `cd /tmp class`. The terminal line is right; the explanation names words the learner did not type.",
+      "evidence": [
+        {
+          "url": "file: artifact.html line 739 (msg built from the literal 'class notes')",
+          "section": "TOPIC.run",
+          "retrievedAt": "2026-12-01T19:02:30Z"
+        }
+      ],
+      "recommendation": "Build the message from the actual words, e.g. 'The space split your path into ' + args.length + ' words...', and keep the class-notes example as the suggested fix.",
+      "reviewedSha256": "79fa7836c3c746850e3ec9165e86af91204b16b04aeaf9614f57cf7fe521a6fe"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/critic-sme.json",
+    "items": []
+  },
+  "checklist": {
+    "A1": "pass (SME truth): At work and In interviews rows and topic.json career are technically accurate and plausible; career lines recorded as unverified, not verified",
+    "A2": "pass: On the job card present; decision is a practitioner question; boundary names absolute or ~ path (technically correct: both work from any folder)",
+    "A3": "pass: team project and team-lead scenario",
+    "A4": "pass: interview row matches activity 5 and activity 3 reasoning",
+    "A5": "n/a: topic 1 of the first course, nothing earlier to link",
+    "A6": "n/a: not a lab",
+    "B1": "not assessed in depth (education scope); technical terms option, path, working directory, root, home are defined at first use",
+    "B2": "pass (SME view): no later feature needed",
+    "B3": "pass",
+    "B4": "pass (SME view): no grader words seen in learner text or JS feedback",
+    "B5": "n/a for SME",
+    "C1": "pass (SME view): worked examples for pwd/ls, ls with a path, cd with return home are in the reading column and technically correct",
+    "C2": "pass: the folder tree is visible for activities 2 to 5",
+    "C3": "n/a: superseded by the 2026-12-01 context-first rule; activity 1 is context then an optional question",
+    "C4": "pass",
+    "D1": "not assessed (education scope)",
+    "D2": "pass: commands are typed in a terminal; activity 5 is a discrete choice",
+    "D3": "pass",
+    "D4": "pass: 'Practice terminal (simulated bash on Linux)' names the real tool; simnote says it runs pwd, ls and cd only",
+    "D5": "pass (SME view): hints are technically safe and do not give the commands verbatim",
+    "D6": "pass: three ways into a spaced name (double quotes, single quotes, backslash, Tab completion) are practised or named",
+    "D7": "not assessed (tooling)",
+    "E1": "fail (C2S-NTS-01): errors are translated but core-misconception failures give no next step; also C2S-NTS-02",
+    "E2": "pending captain decision: terminal attempts are counted per non-empty line; nothing limits them",
+    "E3": "pass: plain ls -> 'Add -a'; absolute path in activity 3 -> 'It works, but the task asks for...'; ../../tmp -> 'reached /tmp, but with a relative path'; cd in activity 3 -> 'use cd ~ to go back, then ls with a path'",
+    "E4": "pending captain decision: no attempt limit on terminals",
+    "E5": "pass: 'Stopped at \"X\"' and the route chips point at the failing path part (but see C2S-NTS-04 on where those lines sit)",
+    "E6": "n/a: no confidence ratings by the 2026-12-01 rule",
+    "E7": "pass. Runner variants.mjs (22 cases, all PASS) plus own probes. Activity 2 passed: pwd+ls -a; ls -a then pwd; ls -A; ls -a .; ls -a ~; ls -a ~/; padded spaces. Unsupported-honest: ls -la, ls -al ('-l not available'), ls -a -1, ls -a --color=auto. Misconception plain ls: not credited, nudge 'Add -a'. Activity 3 passed: ls projects/pep; ls ./projects/pep; ls ./projects/pep/; ls projects/pep/.; ls -a projects/pep; ls ../ana/projects/pep; ls ~/projects/pep; ls ~/projects/pep/; ls ~/projects//pep. Absolute /home/ana/projects/pep not credited with an honest 'it works, but' reason. Misconceptions ls /projects/pep, ls pep, ls ~/pep: fail with real ls error. Activity 4 passed: cd \"class notes\"; cd 'class notes'; cd class\\ notes; cd \"class notes/\"; cd ~/\"class notes\"; cd ~/'class notes'; cd ..; cd ../; cd ~ then cd ..; cd /tmp; cd /tmp/; cd //tmp; cd /home/../tmp; any order (cd /tmp first). Misconceptions: cd class notes, cd ~/class notes, cd /home/ana/class notes -> 'bash: cd: too many arguments' with fix; cd tmp -> No such file; cd ../../tmp reaches /tmp but not credited, with a correct reason. Tab: 'cd cl' -> 'cd class\\ notes/'. Only false reason found: ls --all / --almost-all (C2S-NTS-03, uncommon form)",
+    "F1": "not assessed (education scope)",
+    "F2": "pass",
+    "F3": "not assessed (education scope)",
+    "F4": "not assessed (education scope)",
+    "F5": "fail (C2S-NTS-02): 'not available' log lines followed by 'Command run.'; see also C2S-NTS-04",
+    "G1": "pass (SME view): titles are technically accurate",
+    "G2": "pass",
+    "G3": "pass",
+    "G4": "pass: alternative (absolute or ~ path) is taught in activity 3",
+    "G5": "not assessed (education scope)",
+    "G6": "pending captain decision; no scenario cards on this page",
+    "G7": "not assessed (education scope)",
+    "E8-new-rules": "pass (SME view): rule 1 context first (3 sentences, no forced interaction); rule 2 one plain question, options only; rule 3 no confidence anywhere, settled feedback lists the correct answer and why each other option is wrong (warm-up and apply, also on a correct first pick); rule 4 commands, paths and output in <code> in prose and in JS feedback via C(); rule 5 tree uses ├── └── │ glyphs (aria-hidden) inside a real nested <ul>"
+  }
+}
