@@ -1,0 +1,76 @@
+# C2 learner-flow decisions (2026-12-01)
+
+Provenance: the captain's decisions of 2026-12-01, taken while reviewing learner-tester tickets and ten pilot drafts of `git-linux-ai-foundations/linux-foundations/navigating-the-shell`, which the captain approved as draft 10 ("draft 10 is perfection"). The rules they produced live in `authoring/docs/html-artifact-contract.md` §4 and §11, root `DESIGN.md` (Context-first flow) and `authoring/docs/c2-sweep-checklist.md`. This file records why each rule exists, so future changes can weigh the reason and not only the rule.
+
+Pages authored before these rules keep their behaviour until they are next re-authored (contract §4, Transition). The reference page for the updated C2 path anatomy is the approved pilot page named above.
+
+## 1. Source: learner-tester tickets
+
+Seven tickets from learner testing on the Evolv kanban board started the work. Five were about content, so they were fixed in this repository. Two were about the platform, so they were left to the platform team.
+
+| Ticket | What the tester reported | Kind | Outcome |
+| --- | --- | --- | --- |
+| #1 | The folder tree uses indentation only, with no tree glyphs. | Content | Tree-glyph rule (contract §11, checklist F7). |
+| #2 | Too many back and forward buttons. | Platform | Out of scope here. Later, the pages dropped their own Back to activity links (§2, draft 4). |
+| #3 | The page opens with an interactive activity before any context. | Content | Context first (§2). |
+| #4 | Activities are marked complete automatically. | Platform | Out of scope here. |
+| #5 | Commands such as `ls` are not set in a code font. | Content | Code-font rule (contract §11, checklist F6). |
+| #6 | The opening question is buried in a simulator, a success box and a confidence row. | Content | Context first with a light guess (§2). |
+| #7 | What is the confidence rating for? | Content | No confidence step (§2). |
+
+**Pushback on #3.** The review did not move all practice to the end of the page. Practising right after each idea beats one quiz at the end, so the page stays teach-then-do rather than read-everything-then-quiz. The fix for #3 was the opening: context before any interaction.
+
+## 2. Pilot decisions, in order
+
+Each entry gives the captain's decision and the reason for it. Draft numbers are the review copies in which the decision was made or first seen; where several decisions came from one review, they share a draft.
+
+1. **No confidence step** (before draft 1, ticket #7). Asking learners how sure they are before feedback "feels like an additional blocker". Lucky guesses are handled by explaining every option instead: once an answer settles, feedback shows the correct answer and why each other option is wrong, including after a correct pick. Checklist E6 (the calibration reply) is retired rather than reused, because older evidence cites it. New components `mcq@1` and `predict-choice@1` replace `mcq-with-confidence@1` and `predict@1`.
+2. **Context before any forced interaction** (before draft 1, tickets #3 and #6). The captain's direction: "context first, light guess". The first thing a learner meets is two or three plain sentences on what this is and why it matters on the job.
+3. **Code font and tree glyphs** (before draft 1, tickets #5 and #1). Commands, flags, paths, identifiers and output in prose use `<code>`, and keys use `<kbd>`. File trees use `├──`, `└──` and `│` over an accessible nested list.
+4. **Remove repeated wording and steps** (draft 1 review). The captain asked: "do we really need the steps for this particular task? It should be intuitive yes? No need to mention it's not scored". As a result:
+   - The guess carries no "not scored" or "optional" label.
+   - Each task keeps one goal line and one ticking checklist, which serves as both the steps and the success check, instead of numbered steps plus a "What success looks like" list.
+   - No sentence restates what a visible control, label or the checklist already says.
+5. **Header layout** (draft 2 review). "Everything lands on a single line". The title, a progress block with the pills stacked above the count, and the objectives control share one line at desktop width, and the bar wraps on phones.
+6. **Readability** (draft 3). Semibold only on the current step, the goal and headings; teaching text at about 1.6 line height with 12 px between items; regions 24 px apart; flat panels; DESIGN.md tokens only, with contrast at 4.5:1 or better.
+7. **Title in the stepper** (draft 3 review). "Why pull name down at all and not just open up and bolden the 1 & 2 title there". The bold current lesson-path row is the activity's visible name. The activity's `h2` stays as the focus target and screen-reader heading, visually hidden while JavaScript runs.
+8. **One-button guess** (draft 3 review). "The check feels like an odd block … once check is done it converts to continue". The guess has no button of its own. The primary button reads Continue, Check once an option is picked, then Continue again after feedback.
+9. **No back links** (draft 4 review). "Why even have the back to activity if we have the restart/previous buttons". Previous activity and the lesson-path titles go back, and the titles are real links that also work without JavaScript.
+10. **Comparison tables** (draft 5 review). The teaching panel "feels like a lot". Three or more parallel items become one compact comparison table instead of prose bullets.
+11. **Light guess folded into activity 1** (draft 6 review). "Keep it how you did before with the question on the side panel, interactions kept to the right with readings on the left". A separate context step followed by a separate guess was tried and dropped. Activity 1 holds the context in its reading column and the optional guess in its workspace.
+12. **Hands-on final task** (draft 6 review). "Ending with a quiz style question only makes the quiz at the very end of the topic activity even more awkward". The platform quiz follows the page, so the last activity is a simulator, editor or terminal task wherever the topic has one.
+13. **Quick reference and recap placement** (drafts 8–9). "The cheatsheet and source material plus recap happen underneath the whole html page". The cheat sheet (one uniform Command or syntax / What it does / Example table) and the sources move into a Quick reference, and the recap closes the final activity's reading column. A left-side drawer was tried first. The captain preferred a centred modal because the drawer "fills up too much of the space", so it is now a centred modal, and a full-width sheet on phones.
+14. **Short labels** (drafts 8–9). The topic-bar controls read "Objectives" and "Quick ref" to save space, while their accessible names and the dialog title stay in full.
+15. **Topic complete state** (drafts 8–9). After the last activity the captain did not "feel a 'done' state". The final workspace now shows a success-styled Topic complete panel with one summary line and "Next: take the topic quiz". There is no Continue after the final step, and the topic bar reads "Topic complete · N of N done".
+16. **`~` versus another user's home, and the rename to Lee** (draft 9, correction loop 3). Activity 5 teaches that `~` means your own home, so `~/notes` cannot reach a teammate's notes. The frozen GIFT bank keys `cd ~/notes` as the way to reach `/home/sam/notes` while signed in as sam. The page and the quiz clashed because they used the same name and path. The GIFT bank stays frozen, and the page's teammate became Lee (`/home/lee/notes`).
+17. **Colour variant considered and rejected** (draft 7 colour copy, final review). A CSS-only variant was reviewed and rejected: "no need for color variant". It used tonal layering by lightness, violet only by role, a new `--pep-info` hue and 60-30-10 proportions. The palette stays Evolv's single violet accent with the existing tokens; `--pep-info` and the 60-30-10 changes are not adopted. The variant would also have failed T12's topic-bar surface rule.
+
+## 3. Gate changes these rules forced
+
+The gates relax only for pages that opt in with `data-pep-flow="context-first"` on the enrolled `main`, which is valid only on path-anatomy pages. Pages without the marker run unchanged code paths and messages.
+
+| Gate | Change | Why |
+| --- | --- | --- |
+| T08 | `data-pep-activity-kind` (`context` or `task`) is valid only under the marker, and the first activity must be `context`. | Context first (decision 2). |
+| T08 | A context activity owns one visible `[data-pep-context]` and at most one guess: a `[data-interaction]` fieldset with a non-empty `legend` and at least two radios of one group, after the context. It has no task, checklist, hint, text field or button of its own. | Combined activity 1 (decision 11) and the one-button guess (decision 8). |
+| T08 | A task's success criteria are one checklist inside `[data-pep-task]`, with no other `ol` in the task. This replaces the labelled "What success looks like" region and its placement rules. | One list instead of two (decision 4). |
+| T08 | `data-pep-next-mode` (`continue` or `check`) is valid only on the marked page's `button[data-pep-next]`. | One-button guess (decision 8). |
+| T08 | There is no `data-pep-back-link`, and the per-activity back-link rule does not apply. | No back links (decision 9). |
+| T11 harness | The rendered-guidance invariant checks the context text and any guess, or the task checklist, instead of the labelled activity-check region. Print does not require that region's heading. | Decisions 4 and 11. |
+| T11 harness | A context step completes when Continue is pressed. Restart on it clears only the guess and keeps its completion and Continue. The Restart check prefers a prior settled activity that is not a context step. | The context step must not lock Continue, and the harness's Restart check needs authored controls. |
+| T11 harness | Navigation refuses to press Continue while it is in check mode. | A navigation press must not check a picked guess. |
+| T11 harness | Back navigation, with and without JavaScript, uses the predecessor's lesson-path link. | No back links (decision 9). |
+| T12/T13 surface audit | The checklist is part of the task and needs no labelled surface of its own. The context step's workspace is labelled by its guess's `legend`. | Draft 8 failed "interactive workspace 1 lacks its visible non-color label". |
+| T24 | No change. The confidence-free components ship under new names at version 1. | A component directory holds one version, so bumping in place would break the 33 pages that embed `@1`. |
+| T14, T18, T15 | No change. The timing estimator still counts `data-confidence` on older pages. `artifact.md` derivation finds the recap, cheat sheet and sources by their hooks wherever they sit. | No regression for existing pages. |
+
+Editing T08 and the harness changes the bytes that private-success QA receipts bind. On main, 107 of the 111 receipts already reported those bindings as stale. The other 4 already failed T06 for another reason, so whole-repo T06 output did not change.
+
+## 4. Process lessons
+
+- **Review drafts as single HTML files first.** Each pilot draft was a standalone review copy (`draft-N.html`) that the captain clicked through before any critic ran. Most of the decisions above came from using the page, not from reading rules, so authors should show a clickable draft early.
+- **Correction loops have a ceiling.** Run at most three correction loops, and run the third only with the captain's authorisation. After loop 2, the remaining findings were escalated with proposed fixes rather than looped again.
+- **Relax gates only behind the opt-in marker.** Every gate change is scoped to `data-pep-flow="context-first"`. Each was checked by running the gate across the whole repository against main, and the gate code for pages without the marker is unchanged.
+- **Do not change a shared component in place.** Ship a new name at version 1 and leave the old one for the pages that embed it.
+- **Do not reuse a retired checklist number.** Evidence cites item IDs, so E6 is retired and its replacement is E8.
+- **Record the captain's words with each rule.** The reasons above kept later reviews from undoing earlier decisions, for example when the separate guess step was folded back into activity 1.
