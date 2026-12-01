@@ -400,26 +400,25 @@ html.pep-js .recap.is-pending { display: none; }
 @media (max-width: 400px) { .tree .node { font-size: 12px; } .pep-table th, .pep-table td { padding: 8px 6px; } }
 /* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
    of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
-.pep-quickref-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; }
-.pep-quickref-btn:hover { border-color: var(--pep-accent); }
+.pep-quickref-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
+.pep-quickref-trigger:hover { border-color: var(--pep-accent); }
 
-.pep-quickref { margin: 48px 0 0; padding: 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
-html.pep-js .pep-quickref:not(.is-open) { display: none; }
-.pep-quickref-dialog { width: min(720px, 92vw); max-width: none; max-height: 80vh; padding: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); overflow: auto; overscroll-behavior: contain; }
-.pep-quickref-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
-.pep-quickref-dialog .pep-quickref { margin: 0; border: 0; border-radius: 0; }
-@media (max-width: 480px) { .pep-quickref-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); } }
-.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+/* Quick reference modal (DESIGN.md): centred dialog, scrolling inside, nearly full-screen on phones. */
+.pep-quickref { box-sizing: border-box; width: min(720px, 92vw); max-height: 80vh; overflow: auto; overscroll-behavior: contain; padding: 0 24px 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); }
+.pep-quickref::backdrop { background: rgb(0 0 0 / 0.5); }
+@media (max-width: 480px) { .pep-quickref { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--pep-radius-lg) var(--pep-radius-lg) 0 0; padding: 0 16px 16px; } }
+/* Without JavaScript and in print, the dialog is an ordinary section at the end of the page. */
+html:not(.pep-js) dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 48px 0 0; }
+html:not(.pep-js) [data-pep-quickref-close] { display: none; }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
 .pep-quickref__head h2 { margin: 0; font-size: 18px; }
-.pep-quickref__head h2:focus { outline: none; }
-.pep-quickref__head h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 .pep-quickref__part + .pep-quickref__part { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pep-line); }
 .pep-quickref__part h3 { margin: 0 0 8px; font-size: 15px; }
 .pep-quickref .pep-table th[scope="row"] { white-space: normal; }
 .pep-quickref var { font-style: italic; font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
 .pep-quickref__note, .pep-quickref .sources p, .pep-quickref .sources li { font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
 .pep-quickref .sources a { display: inline-flex; align-items: center; min-height: 44px; }
-@media print { .pep-quickref, html.pep-js .pep-quickref:not(.is-open) { display: block !important; break-inside: auto; } #quickref-close, .pep-quickref-btn { display: none !important; } }
+@media print { dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 24px 0 0; border: 0; padding: 0; } [data-pep-quickref-close], .pep-quickref-trigger { display: none !important; } }
 /* Completion moment: success token with a check icon and words, never colour alone; a subtle fade unless motion is reduced. */
 .pep-done { padding: 12px 16px; border: 1px solid var(--pep-success); border-inline-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); animation: pep-done-in var(--pep-dur-2) var(--pep-ease); }
 .pep-done h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--pep-text-strong); }
@@ -446,7 +445,7 @@ html.pep-js .pep-quickref:not(.is-open) { display: none; }
         <li>Move with <code>cd</code>, including a folder name that contains a space</li>
       </ul></div>
     </details>
-    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
   </div>
 </header>
 <nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
@@ -588,11 +587,11 @@ $ ls
           <tbody>
             <tr><th scope="row">Absolute</th><td><code>/</code> (the top folder)</td><td><code>/home/<wbr>ana/<wbr>notes</code></td></tr>
             <tr><th scope="row">Relative</th><td>a name (where you are)</td><td><code>notes</code> from <code>/home/ana</code></td></tr>
-            <tr><th scope="row">Home</th><td><code>~</code> (your own home folder: <code>/home/ana</code> for Ana)</td><td><code>~/notes</code></td></tr>
+            <tr><th scope="row">Home</th><td><code>~</code> (your home folder)</td><td><code>~/notes</code></td></tr>
             <tr><th scope="row">Parent</th><td><code>..</code> (one folder up)</td><td><code>../notes</code> from <code>~/projects</code></td></tr>
           </tbody>
         </table></div>
-        <p><code>~</code> always means your own home folder (Ana's, <code>/home/ana</code>), whoever's folder you are in; Lee's home is <code>/home/lee</code>. A <code>..</code> path is relative too: it starts where you are. <code>ls</code> plus a path lists that folder without moving you.</p>
+        <p><code>~</code> is always your own home folder, <code>/home/ana</code> for Ana, whoever's folder you are in. A <code>..</code> path is relative too: it starts where you are. <code>ls</code> plus a path lists that folder without moving you.</p>
         <p class="ex-cap">Example: from <code>/home/ana</code>, list <code>projects</code> two ways.</p>
         <pre class="ex"><code>$ ls projects
 pep
@@ -680,7 +679,7 @@ $ cd ~</code></pre>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Get to a teammate's notes from the project</h2>
       <div data-pep-teaching>
         <p>Ana is in the team project, <code>/home/ana/projects/pep</code>. Her teammate Lee's home folder, <code>/home/lee</code>, sits beside hers in <code>/home</code>.</p>
-        <p>Use an absolute or relative path. <code>~</code> cannot reach it: <code>~/notes</code> is Ana's own <code>/home/ana/notes</code>.</p>
+        <p>Use an absolute or relative path. <code>~/notes</code> will not do: it is Ana's own <code>/home/ana/notes</code>.</p>
       </div>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
@@ -698,7 +697,7 @@ $ cd ~</code></pre>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-5-lead">Lee asks you to check the shared notes in Lee's home folder, then get back to your own.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="there"><span>Move into Lee's notes folder</span><span class="st"></span></li><li data-goal="list"><span>List it, hidden names included</span><span class="st"></span></li><li data-goal="back"><span>Go back to your own home folder</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find <code>pep</code> and <code>lee</code> in the folder tree.</span> <span data-pep-hint-step>Count the folders up from <code>pep</code> to the folder that holds <code>lee</code>, or start the path at the top folder instead; <code>~</code> only helps for the way home.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find <code>pep</code> and <code>lee</code> in the folder tree.</span> <span data-pep-hint-step>Count the folders up from <code>pep</code> to the folder that holds <code>lee</code>, or start the path at the top folder instead; <code>~</code> leads to Ana's home, not Lee's.</span></div></details>
       </div>
       <div data-model-slot></div>
       <div class="control q" data-restore="5">
@@ -713,7 +712,7 @@ $ cd ~</code></pre>
         </div>
       </div>
       <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
-      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
         <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
         <p>You found your way around a Linux machine with <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
         <p><strong>Next:</strong> take the topic quiz.</p>
@@ -730,8 +729,8 @@ $ cd ~</code></pre>
   <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
 </div>
 
-<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
-  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
   <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
     <h3 id="cheat-h">Cheat sheet</h3>
     <div class="pep-table-wrap"><table class="pep-table">
@@ -758,9 +757,8 @@ $ cd ~</code></pre>
     <h3 id="sources-h">Sources and review date</h3>
     <p>Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: cd and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Quoting.html" rel="noopener">GNU Bash 5.3 Reference Manual: quoting</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html" rel="noopener">GNU Bash 5.3 Reference Manual: tilde expansion</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" rel="noopener">GNU Coreutils manual: ls invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html" rel="noopener">GNU Coreutils manual: Formatting the file names</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html" rel="noopener">GNU Coreutils manual: pwd invocation</a></li></ul><p>Not confirmed by these sources: the exact wording of the "too many arguments" error and which folder a new terminal opens in. The page labels these as varying.</p>
   </section>
-</aside>
+</dialog>
 </main>
-<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
 <script>
 var TOPIC={
 acts:['warmup','look','paths','moves','lee'],
@@ -893,10 +891,12 @@ run:function(line,term,S,api){
  if(!msg&&res&&!res.ok){msg=(isCd?'You stay in '+C(before)+'. ':'Nothing changed. ')+why(res,wd0,isCd);}
  msg=empty+msg;
  if(step===5){var SAM='/home/lee/notes';
+  /* The next step follows task progress: find the notes, then list them, then go home. */
+  var leeNext=function(){return g.there&&g.list?' Last step: go back to your own home folder.':(g.there?' List Lee\'s notes first: they are inside '+C('/home/lee')+'.':' Lee\'s notes are inside '+C('/home/lee')+'.');};
   if(kind==='cd'){if(t.cwd===SAM){g.there=1;msg='You are in '+C(SAM)+', Lee\'s shared notes.';}
-   else if(t.cwd==='/home/ana/notes'){msg=(wd0&&wd0.tilde)?C('~')+' is your home, Ana\'s, so '+C('~/notes')+' is '+C('/home/ana/notes')+', not Lee\'s notes. Lee\'s notes are in '+C(SAM)+'.':'That is '+C('/home/ana/notes')+', Ana\'s own notes. Lee\'s notes are inside '+C('/home/lee')+'.';}
+   else if(t.cwd==='/home/ana/notes'){msg=((wd0&&wd0.tilde)?C('~')+' is your home, Ana\'s, so '+C('~/notes')+' is '+C('/home/ana/notes')+', not Lee\'s notes.':'That is '+C('/home/ana/notes')+', Ana\'s own notes.')+leeNext();}
    else if(t.cwd===HOME){if(g.there&&g.list){g.back=1;msg='You are back in your own home folder, '+C(HOME)+'.';}else{msg='You are in your own home folder, '+C(HOME)+'. Visit Lee\'s notes and list them first, then come back.';}}
-   else{msg='Moved to '+C(t.cwd)+'. Lee\'s notes are in '+C(SAM)+'.';}}
+   else{msg='Moved to '+C(t.cwd)+'.'+leeNext();}}
   if(kind==='lsa'||kind==='ls'){var dest=res?res.dest:before;
    if(dest===SAM&&kind==='lsa'){g.list=1;msg='You listed Lee\'s notes, including the hidden '+C('.todo')+'.';}
    else if(dest===SAM){msg='Plain '+C('ls')+' skips hidden names. Add '+C('-a')+' to see them.';}
@@ -1098,16 +1098,14 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open
 d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
 
 /* Quick reference: the button docks the panel at the top of the current reading column; Esc or Close returns focus. */
-var qrBtn=$('quickref-btn'),qr=$('quickref'),dlg=$('quickref-dialog'),qrHome=qr?qr.parentNode:null,qrNext=qr?qr.nextSibling:null;
+var qrOpen=d.querySelector('[data-pep-quickref-open]'),qr=$('pep-quickref');
 function qrDock(){}
-function qrOpen(){if(!dlg||typeof dlg.showModal!=='function'){qr.classList.add('is-open');$('quickref-h').focus();return;}
-  dlg.appendChild(qr);qr.classList.add('is-open');dlg.showModal();$('quickref-h').focus();}
-function qrClosed(){qr.classList.remove('is-open');if(qrHome){qrHome.insertBefore(qr,qrNext);}qrBtn.focus();}
-if(qrBtn&&qr){qrBtn.addEventListener('click',qrOpen);
-  $('quickref-close').addEventListener('click',function(){if(dlg&&dlg.open){dlg.close();}else{qrClosed();}});
-  if(dlg){dlg.addEventListener('close',qrClosed);
-    /* a click on the dimmed backdrop (the dialog box itself, outside its content) closes it */
-    dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();}});}}
+if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[data-pep-quickref-close]');
+  qrOpen.addEventListener('click',function(e){e.preventDefault();qr.showModal();qrClose.focus();});
+  qrClose.addEventListener('click',function(){qr.close();});
+  /* a click on the dimmed backdrop, outside the dialog box, closes it */
+  qr.addEventListener('click',function(e){var b=qr.getBoundingClientRect();if(e.target===qr&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)){qr.close();}});
+  qr.addEventListener('close',function(){qrOpen.focus();});}
 
 /* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
 var printOpened=[];
