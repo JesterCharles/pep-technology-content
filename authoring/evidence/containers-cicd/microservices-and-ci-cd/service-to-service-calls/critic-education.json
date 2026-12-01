@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Kittiwake (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+  "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0",
+  "artifactHashes": {
+    "artifact.html": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0",
+    "artifact.gift": "df6bdd30cb72743172deb09ccc51a7f2ca0278b0397f60a28c3385ff7921f3f9"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-s2s-01",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "C1 / E1 / E3: the worked example builds its header as {\"Authorization\": f\"Bearer {settings.api_token}\"}, and forwarding is described only in one clause (“it already starts with Bearer ”). A learner who copies the example's shape writes headers={\"Authorization\": f\"Bearer {authorization}\"} (sending “Bearer Bearer …”). The check gives “Almost” with “The outgoing call does not yet send the caller’s token in an Authorization header.”, which is untrue (the header is sent) and does not name the detail to change. Cases and results recorded in the review folder: cases-s2s.json (“wrong: double Bearer prefix”), results-s2s.txt.",
+      "evidence": [],
+      "recommendation": "Config-only, no reading words: detect a Bearer prefix added to authorization (f\"Bearer {authorization}\" or \"Bearer \" + authorization) and use this message for that case instead of the generic one: “Your header adds Bearer to a value that already starts with Bearer. Send authorization unchanged.” Ship with the five passing cases, the two core cases and this one. (Timing note: authoring/tools/timing/estimate_reading.py counts words inside <main> outside script and data-section-skip, so strings in PEP_CONFIG cost no modeled time.)",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    },
+    {
+      "id": "C2-EDU-s2s-02",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7 / html-artifact-contract §5 rules 1-2: two valid equivalent forms get a near-miss with a false reason. timeout=httpx.Timeout(3.0, connect=2.0) sets read to 3 seconds through the default, but gets “Almost … Set the read limit the task names.”; headers=dict(Authorization=authorization) forwards the token but gets “Almost … does not yet send the caller’s token in an Authorization header.” Common forms pass (inline call, variables as in the example, limits on the client, multi-line call, single quotes, ints, all four limits explicit) and the core misconception (no timeout, or timeout=None kept) fails on the core rule. Severity is medium, not high, because the page teaches neither form (its example passes connect= and read= explicitly), so a learner following the teaching is unlikely to write them. Cases and results recorded in the review folder: cases-s2s.json, results-s2s.txt.",
+      "evidence": [],
+      "recommendation": "Config-only: let the read rule also pass when the Timeout's first positional value is 3 and no read= is given; accept dict(Authorization=authorization) in the forwarding rule, or report it as unsupported. Ship with the existing cases plus these two. (Timing note: authoring/tools/timing/estimate_reading.py counts words inside <main> outside script and data-section-skip, so strings in PEP_CONFIG cost no modeled time.)",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    },
+    {
+      "id": "C2-EDU-s2s-03",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] pre"
+      },
+      "claim": "C1 plus a known checker limit: the worked example's httpx.Timeout(10.0, connect=60.0, read=30.0) never says what the leading 10.0 is, so dropping it is a natural learner move. httpx.Timeout(connect=2.0, read=3.0) then passes and Output prints a successful simulated call. Whether real HTTPX accepts that form is for the SME critic; here it is recorded as a known limit of the checker, not a request to grade it.",
+      "evidence": [],
+      "recommendation": "Add “(10.0 covers the rest)” after the example (+4 words), and cut “Never rely on an unchecked default.” from activity 3's teaching (−6 words), which the recap already covers. Net −2 words on a page at 14.99 of 15 minutes.",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    },
+    {
+      "id": "C2-EDU-s2s-04",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-4 fieldset:has(#a4-r3-503) legend"
+      },
+      "claim": "B1: graded row 3 says “because a circuit breaker has opened after repeated failures”. “Circuit breaker” is not defined on this page or in its prerequisites; the row's own words already describe the behaviour the learner must classify.",
+      "evidence": [],
+      "recommendation": "Remove the term, which also removes words: “You stopped calling `api` for 30 seconds after repeated failures.” Update the matching row text in the explanations. This removes 6 words.",
+      "reviewedSha256": "1266a2edada54e5e715247748a1ca2d7b7d5b06ca2a770926f54cdf7338e5ae0"
+    }
+  ]
+}

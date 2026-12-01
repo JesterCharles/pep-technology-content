@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike (independent sme critic subagent, recheck after loop 1 on 7b819b06)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+  "reviewedSha256": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad",
+  "artifactHashes": {
+    "artifact.html": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad",
+    "artifact.gift": "df6bdd30cb72743172deb09ccc51a7f2ca0278b0397f60a28c3385ff7921f3f9",
+    "video-artifact.md": "1b217bf236a7c90c00c7b7a941f81d6219157660bae3198bb3eb6aede723096f"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-s2s-L1-01",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E7, judging the reconciler's recorded observation at the coordinator's request; the behaviour predates this loop, so it is not a regression. Correct HTTPX fails the core rule with \"Try again\". The code passes timeout=None to AsyncClient(...) and then overrides it on the call with timeout=httpx.Timeout(5.0, connect=2.0, read=3.0). A per-request timeout overrides the client's setting, as the HTTPX docs show, so this call is bounded, yet the check says \"remove any timeout=None\" (case \"OBSERVATION\" in loop1/service-to-service-calls.sme-recheck-cases.json). I rate it low and not high. The starter's AsyncClient() takes no arguments, and timeout=None only appears later, in activity 5 as the bug to fix. So a learner following this page does not plausibly write it. A reviewer would also flag a client-wide timeout=None, so the message is sound advice even though the call itself is correct.",
+      "evidence": [
+        {
+          "url": "https://www.python-httpx.org/advanced/timeouts/",
+          "section": "Fine tuning the configuration (per-request timeout overriding the client's; text hashed from the raw source encode/httpx docs/advanced/timeouts.md)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "7a91234309288ea89e89298e2145e5dc01459c53b46bd41d132cc7cc7d0ecff2"
+        }
+      ],
+      "recommendation": "Optional, check only, no learner words change. Treat timeout=None as the core misconception only when no later non-None timeout= follows it: `none = /timeout\\s*=\\s*None(?![\\s\\S]*timeout\\s*=\\s*(?!None))/.test(c)`. I tested this on the override form (now passes), on timeout=None on the call (fails), on timeout=None on the client with no override (fails), and on a Timeout object built but timeout=None passed (fails). Alternatively, record it as a known limit.",
+      "reviewedSha256": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/containers-cicd/microservices-and-ci-cd/service-to-service-calls/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-s2s-01",
+        "status": "resolved",
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "reviewedSha256": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad",
+        "note": "I re-ran with SC/variants-micro.mjs on the new bytes (inputs in loop1/<topic>.sme-recheck-cases.json; outputs in loop1/shrike/<topic>.shrike.out.txt and .plover.out.txt). Timeout(3.0, connect=2.0) and a headers dict with Accept before Authorization now pass; both were \"Almost\". The other 5 correct variants still pass. Plover's 36-case set behaves as recorded, including dict(Authorization=...) and an f-string value before Authorization. Core misconception: timeout=None, or no timeout, still fails as a core rule with \"Try again\"."
+      },
+      {
+        "findingId": "C2-SME-s2s-02",
+        "status": "resolved",
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "reviewedSha256": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad",
+        "note": "Activity 2's teaching now reads \"The required first value sets every limit not named; connect limits connecting, read limits waiting for data.\" That matches HTTPX: Timeout.__init__ raises ValueError without a default unless all four limits are given, and the first value fills the unnamed ones. The paying cut \"Never rely on an unchecked default.\" is gone from activity 3. The check still passes Timeout(connect=2.0, read=3.0); the reconciler recorded that as a known checker limit under standing rule 2, and it is no longer a teaching gap. artifact.md carries the new sentence."
+      },
+      {
+        "findingId": "C2-SME-s2s-03",
+        "status": "resolved",
+        "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+        "reviewedSha256": "a996d0c7f2e29e02ea7e1d819c6f449c0db5293f138023c28c71591751c3c9ad",
+        "note": "I re-ran with SC/variants-micro.mjs on the new bytes (inputs in loop1/<topic>.sme-recheck-cases.json; outputs in loop1/shrike/<topic>.shrike.out.txt and .plover.out.txt). The double-Bearer case still gets \"Almost\", which fits, and the nudge now reads \"The incoming value already starts with Bearer: send authorization unchanged.\" The hard-coded token still fails with the \"does not yet send\" and \"token value appears\" messages."
+      }
+    ]
+  }
+}

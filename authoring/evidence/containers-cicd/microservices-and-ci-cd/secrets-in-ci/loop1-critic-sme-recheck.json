@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike (independent sme critic subagent, recheck after loop 1 on 7b819b06)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/artifact.html",
+  "reviewedSha256": "8d8bc5cc1a6aadccbb052d0d8d899d0d70d1e7bcb880cc01af8f15a0583a1c1d",
+  "artifactHashes": {
+    "artifact.html": "8d8bc5cc1a6aadccbb052d0d8d899d0d70d1e7bcb880cc01af8f15a0583a1c1d",
+    "artifact.gift": "71950031d9ba8437c3084a30891bdabf86281ebe298371fc04cb19660763f8b5",
+    "video-artifact.md": "9ab86115c39f80aeac622ca058ed8d53816aa63743ba9947ede09ecca2d2fc0d"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-secrets-L1-01",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/video-artifact.md",
+        "selector": "cautions"
+      },
+      "claim": "Video companion, honesty of cautions and currency (new in this loop). The pick's covers row says the video explains \"How GitHub redacts exact matches of registered secrets, and common encodings of them, from run logs\" (1:04 to 1:50). That tells the learner GitHub also redacts encoded copies. It contradicts the page's keyed answer in activity 1 (a base64-encoded secret \"may show unredacted\") and activity 3's model (\"Prints it base64-encoded\" is shown as leaked). Current GitHub docs instead say that a transformed copy, such as Base64 or URL-encoded, must be registered as a secret too. None of the three cautions flags this conflict. The video's title, channel, 6:29 runtime (389 s), 2023-09-19 date, chapters, public and embeddable status, and absence of a Made-with-AI label were all confirmed on the live watch page today. I could not read the caption track (YouTube's timedtext returned an empty body), so this rests on the companion's own covers text.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+          "section": "Use secrets for sensitive information: register all secrets used within workflows (raw source github/docs content/actions/reference/security/secure-use.md)",
+          "retrievedAt": "2026-12-01T16:41:50Z",
+          "textSha256": "97cbb152c6bc9f5970ee33703bdfdd2d39008bcb2ce880ee4070bd0af97cba5e"
+        }
+      ],
+      "recommendation": "Add one caution, for example: \"Its point that redaction also catches common encodings follows GitHub's 2023 wording. Today's docs say to register a Base64 or URL-encoded copy yourself, as this page's activities teach.\" Alternatively, narrow the covers row to what matches the current docs.",
+      "reviewedSha256": "9ab86115c39f80aeac622ca058ed8d53816aa63743ba9947ede09ecca2d2fc0d"
+    },
+    {
+      "id": "C2-SME-secrets-L1-02",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/video-artifact.md",
+        "selector": "alternates"
+      },
+      "claim": "Video companion, version currency (new in this loop). The alternate \"GitHub Actions: GITHUB_TOKEN Explained…\" (CoderDave) is offered for objective o3. Its live watch page confirms 6:09 (369 s), published 2021-07-08, and its content was \"not reviewed\". It predates GitHub's 2023-02-02 change of the default GITHUB_TOKEN permissions to read-only. A video on that exact topic recorded in 2021 is likely to describe the old read/write default, and the reason row does not warn about it.",
+      "evidence": [
+        {
+          "url": "https://github.blog/changelog/2023-02-02-github-actions-updating-the-default-github_token-permissions-to-read-only/",
+          "section": "GitHub Actions - Updating the default GITHUB_TOKEN permissions to read-only (2023-02-02)",
+          "retrievedAt": "2026-12-01T16:41:50Z",
+          "textSha256": "df5e15b798285a68ad657e4e5de1c495be1bbdad2c1b3faaa3f699ddc398820d"
+        }
+      ],
+      "recommendation": "Add to the reason: \"Recorded before GitHub made read-only the default GITHUB_TOKEN permission (February 2023), so its defaults may be out of date.\" Alternatively, move the video to rejected until its content is reviewed.",
+      "reviewedSha256": "9ab86115c39f80aeac622ca058ed8d53816aa63743ba9947ede09ecca2d2fc0d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/containers-cicd/microservices-and-ci-cd/secrets-in-ci/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-secrets-01",
+        "status": "resolved",
+        "file": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/artifact.html",
+        "reviewedSha256": "8d8bc5cc1a6aadccbb052d0d8d899d0d70d1e7bcb880cc01af8f15a0583a1c1d",
+        "note": "The core rule now accepts secrets['REGISTRY_PASSWORD']. I re-ran with SC/variants-micro.mjs on the new bytes (inputs in loop1/<topic>.sme-recheck-cases.json; outputs in loop1/shrike/<topic>.shrike.out.txt and .plover.out.txt): the index-syntax case now passes (it was a core fail with \"Try again\"), and all other correct variants still pass. Plover's 24-case set behaves as recorded. The pattern accepts only single-quoted index keys, which is correct, because GitHub expression string literals use single quotes. Core misconception: the literal kept, $REGISTRY_PASSWORD, env.REGISTRY_PASSWORD and secrets['OTHER'] still fail as a core rule with \"Try again\"."
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/artifact.html",
+  "reviewedSha256": "729562caeef612451f220b552ab2c43271630e26a0ea084809ae5b19ce8a1e54",
+  "artifactHashes": {
+    "artifact.html": "729562caeef612451f220b552ab2c43271630e26a0ea084809ae5b19ce8a1e54",
+    "artifact.gift": "71950031d9ba8437c3084a30891bdabf86281ebe298371fc04cb19660763f8b5"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-secrets-01",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/microservices-and-ci-cd/secrets-in-ci/artifact.html",
+        "selector": "#activity-2 #a2-code"
+      },
+      "claim": "E7: a correct form fails the core rule with \"Try again\". `REGISTRY_PASSWORD: ${{ secrets['REGISTRY_PASSWORD'] }}` uses the index syntax, which GitHub documents as one of the two ways to read a context. The check gets \"REGISTRY_PASSWORD is not yet read from the secrets context\" because its regex accepts only `secrets.REGISTRY_PASSWORD`. The page teaches dot syntax, so a learner following it is unlikely to write this; hence low. Five other variants pass: canonical; quoted with no spaces inside `${{ }}`; a top-level permissions block placed after jobs with `'read'` quoted; a job-level permissions block; and a flow-map permissions block reported as unsupported. The core misconceptions (literal kept, `$REGISTRY_PASSWORD`) fail as a core rule.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+          "section": "Available contexts (raw source github/docs)",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "ce89b00daa5dc35a66ec8064e0793c2d0bf76df1a98672ee0ec1947d9e6e1357"
+        },
+        {
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+          "section": "Available contexts: index syntax example",
+          "retrievedAt": "2026-12-01T15:55:35Z",
+          "textSha256": "1126299adffdd514acbc6d9387f86654db17dce738051443fbd5eb4affddf601"
+        }
+      ],
+      "recommendation": "In the check, also accept `/^\\$\\{\\{\\s*secrets\\[\\s*['\"]REGISTRY_PASSWORD['\"]\\s*\\]\\s*\\}\\}$/`. No learner words change.",
+      "reviewedSha256": "729562caeef612451f220b552ab2c43271630e26a0ea084809ae5b19ce8a1e54"
+    }
+  ]
+}
