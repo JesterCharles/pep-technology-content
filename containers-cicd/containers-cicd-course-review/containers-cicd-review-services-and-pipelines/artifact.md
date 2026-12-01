@@ -8,13 +8,17 @@
 
 ## Teaching
 
-### Activity 1 of 3: Add the reviews service
+### Add a FastAPI service with its own database
 
-This page wraps up Microservices and CI/CD with new scenarios that mix its topics, all on the shop stack from the first module. Answer from memory first; every option explains itself after you check.
+These scenarios mix the Microservices and CI/CD topics on the shop stack from Containers and Compose.
 
-The team adds a reviews feature as a FastAPI service built from its own Dockerfile in `./reviews`. It must deploy on its own schedule, and the api service will call it on port 8000. Every option declares any named volume it uses under the top-level `volumes:` and takes passwords from the untracked `.env` file.
+Revisit: Monolith vs microservices; Adding the FastAPI service and its database to Compose; Service-name networking.
 
-### Activity 2 of 3: Fix the registry sign-in step
+Your ticket: add a reviews feature as a FastAPI service built from its own Dockerfile in `./reviews`. It must deploy on its own schedule, and the api service will call it on port 8000. Every option declares any named volume it uses under the top-level `volumes:` and takes passwords from the untracked `.env` file.
+
+### Keep a registry password out of CI files and logs
+
+Revisit: Secrets in CI; A GitHub Actions pipeline: tests, then image builds.
 
 Before the CI pipeline can push the API image, a job must sign in to the team's registry. A teammate's first draft of that step:
 
@@ -27,7 +31,11 @@ Before the CI pipeline can push the API image, a job must sign in to the team's 
 
 The workflow file has no `permissions` block. The team wants no credential value in the file or in any log, and a `GITHUB_TOKEN` that can read the repository's contents and do nothing more. The registry password is already stored as the repository secret `REGISTRY_PASSWORD`.
 
-### Activity 3 of 3: Predict the pipeline runs
+Interviewers often ask how you would keep a credential out of a pipeline's files and logs.
+
+### Predict when the pipeline builds or pushes an image
+
+Revisit: A GitHub Actions pipeline: tests, then image builds.
 
 This is the finished workflow, with the sign-in step from Activity 2:
 
@@ -67,6 +75,8 @@ Three runs start, all from branches of this repository:
 2. A pull request whose tests all pass.
 3. A push to `main` whose tests all pass.
 
+Interviewers often show a workflow like this and ask which jobs run, and when.
+
 ## Recap
 
 - A new service gets its own `build`, its own database service and its own named volume. Its URL names that database by service name, and its server listens on 0.0.0.0, as `fastapi run` does, so other containers can reach it.
@@ -94,7 +104,7 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: The `permissions` part of each option.
 
-Next step: Ask which access `GITHUB_TOKEN` has when a workflow lists no permissions, compared with a block that lists only `contents: read`.
+Next step: Ask whether anything in the file limits the token when there is no `permissions` block, and compare that with the team's second wish.
 
 Where to act: The `needs` line in the image job, for run 1.
 
@@ -119,7 +129,7 @@ needs: test                       # skipped when test fails or is skipped
 push: ${{ github.event_name != 'pull_request' }}
 ```
 
-Claims on this page were checked against these official sources, retrieved 2026-11-19.
+Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026.
 
 - Azure Architecture Center: Microservices architecture style: independent deployment and the costs microservices add
 - microservices.io: Database per service: data private to a service and reached only through its API
@@ -138,11 +148,11 @@ Claims on this page were checked against these official sources, retrieved 2026-
 
 ### mcq
 
-Question: Which reviews setup works and keeps its data private?. Option A: No new database: reviews gets DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop so it can read the orders table directly. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. It connects, but database per service means one service never reads another's tables. If reviews needs orders, it calls the API that owns them; give reviews its own database service. Option B: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "dev", "app/main.py", "--port", "8000"]. - Not quite. The data setup is right, but fastapi dev listens on 127.0.0.1, which accepts connections only from inside the reviews container, so the api service cannot reach it. Option C: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. Inside the reviews container, localhost is the reviews container itself, not reviews-db. The URL must name the database service. Option D: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Correct. reviews owns its data in its own database service and volume, and its URL reaches that database by service name and container port. fastapi run listens on 0.0.0.0, so the api container can reach port 8000. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which reviews setup works and keeps its data private?. Option A: No new database: reviews gets DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop so it can read the orders table directly. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. It connects, but database per service means one service never reads another's tables. If reviews needs orders, it calls the API that owns them. Option B: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "dev", "app/main.py", "--port", "8000"]. - Not quite. fastapi dev listens on 127.0.0.1, which accepts connections only from inside the reviews container, so the api service cannot reach it. Option C: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. Inside the reviews container, localhost is the reviews container itself, not reviews-db. Option D: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Correct. reviews owns its data in its own database service and volume, and its URL reaches that database by service name and container port. fastapi run listens on 0.0.0.0, so the api container can reach port 8000. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### mcq
 
-Question: Which change keeps the credential safe and limits the token?. Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. - Not quite. Redaction is best effort, not a permission boundary: it matches exact values and can miss a changed or encoded form. Never print a secret. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. - Correct. The secrets context fills the value at run time, so the file holds only the reference, and nothing prints it. The permissions block grants contents: read, and every permission it does not list becomes none. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. - Not quite. The value is still written in the workflow file, where anyone who can read the repository can see it. Store it as a repository secret and reference it as ${{ secrets.REGISTRY_PASSWORD }}. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. - Not quite. The credential is safe, but without a permissions block the token keeps the repository's default access, which can be broader than reading contents, and actions/checkout uses it by default. List contents: read, and everything else becomes none. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Which change keeps the credential safe and limits the token?. Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. - Not quite. GitHub says automatic redaction is not guaranteed, and a value it misses stays in the log until you delete the log and rotate the secret. Never print a secret. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. - Correct. The secrets context fills the value at run time, so the file holds only the reference, and nothing prints it. The permissions block grants contents: read, and every permission it does not list becomes none. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. - Not quite. The value is still written in the workflow file, where anyone who can read the repository can see it. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. - Not quite. Without a permissions block nothing in the file limits the token to reading contents, so the team's second wish is not met, even if your own steps never use it. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
 
 ### predict
 
