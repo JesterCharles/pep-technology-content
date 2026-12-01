@@ -8,29 +8,73 @@
 
 ## Teaching
 
-### Start with a guess
+### Guess where the API container went
 
-Practice prediction, not scored.
+This has not been taught yet, so guess. Your stack has two services, `api` and `db`. After `docker compose up -d`, the API does not answer, and `docker compose ps`, from the Compose topic, lists only `shop-db-1`.
 
-### ps for state, logs for the reason
+### Activity checks
+
+In progress
+
+You commit to one guess. It is not scored.
+
+### Find out why the API does not answer
 
 `docker compose ps` lists running containers; add `-a` to see exited ones and their exit codes.
 
 `docker compose logs api` prints what the `api` service wrote to its output, even after it exited. The last lines usually name the error. `-f` keeps following new lines until you press Ctrl+C.
 
-### exec: look inside a running container
+### Activity checks
+
+In progress
+
+- Exited API found with `ps -a`
+- Reason found in the API logs
+
+### Check a setting inside a running container
 
 `docker compose exec SERVICE COMMAND` runs a command inside that service's running container, for example `printenv NAME` to see the value a setting really has.
 
 An exited container cannot run commands: use logs for it. Print one named variable rather than the whole environment, so passwords stay off your screen.
 
-### Pick the first check
+### On the job
+
+Decision: Logs or exec: which do I reach for first?
+
+Use it when: The container is running and you need to see a setting inside it: use `exec`.
+
+→ Choose something else when: The container has exited; `exec` cannot enter it, so read `docker compose logs` instead.
+
+At work: A teammate says the API keeps dying in their local stack and asks what to check before changing any settings.
+
+In interviews: You may be asked how you would find out why a container keeps stopping right after it starts.
+
+### Activity checks
+
+In progress
+
+- See exec refuse the exited API
+- Read `POSTGRES_USER` inside `db`
+
+### Choose the first check for a symptom
 
 Exited: read its logs. Running but misconfigured: exec to check the value. Not reachable: ps to see whether it runs and which ports it publishes.
 
-### Apply it: a stale page
+### Activity checks
 
-Is the container running? Then decide.
+In progress
+
+- All three choices pass the check
+
+### Investigate a page that will not update
+
+The `web` service runs nginx, the web server from earlier topics, which serves files from `/usr/share/nginx/html` in its container. The container is running, but the browser shows an old page, and you suspect old files in that folder.
+
+### Activity checks
+
+In progress
+
+You choose and rate your confidence; a miss gets one more try.
 
 ## Model
 
@@ -55,6 +99,18 @@ Findings: none yet.
 
 ## Cheat sheet
 
+Where to look: the STATUS column: `Exited (1)` means the container stopped with an error.
+
+Next step: A stopped container keeps what it printed. Ask Compose for the output of the one service named `api`.
+
+Where to look: the form `docker compose exec SERVICE COMMAND` in the reading.
+
+Next step: Use `printenv` with one variable name as the command, and the service that is still running.
+
+Where to look: each symptom: do you know whether that container is running?
+
+Next step: An exited container cannot run commands but keeps its output; a running one can run commands. If you cannot tell whether it runs, find that out first.
+
 |  |  |
 | --- | --- |
 | `docker compose ps -a` | all containers with state |
@@ -65,7 +121,7 @@ Findings: none yet.
 
 ## Sources
 
-Checked against these live official sources on 2026-10-14. Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Log lines and errors are simulated and shortened; real Spring Boot and PostgreSQL logs are longer.
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Log lines and errors are simulated and shortened; real Spring Boot and PostgreSQL logs are longer.
 
 - Docker CLI reference: docker compose logs (-f, --tail)
 - Docker CLI reference: docker compose exec

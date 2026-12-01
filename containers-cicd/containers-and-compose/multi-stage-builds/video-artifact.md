@@ -4,7 +4,7 @@ channel: "Docker"
 url: https://www.youtube.com/watch?v=vR185cjwxZ8
 runtimeMinutes: 2.45
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "A Java example: a JDK builder stage compiles the jar and a JRE final stage takes it with COPY --from (o1, o3)"
   - "The last stage is the image; image sizes compared (o3)"
@@ -33,7 +33,7 @@ rejected:
 # Video: Docker concepts - Multi-stage builds
 
 Docker, 2:27 (147 s), https://www.youtube.com/watch?v=vR185cjwxZ8.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

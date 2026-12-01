@@ -8,41 +8,93 @@
 
 ## Teaching
 
-### Start with a guess
+### Guess what one stage ships
 
-Practice prediction, not scored.
+This has not been taught yet, so guess; Activity 2 explains.
 
-### Build in one stage, run in another
+### Activity checks
 
-Every `FROM` starts a new stage. `FROM eclipse-temurin:25-jdk AS build` names the first stage `build`; it has the JDK to compile and package.
+In progress
 
-The last stage becomes the image. Start it from a smaller JRE image and copy in only the jar with `COPY --from=build`, which reads from the named stage instead of your folder.
+You commit to one guess and say how sure you are.
+
+### Ship only a JRE and the jar
+
+Every `FROM` starts a new stage; `FROM eclipse-temurin:25-jdk AS build` names this JDK stage `build`.
+
+The last stage becomes the image. Start it from a JRE image and copy in only the jar with `COPY --from=build`, which reads from that stage, not your folder.
 
 `ENTRYPOINT` sets the command the container runs; `RUN` runs only while building.
 
-### Front end: Node builds, nginx serves
+Worked example, stage `builder`:
+
+```
+FROM eclipse-temurin:25-jre
+COPY --from=builder /src/out/report.jar /report.jar
+ENTRYPOINT ["java", "-jar", "/report.jar"]
+```
+
+### On the job
+
+Decision: One stage or two for this image?
+
+Use it when: The build needs tools the app never runs with, like a JDK.
+
+→ Choose something else when: CI already built the jar; one JRE stage copying it in is enough.
+
+At work: A reviewer or security scan flags an image still carrying the JDK and source.
+
+In interviews: “What is a multi-stage build, and why use one?” Activity 4 practises it.
+
+### Activity checks
+
+In progress
+
+- The last stage holds a JRE and the jar and starts it
+
+### Serve built files with nginx
 
 The front end needs Node only to build. `npm run build` (Vite) writes plain HTML, CSS and JavaScript into `dist`.
 
-The final stage starts `FROM nginx:alpine`, a web server that serves files from `/usr/share/nginx/html`. Copy only `dist` there; Node, `node_modules` and the source stay behind.
+The final stage starts `FROM nginx:alpine`, a web server that serves files from `/usr/share/nginx/html`. Copy only `dist` there.
 
-### Why the final image is smaller
+For example, a `docs` stage ends with `COPY --from=docs /site/public /usr/share/nginx/html`.
 
-A stage left behind adds nothing to the image. Only the final stage's base layers and what you copy into it ship.
+### Activity checks
+
+In progress
+
+- An nginx stage serves only the built files
+
+### Check what reaches the image
+
+Only the last stage ships: its base image plus what you copy in.
 
 Multi-stage back-end build: what ships One column, top to bottom: the project folder is copied into the build stage, which packages a jar; only that jar is copied with COPY --from=build into the final stage, the image. The caption below describes every part. Project folder mvnw, pom.xml, src/ JDK, Maven cache, source left behind target/*.jar packaged, then copied out app.jar ships; ENTRYPOINT java -jar Java runtime (JRE) ships: the final base image COPY package COPY --from=build Build stage Final stage
 
-Diagram in words, top to bottom: the project folder (`mvnw`, `pom.xml`, `src/`) is copied into the build stage, based on `eclipse-temurin:25-jdk`. There the JDK and Maven wrapper fill the Maven cache and package `target/*.jar`. Only that jar crosses, with `COPY --from=build`, into the final stage, based on `eclipse-temurin:25-jre`, as `app.jar`, which `ENTRYPOINT java -jar` starts. The JDK, the Maven cache and the source stay behind in the build stage.
+In words: the project folder goes into the JDK build stage, which packages `target/*.jar`. Only that jar crosses, with `COPY --from=build`, into the JRE final stage as `app.jar`. The JDK, Maven cache and source stay behind.
 
-So compilers, package caches and source files never reach production: a smaller download, fewer tools for an attacker, and the same running app.
+So compilers, caches and source never ship: a smaller download and fewer tools for an attacker.
 
-### Apply it: find the leak
+### Activity checks
 
-Look at what the last stage copies.
+In progress
+
+- You mark exactly what reaches the final image
+
+### Find why an image is too big
+
+This is a common code-review finding.
+
+### Activity checks
+
+In progress
+
+You choose the cause and say how sure you are.
 
 ## Model
 
-Two stages; only the last one ships (contents, not sizes)
+Two stages; only the last ships
 
 ### Build stage (JDK)
 
@@ -55,16 +107,27 @@ Two stages; only the last one ships (contents, not sizes)
 
 - Only what you copy in
 
-Left behind: everything in the build stage that is not copied.
+Left behind: whatever is not copied.
 
 ## Recap
 
 - Each `FROM` starts a stage; `AS build` names it; the last stage is the image.
 - Back end: JDK stage packages the jar; JRE stage copies only the jar.
-- Front end: Node stage runs `npm run build`; nginx stage copies only `dist`.
-- `COPY --from` picks exactly what ships, so tools and source stay out.
+- Front end: Node builds `dist`; nginx copies only `dist`. Tools and source stay out.
 
 ## Cheat sheet
+
+Where to look: The build stage's `WORKDIR` and its `package` line, then the first Problem.
+
+Next step: The jar lands in `target/` under that working directory. Copy it from there by stage name, and make the start command name the file you copied it to.
+
+Where to look: The `WORKDIR` of the Node stage and its `npm run build` line.
+
+Next step: The build writes `dist` inside that folder. Copy just that folder, from the named stage, to where nginx looks for files.
+
+Where to look: The diagram in the reading column.
+
+Next step: For each item, ask which stage created it and whether a `COPY --from` line moves it into the final stage.
 
 ```
 # backend/Dockerfile
@@ -99,7 +162,7 @@ Podman builds the same file with `podman build`.
 
 ## Sources
 
-Checked against these live official sources on 2026-10-13. Versions shown: Docker Engine 29, eclipse-temurin 25, node:24-alpine, nginx:alpine, Spring Boot 4.1 with the Maven wrapper, Vite. The model compares image contents, not measured sizes.
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29, eclipse-temurin 25, node:24-alpine, nginx:alpine, Spring Boot 4.1 with the Maven wrapper, Vite. The diagram and panels compare image contents, not measured sizes.
 
 - Docker Docs: Multi-stage builds (AS names, COPY --from)
 - Docker Docs: Building best practices (use multi-stage builds)

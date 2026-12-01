@@ -4,7 +4,7 @@ channel: "Sergei Usynin — Dev Notes"
 url: https://www.youtube.com/watch?v=9B8ttkKt8o4
 runtimeMinutes: 5.9
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "Services in one compose.yaml, a PostgreSQL named volume and docker compose up (o1, o3)"
   - "Environment settings for the services (o2)"
@@ -44,7 +44,7 @@ rejected:
 # Video: Docker Compose Explained: One File, One Command
 
 Sergei Usynin — Dev Notes, 5:54 (354 s), https://www.youtube.com/watch?v=9B8ttkKt8o4.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 
