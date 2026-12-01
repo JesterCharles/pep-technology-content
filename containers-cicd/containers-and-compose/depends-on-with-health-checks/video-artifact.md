@@ -4,7 +4,7 @@ channel: "WittCode"
 url: https://www.youtube.com/watch?v=pCY6khpKqM4
 runtimeMinutes: 4.28
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "Short depends_on producing ECONNREFUSED while the database starts (o1)"
   - "Long syntax with condition: service_healthy and a CMD-SHELL pg_isready healthcheck with interval and retries (o2)"
@@ -43,7 +43,7 @@ rejected:
 # Video: Docker Compose Control Container Order with depends_on
 
 WittCode, 4:17 (257 s), https://www.youtube.com/watch?v=pCY6khpKqM4.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

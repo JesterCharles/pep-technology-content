@@ -4,7 +4,7 @@ channel: "Docker"
 url: https://www.youtube.com/watch?v=9JnqOmJ96ds
 runtimeMinutes: 2.97
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "-p HOST:CONTAINER, such as 8080:80 (o1)"
   - "EXPOSE versus -P, and ports in Compose"
@@ -49,7 +49,7 @@ rejected:
 # Video: Publishing ports
 
 Docker, 2:58 (178 s), https://www.youtube.com/watch?v=9JnqOmJ96ds.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

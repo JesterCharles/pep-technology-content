@@ -4,7 +4,7 @@ channel: "Sergei Usynin — Dev Notes"
 url: https://www.youtube.com/watch?v=Tlj801RSci0
 runtimeMinutes: 3.87
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "Each instruction adds a layer, and a change invalidates later steps (o1)"
   - "Copying dependency files and installing before copying source (o2)"
@@ -48,7 +48,7 @@ rejected:
 # Video: How to Write a Dockerfile: Layers, Caching
 
 Sergei Usynin — Dev Notes, 3:52 (232 s), https://www.youtube.com/watch?v=Tlj801RSci0.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 
