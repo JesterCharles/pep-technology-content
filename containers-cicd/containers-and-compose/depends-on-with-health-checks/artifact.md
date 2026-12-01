@@ -167,7 +167,7 @@ Activity: compare startup timelines. Plain depends_on: db container starts at 0 
 
 ### terminal
 
-Editor activity: complete compose.yaml. db healthcheck test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"] with interval 10s, timeout 5s, retries 5, start_period 30s. api depends_on: db: condition: service_healthy. A single $ lets Compose fill the variable from your machine; service_started does not wait for healthy; the short form depends_on: [db] only waits for running.
+Editor activity: complete compose.yaml. db healthcheck test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"] with interval 10s, timeout 5s, retries 5, start_period 30s. api depends_on: db: condition: service_healthy. A single $ lets Compose fill the variable from your machine; service_started does not wait for healthy; the short form depends_on: [db] only waits for running.
 
 ### explore
 
