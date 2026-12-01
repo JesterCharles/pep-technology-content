@@ -17,13 +17,14 @@ gaps:
 cautions:
   - Cameron McKenzie, an independent Java and Spring educator, published 2024-09-23; a version-neutral concept video, not tied to Spring Boot 4
   - The author says in the video's description that he has long liked field injection but that teams should use constructor injection
-  - "The lower part of its description is a keyword list that the author labels AI generated; it was not used to judge fit"
+  - "The lower part of its description is a keyword list that the author labels AI generated; it contains inaccurate claims (for example, that setter injection increases the risk of circular dependencies, while the Spring reference says constructor injection is what can make one unresolvable), so ignore it; it was not used to judge fit"
   - At 14:35 it nearly fills the 15-minute topic budget
+  - "Watch 8:23 to 10:44 for the case for constructor injection (0:55 to 8:23 is the field and setter background); the last chapter, 10:44 to 14:35, is labelled 'Conclusion and resources' and is not described"
   - Fit was judged from the first part of the description and the chapter markers on the YouTube watch page (YouTube generates some of these automatically); the video was not watched end to end and no transcript was read
 alternates:
   - title: Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4) (Spring Universe)
     url: https://www.youtube.com/watch?v=Z8zt0ZZ6IGY
-    reason: "7:43, 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2; it is the video for the dependency-injection topic, from a new channel with very few subscribers"
+    reason: "7:43, 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2; it is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2"
 rejected:
   - title: "Spring Constructor Injection: Why is it the recommended approach to Dependency Injection? (Dan Vega)"
     url: https://www.youtube.com/watch?v=aX-bgylmprA
@@ -44,7 +45,7 @@ Per its description and the chapter markers on its YouTube watch page:
 - The limitations of setter injection (4:53 to 8:23).
 - The case for constructor injection (8:23 to 10:44).
 
-It matches the reasoning behind objective o1.
+It matches the reasoning behind objective o1. The core segment is 8:23 to 10:44; the last chapter (10:44 to the end, almost four minutes) is labelled Conclusion and resources and is not described.
 
 ## Gaps against the objectives
 
@@ -52,9 +53,18 @@ It matches the reasoning behind objective o1.
 - o2: a service test with a hand-written fake and no Spring is unconfirmed.
 - o3: swapping the in-memory repository for a JPA repository behind an interface is not named.
 
+## Cautions
+
+- Cameron McKenzie, an independent Java and Spring educator, published 2024-09-23; a version-neutral concept video, not tied to Spring Boot 4.
+- The author says in the video's description that he has long liked field injection but that teams should use constructor injection.
+- The lower part of its description is a keyword list that the author labels AI generated; it contains inaccurate claims (for example, that setter injection increases the risk of circular dependencies, while the Spring reference says constructor injection is what can make one unresolvable), so ignore it; it was not used to judge fit.
+- At 14:35 it nearly fills the 15-minute topic budget.
+- Watch 8:23 to 10:44 for the case for constructor injection (0:55 to 8:23 is the field and setter background); the last chapter, 10:44 to 14:35, is labelled 'Conclusion and resources' and is not described.
+- Fit was judged from the first part of the description and the chapter markers on the YouTube watch page (YouTube generates some of these automatically); the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
-- Spring Universe, "Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4)", https://www.youtube.com/watch?v=Z8zt0ZZ6IGY, 7:43 (463 s), 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2. It is the video for the dependency-injection topic, from a new channel with very few subscribers.
+- Spring Universe, "Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4)", https://www.youtube.com/watch?v=Z8zt0ZZ6IGY, 7:43 (463 s), 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2. It is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2.
 
 ## Rejected
 

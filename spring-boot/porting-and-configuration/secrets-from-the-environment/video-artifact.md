@@ -16,6 +16,7 @@ gaps:
   - "o2: failing fast at startup when a required secret has no value is not covered"
   - "o3: keeping secrets out of logs and error messages, and rotating a committed secret, are not covered"
 cautions:
+  - "Watch 5:42 to 6:37 ('Secrets stay out of the files') only; the rest is profiles, from the previous topic, and SpEL"
   - "Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-26 and had few views when checked"
   - Its description lists Spring Boot 4.1.2, Spring Framework 7 and Java 25, says all terminal output is real, and links tested source code
   - "Most of the video is about profiles, which belong to the previous topic, configuration files and profiles; the SpEL chapter (6:37 to 7:30) is beyond both topics"
@@ -23,7 +24,7 @@ cautions:
 alternates:
   - title: "Spring Boot 4 Configuration: application.yml, Property Precedence and @ConfigurationProperties (Spring Universe)"
     url: https://www.youtube.com/watch?v=tn6wQ83HbXQ
-    reason: "7:49, 2026. The rule for turning a property into an environment variable name (o1) and validation that stops a bad setting at startup (close to o2); it is the video for the configuration topic, from a new channel with very few subscribers"
+    reason: "7:49, 2026. The rule for turning a property into an environment variable name (o1) and validation that stops a bad setting at startup (close to o2); it is the video for the configuration topic, from a new channel with very few subscribers; rewatch 6:21 to 7:05 (environment variable names, o1) and 3:58 to 4:45 (defaults and validation that stop a bad setting at startup, close to o2)"
 rejected:
   - title: Spring Boot Environment Variables Explained (Secure Your API Keys!) (Dan Vega)
     url: https://www.youtube.com/watch?v=rQV76dufxz4
@@ -48,7 +49,7 @@ Per its chapter markers and description:
 - Beans per profile with `@Profile`, and a test profile with `@ActiveProfiles` (4:20 to 5:42).
 - Keeping the production password out of every committed file (5:42 to 6:37).
 
-The part about this topic runs from 5:42 to 6:37. It matches part of objective o1.
+Watch 5:42 to 6:37 only: that chapter is the part about this topic, and it matches part of objective o1. The rest is profiles, from the previous topic, and SpEL.
 
 ## Gaps against the objectives
 
@@ -56,9 +57,17 @@ The part about this topic runs from 5:42 to 6:37. It matches part of objective o
 - o2: failing fast when a required secret is missing is not covered.
 - o3: logs, error messages and rotating a committed secret are not covered.
 
+## Cautions
+
+- Watch 5:42 to 6:37 ('Secrets stay out of the files') only; the rest is profiles, from the previous topic, and SpEL.
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-26 and had few views when checked.
+- Its description lists Spring Boot 4.1.2, Spring Framework 7 and Java 25, says all terminal output is real, and links tested source code.
+- Most of the video is about profiles, which belong to the previous topic, configuration files and profiles; the SpEL chapter (6:37 to 7:30) is beyond both topics.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
-- Spring Universe, "Spring Boot 4 Configuration: application.yml, Property Precedence and @ConfigurationProperties", https://www.youtube.com/watch?v=tn6wQ83HbXQ, 7:49 (469 s), 2026. The rule for turning a property into an environment variable name (o1) and validation that stops a bad setting at startup (close to o2). It is the video for the configuration topic, from a new channel with very few subscribers.
+- Spring Universe, "Spring Boot 4 Configuration: application.yml, Property Precedence and @ConfigurationProperties", https://www.youtube.com/watch?v=tn6wQ83HbXQ, 7:49 (469 s), 2026. The rule for turning a property into an environment variable name (o1) and validation that stops a bad setting at startup (close to o2). It is the video for the configuration topic, from a new channel with very few subscribers; rewatch 6:21 to 7:05 (environment variable names, o1) and 3:58 to 4:45 (defaults and validation that stop a bad setting at startup, close to o2).
 
 ## Rejected
 

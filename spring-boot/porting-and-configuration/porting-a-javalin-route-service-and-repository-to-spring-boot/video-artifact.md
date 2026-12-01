@@ -45,13 +45,20 @@ Per its chapter markers and description:
 - A missing product as an exception with an advice handler that returns a 404 `ProblemDetail` (2:10 to 2:54).
 - Adding the field errors to the 400 response (2:54 to 3:55).
 
-It matches part of objective o2.
+It matches part of objective o2. Watch it for the handler mechanism only (0:36 to 1:07 and 2:10 to 2:54). Your port must keep the Javalin version's error body, such as `{"error":"item 99 not found"}`, with the same 400 and 404 statuses. Do not switch to the video's `ProblemDetail` body, or the page's same-requests comparison will fail.
 
 ## Gaps against the objectives
 
 - o1: porting the Javalin route, service and repository is not covered.
 - o2: the error body is a `ProblemDetail`, not the Javalin version's JSON body.
 - o3: comparing both versions with the same requests is not covered.
+
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-11-10 and had few views when checked.
+- Its description lists Spring Boot 4, Spring Framework 7 and Java 25 and says every line of output is real.
+- The page keeps the Javalin error body by writing an @ExceptionHandler; the video's ProblemDetail body (RFC 9457) is a different, standard shape, so treat it as an option rather than the page's answer.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 
 ## Alternates
 

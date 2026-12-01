@@ -40,6 +40,12 @@ The part that matches this topic runs from 0:22 to 4:17. It matches objectives o
 
 - o2: safe and idempotent methods are not named in its chapters.
 
+## Cautions
+
+- ByteMonk, a third-party channel, published 2025-01-18; a version-neutral design video.
+- Validation with Hibernate Validator, API versioning, pagination, filtering and sorting, HATEOAS and security (4:17 to the end) go beyond this recap; pagination returns in the Spring Data JPA module and validation in a later module.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
 None recorded. The workbook candidate fits and is within the 11-minute budget.

@@ -51,6 +51,13 @@ It matches objectives o1 and o3.
 
 - o2: profiles are not covered.
 
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-25 and had few views when checked.
+- Its description lists Spring Boot 4.1.2, Spring Framework 7 and Java 25, says all terminal output is real, and links tested source code.
+- It uses application.yml; the page mostly uses application.properties, and both formats hold the same keys.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
 - Spring Universe, "Spring Boot 4 Profiles for dev, test and prod, plus a Little SpEL", https://www.youtube.com/watch?v=Gdzp28_5FaQ, 8:21 (501 s), 2026. Profiles, `spring.profiles.active` and which profile value wins (o2). It is the video for the secrets topic, from a new channel with very few subscribers.
