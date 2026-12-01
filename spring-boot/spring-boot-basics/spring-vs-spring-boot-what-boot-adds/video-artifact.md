@@ -11,10 +11,12 @@ covers:
   - Spring MVC as the web layer, and its role in microservices (4:49 to 7:13)
   - A summary of the differences between Spring Boot and Spring MVC (7:13 to 8:32)
 gaps:
-  - "o2: its chapter titles do not name the dependency BOM or starter parent, starters, auto-configured beans or the embedded server, so how much of o2 it shows is unconfirmed"
-  - "o3: running the application with java -jar or mvn spring-boot:run instead of deploying to an installed server is not named in its chapters; unconfirmed"
+  - "o2: its description names starters, auto-configuration and the embedded server; the spring-boot-dependencies BOM and the starter parent are not named, and on-screen coverage is unconfirmed"
+  - "o3: its description says the embedded server lets the app run standalone without an external server; java -jar and mvn spring-boot:run are not named"
 cautions:
-  - Cameron McKenzie, an independent Java and Spring educator, published 2024-08-12; a version-neutral concept video, not tied to Spring Boot 4
+  - Cameron McKenzie, an independent Java and Spring educator, published 2024-08-12; a concept video not tied to Spring Boot 4
+  - Its description names spring-boot-starter-web; in Spring Boot 4 that starter is deprecated in favor of spring-boot-starter-webmvc, which the course uses
+  - "Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app still uses Spring MVC"
   - The last chapter (8:32 to the end) points to further resources and adds nothing to the topic
   - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read
 alternates:
@@ -38,12 +40,20 @@ Per its chapter markers and description:
 - Spring MVC as the web layer, and its role in microservices (4:49 to 7:13).
 - A summary of the differences between Spring Boot and Spring MVC (7:13 to 8:32).
 
-It matches objective o1.
+It matches objective o1 and, per its description, parts of o2 and o3.
 
 ## Gaps against the objectives
 
-- o2: whether it names the BOM or starter parent, starters, auto-configuration and the embedded server is unconfirmed.
-- o3: running with `java -jar` or `mvn spring-boot:run` is not named in its chapters.
+- o2: its description names starters, auto-configuration and the embedded server, but not the BOM or starter parent.
+- o3: running standalone is described, but `java -jar` and `mvn spring-boot:run` are not named.
+
+## Cautions
+
+- Cameron McKenzie, an independent Java and Spring educator, published 2024-08-12; a concept video not tied to Spring Boot 4.
+- Its description names spring-boot-starter-web; in Spring Boot 4 that starter is deprecated in favor of spring-boot-starter-webmvc, which the course uses.
+- Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app still uses Spring MVC.
+- The last chapter (8:32 to the end) points to further resources and adds nothing to the topic.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 
 ## Alternates
 

@@ -53,6 +53,13 @@ It matches objective o1.
 - o2: the prototype scope is not covered.
 - o3: keeping per-request data out of a singleton's fields is not covered.
 
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-25 and had few views when checked.
+- Its description lists Spring Boot 4.1.2, Spring Framework 7.0.10 and Java 25, says all terminal output is real, and links tested source code.
+- The CGLIB subclass and proxyBeanMethods detail (3:04 to 4:32) and @Import are beyond this topic.
+- Fit was judged from the chapter markers, the description and the creator-uploaded English captions; the video was not watched end to end.
+
 ## Alternates
 
 - Code Grasper, "Spring Boot Bean Scopes Explained | Singleton vs Prototype vs Request Scope", https://www.youtube.com/watch?v=8seC4Q1JTeI, 9:21 (561 s), 2025. Its title names the singleton and prototype scopes (o2); a little-known channel, screened by title and runtime only.

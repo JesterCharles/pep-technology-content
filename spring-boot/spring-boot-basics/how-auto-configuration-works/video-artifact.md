@@ -50,6 +50,12 @@ It matches objective o3 and most of o2.
 - o1: how `@SpringBootApplication` combines its three roles is not one of its chapters.
 - o2: conditions on a property value are not named.
 
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-11-02 and had few views when checked.
+- Its description lists Spring Boot 4.1.2, Spring Framework 7, Tomcat 11 and Java 25, says every line of output is real, and links the Spring Boot reference pages for auto-configuration and condition annotations.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
 - Learn Programming With Vivek, "Spring Boot @Conditional and the Condition Evaluation Report | Spring Boot Unit 05", https://www.youtube.com/watch?v=MSIg4ibae5Q, 6:01 (361 s), 2026. Its title names conditions and the condition evaluation report (o2, o3); a new, little-known channel, screened by title and runtime only.

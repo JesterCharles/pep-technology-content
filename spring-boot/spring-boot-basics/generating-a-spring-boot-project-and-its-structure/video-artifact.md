@@ -19,7 +19,7 @@ cautions:
   - Its description lists Spring Boot 4.1.1, Java 25 and the Maven wrapper, which match this course, and links tested source code for the project
   - It names the web starter spring-boot-starter-webmvc and calls the older spring-boot-starter-web name deprecated, as the page does
   - The REST controller and the executable jar (5:44 to 8:12) belong to later topics
-  - Fit was judged from the chapter markers, the description and the creator-uploaded English captions up to 5:12; the video was not watched end to end
+  - Fit was judged from the chapter markers, the description and the creator-uploaded English captions up to 5:12, where the startup log shows Tomcat on port 8080; later times come from the chapter markers only, and the video was not watched end to end
 alternates:
   - title: "Spring Boot 4 Tutorial: Your First App in 5 Minutes (Create, Test, Run, Package) (Shaaban Ebrahim)"
     url: https://www.youtube.com/watch?v=4cfsuqI_GDs
@@ -51,6 +51,14 @@ It matches objectives o1 and o2 and most of o3.
 ## Gaps against the objectives
 
 - o3: the tests are not shown running with `./mvnw test`.
+
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-22 and had few views when checked.
+- Its description lists Spring Boot 4.1.1, Java 25 and the Maven wrapper, which match this course, and links tested source code for the project.
+- It names the web starter spring-boot-starter-webmvc and calls the older spring-boot-starter-web name deprecated, as the page does.
+- The REST controller and the executable jar (5:44 to 8:12) belong to later topics.
+- Fit was judged from the chapter markers, the description and the creator-uploaded English captions up to 5:12, where the startup log shows Tomcat on port 8080; later times come from the chapter markers only, and the video was not watched end to end.
 
 ## Alternates
 

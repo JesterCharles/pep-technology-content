@@ -13,6 +13,7 @@ covers:
   - The same classes as Spring components, with no @Autowired, and what the container did at startup (4:29 to 6:15)
   - "The two startup errors you meet first: no bean found, and two beans found, where Spring suggests @Primary or @Qualifier (6:15 to 7:01)"
 gaps:
+  - "o1: the example is one service with its helpers; wiring a controller, service and repository as separate layers is not named in its chapters or description"
   - "o2: per its captions, Spring's error message suggests @Primary or @Qualifier; whether the video then applies one of them is unconfirmed"
 cautions:
   - "Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-24 and had few views when checked"
@@ -21,7 +22,7 @@ cautions:
 alternates:
   - title: "Spring Boot Tutorial 3: Dependency injection in depth: qualifiers, primary, lists of beans (Shaaban Ebrahim)"
     url: https://www.youtube.com/watch?v=sdPsp4-ftOk
-    reason: "4:25, 2026. Its title names @Qualifier and @Primary (o2); a new, little-known channel, screened by title and runtime only"
+    reason: "4:24, 2026. Its title names @Qualifier and @Primary (o2); a new, little-known channel, screened by title and runtime only"
 rejected:
   - title: "Spring Boot Tutorial: Resolving Bean Ambiguity Like a Pro (Dan Vega)"
     url: https://www.youtube.com/watch?v=jCjHAD94c8A
@@ -44,15 +45,22 @@ Per its chapter markers, description and English captions:
 - The same classes as Spring components, with no `@Autowired`, and what the container did at startup (4:29 to 6:15).
 - The two startup errors you meet first: no bean found, and two beans found, where Spring suggests `@Primary` or `@Qualifier` (6:15 to 7:01).
 
-It matches objectives o1 and o3 and most of o2.
+It matches the constructor-injection idea of objective o1, objective o3 and most of o2.
 
 ## Gaps against the objectives
 
+- o1: the example is one service with its helpers, not the controller, service and repository layers the page ports.
 - o2: whether the video applies `@Primary` or `@Qualifier` after reading the error is unconfirmed.
+
+## Cautions
+
+- Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-10-24 and had few views when checked.
+- Its description lists Spring Boot 4.1.2, Spring Framework 7 and Java 25, says all terminal output is real, and links tested source code.
+- Fit was judged from the chapter markers, the description and the creator-uploaded English captions; the video was not watched end to end.
 
 ## Alternates
 
-- Shaaban Ebrahim, "Spring Boot Tutorial 3: Dependency injection in depth: qualifiers, primary, lists of beans", https://www.youtube.com/watch?v=sdPsp4-ftOk, 4:25 (265 s), 2026. Its title names `@Qualifier` and `@Primary` (o2); a new, little-known channel, screened by title and runtime only.
+- Shaaban Ebrahim, "Spring Boot Tutorial 3: Dependency injection in depth: qualifiers, primary, lists of beans", https://www.youtube.com/watch?v=sdPsp4-ftOk, 4:24 (264 s), 2026. Its title names `@Qualifier` and `@Primary` (o2); a new, little-known channel, screened by title and runtime only.
 
 ## Rejected
 
