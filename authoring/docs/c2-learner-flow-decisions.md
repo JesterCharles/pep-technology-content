@@ -76,12 +76,23 @@ Before the updated design is final, the approved layout is rendered once per lea
 | --- | --- | --- | --- |
 | Shell (terminal simulator) | `git-linux-ai-foundations/linux-foundations/navigating-the-shell` (reference page) | Yes, approved as draft 10 | None |
 | Java (editor) | Java pilot (`java-foundations` running a first program) | No: the starters did not say what the learner had to do | Editor starters state the work as TODO comments in the language's comment syntax, matching the lab starters ("use the TODO for comments for what they need to accomplish this will also aid them as they get to labs"); each says what to accomplish, never the code, and they match the checklist items one to one. Contract §4, `DESIGN.md`, checklist D11, education critic. Faded scaffolding and taught entry points were proposed in the same review and dropped ("nvm just the todo"). |
-| SQL (query editor) | Pending | Pending | Pending |
-| Python (editor) | Pending | Pending | Pending |
+| SQL (query editor) | `sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting` (review render on main `921f2664`) | Mostly. T08, T12 and T13 pass; 22 check variants grade as on main. Wide `SELECT *` output, mid-word header breaks in sample-data tables, long starter comments, and long code in comparison tables did not fit. | Data tables: headers never break mid-word, and a wider table scrolls in a focusable, labelled region. Phone Output up to 260 px. Starter and TODO lines about 60 characters, one clause per line in examples. Comparison-table code wraps at spaces, about 20 characters. Decorative borders recorded as decorative. |
+| Python (editor) | `python/python-fundamentals/slicing-and-comprehensions` (review render on main `921f2664`) | Mostly. T08, T12 and T13 pass; 18 check variants pass. The phone editor hid the indented block, TODO lines ran past the visible columns, and bare comprehension examples tripped the answer-safety scan. The hands-on final needed a new adapter. | Phone editor shows the whole starter up to about 14 lines. Starter and TODO lines about 60 characters. Cheat-sheet examples that could be answers are written as assignments. Comparison-table code wraps at spaces. |
 | JavaScript (editor) | Pending | Pending | Pending |
 | JSX (React editor) | Pending | Pending | Pending |
 | HTML and CSS (markup editor and preview) | Pending | Pending | Pending |
 | Dockerfile and YAML (config editor) | Pending | Pending | Pending |
+
+### Open questions from the language renders
+
+These need the captain's decision. The rules above do not settle them yet.
+
+- **Settling across engines.** After two missed runs, main's SQL editor completes on any later passing run, main's Python editor needs Restart first, and the pilot's terminal never settles. Which single rule applies to every engine? And what does a settled-but-incomplete final activity show: the recap, and a completion message? The original brief kept attempt and credit rules unchanged, so this is not decided here.
+- **Engine work for a hands-on final.** "Hands-on apply" can require a new or extended engine when the final concept is outside the page's engine. The Python render needed a new receipt adapter, and `qa-paths.schema.json` has no answer-safety enum entry for it. Either budget that engine work, with its review and schema entry, or allow a multiple-choice final where the existing engine cannot express the task.
+- **Misses in the topic bar.** Main's Python page adds "· N to try again" to the progress text, and the approved compact bar does not. Should the compact bar count settled misses?
+- **Recap on phones.** Below 960 px the reading column stacks above the workspace, so the recap sits above the task, far from the Topic complete panel. Should it move under the panel on phones, or is scrolling up for it acceptable?
+- **Per-state contrast audit.** T12's contrast audit checks only the page as loaded, so states revealed later (feedback, Output, Topic complete) are not audited. Should T12 audit each activity state?
+- **Answer-free QA routes for hands-on finals.** A runnable answer to a comprehension task contains the comprehension, which T08 reads as an answer in public `qa-paths.json`. Hands-on finals like this need a private success fixture or a route rule in the harness.
 
 ## 5. Process lessons
 
