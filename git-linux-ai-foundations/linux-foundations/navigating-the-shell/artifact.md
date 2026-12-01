@@ -36,7 +36,7 @@ A path tells the shell how to reach a folder, with `/` between folder names. How
 | Home | `~` (your own home folder: `/home/ana` for Ana) | `~/notes` |
 | Parent | `..` (one folder up) | `../notes` from `~/projects` |
 
-`~` always means your own home folder (Ana's, `/home/ana`), whoever's folder you are in; Sam's home is `/home/sam`. A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
+`~` always means your own home folder (Ana's, `/home/ana`), whoever's folder you are in; Lee's home is `/home/lee`. A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
 
 Example: from `/home/ana`, list `projects` two ways.
 
@@ -62,7 +62,7 @@ $ pwd
 $ cd ~
 ```
 
-Ana is in the team project, `/home/ana/projects/pep`. Her teammate Sam's home folder, `/home/sam`, sits beside hers in `/home`.
+Ana is in the team project, `/home/ana/projects/pep`. Her teammate Lee's home folder, `/home/lee`, sits beside hers in `/home`.
 
 Use an absolute or relative path. `~` cannot reach it: `~/notes` is Ana's own `/home/ana/notes`.
 
@@ -81,7 +81,7 @@ The team's shared Linux machine (simulated)
                   - │ │ └── projects/
                             - │ │ └── pep/ (the team project, /home/ana/projects/pep)
                                         - │ │ └── README.md
-          - │ └── sam/ (Sam's home folder, /home/sam)
+          - │ └── lee/ (Lee's home folder, /home/lee)
                   - │ └── notes/
                             - │ ├── .todo
                             - │ └── standup.md
@@ -113,7 +113,7 @@ In the folder tree, find the folder between `ana` and `pep`. A relative path sta
 
 Use one `cd` per move, and `pwd` whenever you are unsure. Before each move, find your folder in the tree: is the target inside it (use its name), above it (`..`) or somewhere else (start at `/`)?
 
-Find `pep` and `sam` in the folder tree. Count the folders up from `pep` to the folder that holds `sam`, or start the path at the top folder instead; `~` only helps for the way home.
+Find `pep` and `lee` in the folder tree. Count the folders up from `pep` to the folder that holds `lee`, or start the path at the top folder instead; `~` only helps for the way home.
 
 ### Quick reference
 
@@ -171,4 +171,4 @@ Terminal activity: make three moves in any order. Into the folder with a space: 
 
 ### terminal
 
-Terminal activity: start in /home/ana/projects/pep. Move into /home/sam/notes with an absolute path (cd /home/sam/notes) or a relative one (cd ../../../sam/notes: up from pep to projects, ana and home, then into sam/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.
+Terminal activity: start in /home/ana/projects/pep. Move into /home/lee/notes with an absolute path (cd /home/lee/notes) or a relative one (cd ../../../lee/notes: up from pep to projects, ana and home, then into lee/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.
