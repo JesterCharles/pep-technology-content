@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Redshank (independent sme critic subagent, fresh context, read-only on learner files)",
+  "reviewedPath": "react/auth-and-review/handling-401-and-403-redirect-and-sign-out/video-artifact.md",
+  "reviewedSha256": "4c16e067808a54bb0830a57f67a76c16caff35b23f89127f9d68e864c7f4e83a",
+  "artifactHashes": {
+    "artifact.html": "fd763342dda17bab041fd0e47bdb0fa30ab3ddbe91e5f1769f397520bba5deef",
+    "artifact.gift": "ba7997f41f41e30eeb9716470b1897f6acf07451f0a65be719b717ce14e8b3af",
+    "video-artifact.md": "4c16e067808a54bb0830a57f67a76c16caff35b23f89127f9d68e864c7f4e83a"
+  },
+  "findings": [
+    {
+      "id": "VID-SME-401403-01",
+      "severity": "medium",
+      "location": {
+        "file": "react/auth-and-review/handling-401-and-403-redirect-and-sign-out/video-artifact.md",
+        "line": 12
+      },
+      "claim": "The assigned segment ends with the video's summary (transcript 3:25 to 3:41: \"403 forbidden means that you are authenticated however you don't have permission\"; also 0:57: \"they don't have permission\"). RFC 9110 15.5.4 does not tie 403 to being authenticated: the server \"understood the request but refuses to fulfill it\", and only \"if authentication credentials were provided\" are they insufficient; a request can be forbidden for reasons unrelated to credentials. The topic page itself says \"a 403 alone does not prove who you are\", and the sibling page turning-off-the-dev-profile tells learners an unauthenticated request to the course back end may get 401 or 403 depending on its security configuration. The companion repeats the summary in covers (line 12, body line 46) without cautioning that the video's rule conflicts with the page and RFC 9110, so a learner may conclude that a 403 proves a valid session.",
+      "evidence": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "15.5.4 403 Forbidden",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "adefdd091091908b4b14b3f3721e032a8d901354a97d1129f0ff69f49514ab25"
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "15.5.4 403 Forbidden",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "52f4ff7bd85e8fab5b2ea671a2704959b33a53b9fa17c00c19854a626e9ed1fc"
+        }
+      ],
+      "recommendation": "Add a caution (front matter and body): \"Its summary (3:25 to 3:41) says a 403 means you are authenticated; RFC 9110 does not say that, a 403 alone does not prove who you are, and some back ends (including a Spring Security one, depending on its configuration) answer 403 to an unauthenticated request. Follow the page and this project's API contract.\"",
+      "reviewedSha256": "4c16e067808a54bb0830a57f67a76c16caff35b23f89127f9d68e864c7f4e83a"
+    },
+    {
+      "id": "VID-SME-401403-02",
+      "severity": "low",
+      "location": {
+        "file": "react/auth-and-review/handling-401-and-403-redirect-and-sign-out/video-artifact.md",
+        "line": 19
+      },
+      "claim": "RFC 7235 defined only 401 (and the authentication framework); 403 Forbidden was defined in RFC 7231 section 6.5.3. RFC 9110 obsoletes both (its Obsoletes header lists 7231 and 7235). The caution as worded implies RFC 7235 defined 403.",
+      "evidence": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "Header: Obsoletes",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "795bf65ced2e2550348c4372642ec72381a318dd520f56e154ded3a4c3805858"
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "15.5.2 401 Unauthorized",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "40e6d55eab42c88df55bbcd906d3330deafb2a8cca80b40d3d3b79c2f5c28d82"
+        }
+      ],
+      "recommendation": "Reword: \"It cites RFC 7235 for the 401 definition; RFC 9110 (June 2022) obsoletes RFC 7235 and RFC 7231 (where 403 was defined), with the same meanings for 401 and 403.\"",
+      "reviewedSha256": "4c16e067808a54bb0830a57f67a76c16caff35b23f89127f9d68e864c7f4e83a"
+    },
+    {
+      "id": "VID-SME-401403-03",
+      "severity": "low",
+      "location": {
+        "file": "react/auth-and-review/handling-401-and-403-redirect-and-sign-out/video-artifact.md",
+        "line": 10
+      },
+      "claim": "At 1:14 to 1:43 the video presents redirecting an unauthenticated request to a login page as \"the approach\" of \"modern web applications\". That holds for the server-rendered eShopOnWeb demo, but for a JSON API called with fetch from a React client it is a pitfall: fetch follows redirects by default (RequestInit redirect defaults to \"follow\"), so a server-side redirect reaches the client as the login page's HTML, typically with a 200 and res.ok true, and the client never sees a 401. Gap o2 says the redirect is server-rendered but not why that matters for this course's client.",
+      "evidence": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/RequestInit",
+          "section": "redirect",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "2a006e9225906ef655be16245e91d81feb9521a8b2306d3d0b43f9f2678c1d85"
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "section": "15.5.2 401 Unauthorized",
+          "retrievedAt": "2026-12-01T15:49:24Z",
+          "textSha256": "40e6d55eab42c88df55bbcd906d3330deafb2a8cca80b40d3d3b79c2f5c28d82"
+        }
+      ],
+      "recommendation": "Extend the o2 gap or add a caution: \"The redirect in the video is done by the server for browser page loads. An API called by a React client should answer 401 and let the client redirect; fetch follows server redirects silently, so a redirected API call returns the login page instead of a 401.\"",
+      "reviewedSha256": "4c16e067808a54bb0830a57f67a76c16caff35b23f89127f9d68e864c7f4e83a"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/react/auth-and-review/handling-401-and-403-redirect-and-sign-out/critic-sme.json",
+    "items": []
+  }
+}
