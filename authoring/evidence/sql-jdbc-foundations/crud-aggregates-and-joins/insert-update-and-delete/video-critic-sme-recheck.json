@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Independent SME critic (Claude subagent, fresh context, read-only), video sweep 2026-12-01",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/insert-update-and-delete/video-artifact.md",
+  "reviewedSha256": "795303363ac104b00ab2d1c76396a311fdf071c5cf8bcacda64196435a77fb67",
+  "findings": [
+    {
+      "id": "video-sme-insert-update-and-delete-1",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/insert-update-and-delete/video-artifact.md",
+        "line": 20
+      },
+      "claim": "The caution says 'on disk the entire row is rewritten'. That overstates it: PostgreSQL writes a new row version, but unchanged out-of-line (TOASTed) values are kept as-is. The body (line 43) already says 'writes a whole new row version'.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/storage-hot.html",
+          "section": "66.7 Heap-Only Tuples (HOT)",
+          "retrievedAt": "2026-12-01T18:00:00Z",
+          "textSha256": "8eab402de0424616c16313b8fe17799a720d23374eb3494511473875d6a41da3"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/storage-toast.html",
+          "section": "66.2.1 Out-of-Line, On-Disk TOAST Storage",
+          "retrievedAt": "2026-12-01T18:00:00Z",
+          "textSha256": "aa693b86c00b490bacfb575f047c2c3160e5bdb9f54c0dfd83c3f7bc44ab4182"
+        }
+      ],
+      "recommendation": "Replace 'but on disk the entire row is rewritten' with 'but PostgreSQL writes a whole new row version rather than editing the old one in place'.",
+      "reviewedSha256": "795303363ac104b00ab2d1c76396a311fdf071c5cf8bcacda64196435a77fb67"
+    },
+    {
+      "id": "video-sme-insert-update-and-delete-2",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/insert-update-and-delete/video-artifact.md",
+        "line": 21
+      },
+      "claim": "'INSERT has no WHERE' is too absolute: INSERT ... SELECT carries a WHERE in its query (used by the next topic, seeding-sample-data), and INSERT ... ON CONFLICT DO UPDATE takes its own WHERE. The body (line 43) says it more safely: 'applies to UPDATE and DELETE, not INSERT'.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-insert.html",
+          "section": "Synopsis, conflict_action",
+          "retrievedAt": "2026-12-01T18:00:00Z",
+          "textSha256": "28e3d702064a8430e94d24b11c7db96512240670b402be2fe7c46d229c30c7de"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-insert.html",
+          "section": "Examples",
+          "retrievedAt": "2026-12-01T18:00:00Z",
+          "textSha256": "2f73f020b62e934fbf7d8d2344762c8e8badb93532aad8b2ba9d61ab25d680d5"
+        }
+      ],
+      "recommendation": "Change to: 'applies to UPDATE and DELETE only; a plain INSERT ... VALUES has no WHERE to demand'.",
+      "reviewedSha256": "795303363ac104b00ab2d1c76396a311fdf071c5cf8bcacda64196435a77fb67"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/insert-update-and-delete/critic-sme.json",
+    "items": []
+  }
+}
