@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Heron (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html",
+  "reviewedSha256": "72857d461fb1037ea94a04ff294d3c5421a3d215277c6bedbced187e72923f0b",
+  "artifactHashes": {
+    "artifact.html": "72857d461fb1037ea94a04ff294d3c5421a3d215277c6bedbced187e72923f0b"
+  },
+  "findings": [
+    {
+      "id": "C2C-SME-bc-01",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/html-css-js/html-css-js-course-review/html-css-js-review-browser-client/sources.json",
+        "line": 167
+      },
+      "claim": "The receipt was regenerated on 2026-12-01 but the Vite v8.3.6 proxy.ts source record was carried over by hand from 2026-11-30 (byte-identical to the f109b238 record), on the stated ground that GitHub's blob page now answers 503 to automated fetches. That ground did not reproduce: at 2026-12-01T15:14Z three fetches of the same blob URL with the repository validator's own request (Node fetch, redirect follow, user-agent pep-content-validator/1.0) each returned HTTP 200 with finalUrl equal to url (343087 bytes). The 503 the author met therefore no longer reproduces; whether it was transient or request-specific was not established. The carried record is still truthful (its own retrievedAt says 2026-11-30, status 200, inside T15's 30-day window) and the cited content is sound: the raw file at tag v8.3.6 shows the proxy.on(\"error\") handler at lines 123-128 calling res.writeHead(502, { 'Content-Type': 'text/plain' }).end(), matching the sectionsUsed note and the page's source list (line 757). So the receipt is valid; it is just partly hand-merged instead of fully generated, and that one record will age out of the 30-day window a day earlier than the rest (2026-12-30).",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/vitejs/vite/v8.3.6/packages/vite/src/node/server/middlewares/proxy.ts",
+          "section": "proxy.on('error') handler, lines 123-128: writeHead(502, { 'Content-Type': 'text/plain' }).end()",
+          "retrievedAt": "2026-12-01T15:14:02Z",
+          "textSha256": "8e24c22f2ce42912dbc4768138661430389ae0bf25976263a018b428a0e14aa6"
+        }
+      ],
+      "recommendation": "Optional, non-blocking: re-run authoring/tools/net/check-links.mjs for this topic now that the blob URL answers 200 again, so every record carries the same generated 2026-12-01 retrieval; if it still returns 503, keep the carried record as is and say so in the commit or reconciliation note.",
+      "reviewedSha256": "72857d461fb1037ea94a04ff294d3c5421a3d215277c6bedbced187e72923f0b"
+    },
+    {
+      "id": "C2C-SME-bc-02",
+      "severity": "low",
+      "location": {
+        "file": "DESIGN.md",
+        "line": 538
+      },
+      "claim": "The changed lines 396 and 401 of html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html now use var(--pep-line-strong) for the On the job card's 1 px frame and the rows' 1 px top rule, while DESIGN.md's own reference CSS still writes var(--pep-line) for both (the base card rule at DESIGN.md line 538 and the path-anatomy row rule at line 570). The page therefore matches the DESIGN.md role text (Line is decorative only at 1.4:1; Line strong is for any border that carries meaning, >=3:1 on every surface), gate T12 (every rendered border >=3:1 against what lies behind it) and what engine-built path pages already render (they remap --pep-line to --pep-line-strong), but no longer matches the literal snippet. The same snippet-versus-role tension already exists elsewhere on these pages (for example hints use line-strong where the DESIGN.md snippet uses line), so this is a DESIGN.md consistency gap, not a defect in the page. Measured in headless Chromium on the new bytes: light frame #737C8A 4.22:1 on page #FFFFFF, row rule 3.93:1 on card #F6F7F9; dark frame #7A8396 4.33:1 on page #1C1F26, row rule 3.78:1 on card #252A33 (old bytes: 1.24 / 1.16 light, 1.44 / 1.26 dark).",
+      "evidence": [],
+      "recommendation": "Non-blocking for this module change. In a separate tooling/root branch, update DESIGN.md's [data-pep-where-fits] and path-anatomy row snippets to var(--pep-line-strong), or note there that path pages remap --pep-line to --pep-line-strong, so the reference CSS passes T12 as written.",
+      "reviewedSha256": "72857d461fb1037ea94a04ff294d3c5421a3d215277c6bedbced187e72923f0b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/html-css-js/html-css-js-course-review/html-css-js-review-browser-client/critic-sme.json",
+    "items": [
+      {
+        "findingId": "sme-p2-01",
+        "status": "resolved",
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-browser-client/artifact.html",
+        "reviewedSha256": "72857d461fb1037ea94a04ff294d3c5421a3d215277c6bedbced187e72923f0b",
+        "note": "Re-verified on the new bytes (sha256sum 72857d46...). The diff against f109b238 is exactly two value swaps on lines 396 and 401 (var(--pep-line) -> var(--pep-line-strong) for the On the job card frame and the rows' top rule); no learner text, option, key or script changed and line count is unchanged. Activity 3 (line 616) still states the same-origin setup: \"VITE_API_URL is /api and the Vite dev proxy forwards /api to Spring Boot, so the page and API share one origin and CORS never blocks a response here.\" The keyed explanation (line 687) still says fetch fulfills on 400 and 502 and the status is checked before the body is read. The recap (line 731) says fetch rejects when no response can be read: a network failure, or a cross-origin response that CORS blocks. The cheat-sheet comment (line 737) says a rejection means no readable response. These agree with MDN Using the Fetch API / Response.ok (re-fetched 2026-12-01 in sources.json) and the Fetch standard (a CORS failure is a network error). The proxy's 502 text/plain is confirmed again against the raw Vite v8.3.6 proxy.ts (lines 123-128) retrieved 2026-12-01. Keyed C remains the only correct option; no practice-check variant rerun is needed."
+      }
+    ]
+  }
+}

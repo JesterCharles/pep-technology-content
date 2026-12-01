@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Heron (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html",
+  "reviewedSha256": "fa3f0d854e7f7a69fbdd470a86aeecae891e8d5d785985ddb11a3ea91b432595",
+  "artifactHashes": {
+    "artifact.html": "fa3f0d854e7f7a69fbdd470a86aeecae891e8d5d785985ddb11a3ea91b432595"
+  },
+  "findings": [
+    {
+      "id": "C2C-SME-pl-01",
+      "severity": "low",
+      "location": {
+        "file": "DESIGN.md",
+        "line": 538
+      },
+      "claim": "The changed lines 396 and 401 of html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html now use var(--pep-line-strong) for the On the job card's 1 px frame and the rows' 1 px top rule, while DESIGN.md's own reference CSS still writes var(--pep-line) for both (the base card rule at DESIGN.md line 538 and the path-anatomy row rule at line 570). The page therefore matches the DESIGN.md role text (Line is decorative only at 1.4:1; Line strong is for any border that carries meaning, >=3:1 on every surface), gate T12 (every rendered border >=3:1 against what lies behind it) and what engine-built path pages already render (they remap --pep-line to --pep-line-strong), but no longer matches the literal snippet. The same snippet-versus-role tension already exists elsewhere on these pages (for example hints use line-strong where the DESIGN.md snippet uses line), so this is a DESIGN.md consistency gap, not a defect in the page. Measured in headless Chromium on the new bytes: light frame #737C8A 4.22:1 on page #FFFFFF, row rule 3.93:1 on card #F6F7F9; dark frame #7A8396 4.33:1 on page #1C1F26, row rule 3.78:1 on card #252A33 (old bytes: 1.24 / 1.16 light, 1.44 / 1.26 dark).",
+      "evidence": [],
+      "recommendation": "Non-blocking for this module change. In a separate tooling/root branch, update DESIGN.md's [data-pep-where-fits] and path-anatomy row snippets to var(--pep-line-strong), or note there that path pages remap --pep-line to --pep-line-strong, so the reference CSS passes T12 as written.",
+      "reviewedSha256": "fa3f0d854e7f7a69fbdd470a86aeecae891e8d5d785985ddb11a3ea91b432595"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/critic-sme.json",
+    "items": [
+      {
+        "findingId": "sme-p1-01",
+        "status": "resolved",
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html",
+        "reviewedSha256": "fa3f0d854e7f7a69fbdd470a86aeecae891e8d5d785985ddb11a3ea91b432595",
+        "note": "Re-verified on the new bytes (sha256sum fa3f0d85...). The diff against f109b238 is exactly two value swaps on lines 396 and 401 (var(--pep-line) -> var(--pep-line-strong) for the On the job card's 1 px frame and the four rows' 1 px top rule); git diff --word-diff shows no other token changed, and line count is unchanged, so every line the earlier recheck cites is byte-identical. Activity 2 option D (line 563) still reads: \"max-width: 768px matches every screen up to 768 px, this 390 px phone included, so the phone gets three narrow columns instead of one, and each card still overflows its column.\" The stylesheet listing (single 1fr column, min-width: 768px -> repeat(3, 1fr), .card width 100%, padding 16px, border 3px) is unchanged, keyed C still computes 358 + 16 + 16 + 3 + 3 = 396 px under content-box and fixes it with border-box, and the text alternative on line 557 says the same. This agrees with MDN Using media queries (max-width is an upper-bound range) and MDN box-sizing. No check, option, key or script changed, so the practice-check variant set needs no rerun."
+      }
+    ]
+  }
+}
