@@ -16,12 +16,13 @@ gaps:
 cautions:
   - Net Ninja Full React Tutorial episode 19, published 2021-01-11; uses the json-server mock API from earlier episodes
   - The same video is the companion for react/effects-routing-and-rendering/loading-and-error-states; here it is a refresher on the network-failure versus error-response split that a failed submit also needs, and no form-specific video met the bar
+  - Its code throws one generic error for every non-ok status before reading the body (3:48 to 4:30) and shows err.message for network and server errors alike (5:42 to 5:57). For a form, check res.status before throwing: read a 400's field errors and show them by their fields, as the page does; only other statuses and network failures get your own form-level message
   - Fit was judged from the description and the caption track; the video has no chapters and was not watched end to end
 alternates: []
 rejected:
   - title: How to Handle Form Validation in React | Validate Inputs, Show Errors, and Improve User Experience (ProgrammingKnowledge)
     url: https://www.youtube.com/watch?v=wqzv-CzJy5k
-    reason: The workbook candidate; its 22:34 runtime exceeds the 12-minute topic budget (T17 checks the full runtime, so the workbook's 11:46 to 22:34 segment does not help)
+    reason: Its 22:34 runtime exceeds the 12-minute topic budget, which applies to the whole video rather than a segment
   - title: React Form Validation: No Library Needed! (Dev Tutorials)
     url: https://www.youtube.com/watch?v=5d-DNgsMFVA
     reason: 11:43 fits, but its captions cover client-side required-field checks only, much of it has no narration, and on 2026-12-01 the channel had 57 subscribers
@@ -59,6 +60,7 @@ Per its description and captions (the video has no chapters):
 
 - Net Ninja Full React Tutorial episode 19, published 2021-01-11; uses the json-server mock API from earlier episodes.
 - The same video is the companion for react/effects-routing-and-rendering/loading-and-error-states; here it is a refresher on the network-failure versus error-response split that a failed submit also needs, and no form-specific video met the bar.
+- Its code throws one generic error for every non-ok status before reading the body (3:48 to 4:30) and shows err.message for network and server errors alike (5:42 to 5:57). For a form, check res.status before throwing: read a 400's field errors and show them by their fields, as the page does; only other statuses and network failures get your own form-level message.
 - Fit was judged from the description and the caption track; the video has no chapters and was not watched end to end.
 
 ## Alternates
@@ -67,6 +69,6 @@ Per its description and captions (the video has no chapters):
 
 ## Rejected
 
-- ProgrammingKnowledge, "How to Handle Form Validation in React | Validate Inputs, Show Errors, and Improve User Experience", https://www.youtube.com/watch?v=wqzv-CzJy5k: the workbook candidate; its 22:34 runtime exceeds the 12-minute topic budget (T17 checks the full runtime, so the workbook's 11:46 to 22:34 segment does not help).
+- ProgrammingKnowledge, "How to Handle Form Validation in React | Validate Inputs, Show Errors, and Improve User Experience", https://www.youtube.com/watch?v=wqzv-CzJy5k: its 22:34 runtime exceeds the 12-minute topic budget, which applies to the whole video rather than a segment.
 - Dev Tutorials, "React Form Validation: No Library Needed!", https://www.youtube.com/watch?v=5d-DNgsMFVA: 11:43 fits, but its captions cover client-side required-field checks only, much of it has no narration, and on 2026-12-01 the channel had 57 subscribers.
 - Codevolution, "React Hook Form Tutorial - 22 - Handle Submission Error", https://www.youtube.com/watch?v=sNOBn6nSJFw: teaches React Hook Form, a library this course does not use; captions not reviewed.
