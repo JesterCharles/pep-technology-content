@@ -653,14 +653,7 @@ async function inspectHtml(html, browser, spec) {
             problems.guidance.push(`guess activity ${label} is a plain question: no steps, checklist, hint, text field or button of its own (Continue becomes Check)`);
           }
         }
-        if (kind !== "task") {
-          const back = ownedBy(activity, "a[data-pep-back-link]");
-          if (index === 0 && back.length) problems.guidance.push("the first activity must not contain a predecessor back link");
-          if (index > 0 && (back.length !== 1 || back[0].getAttribute("href") !== `#${activityIds[index - 1]}`)) {
-            problems.guidance.push(`activity ${label} requires exactly one back link to its predecessor`);
-          }
-          return;
-        }
+        if (kind !== "task") return;
         const tasks = [...activity.querySelectorAll("[data-pep-task]")].filter((task) => nearestActivity(task) === activity);
         if (!tasks.length) problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires a non-empty task`);
         for (const task of tasks) {
@@ -705,12 +698,17 @@ async function inspectHtml(html, browser, spec) {
             ![...activity.querySelectorAll(":scope > h2, :scope > h3")].some((item) => normalize(item.textContent).includes("Your task"))) {
           problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires a Your task heading naming the action and location`);
         }
+        // Context-first pages go back with Previous activity and the lesson-path links, which also work without JavaScript.
+        if (contextFirst) return;
         const back = [...activity.querySelectorAll("a[data-pep-back-link]")].filter((link) => nearestActivity(link) === activity);
         if (index === 0 && back.length) problems.guidance.push("the first activity must not contain a predecessor back link");
         if (index > 0 && (back.length !== 1 || back[0].getAttribute("href") !== `#${activityIds[index - 1]}`)) {
           problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires exactly one back link to its predecessor`);
         }
       });
+      if (contextFirst && root?.querySelector("a[data-pep-back-link]")) {
+        problems.guidance.push("context-first pages have no Back to activity links (data-pep-back-link); Previous activity and the lesson-path links go back");
+      }
 
       if (!root?.querySelector("button[data-pep-previous]") || !root?.querySelector("button[data-pep-next]")) {
         problems.guidance.push("guided activities require Previous activity and Continue/Next button actions");

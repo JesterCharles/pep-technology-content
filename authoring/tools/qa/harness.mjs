@@ -750,7 +750,10 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   state = await expectDestination(target, 1, state);
   await activateGuidance(links.nth(current - 1), mode);
   state = await expectDestination(target, current, state);
-  const back = target.locator(`#activity-${current} [data-pep-back-link]`);
+  // Context-first pages have no Back to activity link; the predecessor's lesson-path link goes back instead.
+  const back = await root.getAttribute("data-pep-flow") === "context-first"
+    ? links.nth(current - 2)
+    : target.locator(`#activity-${current} [data-pep-back-link]`);
   await activateGuidance(back, mode);
   state = await expectDestination(target, current - 1, state);
 
@@ -990,6 +993,7 @@ async function checkOffline(browser, topic) {
       const activities = page.locator("[data-pep-activity]");
       const links = page.locator("a[data-pep-activity-link]");
       const count = await activities.count();
+      const contextFirst = (await page.locator('main[data-pep-flow="context-first"]').count()) > 0;
       if (count < 2 || await links.count() !== count) throw new Error("guided no-JavaScript reading requires one timeline anchor per activity");
       for (let index = 0; index < count; index++) {
         const activity = activities.nth(index);
@@ -999,6 +1003,16 @@ async function checkOffline(browser, topic) {
         await links.nth(index).evaluate((link) => link.click());
         if (await page.evaluate(() => location.hash) !== `#${id}`) throw new Error("no-JavaScript timeline anchor did not reach its activity");
         const back = activity.locator("a[data-pep-back-link]");
+        if (contextFirst) {
+          // No Back to activity link: the predecessor's lesson-path anchor is the no-JavaScript way back.
+          if (await back.count()) throw new Error("context-first page has a Back to activity link");
+          if (index > 0) {
+            const priorId = await activities.nth(index - 1).getAttribute("id");
+            await links.nth(index - 1).evaluate((link) => link.click());
+            if (await page.evaluate(() => location.hash) !== `#${priorId}`) throw new Error("no-JavaScript lesson-path link did not reach the predecessor");
+          }
+          continue;
+        }
         if (index === 0 && await back.count()) throw new Error("first activity has an unexpected no-JavaScript back link");
         if (index > 0) {
           const priorId = await activities.nth(index - 1).getAttribute("id");

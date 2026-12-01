@@ -2981,6 +2981,8 @@ async function contextFirstFixture() {
     const criterion = block.match(/<p>([^<]*)<\/p>/u)[1];
     flow = flow.replace(block, "").replace(taskOpen, `${taskOpen}\n          <section data-pep-activity-checks><ul><li>${criterion}</li></ul></section>`);
   }
+  // No Back to activity links: Previous activity and the lesson-path links go back.
+  flow = flow.replace(/\s*<p><a class="back-link" href="#activity-\d" data-pep-back-link>Back to activity \d<\/a><\/p>/gu, "");
   return { migrated, flow };
 }
 
@@ -2988,8 +2990,7 @@ const guessActivity = (extra = "", radios = 2) => '<section class="activity" id=
   '        <h2 id="activity-2-title" tabindex="-1">Where a preview stays</h2>\n' +
   '        <fieldset data-interaction="predict"><legend>Where does a note preview stay?</legend>' +
   ["local", "external"].slice(0, radios).map((value) => `<label><input type="radio" name="guess" value="${value}"> ${value}</label>`).join("") + "</fieldset>\n" +
-  `        ${extra}\n` +
-  '        <p><a class="back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>\n      </section>';
+  `        ${extra}\n      </section>`;
 
 test("context-first flow accepts a context step, a bare guess and one checklist per task", async () => {
   const { flow } = await contextFirstFixture();
@@ -3027,6 +3028,8 @@ test("context-first flow rejects pages that ask for something before context or 
     /guess activity "activity-2" is a plain question/u, "guess with a checklist");
   await has(flow.replace(activityTwo, guessActivity('<button type="button">Skip</button>')), /guess activity "activity-2" is a plain question/u, "guess with a Skip button");
   await has(flow.replace(activityTwo, guessActivity('<button type="button">Check</button>')), /guess activity "activity-2" is a plain question/u, "guess with its own Check button");
+  await has(flow.replace(activityTwo, guessActivity('<p><a class="back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>')),
+    /context-first pages have no Back to activity links/u, "Back to activity link on a context-first page");
   await has(flow.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="skip">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "unknown Continue mode");
   await has(migrated.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="check">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "Continue mode without the marker");
 
