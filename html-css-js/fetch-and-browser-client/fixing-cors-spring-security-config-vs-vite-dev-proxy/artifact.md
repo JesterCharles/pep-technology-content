@@ -8,15 +8,15 @@
 
 ## Teaching
 
-Your page runs at `http://localhost:5173`, and calls `http://localhost:8080/api/books` with a plain GET. Spring has no CORS configuration. The console shows a CORS error.
+Your page runs at `http://localhost:5173`, and calls `http://localhost:8080/api/books` with a plain GET. Spring has no CORS configuration. The console shows a CORS error. CORS, Cross-Origin Resource Sharing, has not been explained yet, so make a guess.
 
 An origin is scheme, host and port. Cross-origin JavaScript cannot read a response unless the server allows it with `Access-Control-Allow-Origin`.
 
-Requests outside the CORS-safelisted conditions, such as JSON bodies or an `Authorization` header, first send an `OPTIONS` preflight. If that fails, the real request is never sent.
+Requests outside the CORS-safelisted conditions (roughly, a plain GET or a form-style POST), such as JSON bodies or an `Authorization` header, first send an `OPTIONS` preflight. If that fails, the real request is never sent.
 
-A proxy avoids CORS altogether, because the browser sees only one origin.
+A proxy, a server that forwards requests for you, avoids CORS altogether, because the browser sees only one origin.
 
-In Spring Security, enable CORS with `http.cors(...)` and a `CorsConfigurationSource`. It must run before authentication, because preflights carry no credentials.
+In Spring Security, enable CORS with `http.cors(...)` and a `CorsConfigurationSource`, as in the Spring Boot course's dev-profile topic, where you allowed `http://localhost:5173`. It must run before authentication, because preflights carry no credentials.
 
 Vite's `server.proxy` forwards dev requests, so the page calls relative `/api` paths. It exists only in the dev server, not in a production build.
 
@@ -34,7 +34,7 @@ server: {
 
 Your browser code then calls `fetch("/api/books")` with no host. Keep the production address in an environment setting, which is the next topic after calling your API.
 
-A POST with a JSON body fails in the browser. Postman works fine. The Network panel shows an `OPTIONS` preflight with status 401, and the server logs show no POST at all.
+A POST with a JSON body fails in the browser. `curl` works fine. The Network panel shows an `OPTIONS` preflight with status 401, and the server logs show no POST at all.
 
 ```
 Access to fetch at 'http://localhost:8080/api/records' from origin
@@ -51,10 +51,10 @@ CORS is a browser rule: cross-origin JavaScript cannot read a response unless th
 
 What actually happened?
 
-- The server processed the request and answered. The browser then refused to let your JavaScript read the response: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
 - The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.
 - The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.
-- It failed because both are on localhost, which cannot talk to itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
+- The server answered, but the browser hid the response from your code: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
+- It failed because both run on localhost, and localhost cannot call itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
 
 Where to act: The Network panel box.
 
@@ -81,17 +81,17 @@ Add one property to the proxy object. Its key is the /api prefix, and its value 
 
 What is the most likely cause, and fix?
 
-- Spring Security rejects the unauthenticated preflight. Enable `http.cors(...)` with a config allowing this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all.
 - The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
+- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
 - Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
-- Disable CORS in the browser for all users: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
+- Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
 
 | Clue | Meaning |
 | --- | --- |
 | No `Access-Control-Allow-Origin` | Origin not allowed by the server |
 | `OPTIONS` fails, POST marked CORS error | Preflight failed, so the POST never reached the server |
 | `OPTIONS` returns 401 | Security runs before CORS handling |
-| Works in Postman only | Postman does not enforce CORS |
+| Works in `curl` only | `curl` does not enforce CORS |
 
 ## Sources
 
@@ -101,7 +101,7 @@ What is the most likely cause, and fix?
 - WHATWG Fetch standard, retrieved 2026-11-04
 - Vite: Server options, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -111,10 +111,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What actually happened?
 
-- The server processed the request and answered. The browser then refused to let your JavaScript read the response: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
 - The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.
 - The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.
-- It failed because both are on localhost, which cannot talk to itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
+- The server answered, but the browser hid the response from your code: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
+- It failed because both run on localhost, and localhost cannot call itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
 
 ### explore
 
@@ -143,7 +143,7 @@ Add one property to the proxy object. Its key is the /api prefix, and its value 
 
 What is the most likely cause, and fix?
 
-- Spring Security rejects the unauthenticated preflight. Enable `http.cors(...)` with a config allowing this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all.
 - The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
+- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
 - Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
-- Disable CORS in the browser for all users: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
+- Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.

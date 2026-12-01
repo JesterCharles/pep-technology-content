@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- First draft: unreviewed. Not final, not green, not upload-safe, not published. Education and JavaScript SME review are still pending. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +8,8 @@
 <meta name="pep:module" content="fetch-and-browser-client">
 <meta name="pep:topic" content="Fixing CORS: Spring Security config vs Vite dev proxy">
 <meta name="pep:topic-id" content="fixing-cors-spring-security-config-vs-vite-dev-proxy">
-<meta name="pep:budget-minutes" content="11">
+<meta name="pep:budget-minutes" content="12">
 <meta name="pep:source" content="authoring/evidence/html-css-js/fetch-and-browser-client/fixing-cors-spring-security-config-vs-vite-dev-proxy/sources.json">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <style>
 :root {
   color-scheme: light dark;
@@ -458,103 +456,177 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 @media print { .is-enhanced .pep-static { display: block !important; } }
 .pep-editor > .pep-static { margin: 0; border: 0; border-top: 1px solid var(--pep-line); border-radius: 0; }
 
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
 <header class="pep-topicbar">
 <h1 id="page-title">Fixing CORS: Spring Security config vs Vite dev proxy</h1>
-<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 11 min · <span id="progress">0 of 5 complete</span></span>
+<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 12 min · <span id="progress">0 of 5 complete</span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="pep-objectives-body">Objectives</summary>
+<summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="pep-objectives-body"><ul><li>Explain that the browser stops frontend JavaScript from reading a cross-origin response unless CORS permits it, and that only requests outside the CORS-safelisted conditions trigger a preflight</li><li>Choose a Spring Security CORS configuration or a Vite dev-server proxy for a described setup</li><li>Diagnose a CORS error from the browser console and network panel</li></ul></div>
 </details>
-<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <div class="pep-progress" id="pep-segments" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
-<nav aria-label="Activities" class="pep-noprint"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Activity 1</span></a></li>
-<li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Activity 2</span></a></li>
-<li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Activity 3</span></a></li>
-<li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-step__n">4</span><span>Activity 4</span></a></li>
-<li><a class="pep-step" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-step__n">5</span><span>Activity 5</span></a></li>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+<li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a CORS error really means</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Watch CORS and preflight requests in a simulator</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Choose Spring config or the Vite proxy</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Point the Vite dev proxy at your API</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Diagnose a CORS error from a bug report</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 5: Predict where a CORS failure happens</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess what a CORS error really means</h2>
 <div data-pep-teaching>
-<p>Your page runs at <code>http://localhost:5173</code>, and calls <code>http://localhost:8080/api/books</code> with a plain GET. Spring has no CORS configuration. The console shows a CORS error.</p>
-
-</div>
-
-</div>
-<div class="pep-region pep-region--workspace" data-pep-workspace="choice">
-<div id="task-1" data-pep-task>
-<h3>Your task</h3>
-<ol class="pep-task-steps"><li>Read the situation.</li><li>Select what you think really happened.</li><li>Press <strong>Lock in prediction</strong> and read each explanation.</li></ol>
+<p>Your page runs at <code>http://localhost:5173</code>, and calls <code>http://localhost:8080/api/books</code> with a plain GET. Spring has no CORS configuration. The console shows a CORS error. CORS, Cross-Origin Resource Sharing, has not been explained yet, so make a guess.</p>
 
 </div>
 <section data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
 <ul><li>You locked in a prediction and read every explanation.</li></ul>
 </section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="choice">
+<div id="task-1" data-pep-task>
+<h3>Your task</h3>
+<p class="pep-task-lead">What really happened behind this CORS error?</p>
+<ol class="pep-task-steps"><li>Select what you think really happened.</li><li>Press <strong>Lock in prediction</strong> and read each explanation.</li></ol>
+</div>
 <div data-interaction="predict">
 <fieldset class="pep-options"><legend class="pep-legend">What actually happened?</legend>
 <label class="pep-option">
-<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text">The server processed the request and answered. The browser then refused to let your JavaScript read the response<span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text">The server rejected the request as unsafe<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text">The request never left the browser<span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__text">The server answered, but the browser hid the response from your code<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-4" value="3">
 <span class="pep-option__key" aria-hidden="true">D</span>
-<span class="pep-option__text">It failed because both are on localhost, which cannot talk to itself<span class="pep-option__tag" hidden></span></span>
+<span class="pep-option__text">It failed because both run on localhost, and localhost cannot call itself<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 </fieldset>
 
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What actually happened?</p><ul><li>The server processed the request and answered. The browser then refused to let your JavaScript read the response: <strong>correct.</strong> CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.</li><li>The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.</li><li>The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.</li><li>It failed because both are on localhost, which cannot talk to itself: not correct. They are different origins because the ports differ. Localhost itself is fine.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What actually happened?</p><ul><li>The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.</li><li>The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.</li><li>The server answered, but the browser hid the response from your code: <strong>correct.</strong> CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.</li><li>It failed because both run on localhost, and localhost cannot call itself: not correct. They are different origins because the ports differ. Localhost itself is fine.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit>Lock in prediction</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
-
 </section>
 
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 5: Explore CORS and preflight</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Watch CORS and preflight requests in a simulator</h2>
 <div data-pep-teaching>
 <p>An <strong>origin</strong> is scheme, host and port. Cross-origin JavaScript cannot read a response unless the server allows it with <code>Access-Control-Allow-Origin</code>.</p>
-<p>Requests outside the CORS-safelisted conditions, such as JSON bodies or an <code>Authorization</code> header, first send an <code>OPTIONS</code> <strong>preflight</strong>. If that fails, the real request is never sent.</p>
-<p>A proxy avoids CORS altogether, because the browser sees only one origin.</p>
+<p>Requests outside the CORS-safelisted conditions (roughly, a plain GET or a form-style POST), such as JSON bodies or an <code>Authorization</code> header, first send an <code>OPTIONS</code> <strong>preflight</strong>. If that fails, the real request is never sent.</p>
+<p>A proxy, a server that forwards requests for you, avoids CORS altogether, because the browser sees only one origin.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You saw a blocked GET and a failed preflight.</li><li>You made it succeed by allowing the origin, and by using a proxy.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="model">
 <div id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In the model, keep <strong>GET</strong> and <strong>No CORS configuration</strong>. Note that the request reaches the server but your code cannot read it.</li><li>Switch to <strong>POST with Content-Type: application/json</strong> and find the <code>OPTIONS</code> row.</li><li>Allow <code>http://localhost:5173</code> and see it succeed. Then clear that with <strong>No CORS configuration</strong> and tick the proxy.</li><li>When you have seen a blocked GET, a failed preflight and two ways to succeed, press <strong>Check what I covered</strong>. Console wording is typical of Chrome.</li></ol>
+<p class="pep-task-lead">Send different requests to your API, and see which ones the browser blocks, which send a preflight, and which get through.</p>
+<ol class="pep-task-steps"><li>In the simulator below, keep <strong>GET</strong> and <strong>No CORS configuration</strong>. Note that the request reaches the server but your code cannot read it.</li><li>Switch to <strong>POST with Content-Type: application/json</strong> and find the <code>OPTIONS</code> row.</li><li>Allow <code>http://localhost:5173</code> and see it succeed.</li><li>Choose <strong>No CORS configuration</strong> again and tick the proxy.</li><li>When you have seen a blocked GET, a failed preflight and two ways to succeed, press <strong>Check what I covered</strong>. Console wording is typical of Chrome.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary>
 <div class="pep-hint__body">
@@ -564,10 +636,6 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li>You saw a blocked GET and a failed preflight.</li><li>You made it succeed by allowing the origin, and by using a proxy.</li></ul>
-</section>
 <div class="pep-lab" data-interaction="explore">
 <div class="pep-row">
 <fieldset class="pep-choice pep-field" id="a2-req"><legend>The request</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a2-req" id="a2-req-opt-1" value="get" checked> GET, no custom headers</label><label class="pep-chip-option"><input type="radio" name="a2-req" id="a2-req-opt-2" value="post"> POST with Content-Type: application/json</label><label class="pep-chip-option"><input type="radio" name="a2-req" id="a2-req-opt-3" value="auth"> GET with an Authorization header</label></div></fieldset>
@@ -581,28 +649,33 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 </div>
 <div class="pep-actions pep-needs-js"><button class="pep-btn pep-btn--primary" type="button" id="a2-finish" data-pep-finish data-pep-submit>Check what I covered</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
-<noscript data-pep-no-js data-section-skip><p>This model needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
-</div>
-</div>
-
+<noscript data-pep-no-js data-section-skip><p>This simulator needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
 <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 5: Choose Spring config or the Vite proxy</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Choose Spring config or the Vite proxy</h2>
 <div data-pep-teaching>
-<p>In Spring Security, enable CORS with <code>http.cors(...)</code> and a <code>CorsConfigurationSource</code>. It must run before authentication, because preflights carry no credentials.</p>
+<p>In Spring Security, enable CORS with <code>http.cors(...)</code> and a <code>CorsConfigurationSource</code>, as in the Spring Boot course's dev-profile topic, where you allowed <code>http://localhost:5173</code>. It must run before authentication, because preflights carry no credentials.</p>
 <p>Vite's <code>server.proxy</code> forwards dev requests, so the page calls relative <code>/api</code> paths. It exists only in the dev server, not in a production build.</p>
 <p>If production serves page and API from one origin, CORS is not needed there.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>Each setup is paired with a fix, and a reason.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="match">
 <div id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">Your team runs the app in several setups. Choose what each setup needs to get past CORS.</p>
 <ol class="pep-task-steps"><li>Read each setup.</li><li>Choose the fix that fits in every row.</li><li>Press <strong>Check all rows</strong>. Matching rows are marked, and you get one retry.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary>
@@ -613,10 +686,6 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li>Each setup is paired with a fix, and a reason.</li></ul>
-</section>
 <div data-interaction="explore">
 <div class="pep-match__row">
 <fieldset class="pep-choice" id="a3-row-1"><legend class="pep-match__label">Production page at <code>app.example.com</code> calls <code>api.example.com</code></legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a3-row-1" id="a3-row-1-opt-1" value="spring"> Spring Security CORS config</label><label class="pep-chip-option"><input type="radio" name="a3-row-1" id="a3-row-1-opt-2" value="proxy"> Vite dev proxy</label><label class="pep-chip-option"><input type="radio" name="a3-row-1" id="a3-row-1-opt-3" value="none"> No CORS needed</label></div></fieldset>
@@ -639,16 +708,17 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a3-check" data-pep-submit>Check all rows</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Decide each row on paper, then compare with the static alternative above.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4 of 5: Configure the dev proxy</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Point the Vite dev proxy at your API</h2>
 <div data-pep-teaching>
 <p>The proxy maps a path prefix to a backend. Each key is the prefix, and the value is the target.</p>
 <pre class="pep-code"><code>server: {
@@ -659,12 +729,24 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 <p>Your browser code then calls <code>fetch(&quot;/api/books&quot;)</code> with no host. Keep the production address in an environment setting, which is the next topic after calling your API.</p>
 
 </div>
-
-</div>
+<section data-pep-where-fits aria-labelledby="on-the-job-4">
+<h2 id="on-the-job-4">On the job</h2>
+<p data-pep-fit-decision><strong>Decision:</strong> Should I fix this CORS error in Spring, or with the Vite dev proxy?</p>
+<p data-pep-fit-good><strong>Use it when:</strong> The error only happens in local development. The proxy lets browser code call relative <code>/api</code> paths, with no Spring change.</p>
+<p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The page and the API run on different origins in production. Configure CORS in Spring Security with the exact allowed origins instead.</p>
+<p data-pep-fit-work><strong>At work:</strong> “CORS error on login” is a common first-week ticket. Teams expect you to read the console and the Network panel before asking for help.</p>
+<p data-pep-fit-interview><strong>In interviews:</strong> “What is a preflight request, and when does the browser send one?” is a frequent front-end interview question.</p>
+</section>
+<section data-pep-activity-checks aria-labelledby="checks-4">
+<h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li><code>/api</code> maps to <code>http://localhost:8080</code> in the exported config.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="proxy">
 <div id="task-4" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In <code>vite.config.js</code>, replace the <code>___</code> so requests starting with <code>/api</code> go to <code>http://localhost:8080</code>.</li><li>Press <strong>Run</strong>. The check reads your exported config, as Vite would. Nothing is started here.</li></ol>
+<p class="pep-task-lead">Your ticket: during development, browser calls to <code>/api</code> must reach Spring Boot on port 8080. Add the proxy entry.</p>
+<ol class="pep-task-steps"><li>In <code>vite.config.js</code>, replace the <code>___</code> so requests starting with <code>/api</code> go to <code>http://localhost:8080</code>.</li><li>Press <strong>Run</strong>. Your exported config is read the way Vite reads it; no server starts.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary>
 <div class="pep-hint__body">
@@ -674,10 +756,6 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-4">
-<h3 id="checks-4">What success looks like</h3>
-<ul><li><code>/api</code> maps to <code>http://localhost:8080</code> in the exported config.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="2">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a4-file-1">vite.config.js</button></div>
@@ -711,48 +789,48 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
     },
   },
 };</code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output, and export default on one line. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5 of 5: Apply it: diagnose from the console</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Diagnose a CORS error from a bug report</h2>
 <div data-pep-teaching>
-<p>A POST with a JSON body fails in the browser. Postman works fine. The Network panel shows an <code>OPTIONS</code> preflight with status 401, and the server logs show no POST at all.</p>
+<p>A POST with a JSON body fails in the browser. <code>curl</code> works fine. The Network panel shows an <code>OPTIONS</code> preflight with status 401, and the server logs show no POST at all.</p>
 <pre class="pep-code"><code>Access to fetch at 'http://localhost:8080/api/records' from origin
 'http://localhost:5173' has been blocked by CORS policy: Response to
 preflight request doesn't pass access control check: It does not have
 HTTP ok status.</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-5">
+<h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You rated your confidence before feedback.</li><li>You can say why <code>curl</code> works.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-5" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">What is the most likely cause of this failure, and the fix?</p>
 <ol class="pep-task-steps"><li>Use both clues: the console text and the Network rows.</li><li>Select the most likely cause.</li><li>Rate how sure you are, then press <strong>Check answer</strong>. You get one retry, then the answer is shown.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-5">
-<h3 id="checks-5">What success looks like</h3>
-<ul><li>You rated your confidence before feedback.</li><li>You can say why Postman works.</li></ul>
-</section>
 <div data-interaction="mcq" data-confidence>
 <fieldset class="pep-options"><legend class="pep-legend">What is the most likely cause, and fix?</legend>
 <label class="pep-option">
-<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
+<input type="radio" name="a5-choice" id="a5-opt-2" value="1">
 <span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text">Spring Security rejects the unauthenticated preflight. Enable <code>http.cors(...)</code> with a config allowing this origin<span class="pep-option__tag" hidden></span></span>
+<span class="pep-option__text">The JSON body is malformed, so the server answered 401<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
-<input type="radio" name="a5-choice" id="a5-opt-2" value="1">
+<input type="radio" name="a5-choice" id="a5-opt-1" value="0">
 <span class="pep-option__key" aria-hidden="true">B</span>
-<span class="pep-option__text">The JSON body is malformed, so the server answered 401<span class="pep-option__tag" hidden></span></span>
+<span class="pep-option__text">Spring Security rejects the preflight: enable <code>http.cors(...)</code> for this origin<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
@@ -764,23 +842,25 @@ HTTP ok status.</code></pre>
 <label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-4" value="3">
 <span class="pep-option__key" aria-hidden="true">D</span>
-<span class="pep-option__text">Disable CORS in the browser for all users<span class="pep-option__tag" hidden></span></span>
+<span class="pep-option__text">Ask users to turn off CORS in their browser settings, because the server is fine<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 </fieldset>
 <fieldset class="pep-confidence"><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-1" value="Guessing"> Guessing</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-2" value="Fairly sure"> Fairly sure</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-3" value="Certain"> Certain</label></div></fieldset>
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What is the most likely cause, and fix?</p><ul><li>Spring Security rejects the unauthenticated preflight. Enable <code>http.cors(...)</code> with a config allowing this origin: <strong>correct.</strong> Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all.</li><li>The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the <code>OPTIONS</code> step.</li><li>Add <code>mode: &quot;no-cors&quot;</code> to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.</li><li>Disable CORS in the browser for all users: not correct. You cannot change your users' browsers, and CORS is not the actual bug.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What is the most likely cause, and fix?</p><ul><li>The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the <code>OPTIONS</code> step.</li><li>Spring Security rejects the preflight: enable <code>http.cors(...)</code> for this origin: <strong>correct.</strong> Preflights carry no credentials, so security returned 401 before any CORS handling. <code>curl</code> sends no preflight, and enforces no CORS at all.</li><li>Add <code>mode: &quot;no-cors&quot;</code> to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.</li><li>Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a5-check" data-pep-submit>Check answer</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
-<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button class="pep-btn" type="button" id="previous-activity" data-pep-previous>Previous activity</button>
 <button class="pep-btn pep-btn--primary" type="button" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -788,15 +868,15 @@ HTTP ok status.</code></pre>
 <section class="pep-recap" data-pep-recap aria-labelledby="recap-title">
 <h2 id="recap-title">Recap</h2>
 <p>CORS is a browser rule: cross-origin JavaScript cannot read a response unless the server allows that origin. Non-safelisted requests send a preflight first, and if it fails, the real request is never sent. Use a Spring Security CORS config for real cross-origin traffic, and the Vite proxy for development. Diagnose using the console text and the Network rows together.</p>
-<details class="pep-optional pep-cheat" data-pep-cheat-sheet data-section-skip><summary><span>Cheat sheet</span><span class="pep-optional__cue">Optional</span></summary><div class="pep-optional__body"><div class="pep-table-wrap"><table class="pep-table"><thead><tr><th scope="col">Clue</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>No <code>Access-Control-Allow-Origin</code></td><td>Origin not allowed by the server</td></tr><tr><td><code>OPTIONS</code> fails, POST marked CORS error</td><td>Preflight failed, so the POST never reached the server</td></tr><tr><td><code>OPTIONS</code> returns 401</td><td>Security runs before CORS handling</td></tr><tr><td>Works in Postman only</td><td>Postman does not enforce CORS</td></tr></tbody></table></div></div></details>
+<details class="pep-optional pep-cheat" data-pep-cheat-sheet data-section-skip><summary><span>Cheat sheet</span><span class="pep-optional__cue">Optional</span></summary><div class="pep-optional__body"><div class="pep-table-wrap"><table class="pep-table"><thead><tr><th scope="col">Clue</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>No <code>Access-Control-Allow-Origin</code></td><td>Origin not allowed by the server</td></tr><tr><td><code>OPTIONS</code> fails, POST marked CORS error</td><td>Preflight failed, so the POST never reached the server</td></tr><tr><td><code>OPTIONS</code> returns 401</td><td>Security runs before CORS handling</td></tr><tr><td>Works in <code>curl</code> only</td><td><code>curl</code> does not enforce CORS</td></tr></tbody></table></div></div></details>
 </section>
 
 <details class="pep-optional pep-sources" data-pep-sources data-section-skip>
 <summary><span>Sources and review date</span><span class="pep-optional__cue">Optional</span></summary>
-<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" rel="noopener">MDN: Cross-Origin Resource Sharing</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html" rel="noopener">Spring Framework: CORS</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html" rel="noopener">Spring Security: CORS</a>, retrieved 2026-11-04</li><li><a href="https://fetch.spec.whatwg.org/" rel="noopener">WHATWG Fetch standard</a>, retrieved 2026-11-04</li><li><a href="https://vite.dev/config/server-options" rel="noopener">Vite: Server options</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04; independent review pending.</p></div>
+<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" rel="noopener">MDN: Cross-Origin Resource Sharing</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html" rel="noopener">Spring Framework: CORS</a>, retrieved 2026-11-04</li><li><a href="https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html" rel="noopener">Spring Security: CORS</a>, retrieved 2026-11-04</li><li><a href="https://fetch.spec.whatwg.org/" rel="noopener">WHATWG Fetch standard</a>, retrieved 2026-11-04</li><li><a href="https://vite.dev/config/server-options" rel="noopener">Vite: Server options</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
-<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"CORS is a browser rule about reading responses. Explore it next.","options":[{"ok":true,"why":"CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result."},{"ok":false,"why":"The server did nothing unusual. Nothing in the server was blocking anything."},{"ok":false,"why":"That can happen for a preflighted request, but a simple GET is sent."},{"ok":false,"why":"They are different origins because the ports differ. Localhost itself is fine."}]},{"type":"lab","key":"a2","explore":true},{"type":"match","key":"a3","okText":"You matched each setup to what it needs.","settledText":"Real cross-origin production traffic needs server config. Dev convenience suits the proxy. A single origin needs nothing.","rows":[{"answer":"spring","answerLabel":"Spring Security CORS config","why":"These are two real origins in production, so the API must allow the page origin."},{"answer":"proxy","answerLabel":"Vite dev proxy","why":"The proxy makes dev look same-origin, and it adds nothing to the server."},{"answer":"spring","answerLabel":"Spring Security CORS config","why":"Security rejected the unauthenticated `OPTIONS`. Enabling `http.cors` handles it first."},{"answer":"none","answerLabel":"No CORS needed","why":"The browser sees one origin, so no cross-origin rules apply."}]},{"type":"code","key":"a4","stage":false,"docMode":null,"capture":[],"modules":true,"entry":"vite.config.js","settled":"One property: the prefix as the key, and the backend address as the value."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":true,"why":"Preflights carry no credentials, so security returned 401 before any CORS handling. Postman sends no preflight, and enforces no CORS at all."},{"ok":false,"why":"The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step."},{"ok":false,"why":"That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem."},{"ok":false,"why":"You cannot change your users' browsers, and CORS is not the actual bug."}]}]}</script>
+<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"CORS is a browser rule about reading responses. Explore it next.","options":[{"ok":false,"why":"The server did nothing unusual. Nothing in the server was blocking anything."},{"ok":false,"why":"That can happen for a preflighted request, but a simple GET is sent."},{"ok":true,"why":"CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result."},{"ok":false,"why":"They are different origins because the ports differ. Localhost itself is fine."}]},{"type":"lab","key":"a2","explore":true},{"type":"match","key":"a3","okText":"You matched each setup to what it needs.","settledText":"Real cross-origin production traffic needs server config. Dev convenience suits the proxy. A single origin needs nothing.","rows":[{"answer":"spring","answerLabel":"Spring Security CORS config","why":"These are two real origins in production, so the API must allow the page origin."},{"answer":"proxy","answerLabel":"Vite dev proxy","why":"The proxy makes dev look same-origin, and it adds nothing to the server."},{"answer":"spring","answerLabel":"Spring Security CORS config","why":"Security rejected the unauthenticated `OPTIONS`. Enabling `http.cors` handles it first."},{"answer":"none","answerLabel":"No CORS needed","why":"The browser sees one origin, so no cross-origin rules apply."}]},{"type":"code","key":"a4","stage":false,"docMode":null,"capture":[],"modules":true,"entry":"vite.config.js","settled":"One property: the prefix as the key, and the backend address as the value."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":false,"why":"The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step."},{"ok":true,"why":"Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all."},{"ok":false,"why":"That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem."},{"ok":false,"why":"You cannot change your users' browsers, and CORS is not the actual bug."}]}]}</script>
 <script>
 window.PEP_FN = {
   a2: { lab: (api) => {
@@ -838,13 +918,15 @@ window.PEP_FN = {
       } },
   a4: { check: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
-        const cfg = r.modules['vite.config.js']?.default;
+        let cfg = r.modules['vite.config.js']?.default;
+        if (typeof cfg === 'function') cfg = cfg({ command: 'serve', mode: 'development' });
         const p = cfg?.server?.proxy?.['/api'];
-        if (!p) return { ok: false, msg: 'The config needs a `/api` key inside `server.proxy`.' };
-        const target = typeof p === 'string' ? p : p.target;
+        if (!p) return { ok: false, msg: 'The config needs a `/api` key inside `server.proxy`, with the backend address as its value.' };
+        const target = String(typeof p === 'string' ? p : p.target).replace(/\/$/, '');
         if (target !== 'http://localhost:8080') return { ok: false, msg: `The target should be \`http://localhost:8080\`. It is \`${target}\`.` };
         return { ok: true, msg: 'Requests to `/api` now go to your Spring Boot server during development.' };
-      } }
+      },
+      setup: () => ({ __virtual: { vite: { defineConfig: (c) => c } } }) }
 };
 </script>
 <script>
@@ -887,7 +969,7 @@ window.PEP_FN = {
       } else target.append(document.createTextNode(part));
     });
   }
-  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Settled, not correct', info: 'Note' };
+  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Not passed this time', info: 'Note' };
   function setFeedback(i, kind, text, word) {
     const box = $('[data-pep-feedback]', activities[i]);
     if (!kind) { box.replaceChildren(); box.className = 'pep-feedback'; return; }
@@ -965,16 +1047,22 @@ window.PEP_FN = {
     renderActivity(current);
     if (i + 1 === current && document.activeElement && document.activeElement.disabled && !next.disabled) next.focus();
   }
-  function attempt(i, ok, okText, retryText, settledText) {
+  function attempt(i, ok, okText, retryText, settledText, word) {
     const s = state[i];
     s.attempts += 1;
     if (ok) complete(i, 1, 'success', okText);
     else if (s.attempts >= 2) settleMiss(i, settledText);
-    else { reflect(i); setFeedback(i, 'danger', retryText); }
+    else { reflect(i); setFeedback(i, word ? 'warning' : 'danger', retryText, word); }
     return s.settled;
   }
 
   /* ---------- multiple choice ---------- */
+  function calibrate(right, level) {
+    if (right) return level === 'Guessing' ? ' You were guessing, so read the reason again and make it your own.' : ' Your confidence matched your answer.';
+    if (level === 'Certain') return ' You were certain, so something here works differently from what you expected: worth a second look at this activity\'s teaching.';
+    if (level === 'Fairly sure') return ' You were fairly sure; the teaching for this activity shows what to check.';
+    return ' You were guessing, so the teaching for this activity is the place to look.';
+  }
   function setupMcq(i, a, def) {
     const options = $$('.pep-option', a);
     const inputs = options.map((o) => $('input', o));
@@ -1012,9 +1100,9 @@ window.PEP_FN = {
       const settledNow = state[i].attempts + 1 >= 2 || opt.ok;
       if (settledNow) reveal(pick);
       attempt(i, Boolean(opt.ok),
-        `${opt.why} You rated this: ${conf.value}.`,
+        `${opt.why}${calibrate(true, conf.value)}`,
         `${opt.why} One retry remains; choose again.`,
-        `${opt.why} The answer is now marked and every option is explained. You rated this: ${conf.value}.`);
+        `${opt.why} The answer is now marked and every option is explained.${calibrate(false, conf.value)}`);
     });
     return {
       reset() {
@@ -1396,10 +1484,10 @@ window.PEP_FN = {
       }
       const s = state[i];
       if (s.settled) {
-        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your last edit counts.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already settled, so you can keep practising.'; }
+        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your latest edit passes.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already finished, so you can keep practising.'; }
         return;
       }
-      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} One retry counts; edit and run again.`, `${verdict.msg} ${def.settled}`);
+      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} You have one more try; edit and run again.`, `${verdict.msg} ${def.settled}`, verdict.near ? 'Almost' : undefined);
       status.textContent = verdict.ok ? 'Run finished. Checks passed.' : 'Run finished. Checks not met yet.';
     });
     resetCode.addEventListener('click', () => {
@@ -1553,6 +1641,57 @@ window.PEP_FN = {
   renderActivity(requested <= unlocked ? requested : 1, 'replace');
 })();
 
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
+})();
 </script>
 </body>
 </html>
