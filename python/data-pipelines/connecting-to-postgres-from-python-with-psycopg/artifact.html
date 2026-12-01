@@ -614,7 +614,9 @@ with psycopg.connect(conninfo) as conn:
         const cur = conn && new RegExp('(?:with\\s+|,\\s*)' + conn[1] + '\\.cursor\\s*\\(\\s*\\)\\s+as\\s+([A-Za-z_]\\w*)\\s*:').exec(c);
         if (conn && !cur) T.bad('Open a cursor in a with block: with conn.cursor() as cur:.', /cursor|with\s/);
         /* Read the execute call on whitespace-collapsed code, so its arguments may span lines. */
-        const flat = T.flat, at = flat.search(/\.execute\s*\(/);
+        const hideRaw = s => { let o = '', q = null; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (s.startsWith(q, i)) { o += q; i += q.length - 1; q = null; } else if (ch === '\\' && i + 1 < s.length) { o += '_' + (/\s/.test(s[i + 1]) ? s[i + 1] : '_'); i++; } else if (ch === '\n' && q.length === 1) { o += ch; q = null; } else o += /\s/.test(ch) ? ch : '_'; continue; } if (ch === '#') { while (i < s.length && s[i] !== '\n') { o += '_'; i++; } i--; continue; } if (ch === '"' || ch === "'") { q = s.startsWith(ch.repeat(3), i) ? ch.repeat(3) : ch; o += q; i += q.length - 1; } else o += ch; } return o; };
+        const cl = T.clean.split('\n'), mc = hideRaw(T.code).split('\n').map((l, i) => l.slice(0, (cl[i] || '').length)).join('\n'), mf = mc.replace(/\s+/g, ' ').trim();
+        const flat = T.flat, mflat = mf.length === flat.length ? mf : flat, at = mflat.search(/\.execute\s*\(/);
         const callArgs = (str, from) => { let d = 0, q = null; for (let i = from; i < str.length; i++) { const ch = str[i]; if (q) { if (ch === '\\') { i++; continue; } if (ch === q) q = null; continue; } if (ch === '"' || ch === "'") q = ch; else if (ch === '(' || ch === '[' || ch === '{') d++; else if (ch === ')' || ch === ']' || ch === '}') { d--; if (d === 0) return str.slice(from + 1, i); } } return null; };
         const splitTop = str => { let d = 0, q = null; for (let i = 0; i < str.length; i++) { const ch = str[i]; if (q) { if (ch === '\\') { i++; continue; } if (ch === q) q = null; continue; } if (ch === '"' || ch === "'") q = ch; else if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; else if (ch === ',' && d === 0) return [str.slice(0, i).trim(), str.slice(i + 1).trim()]; } return [str.trim(), '']; };
         const args = at < 0 ? null : callArgs(flat, flat.indexOf('(', at));
@@ -626,7 +628,7 @@ with psycopg.connect(conninfo) as conn:
         if (/^[A-Za-z_]\w*$/.test(second) && second !== 'customer') { const a2 = assigned(second); if (a2 && a2.line) second = a2.line; }
         let sqlText = null, fmt = false;
         /* Judge every execute call on its own: a call whose first argument is not a run of plain literals and that formats a value into the SQL is injection. */
-        let fmtK = -1, k = -1; for (const m of flat.matchAll(/execute\s*\(/g)) { k++; const a = callArgs(flat, m.index + m[0].length - 1); const call = a === null ? flat.slice(m.index) : 'execute(' + a + ')'; if (litRun(a === null ? '' : splitTop(a)[0]) === null && /^(?:execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+)/.test(call)) { if (!fmt) fmtK = k; fmt = true; } }
+        let fmtK = -1, k = -1; for (const m of mflat.matchAll(/execute\s*\(/g)) { k++; const a = callArgs(flat, m.index + m[0].length - 1); const call = a === null ? flat.slice(m.index) : 'execute(' + a + ')'; if (litRun(a === null ? '' : splitTop(a)[0]) === null && /^(?:execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+)/.test(call)) { if (!fmt) fmtK = k; fmt = true; } }
         if (/^[A-Za-z_]\w*$/.test(first)) {
           const a1 = assigned(first);
           const joined = !a1 ? null : a1.text === undefined ? litRun(((a1.line || '') + ' ' + (a1.after || '')).trim()) : (/^\+/.test(a1.tail) && litRun(a1.tail.slice(1)) !== null ? a1.text + litRun(a1.tail.slice(1)) : null);
@@ -645,7 +647,7 @@ with psycopg.connect(conninfo) as conn:
           }
         } else if (lit(first) !== null) sqlText = lit(first);
         else if (litRun(first) !== null) sqlText = litRun(first);
-        if (fmt && fmtK >= 0) { let n = -1, ln = 0; c.split('\n').some((l, i) => { n += (l.match(/execute\s*\(/g) || []).length; if (n >= fmtK) { ln = i + 1; return true; } return false; }); T.problems.push({ kind: 'error', line: ln, msg: 'This builds the SQL by formatting the value into it, which invites injection.' }); } else if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
+        if (fmt && fmtK >= 0) { const hit = [...mc.matchAll(/execute\s*\(/g)][fmtK], ln = hit ? mc.slice(0, hit.index).split('\n').length : 0; T.problems.push({ kind: 'error', line: ln, msg: 'This builds the SQL by formatting the value into it, which invites injection.' }); } else if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
         if ((sqlText === null || !second) && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);
         if (sqlText !== null && second && !fmt) {
