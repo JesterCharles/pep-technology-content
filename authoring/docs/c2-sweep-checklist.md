@@ -29,9 +29,9 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 - [ ] ★ C1. Before any task asks the learner to write or recognise something, the reading column shows one complete worked example of exactly that thing (markup, a conflict block, a query with its result).
 - [ ] C2. Any data a question refers to (people, tables, files) is visible when the question is asked.
-- [ ] C3. Any guess comes after a context step and is just the question and its options: no task steps, checklist, Skip or Check button of its own, simulator panel, success box or confidence row, and no wording that calls it unscored or optional. The one primary button reads Continue, Check once an option is picked, then Continue again after feedback, and Continue stays available whether or not the learner answers.
+- [ ] C3. Any guess sits in the first activity's workspace, after its context, and is just the question and its options: no separate guess activity, no task steps, checklist, Skip or Check button of its own, simulator panel, success box or confidence row, and no wording that calls it unscored or optional. The one primary button reads Continue, Check once an option is picked, then Continue again after feedback, and Continue stays available whether or not the learner answers.
 - [ ] C4. Notation in sample data (arrows, compressed rows) is explained or replaced with a plain table. Data the page never uses is removed.
-- [ ] ★ C5. **Context first.** The page opens with a context step, and each later activity that starts a new idea is preceded by one: the step heading and 2–3 plain sentences on what this is and why it matters on the job, then Continue. It has no task, steps, checklist, input or button of its own. The order is context, guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
+- [ ] ★ C5. **Context first.** The first activity is the context step: its reading column holds the step heading and 2–3 plain sentences on what this is and why it matters on the job, and its workspace holds at most the optional guess, then Continue. Each later activity opens its reading column with a plain sentence on why the step matters. Readings stay left and interactions right. The order is context and guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
 - [ ] C6. **Compare in a table.** A teaching step that presents three or more parallel items (path types, command options, status codes, annotations) shows them as one compact comparison table, not prose bullets: a real `<table>` in `.pep-table-wrap` with a `<caption>` and `<th scope>` headers, the same columns in every row and, where possible, the same worked target, readable at 390 px (root `DESIGN.md`, Reading and instruction panel).
 
 ## D. Exercises
@@ -44,6 +44,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] D6. Where real problems come in more than one shape (combine both sides of a conflict, several matches), at least one shape beyond the trivial one is practised or named.
 - [ ] D7. Option positions are planned with the answer-order tools (`authoring/tools/html/answer-order.mjs`, `authoring/tools/gift/answer-order.mjs`), and the correct option is not the longest. T26 reports both.
 - [ ] ★ D8. **One list instead of two.** A task's steps and its success criteria are one checklist under the goal line, inside the task. Each item ticks as the learner completes it. There is no separate **What success looks like** region and no second numbered list, and mechanics the interface already makes obvious ("type X and press Enter", "Press Continue") are left out.
+- [ ] ★ D9. **Hands-on apply.** The last activity is a hands-on task (simulator, editor or terminal) whenever the topic has a hands-on surface, not a multiple-choice question, because the platform quiz follows the page. A multiple-choice apply check appears only on a topic with no hands-on surface.
 
 ## E. Feedback and attempts
 
