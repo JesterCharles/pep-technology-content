@@ -616,8 +616,8 @@ async function inspectHtml(html, browser, spec) {
       const activityKind = (activity) => contextFirst ? activity.getAttribute("data-pep-activity-kind") ?? "task" : "task";
       if (contextFirst) {
         for (const activity of activities) {
-          if (!["context", "guess", "task"].includes(activityKind(activity))) {
-            problems.guidance.push(`activity ${JSON.stringify(activity.id)} data-pep-activity-kind must be context, guess or task`);
+          if (!["context", "task"].includes(activityKind(activity))) {
+            problems.guidance.push(`activity ${JSON.stringify(activity.id)} data-pep-activity-kind must be context or task`);
           }
         }
         if (activities.length && activityKind(activities[0]) !== "context") {
@@ -637,20 +637,25 @@ async function inspectHtml(html, browser, spec) {
           if (context.length !== 1 || !normalize(context[0].textContent) || hiddenByStructure(context[0], activity)) {
             problems.guidance.push(`context activity ${label} requires exactly one visible non-empty data-pep-context block`);
           }
-          if (ownedBy(activity, "[data-pep-task], [data-pep-activity-checks], [data-pep-hint], [data-interaction], input, select, textarea").length ||
+          if (ownedBy(activity, "[data-pep-task], [data-pep-activity-checks], [data-pep-hint], select, textarea").length ||
               extraButtons(activity).length) {
-            problems.guidance.push(`context activity ${label} must ask for nothing: no task, checklist, hint, input or check button`);
+            problems.guidance.push(`context activity ${label} asks for nothing beyond an optional guess: no task, checklist, hint, text field or button of its own (Continue becomes Check)`);
           }
-        } else if (kind === "guess") {
+          // The optional guess: one plain radio question in the workspace, after the context in the reading column.
           const questions = ownedBy(activity, "[data-interaction]");
           const radios = questions.length === 1 ? [...questions[0].querySelectorAll('input[type="radio"]')] : [];
           const strayInputs = ownedBy(activity, "input").filter((input) => !questions[0]?.contains(input));
-          if (questions.length !== 1 || radios.length < 2 || new Set(radios.map((radio) => radio.name)).size !== 1 ||
-              strayInputs.length || !normalize(questions[0].textContent)) {
-            problems.guidance.push(`guess activity ${label} requires one question ([data-interaction]) with at least two radio options of one group`);
+          if (questions.length > 1 || strayInputs.length || (questions.length === 1 &&
+              (radios.length < 2 || new Set(radios.map((radio) => radio.name)).size !== 1 || !normalize(questions[0].textContent)))) {
+            problems.guidance.push(`context activity ${label} allows at most one guess ([data-interaction]) with at least two radio options of one group`);
           }
-          if (ownedBy(activity, "[data-pep-task] ol, [data-pep-activity-checks], [data-pep-hint], select, textarea").length || extraButtons(activity).length) {
-            problems.guidance.push(`guess activity ${label} is a plain question: no steps, checklist, hint, text field or button of its own (Continue becomes Check)`);
+          // The guess's question is its fieldset legend; it is also the visible label of the workspace that holds it.
+          if (questions.length === 1 && (questions[0].tagName !== "FIELDSET" || !normalize(questions[0].querySelector(":scope > legend")?.textContent))) {
+            problems.guidance.push(`context activity ${label} guess must be a fieldset whose legend states the question`);
+          }
+          if (questions.length === 1 && context.length === 1 &&
+              Boolean(questions[0].compareDocumentPosition(context[0]) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            problems.guidance.push(`context activity ${label} puts its context (reading column) before its guess (workspace)`);
           }
         }
         if (kind !== "task") return;

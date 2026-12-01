@@ -540,19 +540,18 @@ async function expectRenderedCurrentGuidance(target) {
     };
     const current = root.querySelector("[data-pep-activity]:not([hidden])");
     if (!current) return "current activity is not rendered";
-    // Context-first flow (T08): context and guess activities have no task or checklist, and a
-    // task's checklist sits inside the task with no separate heading.
+    // Context-first flow (T08): the context step has no task or checklist (its optional guess sits in the
+    // workspace), and a task's checklist sits inside the task with no separate heading.
     const contextFirst = root.getAttribute("data-pep-flow") === "context-first";
     const kind = contextFirst ? current.getAttribute("data-pep-activity-kind") ?? "task" : "task";
     if (kind === "context") {
-      const context = [...current.querySelectorAll("[data-pep-context]")].filter((node) => node.closest("[data-pep-activity]") === current);
-      return context.length === 1 && rendered(context[0]) && visibleOwnedText(context[0], "template, script, style")
-        ? "" : "current context step is hidden or has no rendered text";
-    }
-    if (kind === "guess") {
-      const questions = [...current.querySelectorAll("[data-interaction]")].filter((node) => node.closest("[data-pep-activity]") === current);
-      return questions.length === 1 && rendered(questions[0]) && visibleOwnedText(questions[0], "template, script, style")
-        ? "" : "current guess question is hidden or has no rendered text";
+      const owned = (selector) => [...current.querySelectorAll(selector)].filter((node) => node.closest("[data-pep-activity]") === current);
+      const context = owned("[data-pep-context]");
+      if (context.length !== 1 || !rendered(context[0]) || !visibleOwnedText(context[0], "template, script, style")) {
+        return "current context step is hidden or has no rendered text";
+      }
+      return owned("[data-interaction]").every((question) => rendered(question) && visibleOwnedText(question, "template, script, style"))
+        ? "" : "current context-step guess is hidden or has no rendered text";
     }
     const tasks = [...current.querySelectorAll("[data-pep-task]")]
       .filter((task) => task.closest("[data-pep-activity]") === current);
@@ -793,11 +792,20 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   await activateGuidance(links.nth(completedNumber - 1), mode);
   const completedBefore = await expectDestination(target, completedNumber, state);
   if (kinds[completedNumber - 1] === "context") {
+    // Restart on a context step clears only its optional guess; the step stays complete and Continue stays available.
+    const authoredGuess = initial.controls.filter((control) => control.activity === completedNumber);
     const beforeContextRestart = await guidanceState(target);
     await activateGuidance(target.locator("[data-pep-reset]"), mode);
     const afterContextRestart = await guidanceState(target);
-    sameState(afterContextRestart.activities, beforeContextRestart.activities, "Restart on a completed context step changed activity state");
-    sameState(afterContextRestart.controls, beforeContextRestart.controls, "Restart on a context step changed an activity input");
+    const before = beforeContextRestart.activities[completedNumber - 1];
+    const after = afterContextRestart.activities[completedNumber - 1];
+    if (after.completed !== before.completed || after.credit !== before.credit || after.grade !== "0" || after.canContinue !== "true" ||
+        after.attempts !== "0" || after.feedback.some((item) => item.text.trim())) {
+      throw new Error("Restart on a context step must keep its completion and Continue and clear only its guess");
+    }
+    sameState(afterContextRestart.activities.filter((_, index) => index !== completedNumber - 1), beforeContextRestart.activities.filter((_, index) => index !== completedNumber - 1), "context-step Restart changed another activity");
+    sameState(afterContextRestart.controls.filter((control) => control.activity !== completedNumber), beforeContextRestart.controls.filter((control) => control.activity !== completedNumber), "context-step Restart changed another activity input");
+    sameState(afterContextRestart.controls.filter((control) => control.activity === completedNumber), authoredGuess, "context-step Restart did not restore the authored guess");
     if (afterContextRestart.frontier !== completedBefore.frontier || afterContextRestart.requiredMinutes !== initial.requiredMinutes || afterContextRestart.complete !== completionCheckpoint) {
       throw new Error("context-step Restart changed frontier, required time or page completion");
     }
@@ -813,9 +821,8 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   const restartedComplete = await guidanceState(target);
   const resetActivity = restartedComplete.activities[completedNumber - 1];
   // A context-first guess never holds back Continue, so its authored start keeps Continue available.
-  const keepsContinue = kinds[completedNumber - 1] === "guess";
   if (resetActivity.attempts !== "0" || resetActivity.settled !== "false" || resetActivity.completed !== "false" ||
-      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== (keepsContinue ? "true" : "false") ||
+      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== "false" ||
       resetActivity.feedback.some((item) => item.text.trim())) {
     throw new Error("Restart after completion left stale current state");
   }
@@ -1293,7 +1300,8 @@ async function semanticSurfaceAudit(page, { forcedColors = false } = {}) {
     const definitions = [
       { name: "instructions", nodes: [...root.querySelectorAll("[data-pep-instructions]")], instruction: true },
       { name: "topic bar", nodes: [...root.querySelectorAll(".pep-topicbar")], label: "h1", labelPattern: /\S/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
-      { name: "interactive workspace", nodes: [...root.querySelectorAll("[data-pep-workspace]")], label: "[data-pep-task]", labelPattern: /\S/u, surface: "--pep-card", border: "--pep-line-strong", edge: "box" },
+      // A context-first context step's workspace holds only the optional guess; the guess's visible question (its legend) labels it.
+      { name: "interactive workspace", nodes: [...root.querySelectorAll("[data-pep-workspace]")], label: '[data-pep-task], main[data-pep-flow="context-first"] [data-pep-activity-kind="context"] [data-interaction] > legend', labelPattern: /\S/u, surface: "--pep-card", border: "--pep-line-strong", edge: "box" },
       { name: "Where this fits", nodes: [...root.querySelectorAll("[data-pep-where-fits]")], label: ":scope > h2, :scope > h3", labelPattern: /^(Where this fits|On the job)$/u, surface: "--pep-card", border: "--pep-accent", edge: "block" },
       { name: "Another way to think about it", nodes: [...root.querySelectorAll('.pep-optional--anecdote[data-pep-optional="anecdote"]')], label: ":scope > summary", labelPattern: /^Another way to think about it/u, surface: "--pep-card", border: "--pep-line-strong", edge: "block" },
       { name: "Need a hint?", nodes: [...root.querySelectorAll("details[data-pep-hint]")].filter((node) => !node.parentElement?.closest("details[data-pep-hint]")), label: ":scope > summary", labelPattern: /^Need a hint\?/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
