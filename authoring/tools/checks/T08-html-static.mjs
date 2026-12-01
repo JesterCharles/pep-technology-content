@@ -649,6 +649,10 @@ async function inspectHtml(html, browser, spec) {
               (radios.length < 2 || new Set(radios.map((radio) => radio.name)).size !== 1 || !normalize(questions[0].textContent)))) {
             problems.guidance.push(`context activity ${label} allows at most one guess ([data-interaction]) with at least two radio options of one group`);
           }
+          // The guess's question is its fieldset legend; it is also the visible label of the workspace that holds it.
+          if (questions.length === 1 && (questions[0].tagName !== "FIELDSET" || !normalize(questions[0].querySelector(":scope > legend")?.textContent))) {
+            problems.guidance.push(`context activity ${label} guess must be a fieldset whose legend states the question`);
+          }
           if (questions.length === 1 && context.length === 1 &&
               Boolean(questions[0].compareDocumentPosition(context[0]) & Node.DOCUMENT_POSITION_FOLLOWING)) {
             problems.guidance.push(`context activity ${label} puts its context (reading column) before its guess (workspace)`);

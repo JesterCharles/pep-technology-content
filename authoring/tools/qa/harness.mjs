@@ -1300,7 +1300,8 @@ async function semanticSurfaceAudit(page, { forcedColors = false } = {}) {
     const definitions = [
       { name: "instructions", nodes: [...root.querySelectorAll("[data-pep-instructions]")], instruction: true },
       { name: "topic bar", nodes: [...root.querySelectorAll(".pep-topicbar")], label: "h1", labelPattern: /\S/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
-      { name: "interactive workspace", nodes: [...root.querySelectorAll("[data-pep-workspace]")], label: "[data-pep-task]", labelPattern: /\S/u, surface: "--pep-card", border: "--pep-line-strong", edge: "box" },
+      // A context-first context step's workspace holds only the optional guess; the guess's visible question (its legend) labels it.
+      { name: "interactive workspace", nodes: [...root.querySelectorAll("[data-pep-workspace]")], label: '[data-pep-task], main[data-pep-flow="context-first"] [data-pep-activity-kind="context"] [data-interaction] > legend', labelPattern: /\S/u, surface: "--pep-card", border: "--pep-line-strong", edge: "box" },
       { name: "Where this fits", nodes: [...root.querySelectorAll("[data-pep-where-fits]")], label: ":scope > h2, :scope > h3", labelPattern: /^(Where this fits|On the job)$/u, surface: "--pep-card", border: "--pep-accent", edge: "block" },
       { name: "Another way to think about it", nodes: [...root.querySelectorAll('.pep-optional--anecdote[data-pep-optional="anecdote"]')], label: ":scope > summary", labelPattern: /^Another way to think about it/u, surface: "--pep-card", border: "--pep-line-strong", edge: "block" },
       { name: "Need a hint?", nodes: [...root.querySelectorAll("details[data-pep-hint]")].filter((node) => !node.parentElement?.closest("details[data-pep-hint]")), label: ":scope > summary", labelPattern: /^Need a hint\?/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },

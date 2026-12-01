@@ -3021,6 +3021,7 @@ test("context-first flow rejects pages that ask for something before context or 
   await has(flow.replace(activityOne, activityOne.replace("</p>\n", '</p><button type="button">Got it</button>\n')), asks, "context step with its own button");
   await has(withGuess(flow, "", 1), oneGuess, "guess with one option");
   await has(withGuess(flow, guess()), oneGuess, "two guesses");
+  await has(withGuess(flow).replace("<legend>Where does a note preview stay?</legend>", ""), /guess must be a fieldset whose legend states the question/u, "guess without a legend");
   await has(withGuess(flow, "<section data-pep-activity-checks><ul><li>Pick one.</li></ul></section>"), asks, "guess with a checklist");
   await has(withGuess(flow, '<button type="button">Skip</button>'), asks, "guess with a Skip button");
   await has(withGuess(flow, '<button type="button">Check</button>'), asks, "guess with its own Check button");
