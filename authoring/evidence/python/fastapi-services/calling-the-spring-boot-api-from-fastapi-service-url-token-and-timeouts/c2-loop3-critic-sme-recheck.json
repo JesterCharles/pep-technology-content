@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "dunlin-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+  "reviewedSha256": "7075edc4d34479970c66a92960806ec5ac269c3e15415c598f68c469623bf534",
+  "artifactHashes": {
+    "artifact.html": "7075edc4d34479970c66a92960806ec5ac269c3e15415c598f68c469623bf534",
+    "artifact.md": "974fce137e5332da030ab27ccb92aa202d0c3eb0096f347a9f3f8317dd4eb339",
+    "artifact.gift": "ca3e86c86c2a768060e5a611566c3e59e3e6f9ddc28048b8ccd89047bf9ea382"
+  },
+  "findings": [
+    {
+      "id": "C2L3-SME-CSB-01",
+      "severity": "high",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run (kind \"editor\"): the loop-3 lines `const got = /([A-Za-z_]\\w*)\\s*=\\s*client\\.get\\s*\\(/.exec(c), rn = ...` and `new RegExp('\\\\b' + rn + '\\\\.raise_for_status...')`; editor #a3-code in #activity-3"
+      },
+      "claim": "Standing rule 2, E7, contract section 5 rule 1, workflow section 2.4 (regression introduced by the loop-3 fix for C2-SME-CSB-04). Two correct forms that PASSED at HEAD~1 now FAIL with false reasons. (1) Chained status call: `response = client.get(f\"/customers/{customer_id}\").raise_for_status()` with the starter's `return response.json()` (and the same with `r`) now gets \"Error line 2: Call response.raise_for_status() so a non-2xx response raises.\" although the code calls it. The check now demands the literal `<name>.raise_for_status()` and no longer accepts the call chained on the get. httpx documents this form: the 0.25.0 changelog says Response.raise_for_status() \"now returns the response instance\" with the example `data = httpx.get('...').raise_for_status().json()`, and the module lab pins httpx==0.28.1 (python/fastapi-services/coding-lab/starter/requirements.txt). This variant is on C2-SME-CSB-01's reconciliation list of variants that \"must still pass\" (\"chained `.raise_for_status()` on the get\") and was recorded as passing in critic-sme.json, c2-loop1-critic-sme-recheck.json and c2-final-critic-education-recheck.json. (2) Annotated assignment: `response: httpx.Response = client.get(f\"/customers/{customer_id}\")` / `response.raise_for_status()` / `return response.json()` now captures `Response` (the annotation's type name) as the bound name and fails with \"Error line 2: Call Response.raise_for_status() so a non-2xx response raises.\" and \"Error line 11: Return Response.json() after the try block: your response is in Response.\"; both reasons are false and the second names a class as the learner's variable. Python's reference: an annotated assignment with a right-hand side \"performs the actual assignment as if there was no annotation present.\" Both forms are less common than the taught form, but a failure verdict with a false reason on correct code that the previous bytes accepted is a regression against contract section 5 rules 1-2, and each run uses one of the two attempts.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/encode/httpx/master/CHANGELOG.md",
+          "section": "0.25.0 (11th September, 2023), Added: \"* The `Response.raise_for_status()` method now returns the response instance. For example: `data = httpx.get('...').raise_for_status().json()`. (#2776)\" (hash is of this exact line, raw file bytes)",
+          "retrievedAt": "2026-11-30T19:55:28Z",
+          "textSha256": "8f0300ed3fb137953086f29ae6d55dae70845e359310b55e4164d10446bd700d"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/simple_stmts.html#annotated-assignment-statements",
+          "section": "7.2.2 Annotated assignment statements: \"If the right hand side is present, an annotated assignment performs the actual assignment as if there was no annotation present.\" (hash is of this sentence after stripping HTML tags and collapsing whitespace)",
+          "retrievedAt": "2026-11-30T19:55:40Z",
+          "textSha256": "4234c0e9ea175b51efb23bf75c72ecd24ee010932625769ad3c3a26916fd8a33"
+        }
+      ],
+      "recommendation": "Smallest fix, tested on a scratch copy of the HEAD bytes (not in the worktree): (a) let the binding regex skip an annotation: `/([A-Za-z_]\\w*)\\s*(?::[^=\\n]*)?=\\s*client\\.get\\s*\\(/`; (b) accept the status call either on the bound name or chained on the get: `if (!new RegExp('\\\\b' + rn + '\\\\.raise_for_status\\\\s*\\\\(\\\\s*\\\\)').test(c) && !/client\\.get\\s*\\([\\s\\S]*?\\)\\s*\\.raise_for_status\\s*\\(\\s*\\)/.test(c)) T.bad(...)`. On the patched copy all 17 must-pass variants below PASS (including both chained forms and the annotated form) and all 8 must-fail variants FAIL with true reasons, including TransportError before TimeoutException and `r = ...` with `return response.json()`. Re-run the full variant set and relock.",
+      "reviewedSha256": "7075edc4d34479970c66a92960806ec5ac269c3e15415c598f68c469623bf534"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-CSB-04",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "7075edc4d34479970c66a92960806ec5ac269c3e15415c598f68c469623bf534",
+        "note": "The exact claim is fixed: correct code that names the response anything other than `response` now passes. Must-pass at HEAD (all PASS with the four-line MockTransport trace; at HEAD~1 every non-`response` one FAILED with \"Keep return response.json() after the try block.\"): taught `response = ...` / `return response.json()`; `r = client.get(f\"/customers/{customer_id}\")` / `r.raise_for_status()` / `return r.json()` (the finding's input); `resp` with status.HTTP_504_GATEWAY_TIMEOUT / HTTP_502_BAD_GATEWAY passed positionally and `except ... as e` / `raise ... from e` / `e.response.status_code`; `res` with logging before each raise; `upstream_response`; `r` with HTTPStatusError first; `r` with the tuple (TransportError, HTTPStatusError) -> 502; `r` with a multi-line get call; `return r.json()` inside the try. Must-fail at HEAD (all FAIL with true reasons): TransportError before TimeoutException, with `r` and with `response` (\"TransportError would also catch timeouts ... Catch the timeout first.\", line 5); `r = ...` with the starter's `return response.json()` (\"Return r.json() after the try block: your response is in r.\"; this closes the old outcome-(2) false pass, and CPython raises NameError for it); no raise_for_status (\"Call r.raise_for_status() ...\"); `except Exception:`; `detail=e.response.text`; the unchanged starter. The new message is true and names the learner's variable. However the same loop-3 edit regressed two other correct forms (chained `client.get(...).raise_for_status()` and an annotated `response: httpx.Response = client.get(...)`), filed as the new high C2L3-SME-CSB-01 rather than reopening this item, because this item's claim (the `r` naming) is fixed. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL) on the HEAD aaf315fe bytes and, for before/after, on the HEAD~1 (b1136180) bytes from git show; no page errors or console errors on either. Pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe -I): every must-pass variant parses with ast and runs."
+      },
+      {
+        "findingId": "C2-SME-CSB-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "7075edc4d34479970c66a92960806ec5ac269c3e15415c598f68c469623bf534",
+        "note": "The defects this finding named still hold as fixed on the current bytes: log-before-raise in all three clauses PASS (no false \"Add except ...\" errors); `except httpx.HTTPStatusError as e:` with `detail=f\"Customer service returned {e.response.status_code}\"` and `from e` PASS; tuple `(httpx.TransportError, httpx.HTTPStatusError)` -> 502 PASS. Other must-pass from its reconciliation also PASS: canonical three ordered clauses; names imported from httpx with positional `HTTPException(504, ...)` and `from exc`; status.HTTP_5xx constants; HTTPStatusError first; RequestError as the broad clause; ConnectError in place of TransportError; multi-line raise; `as e ... from e`; `else: return response.json()`. Must-fail all FAIL with true reasons: TransportError before TimeoutException (pointed at the TransportError line), no raise_for_status(), `except Exception:`, `detail=e.response.text` (\"Do not echo the upstream body or your token to the client.\"). The except-clause parser, probe chains and echo rule are unchanged by loop 3, and the chains still match httpx's documented hierarchy (https://www.python-httpx.org/exceptions/, retrieved 2026-11-30T19:52Z: TimeoutException and NetworkError under TransportError under RequestError under HTTPError; HTTPStatusError under HTTPError). Caveat: one variant on this finding's \"must still pass\" list, chained `.raise_for_status()` on the get, now FAILS (it passed at HEAD~1). The cause is the loop-3 name-binding line, not the except parsing or echo rule this finding covered, so it is filed as the new high C2L3-SME-CSB-01 and not as a reopen of this item. Known limit (pre-existing, not graded): `data = response.json()` / `return data` still gets \"Keep return response.json() after the try block.\", which is the starter's fixed line. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL) on the HEAD aaf315fe bytes and, for before/after, on the HEAD~1 (b1136180) bytes from git show; no page errors or console errors on either. Pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe -I): every must-pass variant parses with ast and runs. The CPython stub only proves the happy path and syntax; httpx is not installed, so library behaviour is taken from the live docs."
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-harrier (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/serving-pipeline-results-as-an-api/artifact.html",
+  "reviewedSha256": "90cd6fcfd56c442bbab02ee81c75ce8eee1443453f0728d6d0fce777d9ef966b",
+  "artifactHashes": {
+    "artifact.html": "90cd6fcfd56c442bbab02ee81c75ce8eee1443453f0728d6d0fce777d9ef966b",
+    "artifact.md": "25e5d5794a7bcdb251c485dc1dbae2314e556e0e4021861f63e3c11eda43edd5",
+    "artifact.gift": "154a38b8cece7bbed2ee134594b0a1f12b8797415ae54799ea3c943a58eb4e71"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-SRV-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/serving-pipeline-results-as-an-api/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run (detail regex /detail\\s*=\\s*[fF]?[\"']([^\"']+)[\"']/ and HTTPException args ([^)]*)); Output panel #a3-panel-output"
+      },
+      "claim": "F5 and simulator fidelity (html-artifact-contract §5, first bullet: no invented output): on a passing run, Output pastes the raw text captured from the learner's detail into the simulated 404 body, which FastAPI would never send. (1) An f-string, a natural way to write the \"clear detail\" the task asks for, is shown uninterpolated: `detail=f\"Result {result_id} not found\"` produces `GET /results/9 -> 404 {\"detail\": \"Result {result_id} not found\"}`, where FastAPI sends \"Result 9 not found\" (CPython 3.14 prints `Result 9 not found` for the same f-string). A learner can read this as \"my f-string did not work\". (2) An apostrophe ends the capture: `detail=\"Result doesn't exist\"` is shown as `{\"detail\": \"Result doesn\"}`. (3) A parenthesis ends the argument capture: `detail=\"Result not found (id \" + str(result_id) + \")\"` is shown as `{\"detail\": \"Result not found (id \"}`. The verdict is right in all three cases; only the simulated body is false. At 570 px the f-string run shows \"Correct.\" with Output headed \"Simulated with responses recorded from FastAPI:\" above `GET /results/9 -> 404 {\"detail\": \"Result {result_id} not found\"}`, so the page presents the uninterpolated text as a recorded FastAPI response. The checker was exercised by calling window.PEP_SPEC.activities[i].run(code) in headless Chromium on the file:// page. (Method: FastAPI, Pydantic and httpx are not installed on this machine and no packages were downloaded for this review, so library behaviour was checked against the live documentation cited; pure-Python behaviour was run on CPython 3.14.0 at C:Python314python.exe.)",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+          "section": "7.1.1 Formatted String Literals",
+          "retrievedAt": "2026-11-30T15:10:24Z",
+          "textSha256": "2e4504bd458bcf1636085095536ed15d619cf6eeb2e1ebeb91023530c86e8305"
+        },
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+          "section": "Handling Errors: Use HTTPException / The resulting response",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "4df4e33dc78808e9b25bdfd6e60c66a8f6bccea59349682c9a21e7c6b68b6fcf"
+        }
+      ],
+      "recommendation": "Capture the string literal with matched quotes (`\"([^\"]*)\"|'([^']*)'`), find the closing parenthesis of HTTPException by depth rather than `[^)]*`, and for an f-string substitute `{result_id}` with 9 before printing. If the detail is an expression the checker cannot evaluate, print `{\"detail\": <your detail message>}` instead of a partial string.",
+      "reviewedSha256": "90cd6fcfd56c442bbab02ee81c75ce8eee1443453f0728d6d0fce777d9ef966b"
+    },
+    {
+      "id": "C2-SME-SRV-02",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/serving-pipeline-results-as-an-api/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run (check = /if\\s+(row\\s+is\\s+None|not\\s+row)\\s*:\\s*(?:\\n\\s+)?raise\\s+HTTPException/)"
+      },
+      "claim": "E7: the missing-row check must be `raise HTTPException(...)` as the first statement under the `if`. Correct code that logs first, for example `if row is None:` / `logger.info(\"result %s not found\", result_id)` / `raise HTTPException(status_code=404, detail=\"Result not found\")`, is rejected with \"After the fetch, check for a missing row and raise HTTPException.\", which is false because both are present. Logging in this branch is less common than for a real error, and the task shows one placeholder line, so this is low. Variants tried: `if row is None`, `if not row`, positional `HTTPException(404, \"...\")`, `status.HTTP_404_NOT_FOUND`, f-string detail, multi-line raise, one-line if, `detail=` before `status_code=`, multi-line decorator and response_model with status_code=200 all pass; the core misconception `return None` fails, as do a missing response_model and status 400. The checker was exercised by calling window.PEP_SPEC.activities[i].run(code) in headless Chromium on the file:// page.",
+      "evidence": [
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+          "section": "Handling Errors: Use HTTPException / The resulting response",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "4df4e33dc78808e9b25bdfd6e60c66a8f6bccea59349682c9a21e7c6b68b6fcf"
+        }
+      ],
+      "recommendation": "Let the check accept any statements between the `if` line and the `raise HTTPException(...)` in the same block, or report the form as unrecognised rather than missing.",
+      "reviewedSha256": "90cd6fcfd56c442bbab02ee81c75ce8eee1443453f0728d6d0fce777d9ef966b"
+    },
+    {
+      "id": "C2-SME-SRV-03",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/serving-pipeline-results-as-an-api/artifact.html",
+        "selector": "#activity-4 fieldset.pep-options (legend \"With read_result from Activity 3, what prints?\", option A)"
+      },
+      "claim": "Technical accuracy: the test prints `client.get(\"/results/1\").json()`, which is a Python dict, so `print` shows `{'id': 1, 'sku': 'A'}` with single quotes (verified on CPython 3.14.0). Options A, B and D show the JSON spelling `{\"id\": 1, \"sku\": \"A\"}` under the question \"what prints?\". The response-model reasoning (email removed, 404 for id 2) is correct. (Method: FastAPI, Pydantic and httpx are not installed on this machine and no packages were downloaded for this review, so library behaviour was checked against the live documentation cited; pure-Python behaviour was run on CPython 3.14.0 at C:Python314python.exe.)",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+          "section": "5.5 Dictionaries (printed dicts show single-quoted keys)",
+          "retrievedAt": "2026-11-30T15:10:11Z",
+          "textSha256": "ef0bee1c3107588cf195addb721d2d206ec5a4952fdfadb2867d10f189d92b77"
+        },
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/response-model/",
+          "section": "Response Model - Return Type (output is validated, limited and filtered)",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "c92562ddee13edcb230f9cd1acca27c7e6cdb09e45db6a62c62507d671157524"
+        }
+      ],
+      "recommendation": "Either show the printed form with single quotes in options A, B and D, or change the legend to \"What JSON body and status code do the two requests return?\".",
+      "reviewedSha256": "90cd6fcfd56c442bbab02ee81c75ce8eee1443453f0728d6d0fce777d9ef966b"
+    }
+  ]
+}

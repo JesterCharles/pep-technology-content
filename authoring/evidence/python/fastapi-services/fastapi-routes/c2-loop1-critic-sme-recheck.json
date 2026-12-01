@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-scoter (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/fastapi-routes/artifact.html",
+  "reviewedSha256": "22265fe8b0894e2bac40c4113c86de6cfc8db76b3ff2402a48f8d7fbcf57d0ff",
+  "artifactHashes": {
+    "artifact.html": "22265fe8b0894e2bac40c4113c86de6cfc8db76b3ff2402a48f8d7fbcf57d0ff",
+    "artifact.md": "db2f13ab0caea118b9c5162a0725dc6480572ad0a899f5a0e8a07d2845d4a6e7",
+    "artifact.gift": "f1ac3f6b219dd2b4d5b8325bd32cac25dc45e3008752136ea03e67c3a636f302"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-RTE-02",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/fastapi-routes/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run, limitShape(): the '^limit ?: ?TY ?= ?(.+)$' branch returns 'unknown' when the value is neither digits nor Query(...)"
+      },
+      "claim": "E5, E7 (introduced by this loop): `def read_item(item_id: int, limit: int | None = None):` has a recognised type shape with a different default, but limitShape() returns 'unknown', so the run shows \"Not supported line 10: This practice editor cannot read this form of the limit parameter; limit: int = 10 is the form it reads.\" followed by the generic \"valid code written another way may not be recognised here; that does not make it wrong.\" The editor can read this form; it is simply not the default of 10 the task asks for. The reconciliation for C2-SME-RTE-01 required that \"a recognised shape with a different default (for example `limit: int = 20`) or with no default keeps the existing error\"; `= 20` does keep \"Declare limit: int = 10, which makes it optional with a default of 10.\", but `= None` does not. `limit: int | None = None` is FastAPI's usual optional-query-parameter pattern, so the \"Not supported\" wording can read as \"my code is fine\". The run still fails, so this is low. Confirmed by clicking through the page at 570 px. Method: each variant was run through window.PEP_SPEC.activities[i].run(code) in headless Chromium (Playwright from the worktree node_modules) on the file:// page at 91a369c5; pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe); FastAPI, Pydantic and httpx are not installed, so library behaviour is checked against the live docs.",
+      "evidence": [
+        {
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/",
+          "section": "Query Parameters and String Validations: Advantages of Annotated",
+          "retrievedAt": "2026-11-30T16:04:49Z",
+          "textSha256": "c6b0def79c8388502505cefc76225103e16a40bb5541e139b359d2616170d726"
+        }
+      ],
+      "recommendation": "In limitShape(), when the type matches and the value is a plain literal (None, a number or a string), return 'wrong' instead of 'unknown', so `= None` gets the existing \"Declare limit: int = 10\" error.",
+      "reviewedSha256": "22265fe8b0894e2bac40c4113c86de6cfc8db76b3ff2402a48f8d7fbcf57d0ff"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/fastapi-routes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-RTE-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/fastapi-routes/artifact.html",
+        "reviewedSha256": "22265fe8b0894e2bac40c4113c86de6cfc8db76b3ff2402a48f8d7fbcf57d0ff",
+        "note": "activities[2].run on the current bytes: the must-pass forms PASS: `limit: Annotated[int, Query()] = 10`, `limit: int = Query(10, ge=1)`, `limit: int = Query(default=10, ge=1)`, canonical `limit: int = 10`, and `@app.get(path=\"/items/{item_id}\")`. Regression list all PASS: async def, `int | None = 10`, `Query(10)`, multi-line signature with trailing comma, status.HTTP_201_CREATED, response_model plus status_code, `-> dict`, single quotes, multi-line decorator, keyword-only `*`, plus `Annotated[int, Query(ge=1, le=100)] = 10`, `Annotated[int | None, Query(ge=1)] = 10` and a multi-line `Query(default=10, ge=1, le=100)`. Must-fail all FAIL with true reasons: `item_id: str`, POST without status_code=201, `limit: int` with no default, `item: dict`. limit and item_id problems now point at the def line (line 10 in the probe; the decorator is line 9). Clicked through at 570 px: the Annotated run shows \"No problems found.\" and \"Correct.\". A new low issue in the unreadable-form path is filed as C2-SME-RTE-02. Also checked on these bytes: the new sentence \"In Spring Boot these were @PathVariable, @RequestParam and @RequestBody, and a failed @Valid check answered 400.\" is correct: Spring's DefaultHandlerExceptionResolver javadoc maps \"MethodArgumentNotValidException 400 (SC_BAD_REQUEST)\" (https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html, retrieved 2026-11-30T16:05:30Z, sha256 962ca29e26ab35951997e87d05dc65d11c63e024d84eb5763944fe36d09500d3), and the course's spring-boot/validation-errors-and-testing/bean-validation-on-requests page teaches 400; the contrast with FastAPI's 422 stands. Method: each variant was run through window.PEP_SPEC.activities[i].run(code) in headless Chromium (Playwright from the worktree node_modules) on the file:// page at 91a369c5; pure-Python behaviour on CPython 3.14.0 (C:\\Python314\\python.exe); FastAPI, Pydantic and httpx are not installed, so library behaviour is checked against the live docs."
+      }
+    ]
+  }
+}

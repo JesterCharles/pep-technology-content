@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-rechecker-brant (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/python-review/artifact.html",
+  "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322",
+  "artifactHashes": {
+    "artifact.html": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322",
+    "artifact.md": "ea0a12cfa5fcd042ed9a4bf029d35b42cb984d5d3dc0213494de071345331bed",
+    "artifact.gift": "5c43c489e3cac1c4a557f827bf53ed2c5717fbf600bdd049919f698f16e03b61"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-REV-05",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "PEP_SPEC.activities[3].run: `const check` (widened in loop 2 to accept `seen = [record]`) and the pass output trace"
+      },
+      "claim": "E7, regression introduced by loop 2 (known-limit class, filed once because the printed trace is false): the widened None-check now accepts `if seen is None:` / `seen = [record]` followed by the starter's unconditional `seen.append(record)` / `return seen`. In real Python that returns ['a', 'a'] and then ['b', 'b']. The page passes it with \"Correct. Each call that passes no list now gets its own.\" and prints under \"Traced (not real Python execution):\" the lines `add_record(\"a\") -> ['a']` and `add_record(\"b\") -> ['b']`, which is false for this code. At loop 1 (91a369c5) this input failed. The `seen = [record]` alternative was added so the if/else form (`seen = [record]` / `else: seen.append(record)`) passes; that form does pass and should keep passing.",
+      "evidence": [],
+      "recommendation": "Accept `seen = [record]` only when `seen.append(record)` sits in an `else:` branch, for example by requiring /seen\\s*=\\s*\\[\\s*record\\s*\\]\\s*\\n\\s*else\\s*:/ for that alternative; otherwise let it fall through to the existing failure. No new message is needed.",
+      "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322"
+    },
+    {
+      "id": "C2-EDU-REV-06",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "PEP_SPEC.activities[3].run: the `seen != None` hint added in loop 2 (Problems panel, \"Note line N\")"
+      },
+      "claim": "Learner-text clarity, regression introduced by loop 2: the new hint renders as plain text \"This works. Prefer is not None: a class can change what != means, but is not always checks for the one None object.\" Without code formatting, \"but is not always checks\" reads as the negation \"is not always\" and is ungrammatical; the learner has to guess that \"is not\" is the operator. The sibling == hint (\"but is always checks for the one None object\") has the same construction but parses more easily.",
+      "evidence": [],
+      "recommendation": "Name the operator, for example: \"This works. Prefer is not None: a class can change what != means, but the is not operator always compares with the one None object.\" Use the same shape for the == hint.",
+      "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322"
+    },
+    {
+      "id": "C2-EDU-REV-07",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "PEP_SPEC.activities[3].run: `const def` header regex (line 600) and the mirrored-ternary alternative in `const check`"
+      },
+      "claim": "E7, pre-existing (not a loop-2 regression; loop 2 did not touch the header regex): two correct styles get a failure verdict instead of passing or being reported as unsupported. (1) Annotating the first parameter, `def add_record(record: str, seen=None):` with the canonical body, gives \"Error line 0: Keep the function name and parameters: add_record(record, seen=...).\" and \"The function header does not match.\", although `seen: list[str] | None = None` on its own is accepted; a learner fresh from the Pydantic and type-hints topic may annotate both. (2) A parenthesised conditional, `seen = (seen if seen is not None else [])`, gets \"Try again\" with \"Error line 3: Inside the function, make a new list when seen is None. Test with is None, so a passed empty list is kept.\", which is false. Low because neither the starter nor the teaching models these forms, and the Try again text already says valid code written another way may not be recognised.",
+      "evidence": [],
+      "recommendation": "Allow an optional annotation on record in the header regex (`record\\s*(?::[^,=)]*)?\\s*,`) and optional parentheses around the conditional expression in the mirrored-ternary alternative. No message change.",
+      "reviewedSha256": "c6b77360a3ed3d34a9fa2d90e448d31916a048871d32bf11dc5addd11b95e322"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/python-review/critic-education.json",
+    "items": []
+  }
+}

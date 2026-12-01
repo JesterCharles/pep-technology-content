@@ -12,7 +12,7 @@
 
 Keep the service URL and token out of your code. A settings class reads them from environment variables. Send the token as `Authorization: Bearer ...`, and set timeouts on purpose.
 
-Each failure surfaces differently. A slow upstream raises `httpx.TimeoutException`, and a refused connection raises `httpx.ConnectError`. A non-2xx response raises nothing until you call `raise_for_status()`, which raises `httpx.HTTPStatusError`. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures.
+Each failure surfaces differently. A slow upstream raises `httpx.TimeoutException`, and a refused connection raises `httpx.ConnectError`. A non-2xx response raises nothing until you call `raise_for_status()`, which raises `httpx.HTTPStatusError`. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502.
 
 ```
 class Settings(BaseSettings):
@@ -32,6 +32,14 @@ client = httpx.Client(
 `httpx.TimeoutException` is a kind of `httpx.TransportError`, so catch it first; the first matching `except` wins. `httpx.TransportError` covers connection failures. `httpx.HTTPStatusError` covers the non-2xx responses that `raise_for_status()` reports.
 
 Raise `HTTPException` with a clear message, and do not echo the upstream body or your token to your own client.
+
+```
+try:
+    response = client.get(f"/orders/{order_id}")
+    response.raise_for_status()
+except httpx.TimeoutException:
+    raise HTTPException(status_code=504, detail="Order service timed out")
+```
 
 ### MockTransport needs no Spring Boot
 
@@ -62,7 +70,7 @@ A waiter asks the kitchen about a dish. If the kitchen goes quiet, the waiter do
 
 Set a waiting limit, then give the caller a clear answer.
 
-Where to act: The two timing lists in the model.
+Where to act: The two timing lists in the simulator.
 
 Next step: Set the upstream slower than the timeout and press Call, then reverse them.
 
@@ -88,7 +96,7 @@ Success criteria: Write on paper a handler that returns `httpx.Response(404, jso
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04 against these official pages.
 
 - httpx: Timeouts
 - httpx: Exceptions

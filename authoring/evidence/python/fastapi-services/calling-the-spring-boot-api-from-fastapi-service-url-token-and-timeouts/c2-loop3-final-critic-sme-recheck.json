@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+  "reviewedSha256": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695",
+  "artifactHashes": {
+    "artifact.html": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695",
+    "artifact.md": "974fce137e5332da030ab27ccb92aa202d0c3eb0096f347a9f3f8317dd4eb339",
+    "artifact.gift": "ca3e86c86c2a768060e5a611566c3e59e3e6f9ddc28048b8ccd89047bf9ea382"
+  },
+  "findings": [
+    {
+      "id": "C2L3F-SME-CSB-01",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "script: window.PEP_SPEC.activities[2].run (kind \"editor\"), const got = /([A-Za-z_]\\w*)\\s*(?::[^=\\n]*)?=\\s*client\\.get\\s*\\(/"
+      },
+      "claim": "E7, html-artifact-contract section 5 rules 1-2, workflow section 2.4 (regression introduced by the 4a3e4f66 correction, on an uncommon form). The new optional annotation group lets the binding regex start at a compound-statement keyword: in `try: response = client.get(f\"/customers/{customer_id}\"); response.raise_for_status()` (the three canonical except clauses and the starter's `return response.json()` below) it captures `try` as the response name, and the run FAILS with \"Error line 2: Call try.raise_for_status() so a non-2xx response raises.\" and \"Error line 9: Return try.json() after the try block: your response is in try.\" Both reasons are false and name a keyword as the learner's variable. The same happens for `try: response = client.get(...).raise_for_status()` (\"Return try.json() ...\"). The first input PASSED at aaf315fe and at b1136180. Python allows it: \"A suite can be one or more semicolon-separated simple statements on the same line as the header, following the header's colon\"; CPython 3.14 runs both to the JSON with a stub client. Rated low, not high: the form is uncommon (the starter puts `___` on the indented line under `try:`, and PEP 8 says compound statements on one line \"are generally discouraged\"), so the section 2.3 floor for a common form does not apply; but section 5 rule 2 still requires such a form to get \"Not supported\" at most, never an Error with a false reason. Same class, pre-existing and not a regression: `response = (\\n    client.get(f\"/customers/{customer_id}\")\\n)` gets \"Error line 2: Call client.get(...) and keep the response in a variable.\" although it does exactly that. Core misconception unaffected.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements (introduction: suites)",
+          "retrievedAt": "2026-11-30T20:16:00Z",
+          "textSha256": "45853be4f5b4380c16d2921a6dbccab4becd3d6b113cb678fa574f04bdbf234b"
+        },
+        {
+          "url": "https://peps.python.org/pep-0008/",
+          "section": "Other Recommendations (\"Compound statements (multiple statements on the same line) are generally discouraged\")",
+          "retrievedAt": "2026-11-30T20:17:31Z",
+          "textSha256": "af7100bf7a4020f19bc7d01c0c4572bfe51499286aeafa274d1ad37427028d37"
+        }
+      ],
+      "recommendation": "Smallest fix, tested on a scratch copy of the HEAD bytes (not in the worktree): add a word boundary and a keyword guard to the binding regex: /\\b(?!(?:try|else|finally|with|if|elif|while|for)\\b)([A-Za-z_]\\w*)\\s*(?::[^=\\n]*)?=\\s*client\\.get\\s*\\(/. On the patched copy both one-line `try:` forms PASS, and every variant in this recheck keeps its HEAD result: all 17 earlier must-pass and my 9 new must-pass PASS, and every must-fail FAILS with the same true reason, including TransportError before TimeoutException. Optional, for the wrapped binding: when `got` is null but client.get( is present, push a `limit` problem (\"Not supported\") instead of the Error.",
+      "reviewedSha256": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L3-SME-CSB-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695",
+        "note": "Fixed as recommended: the binding regex now skips an annotation (/([A-Za-z_]\\w*)\\s*(?::[^=\\n]*)?=\\s*client\\.get\\s*\\(/) and the status check also accepts raise_for_status() chained on the get. Both inputs named by the finding now PASS with the four-line MockTransport trace: `response = client.get(f\"/customers/{customer_id}\").raise_for_status()` with the starter's `return response.json()`, the same with `r` and `return r.json()`, and `response: httpx.Response = client.get(...)` / `response.raise_for_status()`. My own must-pass set, all PASS at HEAD and all but F7 FAIL at aaf315fe: chained over three lines (`client.get(\\n    f\"/customers/{customer_id}\",\\n).raise_for_status()`); chained with nested parentheses in the arguments (`timeout=httpx.Timeout(2.0)`); chained `resp` + `return resp.json()`; annotated `r: Response = ...` with names imported from httpx + `return r.json()`; annotated and chained together; `response:httpx.Response=client.get(...)` with no spaces; `response : httpx.Response = ...`; annotated with the return inside the try; and a typed local path `url: str = f\"/customers/{customer_id}\"` then `response = client.get(url)` (checks the widened binding regex does not latch onto an earlier annotated line). Core misconception still caught: TransportError before TimeoutException FAILS with \"TransportError would also catch timeouts, since TimeoutException is a kind of TransportError. Catch the timeout first.\" on the TransportError line, in the chained form and in the annotated form. Other must-fail, all FAIL with true reasons: annotated with no raise_for_status (\"Call response.raise_for_status() ...\"); `r: httpx.Response = ...` with the starter's `return response.json()` and chained `r = ...raise_for_status()` with `return response.json()` (\"Return r.json() after the try block: your response is in r.\"; CPython raises NameError for both); `response.raise_for_status` with no call; annotated + `except Exception:`. Python behaviour: an annotated assignment with a right-hand side \"performs the actual assignment as if there was no annotation present\" (https://docs.python.org/3/reference/simple_stmts.html, Annotated assignment statements); httpx lists `Response.raise_for_status()` returning Response (https://www.python-httpx.org/api/). Known limit, not graded (wrong variant): the chained regex is lazy, so an unrelated `client.get(\"/ping\").raise_for_status()` after an unchecked `response = client.get(...)` also satisfies it (it passed at b1136180 too). One regression from this correction on an uncommon correct form (a one-line `try:` suite) and the pre-existing wrapped binding are filed as low C2L3F-SME-CSB-01; neither is on the list of this finding. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL, Node 22) on the HEAD 9482206d bytes (artifact.html identical to the 4a3e4f66 correction; HEAD only adds evidence JSON), and for before/after on the aaf315fe bytes from git show; no page errors or console errors on any run. Pure-Python behaviour on CPython 3.14 (C:\\Python314\\python.exe -I) with a stub client and stub add_record harness: every must-pass variant (and every correct form named in a new finding) parses with ast and runs to the expected result. httpx is not installed, so library behaviour is taken from the live docs retrieved 2026-11-30T20:12Z."
+      },
+      {
+        "findingId": "C2-SME-CSB-04",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695",
+        "note": "Unchanged by the correction and still fixed: the response may have any name. PASS: `r = client.get(f\"/customers/{customer_id}\")` / `r.raise_for_status()` / `return r.json()` (the finding's input), `resp`, `res`, `upstream_response`, `r` with a multi-line get, `r` with the return inside the try, and the taught `response`. FAIL with true reasons: `r = ...` with the starter's `return response.json()` (\"Return r.json() after the try block: your response is in r.\"; CPython NameError), `r` bound with `response.raise_for_status()` (\"Call r.raise_for_status() ...\"). The worked example in #activity-3 [data-pep-instructions] still uses `response`. Pre-existing known limit (already recorded): `data = response.json()` / `return data` is not recognised. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL, Node 22) on the HEAD 9482206d bytes (artifact.html identical to the 4a3e4f66 correction; HEAD only adds evidence JSON), and for before/after on the aaf315fe bytes from git show; no page errors or console errors on any run. Pure-Python behaviour on CPython 3.14 (C:\\Python314\\python.exe -I) with a stub client and stub add_record harness: every must-pass variant (and every correct form named in a new finding) parses with ast and runs to the expected result. httpx is not installed, so library behaviour is taken from the live docs retrieved 2026-11-30T20:12Z."
+      },
+      {
+        "findingId": "C2-SME-CSB-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "3df2eacc5bfe815f13ab759c1b4a94bf8dd9fa97ceaf95021310ae9e3273c695",
+        "note": "The except-clause parser, outcome probe and echo rule are unchanged by the correction; every variant on this finding's reconciliation must-pass list PASSES: log-before-raise in all three clauses, `except httpx.HTTPStatusError as e:` with `detail=f\"Customer service returned {e.response.status_code}\"` and `from e`, tuple `(httpx.TransportError, httpx.HTTPStatusError)` -> 502, canonical, names imported from httpx with positional `HTTPException(504, ...)` and `from exc`, status.HTTP_5xx constants, HTTPStatusError first, RequestError as the broad clause, ConnectError in place of TransportError, multi-line raise, `else: return response.json()`, and chained `.raise_for_status()` on the get (which had regressed at aaf315fe and passes again). Must-fail all FAIL with true reasons: TransportError before TimeoutException (line of the TransportError clause), no raise_for_status(), `except Exception:`, `detail=e.response.text` (\"Do not echo the upstream body or your token to the client.\"), unchanged starter placeholder. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL, Node 22) on the HEAD 9482206d bytes (artifact.html identical to the 4a3e4f66 correction; HEAD only adds evidence JSON), and for before/after on the aaf315fe bytes from git show; no page errors or console errors on any run. Pure-Python behaviour on CPython 3.14 (C:\\Python314\\python.exe -I) with a stub client and stub add_record harness: every must-pass variant (and every correct form named in a new finding) parses with ast and runs to the expected result. httpx is not installed, so library behaviour is taken from the live docs retrieved 2026-11-30T20:12Z."
+      }
+    ]
+  }
+}

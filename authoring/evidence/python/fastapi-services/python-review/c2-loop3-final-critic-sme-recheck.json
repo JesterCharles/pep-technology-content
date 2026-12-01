@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Shrike-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/python-review/artifact.html",
+  "reviewedSha256": "1ab39e96fef026185a45a9f2e28420cf64976ed1875f73d5dd76a3d6dc76af6f",
+  "artifactHashes": {
+    "artifact.html": "1ab39e96fef026185a45a9f2e28420cf64976ed1875f73d5dd76a3d6dc76af6f",
+    "artifact.md": "ea0a12cfa5fcd042ed9a4bf029d35b42cb984d5d3dc0213494de071345331bed",
+    "artifact.gift": "5c43c489e3cac1c4a557f827bf53ed2c5717fbf600bdd049919f698f16e03b61"
+  },
+  "findings": [
+    {
+      "id": "C2L3F-SME-REV-01",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "selector": "script: window.PEP_SPEC.activities[3].run (kind \"editor\"), const def = /def\\s+add_record\\s*\\(\\s*record\\s*(?::(?:[^,=()\\[\\]]|\\[[^\\]]*\\])*)?,.../"
+      },
+      "claim": "E7, html-artifact-contract section 5 rule 2 (residual of C2L3-SME-REV-01, not a regression: it failed the same way at aaf315fe). The record annotation now allows one bracket level, so a nested generic still misses the header regex: `def add_record(record: dict[str, list[int]], seen=None):` with the canonical body gets \"Error line 0: Keep the function name and parameters: add_record(record, seen=...).\" and \"The function header does not match.\" The name and parameters are kept, so the reason is false and the verdict is an Error, not \"Not supported\". CPython 3.14: add_record(\"a\") -> ['a'], add_record(\"b\") -> ['b'], a passed empty list gets the record. Python allows any expression: \"Parameters may have an annotation of the form ': expression' following the parameter name.\" Rated low as the earlier critic rated the shallower case: a nested generic on the record of this string-record exercise is very uncommon, so it is not a common form under workflow section 2.3. Core misconception unaffected.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8.7. Function definitions",
+          "retrievedAt": "2026-11-30T20:16:00Z",
+          "textSha256": "6f9fda2cab8806c0cf0f8b7abd20c49dbc26aa05b32cc2d75dbc3578f04ba036"
+        }
+      ],
+      "recommendation": "Either allow one nested bracket level, tested on a scratch copy (not in the worktree): record\\s*(?::(?:[^,=()\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\]]*\\])*\\])*)?, (on the patched copy the nested-generic header PASSES, and every must-pass and must-fail in this recheck keeps its HEAD result, including the core `seen=[]` failures), or, when `def add_record(` is present but the header regex misses, report a `limit` (\"Not supported\") problem instead of the \"Keep the function name and parameters\" Error.",
+      "reviewedSha256": "1ab39e96fef026185a45a9f2e28420cf64976ed1875f73d5dd76a3d6dc76af6f"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/python-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L3-SME-REV-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "reviewedSha256": "1ab39e96fef026185a45a9f2e28420cf64976ed1875f73d5dd76a3d6dc76af6f",
+        "note": "Fixed: record's annotation may now hold one bracketed group with commas (`record\\s*(?::(?:[^,=()\\[\\]]|\\[[^\\]]*\\])*)?,`) and one trailing comma is stripped from the default (`.replace(/\\s*,$/, '')`). The finding's inputs now PASS with the success trace: `record: Union[str, int]`, `record: tuple[str, int]`, `record: dict[str, str]`, `seen=None,` on one line, and the multi-line header `def add_record(\\n    record,\\n    seen=None,\\n):`. My own must-pass set, all PASS at HEAD and all but G7 FAIL at aaf315fe: multi-line annotated header with trailing comma and `-> list[str]`; `record: Union[str, int], seen: list[str] | None = None) -> list[str]`; `record: tuple[str, int], seen=None ,` (space before the comma); `record: dict[str, str] | None`; multi-line `Optional[str]` / `Optional[list[str]] = None,`; the mirrored if/else with a Union annotation and trailing comma; and `record: str | int` (regression check for the narrowed character class). CPython 3.14 runs each: add_record(\"a\") -> ['a'], add_record(\"b\") -> ['b'], a passed empty list gets the record. Python allows \"Parameters may have an annotation of the form ': expression' following the parameter name.\" (https://docs.python.org/3/reference/compound_stmts.html, Function definitions). Core misconception still caught, now also through the widened header: `seen=[],`, the multi-line header with `seen=[],` and `record: Union[str, int], seen=[]` all FAIL with \"This default is still one list shared across calls.\" (CPython: ['a'] then ['a', 'b']). Also FAIL with true reasons: `seen=list(),` (\"Use None as the default ...\"), `seen=None,` with no check (\"Inside the function, make a new list when seen is None ...\"). Residual: a nested generic on record (`dict[str, list[int]]`) still misses the header regex and gets the \"Keep the function name and parameters\" Error; very uncommon, filed as low C2L3F-SME-REV-01. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL, Node 22) on the HEAD 9482206d bytes (artifact.html identical to the 4a3e4f66 correction; HEAD only adds evidence JSON), and for before/after on the aaf315fe bytes from git show; no page errors or console errors on any run. Pure-Python behaviour on CPython 3.14 (C:\\Python314\\python.exe -I) with a stub client and stub add_record harness: every must-pass variant (and every correct form named in a new finding) parses with ast and runs to the expected result. httpx is not installed, so library behaviour is taken from the live docs retrieved 2026-11-30T20:12Z."
+      },
+      {
+        "findingId": "C2-SME-REV-03",
+        "status": "resolved",
+        "file": "python/fastapi-services/python-review/artifact.html",
+        "reviewedSha256": "1ab39e96fef026185a45a9f2e28420cf64976ed1875f73d5dd76a3d6dc76af6f",
+        "note": "The `check` alternatives are unchanged by the correction and still accept the mirrored if/else. PASS with the success trace: `if seen is not None: seen.append(record)` / `else: seen = [record]` / `return seen` (the finding's input), `(seen is not None)` with a one-line else, `!= None` (only the Note \"This works. Prefer is not None ...\", no Error), mirrored `else: seen = []` then `seen.append(record)`, a return in each branch, a comment in each branch, `else: seen = list()`, and annotated + mirrored. The full prior must-pass list (canonical, one-line if, `if (seen is None):`, `== None` Note only, plain and parenthesised ternaries, `[record]` if/else, early `return [record]`, annotated headers, docstring + comment) all PASS. Must-fail all FAIL with true reasons: default `[]` kept (core, shared-default trace), unchanged starter, default `list()`, `record: str, seen=[]`, `if not seen:`, `seen = seen or []`, None default with no check, mirrored `if seen:` / else. Recorded known limit unchanged: the mirrored else with only `seen = []` and no append passes although CPython prints [] and []. Method: each variant was run through window.PEP_SPEC.activities.find(a => a.kind === \"editor\").run(code) in headless Chromium (Playwright from C:\\Users\\Charles\\pcw\\py-fastapi-services\\node_modules, file:// URL, Node 22) on the HEAD 9482206d bytes (artifact.html identical to the 4a3e4f66 correction; HEAD only adds evidence JSON), and for before/after on the aaf315fe bytes from git show; no page errors or console errors on any run. Pure-Python behaviour on CPython 3.14 (C:\\Python314\\python.exe -I) with a stub client and stub add_record harness: every must-pass variant (and every correct form named in a new finding) parses with ast and runs to the expected result. httpx is not installed, so library behaviour is taken from the live docs retrieved 2026-11-30T20:12Z."
+      }
+    ]
+  }
+}

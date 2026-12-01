@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-harrier (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+  "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8",
+  "artifactHashes": {
+    "artifact.html": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8",
+    "artifact.md": "40b54ae3de5170275980781f0e2562eef7eda7f874cdaf768b60018b460ec4fb",
+    "artifact.gift": "ca3e86c86c2a768060e5a611566c3e59e3e6f9ddc28048b8ccd89047bf9ea382"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-CSB-01",
+      "severity": "high",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "inline script window.PEP_SPEC.activities[2].run (order regex /except\\s+(?:httpx\\.)?([A-Za-z]+)[^:\\n]*:\\s*\\n\\s+raise\\s+HTTPException\\s*\\(([^)]*)\\)/g and echo rule /\\.text|e\\.response|settings\\.spring_token/); editor #a3-code in #activity-3"
+      },
+      "claim": "Standing rule 2, E7, E1: the Activity 3 recogniser only sees an except clause whose first statement is `raise HTTPException(...)`. Correct handlers that log before raising, the pattern the course already taught (python/python-fundamentals/exceptions-and-logging/artifact.html: the inventory.py example `except ValueError:` then `logger.exception(\"could not parse %r\", text)`, and its recap \"`logger.exception()` inside `except` adds the traceback\"), and that an outage-minded \"Service ticket\" invites (`except httpx.TimeoutException:` / `logger.warning(\"customer service timed out\")` / `raise HTTPException(status_code=504, detail=\"Customer service timed out\")`, and the same for the other two clauses), get all three Problems \"Add except httpx.TimeoutException and raise HTTPException with 504.\", \"Add except httpx.TransportError ...\" and \"Add except httpx.HTTPStatusError ...\", pinned to line 2. Those reasons are false because the clauses are present. A second false reason depends on the variable name: `except httpx.HTTPStatusError as e:` with `detail=f\"Customer service returned {e.response.status_code}\"` fails with \"Do not echo the upstream body or your token to the client.\", while the identical code with `as exc` passes. A status code is neither the body nor the token, and `exc.response.status_code` in an error message is httpx's own documented idiom. Lower weight, because the task asks for one clause each: `except (httpx.TransportError, httpx.HTTPStatusError):` raising 502 is reported as two missing clauses (on the page: \"Try again ... You have one more try.\"). Each such run uses one of the two attempts (E2 and E4 are pending; noted, not failed). Core misconceptions are still caught: TransportError before TimeoutException, no raise_for_status(), and `except Exception`. Variants that pass: baseline, `as exc ... from exc`, names imported from httpx, HTTPStatusError first, positional statuses, `status.HTTP_504_GATEWAY_TIMEOUT` and `HTTP_502_BAD_GATEWAY`, chained `.raise_for_status()`, multi-line raise, RequestError as the broad clause, and `as e ... from e`. The checker was exercised by calling window.PEP_SPEC.activities[i].run(code) in headless Chromium on the file:// page. I also confirmed the visible result by clicking through the page at 570 px for the tuple variant. (Method: FastAPI, Pydantic and httpx are not installed on this machine and no packages were downloaded for this review, so library behaviour was checked against the live documentation cited; pure-Python behaviour was run on CPython 3.14.0 at C:Python314python.exe.)",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/logging.html#logging.Logger.exception",
+          "section": "Logger Objects: Logger.exception()",
+          "retrievedAt": "2026-11-30T15:10:11Z",
+          "textSha256": "eea6abdfa2144bf261298c0c7248b4b49dd97b6ba2cb1acf9e6ada1595833e5f"
+        },
+        {
+          "url": "https://www.python-httpx.org/quickstart/",
+          "section": "QuickStart: Exceptions (HTTPStatusError has .request and .response; example reports exc.response.status_code)",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "351d2392c1f6d2daa6ad4af29cc9f86ad4acc71982580d5af40b9bd18d795d5e"
+        }
+      ],
+      "recommendation": "Match each `except <Name>[ as x]:` header, then look for `raise HTTPException(...)` anywhere in that clause's indented block, so log lines before it are allowed. Accept a parenthesised tuple of names, mapping each name to the clause's status. Narrow the echo rule to the upstream body and the token (`<name>.response.text`, `.content`, `.json()`, `settings.spring_token`) for any bound name, so `e.response.status_code` is not flagged.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-SME-CSB-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] pre.pep-code and #activity-4 option A (\"Your code sends the token and maps a timeout to 504, with no Spring Boot running\"); PEP_SPEC.activities[3].options[0].why"
+      },
+      "claim": "Technical accuracy and semantic truth of the keyed answer: in the teaching code the test builds its own client with `headers={\"Authorization\": \"Bearer test\"}`, and the handler asserts that same header. A pass therefore proves only that the client the test configured sends the header the test configured. It says nothing about whether the learner's code (the Activity 2 `Settings` and `httpx.Client(..., headers={\"Authorization\": f\"Bearer {settings.spring_token}\"})`) sends the token. The keyed option teaches the overclaim \"Your code sends the token\", and its feedback repeats it (\"The handler checks the header ... so this tests your code\"). httpx documents MockTransport as a transport swapped into the client the code builds. The module's own coding lab does exactly that: `make_client(settings, transport=None)` in `python/fastapi-services/coding-lab/starter/signups_api/upstream.py` builds the header from settings and only takes the transport from the test. The timeout-to-504 half of option A is right.",
+      "evidence": [
+        {
+          "url": "https://www.python-httpx.org/advanced/transports/",
+          "section": "Transports: Mock transports (MockTransport is passed as the transport of the client the code builds)",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "951e74df459a3379e955d5d39f23088eeb0db87692ffb1b45a1d446044fc95bc"
+        },
+        {
+          "url": "https://www.python-httpx.org/advanced/transports/",
+          "section": "Transports: Mock transports (switch the transport, then client = httpx.Client(transport=transport))",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "8a2f189365944699dcd4eff5d44f1b92f5211d5cf584289976b4baef38d0187d"
+        }
+      ],
+      "recommendation": "Make the example build the client through the app's own factory, for example `client = make_client(Settings(spring_base_url=\"http://spring.test\", spring_token=\"test\"), transport=httpx.MockTransport(handler))`, so the header assertion tests the code. Otherwise reword option A to \"Your code maps a timeout to 504, with no Spring Boot running\", and say in its feedback that the header check only confirms the header the test itself set.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-SME-CSB-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-instructions] section.pep-teach"
+      },
+      "claim": "C1, G3: Activity 3 asks the learner to write a try block with `client.get(...)` and `raise_for_status()`, plus three ordered except clauses that each raise HTTPException with a status. The reading column has two prose paragraphs and no code, so there is no worked example of that shape anywhere in the activity. The only nearby code is the Activity 2 client construction. Combined with the narrow recogniser (C2-SME-CSB-01), a learner has no model of the one layout the checker accepts. httpx's quickstart shows this exact shape (\"Or handle each case explicitly...\").",
+      "evidence": [
+        {
+          "url": "https://www.python-httpx.org/quickstart/",
+          "section": "QuickStart: Exceptions (\"Or handle each case explicitly...\" try / raise_for_status / except example)",
+          "retrievedAt": "2026-11-30T15:02:52Z",
+          "textSha256": "1403eac3118bd2e858cd903df94f023b7b77a6441c1fe62f92ba329e421d55ee"
+        }
+      ],
+      "recommendation": "Add one short worked example in the Activity 3 reading column on a different resource (for example `fetch_order` and `/orders/{order_id}`): a try block with the get and `raise_for_status()`, then `except httpx.TimeoutException:` raising `HTTPException(status_code=504, detail=\"Order service timed out\")`, then the broader clause. Keep the customer version for the learner.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    }
+  ]
+}

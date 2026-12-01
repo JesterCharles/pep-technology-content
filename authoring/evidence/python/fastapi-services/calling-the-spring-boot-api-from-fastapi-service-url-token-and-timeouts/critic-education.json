@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-avocet (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+  "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8",
+  "artifactHashes": {
+    "artifact.html": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8",
+    "artifact.md": "40b54ae3de5170275980781f0e2562eef7eda7f874cdaf768b60018b460ec4fb",
+    "artifact.gift": "ca3e86c86c2a768060e5a611566c3e59e3e6f9ddc28048b8ccd89047bf9ea382"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-CSB-01",
+      "severity": "high",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run (order regex: except ... :\\s*\\n\\s+raise HTTPException)"
+      },
+      "claim": "E7: correct code that logs before raising is rejected with a false reason. The except-clause regex requires `raise HTTPException(...)` to be the first statement after `except ...:`. An except block that first calls `logger.exception(\"customer service timed out\")` (the exact pattern the prerequisite python-fundamentals/exceptions-and-logging teaches and practises: \"Inside an except block, logger.exception(...) logs at ERROR level\") gets \"Try again\" and then \"Not finished\", with Problems saying \"Error line 2: Add except httpx.TimeoutException and raise HTTPException with 504.\" although that clause is present. Confirmed in headless Chromium at 570 px and 1280 px. Other variants pass: canonical, `as exc` / `from exc`, imported names with positional HTTPException(504, ...), RequestError with status.HTTP_5xx constants, multi-line raise. The core misconceptions fail as they should: TransportError before TimeoutException, and no raise_for_status().",
+      "evidence": [],
+      "recommendation": "Allow other statements in the except body before the raise, for example `except\\s+(?:httpx\\.)?([A-Za-z]+)[^:\\n]*:((?:\\s*\\n[ \\t]+(?!except|raise)[^\\n]*)*)\\s*\\n\\s+raise\\s+HTTPException\\s*\\(`, then re-run the variant set above.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-EDU-CSB-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "#activity-3 [data-pep-instructions] section[data-pep-teaching]"
+      },
+      "claim": "C1, G3: Activity 3 asks the learner to write a try block with the call and raise_for_status() plus three except clauses that each raise HTTPException with a status, but its reading column has no code at all, only two prose paragraphs. Activity 2's example shows the client setup, not the try/except shape. The failure-limit feedback then says \"Compare with the teaching text\", but there is no worked example to compare with.",
+      "evidence": [],
+      "recommendation": "Add one short worked example to Activity 3's teaching that shows the shape on a different call, for example `try: r = client.get(\"/orders/1\"); r.raise_for_status()` with one `except httpx.TimeoutException: raise HTTPException(status_code=504, detail=\"Orders service timed out\")`. Leave the other two clauses for the learner.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-EDU-CSB-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p:nth-of-type(2); section[data-pep-where-fits]"
+      },
+      "claim": "A5: this page is the Python twin of spring-boot/integration-and-observability/calling-another-service-with-restclient-base-url-and-timeouts, and it also builds on spring-boot/porting-and-configuration/secrets-from-the-environment and api-security/issuing-and-checking-a-jwt (the bearer token). It links none of them. That gap leaves a conflict unexplained: the Spring page taught \"Read timeout or connection refused: ResourceAccessException, your API answers 503. Partner 500: ... 502. Partner 404: ... your API may answer 404\", while this page teaches \"commonly 504 for a timeout and 502 for other upstream failures\", with a refused connection and any non-2xx, 401 included, as 502. A learner who finished Spring Boot meets two different mappings for the same failures and is never told both are design choices.",
+      "evidence": [],
+      "recommendation": "In Activity 2's teaching, link the Spring RestClient page and add one sentence such as: \"In the Spring Boot course you mapped a timeout to 503; 503 and 504 are both reasonable choices, and this page uses 504 (Gateway Timeout) for a timeout and 502 for other upstream failures. Pick one convention per team and document it.\" Also link secrets-from-the-environment beside the settings class.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-EDU-CSB-04",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "fieldset.pep-options (all radio questions); window.PEP_SPEC options[].right"
+      },
+      "claim": "D7: every radio question on the page has its correct option in position A, and the correct option is also clearly the longest in all three (Activity 1: 84 vs 56/43/36 characters; Activity 2: 67 vs 37/26/43; Activity 4: 80 vs 50/23/43). Across the module all 12 page questions are keyed A, so a learner who notices the pattern can answer without retrieving anything, which undercuts the prediction and retrieval activities.",
+      "evidence": [],
+      "recommendation": "Plan option positions with the answer-order approach (or move label blocks by hand) so keys are spread across A-D, and trim the correct option or lengthen a distractor so the key is not the longest. The engine keys by value, so only the label order needs to move.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    },
+    {
+      "id": "C2-EDU-CSB-05",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "details[data-pep-sources] > p (also artifact.md Sources line)"
+      },
+      "claim": "B4: authoring metadata is learner-visible. The Sources disclosure reads \"The author checked this page against these official pages; independent review pending.\" The practice-feedback policy §1.2 names \"review pending\" as authoring metadata that is not learner text; the same sentence is in artifact.md.",
+      "evidence": [],
+      "recommendation": "Drop the review-status clause from the learner sentence (for example \"Sources checked on 2026-11-04 against these official pages.\") in artifact.html and artifact.md; keep review state in topic.json freshness.",
+      "reviewedSha256": "c7a8bb7a061d9aebfad0ece8f573ec1ea6d7bbe1a7144d54f80b5485458ccec8"
+    }
+  ]
+}
