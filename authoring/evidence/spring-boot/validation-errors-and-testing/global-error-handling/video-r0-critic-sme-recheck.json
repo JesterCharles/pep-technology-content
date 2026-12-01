@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "spring-sme-critic (independent sme critic, fresh context)",
+  "reviewedPath": "spring-boot/validation-errors-and-testing/global-error-handling/video-artifact.md",
+  "reviewedSha256": "15f2b990879459b1dfa7afae2e4b9199bb7d7c336a5861103c98de69bcdca969",
+  "recheck": {
+    "of": "authoring/evidence/spring-boot/validation-errors-and-testing/global-error-handling/critic-sme.json",
+    "items": []
+  },
+  "findings": [
+    {
+      "id": "sme-video-globalerr-1",
+      "severity": "low",
+      "location": {
+        "file": "spring-boot/validation-errors-and-testing/global-error-handling/video-artifact.md",
+        "line": 13
+      },
+      "claim": "The page records that the video sets spring.mvc.problemdetails.enabled (1:07 to 2:10) and later makes its advice extend ResponseEntityExceptionHandler (2:54 to 3:55), but not that the two interact. In Spring Boot 4.1.1, WebMvcAutoConfiguration creates its ProblemDetailsExceptionHandler only with @ConditionalOnMissingBean(ResponseEntityExceptionHandler.class), so once the video's advice extends that base class Boot's handler steps aside and the advice's inherited methods render Spring MVC's errors. The Spring Framework 7 reference (Error Responses > Non-Standard Fields) suggests a separate @ControllerAdvice, rather than extending ResponseEntityExceptionHandler, when the property is used. Not wrong as shown, but a learner may think both handlers are active.",
+      "evidence": [
+        {
+          "url": "https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java#L727-L734",
+          "section": "Spring Boot v4.1.1 source, WebMvcAutoConfiguration.ProblemDetailsErrorHandlingConfiguration",
+          "retrievedAt": "2026-12-01T15:56:41Z",
+          "textSha256": "2ec811437bd902abe88b4d3d1d808eb9daa964899ed01231085c918216ca459f"
+        },
+        {
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html#mvc-ann-rest-exceptions-non-standard",
+          "section": "Spring Framework 7 reference, Web MVC > Error Responses > Non-Standard Fields",
+          "retrievedAt": "2026-12-01T15:56:41Z",
+          "textSha256": "90057c416111f481f839dd4105a1e68e3eef5a567399c9f82402fc1842f9b9dd"
+        }
+      ],
+      "recommendation": "Add a caution: \"From 2:54 the advice extends ResponseEntityExceptionHandler; Spring Boot then does not create its own problem-details handler, so the advice alone answers Spring MVC's errors.\"",
+      "reviewedSha256": "15f2b990879459b1dfa7afae2e4b9199bb7d7c336a5861103c98de69bcdca969"
+    }
+  ]
+}
