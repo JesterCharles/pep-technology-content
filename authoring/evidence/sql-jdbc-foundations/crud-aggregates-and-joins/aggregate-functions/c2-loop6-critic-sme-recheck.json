@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-sql-loop6-diff-only (independent sme critic, Claude subagent; user-authorised diff-only recheck)",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+  "reviewedSha256": "3f0be90e47f33d622e4adbd5919782d1049a4fc1896f90396e951acdb94a6812",
+  "artifactHashes": {
+    "artifact.html": "3f0be90e47f33d622e4adbd5919782d1049a4fc1896f90396e951acdb94a6812",
+    "artifact.gift": "bbc6c6d7f64e5704169731fa4c9a7d1e4a42c34aa846f85d380c61583568ee81",
+    "artifact.md": "aaaac19ade6a2e760b736c6919121a8720793c91f72302e2cfdcd64261a0564b"
+  },
+  "findings": [
+    {
+      "id": "C2L6-SME-1",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "line": 527
+      },
+      "claim": "The new LIMITS item 4 sentence 'check the line it names: a typo or a missing comma, bracket or semicolon there is a mistake to fix' places a missing comma or semicolon on the named line, but for statements written across lines the editor names the line after it. Headless on file:// on all 8 pages (first editor): INSERT INTO students VALUES / (901, 'a') / (902, 'b'); with the comma missing at the end of line 2 gives 'Ln 3 Not in this practice editor This practice editor could not read the statement near \"(\"'; two SELECTs on lines 1 and 2 with the semicolon missing at the end of line 1 give 'Ln 2 ... near \"select\"'. The multi-line VALUES layout is the one the insert-update-and-delete page models, so it is the C2E-IUD-02 shape this rewording targets. Typos (SELEC on line 2 gives Ln 2) and an unclosed bracket on one line (Ln 1) are named on their own line, so the sentence is right for those. The Run feedback shown with the mark already says 'a missing comma or semicolon is often at the end of the line before it', which limits the harm, so this is low. The Sources footer version ('a statement it cannot read: a typo or a missing comma there') points at the statement, not a line, and is true.",
+      "evidence": [],
+      "recommendation": "Point at both places, matching the Run feedback, for example: '... so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix.' Mirror it in artifact.md.",
+      "reviewedSha256": "97ee7adbeb57ee865556b970e931c00b68c5a74e08846c3aaa6821088147448b"
+    },
+    {
+      "id": "C2L6-SME-2",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "line": 527
+      },
+      "claim": "'Anything else is marked Not in this practice editor and is not run' holds for every statement that carries the mark. Headless on all 8 pages: WITH, CREATE TABLE, SELEC, a missing comma between VALUES rows, a missing semicolon and an unclosed bracket each produce only a Problems item with that mark and Output 'Not run: 1 item under Problems to fix first.'; nothing in the file runs (a valid statement before or after it gives no rows), and the feedback says the run did not use up a try. A correct statement (SELECT count(*) AS n FROM students;) still runs. The page has a second, value-dependent class of limit that the sentence does not cover. Limits raised while evaluating (round() places above 20, % on decimals, generate_series bounds, the join row cap) carry no mark, are reported in Output as 'Stopped (line N): ...', and the rest of the file still runs. When that stop happens in RETURNING, the INSERT or UPDATE has already been applied and stays applied for later statements. Repro on every page: UPDATE students SET name = upper(name) RETURNING round(1.5, 25) AS r; then SELECT name FROM students ORDER BY name; shows 'Stopped (line 1): round() places from 0 to 20 only in this practice editor.' followed by ANA, BEN, ... (upper-cased; seeding-sample-data has no rows to update). The same stop in WHERE rolls back (names unchanged). INSERT INTO students (student_id, name, email) VALUES (901, 'Zed', 'zed@example.com') RETURNING round(1.5, 25) AS r; is also Stopped yet leaves the row in place (count 1, on all 8 pages). The cause is in page-build/engine.js: execInsert/execUpdate/execDelete evaluate returning() after the try { ... } catch { restore(db, before) } block, so a Limit thrown there is not rolled back. This engine behaviour predates the diff; the new words 'and is not run' make it a page claim. The inputs are unusual and off the taught path, so this is low.",
+      "evidence": [],
+      "recommendation": "In engine.js, evaluate returning() inside the existing try/restore in execInsert, execUpdate and execDelete, so a statement stopped at a lesson limit leaves no change. Optionally add to LIMITS item 4: 'A value the editor cannot handle stops only that statement, shown as Stopped in Output.'",
+      "reviewedSha256": "97ee7adbeb57ee865556b970e931c00b68c5a74e08846c3aaa6821088147448b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L6-SME-1",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "reviewedSha256": "3f0be90e47f33d622e4adbd5919782d1049a4fc1896f90396e951acdb94a6812",
+        "note": "Recheck (user-authorised) of the revised LIMITS item 4 against b3bcec63: artifact.html and artifact.md differ from base only by the LIMITS item 4 sentence (x2 each) and the Sources footer (x1, unchanged from the first loop-6 review); artifact.gift is byte-identical. The sentence now reads 'check the line it names and the end of the line before it'. Headless on file:// on the rebuilt page (first editor): a missing comma at the end of line 2, between VALUES rows on separate lines, is named Ln 3; a missing semicolon at the end of line 1, before a SELECT on line 2, is named Ln 2; SELEC on line 2 is named Ln 2; an unclosed bracket on line 1 is named Ln 1. In each case the mistake is on the named line or at the end of the line before it, so the sentence is true, and it matches the Run feedback ('often at the end of the line before it'). Raised at 97ee7adb; resolved at 3f0be90e."
+      },
+      {
+        "findingId": "C2L6-SME-2",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "reviewedSha256": "3f0be90e47f33d622e4adbd5919782d1049a4fc1896f90396e951acdb94a6812",
+        "note": "Recheck (user-authorised) of the revised LIMITS item 4 against b3bcec63: artifact.html and artifact.md differ from base only by the LIMITS item 4 sentence (x2 each) and the Sources footer (x1, unchanged from the first loop-6 review); artifact.gift is byte-identical. 'and is not run' is removed, so the page no longer claims a stopped statement leaves no effect. What it still says holds for every marked statement. Headless on the rebuilt page: WITH, CREATE TABLE, SELEC, a missing comma, a missing semicolon and an unclosed bracket each give one Problems item marked 'Not in this practice editor', Output 'Not run: 1 item under Problems to fix first.', and no try used; a correct SELECT still runs. The engine part of this finding is out of scope for this module branch and this recheck. page-build/engine.js still evaluates returning() after the try/restore block in execInsert, execUpdate and execDelete, so an INSERT or UPDATE whose RETURNING stops at a value limit (for example round(1.5, 25)) stays applied while Output shows 'Stopped (line N)'. The coordinator routes it to the reconciler as an sql-practice@2 follow-up. Value-dependent stops also carry no 'Not in this practice editor' mark, which predates this diff. Raised at 97ee7adb; the page-wording part is resolved at 3f0be90e."
+      }
+    ]
+  }
+}

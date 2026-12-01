@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-sql-loop5 (independent sme critic, Claude Opus 5.5 subagent)",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+  "reviewedSha256": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+  "artifactHashes": {
+    "artifact.html": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+    "artifact.gift": "51f1f5ac52f670d47648710a421485664e80cb27dad55afc030bcd501ff1385e",
+    "artifact.md": "9bd573cb4bf848c1914205448336b98f29940cac25aee74e606f02822bdd858a"
+  },
+  "findings": [],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FILT-01",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+        "note": "Re-read on the current bytes (loop 5, uncommitted on 50e549d2): the Activity 4 keyed option is WHERE credits = 3 ORDER BY fee DESC NULLS LAST, course_id; and artifact.md carries the same option, stem ('highest fee first and unpriced last') and explanations. Headless simulator run of that WHERE/ORDER BY on the page's courses table returns 101 (120.00) then 103 (NULL), matching the 7.5 Sorting Rows NULLS rule (current docs fetched 2026-11-30, page sha256 7ceda2e1...). The loop-5 diff does not touch Activity 4."
+      },
+      {
+        "findingId": "C2S-FILT-02",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+        "note": "Loop 5 adds SORTKEYS, which maps an ORDER BY integer to the select-list item and a bare output-column name to its expression, as 7.5 Sorting Rows and the SELECT ORDER BY clause describe. Headless Playwright on file://, reached via the qa-paths success route; each variant on a fresh page. Activity 2 credited (completed=true, credit=1, attempts=1): positions 3, 1 DESC; position mixed with a name (3, student_id DESC); output aliases (town, id DESC), which closes the loop-3 alias residual; alias-qualified columns with positions; the named control. Activity 3 credited: 4 DESC NULLS LAST, 1; fee ... NULLS LAST, 1; 4 DESC NULLS LAST, course_id ASC; output aliases (price ..., id); alias-qualified; the named control. Core checks kept: 4 DESC, 1 and fee DESC, course_id get 'the NULL fee is not last'; 1, 4 DESC NULLS LAST and course_id, fee ... get 'sort by fee first'; position 3 (credits) first gets 'sort by fee first'; ASC gets 'add DESC'; no tie-breaker gets 'nothing breaks a tie'; Activity 2 without DESC, with keys swapped, or with position 2 gets 'the order is not the one asked for', and no ORDER BY gets the 'not promised' note. Invalid SQL behaves as PostgreSQL: positions 0, 4 (Activity 2) and 5 (Activity 3) give 'ORDER BY position N is not in select list'; two output columns named city or fee give 'ORDER BY \"x\" is ambiguous'; an output alias inside an expression gives 'column \"id\" does not exist'; every one spends a try with no credit. A sort key computed from a column (lower(city), course_id + 0) is still not credited, as before the diff, and now gets a truthful note that the check compares sort keys with columns. A subquery in FROM is a practice-editor limit, so star positions over a derived table cannot be reached."
+      },
+      {
+        "findingId": "C2S-FILT-03",
+        "status": "open",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+        "note": "Unchanged by loop 5. Headless run of credits LIKE '3%' still prints 'ERROR:  operator does not exist: integer ~~ text', where PostgreSQL types the quoted literal as unknown ('integer ~~ unknown'; documented type resolution, not executed). The page's explain line is true ('no operator for the two kinds of value on either side'). The wording sits in the shared adapter (engine.js), which this branch does not edit. Low."
+      },
+      {
+        "findingId": "C2S-FILT-R1",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "2c7eb94f66b6ef13be84a88e515965316d9e185be1b7be5aef2dd8241010d3b5",
+        "note": "Re-verified on the current bytes: FROM public.students and ORDER BY city COLLATE \"C\" show in Problems as 'Not in this practice editor', not as Error. The run is not executed and the feedback says it did not use up a try (attempts stayed 0). No EDITOR.check override is present."
+      }
+    ]
+  }
+}
