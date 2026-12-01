@@ -8,7 +8,7 @@
 
 ## Teaching
 
-During front-end work, the back end ran with a dev profile that keeps endpoints open. Predict what happens if it travels too far, before any teaching.
+During front-end work, the back end ran with a dev profile that keeps endpoints open, as you set up in the Spring Boot course. That course warned what happens if it reaches production; answer from memory, and Activity 2 explains.
 
 The back end's dev profile keeps endpoints open so you can build the front end before login exists. It must never be active outside local development.
 
@@ -19,16 +19,16 @@ mvn spring-boot:run                              # protected
 
 Remove `dev` from wherever it was set: the environment, a run command, or `spring.profiles.active` in a config file. Then check the startup log for active profiles.
 
-The front end should not hard-code the back end's address. Vite reads environment files such as `.env.local`, and exposes variables that start with `VITE_` on `import.meta.env`:
+As on the HTML, CSS & JS page Environment settings for the API address, the front end should not hard-code the back end's address. Vite reads environment files such as `.env.local`, and exposes variables that start with `VITE_` on `import.meta.env`:
 
 ```
 VITE_SEARCH_URL=http://localhost:9200
 const searchUrl = import.meta.env.VITE_SEARCH_URL;
 ```
 
-Only `VITE_` variables reach the browser. Everything with that prefix ends up in the public bundle, so never put secrets there. Restart the dev server after changing `.env` files.
+Only `VITE_` variables reach the browser. Everything with that prefix ends up in the public bundle, so never put secrets there.
 
-Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
+Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration; a back end that serves its own HTML sign-in page may instead redirect there), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
 
 ## Recap
 
@@ -40,7 +40,7 @@ Static version: a dev profile that permits all requests is active on a shared se
 
 Where to act: The command field.
 
-Next step: Type the first start command from the teaching text without its `#` comment, then the curl from the task. Then run stop, and do it again with the other start command, again without its comment.
+Next step: Which part of the first start command turns the dev profile on? Leave exactly that part out the second time, and read the startup line to see which profile is active.
 
 Without JavaScript the terminal cannot run. On paper, write the commands to start with the dev profile, send a request, stop, start without the profile, and send it again. Say what you expect each request to return.
 
@@ -71,7 +71,7 @@ curl -i http://localhost:8080/api/orders         # expect 401 or 403
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - docs.spring.io/spring-boot/reference/features/profiles.html: Adding Active Profiles; Profile-specific Configuration Files
 - docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html: Authorizing an Endpoint

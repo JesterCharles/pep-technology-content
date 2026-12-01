@@ -8,19 +8,30 @@
 
 ## Teaching
 
-A signed-in app gets refused sometimes. Two status codes look similar and need opposite handling. Predict this one before any teaching.
+A signed-in app gets refused sometimes. Two status codes look similar and need opposite handling. You chose a message for each in the HTML, CSS & JS course; answer from memory, and Activity 2 explains.
+
+In the Spring Boot course, your role-protected endpoints answered 401 to a caller with no token and 403 to a signed-in user without the role, and on the HTML, CSS & JS page Handling HTTP errors and ProblemDetail responses you chose a message for each. Now the front end has to react to them.
 
 General HTTP meanings: 401 Unauthorized means the request lacks valid authentication credentials. 403 Forbidden means the server understood the request and refuses it; a 403 alone does not prove who you are.
 
 This project's API contract then makes them simple: 401 means sign in again, and 403 means keep the session and show not-authorized. Check your own API's contract, since servers can vary.
 
-Send people back where they were. On a 401, pass the current location along, and read it after login:
+A status handler is a plain function: it branches on the status and calls the right function for each case.
+
+```
+function onSaveStatus(status, { showSaved, retryLater }) {
+  if (status === 201) showSaved();
+  else if (status === 503) retryLater();
+}
+```
+
+Send people back where they were. On a 401, pass the current location, from React Router's `useLocation()`, along; after sign-in, the login page reads `location.state?.from` and navigates there:
 
 ```
 go('/sign-in', { state: { from: location }, replace: true });
 ```
 
-Note what clearing auth state means. Clearing the user from your app does not end the server's session: an HttpOnly cookie cannot be removed by JavaScript. Ending that session takes a logout request to the server. Here, the server has already said the session is not valid.
+Note what clearing auth state means. Clearing the user from your app does not end the server's session: an HttpOnly cookie cannot be removed by JavaScript. Ending that session takes a logout request to the server.
 
 Two different things can be called "signing out". Client-side: forget the user in app state and go to the login page. Server-side: the server ends the session, which for an HttpOnly cookie takes a logout request, since scripts cannot touch that cookie. A Sign out button needs both.
 
@@ -61,12 +72,12 @@ Static version: a Sign out button only clears user state and redirects, with an 
 // 403: keep the user, show a not-allowed message
 // other statuses: not an auth problem, handle them elsewhere
 
-// after sign-in: go(here.state?.from ?? '/', { replace: true });
+// after sign-in: go(location.state?.from ?? '/', { replace: true });
 ```
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401: Status
 - developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403: Status
