@@ -251,7 +251,7 @@ Choose the workspace from the objective's verb. [R][A]
 | Objective asks the learner to… | Workspace | Not this |
 | --- | --- | --- |
 | Write, fix or predict the output of code | The self-contained editor shell (Monaco-style; see [Editor workspace](#editor-workspace)). The learner types small statements, presses Run and reads Problems or Output. | Operand and operator radio builders, "pick the pieces to build the expression" selectors, drag-to-assemble code |
-| Choose between genuinely discrete options (which rule applies, which output is right) | Option rows ([Assessment](#assessment-options-confidence-feedback)) with one retry and every option explained | Free text when only one of a few answers is meaningful |
+| Choose between genuinely discrete options (which rule applies, which output is right) | Option rows ([Assessment](#assessment-options-and-feedback)) with one retry and every option explained, also after a correct pick | Free text when only one of a few answers is meaningful |
 | Explore a parameter's effect | A direct manipulation (slider, stepper, toggle) bound to a live model | Choosing values from radio grids and pressing Run |
 | Run shell commands | The practice terminal, with honest "not available" messages | Clickable command menus |
 
@@ -743,7 +743,7 @@ An anecdote contains exactly one non-empty `data-pep-anecdote-story`: a concrete
 
 Use one primary button per step ("Check", "Next step"), with secondary actions beside it. Never disable a button just to hide it; disabled text stays at text-muted contrast. [T][S][A]
 
-### Assessment: options, confidence, feedback
+### Assessment: options and feedback
 
 The Learner quiz shows a card holding "Question 1 of 3", a type chip and a segmented progress bar, then a 20 px question and full-width option rows that each have a lettered tile. [S] PEP checks reuse that shape.
 
@@ -771,8 +771,8 @@ The Learner quiz shows a card holding "Question 1 of 3", a type chip and a segme
 
 - The correct state uses a solid border, a check icon and "Correct answer". The chosen wrong answer uses a dashed border, a cross icon and "Your answer". Locked options stay at full text contrast, never faded below 4.5:1. [T][A]
 - **Colour follows the result, never the option.** Answer controls stay neutral until the learner commits, even when their labels carry meaning ("Compiles" / "Does not compile", "Yes" / "No", "Same" / "Changed"). Pre-colouring options green or red breaks the Meaning-Only Rule, pulls learners toward the green option and leaves a colour-only cue. After a pick: the chosen wrong control takes the dashed danger style with a cross and words ("✗ not this one") until the scenario changes; a right pick shows the success verdict in the feedback and marks the scenario where it lands. Never leave a success state on a control that the next scenario reuses. [A]
-- Confidence ratings are a row of option-style buttons ("Guessing", "Fairly sure", "Certain") at least 96 px wide, with the same selected style. [A]
-- Feedback sits directly under the options in a `pep-callout`. The verdict word comes first, then why each option is right or wrong. [A]
+- **No confidence step.** A check goes straight from the pick to feedback and never asks how sure the learner is. Pages authored before 2026-12-01 keep their existing confidence row until they are next re-authored (`authoring/docs/html-artifact-contract.md` §4, transition). [A]
+- Feedback sits directly under the options in a `pep-callout`. Once the answer settles (correct, or revealed after the retry), the verdict word comes first, then the correct answer, then why each other option is wrong. A correct pick gets the same explanation of the other options, so a lucky guess still sees the reasoning. [A]
 - **Near-miss verdict.** An answer that is right in substance but differs in one named detail (`authoring/docs/practice-feedback-policy.md`) opens with "Almost" in `pep-verdict--near`: warning tone, no cross glyph, never the danger red or the dashed wrong-answer style, because the learner's work is not wrong. A specific nudge follows at once, naming the detail and the line to change without writing the finished answer. [A]
 - The correct option's position is planned, never authored first: page-build sources use `authoring/tools/html/answer-order.mjs` and topic GIFT banks use `authoring/tools/gift/answer-order.mjs`. Keep option lengths comparable, so the longest option is not a cue to the answer.
 

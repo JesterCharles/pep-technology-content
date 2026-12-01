@@ -23,7 +23,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] B2. No feature from a later topic or module is needed to understand a sentence. Check against the module's `topicOrder` and the topic's `prerequisites`.
 - [ ] B3. No definition is circular.
 - [ ] B4. No authoring or grader vocabulary is visible to learners: "the model", "settle", "counted run", "credit", "lesson check", track or calendar codes, "review pending", or authoring estimates. See `authoring/docs/practice-feedback-policy.md`, including its known gaps in shared components.
-- [ ] B5. Status, confidence and button wording follow one shared vocabulary across courses.
+- [ ] B5. Status and button wording follow one shared vocabulary across courses.
 
 ## C. Teaching
 
@@ -49,8 +49,9 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] E3. A near-miss (the same rows without the secondary sort; one missing attribute) leads with a specific nudge, not a "not passed" verdict. Correct code in a different style is not a near-miss (E7).
 - [ ] E4. **Pending captain decision.** The attempt budget for code editors allows real iteration, and a page with limited attempts says so kindly before the first Run.
 - [ ] E5. An error location points at the line the learner must change.
-- [ ] E6. A confidence rating gets a short calibration reply when confidence and correctness disagree.
+- E6. Retired on 2026-12-01, when confidence ratings were dropped (`authoring/docs/html-artifact-contract.md` §4). Older evidence that cites E6 refers to the confidence calibration reply. The number is not reused; E8 holds the rule that replaced it.
 - [ ] ★ E7. **Practice checks are good-enough emulation** (`authoring/docs/html-artifact-contract.md` §5, Good-enough practice checks). At least three common correct variants pass, and the topic's core misconception fails. A correct answer the checker cannot recognise is reported as unsupported, never given a failure or near-miss verdict. Other wrong variants are left as known limits of the checker. Record the variants that were tried.
+- [ ] ★ E8. A choice check asks for no confidence rating. Once an answer settles (correct, or revealed after the retry), feedback shows the correct answer and explains why each other option is wrong. This holds when the learner picked correctly, so a lucky guess still sees the reasoning (`authoring/docs/html-artifact-contract.md` §4).
 
 ## F. Page hygiene
 
@@ -65,7 +66,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 The layout cannot supply these; the author writes them.
 
 - [ ] ★ G1. Every lesson-path row title names the skill in beginner words and, where it fits, the job situation. No "Apply it" or "Activity N".
-- [ ] G2. The **Your task** lead line (at most about 160 characters) states the real-work goal ("List each enrolled student with their course"), not the mechanics ("Choose one and report confidence").
+- [ ] G2. The **Your task** lead line (at most about 160 characters) states the real-work goal ("List each enrolled student with their course"), not the mechanics ("Choose one and press Check answer").
 - [ ] G3. Every worked example, sample query or sample code the task depends on sits in the reading column, with any sample data it refers to.
 - [ ] G4. The On the job decision headline is a question a practitioner would ask. Its **Choose something else when** alternative is already taught or explained in a clause. The card carries the **At work** and **In interviews** rows (A1).
 - [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first.
