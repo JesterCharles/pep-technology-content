@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Merlin (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+  "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5",
+  "artifactHashes": {
+    "artifact.html": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5",
+    "artifact.gift": "5b5d03a6f494b8f3a448ec67ecb7aaa04ad01d07d326eb9b70be04579b2bd1ff",
+    "video-artifact.md": "95e4e1e07bb2f6787133673b7a1b9e3ae221a59847d1ce34f5ea3f4ce76c2779"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-multistage-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "line": 812
+      },
+      "claim": "E7 / html-artifact-contract §5: the Activity 3 nginx-stage check rejects a correct base image with a false reason. `FROM docker.io/library/nginx:alpine` (the fully qualified name of nginx:alpine) gets \"Problem line 8: Serve the site from an nginx image, such as nginx:alpine. Node is only needed to build.\" because the check tests /^nginx(:|$)/. A learner following this module would plausibly write it: containers-and-images teaches the full name docker.io/library/nginx:alpine so Podman never asks which registry to search, and this page's cheat sheet says \"Podman builds the same file with podman build.\" The back-end JRE check on the same page accepts docker.io/library/eclipse-temurin:25-jre. Other variants pass (cheat sheet, trailing slashes, pinned nginx:1.29-alpine, WORKDIR plus `.`); the core misconception (copying all of /app) fails. Cases: round1/cases/multi-stage-builds.json.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/reference/cli/docker/image/tag/",
+          "section": "docker image tag, Image references: example 'alpine': 'alpine Host: docker.io (default) Namespace: library (default) Repository: alpine Tag: latest (default)' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:22:00Z",
+          "textSha256": "2d7814f8e6d4a588c977e3e3a1a51f5284bd7884ee35d8c34db322b5bdfea65e"
+        }
+      ],
+      "recommendation": "In t3Check3, strip an optional `docker.io/library/` (and `docker.io/`) prefix before testing the image, for example /^(docker\\.io\\/(library\\/)?)?nginx(:|$)/. Code-only change; no learner text added, so the 15-minute cap is unaffected.",
+      "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5"
+    },
+    {
+      "id": "C2-SME-multistage-02",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "line": 762
+      },
+      "claim": "Source freshness (workflow.md §2.3; authoring/AGENTS.md Sources: never badge an unverified claim as verified): the Sources note now says \"Re-checked against these live official sources on 1 December 2026\" (main said \"Checked against these live official sources on 2026-10-1x\"). The topic evidence authoring/evidence/containers-cicd/containers-and-compose/multi-stage-builds/sources.json is unchanged on this branch and still records checkedAt and every retrievedAt as 2026-11-09, so no committed record backs a 1 December re-check. The same sentence appears on all eight pages of this module; it is one defect, filed on each topic so each reconciliation sees it. The technical claims this SME critic re-fetched on 2026-12-01 still hold, so this is a provenance gap, not a false claim.",
+      "evidence": [],
+      "recommendation": "Either refresh sources.json for each topic (re-fetch, new retrievedAt, sha256 and checkedAt of 2026-12-01) in this PR, or keep the page sentence at the date the evidence records. No learner text is added either way.",
+      "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5"
+    }
+  ]
+}

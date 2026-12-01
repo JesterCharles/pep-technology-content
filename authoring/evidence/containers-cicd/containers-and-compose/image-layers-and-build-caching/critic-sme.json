@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Merlin (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+  "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085",
+  "artifactHashes": {
+    "artifact.html": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085",
+    "artifact.gift": "ee790ca30bc3cac7207b505a774e94981c5cc5c4bb2f82395cad31f724b84dd9",
+    "video-artifact.md": "b436bb4bdadc9932c2a021e171e269bde54eedb2e0db53cdb00636a4162032ba"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-layers-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "line": 639
+      },
+      "claim": "E7 / html-artifact-contract §5: the Activity 3 Dockerfile check rejects correct code with a false reason. Copying the two package files on separate lines (`COPY package.json ./`, `COPY package-lock.json ./`, `RUN npm ci`, `COPY . .`, `RUN npm run build`) keeps npm ci cached on a real build exactly as the one-line form does, but the page reports \"Problem line 5: npm ci needs package.json and package-lock.json copied first: add a COPY of just those two files before it.\" The starter's TODO says \"reorder and split the copy\", so one COPY per file is a plausible reading. Other forms pass: one-line names, package*.json, JSON form, `.` destination; the core misconception (COPY . . before npm ci) fails correctly. Cases: round1/cases/image-layers-and-build-caching.json and extra-image-layers-and-build-caching.json.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/build/cache/",
+          "section": "Docker build cache, How the build cache works: 'Whenever a layer changes, that layer will need to be re-built.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:24:19Z",
+          "textSha256": "8f5741ddb6c710bd700e1c52ffe42885700cae6f83bca13b30bfecae0925b59c"
+        }
+      ],
+      "recommendation": "In t2Check3, treat the package files as copied when package.json and package-lock.json (or package*.json) are each copied by some COPY/ADD before RUN npm ci, rather than requiring both names in one instruction. Code-only change; no learner text added.",
+      "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085"
+    },
+    {
+      "id": "C2-SME-layers-02",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "line": 683
+      },
+      "claim": "F5 / simulator fidelity: in Activity 2 the first press of Run docker build prints \" => CACHED [2/5] WORKDIR /app\" while the feedback says \"First build: nothing was stored yet, so every step ran.\" On a first build nothing can be reused, and this activity's whole task is to read which steps say CACHED, so the first output contradicts both the message and the teaching that CACHED means a stored layer was reused.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/build/cache/",
+          "section": "Docker build cache, How the build cache works: 'Whenever a layer changes, that layer will need to be re-built.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:24:19Z",
+          "textSha256": "8f5741ddb6c710bd700e1c52ffe42885700cae6f83bca13b30bfecae0925b59c"
+        }
+      ],
+      "recommendation": "In TOPIC.act 'build', push \" => [2/5] WORKDIR /app\" (no CACHED) when t.built is 0, and CACHED only on later builds. Code-only change.",
+      "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085"
+    },
+    {
+      "id": "C2-SME-layers-03",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "line": 655
+      },
+      "claim": "E7 (known limit) / simulator fidelity: in Activity 4 a .dockerignore line containing only `.` gets the error '\".\" would leave out the whole context, so nothing could be copied.' Docker's documentation says the pattern . is ignored, so the real tool would not drop the context. Few learners will write it, so low.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/build/concepts/context/",
+          "section": ".dockerignore files, Matching, Note: 'For historical reasons, the pattern . is ignored.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:22:00Z",
+          "textSha256": "1008147ca3f09d2480355a6708de9354813fc68de1adb41cda69c4a195f1d8ff"
+        }
+      ],
+      "recommendation": "Change the message to \"Docker ignores a bare . pattern, so this line does nothing; remove it.\" and keep it a Problem, or drop the check.",
+      "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085"
+    },
+    {
+      "id": "C2-SME-layers-04",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "line": 614
+      },
+      "claim": "Source freshness (workflow.md §2.3; authoring/AGENTS.md Sources: never badge an unverified claim as verified): the Sources note now says \"Re-checked against these live official sources on 1 December 2026\" (main said \"Checked against these live official sources on 2026-10-1x\"). The topic evidence authoring/evidence/containers-cicd/containers-and-compose/image-layers-and-build-caching/sources.json is unchanged on this branch and still records checkedAt and every retrievedAt as 2026-11-09, so no committed record backs a 1 December re-check. The same sentence appears on all eight pages of this module; it is one defect, filed on each topic so each reconciliation sees it. The technical claims this SME critic re-fetched on 2026-12-01 still hold, so this is a provenance gap, not a false claim.",
+      "evidence": [],
+      "recommendation": "Either refresh sources.json for each topic (re-fetch, new retrievedAt, sha256 and checkedAt of 2026-12-01) in this PR, or keep the page sentence at the date the evidence records. No learner text is added either way.",
+      "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085"
+    }
+  ]
+}

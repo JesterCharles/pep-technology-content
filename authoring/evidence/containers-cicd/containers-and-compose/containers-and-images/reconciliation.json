@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "author": "C2 page author (Claude session, containers-cicd sweep)",
+  "decidedBy": "Curlew (independent non-author reconciler, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/containers-and-images/artifact.html",
+  "reviewedSha256": "a06d9597949f35c7ccca2cf89c24ed0578de522e6f2522bbdbd3bce993a23554",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-cai-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Verified: the declared prerequisite is git-linux-ai-foundations/linux-foundations/navigating-the-shell and every practice activity is a shell terminal, but the reading column never links back to Linux foundations (A5). Medium. Fix: in Activity 2's teaching, '<p><code>docker run IMAGE</code> creates a new container every time.' becomes '<p><code>docker</code> is a shell command with options, like those in Linux foundations. <code>docker run IMAGE</code> creates a new container every time.', and '<p>Worked example (some columns left out):</p>' becomes '<p>Worked example (shortened):</p>' (the shortened marker stays). Timing: the page is at worst path 14.00, so any net addition moves the label from 14 to 15; measured on a scratch copy at about 14.04, within the 15-minute cap. The author sets spec.minutes to 15 and reruns finalize so topic.json minutes and the page label agree; calendar days S36 (57/120) and FT21 (91/120) have room for the extra minute.",
+      "file": "containers-cicd/containers-and-compose/containers-and-images/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-cai-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Reproduced (scratchpad/curlew/cai.json): 'podman machine init --now' prints 'podman machine init: only init and start are available in this practice terminal' and the feedback says the command did not run: a valid documented option gets a self-contradicting reason. Under the caller's note a false reason for correct input is treated as high; the fix is a one-line string. Same fix as C2-SME-images-01 (1). Fix: in the podman machine branch of TOPIC.run, when the subcommand is init or start but extra words follow, print 'podman machine '+a+' with extra options or a machine name is not available in this practice terminal: type podman machine '+a+' on its own.'; for any other subcommand print 'podman machine '+(a||'')+' is not available in this practice terminal (init and start are).' Must pass: podman machine init, podman machine start, podman run -d --name web docker.io/library/nginx:alpine, podman ps; the same with podman container run --name web --detach docker.io/library/nginx:alpine and podman container ls; the existing qa success route. Must stay unsupported (not failed): podman machine init --now. Misconception that must still fail: podman run before the machine exists and is started (the VM error).",
+      "file": "containers-cicd/containers-and-compose/containers-and-images/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-images-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Reproduced both parts (scratchpad/curlew/cai.json). (1) podman machine init --now: as C2-EDU-cai-02, same fix. (2) In Activity 2, 'docker run -d --name web1 docker.io/library/nginx:alpine' prints 'The image docker.io/library/nginx:alpine is not on this simulated machine', a false reason for the full name of the same image, which Activity 4 teaches; treated as high under the caller's note. Mapping the name in `known` alone is not enough, because the Activity 2 goal tests c.img.indexOf('nginx')===0. Fix: in the Docker branch of the run parser (not the Podman branch, whose short-name rule is taught), normalise the image before lookup with img=img.replace(/^docker\\.io\\/(library\\/)?/,''), so the container is stored and listed as nginx:alpine (as real docker ps shows it) and docker.io/library/hello-world maps to hello-world. Must pass (Activity 2): (a) docker run -d --name web1 docker.io/library/nginx:alpine, docker run -d --name web2 nginx:alpine, docker ps; (b) docker run -d --name=web1 nginx:alpine, docker run -d --name=web2 nginx:alpine, docker container ls; (c) docker container run --detach --name web1 nginx, docker container run --detach --name web2 docker.io/nginx:alpine, docker ps. Activity 3: docker run docker.io/library/hello-world then docker ps -a lists the exited container. Misconceptions that must still fail: the same name twice (Conflict) and unnamed containers in Activity 2; plain docker ps for the exited hello-world in Activity 3. Podman: a short name still gets the taught registry message.",
+      "file": "containers-cicd/containers-and-compose/containers-and-images/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-images-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Verified: the Sources note says 'Re-checked against these live official sources on 1 December 2026' while this topic's sources.json still records checkedAt and every retrievedAt as 2026-11-09. Same defect on all eight pages, decided once. Fix (caller-directed): at evidence time run finalize --sources to re-fetch every receipt in authoring/evidence/containers-cicd/containers-and-compose/<topic>/sources.json, giving new retrievedAt, textSha256 and checkedAt of 2026-12-01, so the page sentence is backed. If any re-fetch fails or a quoted text changed, change the page sentence back to the date the evidence records instead. No learner text is added.",
+      "file": "authoring/evidence/containers-cicd/containers-and-compose/containers-and-images/sources.json"
+    }
+  ]
+}
