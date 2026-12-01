@@ -18,7 +18,7 @@ gaps:
 cautions:
   - Third-party educator channel (Amit Thinks / Studyopedia), not a first-party Oracle or JetBrains source; published 2025-09-17
   - Windows 11 only; macOS and Linux learners must follow the page's own steps
-  - Uses Oracle's JDK 25 .exe installer; the page's chosen JDK distribution takes precedence
+  - Uses Oracle's JDK 25 .exe installer and calls it the current version; Oracle's downloads page now opens on a newer, non-LTS JDK, so if you follow the video choose the JDK 25 tab, the LTS release this course uses. The lesson's Eclipse Temurin JDK 25 LTS steps take precedence
   - Verifies with java --version; the page's objective uses java -version, which prints the same information to standard error
   - Fit was judged from the video description and its published caption track; the video was not watched end to end
 alternates:
