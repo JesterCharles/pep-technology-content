@@ -8,9 +8,9 @@
 
 ## Teaching
 
-So far data has flowed from the server to the screen. Now the screen changes the server. Predict this request before any teaching.
+So far data has flowed from the server to the screen. Now the screen changes the server. Sending data from a React screen is new here, so make a guess; Activity 2 explains.
 
-Mutations use `fetch` with options:
+Requests that change data on the server are often called mutations. They use `fetch` with options, as in the POST you sent in the html-css-js course's Calling your Spring Boot API from the browser page:
 
 ```
 fetch('/api/items', {
@@ -20,7 +20,7 @@ fetch('/api/items', {
 });
 ```
 
-- POST to the collection creates an item.
+- POST to the collection, the URL for the whole list such as `/api/items`, creates an item.
 - PUT to one item replaces it; PATCH changes part of it.
 - DELETE to one item removes it, with no body needed.
 
@@ -33,9 +33,22 @@ A successful mutation changes the server, so the screen must catch up. Two optio
 
 Only update after success: check `res.ok` first, or the screen will claim something that did not happen. A DELETE often returns 204 with no body, so do not parse JSON there.
 
+For example, after creating a note:
+
+```
+const reply = await fetch('/api/notes', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ text }),
+});
+if (!reply.ok) throw new Error('Save failed: ' + reply.status);
+const saved = await reply.json();
+return [...notes, saved];
+```
+
 Requests take time, and people double-click. Without protection, two identical POST requests create two records.
 
-Track an in-flight status and disable the submit control while it is true:
+Keep a state value that is true while a request is in flight (sent but not yet answered), and disable the submit control while it is true:
 
 ```
 <button disabled={saving}>Save</button>
@@ -61,7 +74,7 @@ Without JavaScript the builder cannot run. On paper, starting from Lamp (id 1) a
 
 Where to act: The options object of the `fetch` call in `addItem`.
 
-Next step: Compare it with the teaching example from Activity 2. Then parse the response and add that object to a new array.
+Next step: Compare it with the example above. Then parse the response and add that object to a new array.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -97,12 +110,13 @@ try {
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Making a request
 - developer.mozilla.org/en-US/docs/Web/API/RequestInit: Instance properties (method, headers, body)
 - react.dev/learn/updating-arrays-in-state: Updating arrays without mutation
 - www.rfc-editor.org/rfc/rfc9110.html: 9.3 Method Definitions (POST, PUT, DELETE)
+- www.rfc-editor.org/rfc/rfc5789.html: 2. The PATCH Method
 
 ## Static interaction alternatives
 

@@ -8,10 +8,9 @@
 <meta name="pep:module" content="forms-context-and-crud">
 <meta name="pep:topic" content="Handling submission errors in forms">
 <meta name="pep:topic-id" content="handling-submission-errors-in-forms">
-<meta name="pep:budget-minutes" content="11">
+<meta name="pep:budget-minutes" content="12">
 <meta name="pep:source" content="authoring/evidence/react/forms-context-and-crud/handling-submission-errors-in-forms/sources.json">
 <meta name="pep:position" content="5 of 6">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <title>Handling submission errors in forms · Forms, Context and CRUD</title>
 <style>
 :root {
@@ -244,52 +243,122 @@ body{background:#FFF}
 .pep-optional>summary{list-style:none}
 .pep-optional>summary::-webkit-details-marker{display:none}
 }
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+/* react engine family: no extra rules yet */
 </style>
 </head>
 <body>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
 <header class="pep-topicbar">
 <h1 id="page-title">Handling submission errors in forms</h1>
-<div class="pep-topicbar__progress"><p><span id="pep-position">4 activities</span> · about 11 min</p><p class="progress" id="progress" aria-live="polite">0 of 4 activities finished</p></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="objectives-body">Objectives</summary><div id="objectives-body"><ul><li>Show field-level validation errors returned by the API next to the fields they belong to</li><li>Show a form-level message for network and server errors while keeping what the user typed</li><li>Check required fields on the client before sending, while still handling the server's validation as the authority</li></ul></div></details>
-<button type="button" class="pep-btn" id="restart" data-pep-reset>Restart activity</button>
+<div class="pep-topicbar__progress"><p><span id="pep-position">4 activities</span> · about 12 min</p><p class="progress" id="progress" aria-live="polite">0 of 4 activities finished</p></div>
+<details class="pep-objectives" data-pep-objectives><summary aria-controls="objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary><div id="objectives-body"><ul><li>Show field-level validation errors returned by the API next to the fields they belong to</li><li>Show a form-level message for network and server errors while keeping what the user typed</li><li>Check required fields on the client before sending, while still handling the server's validation as the authority</li></ul></div></details>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link aria-current="step">Activity 1</a></li><li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link aria-disabled="true">Activity 2</a></li><li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link aria-disabled="true">Activity 3</a></li><li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link aria-disabled="true">Activity 4</a></li></ol></nav>
+<nav class="pep-path-home" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path><li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a failed submit leaves behind</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Show each failure in the right place</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Sort a submit's outcomes in code</span><span class="pep-path__status" data-pep-path-status></span></a></li><li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Reply to a teammate about server checks</span><span class="pep-path__status" data-pep-path-status></span></a></li></ol></nav>
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1: Predict what is lost</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
-<div data-pep-teaching><p>Submissions fail. What happens next decides whether people fix it or give up. Predict this one before any teaching.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="predict">
-<div id="task-1" data-pep-task><h3>Your task: predict what the user is left with</h3><p>Read the code below. The server is down, so the request fails. Choose what the user is left with from the option list. Then press <strong>Check answer</strong>.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><p>You commit to one result and read why each option is right or wrong.</p></section>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess what a failed submit leaves behind</h2>
+<div data-pep-teaching><p>Submissions fail. What happens next decides whether people fix it or give up. Handling a failed submit is new here, so make a guess; Activity 2 explains.</p></div>
+<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You choose one result and read why each option is right or wrong.</p></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="predict">
+<div id="task-1" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A user reports a problem after a failed sign-up. Guess what this handler leaves on screen when the server is down.</p><p>Read the code below; the server is down, so the request fails. Choose what the user is left with, then press <strong>Check answer</strong>.</p></div>
 <div class="q"><pre class="pep-code"><code>async function handleSubmit(event) {
   event.preventDefault();
   setEmail('');
   setMessage('');
   await fetch('/api/contact', { method: 'POST', body: payload });
-}</code></pre><fieldset class="pep-options"><legend>What does the person see after the failure?</legend><label class="pep-option" id="a1-opt-1-row"><input type="radio" name="a1-choice" id="a1-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Empty fields and no explanation, and what they typed is gone<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The fields are cleared before the result is known, and nothing handles the failure.</span></span></label><label class="pep-option" id="a1-opt-2-row"><input type="radio" name="a1-choice" id="a1-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Their text, with an error message<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Nothing in this code shows an error, and the state was cleared first.</span></span></label><label class="pep-option" id="a1-opt-3-row"><input type="radio" name="a1-choice" id="a1-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">A browser error dialog<span class="pep-explain" hidden><strong class="pep-verdict"></strong>A rejected fetch does not open a dialog. Without handling, it is just an unhandled rejection.</span></span></label><label class="pep-option" id="a1-opt-4-row"><input type="radio" name="a1-choice" id="a1-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">React restores the fields automatically<span class="pep-explain" hidden><strong class="pep-verdict"></strong>React shows what state holds, and the state was cleared.</span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-1" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: a submit handler clears the fields, then sends a request that fails, with no error handling. Decide what the person sees. Compare with Activity 2.</p></div></noscript></div>
+}</code></pre><fieldset class="pep-options"><legend>What does the person see after the failure?</legend><label class="pep-option" id="a1-opt-2-row"><input type="radio" name="a1-choice" id="a1-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Their text, with an error message<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Nothing in this code shows an error, and the state was cleared first.</span></span></label><label class="pep-option" id="a1-opt-3-row"><input type="radio" name="a1-choice" id="a1-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">A browser error dialog<span class="pep-explain" hidden><strong class="pep-verdict"></strong>A rejected fetch does not open a dialog. Without handling, it is just an unhandled rejection.</span></span></label><label class="pep-option" id="a1-opt-1-row"><input type="radio" name="a1-choice" id="a1-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Empty fields with no explanation; their text is gone<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The fields are cleared before the result is known, and nothing handles the failure.</span></span></label><label class="pep-option" id="a1-opt-4-row"><input type="radio" name="a1-choice" id="a1-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">React restores the fields automatically after the failure<span class="pep-explain" hidden><strong class="pep-verdict"></strong>React shows what state holds, and the state was cleared.</span></span></label></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-1" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: a submit handler clears the fields, then sends a request that fails, with no error handling. Decide what the person sees. Compare with Activity 2.</p></div></noscript></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Static version: a submit handler clears the fields, then sends a request that fails, with no error handling. Decide what the person sees. Compare with Activity 2.</p></div>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
 </section>
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2: Route each result to the right place</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Show each failure in the right place</h2>
 <div data-pep-teaching><p>Different failures belong in different places:</p>
-<ul><li><strong>Field errors</strong>: a 400 with per-field messages. Show each one <strong>next to its field</strong>.</li><li><strong>Form-level message</strong>: a 5xx or network failure. It is not about any one field, so show one message for the form.</li></ul>
+<ul><li><strong>Field errors</strong>: a 400 with per-field messages. Show each one <strong>next to its field</strong>.</li><li><strong>Form-level message</strong>: a 5xx status (a server error) or a network failure. It is not about any one field, so show one message for the form.</li></ul>
 <p>Either way, <strong>keep what the user typed</strong>. Only clear the form after success. In this page's example API, a 400 body looks like <code>{&quot;errors&quot;: {&quot;email&quot;: &quot;...&quot;}}</code>. Your API contract decides the real shape.</p><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A clerk returns a form with a pencil mark beside the one box that is wrong, not a blank copy to start over. When the office system is down, a sign says so and your form stays yours.</p><p data-pep-anecdote-map>Point at the field when it is the field, and say so plainly when it is not.</p></div></details></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="explore">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task: try each server result in the form lab</h3><p>In the <strong>form lab</strong> below, type in the fields, then try <strong>Server result</strong> values with <strong>Submit</strong>. Watch where each error appears. Try the <code>400</code> and the <code>500</code>, then set it to the result that clears the form, and submit that. Press <strong>Check result</strong>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Server result list and the Submit button.</p><p data-pep-hint-step><strong>Next step:</strong> Watch which area shows each message and whether the fields keep their text. Then pick the result that should clear them.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul><li>You have seen both a field error and a form-level message.</li><li>You end with a success that clears the fields, and the failures kept what was typed.</li></ul></section>
+<section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Does this error belong next to a field, or in one message for the whole form?</p><p data-pep-fit-good><strong>Use it when:</strong> The server names the field that is wrong, as a 400 with per-field messages does, so people can see exactly which box to fix.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The failure is not about any one field, such as a server error or a lost connection; show one form-level message above the form instead.</p><p data-pep-fit-work><strong>At work:</strong> Bug reports such as "I lost everything I typed" or "it just says error" often reach junior developers, and the fix is usually in the submit handler's failure branches.</p><p data-pep-fit-interview><strong>In interviews:</strong> You may be asked how you would show a server's validation errors next to the right fields, or what a form should do when the network fails.</p></section>
+<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>You have seen both a field error and a form-level message.</li><li>You end with a success that clears the fields, and the failures kept what was typed.</li></ul></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="explore">
+<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">Decide where each kind of failed submit should show its message, so people can fix it without retyping.</p><p>In the <strong>form lab</strong> below:</p><ol><li>Type in both fields.</li><li>Set <strong>Server result</strong> to <strong>400 with field errors</strong> and press <strong>Submit</strong>.</li><li>Do the same with <strong>500 server error</strong>.</li><li>Choose the result that should clear the form, and submit it.</li><li>Press <strong>Check result</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Server result list and the Submit button.</p><p data-pep-hint-step><strong>Next step:</strong> Watch which area shows each message and whether the fields keep their text. Then pick the result that should clear them.</p></div></details></div>
 <div class="q"><div class="pep-sim pep-js-only" data-pep-sim><label for="p25-e">Email</label><input type="text" id="p25-e" value="ada@example" autocomplete="off"><p id="p25-eerr" style="margin:0" aria-live="polite"></p>
 <label for="p25-n">Name</label><input type="text" id="p25-n" value="Ada" autocomplete="off">
 <fieldset class="pep-choice" id="p25-r" data-pep-choice><legend>Server result</legend><label class="pep-check"><input type="radio" name="p25-r" id="p25-r-0" value="400" checked> 400 with field errors</label><label class="pep-check"><input type="radio" name="p25-r" id="p25-r-1" value="500"> 500 server error</label><label class="pep-check"><input type="radio" name="p25-r" id="p25-r-2" value="net"> Network failure</label><label class="pep-check"><input type="radio" name="p25-r" id="p25-r-3" value="201"> 201 Created</label></fieldset>
@@ -298,22 +367,31 @@ body{background:#FFF}
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Without JavaScript the lab cannot run. On paper, for a 400 with field errors, a 500, a network failure and a 201, say where the message appears and whether the typed text stays.</p></div>
-</div>
-</div>
 <p><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3: Classify the outcome</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
-<div data-pep-teaching><p>Check required fields on the client first, for a quick answer without a round trip. That is only a convenience: <strong>the server remains the authority</strong>, because client checks can be bypassed, and only the server knows things such as whether an email is already taken.</p>
-<pre class="pep-code"><code>if (!values.email) return { fieldErrors: { email: '...' } };</code></pre>
-<p>Then send the request, and handle a 400 body, other failures, and a rejected <code>fetch</code> separately.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task: finish submit in the submit.js editor</h3><p>In the <code>submit.js</code> editor below, finish <code>submit(fetch, values)</code>. If <code>values.email</code> is empty, return <code>fieldErrors</code> for email <strong>without</strong> sending anything. Otherwise POST to <code>/api/signups</code>, then return <code>{ ok: true }</code>, or <code>{ fieldErrors }</code> from a 400 body's <code>errors</code>, or <code>{ formError }</code> with a message for anything else, including a network failure. Press <strong>Run</strong> to test it against a fake <code>fetch</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The start of <code>submit</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Handle the empty email before any request, returning in the same shape as the teaching example.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Around the <code>fetch</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Wrap it in try and catch for the network failure. After the response arrives, test ok first, then the 400 status, and treat the rest as form-level.</p></div></details></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul><li>An empty email sends no request and returns a field error.</li><li>A 400 returns the server's field errors.</li><li>A 500 and a network failure return a non-empty <code>formError</code>.</li><li>Success returns <code>{ ok: true }</code>.</li></ul></section>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Sort a submit's outcomes in code</h2>
+<div data-pep-teaching><p>Check required fields in the browser first, for a quick answer without waiting for the server, as the <code>required</code> attribute did in the html-css-js course's <em>Forms and HTML5 validation</em> page. That is only a convenience: <strong>the server remains the authority</strong>, because browser checks can be bypassed, and only the server knows things such as whether an email is already taken.</p>
+<pre class="pep-code"><code>if (!values.name) return { fieldErrors: { name: '...' } };</code></pre>
+<p>Then send the request and sort what comes back. This example, for a different API, returns one result for each outcome:</p>
+<pre class="pep-code"><code>try {
+  const res = await fetch('/api/orders', options);
+  if (res.ok) return { ok: true };
+  if (res.status === 409) return { conflict: true };
+  return { problem: 'Something went wrong. Try again.' };
+} catch {
+  return { problem: 'No connection. Try again.' };
+}</code></pre></div>
+<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><ul><li>An empty email sends no request and returns a field error.</li><li>A 400 returns the server's field errors.</li><li>A 500 and a network failure return a non-empty <code>formError</code>.</li><li>Success returns <code>{ ok: true }</code>.</li></ul></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="code" data-interaction="terminal" data-steps="3">
+<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><p class="pep-task-lead">A ticket asks the sign-up form to say what went wrong instead of failing silently. Finish <code>submit</code> so it reports every outcome.</p><p>In the <code>submit.js</code> editor below, finish <code>submit(fetch, values)</code>, which runs against a practice <code>fetch</code>:</p><ol><li>If <code>values.email</code> is empty, return <code>fieldErrors</code> for email without sending anything.</li><li>Otherwise POST to <code>/api/signups</code>, and return <code>{ ok: true }</code> on success.</li><li>For a 400, return <code>{ fieldErrors }</code> taken from the body's <code>errors</code>.</li><li>For anything else, including a network failure, return <code>{ formError }</code> with a message.</li><li>Press <strong>Run</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The start of <code>submit</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Handle the empty email before any request, returning in the same shape as the teaching example.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Around the <code>fetch</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Wrap it in try and catch for the network failure. After the response arrives, test ok first, then the 400 status, and treat the rest as form-level.</p></div></details></div></details></div>
 <div class="q"><div class="pep-editor pep-js-only" id="editor-task-3" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="submit"><div class="pep-editor__bar"><span class="pep-editor__file">submit.js</span><button type="button" class="pep-btn pep-btn--primary" id="run-3" data-pep-run data-pep-submit data-pep-complete-activity>Run</button><button type="button" class="pep-btn" id="reset-code-3" data-pep-reset-code>Reset code</button></div><div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true"></div><textarea class="pep-editor__input" id="editor-3" aria-label="Code editor for submit.js" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9">async function submit(fetch, values) {
   const res = await fetch('/api/signups', {
     method: 'POST',
@@ -325,29 +403,32 @@ body{background:#FFF}
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Without JavaScript the editor cannot run. Starter: submit always sends and always returns ok. On paper, add the empty email check and handling for success, a 400, a 500 and a network failure. Check against the teaching text. When scripted, the function is run against a fake fetch.</p></div>
-</div>
-</div>
 <p><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4: Client check or server check</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Reply to a teammate about server checks</h2>
 <div data-pep-teaching><p>Treat client checks as a courtesy and server checks as the rule. The client catches obvious slips quickly. The server catches everything, including requests that never came through your form. Always handle server validation, even if the client check has passed.</p></div>
-
-</div>
-<div class="pep-region" data-pep-workspace="activity" data-interaction="mcq" data-confidence>
-<div id="task-4" data-pep-task><h3>Your task: choose the right answer and rate your confidence</h3><p>A teammate adds complete client-side validation and proposes removing the handling for 400 responses. Choose the best response from the list, then rate your confidence and press <strong>Check answer</strong>.</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><p>You rate your confidence before any feedback appears, and you can give a reason the server must stay the authority.</p></section>
-<div class="q"><fieldset class="pep-options"><legend>What should you say?</legend><label class="pep-option" id="a4-opt-1-row"><input type="radio" name="a4-choice" id="a4-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Keep it: the server is the authority, and some rules, such as a taken email, can only be checked there<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Client checks are a convenience. The server can still reject the request, and the form must show why.</span></span></label><label class="pep-option" id="a4-opt-2-row"><input type="radio" name="a4-choice" id="a4-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Agree: complete client checks mean the server cannot reject<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The server has rules the client cannot know, and requests can bypass your form.</span></span></label><label class="pep-option" id="a4-opt-3-row"><input type="radio" name="a4-choice" id="a4-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Remove the client checks instead, since they duplicate the server<span class="pep-explain" hidden><strong class="pep-verdict"></strong>They give people faster feedback, so they are still worth having.</span></span></label><label class="pep-option" id="a4-opt-4-row"><input type="radio" name="a4-choice" id="a4-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Show a generic error for all failures<span class="pep-explain" hidden><strong class="pep-verdict"></strong>That removes the field-level detail people need to fix the problem.</span></span></label></fieldset><fieldset class="pep-confidence" data-confidence-group><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-1" value="Guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-2" value="Fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-3" value="Certain"><span class="pep-option__text">Certain</span></label></div></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-4" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: someone proposes removing 400 handling because of client validation. Compare keeping it, agreeing, removing client checks instead, and using a generic error. Choose using the teaching text.</p></div></noscript></div>
+<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You rate your confidence before any feedback appears, and you can give a reason the server must stay the authority.</p></section>
+</div></div></div>
+<div class="pep-region pep-region--workspace" data-pep-workspace="activity" data-interaction="mcq" data-confidence>
+<div id="task-4" data-pep-task><h3>Your task</h3><p class="pep-task-lead">A teammate's pull request adds complete client-side checks and removes the handling for 400 responses. Decide how to reply.</p><p>Choose the best reply, rate how sure you are, then press <strong>Check answer</strong>.</p></div>
+<div class="q"><fieldset class="pep-options"><legend>What should you say?</legend><label class="pep-option" id="a4-opt-2-row"><input type="radio" name="a4-choice" id="a4-opt-2" value="2"><span class="pep-option__key" aria-hidden="true">A</span><span class="pep-option__text">Agree: complete client checks mean the server cannot reject<span class="pep-explain" hidden><strong class="pep-verdict"></strong>The server has rules the client cannot know, and requests can bypass your form.</span></span></label><label class="pep-option" id="a4-opt-3-row"><input type="radio" name="a4-choice" id="a4-opt-3" value="3"><span class="pep-option__key" aria-hidden="true">B</span><span class="pep-option__text">Remove the client checks instead, since they duplicate the server<span class="pep-explain" hidden><strong class="pep-verdict"></strong>They give people faster feedback, so they are still worth having.</span></span></label><label class="pep-option" id="a4-opt-4-row"><input type="radio" name="a4-choice" id="a4-opt-4" value="4"><span class="pep-option__key" aria-hidden="true">C</span><span class="pep-option__text">Show a generic error for all failures<span class="pep-explain" hidden><strong class="pep-verdict"></strong>That removes the field-level detail people need to fix the problem.</span></span></label><label class="pep-option" id="a4-opt-1-row"><input type="radio" name="a4-choice" id="a4-opt-1" value="1"><span class="pep-option__key" aria-hidden="true">D</span><span class="pep-option__text">Keep the 400 handling: only the server can check a taken email<span class="pep-explain" hidden><strong class="pep-verdict"></strong>Client checks are a convenience. The server can still reject the request, and the form must show why.</span></span></label></fieldset><fieldset class="pep-confidence" data-confidence-group><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-1" value="Guessing"><span class="pep-option__text">Guessing</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-2" value="Fairly sure"><span class="pep-option__text">Fairly sure</span></label><label class="pep-option"><input type="radio" name="a4-confidence" id="a4-conf-3" value="Certain"><span class="pep-option__text">Certain</span></label></div></fieldset><div class="pep-actions pep-js-only"><button type="button" class="pep-btn pep-btn--primary" id="check-4" data-pep-submit data-pep-complete-activity>Check answer</button></div><noscript data-pep-no-js data-section-skip><div class="pep-noscript"><p>Static version: someone proposes removing 400 handling because of client validation. Compare keeping it, agreeing, removing client checks instead, and using a generic error. Choose using the teaching text.</p></div></noscript></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 
 <div data-static-alt data-section-skip><p>Static version: someone proposes removing 400 handling because of client validation. Compare keeping it, agreeing, removing client checks instead, and using a generic error. Choose using the teaching text.</p></div>
-</div>
-</div>
 <p><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
-<div class="pep-activity-actions" role="group" aria-label="Activity navigation"><button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button><button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button></div>
+<div class="pep-activity-actions" role="group" aria-label="Activity navigation" data-pep-activity-nav><button type="button" class="pep-btn" id="restart" data-pep-reset>Restart activity</button><button type="button" class="pep-btn" id="previous-activity" data-pep-previous>Previous activity</button><button type="button" class="pep-btn pep-btn--primary" id="next-activity" data-pep-next>Next activity</button></div>
 <section class="pep-recap" data-pep-recap aria-labelledby="recap-title"><h2 id="recap-title">Recap</h2><p>Show field errors returned by the API next to their fields, and show a form-level message for server and network failures. Keep what the user typed, clearing the form only after success. Check required fields on the client for a fast answer, but treat the server as the authority and always handle its validation response.</p></section>
 <details class="pep-optional pep-sources" data-pep-cheat data-section-skip><summary><span>Cheat sheet</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><pre class="pep-code"><code>// Where each outcome goes:
 empty required field -&gt; field message, send nothing
@@ -355,7 +436,7 @@ empty required field -&gt; field message, send nothing
 400 with field map   -&gt; next to each field, keep typed text
 other non-2xx        -&gt; form-level message, keep typed text
 fetch rejected       -&gt; form-level message, keep typed text</code></pre></div></details>
-<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Independent review pending. Official sources checked 2026-11-04:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Response/ok" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Response/ok</a>: Value</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">www.rfc-editor.org/rfc/rfc9110.html</a>: 15.5.1 400 Bad Request; 15.6 Server Error 5xx</li><li><a href="https://www.w3.org/WAI/tutorials/forms/notifications/" rel="noopener">www.w3.org/WAI/tutorials/forms/notifications/</a>: Overall feedback; In-line feedback</li><li><a href="https://www.w3.org/WAI/tutorials/forms/validation/" rel="noopener">www.w3.org/WAI/tutorials/forms/validation/</a>: Validating required input; Client-side validation benefits</li></ul></div></details>
+<details class="pep-optional pep-sources" data-pep-sources data-section-skip><summary><span>Sources and review date</span><span class="pep-optional__cue">Optional reference</span></summary><div class="pep-optional__body"><p>Official sources checked on 30 November 2026:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Response/ok" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Response/ok</a>: Value</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">www.rfc-editor.org/rfc/rfc9110.html</a>: 15.5.1 400 Bad Request; 15.6 Server Error 5xx</li><li><a href="https://www.w3.org/WAI/tutorials/forms/notifications/" rel="noopener">www.w3.org/WAI/tutorials/forms/notifications/</a>: Overall feedback; In-line feedback</li><li><a href="https://www.w3.org/WAI/tutorials/forms/validation/" rel="noopener">www.w3.org/WAI/tutorials/forms/validation/</a>: Validating required input; Client-side validation benefits</li></ul></div></details>
 </main>
 <script>
 // Radio groups stand in for native selects: each [data-pep-choice] fieldset reads and sets like a select.
@@ -465,7 +546,7 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+(function|const|let)/gm, '$1');
+  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -499,7 +580,8 @@ window.PEP_KIT = (() => {
     };
     let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), ...env };
+    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
     const params = ['__K', ...Object.keys(scope)];
@@ -697,16 +779,16 @@ window.PEP_KIT = (() => {
   };
   return { compile, app, runJs, compileError, fakeFetch, rtl };
 })();
-window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields are cleared before the result is known, and nothing handles the failure.","Nothing in this code shows an error, and the state was cleared first.","A rejected fetch does not open a dialog. Without handling, it is just an unhandled rejection.","React shows what state holds, and the state was cleared."]},
+window.PEP_ACTIVITIES=[{kind:'choice',key:2,confidence:false,why:["Nothing in this code shows an error, and the state was cleared first.","A rejected fetch does not open a dialog. Without handling, it is just an unhandled rejection.","The fields are cleared before the result is known, and nothing handles the failure.","React shows what state holds, and the state was cleared."]},
 {kind:'sim',reveal:"A 201 clears the form. A 400 goes next to its field, a 500 or network failure goes in the form message, and neither clears the text.",success:"Each failure now lands where someone can act on it.",setup:(root, api) => {
         const e = root.querySelector('#p25-e'), n = root.querySelector('#p25-n'), r = root.querySelector('#p25-r'), ee = root.querySelector('#p25-eerr'), form = root.querySelector('#p25-form');
         let seen, cleared;
-        const init = () => { seen = {}; cleared = false; ee.textContent = ''; form.textContent = 'None'; };
+        const init = () => { seen = {}; cleared = false; ee.textContent = ''; form.textContent = 'None'; e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); };
         root.querySelector('#p25-s').addEventListener('click', () => {
           ee.textContent = ''; form.textContent = 'None'; cleared = false;
           const v = r.value;
-          if (v === '400') { ee.textContent = 'Problem: enter a complete email address.'; seen.field = true; e.setAttribute('aria-invalid', 'true'); }
-          else e.removeAttribute('aria-invalid');
+          if (v === '400') { ee.textContent = 'Problem: enter a complete email address.'; seen.field = true; e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', 'p25-eerr'); }
+          else { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }
           if (v === '500') { form.textContent = 'The server had a problem. Your text is still here, so please try again.'; seen.form = true; }
           if (v === 'net') { form.textContent = 'Could not reach the server. Your text is still here, so please try again.'; seen.form = true; }
           if (v === '201') { form.textContent = 'Saved.'; e.value = ''; n.value = ''; cleared = true; }
@@ -727,22 +809,22 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
         const send = fns.submit;
         if (!send) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep the function name submit.' }] };
         const problems = []; const lines = [];
-        const scenario = async (name, route, values, test, want) => {
+        const scenario = async (name, route, values, test, want, fix) => {
           const f = kit.fakeFetch(route);
           let r;
-          try { r = await send(f, values); } catch (e) { problems.push({ kind: 'error', msg: `${name}: submit threw "${e.message}" instead of returning ${want}.` }); lines.push(`${name}: threw`); return; }
+          try { r = await send(f, values); } catch (e) { problems.push({ kind: 'error', msg: `${name}: submit threw "${e.message}" instead of returning ${want}. Wrap the request in try and catch, and return a result from the catch block.` }); lines.push(`${name}: threw`); return; }
           lines.push(`${name}: ${JSON.stringify(r)} (${f.calls.length} request${f.calls.length === 1 ? '' : 's'})`);
-          if (!r || !test(r, f)) problems.push({ kind: 'error', msg: `${name}: expected ${want}.` });
+          if (!r || !test(r, f)) problems.push({ kind: 'error', msg: `${name}: expected ${want}.${r && r.ok === true && /^(400|500)/.test(name) ? ' fetch does not reject for a 400 or 500 response, so after the response arrives, test res.ok and then res.status.' : ''} ${fix}` });
         };
         const full = { email: 'ada@example.com' };
-        await scenario('empty email', () => ({ status: 201, body: {} }), { email: '' }, (r, f) => r.fieldErrors?.email && !f.calls.length, 'a field error for email, and no request');
-        await scenario('success', () => ({ status: 201, body: {} }), full, r => r.ok === true, '{ ok: true }');
-        await scenario('400 errors', () => ({ status: 400, body: { errors: { email: 'Already taken' } } }), full, r => r.fieldErrors?.email === 'Already taken', 'the fieldErrors from the server');
-        await scenario('500', () => ({ status: 500, body: {} }), full, r => r.formError && !r.ok, 'a non-empty formError');
-        await scenario('network failure', () => new TypeError('Failed to fetch'), full, r => r.formError && !r.ok, 'a non-empty formError');
+        await scenario('empty email', () => ({ status: 201, body: {} }), { email: '' }, (r, f) => r.fieldErrors?.email && !f.calls.length, 'a field error for email, and no request', 'At the start of submit, return fieldErrors for email before sending anything.');
+        await scenario('success', () => ({ status: 201, body: {} }), full, r => r.ok === true, '{ ok: true }', 'When res.ok is true, return { ok: true }.');
+        await scenario('400 errors', () => ({ status: 400, body: { errors: { email: 'Already taken' } } }), full, r => r.fieldErrors?.email === 'Already taken', 'the fieldErrors from the server', 'When res.status is 400, read the JSON body and return its errors as fieldErrors.');
+        await scenario('500', () => ({ status: 500, body: {} }), full, r => r.formError && !r.ok, 'a non-empty formError', 'After the ok and 400 checks, return a formError message for every other status.');
+        await scenario('network failure', () => new TypeError('Failed to fetch'), full, r => r.formError && !r.ok, 'a non-empty formError', 'In the catch block around fetch, return a formError message.');
         return { ok: !problems.length, problems, output: lines.join('\n') };
       }},
-{kind:'choice',key:0,confidence:true,why:["Client checks are a convenience. The server can still reject the request, and the form must show why.","The server has rules the client cannot know, and requests can bypass your form.","They give people faster feedback, so they are still worth having.","That removes the field-level detail people need to fix the problem."]}];
+{kind:'choice',key:3,confidence:true,why:["The server has rules the client cannot know, and requests can bypass your form.","They give people faster feedback, so they are still worth having.","That removes the field-level detail people need to fix the problem.","Client checks are a convenience. The server can still reject the request, and the form must show why."]}];
 (() => {
   document.documentElement.classList.add('is-enhanced');
   const lesson = document.querySelector('#lesson');
@@ -816,11 +898,11 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
       say(n, 'success', `<p><strong>Correct.</strong> ${result.msg || def.success || ''}</p>`);
       lock(n); finish(n, true);
     } else if (v.attempts >= 2) {
-      say(n, 'wrong', `<p><strong>Settled, not correct.</strong> ${result.msg || ''}</p>${def.reveal ? `<p>${def.reveal}</p>` : ''}`);
+      say(n, result.near ? 'warning' : 'wrong', `<p><strong>${result.near ? 'Almost: not passed this time.' : 'Not passed this time.'}</strong> ${result.msg || ''}</p>${def.reveal ? `<p>${def.reveal}</p>` : ''}<p>${n === total ? 'The recap is below, or use Restart activity to try again.' : 'You can continue, or use Restart activity to try again.'}</p>`);
       lock(n); finish(n, false);
     } else {
       reflect(n);
-      say(n, 'wrong', `<p><strong>Try again.</strong> ${result.msg || ''} You have one more try.</p>`);
+      say(n, result.near ? 'warning' : 'wrong', `<p><strong>${result.near ? 'Almost.' : 'Try again.'}</strong> ${result.msg || ''} You have one more try.</p>`);
     }
   };
   const lock = n => {
@@ -847,6 +929,9 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
       const ok = i === def.key;
       v.attempts += 1;
       const why = def.why[i];
+      const conf = def.confidence ? a.querySelector(`input[name="a${n}-confidence"]:checked`) : null;
+      const level = conf ? conf.value.toLowerCase() : '';
+      const note = !conf ? '' : ok ? (level === 'guessing' ? ' You were guessing, so read why this is right and make the reason your own.' : ' Your confidence matched your answer.') : (level === 'certain' ? ' You were certain, so something here differs from what you expected: worth a second look at the teaching.' : level === 'fairly sure' ? ' You were fairly sure; the teaching in this activity shows what to check.' : ' You were guessing, so the teaching in this activity is the place to look.');
       if (ok || v.attempts >= 2) {
         opts.forEach((o, j) => {
           const row = o.closest('.pep-option');
@@ -854,11 +939,11 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
           if (j === def.key) { row.classList.add('is-correct'); row.querySelector('.pep-verdict').textContent = 'Correct answer: '; }
           else if (o === picked) { row.classList.add('is-wrong'); row.querySelector('.pep-verdict').textContent = 'Your answer: '; }
         });
-        say(n, ok ? 'success' : 'wrong', ok ? `<p><strong>Correct.</strong> ${why}</p>` : `<p><strong>Settled, not correct.</strong> ${why} ${def.why[def.key]}</p>`);
+        say(n, ok ? 'success' : 'wrong', ok ? `<p><strong>Correct.</strong> ${why}${note}</p>` : `<p><strong>Not passed this time.</strong> ${why} ${def.why[def.key]}${note}</p><p>${n === total ? 'The recap is below, or use Restart activity to try again.' : 'You can continue, or use Restart activity to try again.'}</p>`);
         lock(n); finish(n, ok);
       } else {
         reflect(n);
-        say(n, 'wrong', `<p><strong>Try again.</strong> ${why} You have one more try.</p>`);
+        say(n, 'wrong', `<p><strong>Try again.</strong> ${why}${note} You have one more try.</p>`);
       }
     });
     return () => opts.forEach(o => {
@@ -936,7 +1021,7 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
       }
       select(r.ok ? 1 : (r.problems.length ? 0 : 1));
       status.textContent = r.ok ? 'Pass: the observed result matches the task.' : 'Mismatch: the observed result does not match the task yet.';
-      attempt(n, { ok: r.ok, msg: r.msg || (r.ok ? '' : 'Compare Problems and Output with the success checks.') }, def);
+      attempt(n, { ok: r.ok, near: !r.ok && Boolean(r.near), msg: r.msg || (r.ok ? '' : 'Compare Problems and Output with the success checks.') }, def);
     });
     a.querySelector('[data-pep-reset-code]').addEventListener('click', () => {
       if (state[n - 1].settled) return;
@@ -991,6 +1076,57 @@ window.PEP_ACTIVITIES=[{kind:'choice',key:0,confidence:false,why:["The fields ar
   updateProgress();
   const start = activityFromHash(location.hash);
   render(start >= 1 && start <= unlocked ? start : 1, 'replace');
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
 })();
 </script>
 </body>
