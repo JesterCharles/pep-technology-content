@@ -4,7 +4,7 @@ channel: "The Software Mentor"
 url: https://www.youtube.com/watch?v=5CqPpMzEPxc
 runtimeMinutes: 2.2
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "psql as the command-line client for PostgreSQL (from 0:00)"
   - "Meta-commands compared with SQL statements (chapter at 1:06)"

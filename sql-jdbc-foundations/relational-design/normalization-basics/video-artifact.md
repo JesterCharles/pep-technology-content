@@ -4,7 +4,7 @@ channel: "Kishan Mashru"
 url: https://www.youtube.com/watch?v=YOW8XKslcKU
 runtimeMinutes: 5.8
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "What database normalisation is, per the title and description"
   - "Insert, update and delete anomalies, per the title and description"

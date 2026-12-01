@@ -4,7 +4,7 @@ channel: "Database Star"
 url: https://www.youtube.com/watch?v=5RpUmDEsn1k
 runtimeMinutes: 10.9
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "Starting from written requirements (from 0:43)"
   - "Finding the nouns that become tables and the attributes that become columns"
