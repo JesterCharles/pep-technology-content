@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "author": "C2 page author (Claude session, html-css-js sweep)",
+  "decidedBy": "Stilt (independent non-author reconciler, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html",
+  "reviewedSha256": "726b06e65d39f6008f351ffd7475e1fe1962253042b645d884894869f2169bb0",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-mod-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] E1 (a star item): reproduced; `import slugify from \"./text\";` gives the raw \"Not yet: The run stopped: TypeError: Failed to resolve module specifier \\\"./text\\\".\" with no next step, although the page teaches the path rule. A path typo (`\"./txt.js\"`) hits the same error, so the message must cover both and must not blame `./` or `.js` alone. Fix (script only): in PEP_FN.a3.check, before the generic r.err line, add `if (r.err && /resolve module specifier/.test(r.fmt(r.err))) return { ok: false, msg: 'No file matches the path after `from`. Write it exactly as the file is named, starting with `./` and ending in `.js`.' };`. Cases run on a patched copy, all as expected: pass two lines (default plus `{ MAX_LENGTH as LIMIT }`), the combined `import slugify, { MAX_LENGTH as LIMIT }` line, `import { default as slugify }`, and single quotes without semicolons; braces on the default import returns notrun with the existing link-error message (the core misconception is caught; expect notrun, not fail); `\"./text\"` and `\"./txt.js\"` fail with the new message. The wrong Problems location (\"main.js line 8\" for a 4-line file) comes from the shared practice-editor engine, not this page's check, so it is recorded as a follow-up for the engine owner, not part of this fix. Known limit: a bare `\"text.js\"` without `./` passes.",
+      "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-mod-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] A5, real: the one page in the module without a link back to Java, though the Java import habit is what it adjusts. Fix: append to activity 2's first paragraph: \"Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.\" Measured with the frozen estimator on a patched copy together with C2-SME-mod-02: 1129 to 1161 counted words, P50 12.01 to 12.17, worst path about 13.67 of 14.",
+      "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-mod-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] E1: reproduced; `import { MAX_LENGTH } from \"./text.js\";` gives \"Not yet: The run stopped: ReferenceError: LIMIT is not defined.\" with no next step. This is not a request to grade a new wrong variant (it already fails); it is a translation of a real error. Fix (script only): in PEP_FN.a3.check, before the generic r.err line, add `if (r.err && /LIMIT is not defined/.test(r.fmt(r.err))) return { ok: false, msg: '`LIMIT` does not exist yet. Import `MAX_LENGTH` and rename it with `as` so line 4 can use `LIMIT`.' };`. The same variant set as C2-EDU-mod-01 was run with both branches on one patched copy; the no-rename case fails with this message, and all four correct forms still pass.",
+      "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-mod-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] Low, real: since Node 22.7 an unmarked .js file that contains import or export runs as a module (syntax detection; reproduced locally on Node v22.21.0, exit 0), so \"Node.js has its own switch\" is incomplete for the course's Node 22.12 baseline. Fix: extend the sentence to \"Node.js has its own switch: a <code>.mjs</code> file, or <code>&quot;type&quot;: &quot;module&quot;</code> in <code>package.json</code>; without either, it guesses from the code.\" Timing measured together with C2-EDU-mod-02.",
+      "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-mod-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 989462ff] Low, real provenance gap. Fix: set sectionsUsed for the Strict_mode entry to [\"MDN: Strict mode, section Strict mode for modules (module code is always strict); backs activity 4's line that modules run in strict mode\"] and for the script element entry to [\"MDN: <script>, section Attributes, defer (the defer attribute has no effect on module scripts, which defer by default); backs activity 4's teaching that module scripts are deferred\"]. Add a new entry for https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Modules_on_the_web with sectionsUsed [\"MDN: Modules on the web, section Server configuration (a page loaded from file:// hits a CORS error for module scripts); backs activity 4's file:// CORS output\"]. `finalize --sources` only fills existing null entries, so the author must add this new entry before running it.",
+      "file": "authoring/evidence/html-css-js/javascript-fundamentals/modules-import-and-export/sources.json"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-You know Java, so start by testing that instinct. Read this short program and commit to a prediction before any explanation.
+This has not been explained yet, so guess from your Java instinct. `let` declares a variable (covered next), and `typeof` gives a value's type as a string.
 
 ```
 let score = 10;
@@ -22,25 +22,43 @@ There is no `int`, `long` or `double`. Ordinary numbers share one `Number` type,
 
 `BigInt` is a separate primitive for exact large integers, written with a trailing `n`. You cannot mix the two in arithmetic: `1n + 1` throws a `TypeError`.
 
+`const` declares a name that is never reassigned, and `**` raises to a power.
+
 ```
-const large = 10n ** 20n; // exact
+let status = 404;
+console.log(typeof status); // number
+status = "Not Found";       // same variable, no second let
+console.log(typeof status); // string
+const large = 10n ** 20n;   // exact: 100000000000000000000n
 ```
 
 `typeof` returns a string naming a value's type. Most results match your expectations, with two traps.
 
-`typeof null` is `"object"`, a long-standing language quirk, so test for null with `=== null`.
+`typeof null` is `"object"`, a long-standing language quirk, so test for null with `=== null` (`===` is strict equality, covered next).
 
 Arrays are objects, so `typeof []` is also `"object"`. Use `Array.isArray(value)` to detect one.
 
 Functions are objects too, yet `typeof` reports them as `"function"`. A declared but unassigned variable reports `"undefined"`.
 
-Browsers are not the only JavaScript runtime. Node.js runs a file from your terminal with `node file.js`.
+Row 5's `() => 1` is a short function (arrow functions come later). Interviewers love the two traps.
+
+Browsers are not the only JavaScript runtime (a program that runs JavaScript code). Node.js runs a file from your terminal with `node file.js`.
 
 `console.log` writes one line of standard output per call. An uncaught error prints the failing file and line, the error message and a stack, then the process stops, so later lines never run.
 
 This course expects Node.js 22.12 or later; `node --version` tells you what you have.
 
-Now combine what you have seen. A Java developer reads an order ID from a log and pastes it into a Node.js script.
+Read a crash report from the top: file and line, failing code, then error name and message. Shortened:
+
+```
+/home/you/cart.js:4
+console.log(total * tax);
+ReferenceError: tax is not defined
+```
+
+Paste these lines when asking a teammate for help.
+
+A support ticket: an order ID copied from a Java service's log prints differently in a Node.js script.
 
 ```
 const id = 9007199254740993;
@@ -56,8 +74,8 @@ Values carry types and nothing checks them before the code runs. Ordinary number
 
 What happens when this code runs?
 
-- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
 - It prints `number`: not correct. That would mean the variable kept its first type. In JavaScript the type belongs to the value, not the variable.
+- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
 - It fails before running because the types do not match: not correct. That is the Java compiler instinct. JavaScript has no declared variable types for a compiler to compare.
 - It stops at line 2 with a TypeError: not correct. Reassigning a `let` variable to any type is allowed, so no error is raised.
 
@@ -94,10 +112,10 @@ node hello.js prints one line per console.log call. node broken.js prints the fi
 
 Why did the printed value change by one?
 
-- The literal is a `Number`, a 64-bit float, and that integer is above the safe range, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.
 - It overflowed like a Java `int`: not correct. There is no 32-bit `int` here, and overflow would change the value far more than by one. This is float rounding.
 - `console.log` rounds long numbers when printing: not correct. The stored value has already changed before printing. `console.log` displays what is stored.
-- `const` numbers lose precision; `let` would keep it: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
+- `const` numbers lose precision, and `let` would keep every digit: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
+- A `Number` that large cannot be exact, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.
 
 | Expression | Result |
 | --- | --- |
@@ -113,8 +131,9 @@ Why did the printed value change by one?
 - MDN: JavaScript data types and data structures, retrieved 2026-11-04
 - MDN: Introduction to JavaScript, retrieved 2026-11-04
 - ECMAScript language specification, retrieved 2026-11-04
+- Node.js API: Errors, retrieved 2026-11-30
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -124,8 +143,8 @@ Sources checked on 2026-11-04; independent review pending.
 
 What happens when this code runs?
 
-- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
 - It prints `number`: not correct. That would mean the variable kept its first type. In JavaScript the type belongs to the value, not the variable.
+- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
 - It fails before running because the types do not match: not correct. That is the Java compiler instinct. JavaScript has no declared variable types for a compiler to compare.
 - It stops at line 2 with a TypeError: not correct. Reassigning a `let` variable to any type is allowed, so no error is raised.
 
@@ -158,7 +177,7 @@ node hello.js prints one line per console.log call. node broken.js prints the fi
 
 Why did the printed value change by one?
 
-- The literal is a `Number`, a 64-bit float, and that integer is above the safe range, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.
 - It overflowed like a Java `int`: not correct. There is no 32-bit `int` here, and overflow would change the value far more than by one. This is float rounding.
 - `console.log` rounds long numbers when printing: not correct. The stored value has already changed before printing. `console.log` displays what is stored.
-- `const` numbers lose precision; `let` would keep it: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
+- `const` numbers lose precision, and `let` would keep every digit: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
+- A `Number` that large cannot be exact, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.

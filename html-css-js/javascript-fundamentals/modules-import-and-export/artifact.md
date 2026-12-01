@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Modules are files that share values on purpose. Take a guess at what happens when an import does not match an export.
+A module is a file that shares values on purpose: `export` offers a value and `import` asks for it. The details have not been explained yet, so guess what happens when they do not match.
 
 ```
 // cart.js
@@ -19,12 +19,14 @@ import { total } from "./cart.js";
 console.log(total([1, 2]));
 ```
 
-A file loaded as a module has its own top-level scope: its names are private unless exported.
+In a module, names declared at the top of the file are private to that file unless exported. Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.
 
 ```
 export const LIMIT = 5;           // named
 export function clamp(n) { ... }   // named
 export default function main() {}  // the one default
+// in app.js: default without braces, named in braces
+import main, { LIMIT, clamp } from "./tools.js";
 ```
 
 A module can have many named exports but only one default. Named exports keep their name at the import site, unless you rename them; a default can be imported under any name.
@@ -38,15 +40,21 @@ import { exact as other } from "./a.js"; // renamed
 import anyName, { exact } from "./a.js"; // both
 ```
 
-In a browser, the path needs its `./` and usually its `.js` extension. Bundlers like Vite are more forgiving, but the browser itself is not.
+In a browser, the path needs its `./` and usually its `.js` extension. Build tools such as Vite, which you will set up later, are more forgiving, but the browser itself is not.
 
-A browser treats a plain `script` tag as a classic script, where `import` is a syntax error. Add `type="module"` to load it as a module. Module scripts are deferred, run in strict mode and have their own scope.
+A browser treats a plain `<script>` tag as a classic script, where `import` is a syntax error. Add `type="module"` to load the file as a module:
 
-Module scripts are fetched with CORS rules, so opening the page straight from `file://` fails in most browsers. Use a local server, such as the Vite dev server you will set up soon.
+```
+<script type="module" src="./main.js"></script>
+```
 
-Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`.
+Module scripts are deferred (they run after the HTML is read), use strict mode (stricter rules that turn some silent mistakes into errors) and keep names private to each file.
 
-A teammate publishes this module, and you need both of its values in `app.js`.
+Browsers fetch module scripts under CORS rules, which decide what a page may load. A page opened straight from `file://` has the origin `null` instead of a web address, so most browsers block it. Use a local server, such as the Vite dev server you will set up later.
+
+Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`; without either, it guesses from the code. A blank page with a CORS error after your first `import` is a classic first-week question.
+
+A teammate publishes this module, and you need both of its values in `app.js`. Interviewers ask this same question about named and default exports.
 
 ```
 // limits.js
@@ -62,9 +70,9 @@ Modules keep names private unless exported. Named exports are imported in braces
 
 What happens when main.js loads?
 
-- It fails with a SyntaxError: the module does not provide an export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. The module fails to link, so nothing in `main.js` runs.
 - It prints `2`: not correct. That needs an import without braces, because the export is a default one.
-- It prints `undefined`: not correct. A missing named import is a link-time error, not an undefined value.
+- A SyntaxError: no export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. Imports are checked before any code runs, so nothing in `main.js` runs.
+- It prints `undefined`: not correct. A missing named import stops the module from loading; it never becomes `undefined`.
 - It throws a TypeError when `total` is called: not correct. It fails earlier than that. Imports are checked before any code in the module runs.
 
 Where to act: The start of each declaration in `prices.js`.
@@ -93,7 +101,7 @@ export const MAX_LENGTH = 40; export default function makeSlug(text) { return te
 
 A default import has no braces and takes any local name. A renamed import names the real export, then as, then the local name. The output is hello-world then 40.
 
-Where to act: The Script tag and How the page is opened groups at the top of the model.
+Where to act: The Script tag and How the page is opened groups at the top of the loader.
 
 Next step: Change one group at a time, so you can tell which setting caused the change.
 
@@ -119,7 +127,7 @@ import * as all from "./file.js";
 - MDN: import, retrieved 2026-11-04
 - Node.js: ECMAScript modules, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -129,9 +137,9 @@ Sources checked on 2026-11-04; independent review pending.
 
 What happens when main.js loads?
 
-- It fails with a SyntaxError: the module does not provide an export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. The module fails to link, so nothing in `main.js` runs.
 - It prints `2`: not correct. That needs an import without braces, because the export is a default one.
-- It prints `undefined`: not correct. A missing named import is a link-time error, not an undefined value.
+- A SyntaxError: no export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. Imports are checked before any code runs, so nothing in `main.js` runs.
+- It prints `undefined`: not correct. A missing named import stops the module from loading; it never becomes `undefined`.
 - It throws a TypeError when `total` is called: not correct. It fails earlier than that. Imports are checked before any code in the module runs.
 
 ### terminal
