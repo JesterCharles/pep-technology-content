@@ -607,6 +607,12 @@ async function inspectHtml(html, browser, spec) {
       if (!contextFirst && root?.querySelector("[data-pep-activity-kind]")) {
         problems.guidance.push('data-pep-activity-kind requires the context-first flow marker (data-pep-flow="context-first")');
       }
+      // On a guess, the one primary button is Continue; it reads Check while an option is picked.
+      const nextModes = [...root?.querySelectorAll("[data-pep-next-mode]") ?? []];
+      if (nextModes.some((node) => !contextFirst || !node.matches("button[data-pep-next]") ||
+          !["continue", "check"].includes(node.getAttribute("data-pep-next-mode")))) {
+        problems.guidance.push('data-pep-next-mode belongs only on the context-first Continue button (button[data-pep-next]) and is "continue" or "check"');
+      }
       const activityKind = (activity) => contextFirst ? activity.getAttribute("data-pep-activity-kind") ?? "task" : "task";
       if (contextFirst) {
         for (const activity of activities) {
@@ -643,8 +649,8 @@ async function inspectHtml(html, browser, spec) {
               strayInputs.length || !normalize(questions[0].textContent)) {
             problems.guidance.push(`guess activity ${label} requires one question ([data-interaction]) with at least two radio options of one group`);
           }
-          if (ownedBy(activity, "[data-pep-task] ol, [data-pep-activity-checks], [data-pep-hint], select, textarea").length || extraButtons(activity).length > 1) {
-            problems.guidance.push(`guess activity ${label} is a plain question: no steps, checklist, hint or text field, and at most one check button`);
+          if (ownedBy(activity, "[data-pep-task] ol, [data-pep-activity-checks], [data-pep-hint], select, textarea").length || extraButtons(activity).length) {
+            problems.guidance.push(`guess activity ${label} is a plain question: no steps, checklist, hint, text field or button of its own (Continue becomes Check)`);
           }
         }
         if (kind !== "task") {

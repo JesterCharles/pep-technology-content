@@ -2988,7 +2988,7 @@ const guessActivity = (extra = "", radios = 2) => '<section class="activity" id=
   '        <h2 id="activity-2-title" tabindex="-1">Where a preview stays</h2>\n' +
   '        <fieldset data-interaction="predict"><legend>Where does a note preview stay?</legend>' +
   ["local", "external"].slice(0, radios).map((value) => `<label><input type="radio" name="guess" value="${value}"> ${value}</label>`).join("") + "</fieldset>\n" +
-  `        <button type="button" id="guess-check">Check</button>${extra}\n` +
+  `        ${extra}\n` +
   '        <p><a class="back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>\n      </section>';
 
 test("context-first flow accepts a context step, a bare guess and one checklist per task", async () => {
@@ -2996,6 +2996,11 @@ test("context-first flow accepts a context step, a bare guess and one checklist 
   assert.deepEqual(await validateLearnerGuidance(flow), [], "context step plus merged checklists");
   const activityTwo = flow.match(/<section class="activity" id="activity-2"[^]*?\n      <\/section>/u)[0];
   assert.deepEqual(await validateLearnerGuidance(flow.replace(activityTwo, guessActivity())), [], "bare guess activity");
+  for (const mode of ["continue", "check"]) {
+    assert.deepEqual(await validateLearnerGuidance(flow.replace(activityTwo, guessActivity()).replace("data-pep-next>", `data-pep-next data-pep-next-mode="${mode}">`)), [], `Continue in ${mode} mode`);
+  }
+  // The visible activity name may be the lesson-path row; the labelled heading only has to exist and take focus.
+  assert.deepEqual(await validateLearnerGuidance(flow.replace('<h2 id="activity-1-title" tabindex="-1">', '<h2 id="activity-1-title" class="pep-activity-heading" tabindex="-1">')), [], "visually hidden heading class");
   assert.deepEqual(await validateLearnerGuidance(flow.replace("<section data-pep-activity-checks><ul>", "<section data-pep-activity-checks><ol>").replace("</li></ul></section>", "</li></ol></section>")), [], "numbered checklist");
 });
 
@@ -3021,6 +3026,9 @@ test("context-first flow rejects pages that ask for something before context or 
   await has(flow.replace(activityTwo, guessActivity("<section data-pep-activity-checks><ul><li>Pick one.</li></ul></section>")),
     /guess activity "activity-2" is a plain question/u, "guess with a checklist");
   await has(flow.replace(activityTwo, guessActivity('<button type="button">Skip</button>')), /guess activity "activity-2" is a plain question/u, "guess with a Skip button");
+  await has(flow.replace(activityTwo, guessActivity('<button type="button">Check</button>')), /guess activity "activity-2" is a plain question/u, "guess with its own Check button");
+  await has(flow.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="skip">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "unknown Continue mode");
+  await has(migrated.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="check">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "Continue mode without the marker");
 
   // The earlier separate success region is not accepted on a context-first task.
   const twoLists = migrated.replace(' data-pep-anatomy="path"', ' data-pep-anatomy="path" data-pep-flow="context-first"').replace(

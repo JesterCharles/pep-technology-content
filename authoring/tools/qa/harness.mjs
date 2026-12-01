@@ -646,6 +646,10 @@ async function divergeCurrentControls(target, current, authored, label, mode) {
 }
 
 async function activateGuidance(locator, mode) {
+  // On a context-first guess, Continue reads Check while an option is picked; a navigation press must not check.
+  if (await locator.getAttribute("data-pep-next-mode") === "check") {
+    throw new Error("Continue is in check mode on a guess; QA setup must check the guess or leave it unpicked before navigating");
+  }
   if (await locator.getAttribute("aria-disabled") === "true") {
     if (mode === "keyboard") {
       await locator.focus();
@@ -786,8 +790,11 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   await activateGuidance(target.locator("[data-pep-reset]"), mode);
   const restartedComplete = await guidanceState(target);
   const resetActivity = restartedComplete.activities[completedNumber - 1];
+  // A context-first guess never holds back Continue, so its authored start keeps Continue available.
+  const keepsContinue = await root.getAttribute("data-pep-flow") === "context-first" &&
+    await activities.nth(completedNumber - 1).getAttribute("data-pep-activity-kind") === "guess";
   if (resetActivity.attempts !== "0" || resetActivity.settled !== "false" || resetActivity.completed !== "false" ||
-      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== "false" ||
+      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== (keepsContinue ? "true" : "false") ||
       resetActivity.feedback.some((item) => item.text.trim())) {
     throw new Error("Restart after completion left stale current state");
   }
