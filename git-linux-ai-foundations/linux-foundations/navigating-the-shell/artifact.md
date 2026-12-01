@@ -8,17 +8,15 @@
 
 ## Teaching
 
-The shell is a text window where you type commands to work with the files and folders on a computer.
-
-On a team you use it from your first week: to find the team's project on your laptop, look inside it and get to the right folder before you run its commands.
-
-Here you learn three commands for that: `pwd`, `ls` and `cd`.
-
 Folders sit inside folders, like a tree: the folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked you are here.
 
-- `pwd` (print working directory) prints that folder's full path, starting from the top folder `/`.
-- `ls` lists what the folder holds. It skips hidden names, which start with a dot.
-- `ls -a` lists everything. `-a` is an option: an extra word that changes what a command does. It adds hidden names plus `.` (this folder) and `..` (the folder above).
+| Command | What it shows |
+| --- | --- |
+| `pwd` | The path of the folder you are in, from the top folder `/` down (print working directory) |
+| `ls` | What the folder holds, without hidden names, which start with a dot |
+| `ls -a` | Everything, with hidden names plus `.` (this folder) and `..` (the folder above) |
+
+`-a` is an option: an extra word that changes what a command does.
 
 Ana opens a terminal:
 
@@ -29,12 +27,14 @@ $ ls
 'class notes'  notes  projects
 ```
 
-A path names a folder by the steps to reach it, separated by `/`. Its start decides where to begin:
+A path tells the shell how to reach a folder, with `/` between folder names. How it starts decides where it begins.
 
-- Absolute: starts with `/`, read from the top folder: `/home/ana/projects/pep`.
-- Relative: starts with a name, read from where you are. From `/home/ana`, `projects/pep` reaches the same folder.
-- Home: starts with `~`, your home folder: `~/projects/pep`.
-- Parent: `..` means one folder up. From `/home/ana/notes`, `../projects` reaches `/home/ana/projects`.
+| Path type | Starts with | Example: reach `pep` |
+| --- | --- | --- |
+| Absolute | `/` (the top folder) | `/home/ana/projects/pep` |
+| Relative | a name (where you are) | `projects/pep` from `/home/ana` |
+| Home | `~` (your home folder) | `~/projects/pep` |
+| Parent | `..` (one folder up) | `../projects/pep` from `/home/ana/notes` |
 
 `ls` plus a path lists that folder without moving you.
 
@@ -62,7 +62,7 @@ $ pwd
 $ cd ~
 ```
 
-Ana is in the team project, `/home/ana/projects/pep`, and a teammate asks her to open `/home/ana/notes`. The folder tree shows both.
+Ana is in the team project, `/home/ana/projects/pep`, and wants to open her notes folder, `/home/ana/notes`. The folder tree shows both.
 
 ## Model
 
@@ -89,7 +89,7 @@ Last path read
 
 1. None yet.
 
-filled you are here outlined path read
+highlighted you are here · outlined last path read
 
 ## Recap
 
@@ -99,11 +99,11 @@ filled you are here outlined path read
 
 ## Cheat sheet
 
-Type in the command line after the `$` prompt. Run one command at a time and compare its output with the filled row in the folder tree.
+Hidden names start with a dot. Which `ls` option from the teaching adds them to the listing?
 
 In the folder tree, find the folder between `ana` and `pep`. A relative path starts where you are; a `~` path starts at home.
 
-Use one `cd` per move, and `pwd` whenever you are unsure. Keep the spaced name as one word, climb with `..`, and start the last path at `/`.
+Use one `cd` per move, and `pwd` whenever you are unsure. Before each move, find your folder in the tree: is the target inside it (use its name), above it (`..`) or somewhere else (start at `/`)?
 
 |  |  |
 | --- | --- |
@@ -115,25 +115,26 @@ Use one `cd` per move, and `pwd` whenever you are unsure. Keep the spaced name a
 | `cd ~` or `cd` | home |
 | `cd "class notes"` | a name with a space |
 
-Error wording, the order `ls` lists names in and how it quotes names with spaces vary between shells and systems; the rules above do not.
+Error wording, the order and spacing of `ls` output and how it quotes names with spaces vary between shells and systems; the rules above do not.
 
 ## Sources
 
-Partly checked against these live sources on 2026-10-12. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.
+Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.
 
 - GNU Bash 5.3 Reference Manual: cd and other builtins
 - GNU Bash 5.3 Reference Manual: quoting
 - GNU Bash 5.3 Reference Manual: tilde expansion
 - GNU Coreutils manual: ls invocation
+- GNU Coreutils manual: Formatting the file names
 - GNU Coreutils manual: pwd invocation
 
-Not confirmed by these sources: the exact wording of the "too many arguments" error, GNU `ls` quoting a spaced name by default on a terminal, and which folder a new terminal opens in. The page labels these as varying.
+Not confirmed by these sources: the exact wording of the "too many arguments" error and which folder a new terminal opens in. The page labels these as varying.
 
 ## Static interaction alternatives
 
 ### predict
 
-Optional question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. The terminal does not follow other programs.
+Question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. The terminal does not follow other programs.
 
 ### terminal
 

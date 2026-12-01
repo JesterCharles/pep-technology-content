@@ -372,8 +372,8 @@ html.pep-js .recap.is-pending { display: none; }
 /* One checklist inside the task: an unticked box and "To do", then the accent check and "Done" (done is not correct). */
 .pep-checklist { margin: 4px 0 0; }
 .pep-checklist .goals li { align-items: baseline; }
-.pep-checklist .goals li > span:first-child::before { content: "\2610\00a0"; color: var(--pep-text-muted); }
-.pep-checklist .goals li.done > span:first-child::before { content: "\2611\00a0"; color: var(--pep-accent-text); }
+.pep-checklist .goals .st::before { content: "\2610\00a0"; }
+.pep-checklist .goals li.done .st::before { content: "\2713\00a0"; }
 /* When navigation moves focus to that heading, show the focus ring on the visible title row instead. */
 .pep-region--reading:has(.pep-activity-heading:focus) .pep-path__row.is-current .pep-path__link { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 .pep-path-rail h2 { font-weight: 600; }
@@ -389,6 +389,14 @@ html.pep-js .recap.is-pending { display: none; }
 .log:empty { min-height: 44px; }
 .legend { margin: 8px 0 0; font: 400 13px/20px var(--pep-font-sans); }
 .legend .lg { padding: 0 6px; margin: 0 4px 0 0; border-width: 1px; }
+/* Reference tables (DESIGN.md .pep-table-wrap): compare parallel definitions at a glance; scroll inside on narrow screens. */
+.pep-table-wrap { margin: 0 0 12px; border: 1px solid var(--pep-line); border-radius: var(--pep-radius-md); overflow-x: auto; }
+.pep-ref { width: 100%; border-collapse: collapse; font: 400 14px/22px var(--pep-font-sans); }
+.pep-ref th, .pep-ref td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--pep-line); }
+.pep-ref thead th { border-top: 0; background: var(--pep-card); color: var(--pep-text-strong); font-weight: 600; font-size: 13px; }
+.pep-ref tbody th { color: var(--pep-text-strong); font-weight: 600; white-space: nowrap; }
+.pep-ref td code { white-space: nowrap; }
+@media (max-width: 480px) { .pep-ref td code { white-space: normal; } }
 </style>
 </head>
 <body>
@@ -455,11 +463,16 @@ html.pep-js .recap.is-pending { display: none; }
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Check where you are and what is in the folder</h2>
       <div data-pep-teaching>
         <p>Folders sit inside folders, like a tree: the folder tree shows Ana's laptop in her first week as a junior developer. The shell always works from one folder, the working directory, marked <strong>you are here</strong>.</p>
-        <ul>
-          <li><code>pwd</code> (print working directory) prints that folder's path: each folder from the top folder <code>/</code> down.</li>
-          <li><code>ls</code> lists what the folder holds. It skips hidden names, which start with a dot.</li>
-          <li><code>ls -a</code> lists everything. <code>-a</code> is an option: an extra word that changes what a command does. It adds hidden names plus <code>.</code> (this folder) and <code>..</code> (the folder above).</li>
-        </ul>
+        <div class="pep-table-wrap"><table class="pep-ref">
+          <caption class="vh">What each command shows</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>pwd</code></th><td>The path of the folder you are in, from the top folder <code>/</code> down (print working directory)</td></tr>
+            <tr><th scope="row"><code>ls</code></th><td>What the folder holds, without hidden names, which start with a dot</td></tr>
+            <tr><th scope="row"><code>ls -a</code></th><td>Everything, with hidden names plus <code>.</code> (this folder) and <code>..</code> (the folder above)</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>-a</code> is an option: an extra word that changes what a command does.</p>
         <p class="ex-cap">Ana opens a terminal:</p>
         <pre class="ex"><code>$ pwd
 /home/ana
@@ -539,13 +552,17 @@ $ ls
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Look inside the team project without moving</h2>
       <div data-pep-teaching>
-        <p>A path names a folder by the steps to reach it, separated by <code>/</code>. Its start decides where to begin:</p>
-        <ul>
-          <li><strong>Absolute</strong>: starts with <code>/</code>, read from the top folder: <code>/home/ana/projects/pep</code>.</li>
-          <li><strong>Relative</strong>: starts with a name, read from where you are. From <code>/home/ana</code>, <code>projects/pep</code> reaches the same folder.</li>
-          <li><strong>Home</strong>: starts with <code>~</code>, your home folder: <code>~/projects/pep</code>.</li>
-          <li><strong>Parent</strong>: <code>..</code> means one folder up. From <code>/home/ana/notes</code>, <code>../projects</code> reaches <code>/home/ana/projects</code>.</li>
-        </ul>
+        <p>A path tells the shell how to reach a folder, with <code>/</code> between folder names. How it starts decides where it begins.</p>
+        <div class="pep-table-wrap"><table class="pep-ref">
+          <caption class="vh">Four ways to write a path to the team project, /home/ana/projects/pep</caption>
+          <thead><tr><th scope="col">Path type</th><th scope="col">Starts with</th><th scope="col">Example: reach <code>pep</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Absolute</th><td><code>/</code> (the top folder)</td><td><code>/home/ana/projects/pep</code></td></tr>
+            <tr><th scope="row">Relative</th><td>a name (where you are)</td><td><code>projects/pep</code> from <code>/home/ana</code></td></tr>
+            <tr><th scope="row">Home</th><td><code>~</code> (your home folder)</td><td><code>~/projects/pep</code></td></tr>
+            <tr><th scope="row">Parent</th><td><code>..</code> (one folder up)</td><td><code>../projects/pep</code> from <code>/home/ana/notes</code></td></tr>
+          </tbody>
+        </table></div>
         <p><code>ls</code> plus a path lists that folder without moving you.</p>
         <p class="ex-cap">Example: from <code>/home/ana</code>, list <code>notes</code> two ways.</p>
         <pre class="ex"><code>$ ls notes
@@ -843,7 +860,7 @@ render:function(S,api){var t=S.t,here=S.step<=2?null:(S.step===6?'/home/ana/proj
  if(S.step===6){chip('Ana is in pep for this question; the dashed row is where she needs to go.','plain');}
  else if(!t.route){chip('None yet.','plain');}
  else{chip('start '+t.route.from,'plain');t.route.trail.forEach(function(x){chip(x.n+(x.fail?' (stops here)':''),x.fail?'fail':'');});if(!t.route.trail.length){chip('(no path parts)','plain');}}
- var g=t.g;api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'done':'to do';});
+ var g=t.g;api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'Done':'To do';});
 }
 };
 (function(){
