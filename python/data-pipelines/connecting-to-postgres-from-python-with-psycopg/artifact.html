@@ -621,11 +621,15 @@ with psycopg.connect(conninfo) as conn:
         let first = args === null ? '' : splitTop(args)[0], second = args === null ? '' : splitTop(args)[1].replace(/,\s*$/, '').trim();
         /* A first argument that is a variable is resolved to the string assigned to it earlier. */
         const lit = s => { const m = /^[rR]?(?:"""([\s\S]*?)"""|'''([\s\S]*?)'''|"([^"]*)"|'([^']*)')$/.exec(s.trim()); return m ? [m[1], m[2], m[3], m[4]].find(x => x !== undefined) : null; };
+        const litRun = s => { const parts = []; const rest = String(s || '').replace(/[rRuU]?(?:"([^"]*)"|'([^']*)')/g, (m, a, b) => { parts.push(a !== undefined ? a : b); return ' \u0001 '; }); if (!parts.length || !/^[\s()+\u0001]*$/.test(rest) || /^[\s(]*\+|\+[\s)]*$/.test(rest)) return null; let d = 0; for (const ch of rest) { if (ch === '(') d++; else if (ch === ')' && --d < 0) return null; } return d === 0 ? parts.join('') : null; };
         const assigned = name => { const m = new RegExp('^[ \\t]*' + name + '\\s*=\\s*', 'm').exec(c); if (!m) return null; const rest = c.slice(m.index + m[0].length); const t = /^[rR]?("""|''')([\s\S]*?)\1/.exec(rest); if (t) return { text: t[2], tail: rest.slice(t[0].length).split('\n')[0].trim() }; if (/^[(\[]/.test(rest)) { let d = 0, i = 0; for (; i < rest.length; i++) { const ch = rest[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') { d--; if (d === 0) break; } } if (d === 0) return { line: rest.slice(0, i + 1).replace(/#[^\n]*/g, '').replace(/\s+/g, ' ').trim(), after: rest.slice(i + 1).split('\n')[0].trim() }; } return { line: rest.split('\n')[0].trim() }; };
         if (/^[A-Za-z_]\w*$/.test(second) && second !== 'customer') { const a2 = assigned(second); if (a2 && a2.line) second = a2.line; }
-        let sqlText = null, fmt = /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(flat);
+        let sqlText = null, fmt = litRun(first) === null && /execute\s*\(\s*f["']|execute\s*\([^)]*\.format\(|execute\s*\(\s*["'][^"']*["']\s*%|execute\s*\(\s*["'][^"']*["']\s*\+/.test(flat);
         if (/^[A-Za-z_]\w*$/.test(first)) {
           const a1 = assigned(first);
+          const joined = !a1 ? null : a1.text === undefined ? litRun(((a1.line || '') + ' ' + (a1.after || '')).trim()) : (/^\+/.test(a1.tail) && litRun(a1.tail.slice(1)) !== null ? a1.text + litRun(a1.tail.slice(1)) : null);
+          if (joined !== null) sqlText = joined;
+          else {
           if (a1 && a1.text !== undefined) { if (/^(?:%|\+|\.format)/.test(a1.tail)) fmt = true; else sqlText = a1.text; }
           const asg = a1 && a1.text === undefined ? new RegExp('^\\s*' + first + '\\s*=\\s*(.+)$', 'm').exec(c) : null;
           if (asg && /^(?:f["']|["'][^"']*["']\s*(?:%|\+|\.format)|.*\.format\()/.test(asg[1].trim())) fmt = true;
@@ -636,7 +640,9 @@ with psycopg.connect(conninfo) as conn:
             if (parts) sqlText = parts[1].match(/"[^"]*"|'[^']*'/g).map(x => x.slice(1, -1)).join('');
             else if (/\bf["']|["']\s*(?:%|\+)|\.format\s*\(/.test(a1.line)) fmt = true;
           }
+          }
         } else if (lit(first) !== null) sqlText = lit(first);
+        else if (litRun(first) !== null) sqlText = litRun(first);
         if (fmt) T.bad('This builds the SQL by formatting the value into it, which invites injection.', /execute|=\s*f["']/);
         let paramOk = false, sqlOk = false;
         if ((sqlText === null || !second) && !fmt) T.bad('Call execute with the SQL string and a second argument holding the values.', /execute/);
