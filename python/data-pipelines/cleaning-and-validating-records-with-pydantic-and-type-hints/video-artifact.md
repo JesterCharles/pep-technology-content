@@ -27,9 +27,6 @@ alternates:
   - title: Pydantic is Awesome in Python (Indently)
     url: https://www.youtube.com/watch?v=lQIV_u8_P3Q
     reason: "10:31 (631 s). field_validator with mode before, then Annotated validators, per its captions (o3). Its remark that Pydantic did not yet support Python 3.14 (3:10) was out of date by its publish date: Pydantic 2.12 (2025-10-07) added initial Python 3.14 support, and the course uses Pydantic 2.14 on CPython 3.14"
-  - title: How to Handle ValidationError in Pydantic (Yash Jain)
-    url: https://www.youtube.com/watch?v=SIC-huNwsf8
-    reason: "10:39 (639 s). What ValidationError is, reading its messages and catching it with try/except, per its description (o2); auto-generated caption tracks in English, Hindi and Bengali; captions not reviewed"
 rejected:
   - title: "Python Pydantic Tutorial: Complete Data Validation Course (Used by FastAPI) (Corey Schafer)"
     url: https://www.youtube.com/watch?v=M81pfi64eeM
@@ -37,6 +34,9 @@ rejected:
   - title: Pydantic Tutorial • Solving Python's Biggest Problem (pixegami)
     url: https://www.youtube.com/watch?v=XIdQ6gO3Anc
     reason: "11:07 (667 s), but per its captions it teaches Pydantic 1 names (the validator decorator, .json(), .dict() and parse_raw) that Pydantic 2 replaced"
+  - title: How to Handle ValidationError in Pydantic (Yash Jain)
+    url: https://www.youtube.com/watch?v=SIC-huNwsf8
+    reason: "10:39 (639 s). On topic for o2 per its description, but its default transcript on 2026-12-01 was Hindi, so the narration is Hindi; its English audio track is automatically generated"
 ---
 
 # Video: Data Validation in Python With Pydantic
@@ -66,9 +66,8 @@ It matches most of objective o1 (not optional fields), and parts of o2 and o3.
 
 - PyCharm, a JetBrains IDE, "Why Your Python App Needs Pydantic Validation (with Laís Carvalho)", https://www.youtube.com/watch?v=lJHI_4sAewA, 3:18 (198 s). It covers validation aliases, field constraints and a field validator (o1, o3). Its title was still changing on 2026-12-01, so use the link. It also promotes PyCharm features.
 - Indently, "Pydantic is Awesome in Python", https://www.youtube.com/watch?v=lQIV_u8_P3Q, 10:31 (631 s). It covers field validators and `Annotated` validators (o3).
-- Yash Jain, "How to Handle ValidationError in Pydantic", https://www.youtube.com/watch?v=SIC-huNwsf8, 10:39 (639 s). Per its description it shows catching and reading `ValidationError` (o2); its captions were not reviewed.
-
 ## Rejected
 
 - Corey Schafer, "Python Pydantic Tutorial: Complete Data Validation Course (Used by FastAPI)", https://www.youtube.com/watch?v=M81pfi64eeM: the workbook's pick, but 89:25 exceeds the 14-minute budget.
 - pixegami, "Pydantic Tutorial • Solving Python's Biggest Problem", https://www.youtube.com/watch?v=XIdQ6gO3Anc: it teaches Pydantic 1 method names.
+- Yash Jain, "How to Handle ValidationError in Pydantic", https://www.youtube.com/watch?v=SIC-huNwsf8: on topic for o2, but it is narrated in Hindi; the English audio is an automatic dub.

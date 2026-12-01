@@ -26,7 +26,10 @@ alternates:
   - title: "SQL Injection Prevention: Security Simplified (Vickie Li Dev)"
     url: https://www.youtube.com/watch?v=WONbg6ZjiXk
     reason: "9:44 (584 s). Why parameterized queries prevent SQL injection, per its title (o2); not specific to Python; captions not reviewed"
-rejected: []
+rejected:
+  - title: "Pydantic & Psycopg: Clean & Fast PostgreSQL in Python (Learn Python With Dan)"
+    url: https://www.youtube.com/watch?v=WfLC0rH1FIU
+    reason: "11:44 (704 s). The same channel's follow-up: Pydantic models and CRUD with psycopg, per its chapters and description, which name none of the three gaps (connection string from the environment, SQL injection, commit and rollback); captions not reviewed"
 ---
 
 # Video: Connecting Python to PostgreSQL: A Beginner's Guide with Psycopg & PyCharm
@@ -57,4 +60,4 @@ It matches parts of objectives o1, o2 and o3.
 
 ## Rejected
 
-- None. The workbook's pick is kept.
+- Learn Python With Dan, "Pydantic & Psycopg: Clean & Fast PostgreSQL in Python", https://www.youtube.com/watch?v=WfLC0rH1FIU: 11:44, the same channel's follow-up on Pydantic models and CRUD, but per its chapters and description it covers none of the three gaps.
