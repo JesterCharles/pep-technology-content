@@ -337,6 +337,59 @@ Learner testing (2026-12-01) found pages that open with a question buried in a s
 - **Guess.** A plain question with its option rows and one check button, before the teaching it previews. No task steps, checklist, Skip button, simulator panel, success box or confidence row, and no wording that calls it unscored or optional: the learner just answers or moves on, and Continue stays available either way. Feedback follows [Assessment](#assessment-options-and-feedback). [A]
 - **One list instead of two.** A task keeps its one-sentence **Your task** lead line. Directly under it, inside `data-pep-task`, one checklist (`data-pep-activity-checks` holding a single `ul` or `ol`, no heading) is both the steps and the success check. Each item shows its own state as the learner completes it: an unticked box and "To do", then the accent check icon and "Done", never colour alone, and never status green, because done is not the same as correct. Leave out mechanics the interface already makes obvious ("type X and press Enter", "Press Continue"). There is no separate **What success looks like** region and no other numbered list in the task; the reading column ends with the On the job card. [A]
 - **Say it once.** No sentence restates what a visible control, label or the checklist already says: no "Use the buttons below to…", no feedback line describing what the options now show, no task paragraph that repeats the checklist. [A]
+- **Compact topic bar.** At desktop width the topic bar is one line: the title takes the free space, then a progress block whose pills (`.pep-progress` segments) sit stacked above the "N activities · about M min" text, then the compact **Topic objectives** control, whose open body is anchored to the right. Below 640 px the bar wraps with the title on its own line, and the open body sits inline. Nothing scrolls sideways at 320 or 390 px. The text comes first in source order, so screen readers read it; the pills are `aria-hidden` and the text is their equivalent. The objectives stay a native disclosure that works by keyboard, touch and screen reader, and print in full. The lesson path and its rows (`data-pep-path`) are unchanged. [A]
+
+Wide frame (≥640 px):
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ Topic (h1)                       ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱      [ⓘ Topic objectives ▾]  │
+│                                  5 activities · about 13 min                           │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Narrow frame (<640 px):
+
+```text
+┌──────────────────────────────────┐
+│ Topic (h1)                       │
+│ ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱         │
+│ 5 activities · about 13 min      │
+│ [ⓘ Topic objectives ▾]           │
+└──────────────────────────────────┘
+```
+
+```html
+<header class="pep-topicbar">
+  <h1>Topic name</h1>
+  <div class="pep-topicbar__progress" data-pep-progress>
+    <span>5 activities · about 13 min</span>
+    <span class="pep-progress" aria-hidden="true"><span class="is-done"></span><span class="is-current"></span><span></span><span></span><span></span></span>
+  </div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body">Topic objectives</summary>
+      <div id="pep-objectives-body"><ul><li>Explain the topic outcome.</li></ul></div>
+    </details>
+  </div>
+</header>
+```
+
+```css
+/* Added after the topic-bar and progress recipes, for context-first pages. */
+[data-pep-flow="context-first"] .pep-topicbar { flex-wrap: nowrap; }
+[data-pep-flow="context-first"] .pep-topicbar h1 { flex: 1 1 auto; min-width: 0; }
+[data-pep-flow="context-first"] .pep-topicbar__progress { display: flex; flex: 0 0 auto; flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+[data-pep-flow="context-first"] .pep-topicbar__progress .pep-progress { width: 100%; }
+[data-pep-flow="context-first"] .pep-topicbar__actions { flex: 0 0 auto; }
+@media (min-width: 640px) {
+  [data-pep-flow="context-first"] .pep-objectives[open] > div { position: absolute; right: 0; left: auto; z-index: 2; width: 360px; }
+}
+@media (max-width: 639px) {
+  [data-pep-flow="context-first"] .pep-topicbar { flex-wrap: wrap; }
+  [data-pep-flow="context-first"] .pep-topicbar h1 { flex-basis: 100%; }
+}
+```
 
 Gate changes for the context-first flow (T08 and the QA harness):
 
@@ -345,6 +398,7 @@ Gate changes for the context-first flow (T08 and the QA harness):
 - A guess activity owns one `[data-interaction]` question with at least two radio options of one group, at most one button besides navigation, and no steps, checklist, hint, text field or select.
 - A task activity owns one visible checklist inside its task with at least one non-empty list item, and no other `ol` in the task outside hints. This replaces the labelled activity-check region and its placement rules on these pages; the **Your task** heading rule still applies.
 - The harness checks the rendered context text, guess question or task checklist for the current activity, and does not require an activity-check heading or surface on these pages.
+- The compact topic bar needs no gate change: the objectives disclosure stays inside `.pep-topicbar` with an accepted label, and the 320/390 px no-overflow checks still apply.
 
 ## Colors
 
