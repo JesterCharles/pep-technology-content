@@ -12,7 +12,7 @@ covers:
   - "Trade-offs in cost, performance and compliance, and why ELT needs governance because raw data lands first (4:24 to 5:36)"
   - TETL, a light transform at the source before extraction, and choosing a strategy (5:36 to 6:51)
 gaps:
-  - "o1: covered: the ETL and ELT difference and why to transform after loading; this course's reason, transforming inside PostgreSQL, is not mentioned"
+  - "o1: the ETL and ELT difference and why to transform after loading are covered; why this pipeline transforms inside PostgreSQL is not mentioned"
   - "o2: INSERT ... SELECT, CREATE TABLE AS and common table expressions are not shown"
   - "o3: running the transform from Python in one transaction is not covered"
 cautions:
@@ -44,11 +44,11 @@ Per its chapters and captions, an IBM presenter compares two ways to move and cl
 - The trade-offs: ETL can save warehouse compute and helps compliance, while ELT is fast to load but needs governance and quality checks because raw data lands first (4:24).
 - TETL adds a light transform at the source before extraction (5:36).
 
-It matches objective o1.
+It matches most of objective o1.
 
 ## Gaps against the objectives
 
-- o1: covered; transforming inside PostgreSQL, as this course does, is not mentioned.
+- o1: the ETL and ELT difference is covered; why this pipeline transforms inside PostgreSQL is not mentioned.
 - o2: `INSERT ... SELECT`, `CREATE TABLE AS` and common table expressions are not shown.
 - o3: running the transform from Python in one transaction is not covered.
 

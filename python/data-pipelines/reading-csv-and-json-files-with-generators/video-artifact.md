@@ -25,14 +25,14 @@ alternates:
     reason: "8:02 (482 s). Includes a generator that reads a text file line by line (o2). Per its captions it opens the file without an explicit encoding and calls a function that returns a list an iterator, which is imprecise"
   - title: Generators are Awesome in Python (Indently)
     url: https://www.youtube.com/watch?v=uVX4yWJpKgg
-    reason: "9:07 (547 s). Generator state, return values and send(), per its chapters (o2); captions not reviewed"
+    reason: "9:07 (547 s). Basic generator mechanics per its chapters (first half of o2), then return values and send(), which go beyond this topic; captions not reviewed"
   - title: "Python Tutorial: Generators - How to use them and the benefits you receive (Corey Schafer)"
     url: https://www.youtube.com/watch?v=bD05uGo_sVI
     reason: "11:14 (674 s). Converting a list-building function into a generator and its memory benefits, per its chapters (o2); published 2015; captions not reviewed"
 rejected:
   - title: Python Generators Explained (Tech With Tim)
     url: https://www.youtube.com/watch?v=u3T7hmLthUU
-    reason: "The workbook's pick. 28:36 (1716 s) exceeds the 14-minute topic budget; its 19:22 to 26:58 segment cannot be linked on its own"
+    reason: "The workbook's pick (segment 19:22 to 26:58). The whole video runs 28:36 (1716 s), over the 14-minute budget that T17 applies to the full runtime"
 ---
 
 # Video: Generator functions in Python
@@ -50,7 +50,7 @@ Per its chapters and captions, the video compares a regular function with a gene
 - In a `for` loop the generator's body runs between loop iterations, one item at a time (2:00).
 - A generator object can be looped over only once; a second loop gets nothing (3:08).
 
-It matches objective o2 and the second-iteration part of o3.
+It matches the first half of objective o2 (writing a generator) and the second-iteration part of o3.
 
 ## Gaps against the objectives
 
@@ -61,7 +61,7 @@ It matches objective o2 and the second-iteration part of o3.
 ## Alternates
 
 - Bro Code, "Learn Python generators in 8 minutes! 🚰", https://www.youtube.com/watch?v=G1lJeEIl05o, 8:02 (482 s). It includes a generator that reads a file line by line (o2).
-- Indently, "Generators are Awesome in Python", https://www.youtube.com/watch?v=uVX4yWJpKgg, 9:07 (547 s). It covers generator state, return values and `send()` (o2).
+- Indently, "Generators are Awesome in Python", https://www.youtube.com/watch?v=uVX4yWJpKgg, 9:07 (547 s). It covers basic generator mechanics (o2), then return values and `send()`, which this topic does not teach.
 - Corey Schafer, "Python Tutorial: Generators - How to use them and the benefits you receive", https://www.youtube.com/watch?v=bD05uGo_sVI, 11:14 (674 s). It covers a generator's memory benefits (o2).
 
 ## Rejected

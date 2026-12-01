@@ -40,7 +40,7 @@ Per its description and captions, the video removes duplicate rows from a small 
 - Selecting only first name and age returns two identical rows for two different dogs (0:19).
 - `SELECT DISTINCT` compares whole rows and drops repeats (0:47).
 - `GROUP BY` collapses duplicates too, and `COUNT` shows how many rows each group held (1:01).
-- PostgreSQL's `DISTINCT ON` keeps one row for each first name while still returning other columns, unlike plain `DISTINCT` (1:24).
+- PostgreSQL's `DISTINCT ON` keeps one row for each first name while still returning other columns, unlike plain `DISTINCT` (1:24). Without `ORDER BY`, PostgreSQL keeps an unpredictable row from each group; the course page adds `ORDER BY` so the latest record wins.
 
 It matches part of objective o2.
 

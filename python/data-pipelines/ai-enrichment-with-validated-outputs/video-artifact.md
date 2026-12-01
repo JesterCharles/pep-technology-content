@@ -30,10 +30,13 @@ alternates:
 rejected:
   - title: Pydantic Crash Course - Build Reliable Python & AI Applications (Dave Ebbelaar)
     url: https://www.youtube.com/watch?v=PkQIREapb9o
-    reason: "The workbook's pick. 82:22 (4942 s) exceeds the 13-minute topic budget; its 70:17 to 80:18 segment cannot be linked on its own"
+    reason: "The workbook's pick (segment 70:17 to 80:18). The whole video runs 82:22 (4942 s), over the 13-minute budget that T17 applies to the full runtime"
   - title: "Taming LLMs with Pydantic Parsing, Validating, and Guarding output — Manish Sinha (PyBay 2025) (SF Python)"
     url: https://www.youtube.com/watch?v=eIy2aBPIg2g
     reason: "11:50 (710 s). Per its captions it is mostly Pydantic basics, Pydantic AI's Agent class and a company use case; it shows no retry or reject path (o2)"
+  - title: "Claude Structured Output Validation: Pydantic, Zod and Retry With the Error (CCAR-F) (Software Engineering Unpacked)"
+    url: https://www.youtube.com/watch?v=7OF3t2XuZ-o
+    reason: "4:11 (251 s). A close fit for o1 and o2 per its chapters (captions not reviewed), but its watch page carried YouTube's altered or synthetic content label on 2026-12-01"
 ---
 
 # Video: Validate and Retry LLM Output with Pydantic: The Loop That Fixes Bad JSON (AI Engineering #2)
@@ -68,3 +71,4 @@ It matches objectives o1 and o2.
 
 - Dave Ebbelaar, "Pydantic Crash Course - Build Reliable Python & AI Applications", https://www.youtube.com/watch?v=PkQIREapb9o: the workbook's pick, but 82:22 exceeds the 13-minute budget.
 - SF Python, "Taming LLMs with Pydantic Parsing, Validating, and Guarding output" (PyBay 2025), https://www.youtube.com/watch?v=eIy2aBPIg2g: 11:50, but it shows no retry or reject path.
+- Software Engineering Unpacked, "Claude Structured Output Validation: Pydantic, Zod and Retry With the Error (CCAR-F)", https://www.youtube.com/watch?v=7OF3t2XuZ-o: 4:11 and a close fit for o1 and o2 per its chapters, but YouTube labels it as altered or synthetic content.

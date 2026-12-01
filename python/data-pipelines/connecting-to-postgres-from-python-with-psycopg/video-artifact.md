@@ -8,7 +8,7 @@ checkedAt: 2026-12-01
 covers:
   - "What PostgreSQL and psycopg are, and that the video uses psycopg 3 rather than an ORM (0:00 to 2:59)"
   - "Setting up the project, then a PostgreSQL data source, schema and users table in PyCharm's database tools (2:59 to 7:09)"
-  - SQL templates with placeholders that psycopg fills in with values, tried first inside PyCharm (7:09 to 8:55)
+  - SQL templates with placeholders, run first inside PyCharm, which asks for the values (7:09 to 8:55)
   - "Python code: connect with host, port and database name, manage the connection and the cursor with with blocks, insert a user, then select it back (8:55 to 10:31)"
 gaps:
   - "o1: connecting with psycopg is covered, but the connection settings are passed as separate arguments in the code, not read from an environment variable"
@@ -19,11 +19,10 @@ cautions:
   - The local database in the demo uses no password. The course page asks you to read the connection string from an environment variable instead of writing it in the code
   - "The narrator pronounces psycopg as \"psycho-P-G\"; the package is psycopg (version 3), not psycopg2"
   - "Published 2024-04-03; the course targets psycopg 3.3 and PostgreSQL 18, and the calls shown are unchanged there"
+  - "The video says the with block closes the connection. In psycopg 3, leaving the connection block also commits on success and rolls back on an exception; the course page teaches this (o3)"
+  - "The narrator calls the placeholders markers where psycopg inserts values. psycopg 3 sends the values to the server separately from the SQL text, which is why placeholders prevent SQL injection; the course page explains this (o2)"
   - Fit was judged from the video's chapters, description and auto-generated captions; the video was not watched end to end
 alternates:
-  - title: "Pydantic & Psycopg: Clean & Fast PostgreSQL in Python (Learn Python With Dan)"
-    url: https://www.youtube.com/watch?v=WfLC0rH1FIU
-    reason: "11:44 (704 s). The same channel's follow-up, combining psycopg with Pydantic models per its title; captions not reviewed"
   - title: "SQL Injection Prevention: Security Simplified (Vickie Li Dev)"
     url: https://www.youtube.com/watch?v=WONbg6ZjiXk
     reason: "9:44 (584 s). Why parameterized queries prevent SQL injection, per its title (o2); not specific to Python; captions not reviewed"
@@ -41,7 +40,7 @@ Per its chapters and captions, the video connects a Python project to a local Po
 
 - What PostgreSQL is, and why psycopg works closer to SQL than an ORM. It says the tutorial uses psycopg 3 (0:00).
 - Creating a data source, a `demo` schema and a `users` table with PyCharm's database tools (2:59).
-- SQL templates with placeholders that psycopg fills in with values, tried first inside PyCharm (7:09).
+- SQL templates with placeholders, run first inside PyCharm, which asks for the values (7:09).
 - The Python code. It connects with host, port and database name, and uses `with` blocks for the connection and the cursor, which close them even when an error occurs. It inserts a user and reads it back (8:55).
 
 It matches parts of objectives o1, o2 and o3.
@@ -54,7 +53,6 @@ It matches parts of objectives o1, o2 and o3.
 
 ## Alternates
 
-- Learn Python With Dan, "Pydantic & Psycopg: Clean & Fast PostgreSQL in Python", https://www.youtube.com/watch?v=WfLC0rH1FIU, 11:44 (704 s). It is the same channel's follow-up.
 - Vickie Li Dev, "SQL Injection Prevention: Security Simplified", https://www.youtube.com/watch?v=WONbg6ZjiXk, 9:44 (584 s). It explains why parameterized queries prevent SQL injection (o2).
 
 ## Rejected
