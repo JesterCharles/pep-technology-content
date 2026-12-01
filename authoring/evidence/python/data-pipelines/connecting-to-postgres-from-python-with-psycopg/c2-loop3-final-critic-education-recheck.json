@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "kestrel-rechecker (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+  "artifactHashes": {
+    "artifact.html": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+    "artifact.md": "c1287894f1d15e7d7c67f61a39210686512e7113f01a66fb1eb9d30d0a4d698f",
+    "artifact.gift": "f61c7a862b769009406367b3ac2ec8287c84940b9ae335eaac370b5a68f8a840"
+  },
+  "findings": [
+    {
+      "id": "C2L3F-EDU-PSY-01",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run: the returned `why` (\"The lookup does not match the safe shape yet; see Problems.\") on the new 'limit' route for the values argument (line 648)"
+      },
+      "claim": "Contract section 5 rule 2 / practice-feedback-policy 1.1, learner-text truth on a route this correction adds: a values argument that mentions customer in a form the checker cannot read, such as `(str(customer),)` or `tuple((customer,))`, now gets a 'limit' problem and the \"Not supported\" verdict (good), but the feedback body still opens with the generic mismatch reason. On a byte-exact copy of 282557fb's artifact.html (sha256 08e81fa5...), reached Activity 3 through the page (correct option and Check answer, then Next activity, on Activities 1 and 2), filled #a3-code, pressed Run: Problems \"Not supported line 7: This practice editor cannot read that form of the values argument. Pass (customer,) as the example does.\", verdict \"Not supported in this editor.\", status \"Not supported here: rewrite it in the form the example uses.\", feedback \"Not supported in this editor. The lookup does not match the safe shape yet; see Problems. This editor checks only the forms listed under it, so valid code in another form may not be recognised here; that does not make it wrong. You have one more try.\" \"does not match the safe shape yet\" tells a learner whose query is parameterised and safe that it is not safe, then the next sentence says it is not wrong. Low: the forms are rare, the verdict and the Problems line (\"This practice editor cannot read that form of the values argument. Pass (customer,) as the example does.\") are honest, and the same generic why exists on other pages.",
+      "evidence": [],
+      "recommendation": "When every non-hint problem has kind 'limit', return a neutral why, for example \"This practice editor could not read one part of the lookup; see Problems.\" No other change.",
+      "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769"
+    },
+    {
+      "id": "C2L3F-EDU-PSY-02",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run: the parenthesised-literal branch added by e9689935 (`if (sqlText === null && !fmt && a1 && a1.line && /^\\(/.test(a1.line))`, line 633) and `assigned()`, which drops the text after the closing bracket"
+      },
+      "claim": "workflow.md section 2.3 / contract section 5 rule 3, regression introduced by the loop-3 correction on the reviewed bytes (08e81fa5..., HEAD 282557fb): the topic's core misconception passes when the SQL is a parenthesised literal that is then %-formatted. run() on a byte-exact copy of 282557fb's artifact.html: `sql = (\"SELECT * FROM orders WHERE customer = %s\") % customer` then `cur.execute(sql, (customer,))` and `return cur.fetchall()` gives pass true with no problems; so does the Black-style `sql = (\\n \"SELECT * FROM orders \"\\n \"WHERE customer = %s\"\\n) % (customer,)`. The new branch reads the bracket group as the SQL text and never looks at the `% customer` after it, so the value is formatted into the SQL (injection, the exact thing the activity teaches against) and the page says the lookup is safe. On a byte-exact copy of 70e78a11's artifact.html (sha256 90be4c9b..., the bytes before the correction) both forms fail with \"Call execute with the SQL string and a second argument holding the values.\", so the false pass came in with e9689935. The quoted-placeholder variant (`'%s'`) and `.format(...)` after the bracket already fail. Mid-review note: the worktree HEAD moved to c04172b0 (\"treat formatting after parenthesised SQL as injection\", artifact.html sha256 22bf416b2236e0e4...) while this review ran. On a byte-exact copy of those bytes both forms fail with \"This builds the SQL by formatting the value into it, which invites injection.\", and the must-pass set (canonical, rows variable inside and after the with block, sql variable, parenthesised joined literals, `params = customer,`, `tuple([customer])`, multi-line params tuple) still passes. I did not review c04172b0 beyond that run; it needs its own recheck.",
+      "evidence": [],
+      "recommendation": "Treat %, + or .format after the closing bracket of a parenthesised SQL assignment as formatting (c04172b0 appears to do this). Re-run the loop-3 must-pass set and these two must-fail cases on the new bytes in a recheck pinned to them.",
+      "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2-EDU-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+        "note": "Claim: `rows = cur.fetchall()` then `return rows`, and an SQL string variable passed to execute, were rejected. The correction (e9689935) also reads a parenthesised run of adjacent string literals assigned to the SQL variable, flags formatting inside such a group, accepts `customer,` and `tuple([customer])` as the values, and reports other values forms that mention customer as unsupported. Method: Playwright from the worktree node_modules, Node 22.21.0, headless Chromium, file:// URL of the final bytes, no page errors. run() on the final bytes, all PASS with no problems: canonical; rows variable then `return rows`, inside the with block and after it (`    return rows` at function level); `sql = \"...\"` then `cur.execute(sql, (customer,))`; `sql = (\\n \"SELECT id, customer FROM orders \"\\n \"WHERE customer = %s\"\\n)`; `sql = (\"...\")`; `params = (customer,)`; `params = customer,`; `tuple([customer])`; `[customer]`; a triple-quoted multi-line execute with a trailing comma; `params = (\\n customer,\\n)`. Core misconceptions still fail with true reasons: f-string in execute, `\"...'%s'\" % customer`, a parenthesised f-string group and a parenthesised `+` concatenation assigned to sql (\"This builds the SQL by formatting the value into it, which invites injection.\"); `(customer)` inline and as a params variable (\"(customer) is only parentheses. Add a trailing comma to make a one-item tuple.\"); bare `customer` (\"Pass the value as a one-item tuple holding customer.\"); hard-coded postgresql:// conninfo. New learner text \"This practice editor cannot read that form of the values argument. Pass (customer,) as the example does.\" is clear, true, shown as \"Not supported\" (not a failure), and free of grader words; the feedback body around it is filed separately as low C2L3F-EDU-PSY-01. Bytes: the worktree HEAD moved from 282557fb to c04172b0 during this review, so every psycopg result in this file comes from a byte-exact copy of 282557fb's artifact.html (sha256 08e81fa5..., the hash recorded at the start), produced with git show and loaded as a file:// page. On those bytes the core misconception passes in one new form (a parenthesised SQL literal followed by % customer), filed separately as high C2L3F-EDU-PSY-02; that is a false pass, not a false reject, so this finding about rejected correct code stays resolved. Resolved."
+      }
+    ]
+  }
+}

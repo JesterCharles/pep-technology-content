@@ -12,7 +12,7 @@
 
 Read the connection string from the environment, so it stays out of your source and differs per machine: `os.environ["DATABASE_URL"]`. Pass it to `psycopg.connect`.
 
-Then run a query with `%s` placeholders and a separate sequence of values. psycopg keeps values apart from the SQL text, so a value is never parsed as SQL. Use `%s` for every type, never put quotes around it, and pass a tuple even for one value: `(name,)`.
+Then run a query with `%s` placeholders and a separate sequence of values. psycopg keeps values apart from the SQL text, so a value is never parsed as SQL: `%s` plays the part of `?` in a JDBC `PreparedStatement`, and psycopg sends each one to the server as a numbered slot (`$1`, `$2`, ...). Use `%s` for every type, never put quotes around it, and pass a tuple even for one value: `(name,)`.
 
 ```
 conninfo = os.environ["DATABASE_URL"]
@@ -38,7 +38,7 @@ with psycopg.connect(conninfo) as conn:
 
 ### A connection block is a transaction
 
-A transaction starts with the first statement. Leaving `with psycopg.connect(...) as conn:` normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.
+Like JDBC with autocommit off, psycopg starts a transaction with the first statement. Leaving `with psycopg.connect(...) as conn:` normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.
 
 Without a `with` block you must call `conn.commit()` yourself. If you close the connection without committing, the work is lost. The cursor block only closes the cursor; it does not commit.
 
@@ -55,7 +55,7 @@ A bank teller reads a form with a printed box for the amount. Whatever you write
 
 Separate values are the printed box; a formatted string is the handwritten letter.
 
-Where to act: The SQL text box in the model.
+Where to act: The SQL text box in the simulator.
 
 Next step: Look for the customer text inside the SQL text, then switch modes and look again.
 
@@ -84,7 +84,7 @@ with psycopg.connect(conninfo) as conn:
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - psycopg 3: Basic module usage
 - psycopg 3: Passing parameters to SQL queries
@@ -99,7 +99,7 @@ Prediction: a user-supplied value containing a quote is formatted into a SQL str
 
 ### explore
 
-Model: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.
+Simulator: with an f-string, the customer text is merged into the SQL text and values sent is empty. With a %s placeholder, the SQL text stays fixed and the customer text travels separately as a value.
 
 ### mcq
 

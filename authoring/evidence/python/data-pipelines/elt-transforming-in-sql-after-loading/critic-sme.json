@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-shrike (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+  "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5",
+  "artifactHashes": {
+    "artifact.html": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5",
+    "artifact.md": "362cd5e246bdfe8e674fc50ed7961bc369206373ad20e97d987462563853ffe1",
+    "artifact.gift": "25da290f33620bb4be3de78b30d4e2f3f0cd6c412aec0125fffbd50c3fe531b8"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-ELT-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: pass condition comp[1] === '>' && Number(comp[2]) === 0; hasId check)"
+      },
+      "claim": "E7/E3 (good-enough practice checks rule 1; workflow §2.3 high): (1) 'WHERE qty::int >= 1' fails, although it is equivalent to '> 0' for integers. Problems reads 'No problems found.' and Output shows exactly the expected orders_clean (ids 1 and 3, cleaned emails). The verdict is still 'Try again. The result does not match the checks yet; compare Output with them.', then 'Not finished...' with grade 0 after the second run (rendered at 570 px). (2) 'SELECT id::int AS id, ...' -> 'Error line 2: Output the id column.', a false reason. A learner may cast id too, because Output labels staging '(all text)'. The feedback says 'This editor checks only the forms it lists', but with JavaScript on the supported-forms sentence exists only inside <noscript>, so the learner sees no list. Variants tried: PASS: reference; LOWER/TRIM with CAST(qty AS INTEGER) in SELECT and WHERE; trim(lower(email)) with ::integer; everything on one line with 'qty::int>0'. Honest 'Not supported' (uncommon, acceptable): '0 < qty::int'; '::bigint'. FAIL as expected (core misconception caught): 'WHERE qty > 0' without a cast ('qty is text in staging, so PostgreSQL would reject comparing it with a number'). FAIL wrongly: (1) and (2). 'WHERE email IS NOT NULL AND qty::int > 0' is reported Not supported, but it is not equivalent to the ticket, so it is not counted.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/datatype-numeric.html",
+          "section": "8.1.1 Integer Types",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "03185b62d31d0df1521977ab5fafe6a7e70a860cb801b66b3a8e7e29a1196127"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-select.html",
+          "section": "SELECT: WHERE Clause",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "b835df5c6ec731754c8025972624d54dbd0c21a21635b6c9bfeead2698741ff8"
+        }
+      ],
+      "recommendation": "Pass when the simulated result equals the expected rows (a behaviour probe) instead of requiring the literal '> 0', or at least accept '>= 1'; accept 'id::int AS id' and 'CAST(id AS int) AS id' as the id column; show the supported-forms sentence visibly.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    },
+    {
+      "id": "C2-SME-ELT-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/elt-transforming-in-sql-after-loading/artifact.html",
+        "selector": "#activity-3 .pep-teach first paragraph"
+      },
+      "claim": "Technical wording: 'WITH name AS (SELECT ...) names a temporary result the next statement can read' suggests that the CTE outlives its statement and that the next statement sent can read it. A CTE exists only for the one statement it is attached to; the GIFT 'o2 cte' item already says so correctly ('It exists only for that one statement').",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/queries-with.html",
+          "section": "7.8 WITH Queries (Common Table Expressions)",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "7d7581f0d3b41cd97d4d1eb92fcb4fb65eb795c4ccc58ff2d01328a68bdc3156"
+        }
+      ],
+      "recommendation": "Reword to 'names a temporary result that the rest of this statement can read'.",
+      "reviewedSha256": "29a9695a96469a4ed4655eb801f6496815a2356597fe1793ba4b9f9ddf81a6b5"
+    }
+  ]
+}

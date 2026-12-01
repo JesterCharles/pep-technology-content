@@ -16,7 +16,7 @@ This pipeline uses ELT. Raw rows sit in staging, so when the transform is wrong 
 
 ### A CTE names each cleaning step
 
-`WITH name AS (SELECT ...)` names a temporary result the next statement can read, and `INSERT INTO target SELECT ... FROM name` writes it. Staging columns are usually text: cast with `::int` and tidy with `lower(trim(x))`. `CREATE TABLE target AS SELECT ...` instead creates a new table.
+You wrote CTEs in SQL foundations; here one cleans staging rows. `WITH name AS (SELECT ...)` names a temporary result that the rest of this statement can read, and `INSERT INTO target SELECT ... FROM name` writes it. Staging columns are usually text: cast with `::int` and tidy with `lower(trim(x))`. `CREATE TABLE target AS SELECT ...` instead creates a new table.
 
 ```
 WITH cleaned AS (
@@ -28,11 +28,20 @@ INSERT INTO users_clean (id, city)
 SELECT id, city FROM cleaned;
 ```
 
+Your task cleans these three `staging_orders` rows. Every column is text; the quotes show the spaces.
+
+```
+id | email          | qty
+1  | '  ADA@X.ORG ' | '2'
+2  | 'grace@x.org'  | '0'
+3  | 'Linus@X.org'  | '5'
+```
+
 ### Run the whole transform as one transaction
 
 A rebuild often has two steps: clear the target, then fill it. Run them in one `with psycopg.connect(...)` block so readers never see a half-built table. A failure rolls back both, leaving the old rows.
 
-In autocommit mode each statement commits alone, so a failure in step two leaves the target empty.
+In autocommit mode, the same switch as JDBC's `setAutoCommit(true)`, each statement commits alone, so a failure in step two leaves the target empty.
 
 ```
 with psycopg.connect(conninfo) as conn:
@@ -49,7 +58,7 @@ with psycopg.connect(conninfo) as conn:
 
 ## Cheat sheet
 
-Where to act: The Must rerun line in the model.
+Where to act: The Must rerun line in the simulator.
 
 Next step: Press Find a transform bug under each style and compare how far back each must go.
 
@@ -85,7 +94,7 @@ CREATE TABLE report AS SELECT ...;   -- builds a new table
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - PostgreSQL: WITH queries (common table expressions)
 - PostgreSQL: CREATE TABLE AS
@@ -100,7 +109,7 @@ Prediction: Python executes an INSERT ... SELECT over a large staging table. Dec
 
 ### explore
 
-Model: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.
+Simulator: under ETL, a transform bug means extracting from the source again because only transformed rows were kept. Under ELT, raw rows stay in staging, so fixing a transform bug means rerunning only the SQL.
 
 ### mcq
 
@@ -112,7 +121,7 @@ Coding task: write a common table expression that cleans staging rows and insert
 
 ### explore
 
-Model: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.
+Simulator: orders_clean starts with 3 rows and the rebuild produces 5. With one transaction and a failing step 2, 3 rows remain. With autocommit and a failing step 2, 0 rows remain. Without failure, 5 rows remain in either case.
 
 ### mcq
 

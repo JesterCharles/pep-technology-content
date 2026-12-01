@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "psy-education (independent education critic, Claude subagent, fresh context, read-only on the worktree; loop-4 recheck of 5bd972c8)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802",
+  "artifactHashes": {
+    "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html": "a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802"
+  },
+  "findings": [
+    {
+      "id": "C2L4-EDU-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run: the loop-4 gate `fmt = litRun(first) === null && /execute\\s*\\(\\s*f[\"']|execute\\s*\\([^)]*\\.format\\(|...\\s*%|...\\s*\\+/.test(flat)`"
+      },
+      "claim": "workflow.md 2.3 ('the core misconception passing is high') and contract section 5 rule 3, regression introduced by 5bd972c8. Before loop 4 the whole-code formatting scan over `flat` caught a formatted execute anywhere in the function. The new `litRun(first) === null &&` gate turns that scan off whenever the FIRST execute's first argument is a plain literal or a run of plain literals, including the canonical single literal. So a function whose first execute is safe and whose later execute formats the value into the SQL now passes. Precondition: two execute calls, the safe one first. Method: byte-exact copies from `git show 5bd972c8:<path>` (sha256 a8abaa18...) and `git show 5bd972c8^:<path>` (sha256 c4484465...), loaded as file:// pages in headless Chromium (Playwright from the worktree node_modules, Node 22.21.0), with window.PEP_SPEC.activities[2].run(code); no page errors. Each of these is a safe `cur.execute(\"SELECT id FROM orders WHERE customer = %s\", (customer,))` (or the adjacent-literal form) followed by a second execute, then `return cur.fetchall()`. All FAIL on the parent with \"This builds the SQL by formatting the value into it, which invites injection.\" All PASS with no problems on 5bd972c8: the second execute as an f-string; as `\"... '%s'\" % customer`; as bare `\"... = %s\" % customer`; as `\"... '{}'\".format(customer)`; as `\"... = \" + customer`. Driving the editor UI (set #a3-code, click #a3-run) on the f-string case shows Problems \"No problems found.\", status \"Passed: the practice checks match.\", feedback \"Correct. The connection string stays out of your code and hostile text stays a value.\" Output then traces the hostile name as \"SQL: unchanged ... returns []\". CPython 3.14.0 (-I) parses the function. A stand-in cursor shows that what the function returns comes from the last execute, here the formatted SQL \"... customer = 'x'; DROP TABLE orders; --'\". So the page tells the learner that injection-prone code is safe and that hostile text stays a value. Bounds: the reverse order (formatted execute first) still FAILs. A first argument that is a variable (`sql = \"...\"` then `cur.execute(sql, ...)`) followed by an f-string execute still FAILs. A safe execute followed by `sql = f\"...\"` then `cur.execute(sql)` passes on both byte sets, so it predates this diff and is not part of this finding. How common this is: two execute calls are uncommon in this one-query task. A learner who keeps an earlier formatted attempt under a new safe line will write it, though, and the code is the taught misconception itself, not another wrong variant.",
+      "evidence": [],
+      "recommendation": "Scope the exemption to what it was for. Apply the litRun guard only to the literal `+` alternative of the regex for the first execute's own argument, or run the formatting scan on every execute call's first argument rather than switching the whole-code scan off. Re-run the must-pass set (canonical, rows variable, sql variable, the adjacent and + literal runs) and these must-fail cases: a safe execute followed by an f-string, %, .format or + execute.",
+      "reviewedSha256": "a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2-EDU-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802",
+        "note": "Claim (high): correct code written the way the page teaches it (rows = cur.fetchall() then return rows, or an SQL string variable) was rejected with a false reason. Method: byte-exact copies from `git show 5bd972c8:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html` (sha256 a8abaa18...) and from 5bd972c8^ (sha256 c4484465...), loaded as file:// pages in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0); window.PEP_SPEC.activities[2].run(code); no page errors. PASS with no problems on the new bytes: the canonical form; rows = cur.fetchall() then return rows, inside the with block and after it; the worked example copied as written (conninfo variable, rows, return rows); the sql string variable; os.environ.get with single quotes, a query variable and a result variable; the parenthesised and triple-quoted sql variable forms; Black-layout execute; params = customer,. Loop 4 widens the correct forms. These failed on the parent with \"Call execute with the SQL string...\" or with the injection reason, and now PASS: adjacent literals inline (one line, multi-line, parenthesised); \"...\" + \"...\" inline, assigned and parenthesised; a parenthesised run + \" ORDER BY id\"; a triple-quoted literal + \" ORDER BY id\"; a u-prefixed literal. CPython 3.14.0 (-I) confirms that the adjacent, + and u forms equal the canonical SQL string. In the UI the adjacent-literal case shows \"Passed: the practice checks match.\" and the trace. Must-fail cases keep their true reasons: (customer) without a comma, and a hard-coded postgresql:// conninfo. The new false pass with two execute calls is filed separately as C2L4-EDU-PSY-01. It is a false pass, not a false reject, so this item stays resolved. Resolved."
+      },
+      {
+        "findingId": "C2L3F-EDU-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802",
+        "note": "Claim (high): a parenthesised SQL literal followed by % customer passed. Method: same pinned copies (git show 5bd972c8:<path>, sha256 a8abaa18..., and 5bd972c8^, sha256 c4484465...), Playwright headless Chromium on file://, window.PEP_SPEC.activities[2].run(code), no page errors. Each of these FAILs on the new bytes, identically to the parent, with the single reason \"This builds the SQL by formatting the value into it, which invites injection.\": `sql = (\"SELECT * FROM orders WHERE customer = %s\") % customer`; the same with `% (customer,)`; with no space (`)%customer`); the Black-style multi-line group followed by `% (customer,)` and by `% customer`; `(...).format(customer)`; `(...) + customer`; `% customer` inside the brackets; a triple-quoted literal % customer. The new litRun join path does not let these through: litRun returns null whenever anything other than literals, brackets and + follows, and the old branch still runs. A parenthesised SQL with a trailing comment containing % still PASSES. Other core-misconception forms in a single execute also fail with the injection reason on both byte sets: f-string inline (with and without a values tuple); `sql = f\"...\"`; inline % (quoted and bare); inline .format; `sql = \"...%s\" % customer`; lit + lit + customer, inline and assigned; an adjacent f-string part. Resolved. The separate two-execute false pass is C2L4-EDU-PSY-01."
+      }
+    ]
+  }
+}

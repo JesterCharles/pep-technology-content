@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-shrike (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/reading-csv-and-json-files-with-generators/artifact.html",
+  "reviewedSha256": "ffd8deef3a440722713f2b00da31bd3b8c60881801e96569989363d441fcb42a",
+  "artifactHashes": {
+    "artifact.html": "ffd8deef3a440722713f2b00da31bd3b8c60881801e96569989363d441fcb42a",
+    "artifact.md": "0e56201f947df81820f3f5fd1aed9a2fb5e4cb051c61d7669953a714bbe5d899",
+    "artifact.gift": "79312f52e824fb60c40ffc6e2c9a17f73e3ef33ce0213ae518ccfabc1fa8e75a"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-GEN-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/reading-csv-and-json-files-with-generators/artifact.html",
+        "selector": "#activity-3 [data-panel=\"output\"] (PEP_SPEC.activities[2].run, pass-branch output string)"
+      },
+      "claim": "D4/F5/E7 (simulator fidelity; html-artifact-contract §5 'no invented output'): on a passing reader the Output trace reads 'next() -> opens orders.csv' / 'next() -> yields {\"id\": \"1\", \"qty\": \"2\"}' / ... / 'next() -> file closed, StopIteration': five next() calls for three rows, with the first call yielding nothing. Real CPython (C:\\Python314\\python.exe 3.14.0, run 2026-11-30 with the same reader over a 3-row orders.csv) opens the file AND yields row 1 on the first next(), and raises StopIteration on the fourth call ('next() #1 -> {'id': '1', 'qty': '2'}' ... 'next() #4 -> StopIteration'). The invented first step contradicts this page's own Activity 2 teaching ('Each next() ... resumes the body until the next yield') and its own simulator ('json.load read all 6 records, then yielded record 1'), on the exact concept the topic teaches. Rows are also printed with JSON double quotes, not Python's dict repr.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.2.9 Yield expressions (Python 3.15.2 docs)",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "d41a28443b2dcae2b9b475c13078bbe3be69bb9f584df97801e4a1fe299e68c4"
+        }
+      ],
+      "recommendation": "Make the trace four calls: 'next() -> opens orders.csv, yields {'id': '1', 'qty': '2'}', then rows 2 and 3, then 'next() -> file closed, StopIteration'; print rows in Python dict repr (single quotes).",
+      "reviewedSha256": "ffd8deef3a440722713f2b00da31bd3b8c60881801e96569989363d441fcb42a"
+    },
+    {
+      "id": "C2-SME-GEN-02",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/reading-csv-and-json-files-with-generators/artifact.html",
+        "selector": "#activity-3 (PEP_SPEC.activities[2].run: loop/yield regexes and the \\breturn\\b rule)"
+      },
+      "claim": "E7/E3 (good-enough practice checks rule 1; workflow §2.3: correct code given a failure verdict or a false reason is at least high): correct streaming readers fail with false reasons. (1) 'reader = csv.DictReader(f)' then 'yield from reader' -> 'Error: Loop over the reader with a for statement so you yield once per row.', although 'yield from csv.DictReader(f)' passes; rendered at 570 px this shows 'Try again.' and then 'Not finished: this editor's checks did not match.' with grade 0 after the second run. (2) 'for row in csv.DictReader(f):' / 'yield dict(row)' -> 'Inside the loop, yield the loop variable on its own line.' (3) a docstring containing the word return (for example '\"\"\"Stream order rows; never return a list.\"\"\"') -> 'A return here hands back a finished value or ends the generator.' The feedback says 'This editor checks only the forms it lists', but with JavaScript on the supported-forms sentence exists only inside <noscript>, so the learner sees no list. Variants tried: PASS: reference for/yield; 'reader = csv.DictReader(f)' plus a for loop; 'yield from csv.DictReader(f)'; open(path, \"r\", encoding=..., newline=\"\"); encoding without newline (passes with a newline note). FAIL as expected (core misconception caught): 'return list(csv.DictReader(f))'; f.readlines(); the for loop outside the with block. FAIL wrongly: (1) to (3).",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.2.9 Yield expressions",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "2d1707817f328e059c947c0a61e6e2bf9b7412d4c486521fb079db2873a3b768"
+        },
+        {
+          "url": "https://docs.python.org/3/library/csv.html",
+          "section": "csv.DictReader",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "4a5a3f3e94c5ee6955f35c383322ea623e7859394471132167a9cc91a0f2abda"
+        }
+      ],
+      "recommendation": "Accept 'yield from <name>' when <name> was assigned csv.DictReader(<file var>), accept 'yield dict(<loop var>)', and apply the return rule only to code outside string literals; show the supported-forms sentence visibly near Run, not only in <noscript>.",
+      "reviewedSha256": "ffd8deef3a440722713f2b00da31bd3b8c60881801e96569989363d441fcb42a"
+    },
+    {
+      "id": "C2-SME-GEN-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/reading-csv-and-json-files-with-generators/artifact.html",
+        "selector": "#activity-3 .pep-teach ('Always name the encoding; the default depends on the machine.'); run() message 'Name the encoding in open(); the default depends on the machine.'; .pep-cheat 'open(path, newline=\"\")'; also artifact.gift '::o1 encoding::' and artifact.md"
+      },
+      "claim": "Technical claim / version behaviour: the page and GIFT say without qualification that open()'s default encoding depends on the machine (GIFT key: 'The default encoding depends on the machine, so the same file can decode differently'; distractor feedback 'open() works without it, using the platform default'). The module lab README supports Python 3.12 to 3.15, and from 3.15 (PEP 686) the default is UTF-8 unless UTF-8 Mode is disabled, so the claim is false on a supported version. Naming the encoding is still the right advice. Separately, the cheat sheet's CSV line 'open(path, newline=\"\")  # recommended for csv' omits encoding, contradicting the page's own rule.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/builtins/functions.html",
+          "section": "open(), encoding parameter (requested as /3/library/functions.html, redirected here; Python 3.15.2 docs)",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "7e1dd7414a45e6dcccc4d8f5605db65398a78133985dfbccb8d4537ed4e6d62e"
+        },
+        {
+          "url": "https://docs.python.org/3/builtins/functions.html",
+          "section": "open(), \"Changed in version 3.15\" note (PEP 686)",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "5ae9077ffa2ef4bfbc11694dea58665bf3fb41957e538ebedfe4438cb9ab2747"
+        }
+      ],
+      "recommendation": "Qualify the claim ('on Python 3.14 and earlier the default depends on the machine; naming it keeps the read the same everywhere') in the HTML, checker message, Markdown and GIFT o1 key and feedback; add encoding=\"utf-8\" to the cheat-sheet CSV line.",
+      "reviewedSha256": "ffd8deef3a440722713f2b00da31bd3b8c60881801e96569989363d441fcb42a"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "author": "c2-python module author (Claude Opus 5.5; authored the C2 re-author and correction loop; did not decide)",
+  "decidedBy": "reconciler-sanderling (independent non-author reconciler, Claude subagent, fresh context, read-only); decisions marked as earlier review were made by the decider they name and are carried over unchanged",
+  "reviewedPath": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html",
+  "reviewedSha256": "688b3c8d56016ecde5e358ea35c514de113aa939424ab964ab4034042bfea176",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-PII-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Sub-claims ruled one by one on the page's own PEP_SPEC.activities[2].run. Before: PASS canonical %s lines; FAIL f-strings with only ref and result.category / ref and type(e).__name__ (\"This logs sensitive or unbounded content...\" on both lines): accept, false reason; the f-string ban is a spelling rule not tied to the misconception (what values reach the log). FAIL message literal containing a listed word (\"could not tag record ref=%s ...\") with the same false reason: accept. FAIL the success call split over lines (\"Add a logger call in the try block\", false): accept. FAIL logging.info/logging.error with the same safe arguments (\"Use logger calls for both lines\"): accept, correct code. E5: \"The failure line should report ref and type(e).__name__.\" is placed on the except line, not the logger line: accept, point at the failure logger call. Required behaviour (guardrail c): judge what values reach the log: blank string-literal contents before the leak test, and for an f-string test only its {...} expressions; join a parenthesised call across lines before matching; accept logging. as well as logger.; if %s style is still wanted, an ungraded note only. Must pass after: canonical %s; f-strings with ref, result.category and type(e).__name__ only; message text containing \"record\" or \"prompt\"; multi-line call; logging.info/logging.error; logger.warning for the failure line. Must still fail (core misconception): logging record, prompt, e, str(e), f\"{e}\" or f\"{record}\". This critic's evidence lists logger.exception with ref and type(e).__name__ as PASS (correct); overruled under C2-SME-PII-02: the real call also writes the traceback ending with the error text, so it does not meet the activity's own check \"The error line names the error type, not the error text\", and it moves from must-pass to must-fail with a true reason. Also apply the visible supported-shape sentence ruled under C2-EDU-PYD-04: this editor's \"It checks the arguments passed to logger calls...\" sentence is noscript-only (verified with checkVisibility in the rendered DOM). Same root as C2-SME-PII-01.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PII-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified on the bytes: the simulator log says \"No sensitive field detected in this model.\" (the simulator) and the next status says \"the model cannot tag anything\" (the AI model); the Activity 2 noscript starts \"Model: a support record has...\"; Sources says \"independent review pending\". B4. Fix: simulator status \"No personal field or secret in this prompt.\"; noscript \"Simulator: a support record has...\"; drop the review-status clause. Regenerate artifact.md. Covers C2-SME-PII-04.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PII-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: the teaching says \"Secrets, such as API keys, tokens and passwords, grant access and must never be sent\" and the simulator calls api_token a secret, while the On the job decision is \"Drop a field, mask it, or replace it with a token?\", the correct Activity 2 option says \"plus a random reference token\", option D says \"Only the reference token\", its why says \"the token joins the result back\", and the teaching says \"swapping an internal key for a random token\". A beginner applying the rule just taught is steered away from the right option (B1/B3). Fix: use \"random reference\" for the pseudonym throughout (teaching paragraph, On the job decision and Use it when row, Activity 2 options A and D and their why text; the cheat sheet already says \"random reference\") and keep \"token\" only for access tokens; mirror it in artifact.gift (verified: the o2 pseudonym item says \"pseudonymizing an id with a random token\" and \"The service sees only a token\", while o1 and the logging item use token for the secret) and regenerate artifact.md. The topic.json career object carries no token wording and is unaffected; keep the On the job card's T08 structure.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PII-04",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Verified: PEP_SPEC right:true is \"a\" for Activities 1, 2 and 4, options render in source order, and 12 of 12 choice questions across the four reconciled pages answer A. The author's premise that authoring/tools/html/answer-order.mjs does this is wrong for this module: the tool loads only authoring/evidence/*/*/page-build/src/*.body.html (its --check lists 18 page-build sources, none in python/data-pipelines), so T26 does not report these pages either. Fix by hand on the page, with this end state: the input value, data-opt, visible key letter and PEP_SPEC k all follow position (A-D top to bottom); each option's text travels with its PEP_SPEC right flag and why; right:true lands on the target letter. Then update authoring/evidence/python/data-pipelines/<topic>/qa-paths.json: success and keyboard routes pick the new correct letter, and wrong-first/wrong-twice routes (which currently pick value=\"b\") must still pick a wrong option, which matters where the target is B (dedup A1, ai-enrichment A2, sensitive-data A4). The MCQ data-static-alt texts do not list options (checked), so they need no change; regenerate artifact.md (T18). Module-wide target so each letter is correct 3 times across these 12 questions: pydantic A1 C, A2 A, A4 D; dedup A1 B, A2 D, A4 A; ai-enrichment A1 D, A2 B, A4 C; sensitive-data A1 A, A2 C, A4 B (the author may use the tool's exported planner instead if it gives an equally balanced plan). Length: DESIGN.md says \"Keep option lengths comparable, so the longest option is not a cue to the answer\"; workflow gate 19 keeps length report-only because rewording needs critic review. Ruling: position is required; length is required only where the correct option is clearly the longest (measured on these bytes, listed per page), by trimming the correct option or lengthening a distractor without changing meaning or which option is right; critics recheck the wording. This page: A1 a:63 vs next 58 (near-tie, optional); A2 a:61 vs next 49 and A4 a:36 vs next 29 (correct longest): rebalance A2 and A4. Target positions A1 A, A2 C, A4 B. Same decision as C2-SME-PII-03.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-EDU-PII-05",
+      "decision": "escalate",
+      "rationale": "[C2 round 1, 2eddde72] Verified: topic.json records artifact.pdf as status \"absent\" with reason \"Deferred at first draft ... renders from artifact.md in a later module pass\", so no PDF exists today. artifact.md has no On the job card on any of the eight module pages, but artifact.md is a byte-exact derivation of artifact.html (authoring/tools/qa/md-from-html.mjs deriveMarkdown, compared with !== in authoring/tools/checks/T18-markdown-pdf.mjs), and the exporter has no category for [data-pep-where-fits] (its categories are Teaching, Model, Recap, Cheat sheet, Sources). A module branch cannot hand-edit artifact.md without failing T18, and changing the exporter is a tooling-branch change. Escalate as a tooling follow-up: md-from-html.mjs should emit the On the job card (decision, Use it when, Choose something else when, At work, In interviews) so Markdown and the future PDF keep the career framing (user standing rule 1). Not a blocker for this module loop.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.md"
+    },
+    {
+      "findingId": "C2-SME-PII-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Sub-claims ruled on the page's own run(). (1) Safe f-strings: reproduced, accept (as C2-EDU-PII-01). (2) Message literal containing \"record\"/\"prompt\": reproduced, accept. (3) e.__class__.__name__: reproduced (\"The failure line should report ref and type(e).__name__.\"); it gives the same class name (type() docs), so accept it beside type(e).__name__ rather than give a false reason. Required behaviour and must-pass/must-fail sets as in C2-EDU-PII-01, plus e.__class__.__name__ passing. The critic's note that %-style only defers formatting agrees with the logging HOWTO; any %s preference stays an ungraded note.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PII-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Reproduced: logger.exception(\"tagging failed ref=%s error=%s\", ref, type(e).__name__) under except passes, and the trace prints \"ERROR tagging failed ref=t_8f3a error=EnrichmentError\" and \"No email, prompt, token or free text appears in either line.\" Real Logger.exception adds exception info, so the traceback (ending with the error text) follows the line, and the page itself teaches \"logger.exception includes a traceback\". This is simulator fidelity (html-artifact-contract: a simulator never shows behaviour the real tool would not show), and leaked error text is the topic's core misconception, so it is not a request to grade another wrong variant. Ruling on correctness (the education critic listed this input as correct): for this task it is not correct code, because the starter asks to \"Report the reference and the error type only\" and the activity check says \"The error line names the error type, not the error text\"; the real output carries the error text, which is the topic's core misconception. Required: do not pass logger.exception for the failure line; give the true reason \"logger.exception also writes the traceback, which ends with the error text; use logger.error or logger.warning with type(e).__name__.\" A failing run prints no trace, so the invented \"No ... free text\" line no longer appears for it. So a beginner can know this before the editor, extend the Activity 3 reading sentence \"logger.exception includes a traceback\" to say the traceback ends with the exception's message text. Guardrail (a), must still pass after this tightening: logger.error(\"tagging failed ref=%s error=%s\", ref, type(e).__name__); logger.warning with the same arguments; logger.error(f\"tagging failed ref={ref} error={type(e).__name__}\") (after the C2-EDU-PII-01 fix); logging.error with the same arguments; e.__class__.__name__ in place of type(e).__name__. Must fail: logger.exception for the failure line; logging record, str(e) or e.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PII-03",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-PII-04: position re-plan by hand (target A1 A, A2 C, A4 B) and length rebalance in A2 and A4; answer-order.mjs does not cover this module.",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-PII-04",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 2eddde72] Same as C2-EDU-PII-02: noscript caption \"Simulator: ...\", simulator status without \"model\" (for example \"No personal field or secret in this prompt.\"), drop \"independent review pending\".",
+      "file": "python/data-pipelines/keeping-sensitive-data-out-of-prompts/artifact.html"
+    }
+  ]
+}

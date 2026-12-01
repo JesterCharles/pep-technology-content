@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-curlew (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2",
+  "artifactHashes": {
+    "artifact.html": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2",
+    "artifact.md": "62857b1747ad7dee791763466070e0e61836375d058d93fb4a852137c2893253",
+    "artifact.gift": "f61c7a862b769009406367b3ac2ec8287c84940b9ae335eaac370b5a68f8a840"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-PSY-07",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-1 fieldset.pep-options; #activity-2 fieldset.pep-options; #activity-4 fieldset.pep-options"
+      },
+      "claim": "D7: the correct option is always the first one. In all three single-choice activities on this page (Activities 1, 2 and 4) the right answer is option A in source and on screen (no shuffle in the engine; the final-retry feedback reads 'The correct answer is A.'), and across the four data-pipelines pages reviewed it is A in 12 of 12 items. It is also the longest option in Activities 1 and 2. A learner who notices the pattern can pass the checks without reading. (The GIFT companion's positions are varied.)",
+      "evidence": [],
+      "recommendation": "Re-plan option order so the correct option's position varies across the page's items and is not the longest (DESIGN/D7; the T26 answer-order report), keeping per-option feedback keyed by value.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run (editor check for lookup.py, #activity-3)"
+      },
+      "claim": "E7/C1/D5: correct code written the way the page teaches it is rejected with a failure verdict and a false reason. The Activity 3 worked example ends `rows = cur.fetchall()`, and hint 1 says 'Copy the structure of the users-by-city example'. A learner who does that and adds `return rows` (inside or after the with block) gets 'Error line 9: Return the rows with cur.fetchall().', 'Try again. The lookup does not match the safe shape yet...' and status 'Mismatch', and a second rejected run ends the activity with 'Not finished: this editor's checks did not match'. Separately, `sql = \"SELECT * FROM orders WHERE customer = %s\"` then `cur.execute(sql, (customer,))` is rejected with 'Call execute with the SQL string and a second argument holding the values.', which is false; the Activity 2 question itself writes `cur.execute(sql, (name,))`. Variants run against the page's own check in headless Chromium: passing correct forms were the canonical form, inline os.environ[...], os.getenv, os.environ.get, single quotes, an explicit column list, a list instead of a tuple and lowercase SQL; the core misconceptions (f-string, % formatting, quoted '%s', (customer) without a comma, hard-coded conninfo) all fail with clear reasons.",
+      "evidence": [],
+      "recommendation": "Accept `name = cur.fetchall()` followed by `return name` (inside or after the with block), and an execute whose first argument is a variable assigned a string literal earlier in the function; resolve the variable to its literal before the placeholder and f-string checks. Ship the variant set above with the change (contract section 5 rule 5).",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-3 section[data-pep-where-fits]"
+      },
+      "claim": "A2/G4: the On the job card's rows do not belong to one decision. The headline is 'One connection for this job, or a connection pool?', with pooling as the boundary, but At work ('Code review rejects any query built with f-strings or + from user input...') and In interviews ('What is SQL injection and how do you prevent it in Python?') are about parameterized queries. DESIGN.md says the career rows 'place that choice at work and in an interview', and the card sits in the activity 'whose decision it states'; Activity 3 practises safe parameters, not connection versus pool. The learner reads a decision the page never practises, followed by career rows about something else.",
+      "evidence": [],
+      "recommendation": "Make the card state the decision Activity 3 practises and keep the existing career rows and topic.json career: for example Decision 'Pass this value as a %s parameter, or build it into the SQL text?'; Use it when 'any value comes from a user, a file or another system'; Choose something else when 'the part that varies is a table or column name, which a placeholder cannot carry; compose it with psycopg's sql.Identifier, which quotes names safely'. Or keep the pool decision and rewrite At work, In interviews and topic.json career around pooling.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-1 #task-1 ol li:nth-child(2); #activity-2 [data-pep-teaching]; #activity-4 [data-pep-teaching]"
+      },
+      "claim": "A5: the page never links back to the learners' directly matching earlier work. sql-jdbc-foundations taught PreparedStatement with ? placeholders and SQL injection (jdbc-data-access/prepared-statements-and-sql-injection), env-var connection settings (connecting-java-to-postgres-with-jdbc) and commit/rollback with setAutoCommit (transactions-and-acid). This page re-teaches all three from zero, and Activity 1 even says 'Nothing has been taught yet', so the learner is not told that %s is psycopg's version of JDBC's ? or that the with-block transaction is the Python form of what they did with commit() and rollback().",
+      "evidence": [],
+      "recommendation": "Add one sentence to Activity 2 teaching ('%s plays the part of ? in a JDBC PreparedStatement: the value travels separately from the SQL') and one to Activity 4 ('like JDBC with autocommit off, psycopg starts a transaction for you'). Reword Activity 1 step 2 to 'Nothing has been taught on this page yet; use what you know from JDBC.'",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-04",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-2 .pep-model #pg-log; PEP_SPEC.activities[2].run output trace"
+      },
+      "claim": "B1/C4: the simulator and the Activity 3 Output show notation the page never explains. In %s mode the Activity 2 log reads 'SQL text: SELECT * FROM orders WHERE customer = $1', and the Activity 3 trace reads 'SQL: SELECT ... WHERE customer = $1   values: [\"Ada\"]'. The learner has just been taught to write %s; $1 appears nowhere in the teaching, recap or cheat sheet, so the simulator's key evidence (what the server receives) uses an undefined symbol.",
+      "evidence": [],
+      "recommendation": "Add one clause where the simulator is introduced: 'psycopg sends each %s to the server as a numbered slot ($1, $2, ...), and the value travels separately.' Alternatively show %s in the simulator's SQL text.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-2 noscript (after .pep-model); details[data-pep-sources] p"
+      },
+      "claim": "B4: learner-visible authoring vocabulary remains. The no-JavaScript text for the Activity 2 simulator begins 'Model: with an f-string, ...', using 'model' for the page's simulator. The Sources disclosure also says 'The author checked this page against these official pages; independent review pending.' ('review pending' is listed in B4 and practice-feedback-policy section 1.2 as authoring metadata). The re-author commit says 'the model' meaning the simulator was removed, but these strings survived.",
+      "evidence": [],
+      "recommendation": "Replace 'Model' with 'Simulator' in the noscript/static text (as other explore static-alts on these pages already do), and drop 'independent review pending' from the learner Sources line (the review state stays in topic.json freshness).",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    },
+    {
+      "id": "C2-EDU-PSY-06",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "#activity-4 [data-pep-feedback]"
+      },
+      "claim": "E6: Activity 4 asks 'How sure are you?' before feedback, but no calibration reply is ever given when confidence and correctness disagree. Exercised in headless Chromium at 570 px: choosing Certain with a wrong option gives only 'Try again. ...', and after the second wrong try only 'Not correct this time. The correct answer is A.' plus per-option reasons; choosing Guessing with the right option gives only 'Correct. ...'. No line addresses the rating; the engine reads the confidence radio only to require it before Check answer. Run on all four data-pipelines pages with the same result (one shared-engine defect).",
+      "evidence": [],
+      "recommendation": "Add one short calibration sentence to the Activity 4 verdict when confidence is Certain or Fairly sure and the answer is wrong (for example 'You were sure, so this one is worth rereading in the teaching above'), and a brief note when Guessing but correct.",
+      "reviewedSha256": "368b1b2bcb0982dae5d11447a560eabeccf1fb72f031c2eeff04b81f3a0d0af2"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "psy-sme (independent technology SME critic for Python, psycopg 3 and SQL injection; Claude subagent with fresh context, read-only on the repository)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+  "artifactHashes": {
+    "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf"
+  },
+  "findings": [
+    {
+      "id": "C2L5-SME-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the new per-call loop `for (const m of flat.matchAll(/execute\\s*\\(/g)) { ... const call = a === null ? flat.slice(m.index) : 'execute(' + a + ')'; if (litRun(a === null ? '' : splitTop(a)[0]) === null && /execute\\s*\\(\\s*f[\"']|.../.test(call)) fmt = true; }`"
+      },
+      "claim": "Introduced by the loop-5 diff: correct code now gets the injection verdict with a false reason when the text execute( appears, without its closing parenthesis, in a string before an execute call whose SQL is literal + literal. Repro on 8aa9245d: the starter header, then print(\"about to execute(\"), then with psycopg.connect(os.environ[\"DATABASE_URL\"]) as conn: / with conn.cursor() as cur: / cur.execute(\"SELECT id FROM orders \" + \"WHERE customer = %s\", (customer,)) / return cur.fetchall(). It gets \"Error line 6: This builds the SQL by formatting the value into it, which invites injection.\" It PASSED on 8aa9245d^. The same flip happens with a docstring \"\"\"Look up orders; see execute( in psycopg.\"\"\" (Error line 6) and with if not customer: raise ValueError(\"execute( needs a customer\") (Error line 7). The reason is false. No value is formatted in: CPython 3.14.0 evaluates \"SELECT id FROM orders \" + \"WHERE customer = %s\" to 'SELECT id FROM orders WHERE customer = %s', with the placeholder intact and customer sent separately. The error line also points at the print, docstring or raise line, not at the SQL. Cause, confirmed by re-running the diff's callArgs on the flattened input: the loop's /execute\\s*\\(/ has no leading dot and also matches inside string literals. callArgs then starts at the string's '(' and reads the string's closing quote as an opening quote, so it returns null. The fallback sets call to the whole rest of the code, flat.slice(m.index), and litRun('') is always null. The unanchored formatting regex then finds execute(\"SELECT id FROM orders \" + in the later, real call. Bounds: the same prefix still PASSES with adjacent literals, with (\"...\" \"...\") + \" ORDER BY id\" inline, with sql = lit + lit then execute(sql, ...), and with the canonical call. A balanced mention (\"call execute() next\") passes, and so does an unbalanced mention placed after the real call. Detection is not weakened: an unbalanced mention followed by an f-string call still fails with the injection message. Context for the reconciler: the trigger is rare. It needs an unbalanced \"execute(\" in a string, plus the uncommon inline lit + lit SQL form that the lesson never shows. The loop-4 parent 5bd972c8^ also failed these inputs with the same message, because it flagged every lit + lit; loop 4 fixed that, and this diff brings it back for this corner. The brief sets correct code given a false reason at high. Read under workflow 2.3's \"for a common form\" qualifier, it is medium or low.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/stdtypes.html",
+          "section": "Common Sequence Operations: s + t is 'the concatenation of s and t'",
+          "retrievedAt": "2026-12-01T15:15:00Z",
+          "textSha256": "e36dfc4e586630e14ec2fa8d828b695a20f14fe0371ec87af066ed44e283ddc5"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "2. Lexical analysis: String and Bytes literals; String literal concatenation",
+          "retrievedAt": "2026-12-01T15:11:04Z",
+          "textSha256": "5d153ccaf441583b75f5923f714794b7c6a1c80999ab71518ec1b69c4449bd56"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: 'Never use % or + to merge values into queries' (found in the tag-stripped text)",
+          "retrievedAt": "2026-12-01T15:11:04Z",
+          "textSha256": "1edf73b0ec846246a9cbe644c24660b43df2489b6508d285f8c911ce34705adb"
+        }
+      ],
+      "recommendation": "Do not fall back to the rest of the code when callArgs returns null. Either skip that match (if (a === null) continue;), or anchor the formatting regex at the start of call (^execute\\s*\\(...) so the fallback can judge only the call at m.index. Matching \\.execute\\s*\\( instead of execute\\s*\\( would also stop most prose mentions. Re-run: the three repros above must PASS. An unbalanced mention followed by an f-string execute must still FAIL with the injection message. The canonical-then-f-string, %, .format and \"... = \" + customer second-call forms must still FAIL. The loop-4 literal forms must still PASS.",
+      "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf"
+    },
+    {
+      "id": "C2L5-SME-PSY-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the per-call loop's `litRun(splitTop(a)[0]) === null` exemption, which relies on the litRun tokenizer `/[rRuU]?(?:\"([^\"]*)\"|'([^']*)')/g` (C2L4-SME-PSY-02)"
+      },
+      "claim": "The diff widens the decided low C2L4-SME-PSY-02 by one position, so it is re-filed as the brief allows. Repro on 8aa9245d: sql = \"SELECT id FROM orders WHERE customer = %s\"; cur.execute(sql, (customer,)); then cur.execute(\"SELECT id FROM orders WHERE customer = %s\" + \"\"\" \" \"\"\" + customer + \"\"\" \" \"\"\", (customer,)); return cur.fetchall(). This now PASSES. On 8aa9245d^ and on 5bd972c8^ it FAILED with \"Error line 9: This builds the SQL by formatting the value into it, which invites injection.\" On the parent, a non-literal first argument switched on the whole-code regex, which caught the second call's \"...\" +. The per-call loop now trusts litRun for that call, and litRun is fooled by the lone quote inside the triple-quoted literal. CPython 3.14.0 evaluates the second call's SQL with the value merged in, which psycopg's params page forbids. Every other triple-quote trick form already passed on 8aa9245d^ (C2L4-SME-PSY-02), and still does. Severity low, for the same reason as C2L4-SME-PSY-02: the form is adversarial, and no learner following the lesson writes it.",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: 'Never use % or + to merge values into queries' (found in the tag-stripped text)",
+          "retrievedAt": "2026-12-01T15:11:04Z",
+          "textSha256": "1edf73b0ec846246a9cbe644c24660b43df2489b6508d285f8c911ce34705adb"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "2. Lexical analysis: String and Bytes literals; String literal concatenation",
+          "retrievedAt": "2026-12-01T15:11:04Z",
+          "textSha256": "5d153ccaf441583b75f5923f714794b7c6a1c80999ab71518ec1b69c4449bd56"
+        }
+      ],
+      "recommendation": "Handle this with whatever is decided for C2L4-SME-PSY-02. If it is fixed, teach the litRun tokenizer triple-quoted literals before single-quoted ones, for example /[rRuU]?(?:\"\"\"([\\s\\S]*?)\"\"\"|'''([\\s\\S]*?)'''|\"([^\"]*)\"|'([^']*)')/g. Then \"\"\" \" \"\"\" becomes one literal and + customer + is seen as a name. No action is needed if the low stays accepted as a known limit.",
+      "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L4-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). The loop-5 target. Each filed second-call form that PASSED on 8aa9245d^ now FAILS with 'Error line 8: This builds the SQL by formatting the value into it, which invites injection.' These are: the canonical call, then f\"...'{customer}'\"; then \"...'%s'\" % customer; then \"... = %s\" % customer; then \"...'{}'\".format(customer); then \"... = \" + customer. The same holds with an adjacent-literal first call, with rows = cur.fetchall(); return rows, with an inline lit + lit first call followed by .format, with a (\"...\" \"...\") + \" ORDER BY id\" first call followed by an f-string, with the f-string call split over lines, with the f-string call also given (customer,), with conn.execute(f\"...\") as the second call, and with 'cur.execute (f\"...\")'. Reversed order, with the formatting call first, still fails with the same message: f-string, %, .format. The misconception on its own still fails: f-string, % and .format with the injection message, and \"...'\" + customer + \"'\" with the generic 'Call execute ...' message, all as on the parent. Precision on '+': only the unquoted \"... = \" + customer second call flipped to FAIL. The quoted form cur.execute(\"...customer = '\" + customer + \"'\") as a second call still PASSES on 8aa9245d, on 8aa9245d^ and on 5bd972c8^. Its first argument is not a literal run, but the formatting regex's \"...\" + branch needs a quote-free run before the +, and this SQL text contains a quote. The canonical call followed by sql = f\"...\"; cur.execute(sql) also still PASSES on all three copies, because only the first call's variable is resolved. Both predate loop 4, so neither is part of this regression. They are known limits, not filed (brief: wrong variants that slip through are not defects). Correct forms: across all 186 inputs, every input that flipped from PASS on 8aa9245d^ to FAIL on 8aa9245d is either one of the formatting second calls above or a C2L5-SME-PSY-01 repro. Every other correct form that passed still passes, including the canonical answer, the loop-4 literal forms (adjacent literals inline, on one line, multi-line and in parentheses; sql = lit + lit; sql = (lit + lit); sql = (lit lit) + lit; inline lit + lit; triple-quoted + lit), and two canonical calls, two sql-variable calls, adjacent then lit + lit, executemany after the canonical call, executemany with lit + lit, a later SET call with lit + lit or (lit) + lit, sql.SQL(...).format(sql.Identifier(...)) as a second call, a \"%%\" literal, and r/u-prefixed second calls. One correct form improved: sql var followed by an inline lit + lit call FAILED on 8aa9245d^ with the false injection reason and now PASSES. One correct form regressed: see C2L5-SME-PSY-01."
+      },
+      {
+        "findingId": "C2-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). Unchanged by the diff, and re-confirmed on the new bytes. PASS: return rows inside the blocks, and after them; sql = \"...\" then execute(sql, (customer,)); Black layout with and without a trailing comma; a two-line call ending (customer,)); with psycopg.connect(...) as conn, conn.cursor() as cur: (os.environ inline, or via a conninfo variable); os.environ.get; [customer]; SELECT *. The core misconceptions still fail: an f-string (injection message), a quoted '%s' (placeholder message) and (customer) with no comma (tuple message). The supported-forms sentence ('Code in another form may show as Not supported even when it is valid.') is in the visible p.pep-editor__forms at line 454, outside <noscript>."
+      },
+      {
+        "findingId": "C2L3-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). The filed forms PASS on 8aa9245d, as on 8aa9245d^: params = customer, then execute(Q, params); sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) then execute(sql, (customer,)); and params = tuple([customer]) assigned, as well as inline tuple([customer]). tuple((customer,)) and params=(customer,) still get kind 'limit' (Not supported), not an error."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). All four filed forms still FAIL with 'This builds the SQL by formatting the value into it, which invites injection.' on 8aa9245d, with the same lines as on 8aa9245d^ and 5bd972c8^. They are: sql = (\"...%s\") % customer with (customer,) (line 9); the multi-line adjacent group ) % customer (line 12); ) % (customer,) with [customer] (line 12); and the one-line form with params = (customer,), rows = cur.fetchall(); return rows (line 10). Related: ) + customer and ).format(customer) also fail with the injection message."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). The three filed forms PASS on 8aa9245d, as on 8aa9245d^: the multi-line Black adjacent-literal execute; the one-line cur.execute(\"SELECT id FROM orders \" \"WHERE customer = %s\", (customer,)); and the parenthesised adjacent group. All three FAILED on 5bd972c8^. The diff did not change them. They are also unchanged after a canonical first call, and when the adjacent call comes first and an f-string call second (that now correctly fails)."
+      },
+      {
+        "findingId": "C2L3P-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf",
+        "note": "Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 8aa9245d:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 11807ea9bfa93166af0db074bbd390fbc43f3237e888d8796b0d5e8d0e703acf) and the parent 8aa9245d^ (sha256 a8abaa180c22e8d8020489041a4f273a2882c440ae3b9a9f12788f1b155ed802); for history also 5bd972c8^ (sha256 c448446593e9132b4e8cd142b74c83141eedbf36193a1358e79ac25a2aedba70). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules, Node 22.21.0), 2026-12-01. Every input was passed to window.PEP_SPEC.activities[2].run(code) on each copy and the verdicts diffed: 140 inputs (my own 54 plus the reused l5/probe2.cjs 37 and l4/probe-psy.cjs 49 sets), then a further 46 targeted inputs on all three copies. Each input is the starter header (import os, import psycopg, blank line, def find_orders(customer):, the comment line) followed by the body. No page or console errors on any copy. All 186 inputs parse in CPython 3.14.0 (python -I, ast.parse). The filed forms PASS on 8aa9245d, as on 8aa9245d^: sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) + \" ORDER BY id\", and the one-line sql = (\"...%s\") + \" ORDER BY id\". The pre-existing siblings also pass: sql = lit + lit; sql = (lit + lit); sql = (lit) + lit; inline lit + lit; triple-quoted + \" ORDER BY id\". All of these FAILED with the false injection reason on 5bd972c8^. New on these bytes: sql var followed by inline lit + lit, which got that false reason on 8aa9245d^, now PASSES. Residual: a narrow corner of this class returns through the new per-call loop. When an unbalanced 'execute(' appears in a string before an inline lit + lit call, the false injection reason comes back. That is filed separately as C2L5-SME-PSY-01, because it is new diff behaviour, not the filed forms."
+      }
+    ]
+  }
+}

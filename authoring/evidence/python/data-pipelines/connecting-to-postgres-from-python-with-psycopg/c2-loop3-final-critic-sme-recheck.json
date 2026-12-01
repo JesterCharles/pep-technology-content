@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "dunlin-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+  "artifactHashes": {
+    "artifact.html": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+    "artifact.md": "c1287894f1d15e7d7c67f61a39210686512e7113f01a66fb1eb9d30d0a4d698f",
+    "artifact.gift": "f61c7a862b769009406367b3ac2ec8287c84940b9ae335eaac370b5a68f8a840"
+  },
+  "findings": [
+    {
+      "id": "C2L3F-SME-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the loop-3 correction block `if (sqlText === null && !fmt && a1 && a1.line && /^\\(/.test(a1.line))` (assigned() collects only up to the matching ')', so an operator after it is never seen)"
+      },
+      "claim": "E7 / contract section 5 rule 3 (workflow 2.3: the core misconception passing is high). REGRESSION introduced by e9689935: SQL built by formatting the value into it now PASSES when the string is in parentheses, the % comes after the closing parenthesis, and a values tuple is also passed. (1) sql = (\"SELECT id FROM orders WHERE customer = %s\") % customer, then cur.execute(sql, (customer,)), then return cur.fetchall(): PASS, and Output claims \"SQL sent with the value in a numbered slot\". (2) sql = (\\n    \"SELECT id FROM orders \"\\n    \"WHERE customer = %s\"\\n) % customer, same execute: PASS. (3) the same with ) % (customer,) and execute(sql, [customer]): PASS. (4) the one-line form with params = (customer,) and rows = cur.fetchall(); return rows: PASS. All four FAILED on 70e78a11 (\"Call execute with the SQL string and a second argument holding the values.\"), and the unparenthesised equivalent sql = \"...%s\" % customer with (customer,) still fails on the final bytes with \"This builds the SQL by formatting the value into it, which invites injection.\" In CPython 3.14.0 the % merges the value into the text: ('SELECT id FROM orders ' 'WHERE customer = %s') % 'Ada' gives 'SELECT id FROM orders WHERE customer = Ada', with no placeholder left. That is exactly what psycopg's params page forbids (\"Never use % or + to merge values into queries\"). Unverified, not checked against a running psycopg: real psycopg may also reject the call because no placeholder is left for the value passed. Cause: a1.line holds only the bracketed part, and the asg formatting test does not look past a leading '('. Context for the reconciler: the input is contrived, because it both formats the value in and passes a tuple. With cur.execute(sql) alone these forms still fail, with the generic \"Call execute ...\" reason as before, so the plain misconception is still caught. Two related variants do not pass. Adjacent literals ending \"WHERE customer = \" followed by ) + customer, and adjacent literals ending \"WHERE customer = '{}'\" followed by ).format(customer), both with (customer,), fail with the placeholder message.",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: Never use % or + to merge values into queries",
+          "retrievedAt": "2026-11-30T20:04:45Z",
+          "textSha256": "9411b71e6fb18e0bb33e30de247165b89d20df269bb0ae851e0440d9f968a13e"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: the % example marked # WRONG",
+          "retrievedAt": "2026-11-30T20:04:45Z",
+          "textSha256": "e7c3cffe0fcabad50d14434a4e0042a56c9e42bbb18dbfe4dc7b9545d8c09628"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: the second argument must always be a sequence",
+          "retrievedAt": "2026-11-30T20:04:45Z",
+          "textSha256": "41bef8b9172aecd511ec28981f96b6bf56873b554083885e5e8864f67c42e221"
+        }
+      ],
+      "recommendation": "In the loop-3 block, before accepting parts, look at the code that follows the matched ')' on that assignment (for example rest after assigned()'s bracket, or asg[1] for a one-line assignment), and set fmt = true when it starts with %, + or .format. Re-run the variant set: the four cases above must fail with the injection message; sql = (\"...\" \"...%s\") with (customer,), params = customer, and tuple([customer]) must still pass.",
+      "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769"
+    },
+    {
+      "id": "C2L3F-SME-PSY-02",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: lit(first) and the 'Call execute with the SQL string and a second argument holding the values.' branch"
+      },
+      "claim": "E7 / contract section 5 rule 2: an uncommon correct form gets kind 'error' with a false reason, not Not supported. It is the inline sibling of the C2L3-SME-PSY-01 adjacent-literal form, which the correction fixed only for a variable. cur.execute(\\n    \"SELECT id FROM orders \"\\n    \"WHERE customer = %s\",\\n    (customer,),\\n) then return cur.fetchall() gets \"Error line 8: Call execute with the SQL string and a second argument holding the values.\" The reason is false: the call passes both, and Python joins adjacent string literals into one string. CPython 3.14.0 ast.parse accepts it, and the joined text equals \"SELECT id FROM orders WHERE customer = %s\". Pre-existing: the verdict and message are identical on 70e78a11. Context for the reconciler: the form is uncommon for SQL this short, because the one-line call fits the line length. As with C2L3-SME-PSY-01, it is high under the workflow 2.3 text (correct code given a false reason), and medium if that floor is read as covering common forms only.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/expressions.html",
+          "section": "6.2.3.2 String literal concatenation",
+          "retrievedAt": "2026-11-30T20:08:41Z",
+          "textSha256": "0a0de8fde46d400b0d197ec25d3544f0c81c1025766b1f95e37fa8eae0886056"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: the second argument must always be a sequence",
+          "retrievedAt": "2026-11-30T20:04:45Z",
+          "textSha256": "41bef8b9172aecd511ec28981f96b6bf56873b554083885e5e8864f67c42e221"
+        }
+      ],
+      "recommendation": "When first is neither a single literal nor a name, join it if it is a run of adjacent plain string literals (the parts regex the correction uses, without the parentheses). Otherwise push kind 'limit' instead of the 'Call execute ...' error, unless the f-string, %, + or .format formatting tests match.",
+      "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L3-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+        "note": "Re-ruled on the final bytes (HEAD 282557fb; artifact.html sha256 08e81fa5...a769, identical to e9689935). Probed by calling window.PEP_SPEC.activities[2].run in headless Chromium (Playwright from the worktree node_modules, file:// URL, Node 22.21.0), 2026-11-30, each variant placed in the page starter after its comment line; the same variants were run on the 70e78a11 bytes (git show 70e78a11:<path>, sha256 90be4c9b...a3766) to diff verdicts. No page errors or console errors on either. All three filed forms now PASS: params = customer, then execute(\"...%s\", params); params = tuple([customer]); and sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) then execute(sql, (customer,)). As recommended, the fallback for any other values argument that mentions customer is now kind 'limit'. Must PASS and do pass on the final bytes (each FAILED on 70e78a11): params = customer, (inside and before the with); values = customer,  # comment, with a sql variable and rows = cur.fetchall() / return rows; args = customer , ; params = tuple([customer]); inline tuple([customer]); tuple( [ customer ] ) in a Black execute; sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n); the same on one line; three single-quoted parts before the with, with [customer]; sql = (\"<one literal>\"); adjacent literals with trailing comments and a params variable; r-prefixed adjacent literals. Uncommon correct forms that now get kind 'limit' instead of the false tuple message: execute(sql, params=(customer,)), tuple((customer,)), list((customer,)). Through the Run button this renders \"Not supported line 8 ...\" and the status \"Not supported here: rewrite it in the form the example uses.\" All passing and limit variants parse under CPython 3.14.0 (ast.parse); eval gives ('Ada',) for both customer, and tuple([customer]). The core misconception still fails with \"This builds the SQL by formatting the value into it, which invites injection.\": f-string inline and assigned; f\"\"\"...\"\"\" inline and assigned; \"...'%s'\" % customer and unquoted \"...%s\" % customer inline; \"\"\"...'%s'\"\"\" % customer assigned; \"...\" + customer and \"\"\"...\"\"\" + customer assigned; .format assigned. Parenthesised forms with the formatting inside the parentheses, which got the generic \"Call execute ...\" on 70e78a11, now get this message too: adjacent literals with an f\"\" part; (f\"...\"); ( \"...'%s'\" % customer ); ( \"...'\" + customer + \"'\" ); ( \"...\" \"...{}\".format(customer) ). So do f-string SQL with params = customer, (the new tuple form does not mask it) and an f-string sql variable with a multi-line params tuple. Other wrong values still fail with a precise reason: a bare string customer, inline and through params = customer (\"Pass the value as a one-item tuple holding customer.\"); execute(sql, customer,) with a call trailing comma (same message, rightly, because that passes a str); (customer), params = (customer) and the multi-line params = (\\n customer\\n) (\"(customer) is only parentheses ...\"); a hard-coded postgresql:// conninfo. psycopg facts come from https://www.psycopg.org/psycopg3/docs/basic/params.html, retrieved 2026-11-30T20:04:45Z: 'the second argument must always be a sequence, even if it contains a single variable' (sha256 41bef8b9...e221), 'remember that Python requires a comma to create a single element tuple' (6fb2a521...bf7b), 'Never use % or + to merge values into queries' (9411b71e...a13e). psycopg itself is not installed; behaviour was judged against that page and CPython 3.14.0. Two new defects on the final bytes are filed separately. They do not reopen this item, because its three named forms pass. C2L3F-SME-PSY-01 (high) is a regression from this correction: parenthesised SQL followed by % customer, plus a tuple, passes. C2L3F-SME-PSY-02 is pre-existing: the inline adjacent-literal sibling still gets the false 'Call execute ...' reason."
+      },
+      {
+        "findingId": "C2-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "08e81fa5805676708d8bd00d1ddec5c32ce4f091e921af70477130d9f9eaa769",
+        "note": "Re-ruled on the final bytes (08e81fa5...a769). Probed by calling window.PEP_SPEC.activities[2].run in headless Chromium (Playwright from the worktree node_modules, file:// URL, Node 22.21.0), 2026-11-30, each variant placed in the page starter after its comment line; the same variants were run on the 70e78a11 bytes (git show 70e78a11:<path>, sha256 90be4c9b...a3766) to diff verdicts. No page errors or console errors on either. All four original sub-claims PASS: rows = cur.fetchall() then return rows (inside and after the with); a sql = \"...\" variable (inside and before the with); Black execute( ... ) with the closing ')' on its own line, with and without the trailing comma; and with psycopg.connect(...) as conn, conn.cursor() as cur:. The C2-SME-PSY-L1-NOTE multi-line params residual stays fixed: params = (\\n    customer,\\n), the same with an inline comment, and params = [\\n    customer\\n] all PASS. The visible supported-forms line #activity-3 p.pep-editor__forms is in the live DOM with no noscript ancestor and computed display block, checked on the final bytes. It now matches the engine, because unrecognised values forms report Not supported. Regression set from critic-sme.json, reconciliation.json (C2-SME-PSY-01, C2-SME-PSY-L1-NOTE) and c2-loop3-critic-sme-recheck.json, with verdicts and messages identical on 70e78a11 and the final bytes. PASS: canonical; rows then return, inside and after the with; sql variable inside and before the with; Black execute with and without a trailing comma; combined with header; os.getenv + [customer] + lowercase SQL; os.environ.get; SELECT *; \"\"\"...\"\"\" inline on one line; multi-line \"\"\" in a Black execute; multi-line sql = \"\"\"...\"\"\" and sql = '''...''' before the with; params = (customer,); query/params = [customer]; SQL = \"\"\"...\"\"\" with data = (customer,); the multi-line params tuple residual (params = (\\n customer,\\n), the same with a comment, and [\\n customer\\n]). The qa-paths.json editor fills (success, wrongFirst, wrongTwice, keyboard; all the same 'pass' body) give the same Problems on both commits. Known limits only, unchanged: quoted '%s' with a tuple gets the formatting message; \"...'\" + customer + \"'\" assigned gets \"Call execute ...\" but still fails. %(customer)s with a dict is correct psycopg but off-task, because the task asks for a %s placeholder and a tuple, so its placeholder message is not a false reason. psycopg facts come from https://www.psycopg.org/psycopg3/docs/basic/params.html, retrieved 2026-11-30T20:04:45Z: 'the second argument must always be a sequence, even if it contains a single variable' (sha256 41bef8b9...e221), 'remember that Python requires a comma to create a single element tuple' (6fb2a521...bf7b), 'Never use % or + to merge values into queries' (9411b71e...a13e). psycopg itself is not installed; behaviour was judged against that page and CPython 3.14.0."
+      }
+    ]
+  }
+}

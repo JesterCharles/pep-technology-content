@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-gannet (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "bb8ceaec4d1ff5006ae9601b8a110ddc7c8603efdbc3531589030d203586f215",
+  "artifactHashes": {
+    "artifact.html": "bb8ceaec4d1ff5006ae9601b8a110ddc7c8603efdbc3531589030d203586f215",
+    "artifact.md": "c1287894f1d15e7d7c67f61a39210686512e7113f01a66fb1eb9d30d0a4d698f",
+    "artifact.gift": "f61c7a862b769009406367b3ac2ec8287c84940b9ae335eaac370b5a68f8a840"
+  },
+  "findings": [],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "bb8ceaec4d1ff5006ae9601b8a110ddc7c8603efdbc3531589030d203586f215",
+        "note": "Probed on the current bytes with PEP_SPEC.activities[2].run in headless Chromium (Playwright from the worktree node_modules, file://). All four named forms now PASS: (1) rows = cur.fetchall() then return rows, inside and after the with block; (2) sql = \"SELECT id FROM orders WHERE customer = %s\" then cur.execute(sql, (customer,)), also with sql assigned before the with block; (3) Black layout with and without the trailing comma; (4) with psycopg.connect(conninfo) as conn, conn.cursor() as cur:. Also PASS: os.getenv inline with [customer] and lowercase SQL. FAIL as required: f-string inline and f-string assigned to sql (\"This builds the SQL by formatting the value into it...\"), \"...\" % customer, quoted '%s', (customer) without a comma, a hard-coded postgresql:// conninfo, and a + concatenation assigned to sql. The supported-forms sentence is now a visible p.pep-editor__forms under the editor (outside noscript; checkVisibility true at 570 px). Pre-existing, not introduced by the loop and not filed here (for the reconciler): triple-quoted SQL (inline, or a multi-line sql = \"\"\"...\"\"\") gets \"Call execute with the SQL string and a second argument holding the values.\", and params = (customer,) then cur.execute(\"...%s\", params) gets \"Pass the value as a one-item tuple holding customer.\"; both fail identically at 2eddde72, both are the forms the psycopg params page uses (cur.execute(SQL, data); triple-quoted execute() examples), and both parse in CPython 3.14.0. Quoted %s in quotes with a tuple fails with the formatting message, which is not the precise reason; a wrong variant, noted only. New teaching sentences checked, no defect: \"psycopg sends each one to the server as a numbered slot ($1, $2, ...)\" agrees with psycopg (\"Psycopg 3 sends the query and the parameters to the server separately\", with $1 in its server-side binding examples); the On the job boundary (a table or column name cannot be a placeholder; compose it with sql.Identifier, which quotes names) agrees with the psycopg sql module docs; \"plays the part of ? in a JDBC PreparedStatement\" and \"Like JDBC with autocommit off, psycopg starts a transaction with the first statement\" are accurate and back-link to sql-jdbc-foundations/jdbc-data-access. Re-lettered A1 right option B (\"the rest runs as SQL\") is true: with no parameters psycopg allows several statements in one execute() (\"There is no such limitation if no parameters are used\"); all whys travelled with their options."
+      },
+      {
+        "findingId": "C2-SME-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "bb8ceaec4d1ff5006ae9601b8a110ddc7c8603efdbc3531589030d203586f215",
+        "note": "Probed on the current bytes with PEP_SPEC.activities[2].run in headless Chromium (Playwright from the worktree node_modules, file://). The pass trace now derives rows from the SELECT list: SELECT id gives \"returns [(1,), (4,)]\", SELECT * and id, customer give \"[(1, 'Ada'), (4, 'Ada')]\", with Python repr quoting (the hostile value prints as \"x'; DROP TABLE orders; --\", which is Python's own repr for a string holding a single quote)."
+      }
+    ]
+  }
+}

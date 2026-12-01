@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-shrike (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+  "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2",
+  "artifactHashes": {
+    "artifact.html": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2",
+    "artifact.md": "b1de6ae62132bfc55cb47a8113eaccee764b7ee465bc67b95949582419f24a73",
+    "artifact.gift": "0e511002ec6f8216f90ea2c11e4d2c4b691019ba0657ff3f5439f579d4e1f4c6"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-UPS-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-2 fieldset legend 'Which load leaves no partial data behind if it crashes halfway?' with PEP_SPEC.activities[1].options[k=c]"
+      },
+      "claim": "Technical claim / keyed answer: option C, 'One execute per row with no commit at all', also leaves no partial data after a crash halfway, because nothing was committed. psycopg sends no COMMIT when a connection with an open transaction is closed, and a connection block rolls back on an exception. The stem asks only about the crash, so a learner who picks C is marked wrong ('Try again.', then 'Not correct this time.') for a true statement. C's feedback ('That loses every row even on success, because nothing ever commits') argues about success, which the stem does not ask about. It is also false if the per-row executes sit inside the 'with psycopg.connect(...)' block this page teaches, because a clean exit commits.",
+      "evidence": [
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+          "section": "Transactions management: closing without commit",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "ee56aface4f502c91f08ffdecc6665b594ce7f9494ccc967c99380ff8a5bc985"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/transactions.html",
+          "section": "Transactions management: connection context",
+          "retrievedAt": "2026-11-30T14:56:55Z",
+          "textSha256": "0ec0f1d41f4eb3576c9b76443a7a0a9e2d7c41deadf0f36880c3884a6468191a"
+        }
+      ],
+      "recommendation": "Ask for the load that leaves no partial data after a crash AND keeps every row when it succeeds, or replace option C with a clearly wrong shape (for example 'One execute per row with conn.commit() every 100 rows').",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-SME-UPS-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-3 noscript[data-pep-no-js] (supported-subset sentence) vs the engine's mismatch feedback"
+      },
+      "claim": "E7/F5: after a mismatch the feedback says 'This editor checks only the forms it lists', but with JavaScript on the only statement of the supported subset ('It parses one INSERT ... VALUES with an ON CONFLICT clause...') sits inside <noscript>, so nothing is listed. The checker itself is sound on the variants tried: PASS: reference; a multi-line clause with lowercase excluded.qty; a SET that also includes id = EXCLUDED.id. Honest 'Not supported': the uncommon row-constructor form SET (qty, status) = (EXCLUDED.qty, EXCLUDED.status). FAIL as expected (core misconception): no ON CONFLICT clause; DO NOTHING (row 2 keeps its first values, with a note); SET qty only (with a note).",
+      "evidence": [],
+      "recommendation": "Show the supported-forms sentence visibly beside Run, or change the feedback to name the supported form inline.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    }
+  ]
+}

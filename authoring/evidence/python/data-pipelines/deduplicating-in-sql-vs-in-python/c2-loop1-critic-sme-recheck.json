@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-gannet (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+  "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+  "artifactHashes": {
+    "artifact.html": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+    "artifact.md": "c83aa5d66eda6124f9d51c57a3ede40c821762a0c62a06699be1aa104d8494d6",
+    "artifact.gift": "38a78281b8788fc70c7f1fa0c452274b9fc704e10687918f1b88ab72a774c4fa"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-DED-L1-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: T.bad('A window function cannot be filtered in the same SELECT...', /row_number/i, 'limit') with the editor's new unsupported verdict branch"
+      },
+      "claim": "Wrong technical framing introduced by the loop: the loop made a run whose only hard problems are kind 'limit' show status \"Not supported here: rewrite it in the form the example uses.\", verdict \"Not supported in this editor.\" and the sentence \"valid code in another form may not be recognised here; that does not make it wrong.\" The window-filter rule is still tagged 'limit', so `SELECT customer_id, email, updated_at, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn FROM staging_customers WHERE rn = 1;` now gets that unsupported verdict. That query is not valid PostgreSQL: an output column name such as rn cannot be used in WHERE, and writing the window call there instead is forbidden, so it is an error, not an unrecognised valid form. The Problems line itself is correct; the status and verdict now present a known SQL mistake as an unrecognised form. The reconciler required the same retag on the reading-csv page (the .read( rule) for this reason; this rule was missed.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-select.html",
+          "section": "SELECT: SELECT List",
+          "retrievedAt": "2026-11-30T15:49:35Z",
+          "textSha256": "d9aa4896a6219ab4ec337e3a259acb44e51dc389bdd3fb95ea74f529253e84f8"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+          "section": "Window Functions (tutorial)",
+          "retrievedAt": "2026-11-30T15:49:35Z",
+          "textSha256": "6071f5b6bb6bdd1aefc7993e25f094387f010c894fc7f1d99be9897d3fce59a4"
+        }
+      ],
+      "recommendation": "Retag the same-SELECT window-filter problem as kind 'error' so it keeps the Try again verdict; add it to the case set as a must-fail with a failure verdict.",
+      "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/deduplicating-in-sql-vs-in-python/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-DED-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Probed on the current bytes with PEP_SPEC.activities[2].run in headless Chromium (Playwright from the worktree node_modules, file://). PASS (all must-pass): DISTINCT ON as taught; DISTINCT ON with FROM staging_customers s and s.-qualified columns; FROM staging_customers AS s unqualified; ROW_NUMBER sub-select WHERE rn = 1; WHERE t.rn = 1; ) ranked WHERE ranked.rn = 1; WHERE rn <= 1; ROW_NUMBER in a CTE; window ORDER BY updated_at DESC, email (tie-breaker). Own forms PASS: alias s inside the ROW_NUMBER sub-select; alias c with c.customer_id (alias letter inside column names is not mangled); lower-case select distinct on *. FAIL as required: ascending updated_at in both forms (\"This keeps the oldest row per customer. Check the sort direction.\"), and a window filtered in the same SELECT. That last case now receives the new Not supported verdict; filed separately as C2-SME-DED-L1-01."
+      },
+      {
+        "findingId": "C2-SME-DED-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Positions now A1 B, A2 D, A4 A (reconciler target); value, data-opt, key letter and PEP_SPEC k agree; whys travelled with their options. A2 right option trimmed to \"Keep a dict by key; replace only when updated_at is newer\" and distractor B lengthened; A4 A trimmed and D lengthened, meanings unchanged."
+      },
+      {
+        "findingId": "C2-SME-DED-03",
+        "status": "resolved",
+        "file": "python/data-pipelines/deduplicating-in-sql-vs-in-python/artifact.html",
+        "reviewedSha256": "2b771cc17809d77ad0e6f177f5e7b68c550cd1e7b4abe2fdc188ba84e1ba80c9",
+        "note": "Noscript caption now \"Simulator with three rows for one id...\"; Sources disclosure has no review-status clause."
+      }
+    ]
+  }
+}

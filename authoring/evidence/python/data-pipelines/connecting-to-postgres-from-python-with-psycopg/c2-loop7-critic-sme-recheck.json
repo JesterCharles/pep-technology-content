@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "psy-sme (independent technology SME critic for Python lexing, psycopg 3 and SQL injection; Claude subagent with fresh context, read-only on the repository)",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+  "artifactHashes": {
+    "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json": "ca13fed23743ea5e051b251991cfb288db7de11af47b9364efa9973e0a551815",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/reconciliation.json": "3ce3c47e01cae3e812731a87b5580254c5167b54e5758babdaac60b082c9bcc0",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop3-critic-sme-recheck.json": "2dde9801b165e6a0c2d2c45db98deba0bbc4fa83e6b03878abc046d944b3d6b3",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop3-final-critic-sme-recheck.json": "10bfa734be76cc70757ce4579f70fc1135a47383296e28659e8ee01368e506b6",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop3-pinned-critic-sme-recheck.json": "7e902a408f80a46049c5e778b5fb769d97de6d5e8dd632f34a90cfbda2f2e64d",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop4-critic-sme-recheck.json": "4269cfb92d1cc95d9c9ffa0191072b096854be2f7bc91745831b21de96647fd5",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop5-critic-sme-recheck.json": "e2abeb5c2a05232fd6bf5b42aa87a2b62c15f172e4a356c9520568230f1146f6",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop6-critic-sme-recheck.json": "48e22c11f63871a704437469b9a2fade30c69c62fe39aa6188e8221622b3bd30",
+    "authoring/docs/workflow.md": "27b854efb9d750a4b3940420ef41ddf27818037cf7e108111a41c4e712a65f32",
+    "authoring/schemas/critic-report.schema.json": "ef74c1a3b45b87350960227c4f037700641bc90463c8c888f55ea4801390aac1"
+  },
+  "findings": [
+    {
+      "id": "C2L7-SME-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the loop-7 mask `const hideRaw = s => { ... }` and `mflat = mf.length === flat.length ? mf : flat`"
+      },
+      "claim": "Introduced by the loop-7 diff. The mask does not know f-string replacement fields, and Python 3.12+ (PEP 701) lets a field reuse the enclosing quote. A triple-quoted literal inside such a field desynchronises the mask: in f\"{\"\"\"x\"\"\"}\" it closes the f-string at the first inner quote, reads the next two as an empty string, then opens a triple-quoted string at the closing \"\"\" that Python never opens. That masks every later line up to the end of the code. CPython 3.14.0 parses print(f\"{\"\"\"x\"\"\"}\") and prints x. Results on 87caccfd vs 87caccfd^ (every input parses in CPython 3.14.0, python -I, ast.parse):\n- Correct code, a false reason: print(f\"{\"\"\"x\"\"\"}\") before the with block, then the canonical body. New: 'Error line 9: Call execute with the SQL string and a second argument holding the values.' The call does pass both. Parent: PASS. The same happens with two such lines around the canonical call.\n- The core misconception passes: the canonical call, then the print line, then cur.execute(f\"SELECT id FROM orders WHERE customer = '{customer}'\"), then return. New: PASS, with the trace claiming the value went in a numbered slot. Parent: 'Error line 10: This builds the SQL by formatting the value into it, which invites injection.'\n- Misconception alone, wrong reason: the print line, then only the f-string call. New: 'Error line 9: Call execute with the SQL string...', no injection reason. Parent: the injection reason at line 9.\nSeverity: high under the brief's text, both for correct code given a false reason and for the misconception passing. The form is contrived. It needs a triple-quoted literal nested in a same-quote f-string field, which is valid only on 3.12+ (the course writes for 3.14/3.15). The lesson never shows it, and no learner following the page writes it. If workflow 2.3's 'for a common form' qualifier governs, this is low. Common 3.12+ same-quote fields stay in sync and PASS on the new bytes: f\"{\", \".join([...])}\", f\"{customer or \"\"}\", f\"{d[\"k\"]}\", f\"{d[\"#\"]}\", f\"{'\"'}\". So does every pre-3.12 lexing case I tried.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/whatsnew/3.12.html",
+          "section": "PEP 701: Syntactic formalization of f-strings ('Quote reuse: in Python 3.11, reusing the same quotes as the enclosing f-string raises a SyntaxError', allowed from 3.12; 'Expression components inside f-strings can now be any valid Python expression')",
+          "retrievedAt": "2026-12-01T16:26:37Z",
+          "textSha256": "f28871add733c48c4bd07bf75afee73e439e686b9a42ff40517e535169167eb5"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "2.1.3 Comments ('A comment starts with a hash character (#) that is not part of a string literal'); f-strings: replacement fields delimited by curly braces contain expressions evaluated at run time",
+          "retrievedAt": "2026-12-01T16:26:37Z",
+          "textSha256": "5d153ccaf441583b75f5923f714794b7c6a1c80999ab71518ec1b69c4449bd56"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: 'Never use % or + to merge values into queries'",
+          "retrievedAt": "2026-12-01T16:26:37Z",
+          "textSha256": "1edf73b0ec846246a9cbe644c24660b43df2489b6508d285f8c911ce34705adb"
+        }
+      ],
+      "recommendation": "Make the mask follow f-string replacement fields. When an opening quote has an f/F prefix (alone or with r/R), treat text between a single { and its matching } as code, and recurse into strings found there. Treat {{ and }} as literal text. Re-run the inputs above: the correct form must PASS, the canonical-then-desync-then-f-string program must FAIL with the injection reason on line 10, and the f-string alone must FAIL with the injection reason. A cheaper partial guard, tested on a scratch copy only: make hideRaw return the unmasked text when it ends inside an open string (`return q ? s : o;`), since valid Python cannot end inside one. That falls back to the parent's behaviour and fixes all three repros. It misses a desync that a later '\"\"\"' inside another string closes again: print(f\"{\"\"\"x\"\"\"}\"), the f-string call, print('\"\"\"'), the canonical call still PASSES with the guard (parent: injection at line 9).",
+      "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128"
+    },
+    {
+      "id": "C2L7-SME-PSY-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the length fallback `mflat = mf.length === flat.length ? mf : flat` together with the new line mapper `[...mc.matchAll(/execute\\s*\\(/g)][fmtK]`"
+      },
+      "claim": "Introduced by the loop-7 diff: on the length-fallback path, the injection error points at the safe canonical call. The fallback is reachable from the editor only when a comment holds U+2028 or U+2029 next to other whitespace. PEP_TOOLS strips comments with /#.*$/, and JS '.' does not match those characters, so T.clean keeps that comment. The mask blanks it, so the collapsed lengths differ. The #a3-code textarea keeps both characters (checked in the page; it does normalise CR to LF). On fallback, fmtK counts execute( matches on the unmasked flat text, string mentions included. The line comes from the masked mc, which skips them, so the two counts disagree. Repro on 87caccfd: a comment line '# note <space>U+2028x', then print(\"not execute(f'{customer}')\"), then the canonical body. New: 'Error line 10: This builds the SQL by formatting...'. Line 10 is the safe canonical call. Parent: the same verdict and message at line 7, the print line. CPython 3.14.0 parses the input. The false verdict itself is the pre-existing C2L6-SME-PSY-01 class, unchanged on this path; only the line is new. In 300,000 random inputs over the editor alphabet (quotes, #, backslash, LF, space, tab, NBSP, letters, brackets) the fallback never fired and positions always aligned. With U+2028 or CR in the alphabet it fired in about 13% of inputs. Low: it needs a pasted U+2028/U+2029 in a comment.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "2.1.3 Comments ('A comment starts with a hash character (#) that is not part of a string literal'); f-strings: replacement fields delimited by curly braces contain expressions evaluated at run time",
+          "retrievedAt": "2026-12-01T16:26:37Z",
+          "textSha256": "5d153ccaf441583b75f5923f714794b7c6a1c80999ab71518ec1b69c4449bd56"
+        }
+      ],
+      "recommendation": "Derive the comment strip from the mask so the two texts cannot disagree. For example, build the clean text for this check by cutting each raw line where the mask began a comment, instead of using /#.*$/. Failing that, on the fallback path map fmtK back on the same text that was counted: use c (T.clean) rather than mc. Re-run the U+2028 repro: it must PASS, or at least point at line 7.",
+      "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, verdicts identical to the parent. These PASS: canonical; rows = cur.fetchall() then return rows, inside and after the blocks; sql = \"...%s\" then cur.execute(sql, (customer,)); triple-quoted sql variable; params = (customer,); the Black layout with and without a trailing comma; os.getenv with [customer] and lowercase SQL. The misconception still FAILS with the injection reason at line 8: f-string, '%s' % customer, .format, \"... = \" + customer and sql = f\"...\". Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L3-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. params = customer, then cur.execute(\"SELECT id FROM orders WHERE customer = %s\", params): PASS. sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) then cur.execute(sql, (customer,)): PASS. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. Each of these FAILS with the injection reason: sql = (\"...%s\") % customer at line 9; the parenthesised adjacent-literal form ) % customer at line 12; the same with ) % (customer,) and execute(sql, [customer]) at line 12. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. The inline adjacent literals in the Black layout PASS: cur.execute(\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\",\\n (customer,),\\n). Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L3P-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) + \" ORDER BY id\" PASSES, and so does the one-line sql = (\"...%s\") + \" ORDER BY id\". Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L4-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. The canonical call, then an f-string, '%s' % customer or .format call, FAILS with the injection reason at line 9. So does literal + literal, then an f-string. The reversed orders FAIL at line 8. The loop-4 literal joins still PASS: \"...\" + \"...\" inline, adjacent literals inline, and sql = (lit lit) + lit. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L5-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the new bytes, identical to the parent. Each of these PASSES: print(\"about to execute(\"), the docstring \"\"\"Look up orders; see execute( in psycopg.\"\"\", or raise ValueError(\"cannot execute( without a customer\"), each before the literal + literal call. A mention, then the f-string call, still FAILS with the injection reason at line 9. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L6-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved: the root cause is fixed for every lexing case I tried on Python before 3.12. All nine filed repros FAIL on the parent and PASS on the new bytes: (1)-(3) print/raise with \"execute( ... {}\".format(customer); (4) msg = \"running execute(\" then title = \"...{}\".format(customer); (5) the three docstrings warning against execute(f\"...\"), execute(\"...\" % x) and execute(\"...\" + name). The recon set (recon-probe.cjs, 56 inputs) also PASSES on: docstring cur.execute(sql, params), print('log: execute(\"q\" % customer)') and print(\"not execute(f'{...}')\").\n\nMy 25 lexing cases are correct code with an execute( mention, and all now PASS. 19 of them FAILED on the parent with the injection reason (the other 6 already passed). They cover: escaped \\\" and \\' inside strings; a string ending in \\\\; '#' before and after the mention inside a string; a comment with an apostrophe, a lone \" or \"\"\"; multi-line \"\"\" and ''' docstrings holding quotes, apostrophes and '#'; a triple string with \\\" inside; the r, r with \\\", b, rb, F and u prefixes; an f-string with nested other-quote fields and dict access; empty strings; a backslash-newline continuation inside a string; and a mention after the call on the same line and on the next line.\n\nThe mask cannot hide a real formatted call in valid pre-3.12 code. A formatted call after a comment with an apostrophe, \" or \"\"\" FAILS with the injection reason at its own line. So does one after a string holding #', a string ending in \\\\, a raw r\"\\\"\", an empty-string pair \"\" \"\", a '''...\"\"\"...''' string, or a docstring with an apostrophe.\n\nCorrect variants still PASS: canonical, literal + literal, adjacent literals, sql and params variables, rows then return, the Black layout, and print(\"about to execute(\") before a + join or adjacent literals. The misconception alone still FAILS at line 8: f, rf (generic reason, unchanged), f triple-quoted, f with outer single quotes, %, .format and unquoted + customer. Safe-then-unsafe FAILS in both orders, on the formatted call's line, for f, % and .format. A mention, then the canonical call, then an f-string FAILS at line 10. A docstring f-mention followed by a % call now points at line 9, the % call; the parent said line 5.\n\nBounds, unchanged from the parent and not filed:\n- With PEP 701 same-quote nesting, literal text in the field is exposed. print(f\"{\"execute(f'x')\"}\") and print(f\"{\"\"\"execute(f\"{customer}\")\"\"\"}\") before the canonical call still FAIL with the injection reason at line 6 on both byte sets.\n- On the U+2028 fallback path, the old false verdict remains. Its new line pointer is filed as C2L7-SME-PSY-02, and the diff-introduced triple-quote desync as C2L7-SME-PSY-01.\n\nThe four known observations are unchanged by the diff (same verdicts on both byte sets): canonical then \"…'\" + customer + \"'\" PASSES; canonical then sql2 = f\"…\"; execute(sql2) PASSES; a backslash-split canonical call gets 'Call execute…'; the C2L4/C2L5-SME-PSY-02 triple lone-quote forms PASS.\n\nAll my inputs parse in CPython 3.14.0 (python -I, ast.parse), apart from two syntax-error inputs that I dropped from every count. The reused l4/probe-psy.cjs (49), l5/probe2.cjs (37) and l6/probe6.cjs (20) give byte-identical output on the new bytes and the parent. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      },
+      {
+        "findingId": "C2L6-SME-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128",
+        "note": "Resolved on the valid layouts filed. The fmtK-th execute( match is now taken on the masked text, whose \\s* spans newlines just as in the collapsed text. canonical, then rows = (cur.execute / (f\"...\")) on the next line: parent line 0, new line 9 (correct). rows = (cur.execute / (f\"...\")), then canonical: parent line 10 (the safe call), new line 8 (correct). With a comment line between and a trailing comment on the cur.execute line: parent 0, new 10 (correct). The recon set's bracket-split cases go from 0/10/0/0 to 8/8/9/10, each on the formatted call. Natural layouts keep their correct lines: canonical then f/%/.format at 9, a blank plus comment line between at 11, a print(\"execute(\") mention first at 10. One line-pointer regression is only reachable on the U+2028 fallback path; it is filed separately as C2L7-SME-PSY-02. Pinned bytes: git -C C:/Users/Charles/pcw/py-data-pipelines show 87caccfd:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2325ca70c8cb807682714d6e92967a7a7e0504e3d70d96c19212313bf6eee128) and the parent 87caccfd^ = d48262ec (sha256 2fde3d52b9e060ce04c557bf5f784392d1964bbe4f3a8ef9098287054a5ef39e, equal to the loop-6 reviewed bytes). Each was written to a private scratch copy and loaded on a file:// URL in headless Chromium (Playwright from C:/Users/Charles/pcw/py-data-pipelines/node_modules) on 2026-12-01. Each input went to window.PEP_SPEC.activities[2].run(code) and is the starter header (import os, import psycopg, a blank line, def find_orders(customer):, the comment line) followed by a body. No page errors on either copy."
+      }
+    ]
+  }
+}

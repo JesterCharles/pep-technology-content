@@ -32,6 +32,16 @@ FROM staging_readings
 ORDER BY device_id, seen_at DESC;
 ```
 
+The ROW_NUMBER form is the top-N-per-group query from SQL and JDBC foundations: rank inside a subquery, then keep `rn = 1` outside it.
+
+```
+SELECT device_id, reading, seen_at FROM (
+  SELECT device_id, reading, seen_at,
+    ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY seen_at DESC) AS rn
+  FROM staging_readings
+) AS t WHERE rn = 1;
+```
+
 ### Where the work belongs
 
 Python before loading suits small data, or duplicates that need Python logic, but the seen keys must fit in memory and it only sees this batch. SQL after loading sees everything already in the table and handles more data than memory, at the cost of loading duplicates into staging first.
@@ -51,7 +61,7 @@ A club secretary gets several membership forms from one person. Keeping whicheve
 
 Position in the pile can differ from the true date, so compare the date.
 
-Where to act: The Surviving row for id 1 line in the model.
+Where to act: The Surviving row for id 1 line in the simulator.
 
 Next step: Choose one strategy, then shuffle several times and see whether the survivor changes.
 
@@ -83,7 +93,7 @@ SELECT k, v, ts FROM (
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - PostgreSQL: SELECT (DISTINCT ON)
 - PostgreSQL: Window functions
@@ -98,7 +108,7 @@ Prediction: a dict comprehension keyed on id runs over three rows where one id r
 
 ### explore
 
-Model with three rows for one id, updated at 09:00, 10:00 and 11:00. Keeping the first or keeping the last gives a different survivor when the arrival order changes. Comparing updated_at always keeps the 11:00 row.
+Simulator with three rows for one id, updated at 09:00, 10:00 and 11:00. Keeping the first or keeping the last gives a different survivor when the arrival order changes. Comparing updated_at always keeps the 11:00 row.
 
 ### mcq
 

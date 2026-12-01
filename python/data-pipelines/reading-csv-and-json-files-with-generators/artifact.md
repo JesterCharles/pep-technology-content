@@ -18,7 +18,7 @@ Calling a generator function returns a generator and runs none of its body. Each
 
 ### The streaming reader shape
 
-This JSON Lines reader shows the pattern. The `with` block keeps the file open while the generator is paused and closes it when the generator finishes.
+This JSON Lines reader shows the pattern. The `with` block, like Java's try-with-resources, keeps the file open while the generator is paused and closes it when the generator finishes.
 
 ```
 import json
@@ -29,13 +29,15 @@ def read_events(path):
             yield json.loads(line)
 ```
 
-For CSV, open the file with `newline=""` as the csv docs recommend, wrap the file in `csv.DictReader`, and yield each row. Always name the encoding; the default depends on the machine.
+For CSV, open the file with `newline=""` as the csv docs recommend, wrap the file in `csv.DictReader`, and yield each row. Always name the encoding: before Python 3.15 the default depends on the machine, so naming it keeps the read the same everywhere.
 
 ### Pipelines, and the one-shot rule
 
 Generators chain: a read step feeds a parse step, which feeds a filter. Nothing runs until the last step is iterated, and one record moves through at a time.
 
 A generator is single-use. Once exhausted, iterating it again yields nothing and raises no error, so a second loop silently sees zero records. For another pass, call the generator function again to get a fresh generator.
+
+Round brackets around a comprehension make a generator expression: like a generator function, it hands out one value at a time and is used up after one pass.
 
 ```
 lines = read_events("a.jsonl")
@@ -56,7 +58,7 @@ A sushi counter makes one plate when a diner reaches for it, while a banquet cat
 
 Streaming reads a little at a time; loading everything first holds it all at once.
 
-Where to act: Watch the Records held in memory number in the model.
+Where to act: Watch the Records held in memory number in the simulator.
 
 Next step: Compare that number after the first press for each of the three sources.
 
@@ -79,13 +81,13 @@ with open(path, encoding="utf-8") as f:
     for line in f:
         yield json.loads(line)   # JSON Lines
 
-open(path, newline="")           # recommended for csv
+open(path, encoding="utf-8", newline="")  # csv: name the encoding
 next(gen)                        # StopIteration when exhausted
 ```
 
 ## Sources
 
-Sources checked on 2026-11-04. The author checked this page against these official pages; independent review pending.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - Python docs: csv (DictReader, newline)
 - Python docs: json (load, loads)
@@ -100,7 +102,7 @@ Prediction: a function containing yield is called once and a message is printed 
 
 ### explore
 
-Model with three sources over a six-record file. CSV rows and JSON Lines hold one record at a time: each next reads one record and yields it. json.load reads all six records on the first next, then yields them one by one while still holding all six. After the last record, next raises StopIteration.
+Simulator with three sources over a six-record file. CSV rows and JSON Lines hold one record at a time: each next reads one record and yields it. json.load reads all six records on the first next, then yields them one by one while still holding all six. After the last record, next raises StopIteration.
 
 ### mcq
 

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu-critic-curlew (independent education critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+  "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2",
+  "artifactHashes": {
+    "artifact.html": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2",
+    "artifact.md": "b1de6ae62132bfc55cb47a8113eaccee764b7ee465bc67b95949582419f24a73",
+    "artifact.gift": "0e511002ec6f8216f90ea2c11e4d2c4b691019ba0657ff3f5439f579d4e1f4c6"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-UPS-06",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-1 fieldset.pep-options; #activity-2 fieldset.pep-options; #activity-4 fieldset.pep-options"
+      },
+      "claim": "D7: the correct option is always the first one. In all three single-choice activities on this page (Activities 1, 2 and 4) the right answer is option A in source and on screen (no shuffle in the engine; the final-retry feedback reads 'The correct answer is A.'), and across the four data-pipelines pages reviewed it is A in 12 of 12 items. It is also the longest option in Activities 1, 2 and 4. A learner who notices the pattern can pass the checks without reading. (The GIFT companion's positions are varied.)",
+      "evidence": [],
+      "recommendation": "Re-plan option order so the correct option's position varies across the page's items and is not the longest (DESIGN/D7; the T26 answer-order report), keeping per-option feedback keyed by value.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-EDU-UPS-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]; #activity-3 textarea#a3-code (starter); #activity-1 pre.pep-code"
+      },
+      "claim": "B1/A5 (Fast route): the page is meant to be self-contained for Fast learners who skip connecting-to-postgres-from-python-with-psycopg (module sourceCoverageNotes: o1 'teaches the minimum psycopg connection and with-block setup just in time'), but it uses psycopg notation it never explains. %s placeholders appear in the Activity 1 code, the Activity 2 example and the Activity 3 starter (`VALUES (%s, %s, %s)`), and `conn.cursor()`/`cur` appear in the Activity 2 example, with no definition; psycopg itself is never described. 'Staging table', the page's title concept, is also never defined, and Activity 2 says upserts can 'COPY into a staging table first', which is confusing on a page whose target table is already the staging table. A Fast learner meets EXCLUDED ('the row you tried to insert') without being told that the %s slots are where each row's values go.",
+      "evidence": [],
+      "recommendation": "Add two clauses to Activity 2 teaching: 'psycopg is the PostgreSQL driver for Python; each %s marks where one value from the row goes, like ? in a JDBC PreparedStatement, and a cursor (conn.cursor()) runs statements' and 'A staging table is a plain landing table that holds raw loaded rows before they are cleaned into the real tables.' Reword the COPY sentence to 'or COPY into a temporary table first and upsert from it'.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-EDU-UPS-02",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-3 section[data-pep-activity-checks]"
+      },
+      "claim": "C2/G5: the Activity 3 checks say 'Row 2 shows the corrected incoming values', but the incoming batch (id 2 appears twice, the second a correction) is visible only in Output after Run. On the narrow frame the checks are read before the task, so 'corrected' refers to data the learner has not seen. Variants run against the page's own check (E7): canonical, lowercase, multi-line, reversed SET order, no space before the parenthesis and no semicolon all pass; DO NOTHING, updating only qty and a non-unique conflict target fail with clear reasons.",
+      "evidence": [],
+      "recommendation": "Show the three-row incoming batch (with id 2 twice) as a small table in the Activity 3 reading column, or add 'the sample batch sends id 2 twice, the second time corrected' to the task lead or the check.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-EDU-UPS-03",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "PEP_SPEC.activities[2].run (conflict-clause parser)"
+      },
+      "claim": "E7 (section 5 rule 2): a valid, uncommon conflict target gets a false reason instead of an unsupported report. `ON CONFLICT ON CONSTRAINT staging_orders_pkey DO UPDATE SET qty = EXCLUDED.qty, status = EXCLUDED.status` is answered 'Finish the action with DO UPDATE SET ... or DO NOTHING.', although the action is complete. (The row form `SET (qty, status) = (EXCLUDED.qty, EXCLUDED.status)` is correctly reported as 'Not supported'.)",
+      "evidence": [],
+      "recommendation": "Detect ON CONFLICT ON CONSTRAINT and report it as not supported in this practice editor (naming (id) as the supported target) rather than as an incomplete action.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-EDU-UPS-04",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-2 .pep-model[data-static-alt]; #activity-2 noscript; details[data-pep-sources] p"
+      },
+      "claim": "B4: learner-visible authoring vocabulary remains. The Activity 2 simulator's data-static-alt and its no-JavaScript text both read 'Model over a 1000-row file...', and the static-alt is copied into artifact.md (line 102). The Sources disclosure also says 'The author checked this page against these official pages; independent review pending.' ('review pending' is listed in B4 and practice-feedback-policy section 1.2 as authoring metadata). The re-author commit says 'the model' meaning the simulator was removed, but these strings survived.",
+      "evidence": [],
+      "recommendation": "Replace 'Model' with 'Simulator' in the noscript/static text (as other explore static-alts on these pages already do), and drop 'independent review pending' from the learner Sources line (the review state stays in topic.json freshness).",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    },
+    {
+      "id": "C2-EDU-UPS-05",
+      "severity": "low",
+      "location": {
+        "file": "python/data-pipelines/loading-into-a-staging-table-with-upserts/artifact.html",
+        "selector": "#activity-4 [data-pep-feedback]"
+      },
+      "claim": "E6: Activity 4 asks 'How sure are you?' before feedback, but no calibration reply is ever given when confidence and correctness disagree. Exercised in headless Chromium at 570 px: choosing Certain with a wrong option gives only 'Try again. ...', and after the second wrong try only 'Not correct this time. The correct answer is A.' plus per-option reasons; choosing Guessing with the right option gives only 'Correct. ...'. No line addresses the rating; the engine reads the confidence radio only to require it before Check answer. Run on all four data-pipelines pages with the same result (one shared-engine defect).",
+      "evidence": [],
+      "recommendation": "Add one short calibration sentence to the Activity 4 verdict when confidence is Certain or Fairly sure and the answer is wrong (for example 'You were sure, so this one is worth rereading in the teaching above'), and a brief note when Guessing but correct.",
+      "reviewedSha256": "7d8c5123207cc03019dc411eb1bd1118b10d868c1dedd1df8eb1a6095e3cc6f2"
+    }
+  ]
+}
