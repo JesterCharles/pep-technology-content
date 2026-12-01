@@ -402,10 +402,13 @@ html.pep-js .recap.is-pending { display: none; }
    of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
 .pep-quickref-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; }
 .pep-quickref-btn:hover { border-color: var(--pep-accent); }
-.pep-quickref-btn[aria-expanded="true"] { background: var(--pep-accent-soft); border-color: var(--pep-accent); }
+
 .pep-quickref { margin: 48px 0 0; padding: 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
 html.pep-js .pep-quickref:not(.is-open) { display: none; }
-html.pep-js .pep-quickref.is-open { margin: 0 0 16px; }
+.pep-quickref-dialog { width: min(720px, 92vw); max-width: none; max-height: 80vh; padding: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); overflow: auto; overscroll-behavior: contain; }
+.pep-quickref-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.pep-quickref-dialog .pep-quickref { margin: 0; border: 0; border-radius: 0; }
+@media (max-width: 480px) { .pep-quickref-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); } }
 .pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
 .pep-quickref__head h2 { margin: 0; font-size: 18px; }
 .pep-quickref__head h2:focus { outline: none; }
@@ -436,14 +439,14 @@ html.pep-js .pep-quickref.is-open { margin: 0 0 16px; }
   <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 14 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
-      <summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
       <div id="pep-objectives-body"><ul>
         <li>Report your location with <code>pwd</code> and list entries with <code>ls</code> and <code>ls -a</code></li>
         <li>Tell absolute, relative, home (<code>~</code>) and parent (<code>..</code>) paths apart</li>
         <li>Move with <code>cd</code>, including a folder name that contains a space</li>
       </ul></div>
     </details>
-    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-expanded="false" aria-controls="quickref"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick reference</button>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
   </div>
 </header>
 <nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
@@ -757,6 +760,7 @@ $ cd ~</code></pre>
   </section>
 </aside>
 </main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
 <script>
 var TOPIC={
 acts:['warmup','look','paths','moves','sam'],
@@ -1088,14 +1092,16 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open
 d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
 
 /* Quick reference: the button docks the panel at the top of the current reading column; Esc or Close returns focus. */
-var qrBtn=$('quickref-btn'),qr=$('quickref'),qrHome=qr?qr.parentNode:null,qrNext=qr?qr.nextSibling:null;
-function qrDock(){if(!qr||!qr.classList.contains('is-open')){return;}var slot=section(S.step).querySelector('.pep-region--reading');
-  var before=slot&&slot.querySelector('[data-pep-path-slot="before"]');if(slot&&qr.parentNode!==slot){slot.insertBefore(qr,before?before.nextSibling:slot.firstChild);}}
-function qrOpen(){qr.classList.add('is-open');qrBtn.setAttribute('aria-expanded','true');qrDock();$('quickref-h').focus();}
-function qrClose(){qr.classList.remove('is-open');qrBtn.setAttribute('aria-expanded','false');if(qrHome){qrHome.insertBefore(qr,qrNext);}qrBtn.focus();}
-if(qrBtn&&qr){qrBtn.addEventListener('click',function(){if(qr.classList.contains('is-open')){qrClose();}else{qrOpen();}});
-  $('quickref-close').addEventListener('click',qrClose);
-  qr.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();qrClose();}});}
+var qrBtn=$('quickref-btn'),qr=$('quickref'),dlg=$('quickref-dialog'),qrHome=qr?qr.parentNode:null,qrNext=qr?qr.nextSibling:null;
+function qrDock(){}
+function qrOpen(){if(!dlg||typeof dlg.showModal!=='function'){qr.classList.add('is-open');$('quickref-h').focus();return;}
+  dlg.appendChild(qr);qr.classList.add('is-open');dlg.showModal();$('quickref-h').focus();}
+function qrClosed(){qr.classList.remove('is-open');if(qrHome){qrHome.insertBefore(qr,qrNext);}qrBtn.focus();}
+if(qrBtn&&qr){qrBtn.addEventListener('click',qrOpen);
+  $('quickref-close').addEventListener('click',function(){if(dlg&&dlg.open){dlg.close();}else{qrClosed();}});
+  if(dlg){dlg.addEventListener('close',qrClosed);
+    /* a click on the dimmed backdrop (the dialog box itself, outside its content) closes it */
+    dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();}});}}
 
 /* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
 var printOpened=[];
