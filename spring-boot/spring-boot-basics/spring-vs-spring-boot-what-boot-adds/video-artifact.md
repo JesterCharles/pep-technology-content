@@ -16,7 +16,7 @@ gaps:
 cautions:
   - Cameron McKenzie, an independent Java and Spring educator, published 2024-08-12; a concept video not tied to Spring Boot 4
   - Its description names spring-boot-starter-web; in Spring Boot 4 that starter is deprecated in favor of spring-boot-starter-webmvc, which the course uses
-  - "Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app still uses Spring MVC"
+  - "Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app built with spring-boot-starter-webmvc, as in this course, still uses Spring MVC"
   - The last chapter (8:32 to the end) points to further resources and adds nothing to the topic
   - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read
 alternates:
@@ -51,7 +51,7 @@ It matches objective o1 and, per its description, parts of o2 and o3.
 
 - Cameron McKenzie, an independent Java and Spring educator, published 2024-08-12; a concept video not tied to Spring Boot 4.
 - Its description names spring-boot-starter-web; in Spring Boot 4 that starter is deprecated in favor of spring-boot-starter-webmvc, which the course uses.
-- Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app still uses Spring MVC.
+- Its 'Spring Boot vs Spring MVC' framing is not a choice between alternatives: Boot sits on top of the Spring Framework, and a Boot web app built with spring-boot-starter-webmvc, as in this course, still uses Spring MVC.
 - The last chapter (8:32 to the end) points to further resources and adds nothing to the topic.
 - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 

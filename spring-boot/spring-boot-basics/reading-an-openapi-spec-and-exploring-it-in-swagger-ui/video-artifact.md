@@ -7,7 +7,7 @@ embeddable: true
 checkedAt: 2026-12-01
 covers:
   - What Swagger is (0:29 to 2:36)
-  - Adding Swagger UI with springdoc-openapi and opening it in the browser (2:36 to 3:06)
+  - "Adding Swagger UI with springdoc-openapi (2:36 to 3:06); opening it in the browser is named only in the description, at an out-of-order 2:13, so its time is uncertain"
   - Annotating REST endpoints with @Operation (3:06 to 6:46)
   - "Customizing the OpenAPI metadata (6:46 to 7:21) and securing Swagger UI with Spring Security (from 7:21); grouping and versioning endpoints is named only in the description, at an out-of-order 6:05, and has no chapter marker"
 gaps:
@@ -43,7 +43,7 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 Per the chapter markers on its YouTube watch page and its description:
 
 - What Swagger is (0:29 to 2:36).
-- Adding Swagger UI with springdoc-openapi and opening it in the browser (2:36 to 3:06).
+- Adding Swagger UI with springdoc-openapi (2:36 to 3:06); opening it in the browser is named only in the description, at an out-of-order 2:13, so its time is uncertain.
 - Annotating REST endpoints with `@Operation` (3:06 to 6:46).
 - Customizing the OpenAPI metadata (6:46 to 7:21) and securing Swagger UI with Spring Security (from 7:21). Grouping and versioning endpoints is named only in the description, at an out-of-order 6:05, and has no chapter marker.
 
