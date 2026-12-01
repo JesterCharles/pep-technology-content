@@ -4,7 +4,7 @@ channel: Security Journey
 url: https://www.youtube.com/watch?v=Z71DBzHrd-Q
 runtimeMinutes: 2.2
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - Material that should not go into a cloud-hosted assistant at all, in five categories: credit card statements, medical records, proprietary code, business plans and roadmaps, and legal documents (objective o1, the never-share lane)
   - The reason given is that anything uploaded can stay with the provider and may be used to train models, matching the page's rule to treat anything you paste as having left your control
@@ -40,7 +40,7 @@ rejected:
 - Runtime: 2:14 (134 s in the watch page's player data), within the 8-minute topic budget
 - Published: 2024-12-03
 - Embeddable: yes (oEmbed HTTP 200; player data `playabilityStatus` OK, `playableInEmbed` true, not private, not unlisted)
-- Checked: 2026-10-12
+- Checked: 2026-12-01
 
 ## How fit was judged
 

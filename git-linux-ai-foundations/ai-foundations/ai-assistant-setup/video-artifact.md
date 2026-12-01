@@ -4,7 +4,7 @@ channel: Claude
 url: https://www.youtube.com/watch?v=O0FGCxkHM-U
 runtimeMinutes: 3
 embeddable: true
-checkedAt: 2026-10-12
+checkedAt: 2026-12-01
 covers:
   - Standing instructions: a project rules file (CLAUDE.md) that the tool reads automatically at the start of every session and appends to your prompt (objective o1)
   - What happens without standing instructions: the assistant re-explores the codebase and sometimes has to make assumptions, which makes it harder to steer (objective o2)
@@ -44,7 +44,7 @@ rejected:
 - Runtime: 3:01 (181 s in the watch page's player data), within the 9-minute topic budget
 - Published: 2026-05-10
 - Embeddable: yes (oEmbed HTTP 200; player data `playabilityStatus` OK, `playableInEmbed` true, not private, not unlisted)
-- Checked: 2026-10-12
+- Checked: 2026-12-01
 
 ## How fit was judged
 
