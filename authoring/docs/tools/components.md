@@ -44,6 +44,14 @@ fragment's final newline before the closing marker. Add the same version to the 
 A declaration requires at least one marked fragment. Every marker requires a declaration. A page with no
 markers and an empty `components` object is valid.
 
+## Editor syntax colouring
+
+`code-highlight@1` has `css` and `js` fragments only and reads the `--pep-*` tokens directly, not the older bridge names.
+It upgrades every `<textarea data-pep-highlight="<language>">` on the page and leaves the page's own editor engine
+untouched; DESIGN.md "Editor syntax colouring" holds the visual rules and `authoring/tests/code-highlight.test.mjs` the
+tokenizer fixtures and the headless overlay checks. Other scripts can read `pepCodeHighlight.tokenize(language, source)`
+and `pepCodeHighlight.pairs(tokens)`; tokens always join back to the exact source.
+
 ## Check drift
 
 Run:
@@ -57,11 +65,3 @@ and verifies marker versions against both `component.json` and the joined catalo
 
 The terminal reference comes from the Linux Evolv terminal repair. It intentionally uses direct click and
 Enter dispatch, not form submission, so it works in `sandbox="allow-scripts"` without `allow-forms`.
-
-## Editor syntax colouring
-
-`code-highlight@1` has `css` and `js` fragments only and reads the `--pep-*` tokens directly, not the older bridge names.
-It upgrades every `<textarea data-pep-highlight="<language>">` on the page and leaves the page's own editor engine
-untouched; DESIGN.md "Editor syntax colouring" holds the visual rules and `authoring/tests/code-highlight.test.mjs` the
-tokenizer fixtures and the headless overlay checks. Other scripts can read `pepCodeHighlight.tokenize(language, source)`
-and `pepCodeHighlight.pairs(tokens)`; tokens always join back to the exact source.
