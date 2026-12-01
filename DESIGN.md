@@ -356,7 +356,7 @@ Learner testing (2026-12-01) found pages that open with a question buried in a s
 - **Activity name.** The current lesson-path row, with its title in bold, is the activity's visible name, so no visible heading repeats it under the row. The activity's `h2` (its `aria-labelledby` target, `tabindex="-1"`) stays for focus and screen readers, visually hidden while JavaScript runs (`.pep-js .pep-activity-heading`) and shown in print and without JavaScript, where the lesson path is not beside it. After explicit navigation, focus still moves to that heading, and screen readers announce it. [A]
 - **One list instead of two.** A task keeps its one-sentence **Your task** lead line. Directly under it, inside `data-pep-task`, one checklist (`data-pep-activity-checks` holding a single `ul` or `ol`, no heading) is both the steps and the success check. Each item shows its own state as the learner completes it: an unticked box and "To do", then the accent check icon and "Done", never colour alone, and never status green, because done is not the same as correct. Leave out mechanics the interface already makes obvious ("type X and press Enter", "Press Continue"). There is no separate **What success looks like** region and no other numbered list in the task; the reading column ends with the On the job card. [A]
 - **Say it once.** No sentence restates what a visible control, label or the checklist already says: no "Use the buttons below to…", no feedback line describing what the options now show, no task paragraph that repeats the checklist. [A]
-- **Compact topic bar.** At desktop width the topic bar is one line: the title takes the free space, then a progress block whose pills (`.pep-progress` segments) sit stacked above the "N activities · about M min" text, then the compact **Topic objectives** control, whose open body is anchored to the right. Below 640 px the bar wraps with the title on its own line, and the open body sits inline. Nothing scrolls sideways at 320 or 390 px. The text comes first in source order, so screen readers read it; the pills are `aria-hidden` and the text is their equivalent. The objectives stay a native disclosure that works by keyboard, touch and screen reader, and print in full. The lesson path and its rows (`data-pep-path`) are unchanged. [A]
+- **Compact topic bar.** At desktop width the topic bar is one line: the title takes the free space, then a progress block whose pills (`.pep-progress` segments) sit stacked above the "N activities · about M min" text, then the compact **Topic objectives** control, whose open body is anchored to the right. Below 640 px the bar wraps with the title on its own line, and the open body sits inline. Nothing scrolls sideways at 320 or 390 px. The text comes first in source order, so screen readers read it; the pills are `aria-hidden` and the text is their equivalent. The objectives stay a native disclosure that works by keyboard, touch and screen reader, and print in full. The lesson path and its rows (`data-pep-path`) are unchanged. **Short labels.** To save space the two topic-bar controls show short visible labels, **Objectives** and **Quick ref**, while their accessible names stay in full, **Topic objectives** and **Quick reference** (`aria-label`), and the Quick reference dialog is titled in full. Each short label is contained in its accessible name, so speech commands that use the visible words still work. [A]
 - **Quick reference modal.** Every page has a **Quick reference** control in the topic bar, right after **Topic objectives**: a link (`a[href="#pep-quickref"][data-pep-quickref-open]`, `aria-haspopup="dialog"`) that, with JavaScript, opens a native `<dialog id="pep-quickref" data-pep-quickref data-section-skip>` with `showModal()`, centred over the page. The dialog is about `min(720px, 92vw)` wide and at most about 80vh tall, scrolling inside, and nearly full-screen on phones. Escape, a click on the backdrop and its **Close** button all close it. Focus moves into it when it opens and returns to the trigger when it closes. The dialog sits at the end of `main` in source, so without JavaScript the trigger is an ordinary link to it and it reads as a section at the end of the page; in print it is expanded in place. It holds two sections, always in this order: [A]
   - **Cheat sheet** (`data-pep-cheat-sheet`): one table with the same three columns on every page, **Command or syntax**, **What it does** and **Example**, one row per command or construct the topic teaches. It is syntax reference only and never the finished answer to a graded task; the answer-safety scan covers it like the rest of the page.
   - **Sources** (`data-pep-sources`): the official sources and their review date, which replace the bottom-of-page "Sources and review date" disclosure.
@@ -367,10 +367,10 @@ Learner testing (2026-12-01) found pages that open with a question buried in a s
 Wide frame (≥640 px):
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Topic (h1)                     ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱  [ⓘ Topic objectives ▾]  [Quick reference]     │
-│                                5 activities · about 13 min                                             │
-└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Topic (h1)                       ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱    [ⓘ Objectives ▾]  [Quick ref] │
+│                                  5 activities · about 13 min                               │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Narrow frame (<640 px):
@@ -380,8 +380,7 @@ Narrow frame (<640 px):
 │ Topic (h1)                       │
 │ ▰▰▰▰ ▰▰▰▰ ▱▱▱▱ ▱▱▱▱ ▱▱▱▱         │
 │ 5 activities · about 13 min      │
-│ [ⓘ Topic objectives ▾]           │
-│ [Quick reference]                │
+│ [ⓘ Objectives ▾]  [Quick ref]    │
 └──────────────────────────────────┘
 ```
 
@@ -394,10 +393,10 @@ Narrow frame (<640 px):
   </div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
-      <summary aria-controls="pep-objectives-body">Topic objectives</summary>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">Objectives</summary>
       <div id="pep-objectives-body"><ul><li>Explain the topic outcome.</li></ul></div>
     </details>
-    <a class="pep-quickref-trigger pep-noprint" href="#pep-quickref" aria-haspopup="dialog" data-pep-quickref-open>Quick reference</a>
+    <a class="pep-quickref-trigger pep-noprint" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>Quick ref</a>
   </div>
 </header>
 <!-- … activities … -->
