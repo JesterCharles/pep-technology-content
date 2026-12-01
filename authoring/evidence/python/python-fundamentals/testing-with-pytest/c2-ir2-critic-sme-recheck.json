@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/testing-with-pytest/artifact.html",
+  "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+  "artifactHashes": {
+    "artifact.html": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+    "artifact.md": "971d342d5eaa5b436806e8fd09b9287451b6135b39f174b9ef125285757457a9",
+    "artifact.gift": "80a36fd55201811262ba9bd2a8e41358a6733e075575e273532ee2d3e37a8223",
+    "video-artifact.md": "9af4b2402456ba9435de7c80c513d205687ce107ff781bcfcbff9787837bd9bc"
+  },
+  "findings": [
+    {
+      "id": "C2IR2-SME-PYT-01",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "inline scaffold adapter SHAPES.pytest test_some_taken rule: block /^(?:assert\\s+[^=]+==[^=]+|[A-Za-z_]\\w*\\s*=\\s*seats_left\\s*\\([^)]*\\))$/ with the block-wide 'as&&calls' count in validate(); editor #pted in activity 4"
+      },
+      "claim": "This diff opened a hole, and the brief names it: the block absorbs an unrelated assert. The new test_some_taken block accepts any run of indent-4 lines that are either an assert containing == or a name assigned from seats_left(...). It needs only one assert somewhere in the block and one seats_left call somewhere in the block. It never checks that an assert tests the call's result. Three bodies were BLOCK on be93e6ca^ and are PASS on be93e6ca. On every page copy, validate() returns no problems, and on the live #pted editor (textarea set by script, Run clicked) the result is data-pep-completed=true with 'Your file has every required part, in the right place.' (a) A name assigned from the seats_left call, followed by an assert that compares two constants and never uses that name. CPython runs this test body and passes it, so the test checks nothing about seats_left. (b) The correct single assert, followed by an assert on a name the test never defines (a fixture-like name the test does not request). Run in CPython, the second assert raises NameError, which pytest reports as a failing test. (c) The correct assert, followed by a constant tautology. The core misconceptions are still caught with true reasons: assertEquals, self.assertEqual, return instead of assert, and a name with no assert. Harm is limited because the run output says the editor does not run the file. Hence low.",
+      "evidence": [
+        {
+          "url": "https://docs.pytest.org/en/stable/how-to/assert.html",
+          "section": "How to write and report assertions in tests: Asserting with the assert statement",
+          "retrievedAt": "2026-12-01T22:30:00Z",
+          "textSha256": "1071a462e0de22bf3725253612382748f738811b8324b422f801247502dcf663"
+        }
+      ],
+      "recommendation": "Keep the block, but count an absorbed assert only if it mentions seats_left( or a name assigned from seats_left earlier in the same block. For example, collect the names that the block's assignment lines bind, and require every assert line to match seats_left\\s*\\( or one of those names before j advances. Otherwise fall through to the existing honest 'Expected here ... does not recognise that form' message. The two-line forms this pass fixed (a name then an assert on it, and two asserts on seats_left) still pass.",
+      "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/testing-with-pytest/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-testing-with-pytest",
+        "status": "resolved",
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+        "note": "Method (E7): pinned copies of artifact.html at be93e6ca and be93e6ca^ written with git show into scratchpad/c2/clean/fix/work-sme/{before,after}; headless Chromium (Playwright from the worktree node_modules) on file://. Byte scope: besides the adapter block (equal to the committed scaffold-adapter.js, sha256 4405e573...) and its stamps, only activity 5 changed (task lead, step 1, figure, retry stem, retry options and why/reveal text, static alt and noscript text, and the timing meta). Activity 5 still has its lead and 3 labelled steps, and step 1 now points at 'the cases listed in this workspace', which matches the new figure (a comment listing taken 3 -> 7 and taken 10 -> 0). In a javaScriptEnabled=false context activity 5's task, 3 steps and checks block are visible; with JS on they are gated until reached, as on the other activities. pytest variants on be93e6ca (validate on all four page copies, plus the live #pted editor for the starred ones): the two-line body (a name assigned from the call, then an assert on it)* PASS (BLOCK before); two asserts on seats_left* PASS (BLOCK before); two names then two asserts, and assert/name/assert, PASS (BLOCK before); the taught single assert*, reversed operands, and an assert with a message still PASS. CPython runs every passing body and it passes. Misconceptions stay BLOCK with true reasons at the right line: assertEquals*, self.assertEqual and return instead of assert* get 'Expected here: a plain assert inside test_some_taken'; a name with no assert gets the same; try/except/pass instead of pytest.raises* gets 'Expected here: pytest.raises(ValueError) inside test_bad_input'. A top-level assert after the block, or an assert placed after the raises block, is not absorbed (indent differs) and is reported at its own line. Known limits, not filed: a keyword-argument assert passes alone but not as one of two asserts (the block regex rejects '=' inside the call, so the walk falls back to the honest 'Expected here: test_bad_input ... does not recognise that form' at the second assert); a docstring or an annotated name before the assert gets the same honest fallback. Hole filed as C2IR2-SME-PYT-01 (low). Activity 5 (by script: radios clicked and the check buttons force-enabled in page JS; first answer deliberately wrong to reveal the retry; each retry option a-d tried after a reload). The retry is keyed c. Every option's 'why' and the reveal render, and they are technically true. (c) parametrize('taken, left', [(5, 15), (20, 0)]) on test_big(taken, left): the pytest reference documents argnames as 'a comma-separated string denoting one or more argument names', and how-to/parametrize says the test runs once per argument set; CPython gives 20-5=15 and 20-20=0. (a) assert ... and ...: Python's 'x and y' evaluates y only when x is true (language reference, Boolean operations). CPython with a failing first case evaluated only that case, so 'when the first case fails, the second is never reported' is true. (b) @pytest.fixture on test_big: the explanation 'a fixture provides setup values; it does not run one test per case' is true. In pytest 9.1.1 source (src/_pytest/python.py, istestfunction) a function is collected only if 'fixtures.getfixturemarker(obj) is None', so a fixture-marked test_big is not collected at all. (d) parametrize on test_big() with no parameters: the official docs (reference, Metafunc.parametrize; how-to/parametrize) do not state what happens. pytest 9.1.1 source Metafunc._validate_if_using_arg_names fails collection with \"In {nodeid}: function uses no argument '{arg}'\" for an argname that is not among the function's fixturenames, so 'pytest reports an error instead of running it' is true. Option (b)'s and (d)'s pytest behaviour is cited from source; it was not executed, because pytest is not installed here. The figure now lists the cases rather than the keyed code, and it matches the first question. artifact.md mirrors the html. Sources retrieved 2026-12-01: docs.pytest.org/en/stable/reference/reference.html, docs.pytest.org/en/stable/how-to/parametrize.html, raw.githubusercontent.com/pytest-dev/pytest/9.1.1/src/_pytest/python.py, docs.python.org/3/reference/expressions.html#boolean-operations. Steps subject: on the be93e6ca bytes each of the 5 activities has a pep-task-lead line and a numbered <ol class=\"steps\"> with Where to look / What to do or type / What to expect (activity 4 adds 'If you get stuck'), and the page has 5 data-pep-activity-checks blocks, identical in count and labels to be93e6ca^. This is the completion path the finding asked for under the current DESIGN.md Path anatomy (task lead plus labelled steps plus the activity-checks tracker). No page errors."
+      }
+    ]
+  }
+}

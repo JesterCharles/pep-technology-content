@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "edu (independent education critic subagent, Claude Opus 5.5, fresh context, read-only on the worktree)",
+  "reviewedPath": "python/python-fundamentals/testing-with-pytest/artifact.html",
+  "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+  "artifactHashes": {
+    "artifact.html": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+    "artifact.md": "971d342d5eaa5b436806e8fd09b9287451b6135b39f174b9ef125285757457a9",
+    "artifact.gift": "80a36fd55201811262ba9bd2a8e41358a6733e075575e273532ee2d3e37a8223",
+    "video-artifact.md": "9af4b2402456ba9435de7c80c513d205687ce107ff781bcfcbff9787837bd9bc"
+  },
+  "findings": [
+    {
+      "id": "C2IR2-EDU-PYT-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "#apply-a[data-static-alt]; python/python-fundamentals/testing-with-pytest/artifact.md '### mcq' section (last line)"
+      },
+      "claim": "Companion and fallback text truncated by this diff (html-artifact-contract.md, artifact.md: 'Each interaction provides an author-written static alternative that the Markdown carries'). The new retry sentence was written into the double-quoted data-static-alt attribute of #apply-a with raw double quotes around 'taken, left' (the older half of the same attribute uses &quot;). The attribute value therefore ends mid-sentence: in Chromium, getAttribute('data-static-alt') on the be93e6ca bytes ends '... Retry: for seats_left(20, taken) with taken 5 and 20, @pytest.mark.parametrize('. The rest of the sentence is parsed as 44 stray attributes on the fieldset, named 'taken,', 'left\",', '[(5,', '15),' and so on up to 'error.\"'. On the old bytes the fieldset has 6 attributes and the full alt text. The learner companion artifact.md, whose '### mcq' section carries this text, now also ends at 'Retry: for seats_left(20, taken) with taken 5 and 20, @pytest.mark.parametrize(' (git show be93e6ca:.../artifact.md | tail), so its retry explanation is cut off. The noscript copy inside the page is intact, because element text is not attribute-quoted. A reader of artifact.md, or any consumer of the static alt, gets an unfinished sentence where the retry's answer and reasons should be.",
+      "evidence": [],
+      "recommendation": "Escape the double quotes in the new retry sentence inside data-static-alt as &quot;, matching the first half of the attribute. Regenerate artifact.md so its mcq section ends with the full retry sentence. Consider a gate check that #apply-a (and any data-static-alt carrier) has no unexpected attributes, or that the static alt and the noscript text agree.",
+      "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121"
+    },
+    {
+      "id": "C2IR2-EDU-PYT-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "authoring/catalog/python/python-fundamentals/testing-with-pytest/topic.json minutes.modeledWorstPath and minutes.basis; main[data-pep-required-minutes]"
+      },
+      "claim": "Honest timing (workflow 2.3 educational critic: honest timing), a change on this diff. The frozen estimator (authoring/tools/timing/estimate_reading.py, sha256 0deca96b..., run with python -I) gives P50 13.11 on the be93e6ca page (12.91 on be93e6ca^; 1598 against 1559 counted words). That matches the recorded modeledP50. The basis still states 'modeledWorstPath = P50 + 2.00 minutes exactly'. Under that stated model the worst path is 15.11 minutes, so ceil(max(P50, worst)) = 16, over the 15-minute cap. The record instead stores 14.72 (P50 + 1.61), by shifting an older anchor by the P50 delta, and keeps budget and aboutLabel at 15. The prior C2IR-EDU-SCR-05 noted the same drift on this topic (then 14.52 against 14.91) as having no learner-facing effect, because both rounded to 15. This diff's extra words push the honest figure across the cap. The '15 min' label now understates the page's own stated worst path, and the honest budget would need an explicit pacing decision. validators.md only checks that the label covers the recorded modeledWorstPath, so the gate passes.",
+      "evidence": [],
+      "recommendation": "Either trim counted words (the Activity 5 additions are the obvious place) until the estimator P50 is at most 13.00, so that P50 + 2.00 stays within 15, then record modeledWorstPath = P50 + 2.00. Or restate the basis with the worst-path model actually used, and its evidence, and recompute; do not keep '+ 2.00 exactly' beside a +1.61 value. If neither fits, raise the over-cap budget as an explicit pacing decision rather than leaving it in the record.",
+      "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121"
+    },
+    {
+      "id": "C2IR2-EDU-PYT-03",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "LESSON_EDITOR_SCAFFOLD validate(): SHAPES.pytest test_some_taken block rule, as reached from #pted"
+      },
+      "claim": "Feedback location for the core misconception in the newly accepted multi-line body (workflow 2.3: practice checks are reviewed in both directions, and feedback must lead the learner to the actual fault). On the be93e6ca bytes, test_some_taken was written as two lines, a local name assigned from seats_left and then a return of a comparison (or assertEquals on that name) instead of an assert. The editor blocks it, correctly, but reports at Ln 5, the assignment line: 'Expected here: a plain assert inside test_some_taken. If this line already does that another valid way, this practice editor does not recognise that form.'. That line is valid and is accepted in the new shape; the misconception is on Ln 6. The hedge invites the learner to doubt a correct line, and the location contradicts the fix this diff makes for PYT-01. Following the message, a learner who turns Ln 5 into an assert and keeps the return line gets 'Ln 6 Expected here: test_bad_input at top level ...', which names a different test while the cursor is inside test_some_taken. Both were the even less useful 'Ln 17 Keep the supplied pytest starter ...' before, so this is a residual of the new walk, not a regression. The misconception is still caught (data-pep-completed=false).",
+      "evidence": [],
+      "recommendation": "When the test_some_taken block scan stops on a line still indented inside the test that is not an assert or a seats_left assignment (for example a return or a call), report at that line. Say that the test needs a plain assert on the result (for example 'This test needs a plain assert on the result here.'), and do not use the 'Expected here: test_bad_input' fallback while still inside test_some_taken. Add the store-then-return and store-then-assertEquals shapes to the variant set.",
+      "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121"
+    },
+    {
+      "id": "C2IR2-EDU-PYT-04",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "#activity-5 figure[data-pep-model] > [data-step=\"5\"]; #task-apply-b; #activity-task-5 ol.steps li:nth-child(1)"
+      },
+      "claim": "Task copy during the retry on this path-anatomy page (data-pep-anatomy path) (DESIGN.md path anatomy: task copy must read correctly where it sits). After a first-try miss, on the learner route at 570 and 1280 px, the retry question appears and the figure stays visible between it and the retry options. At 570 px after the retry focus: question y 59, figure y 149, options y 285. The figure still reads '# seats_left(10, taken) must give: taken 3 -> 7 left; taken 10 -> 0 left'. The retry asks about seats_left(20, taken) with taken 5 and 20, and none of its options uses capacity 10. Step 1 still tells the learner to 'Read the question and the cases listed in this workspace'. So the listed cases in the workspace belong to the hidden first question, and a learner comparing options with them finds no match. The retry stem does state its own cases, so a careful reader recovers.",
+      "evidence": [],
+      "recommendation": "Swap the figure's text when the retry opens, to the seats_left(20, taken) cases (taken 5 -> 15, taken 20 -> 0); or hide the figure while the retry is shown, since the retry stem lists its cases. Alternatively word step 1 so it does not depend on the figure ('Read the question and the cases it lists').",
+      "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/testing-with-pytest/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2IR-EDU-PYT-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+        "note": "Method: git show be93e6ca:<path> and be93e6ca^:<path> written to scratch copies (old sha256 c0a43bbc..., new sha256 64907119..., equal to the committed blobs), opened on file:// in headless Chromium with Playwright from the worktree node_modules at 570x900 and 1280x900 (results identical at both widths). The page's own window.LESSON_EDITOR_SCAFFOLD.validate(src, lesson) was called on both byte sets, and the mounted editor was driven by script on a fresh load (textarea value set, input event, Run clicked; the editor is mounted and usable from load, so no unlock was needed), reading the Problems list, Output and the fieldset's data-pep-completed and data-pep-credit. The brief's scratch probe was also run unchanged on both byte sets: each of its 44 variants gives the same result on all four page copies, so the four inlined adapters behave identically. Variants are described by shape; the other three placeholders were filled with the taught forms. The two shapes in the finding, old to new: (1) the seats_left result stored in a local name, then a plain assert on that name. (2) Two plain asserts, each comparing a seats_left call with its value. Both were 'Ln 17 Keep the supplied pytest starter and change only the marked parts.' and now PASS. Also PASS on the new bytes, all BLOCK at Ln 17 with that false reason before: the stored name with the assert reversed (value first); assert, then a stored name, then an assert (three lines); a stored name, then an assert with a message string; a stored name from a call with taken passed by keyword. The single-line taught form and a keyword-argument single assert PASS on both. Each PASS gives 'No problems found by the checks in this practice editor.', Output 'Found a plain assert inside test_some_taken.' (true for every shape) and data-pep-completed=true, credit=1. Core misconception, both before and after: assertEquals(...) in one line, return <comparison> in one line and self.assertEqual(...) each BLOCK at Ln 5 (the edited line) with 'Expected here: a plain assert inside test_some_taken. If this line already does that another valid way, this practice editor does not recognise that form.'. A stored name with no assert, and an assert that does not call seats_left, also BLOCK at Ln 5. Grounded in CPython 3.14.0 (python -I, scratch copy of the page's seats.py, test functions called directly): both shapes from the finding and the reversed-assert shape run with no AssertionError. pytest is not installed locally, so pytest itself was not run. Known limit, not filed: a stored name followed by an assert that does not test the value (for example comparing the name with itself) passes. Remaining issue on this diff, filed as C2IR2-EDU-PYT-03 (low): for the two-line body with return or assertEquals on the second line, the new message points at the stored-name line, not the line that holds the misconception. The finding's two named correct forms pass and the false line-count reason is gone from every probe. RESOLVED."
+      },
+      {
+        "findingId": "C2IR-EDU-PYT-02",
+        "status": "resolved",
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+        "note": "Driven through the learner route on the be93e6ca bytes (route.cjs: Activity 1 predict answered, the three Activity 2 commands typed in the terminal, every Activity 3 report line pressed, Activity 4 editor completed and Run, Continue each time) at 570x900 and 1280x900. Also compared with the be93e6ca^ bytes (c0a43bbc...) on the same route. The workspace figure (figure[data-pep-model] > [data-step=5]) now reads '# seats_left(10, taken) must give: taken 3 -> 7 left; taken 10 -> 0 left'. It contains no decorator, def or assert, so it no longer reproduces any option. All four options carry those same cases: a, b and d as the tuple list [(3, 7), (10, 0)], c as the two literal calls. Matching the figure therefore picks out no option. Before, the figure was the keyed option a word for word. The learner must still decide which tool gives one reported run per case. Step 1 now says 'Read the question and the cases listed in this workspace, below these steps.', which is accurate. Order at 570 px: steps y 907, question y 1107, figure y 1173, options y 1309. At 1280 px, in the workspace column: 258, 434, 500, 636. The parametrize example is still taught in the reading column. A first-try pick of a gives 'Correct.' plus okNote, data-pep-credit=1. artifact.md mirrors the new figure. A residual, separate issue with the figure during the retry is filed as C2IR2-EDU-PYT-04 (low). RESOLVED."
+      },
+      {
+        "findingId": "C2IR-EDU-PYT-03",
+        "status": "resolved",
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "reviewedSha256": "64907119748766488fc468e9098ecf1fd7319df73060af4964a12284536fc121",
+        "note": "Learner route as for C2IR-EDU-PYT-02 (route.cjs), at 570 and 1280 px. The retry (#task-apply-b) now reads 'Same idea, new form: check seats_left(20, taken) for taken 5 (15 left) and taken 20 (0 left), each case reported separately. Which test does that?'. Its four options are the same decision on new values: a combined and-assert, a fixture, parametrize with matching parameters (keyed c) and parametrize on a parameterless function. So 'Same idea' is now true. The hint after a miss ('Which option both lists the cases and lets the function receive them?') now applies to the retry. The first question's options are hidden and its key is not revealed before the retry. The task lead is now 'Choose the pytest tool that runs one test per input case.', which every route asks. No page text still promises an error-test choice (grep: 'test of an error' has 0 hits). Credit, new bytes: miss with the fixture, then c gives 'Correct on the second try.', credit=1, grade=1. Miss with the fixture then d, miss with the parameterless parametrize then d, or miss with the and-assert then a, each gives 'Not correct this time ... the right answer is marked below', the B.reveal sentence and credit=0. First try a gives credit=1. Old bytes: miss with the fixture, then the raises option, gave credit=1 without ever choosing parametrize (the defect). A learner who confused fixtures with parametrize must now choose parametrize to earn credit, so credit is honest. Note, not filed: retry option d differs from c in two ways, four tuples and no parameters, so it can be rejected by counting cases. It still tests the parameter idea, and the first-question miss text for that option already states it ('The parameter names in the string must also be parameters of the test function.'). B.why texts match the first question's and are accurate. The claim that a parameterless parametrize makes pytest report an error is reused unchanged from option b; it was not re-run in pytest because pytest is not installed locally. RESOLVED."
+      }
+    ]
+  }
+}
