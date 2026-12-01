@@ -8,7 +8,9 @@
 
 ## Teaching
 
-React user interfaces are written in JSX, a syntax that looks like HTML inside JavaScript. Before any teaching, make a prediction. You will revisit it.
+React builds screens from components: JavaScript functions that return JSX, which looks like HTML inside JavaScript. A build tool compiles JSX into plain JavaScript before the page runs, and stops with an error when it cannot. React then renders the result: it draws it on the screen.
+
+JSX is new here, so make a guess; Activity 3 explains the rules.
 
 A component is a JavaScript function that returns JSX, the markup for one piece of the screen. Its name must start with a capital letter: React treats `<Welcome />` as your component and `<welcome />` as an unknown HTML tag.
 
@@ -26,9 +28,19 @@ function Page() {
 
 JSX has three rules that plain HTML does not:
 
-- One root. Return a single element. Wrap siblings in a parent or in a fragment, `<>...</>`, which adds no element to the page.
-- Close every tag. Void tags need a slash: `<br />`.
-- camelCase attributes. JSX becomes JavaScript, so reserved words change: `class` is `className` and `for` is `htmlFor`. Event attributes follow the same pattern: `onclick` is `onClick`.
+- One root. A component returns one outer element, its root. Wrap side-by-side elements in a parent or in a fragment, `<>...</>`, which groups them without adding an element to the page.
+- Close every tag. Tags that never wrap content, such as `br` and `img`, end with a slash: `<br />`.
+- camelCase attribute names, with a capital for each later word; `aria-*` and `data-*` attributes keep their dashes. `class` and `for` already mean something in JavaScript, so they become `className` and `htmlFor` (the label-to-input link from the Forms and HTML5 validation topic); `onclick` becomes `onClick`.
+
+Two lines of HTML, then the same markup as JSX.
+
+```
+<h3 class="title">Hours</h3>
+<p>Mon to Fri<br>9 to 5</p>
+
+<><h3 className="title">Hours</h3>
+  <p>Mon to Fri<br />9 to 5</p></>
+```
 
 Curly braces open a window from JSX back into JavaScript. Anything inside them is an expression: it produces a value, and that value appears on screen.
 
@@ -39,7 +51,7 @@ return <p>Hi {name.toUpperCase()}</p>;
 
 Braces hold expressions only, such as a variable, a calculation or a function call. Statements such as `if` or `for` do not fit inside them. Text outside braces is literal, so `<p>price</p>` shows the word price.
 
-Everything so far fits one idea: JSX is JavaScript that describes the screen. A component is a function, its tags become function calls, and braces mix in values. That is why the rules are stricter than HTML.
+One idea ties this together: JSX is JavaScript that describes the screen.
 
 ## Recap
 
@@ -61,13 +73,13 @@ Another hint Hint 2 of 2 for Activity 2
 
 Where to act: Inside the `main` element of `App`, before the `p`.
 
-Next step: A component is used as a capitalized, self-closing tag, so the tag has the same name as the function.
+Next step: A component is used as a capitalized tag that closes itself with `/>`, so the tag has the same name as the function.
 
-Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components, JSX and props.
+Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components and JSX.
 
 Where to act: The `return` statement, at the `h2` and the `div`.
 
-Next step: Two siblings cannot sit at the top of a return, so decide what single thing can hold them.
+Next step: Two side-by-side elements cannot sit at the top of a return, so decide what single thing can hold them.
 
 Another hint Hint 2 of 2 for Activity 3
 
@@ -100,14 +112,14 @@ function Card() {            // Capitalized name
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/javascript-in-jsx-with-curly-braces: Using curly braces: A window into the JavaScript world
 - react.dev/learn/writing-markup-with-jsx: Converting HTML to JSX; The Rules of JSX
 - react.dev/learn/your-first-component: Components: UI building blocks; Defining a component; Using a component
 - react.dev/versions: Latest version: 19.3
-- registry.npmjs.org/react-dom/latest: version 19.3.0 (npm registry metadata)
-- registry.npmjs.org/react/latest: version 19.3.0 (npm registry metadata)
+- registry.npmjs.org/react-dom/latest: version 19.3.1 (npm registry metadata)
+- registry.npmjs.org/react/latest: version 19.3.1 (npm registry metadata)
 
 ## Static interaction alternatives
 
@@ -117,7 +129,7 @@ Static version: the snippet returns a div with class="banner" next to an img tag
 
 ### terminal
 
-Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components, JSX and props.
+Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components and JSX.
 
 ### terminal
 

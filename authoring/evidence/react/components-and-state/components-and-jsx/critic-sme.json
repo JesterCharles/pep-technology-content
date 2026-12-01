@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "c2-react-cas-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "react/components-and-state/components-and-jsx/artifact.html",
+  "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94",
+  "artifactHashes": {
+    "artifact.html": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94",
+    "artifact.gift": "5b5cf00c4566ac8c7c447c8a81d97a9b574fe8d85a8b4dd894abf81f9e062244",
+    "video-artifact.md": "c582e777b3f506535dea9eff392a8934ec955dc9f58c29de9e897572e9112f02"
+  },
+  "findings": [
+    {
+      "id": "C2S-CAS-components-and-jsx-01",
+      "severity": "high",
+      "location": {
+        "file": "react/components-and-state/components-and-jsx/artifact.html",
+        "selector": "#activity-2 #editor-task-2"
+      },
+      "claim": "E7 (also E3): Activity 2's order check rejects correct code with a near-miss verdict and a false reason. It tests that the h2 is the first element child of main, not that the heading comes before the paragraph. Run against the page's own evaluate: App returning a plain wrapper div with the Welcome tag above main, using only constructs taught by Activity 2 (task step 2 says 'Render it inside App, above the paragraph', and the success check 'The Output preview shows the heading above the paragraph' holds), gets 'Almost' with 'The heading renders, but it should come above the paragraph'. The same holds with a fragment in place of the div, and a Welcome whose h2 sits in a header wrapper gets the same verdict; that variant departs from 'returns one h2', so it is secondary. Both are valid React (a component may be nested anywhere in the parent's JSX). Cases: components-and-jsx.sme-cases.json in the critic output folder.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/your-first-component",
+          "section": "Using a component; Nesting and organizing components",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "beb43c7ed1ce771edcc35310c8ce00a6d687db44d4c4d51b885653d8ce73eeb5"
+        }
+      ],
+      "recommendation": "Check document order instead of first-child position, for example that the h2 precedes the paragraph (h2.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING), keep the near-miss only for a heading that renders after the paragraph, and re-run at least three correct variants plus the below-the-paragraph near-miss.",
+      "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94"
+    },
+    {
+      "id": "C2S-CAS-components-and-jsx-02",
+      "severity": "medium",
+      "location": {
+        "file": "react/components-and-state/components-and-jsx/artifact.html",
+        "selector": "#activity-3 #editor-task-3"
+      },
+      "claim": "E5 (also E1): For one of the three taught rules, an unclosed input with root and attributes already fixed, Problems reports 'Expected the closing tag </input> but found </div>.' at the line of the closing div (line 8 in the case run), not at the input on line 7 that must change, and it does not say how to close a tag that wraps no content. This is the practice runtime's parser message, but on this page it is the main error the task's 'fix each and run again' loop relies on.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/writing-markup-with-jsx",
+          "section": "The Rules of JSX: 2. Close all the tags; 3. camelCase most of the things! (Pitfall: aria-* and data-*)",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "b5ba352ee2d5a41295584753fb1fd934c34453cf13f94917ebd1293c1a92cd3d"
+        }
+      ],
+      "recommendation": "In this activity's evaluate, translate that compile message for tags that wrap no content (input, img, br): point at the opening tag's line and say 'end the tag with />, as the br example shows'.",
+      "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94"
+    },
+    {
+      "id": "C2S-CAS-components-and-jsx-03",
+      "severity": "low",
+      "location": {
+        "file": "react/components-and-state/components-and-jsx/artifact.html",
+        "selector": "#task-3"
+      },
+      "claim": "Technical framing: the task lead 'A tester reports that the signup form stops the build. Make Signup compile.' implies that class and for stop the build. In real JSX they compile and render; React only prints a correction in the browser console in development. Only the two roots and the unclosed input stop the build. The page's own check correctly reports class/for as warnings, so the lead and the check disagree about what 'compile' means.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/writing-markup-with-jsx",
+          "section": "3. camelCase most of the things! (React prints a correction to the browser console)",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "b5ba352ee2d5a41295584753fb1fd934c34453cf13f94917ebd1293c1a92cd3d"
+        }
+      ],
+      "recommendation": "Reword the lead to the real goal, for example 'Make Signup compile and render without React warnings'; to stay within the 14-minute budget, drop 'keeping the same elements and text' from step 1 or shorten the tester sentence.",
+      "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94"
+    },
+    {
+      "id": "C2S-CAS-components-and-jsx-04",
+      "severity": "low",
+      "location": {
+        "file": "react/components-and-state/components-and-jsx/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching]"
+      },
+      "claim": "Technical accuracy: the rule 'camelCase attribute names, with a capital for each later word' has no exception. react.dev's Pitfall says aria-* and data-* attributes keep their dashes, so a learner applying the page's rule to aria-label would write an attribute React does not treat as aria-label.",
+      "evidence": [
+        {
+          "url": "https://react.dev/learn/writing-markup-with-jsx",
+          "section": "The Rules of JSX: 2. Close all the tags; 3. camelCase most of the things! (Pitfall: aria-* and data-*)",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "b5ba352ee2d5a41295584753fb1fd934c34453cf13f94917ebd1293c1a92cd3d"
+        }
+      ],
+      "recommendation": "Add a short clause: 'except aria-* and data-* attributes, which keep their dashes'. The page models 13.99 of its 14-minute budget, so trim the same number of words, for example by cutting the sentence 'One conversion: two lines of HTML, then the same markup as JSX.'",
+      "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94"
+    },
+    {
+      "id": "C2S-CAS-components-and-jsx-05",
+      "severity": "low",
+      "location": {
+        "file": "react/components-and-state/components-and-jsx/artifact.html",
+        "selector": "[data-pep-sources]"
+      },
+      "claim": "Source freshness: the Sources list says registry.npmjs.org/react/latest and react-dom/latest are 'version 19.3.0', but the live bodies fetched in this review say 19.3.1 and their sha256 equals the sha256 frozen in sources.json, so the recorded sectionsUsed label mislabels the bytes it hashed. The list also says 'checked on 30 November 2026' while sources.json records checkedAt 2026-11-05; all seven pages in this module carry the same 30 November wording against sources.json dates of 5 or 8 November.",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/react/latest",
+          "section": "version 19.3.1 (_id react@19.3.1); raw body sha256 equals the frozen sources.json sha256",
+          "retrievedAt": "2026-11-30T19:37:58Z",
+          "textSha256": "ecf8c02b9096a7813842d87fae50a707a8809c5c3d0ec6b359ac51d40188ff6f"
+        },
+        {
+          "url": "https://registry.npmjs.org/react-dom/latest",
+          "section": "version 19.3.1 (_id react-dom@19.3.1); raw body sha256 equals the frozen sources.json sha256",
+          "retrievedAt": "2026-11-30T19:48:47Z",
+          "textSha256": "2d72d7d33a8b0fea5614e1b415d06470877efa8eebbdf638cee04e5b83c2c7a5"
+        }
+      ],
+      "recommendation": "Correct the version label to 19.3.1 in sources.json and the page, and state the actual retrieval date (or re-fetch and update the frozen list) on every page in the module.",
+      "reviewedSha256": "3abd26fa8cf5f6731ef5fac7795dbc67ac641b75f65294cb862f9fdc426bdc94"
+    }
+  ]
+}

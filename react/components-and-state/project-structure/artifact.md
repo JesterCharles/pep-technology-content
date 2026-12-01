@@ -2,19 +2,19 @@
 
 ## Objectives
 
-- Scaffold a React project with Vite and state the role of index.html, src/main.jsx, src/App.jsx and package.json
+- State the role of index.html, src/main.jsx, src/App.jsx and package.json in a starter React project created with Vite
 - Move components into their own modules with default and named exports and import them correctly
 - Distinguish npm run dev from npm run build by what each one produces
 
 ## Teaching
 
-Real React projects split components across files. Predict what happens in this two-file case before any teaching.
+Real React projects keep each component in its own file, called a module, and connect the files with `export` and `import`. This page has not shown how that works in React yet, so make a guess from what you remember of JavaScript modules; Activity 3 explains.
 
-`npm create vite@latest my-app -- --template react` scaffolds a project. Four files matter first:
+`npm create vite@latest my-app -- --template react` creates a starter React project, like the plain JavaScript one from the npm and Vite setup topic. Four files matter first:
 
 - `index.html` is the page the browser loads, with an empty `<div id="root">`.
-- `src/main.jsx` is the entry script: it finds that div and renders your app into it.
-- `src/App.jsx` is the root component, where your own UI starts.
+- `src/main.jsx` is the entry script, the first of your scripts to run: it finds that div and renders your app into it.
+- `src/App.jsx` is the root component, the top component that holds all the others, where your own UI starts.
 - `package.json` lists the dependencies and the npm scripts, such as `dev` and `build`.
 
 A file can have one default export and many named exports, and the import must match.
@@ -27,9 +27,9 @@ import Page from './Page.jsx';      // no braces
 import { Footer } from './Page.jsx'; // braces, same name
 ```
 
-A default import can use any local name. A named import must use the exported name. Use `./` for your own files.
+A default import can use any local name. A named import uses the exported name in the braces, or renames it with `as`. Use `./` for your own files.
 
-`npm run dev` starts a development server for coding, with hot reload: it serves your source live and writes no production files. `npm run build` creates optimized production files in `dist/`, which is what you deploy.
+`npm run dev` starts a development server for coding, with hot reload, meaning the page updates as soon as you save: it serves your source live and writes nothing to `dist/`. `npm run build` creates production files, the small, fast files real users load, in `dist/`. Those are what you deploy, meaning copy to a server that users reach.
 
 So dev is for working, and build is for shipping. Neither command deploys anything by itself.
 
@@ -83,12 +83,12 @@ import { Footer } from './Page.jsx';
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules: Default exports versus named exports
 - react.dev/learn/build-a-react-app-from-scratch: Step 1: Install a build tool
 - react.dev/learn/importing-and-exporting-components: The root component file; Exporting and importing a component
-- registry.npmjs.org/vite/latest: version 8.3.4 (npm registry metadata)
+- registry.npmjs.org/vite/latest: version 8.4.0 (npm registry metadata)
 - vite.dev/guide/: Scaffolding Your First Vite Project; index.html and Project Root; Command Line Interface
 
 ## Static interaction alternatives

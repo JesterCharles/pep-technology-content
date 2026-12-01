@@ -8,9 +8,9 @@
 
 ## Teaching
 
-Components become useful when a parent can configure them. Before any teaching, predict what this code puts on screen.
+Components become useful when a parent can configure them. The values a parent hands to a component are called props. Props are new here, so guess what this code puts on screen; Activity 2 explains.
 
-Props are how a parent passes data to a child. The parent writes them like attributes, and the child receives one object. Destructuring pulls out the names it needs, and `=` sets a default for a missing prop.
+Props are how a parent passes data to a child. The parent writes them like attributes, and the child receives one object. Destructuring pulls out the names it needs, and `=` sets a default for a missing prop, as in the Destructuring and spread topic.
 
 ```
 function Badge({ name, level = 'learner' }) {
@@ -32,11 +32,11 @@ function Box({ children }) {
 <Box><p>Anything here</p></Box>
 ```
 
-The wrapper decides where the nested content appears by placing `{children}` in its own JSX.
+The wrapper decides where the nested content appears by placing `{children}` in its own JSX. A default works as in the Badge example: `level = 'learner'` inside the braces.
 
 Props are read-only to the component receiving them. A component should give the same output for the same props, and changing a prop object breaks that promise.
 
-When a value must change, the parent changes it and renders the child again with a new value. The child sees a fresh set of props on its next render.
+When a value must change, the parent changes it and renders the child again with a new value. The child sees a fresh set of props on its next render. The useState topic shows how a parent keeps a changing value.
 
 ## Recap
 
@@ -66,26 +66,27 @@ Where to act: The `h3` and the space below it inside the section.
 
 Next step: Both spots need a value from JavaScript, so both need braces around the prop name.
 
-Without JavaScript the editor cannot run. Task: App renders a Panel with title Tip and a paragraph, then a Panel with only a paragraph. On paper, write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
+Without JavaScript the editor cannot run. Task: App renders two Panels, each with only a paragraph. On paper, pass the title Tip to the first one and write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
 
 Static version: a Score child receives points and, on click, assigns points + 1 to its own parameter. Decide what is wrong and who should change the value. Check your reasoning against the recap.
 
 ```
-function Card({ title = 'Untitled', children }) {
-  return (
-    <section>
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
+// A default for a missing prop
+function Price({ amount, currency = 'USD' }) {
+  return <span>{amount} {currency}</span>;
 }
 
-<Card title="Tip"><p>Text</p></Card>
+// Nested JSX arrives as children
+function Frame({ children }) {
+  return <div className="frame">{children}</div>;
+}
+
+<Frame><Price amount={5} /></Frame>
 ```
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/passing-props-to-a-component: Passing props to a component; Specifying a default value for a prop; Passing JSX as children; How props change over time
 
@@ -101,7 +102,7 @@ Without JavaScript the playground cannot run. It lets you edit a Badge tag's nam
 
 ### terminal
 
-Without JavaScript the editor cannot run. Task: App renders a Panel with title Tip and a paragraph, then a Panel with only a paragraph. On paper, write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
+Without JavaScript the editor cannot run. Task: App renders two Panels, each with only a paragraph. On paper, pass the title Tip to the first one and write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
 
 ### mcq
 

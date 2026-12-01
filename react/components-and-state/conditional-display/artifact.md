@@ -2,23 +2,25 @@
 
 ## Objectives
 
-- Render different JSX with if statements, the conditional (? :) operator and logical &&
+- Render different JSX with an if statement or logical &&, and choose when the conditional (? :) operator fits better
 - Predict when a && condition renders 0 on screen and rewrite the condition to avoid it
 - Return null from a component to render nothing
 
 ## Teaching
 
-Screens change with data: a badge appears only when there are unread messages. Predict this case before any teaching.
+Screens change with data: a badge appears only when there are unread messages. In JavaScript, `0`, `''`, `null`, `undefined` and `false` are falsy, meaning a condition treats them as false.
+
+This page has not shown conditions inside JSX yet, so make a guess; Activity 2 explains.
 
 Because JSX is JavaScript, you choose what to show with ordinary logic.
 
 - if before the return: `if (count === 0) return <p>Empty</p>;`
-- Ternary in JSX: `{count > 0 ? <Badge /> : <p>None</p>}`
-- Logical && in JSX: `{isNew && <Badge />}`
+- Ternary, `condition ? a : b`, which gives `a` when the condition is true and `b` otherwise, in JSX: `{count > 0 ? <Badge /> : <p>None</p>}`
+- Logical && in JSX: `{isNew && <Badge />}`. When the left side is falsy, `&&` gives back that left side; otherwise it gives the right side.
 
-React renders nothing for `false`, `null` and `undefined`, but it does render numbers. That one fact causes the stray zero.
+React renders nothing for `false`, `null` and `undefined`, but it does render numbers.
 
-The fix is to make the left side of `&&` a real boolean: `{count > 0 && <Badge />}`. A comparison gives `true` or `false`, and React renders neither.
+The fix is to make the left side of `&&` a real boolean: `{tasks.length > 0 && <TaskList />}`. A comparison gives `true` or `false`, like `===` in the let, const and === topic, and React renders neither.
 
 To render nothing at all from a component, return null:
 
@@ -64,13 +66,13 @@ Static version: an empty cart must show a message and a full cart must show a Ch
 ```
 if (!user) return <Login />;          // early return
 {ok ? <Done /> : <Retry />}           // one of two
-{count > 0 && <Badge />}              // boolean left side
+{tasks.length > 0 && <TaskList />}   // boolean left side
 if (!show) return null;               // render nothing
 ```
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - react.dev/learn/conditional-rendering: Conditionally returning JSX; Conditionally including JSX
 

@@ -8,20 +8,20 @@
 
 ## Teaching
 
-Lists and objects in state have a trap that plain numbers do not. Predict this one before any teaching.
+Lists and objects in state have a trap. This page has not shown how React notices a change to them yet, so make a guess; Activity 2 explains.
 
-React decides whether to render by comparing the old and new state with `Object.is`. For objects and arrays that compares identity, not contents. Hand it the same object and it sees no change.
+React decides whether to render by comparing the old and new state with `Object.is`. For objects and arrays that compares identity, meaning whether it is the very same object, not what it contains. Hand it the same object and it sees no change.
 
-So treat state as read-only. Create a new array or object and pass that to the setter:
+So treat state as read-only (immutable). Create a new array or object and pass that to the setter:
 
 ```
 setItems([...items, 'b']);
 ```
 
-Spread copies an object's properties into a new one, and a later property overrides an earlier one:
+As in the JavaScript fundamentals module, spread copies an object's properties into a new one, and a later property overrides an earlier one:
 
 ```
-const next = { ...user, name: 'Grace' };
+const next = { ...book, title: 'Dune' };
 ```
 
 Spread is shallow: nested objects are shared, not copied. So copy at every level you change:
@@ -32,13 +32,13 @@ Spread is shallow: nested objects are shared, not copied. So copy at every level
 
 Arrays follow the same rule. Use operations that return a new array:
 
-- Add: `[...items, item]`
-- Remove: `items.filter(x => x.id !== id)`
-- Replace: `items.map(x => x.id === id ? { ...x, done: true } : x)`
+- Add: `[...cart, product]`
+- Remove: `cart.filter(p => p.sku !== sku)`
+- Replace: `cart.map(p => p.sku === sku ? { ...p, qty: 2 } : p)`
 
-Avoid `push`, `splice`, `pop` and `sort` on state directly: each changes the original array. To sort, copy first: `[...items].sort()`.
+Avoid `push`, `splice`, `pop` and `sort` on state directly: each changes the original array. To sort, copy first: `[...cart].sort()`.
 
-When a screen does not change after an update, look for a mutation first. Watch for assignment into state (`state.x = y`) and for array methods that change their array, such as `push` and `sort`.
+When a screen does not change after an update, look for a mutation first. Watch for assignment into state (`state.x = y`) and for array methods that change their array, such as `push` and `sort`. Below, `byDate` is a function that tells `sort` how to order two to-dos.
 
 ## Recap
 
@@ -72,7 +72,7 @@ Without JavaScript the editor cannot run. Starter: renamed and moved assign into
 
 Where to act: Each function body in turn.
 
-Next step: Match each function to Add, Remove or Replace in the teaching list, then adapt the names.
+Next step: Match each function to Add, Remove or Replace in the teaching list, then decide which lesson field plays the part of sku.
 
 Another hint Hint 2 of 2 for Activity 4
 
@@ -85,17 +85,17 @@ Without JavaScript the editor cannot run. Starter: added pushes into its input, 
 Static version: compare a filter, a sort after copying with spread, a sort directly on state, and a map that copies each item. Decide which one mutates state. Check against the method list in Activity 4.
 
 ```
-setUser({ ...user, name });
-setUser({ ...user, address: { ...user.address, city } });
-setItems([...items, item]);
-setItems(items.filter(x => x.id !== id));
-setItems(items.map(x => x.id === id ? { ...x, title } : x));
-setItems([...items].sort(byDate));
+setBook({ ...book, title });
+setBook({ ...book, shelf: { ...book.shelf, room } });
+setCart([...cart, product]);
+setCart(cart.filter(p => p.sku !== sku));
+setCart(cart.map(p => p.sku === sku ? { ...p, qty } : p));
+setCart([...cart].sort(byName));
 ```
 
 ## Sources
 
-Independent review pending. Official sources checked 2026-11-04:
+Official sources checked on 30 November 2026:
 
 - developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax: Description
 - react.dev/learn/updating-arrays-in-state: Updating arrays without mutation; Updating objects inside arrays
