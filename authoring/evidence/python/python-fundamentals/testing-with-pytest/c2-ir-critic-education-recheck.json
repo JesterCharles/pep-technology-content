@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "pyf-edu (independent education critic subagent, Claude Opus 5.5, fresh context, read-only on the worktree)",
+  "reviewedPath": "python/python-fundamentals/testing-with-pytest/artifact.html",
+  "reviewedSha256": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f",
+  "artifactHashes": {
+    "artifact.html": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f",
+    "artifact.gift": "80a36fd55201811262ba9bd2a8e41358a6733e075575e273532ee2d3e37a8223",
+    "video-artifact.md": "9af4b2402456ba9435de7c80c513d205687ce107ff781bcfcbff9787837bd9bc"
+  },
+  "findings": [
+    {
+      "id": "C2IR-EDU-PYT-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "LESSON_EDITOR_SCAFFOLD validate(): line-count branch (\"Keep the supplied '+lesson+' starter ...\") as reached from #pted; #activity-task-4 ol.steps li:nth-child(2)"
+      },
+      "claim": "Standing rule 1 (a practice check must never reject correct code with a false reason) and workflow 2.3: the test_seats.py editor refuses two correct ways of filling the test_some_taken placeholder. Both were run through the page's own LESSON_EDITOR_SCAFFOLD.validate in headless Chromium, with the other three placeholders filled correctly. (1) Store the seats_left result in a local name, then assert on that name: two lines. (2) Two plain asserts, each comparing a seats_left call with its expected value. Both get \"Ln17 Still needed: Keep the supplied pytest starter and change only the marked parts.\" and the activity stays incomplete. The reason is false: the learner changed only the marked placeholder. The location is wrong too: line 17 is test_left's supplied assert, not the edited test (policy 1.3). Both shapes are plain-assert tests, which is what step 2 asks for in test_some_taken. Storing a result before asserting on it is a common beginner layout. Grounded in CPython 3.14.0 (python -I, scratch copy outside the worktree, with a copy of the page's seats.py): both test functions run with no AssertionError. A comment line above a single assert passes, so the failure comes from the line count, not from the content.",
+      "evidence": [],
+      "recommendation": "Let the test_some_taken body accept one or more lines, provided at least one is a plain assert involving seats_left, instead of a fixed one-line shape. Or, at minimum, replace the line-count fallback with an honest message at the edited test, for example that this practice editor reads test_some_taken as one assert line. Add both shapes to the variant set that must pass.",
+      "reviewedSha256": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f"
+    },
+    {
+      "id": "C2IR-EDU-PYT-02",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "#activity-5 figure[data-pep-model] pre.code; #apply-a input[name=\"apply-a\"][value=\"a\"]"
+      },
+      "claim": "Answer cue in the Activity 5 apply question. Before the learner answers, the workspace figure under the question shows a complete code example. It is identical to option a, the correct option, once whitespace is normalised and the joining word \"on\" in the option label is dropped. Checked in headless Chromium at 570 and 1280 px, with that normalisation: the figure is displayed and matches option a and no other option, with no feedback yet. Options b and d are small edits of that same code (the function loses its parameters; the decorator becomes a fixture), and option c is a different shape. The learner can therefore pick the right answer by matching the figure, without deciding which tool fits several inputs. Step 1 tells the learner to \"Read the question and the code it names\", but the question names no code, so the figure reads as part of the question. This activity is the page's only check of the tool-choice half of o3 (TOPIC.obj maps o3 to x3 and apply). The editor in Activity 4 names the tool for each placeholder in the task text, so it does not check the choice.",
+      "evidence": [],
+      "recommendation": "Remove the figure from Activity 5, or replace it with the function under test (seats_left) and a plain description of the cases to check, so the options are the only place the candidate tests appear. Keep the parametrize example in the reading column, where the step 5 teaching already summarises which tool fits which need.",
+      "reviewedSha256": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f"
+    },
+    {
+      "id": "C2IR-EDU-PYT-03",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "#task-apply-b; #activity-task-5 .pep-task-lead; TOPIC.apply.A.hint; TOPIC.apply.B"
+      },
+      "claim": "The Activity 5 retry tests a different tool from the question the learner missed, and the feedback after the miss points at the old question. Driven in headless Chromium at 570 px: choosing the fixture option for the several-inputs question, with confidence, gives \"Not yet. Try once more with the same idea shown a different way.\" and the hint \"Which option both lists the cases and lets the function receive them?\". The first question's options are then hidden. The retry (#task-apply-b, which also begins \"Same idea, new form\") asks which test checks that seats_left raises ValueError, and its four options are four ways of testing for an error. None of them lists cases, so the hint has nothing to apply to. Picking the raises option then gives \"Correct on the second try.\", marks the activity Done and sets data-pep-credit=1. A learner who confused fixtures with parametrize finishes without ever choosing parametrize correctly. On the other route, the task lead \"Choose the right pytest tool for a test of several inputs and for a test of an error.\" promises an error-test choice, but a learner who answers the first question correctly never sees one. The same pattern on this module's script-files page keeps the retry on the same idea: there, both items are about sys.argv positions.",
+      "evidence": [],
+      "recommendation": "Make the retry a new form of the same decision: another several-inputs scenario where the learner must pick parametrize over a fixture, a single combined assert or a parameterless test. Keep \"Same idea, new form\" only if that is true. If the error-test choice should stay required, make it a separate item that every learner answers, and word the lead to match what every route asks. Otherwise, drop \"and for a test of an error\" from the lead.",
+      "reviewedSha256": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f"
+    },
+    {
+      "id": "C2IR-EDU-PYT-04",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "#checks-4-h + .pep-checks__status + ul.goals li[data-goal=\"author\"]; EDITOR_CFG.successLines[2]"
+      },
+      "claim": "Beginner language (workflow 2.3): the Activity 4 check reads \"Write a plain assert, a raises block and both decorators in the editor\", and the pass Output says \"Found the fixture and parametrize decorators ...\". \"Decorator\" is not defined anywhere on the page. The teaching says only that a fixture is \"a function marked @pytest.fixture\" and calls the @-line on parametrize nothing at all. The word does not appear in any earlier topic in topicOrder (a grep of all eight earlier artifact.html files finds 0 occurrences). A Java developer may map the @-lines to annotations, but the check text asks for \"both decorators\" without saying which lines those are.",
+      "evidence": [],
+      "recommendation": "Define the word once where the fixture is taught (\"a line starting with @ above a function is a decorator; it changes how pytest treats that function\"). Alternatively, word the check and success line without it, naming the lines by place: \"the two @ lines above capacity and test_left\".",
+      "reviewedSha256": "c0a43bbcb87e9d81889533fb32752dca964869add65b42739c51d5e9b142f63f"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/testing-with-pytest/critic-education.json",
+    "items": []
+  }
+}
