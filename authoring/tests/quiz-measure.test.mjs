@@ -65,7 +65,11 @@ test("normalize folds case, whitespace and sentence punctuation but keeps code p
 test("pageQuestions reads both option families, skips confidence ratings and option feedback", () => {
   const html = readFileSync(path.join(topicDir("gap-topic"), "artifact.html"), "utf8");
   const list = pageQuestions(html);
-  assert.deepEqual(list.map((item) => item.group), ["predict", "a2"], "the confidence group is not a question");
+  assert.deepEqual(
+    list.map((item) => item.group),
+    ["predict", "a2", "a2-retry"],
+    "confidence ratings (marked, or Low/High options) and explore controls are not questions; a retry fieldset is",
+  );
   assert.deepEqual(list[0].options, ["ls", "ls -a", "ls -l", "ls -R"]);
   assert.ok(
     list[0].stems.includes("You are in /home/ana/projects. Which command lists every file in the folder, including hidden ones?"),
@@ -74,6 +78,25 @@ test("pageQuestions reads both option families, skips confidence ratings and opt
   assert.equal(list[1].options[0], "drwx------ 2 ana staff 64 notes, a directory only ana can open", "key letter and hidden feedback are dropped");
   assert.ok(list[1].stems.includes("Which line of a long listing describes a directory that only its owner can enter?"));
   assert.deepEqual(unreadInteractions(html), ["later"], "a question drawn only by script is reported as unread");
+});
+
+test("page text joins inline code to its neighbours and decodes hex entities", () => {
+  const [item] = pageQuestions(
+    '<div data-interaction="mcq"><fieldset><legend>What does <code>ResponseEntity</code>.notFound() return for the deque&#x27;s owner?</legend>' +
+      '<label><input type="radio" name="q" value="a"><span><code>404</code> Not Found</span></label>' +
+      '<label><input type="radio" name="q" value="b"><span>200 OK</span></label></fieldset></div>',
+  );
+  assert.ok(item.stems.includes("What does ResponseEntity.notFound() return for the deque's owner?"));
+  assert.deepEqual(item.options, ["404 Not Found", "200 OK"]);
+});
+
+test("pageQuestions pairs a question with the code shown just before it", () => {
+  const [item] = pageQuestions(
+    '<section><pre><code>int x = 1;\nx++;</code></pre></section>' +
+      '<div data-interaction="predict"><fieldset><legend>What is x now?</legend>' +
+      '<label><input type="radio" name="p" value="a"><span>1</span></label><label><input type="radio" name="p" value="b"><span>2</span></label></fieldset></div>',
+  );
+  assert.ok(item.stems.includes("int x = 1; x++; What is x now?"), "the code in the reading column joins the question");
 });
 
 test("pageQuestions takes the Question part of data-static-alt as a stem", () => {

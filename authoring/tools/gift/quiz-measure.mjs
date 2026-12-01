@@ -177,20 +177,33 @@ function isConfidence(node) {
   return (
     "data-pep-confidence" in node.attrs ||
     "data-confidence-group" in node.attrs ||
-    classes(node).some((name) => name === "conf" || /confidence/.test(name))
+    classes(node).some((name) => name === "conf" || name === "pep-conf" || /confidence/.test(name))
   );
 }
 
-// The page's own multiple-choice questions: every radio group under an
-// element marked data-interaction="mcq" or "predict", except confidence
-// ratings (a fieldset or group marked as one). Each question has candidate
+// Option words of a confidence rating that carries no confidence marker.
+const CONFIDENCE_WORDS = new Set(["low", "medium", "high", "guess", "guessing", "fair", "fairly sure", "sure", "not sure", "unsure", "certain"]);
+
+function isConfidenceRating(options) {
+  return options.length > 0 && options.every((option) => CONFIDENCE_WORDS.has(option.toLowerCase()));
+}
+
+// The page's own multiple-choice questions: every radio group, and the
+// checkboxes of one element, under an element marked data-interaction="mcq"
+// or "predict", or inside a fieldset outside every interaction element (a
+// retry variant or review item). Choice groups inside another interaction
+// (explore, drag, slider, terminal) are activity controls and are skipped,
+// and so are confidence ratings: a fieldset or group marked as one
+// (data-pep-confidence, data-confidence-group, a conf, pep-conf or
+// *confidence* class), or a group whose options are all confidence words
+// (Low, Medium, High; Guessing, Fairly sure, Certain). Each question has candidate
 // stems and its option texts. Candidate stems are: the legend of the
 // fieldset that holds the options; the elements the inputs, fieldsets or
 // interaction element point to with aria-describedby or aria-labelledby; the
-// nearest data-pep-task element before the first option; the lead (below);
-// and the interaction element's data-static-alt. For each element the whole
-// text and each paragraph, list item, legend and pre block count. Questions
-// rendered only by script are not seen.
+// nearest data-pep-task element before the first option; the lead and the
+// question's code (below); and the interaction element's data-static-alt.
+// For each element the whole text and each paragraph, list item, legend and
+// pre block count. Questions rendered only by script are not seen.
 export function pageQuestions(html) {
   const root = parseHtml(String(html));
   const byId = new Map();
@@ -207,16 +220,31 @@ export function pageQuestions(html) {
   for (const input of descendants(root)) {
     const type = input.name === "input" && (input.attrs.type ?? "").toLowerCase();
     if (type !== "radio" && type !== "checkbox") continue;
+    // The container is the nearest interaction element when it is mcq or
+    // predict. A choice group inside any other interaction (explore, drag,
+    // slider, terminal) is an activity control, not a question. A choice
+    // group outside every interaction element (a retry variant, a review
+    // item) uses its innermost fieldset.
     const chain = [];
-    let container = null;
-    for (let node = input.parent; node; node = node.parent) {
-      if (QUESTION_INTERACTIONS.has(node.attrs["data-interaction"])) {
-        container = node;
+    let interaction = null;
+    for (let node = input.parent; node && node !== root; node = node.parent) {
+      if ("data-interaction" in node.attrs) {
+        interaction = node;
         break;
       }
       chain.push(node);
     }
-    if (!container || chain.some(isConfidence)) continue;
+    let container;
+    if (interaction) {
+      if (!QUESTION_INTERACTIONS.has(interaction.attrs["data-interaction"])) continue;
+      container = interaction;
+    } else {
+      const at = chain.findIndex((node) => node.name === "fieldset");
+      if (at < 0) continue;
+      container = chain[at];
+      chain.splice(at);
+    }
+    if (isConfidence(container) || chain.some(isConfidence)) continue;
     const label = chain.find((node) => node.name === "label") ?? labelFor.get(input.attrs.id);
     // A radio group is one question; the checkboxes of one interaction
     // element (a choose-all-that-apply question) are one question.
@@ -225,6 +253,7 @@ export function pageQuestions(html) {
     const key = `${order.get(container)}:${type}:${name}`;
     if (!groups.has(key)) groups.set(key, { group: name, container, first: order.get(input), sources: new Set([container]), options: [] });
     const group = groups.get(key);
+    group.last = order.get(input);
     if (label) group.options.push(text(label, isOptionChrome));
     for (const node of [input, ...chain]) {
       if (node.name === "fieldset") {
@@ -236,7 +265,11 @@ export function pageQuestions(html) {
       }
     }
   }
-  return [...groups.values()].map(({ group, container, first, sources, options }) => {
+  const codeBlocks = [...order.keys()].filter(
+    (node) => node.name === "pre" && !classes(node).includes("out") && !isInside(node, (item) => item.name === "details" || item.name === "label" || item.attrs.role === "tabpanel"),
+  );
+  const list = [...groups.values()].filter((group) => !isConfidenceRating(group.options));
+  return list.map(({ group, container, first, sources, options }) => {
     for (const attr of ["aria-describedby", "aria-labelledby"]) {
       for (const id of (container.attrs[attr] ?? "").split(/\s+/)) if (byId.has(id)) sources.add(byId.get(id));
     }
@@ -266,6 +299,22 @@ export function pageQuestions(html) {
       if (node.name === "pre") stems.push(text(node));
     }
     stems.push(lead.join(" "));
+    // The question's code: the code blocks after the previous question's
+    // options and before this question's first option, wherever they sit
+    // (often the reading column). When there are none, two questions share
+    // one block of code shown before the first of them, so the previous
+    // question's code blocks count. A quiz stem usually copies code and
+    // question together, so each block is also joined to each short prompt.
+    const before = list.filter((other) => other.first < first).sort((a, b) => a.first - b.first);
+    const between = (from, to) => codeBlocks.filter((node) => order.get(node) > from && order.get(node) < to);
+    let codes = between(before.at(-1)?.last ?? -1, first);
+    if (!codes.length && before.length) codes = between(before.at(-2)?.last ?? -1, before.at(-1).first);
+    const prompts = [...new Set(stems)].filter((stem) => stem && stem.split(/\s+/).length <= 40);
+    for (const code of codes) {
+      const codeText = text(code);
+      stems.push(codeText);
+      for (const prompt of prompts) stems.push(`${codeText} ${prompt}`, `${prompt} ${codeText}`);
+    }
     const alt = plainText(container.attrs["data-static-alt"] ?? "");
     if (alt) {
       const asked = /^Question:\s*(.*?)\s*(?:\.\s*)?Option [A-Z]:/.exec(alt);

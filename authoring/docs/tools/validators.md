@@ -89,13 +89,27 @@ The quiz is the only traceable measure of a topic, so T16 also checks that each 
 - **Page repeats (report-only).** A quiz question must not repeat one of the page's own questions near-verbatim, so it
   measures understanding rather than memory of the page. T16 prints `T16 report:` lines and passes
   (`ENFORCE_REPEATS` is `false`), because rewording a question needs critic review.
-  - Page questions are the radio groups and checkbox sets under an element with `data-interaction="mcq"` or
-    `"predict"` in the topic's `artifact.html`. A confidence rating in its own fieldset is not a question.
-  - A page question's text is its legend, the elements its inputs, fieldsets or interaction element name in
-    `aria-describedby` or `aria-labelledby`, the nearest `data-pep-task` before its first option, the code and prompt
-    between that task and the first option, and the `Question:` part of `data-static-alt`.
+  - Page questions are the choice groups in the topic's `artifact.html` (a radio group, or the checkboxes of one
+    element):
+    - under an element with `data-interaction="mcq"` or `"predict"`, or
+    - in a fieldset outside every interaction element, such as a retry variant or a review item.
+  - These are not page questions:
+    - choice groups inside another interaction (`explore`, `drag`, `slider`, `terminal`), which are activity controls;
+    - confidence ratings: a marked fieldset or group, or options that are all confidence words (Low, Medium, High;
+      Guessing, Fairly sure, Certain).
+  - A page question's text is any of:
+    - its legend;
+    - the elements its inputs, fieldsets or interaction element name in `aria-describedby` or `aria-labelledby`;
+    - the nearest `data-pep-task` before its first option;
+    - the code and prompt between that task and the first option;
+    - the question's code: the code blocks after the previous question's options, often in the reading column, or
+      the previous question's code when two questions share it. Each block counts on its own and joined to each short
+      prompt;
+    - the `Question:` part of `data-static-alt`.
   - Option text is the label's own words, without the letter key, verdict tags, hidden parts or per-option feedback.
-  - Questions drawn only by script are not seen; `--report` counts interaction elements with no readable input.
+    Inline code joins its neighbours, so `ResponseEntity.notFound()` stays one word.
+  - Questions drawn only by script are not seen. `--report` counts `mcq` and `predict` elements that hold no choice
+    input, which was 0 on main. Drag, explore and terminal activities are never compared.
   - Text is normalized: lower case, straight quotes, collapsed whitespace, and `. , ; : ! ?` dropped at the end of a
     word. Code punctuation is kept, so `cd ../notes` and `cd ~/notes` stay different.
   - Similarity is word-level: 1 minus the word edit distance over the longer text's word count. Changing one word in
@@ -105,11 +119,14 @@ The quiz is the only traceable measure of a topic, so T16 also checks that each 
     or above, in any order. Option sets under 12 words in all count only when the quiz stem is also at least 0.5
     similar to that same page question. A shared vocabulary set (the four ACID properties; Step Into, Step Over,
     Step Out, Resume) asked under a new stem is not a repeat.
-  - The thresholds were tuned on every topic bank on main (2026-12-01; 1,301 quiz questions, 540 page questions):
+  - The thresholds were tuned on every topic bank on main (2026-12-01, `77e41cf7`; 1,301 quiz questions, 607 page
+    questions):
     - The only stems at 0.8 or above were two re-asked page questions: health-checks o1 at 0.83 and
-      navigating-the-shell o2 at 0.80.
+      navigating-the-shell o2 at exactly 0.80, which is the same question with new paths.
     - The next closest was 0.64: the same question sentence asked about a different scenario.
     - Option sets either matched exactly as shared vocabulary under unrelated stems, or reached at most 0.67.
+    - As a recall check, a stem built by copying each page question's nearest code block and its question sentence
+      reached 0.8 in 424 of 441 cases.
 
 List the per-course counts and every finding, or dump each quiz question's closest page match when retuning:
 
