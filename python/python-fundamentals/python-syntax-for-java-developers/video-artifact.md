@@ -4,7 +4,7 @@ channel: Cave of Programming
 url: https://www.youtube.com/watch?v=1CX-OVyr_Fc
 runtimeMinutes: 5.4
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - Indentation is the block structure in Python, where Java uses braces (0:21 to 1:03)
   - "Dynamic typing: a variable has no declared type and can be rebound to a value of another type (1:03 to 2:06)"
@@ -41,7 +41,7 @@ rejected:
 # Video: Python vs Java: The Mindset Shift Every Java Developer Needs
 
 Cave of Programming, 5:25 (325 s), https://www.youtube.com/watch?v=1CX-OVyr_Fc.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

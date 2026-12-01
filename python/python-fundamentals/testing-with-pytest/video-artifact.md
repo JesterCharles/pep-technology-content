@@ -4,7 +4,7 @@ channel: PyCharm, a JetBrains IDE
 url: https://www.youtube.com/watch?v=lSuGVpDupkc
 runtimeMinutes: 6.5
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - Setting up a project with pytest as a dependency, installing it with pip, and checking that pytest is the test runner (0:00 to 1:01)
   - A first test with a plain assert that fails, then passes (1:01 to 1:42)
@@ -47,7 +47,7 @@ rejected:
 # Video: PyCharm and pytest in under 7 minutes
 
 PyCharm, a JetBrains IDE, 6:30 (390 s), https://www.youtube.com/watch?v=lSuGVpDupkc.
-Live, public and embeddable on 2026-10-14 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

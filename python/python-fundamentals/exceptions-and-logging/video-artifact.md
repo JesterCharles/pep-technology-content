@@ -4,7 +4,7 @@ channel: Corey Schafer
 url: https://www.youtube.com/watch?v=NIWwJbo-9_8
 runtimeMinutes: 10.6
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - A missing file raising FileNotFoundError and the traceback Python prints without handling (0:41 to 1:23)
   - Moving the risky call into try and handling it in except (1:23 to 2:26)
@@ -47,7 +47,7 @@ rejected:
 # Video: Python Tutorial: Using Try/Except Blocks for Error Handling
 
 Corey Schafer, 10:34 (634 s), https://www.youtube.com/watch?v=NIWwJbo-9_8.
-Live, public and embeddable on 2026-10-14 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

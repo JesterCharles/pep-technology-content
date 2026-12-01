@@ -4,7 +4,7 @@ channel: Corey Schafer
 url: https://www.youtube.com/watch?v=ajrtAuDg3yw
 runtimeMinutes: 10.7
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - Positive and negative indexes on a list of 0 to 9, where -1 is the last item (0:00 to 1:20)
   - "start:stop slices, the stop index not included, and mixing positive and negative indexes (1:27 to 3:32)"
@@ -42,7 +42,7 @@ rejected:
 # Video: Python Tutorial: Slicing Lists and Strings
 
 Corey Schafer, 10:44 (644 s), https://www.youtube.com/watch?v=ajrtAuDg3yw.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
