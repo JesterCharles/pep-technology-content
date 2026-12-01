@@ -14,6 +14,7 @@ gaps:
   - "o3: a JPQL @Query with a named parameter is not covered"
 cautions:
   - Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2019-07-25 (the Spring Data 2 era); the course targets Spring Boot 4.1
+  - Any entity code it shows predates the move to the jakarta.persistence package; the derived-query method-name rules work the same
   - Traversing associations, limits and pagination (3:41 to 8:35) go beyond this topic; pagination returns in the pagination and sorting topic
   - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read
 alternates:
@@ -42,6 +43,13 @@ The part that matches this topic runs from 1:28 to 3:41. It matches objective o2
 
 - o1: extending `JpaRepository` and its inherited CRUD methods is not a chapter of its own.
 - o3: a JPQL `@Query` is not covered.
+
+## Cautions
+
+- Thorben Janssen, an independent Hibernate and JPA consultant and trainer, published 2019-07-25 (the Spring Data 2 era); the course targets Spring Boot 4.1.
+- Any entity code it shows predates the move to the jakarta.persistence package; the derived-query method-name rules work the same.
+- Traversing associations, limits and pagination (3:41 to 8:35) go beyond this topic; pagination returns in the pagination and sorting topic.
+- Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 
 ## Alternates
 

@@ -6,10 +6,10 @@ runtimeMinutes: 10.22
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - Pagination and sorting in the repository (0:00 to 2:07)
-  - Updating the service layer and its methods for paged results (2:07 to 3:40)
-  - The controller that accepts the paging and sorting request (3:40 to 7:05)
-  - A code review and refinement (7:05 to 7:46), then testing the endpoint with Postman (7:46 to the end)
+  - Repository implementation (0:00 to 2:07)
+  - Service layer updates and enhancing service methods (2:07 to 3:40)
+  - Controller implementation (3:40 to 7:05)
+  - Code review and refinement (7:05 to 7:46), then testing with Postman (7:46 to the end)
 gaps:
   - "o1: whether the controller takes a Pageable parameter or separate page, size and sort values is not stated in its chapters; unconfirmed"
   - "o2: the page metadata in the response is not named in its chapters; unconfirmed"
@@ -17,8 +17,8 @@ gaps:
 cautions:
   - LeetJourney, a third-party channel, published 2026-01-13; its title targets Spring Boot 4, which matches this course
   - It builds on the channel's previous part of a series, so the starting project is not shown
-  - It tests with Postman; the page uses curl, and either sends the same request
-  - Fit was judged from the title and the chapter markers on the YouTube watch page (YouTube generates some of these automatically); the description has no summary, the video was not watched end to end and no transcript was read
+  - It tests with Postman; the page shows the request GET /workshops?page=1&size=10&sort=title,asc, which Postman or curl sends the same way
+  - Fit was judged from the title and the chapter markers on the YouTube watch page (they appear to be YouTube-generated, since the description lists none); the description has no summary, the video was not watched end to end and no transcript was read
 alternates:
   - title: Relationships, the N+1 problem, projections and paging with Spring Data JPA in Spring Boot 4 (Spring Universe)
     url: https://www.youtube.com/watch?v=FcugImCtMOo
@@ -36,12 +36,12 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 
 ## What it covers
 
-Per its title and the chapter markers on its YouTube watch page:
+Per its title and the chapter markers on its YouTube watch page (the paging and sorting focus comes from the title; the description's Chapters heading is empty, so the markers appear to be YouTube-generated):
 
-- Pagination and sorting in the repository (0:00 to 2:07).
-- Updating the service layer and its methods for paged results (2:07 to 3:40).
-- The controller that accepts the paging and sorting request (3:40 to 7:05).
-- A code review and refinement (7:05 to 7:46), then testing the endpoint with Postman (7:46 to the end).
+- Repository implementation (0:00 to 2:07).
+- Service layer updates and enhancing service methods (2:07 to 3:40).
+- Controller implementation (3:40 to 7:05).
+- Code review and refinement (7:05 to 7:46), then testing with Postman (7:46 to the end).
 
 It matches the subject of objective o1.
 
@@ -50,6 +50,13 @@ It matches the subject of objective o1.
 - o1: whether the controller takes a `Pageable` is unconfirmed.
 - o2: the page metadata in the response is unconfirmed.
 - o3: `PagedModel` is unconfirmed.
+
+## Cautions
+
+- LeetJourney, a third-party channel, published 2026-01-13; its title targets Spring Boot 4, which matches this course.
+- It builds on the channel's previous part of a series, so the starting project is not shown.
+- It tests with Postman; the page shows the request GET /workshops?page=1&size=10&sort=title,asc, which Postman or curl sends the same way.
+- Fit was judged from the title and the chapter markers on the YouTube watch page (they appear to be YouTube-generated, since the description lists none); the description has no summary, the video was not watched end to end and no transcript was read.
 
 ## Alternates
 

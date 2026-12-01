@@ -12,7 +12,7 @@ gaps:
   - "o2: refactoring a controller that calls the repository directly is not covered"
   - "o3: the direction of the dependencies, controller to service to repository interface and never the reverse, is not named in its description; unconfirmed"
 cautions:
-  - Ramesh Fadatare (Java Guides), a third-party author, published 2024-11-07; a short, version-neutral concept video
+  - Ramesh Fadatare - AI & Tech, a third-party channel, published 2024-11-07, before Spring Boot 4; its description names no version
   - The video has no chapter markers, so no times are given here; fit was judged from the description only, and the video was not watched end to end and no transcript was read
 alternates: []
 rejected: []
@@ -37,9 +37,14 @@ It matches objective o1.
 - o2: the refactoring is not covered.
 - o3: the dependency direction is unconfirmed.
 
+## Cautions
+
+- Ramesh Fadatare - AI & Tech, a third-party channel, published 2024-11-07, before Spring Boot 4; its description names no version.
+- The video has no chapter markers, so no times are given here; fit was judged from the description only, and the video was not watched end to end and no transcript was read.
+
 ## Alternates
 
-None recorded.
+None recorded: no search was run beyond the workbook candidate, which is live, embeddable and within budget.
 
 ## Rejected
 
