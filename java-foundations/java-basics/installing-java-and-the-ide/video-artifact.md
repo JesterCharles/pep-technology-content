@@ -4,7 +4,7 @@ channel: Amit Thinks
 url: https://www.youtube.com/watch?v=Eh9-txew5r8
 runtimeMinutes: 3.6
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - Downloading the JDK 25 Windows installer from Oracle's Java downloads page (0:06 to 0:47)
   - Running the installer with the default location under C:\Program Files (0:59 to 1:50)
@@ -18,7 +18,7 @@ gaps:
 cautions:
   - Third-party educator channel (Amit Thinks / Studyopedia), not a first-party Oracle or JetBrains source; published 2025-09-17
   - Windows 11 only; macOS and Linux learners must follow the page's own steps
-  - Uses Oracle's JDK 25 .exe installer; the page's chosen JDK distribution takes precedence
+  - Uses Oracle's JDK 25 .exe installer and calls it the current version; Oracle's downloads page now opens on a newer, non-LTS JDK, so if you follow the video choose the JDK 25 tab, the LTS release this course uses. The lesson's Eclipse Temurin JDK 25 LTS steps take precedence
   - Verifies with java --version; the page's objective uses java -version, which prints the same information to standard error
   - Fit was judged from the video description and its published caption track; the video was not watched end to end
 alternates:
@@ -43,7 +43,7 @@ rejected:
 # Video: How to Install Java JDK 25 on Windows 11
 
 Amit Thinks, 3:33 (213 s), https://www.youtube.com/watch?v=Eh9-txew5r8.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

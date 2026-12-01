@@ -4,7 +4,7 @@ channel: Coding with John
 url: https://www.youtube.com/watch?v=uA4eQbC3JgA
 runtimeMinutes: 5.7
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - Checking the JDK from Command Prompt with java -version (1:04 to 1:25)
   - Saving source in a .java file rather than .txt (1:38 to 2:40)
@@ -42,7 +42,7 @@ rejected:
 # Video: How to Run Java Programs With Command Prompt (cmd) and Notepad in Windows
 
 Coding with John, 5:43 (343 s), https://www.youtube.com/watch?v=uA4eQbC3JgA.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

@@ -4,7 +4,7 @@ channel: Bro Code
 url: https://www.youtube.com/watch?v=P9hEmbfdiuc
 runtimeMinutes: 6.3
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - A String as a reference type whose methods are reached with a dot (0:25 to 0:52)
   - equals and equalsIgnoreCase returning a boolean (0:55 to 1:55)
@@ -41,7 +41,7 @@ rejected:
 # Video: Java String methods
 
 Bro Code, 6:18 (378 s), https://www.youtube.com/watch?v=P9hEmbfdiuc.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
