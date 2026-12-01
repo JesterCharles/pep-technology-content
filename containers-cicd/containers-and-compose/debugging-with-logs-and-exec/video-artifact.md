@@ -4,7 +4,7 @@ channel: "Dargslan"
 url: https://www.youtube.com/watch?v=qUr3ojkFxAI
 runtimeMinutes: 7.27
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "A triage order: ps, then logs, then inspect, then exec (o3)"
   - "logs with -f and --tail (o1)"
@@ -34,7 +34,7 @@ rejected:
 # Video: Debug Docker at 2 AM - logs, exec, inspect, stats
 
 Dargslan, 7:16 (436 s), https://www.youtube.com/watch?v=qUr3ojkFxAI.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

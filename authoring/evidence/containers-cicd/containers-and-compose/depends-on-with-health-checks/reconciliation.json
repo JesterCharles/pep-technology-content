@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "author": "C2 page author (Claude session, containers-cicd sweep)",
+  "decidedBy": "Curlew (independent non-author reconciler, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/depends-on-with-health-checks/artifact.html",
+  "reviewedSha256": "f7a3e2790df4564fbb935ebc61766c4e56af8d6d76f278469b364d641c7f0675",
+  "decisions": [
+    {
+      "findingId": "C2-EDU-doh-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Verified: CMD-SHELL appears only inside the worked example and the starter; the $$ sentence ('so the container, not Compose, expands the variable') depends on knowing the test runs through the container's shell (B1). Medium. The Compose specification's healthcheck test says CMD-SHELL runs the string with the container's default shell, so the added clause is accurate. Fix: after '... so the container, not Compose, expands the variable.' add '<code>CMD-SHELL</code> runs the test through the container's shell, which fills in the variables.' Measured on a scratch copy with C2-EDU-csd-03: P50 11.06, worst path 13.56, under the 14-minute label. No check change.",
+      "file": "containers-cicd/containers-and-compose/depends-on-with-health-checks/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-depends-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Verified: the Sources note says 'Re-checked against these live official sources on 1 December 2026' while this topic's sources.json still records checkedAt and every retrievedAt as 2026-11-09. Same defect on all eight pages, decided once. Fix (caller-directed): at evidence time run finalize --sources to re-fetch every receipt in authoring/evidence/containers-cicd/containers-and-compose/<topic>/sources.json, giving new retrievedAt, textSha256 and checkedAt of 2026-12-01, so the page sentence is backed. If any re-fetch fails or a quoted text changed, change the page sentence back to the date the evidence records instead. No learner text is added.",
+      "file": "authoring/evidence/containers-cicd/containers-and-compose/depends-on-with-health-checks/sources.json"
+    },
+    {
+      "findingId": "C2-SME-depends-final-01",
+      "decision": "accept",
+      "rationale": "[C2 final, bef60821] Verified on the bytes: artifact.html line 505, the Activity 3 editor's data-static-alt (printed through [data-static-alt]::after and exported to artifact.md line 170), reads 'test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}\"]' with a single $. That is the topic's core misconception: Compose interpolates a single-$ variable from the host and substitutes an empty string when it is unset (Compose file reference, Interpolation). It contradicts the page's teaching, worked example, cheat sheet, editor check and GIFT, which all use $$, and the next sentence of the same static alternative warns against a single $. High: a completed answer in learner-visible text teaches the wrong form. Grep of artifact.html and artifact.md for any other single-$ variable: the only other hits are ${DB_PASSWORD} (the starter, the db service and check messages), which is correct because that value is meant to be filled by Compose from .env. pg_isready with $${...} appears twice and is correct. video-artifact.md and artifact.gift have no single-$ POSTGRES_ variable. Fix: in the Activity 3 data-static-alt in artifact.html, replace 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}&quot;]' with 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}&quot;]' (one occurrence), then regenerate artifact.md so its line 170 reads 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}'. Same word count and no timing change, because data-static-alt is an attribute. No check code changes, and no qa route asserts this attribute. Afterwards, rebind the depends-on sources.json receipt and module.lock to the new artifact.html bytes. The SME's recheck note says both still name older bytes, so T15 would fail until they are rebound.",
+      "file": "containers-cicd/containers-and-compose/depends-on-with-health-checks/artifact.html"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 export const NOJS_STARTERS = {
   "python-syntax-for-java-developers": 'def describe(int n) {\n    int steps = 0\n    while (n > 1) {\n        n = n / 2\n        steps++\n    if steps == 0:\n        return "tiny"\n    else if steps < 4:\n        return "small"\n    else:\n        return "large"\n',
-  "functions-and-arguments": 'def describe(room, nights=1, ___, ___):\n    return room, nights, parts, fields\n\nvalues = ["A12", 2]\noptions = {"breakfast": True}\nresult = describe(___, ___)\n',
+  "functions-and-arguments": 'def describe(room, nights=1, ___, ___):\n    return room, nights, parts, fields\n\nvalues = ["A12", 2]\noptions = {"breakfast": True}\nresult = describe(___, ___)\n\n# call describe by keyword: nights first, then room\nbooking = describe(___)\n',
   "exceptions-and-logging": "import logging\nlogger = logging.getLogger(__name__)\n\nclass OutOfStock(Exception):\n    pass\n\ndef reserve(requested, left):\n    try:\n        if requested > left:\n            # raise the supplied exception\n            ___\n    # add except, else and finally blocks\n",
   "writing-and-running-script-files": 'import sys\n\ndef main(argv):\n    # reject a missing SESSION argument\n    ___\n    print("Summary for", argv[1])\n    return 0\n\n# call main only when this file is run\n___\n',
   "testing-with-pytest": "import pytest\nfrom seats import seats_left\n\ndef test_some_taken():\n    ___\n\ndef test_bad_input():\n    with ___:\n        seats_left(10, -1)\n\n___\ndef capacity():\n    return 10\n\n___\ndef test_left(capacity, taken, left):\n    assert seats_left(capacity, taken) == left\n",

@@ -4,7 +4,7 @@ channel: LinkedIn Learning
 url: https://www.youtube.com/watch?v=sVIvhzEizEQ
 runtimeMinutes: 6.5
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - The boolean, int, double and char primitive types with everyday examples of values each can hold (0:54 to 2:11)
   - Declaring a variable with a type, a name and a value, and the compile errors when the type or semicolon is missing (2:13 to 3:12)
@@ -44,7 +44,7 @@ rejected:
 # Video: Java Tutorial - Basic data types and variables
 
 LinkedIn Learning, 6:29 (389 s), https://www.youtube.com/watch?v=sVIvhzEizEQ.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

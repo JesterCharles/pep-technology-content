@@ -43,8 +43,9 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] D5. Every activity that can stall has at least one hint that adds a reasoning step. A hint never repeats the teaching and never gives the answer.
 - [ ] D6. Where real problems come in more than one shape (combine both sides of a conflict, several matches), at least one shape beyond the trivial one is practised or named.
 - [ ] D7. Option positions are planned with the answer-order tools (`authoring/tools/html/answer-order.mjs`, `authoring/tools/gift/answer-order.mjs`), and the correct option is not the longest. T26 reports both.
-- [ ] ★ D8. **One list instead of two.** A task's steps and its success criteria are one checklist under the goal line, inside the task. Each item ticks as the learner completes it. There is no separate **What success looks like** region and no second numbered list, and mechanics the interface already makes obvious ("type X and press Enter", "Press Continue") are left out.
-- [ ] ★ D9. **Hands-on apply.** The last activity is a hands-on task (simulator, editor or terminal) whenever the topic has a hands-on surface, not a multiple-choice question, because the platform quiz follows the page. A multiple-choice apply check appears only on a topic with no hands-on surface.
+- [ ] D8. The topic's practice quiz (`artifact.gift`) has at least one question for every objective in `topic.json`, does not repeat a page question's stem or options near-verbatim, and never depends on content taught only in the optional video. T16 enforces the first and reports the second (`authoring/docs/tools/validators.md`).
+- [ ] ★ D9. **One list instead of two.** A task's steps and its success criteria are one checklist under the goal line, inside the task. Each item ticks as the learner completes it. There is no separate **What success looks like** region and no second numbered list, and mechanics the interface already makes obvious ("type X and press Enter", "Press Continue") are left out.
+- [ ] ★ D10. **Hands-on apply.** The last activity is a hands-on task (simulator, editor or terminal) whenever the topic has a hands-on surface, not a multiple-choice question, because the topic quiz (D8) follows the page. A multiple-choice apply check appears only on a topic with no hands-on surface.
 
 ## E. Feedback and attempts
 
@@ -75,7 +76,7 @@ The layout cannot supply these; the author writes them.
 - [ ] G2. The **Your task** lead line (at most about 160 characters) states the real-work goal ("List each enrolled student with their course"), not the mechanics ("Choose one and press Check answer").
 - [ ] G3. Every worked example, sample query or sample code the task depends on sits in the reading column, with any sample data it refers to.
 - [ ] G4. The On the job decision headline is a question a practitioner would ask. Its **Choose something else when** alternative is already taught or explained in a clause. The card carries the **At work** and **In interviews** rows (A1).
-- [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first. Not applicable on context-first pages, where the checklist sits inside the task (D8).
+- [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first. Not applicable on context-first pages, where the checklist sits inside the task (D9).
 - [ ] G6. **Pending captain decision.** Scenario cards present real situations. When the thing sorted is a code fragment, DESIGN.md's "scenario, never item" rule still applies; whether a plain label such as "code part" is allowed instead is not decided.
 - [ ] G7. The page is checked in the narrow frame (about 570 px) as the main learner view, not only at desktop width.
 - [ ] G8. On a context-first page, the current lesson-path row is the activity's visible name. No visible heading repeats it under the row; the activity's `h2` is visually hidden while JavaScript runs and shows in print and without JavaScript.

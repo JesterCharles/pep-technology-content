@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Dunlin (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+  "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085",
+  "artifactHashes": {
+    "artifact.html": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085",
+    "artifact.gift": "ee790ca30bc3cac7207b505a774e94981c5cc5c4bb2f82395cad31f724b84dd9",
+    "video-artifact.md": "b436bb4bdadc9932c2a021e171e269bde54eedb2e0db53cdb00636a4162032ba"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-ilb-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: correct Dockerfiles are rejected with a failure verdict and a false reason in `t2Check3`. (1) Copying the two package files on two lines, `COPY package.json ./` then `COPY package-lock.json ./`, then `RUN npm ci`, `COPY . .`, `RUN npm run build`, gets \"✗ Not yet\" and \"Problem line 5: npm ci needs package.json and package-lock.json copied first: add a COPY of just those two files before it\", although both files were copied first. The worked example copies one file (`COPY requirements.txt ./`), so a learner transferring it to two files will plausibly write two lines. (2) Copying the source by folder instead of `COPY . .` (`COPY index.html vite.config.js ./`, `COPY src ./src`, `COPY public ./public` after `npm ci`) gets \"Problem line 1: Keep COPY . . so the source reaches the image\", a false reason pointing at the wrong line (E5). Variants that pass: the taught two-file line, `COPY package*.json ./`, the JSON form `COPY [\"package.json\", \"package-lock.json\", \"./\"]`, an absolute `/app/` destination with the TODO comments kept. The core misconception (starter order, or a package copy added while `COPY . .` still comes first) fails with a clear Problem.",
+      "evidence": [],
+      "recommendation": "In `t2Check3`, treat the package files as copied when every COPY/ADD line before `RUN npm ci` together names package.json and package-lock.json (or `package*.json`) and none of them copies `.`. For (2), either accept source copies that come after `npm ci`, or report the shape as not supported in this practice editor (kind 'limit') instead of an error. Rerun the variant set above before and after.",
+      "reviewedSha256": "4660368f52be62e99be667f43a9dc0fe5982f782d1147e0f66b1ed9662562085"
+    }
+  ]
+}

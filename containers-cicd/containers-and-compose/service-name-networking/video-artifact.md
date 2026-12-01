@@ -4,7 +4,7 @@ channel: "Sergei Usynin — Dev Notes"
 url: https://www.youtube.com/watch?v=5i69QEDuFoM
 runtimeMinutes: 5.22
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "A curl to localhost failing because localhost means this container (o1)"
   - "The embedded DNS server resolving names to containers (o2)"
@@ -39,7 +39,7 @@ rejected:
 # Video: Docker Networks Explained: How Containers Talk to Each Other
 
 Sergei Usynin — Dev Notes, 5:13 (313 s), https://www.youtube.com/watch?v=5i69QEDuFoM.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

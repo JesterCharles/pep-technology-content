@@ -4,7 +4,7 @@ channel: Bro Code
 url: https://www.youtube.com/watch?v=MZZSMaEAC2g
 runtimeMinutes: 8.1
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - A dict as key-value pairs, ordered and changeable, with unique keys (0:00 to 1:04)
   - "get(): reading a value by key, None for a missing key, and using that result in an if statement (1:50 to 3:12)"
@@ -45,7 +45,7 @@ rejected:
 # Video: Python dictionaries are easy
 
 Bro Code, 8:06 (486 s), https://www.youtube.com/watch?v=MZZSMaEAC2g.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

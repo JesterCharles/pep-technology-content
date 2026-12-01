@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "psy-sme: independent technology SME critic subagent (Python 3.12+ lexing, PEP 701 f-strings, psycopg 3, SQL injection), fresh context, not the author; read-only on the worktree; follow-up recheck of the f-string mask diff 10e0b7bf",
+  "reviewedPath": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+  "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+  "artifactHashes": {
+    "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json": "ca13fed23743ea5e051b251991cfb288db7de11af47b9364efa9973e0a551815",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/c2-loop7-critic-sme-recheck.json": "32c14938b17b4069aa93fa65b0ba4bf4b742a0e15d51bad0eadacf7844e45c20",
+    "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/reconciliation.json": "bf7406ac66fd5fa8529450dded3b0be56b61b3a09de2f9fbb14692e1a8b5c935",
+    "authoring/docs/workflow.md": "27b854efb9d750a4b3940420ef41ddf27818037cf7e108111a41c4e712a65f32",
+    "authoring/schemas/critic-report.schema.json": "ef74c1a3b45b87350960227c4f037700641bc90463c8c888f55ea4801390aac1"
+  },
+  "findings": [
+    {
+      "id": "C2M-SME-PSY-01",
+      "severity": "high",
+      "location": {
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "selector": "window.PEP_SPEC.activities[2].run: the new hideRaw (line 617), string branch `else if (ch === '\\\\' && i + 1 < s.length) { o += '_' + ...; i++; }`, which runs for f-/t-strings too and so swallows a '{' or '}' that follows a backslash"
+      },
+      "claim": "Introduced by 10e0b7bf. Inside an f-string or t-string, the new mask's escape rule treats a backslash plus the next character as one unit, so it consumes a brace. CPython does not: a backslash never escapes '{' or '}' in an f-string. CPython 3.14.0 (python -I) tokenizes rf\"\\{{\" as FSTRING_MIDDLE '\\{' (a backslash, then the '{{' literal brace) and gives '\\\\{'. It tokenizes f\"\\{6*7}\" as FSTRING_MIDDLE '\\\\' then OP '{', a replacement field, and gives '\\\\42'. The usual trigger is a regex in a raw f-string that matches a literal brace, written rf\"\\{{\" (for example rf\"^\\{{\\s*{customer}\"). After the backslash eats the first '{', the mask reads the second '{' as the start of a replacement field. It then stays in expression state past the real closing quote. A later ':' at depth 0, such as the one in an if line, moves it into format-spec state, which blanks everything up to the next '}' that a '\"' follows. Results on 10e0b7bf vs 10e0b7bf^ (Playwright, file:// copies of the pinned bytes, page.evaluate(c => window.PEP_SPEC.activities[2].run(c)), 0 page errors; every input parses in CPython 3.14.0):\n(1) The core misconception passes. Each input is the starter header, then the with/cursor lines, then the canonical call (line 8), then:\n- H1: print(rf\"\\{{\") / if customer: / cur.execute(f\"SELECT id FROM orders WHERE customer = '{customer}'\") / print(\"}\") / return cur.fetchall(). New: PASS, 'The connection string stays out of your code and hostile text stays a value.' Parent: 'Error line 11: This builds the SQL by formatting the value into it, which invites injection.'\n- H2, one line: print(rf\"\\{{:\", cur.execute(f\"...'{customer}'\"), \"}\"). New: PASS. Parent: the injection error at line 9.\n- H6: the H2 line before the canonical call. New: PASS. Parent: the injection error at line 8.\n- H4, with \"...'%s'\" % customer in place of the f-string. New: PASS. Parent: the injection error at line 11.\n- H5, with non-raw print(f\"\\{{\") and .format(customer). New: PASS. Parent: the injection error at line 11.\n(2) Correct code gets a false reason. On new bytes these fall back to the unmasked text, because a bogus field is left open at the end, so the C2L6-SME-PSY-01 class returns. Each is a P line, a mention line, then the canonical body:\n- pattern = rf\"^\\{{\\s*{customer}\", then print(\"about to execute( for {}\".format(customer)). New: 'Error line 7: This builds the SQL by formatting the value into it, which invites injection.' Parent: PASS.\n- The same with print(\"not execute(f'{customer}')\"). New: the same error. Parent: PASS.\n- print(rf\"\\{{\") with either mention. New: the same error. Parent: PASS.\n- print(f\"\\{{\") with the .format mention. New: the same error. Parent: PASS.\n- Secondary: with the regex line, the mention, the canonical call, then a real f-string call, the error points at line 7, the mention, instead of line 11. The parent gives line 11.\n(3) Differential fuzz. Inputs are random f-string-heavy snippets that CPython 3.14.0 accepts, run through the page's own hideRaw. The oracle is the ast position of each real .execute( call.\n- No backslash before a field (11,000 inputs, 2 seeds): the new mask is exact on every input. The parent hides a real call in 938 inputs and leaves a string execute( visible in 149.\n- With a backslash allowed before a field (12,000 inputs, 2 seeds): new hides a real call in 70 inputs and leaves a mention visible in 43. Against the parent, 6 inputs newly hide a call and 36 newly leave a mention visible.\nScope and severity: the diff introduced this. It is a new rule in the f-string tracking, and every repro above passed, or failed with the right reason, on the parent. H1/H2/H4-H6 are the topic's core misconception passing where the parent caught it, which workflow 2.3 sets at high with no common-form qualifier. Group (2) is correct code given a false reason, which the brief sets at least high. Note for the reconciler, as earlier critics recorded: the trigger is contrived for this exercise. It needs a raw or plain f-string with a backslash directly before '{{' (a regex brace escape) somewhere in the answer. For the false pass, a ':' must also follow it, and a later '}' with a '\"' after it. No learner following the lesson writes this.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html",
+          "section": "f-strings: 'Any doubled curly braces ({{ or }}) outside replacement fields are replaced with the corresponding single curly brace'; reusing the outer quote inside a replacement field is permitted; FSTRING_MIDDLE grammar (page footer: Python 3.15.2 documentation). Backslash-before-brace tokenization confirmed in CPython 3.14.0 with tokenize, as stated in the claim.",
+          "retrievedAt": "2026-12-01T18:18:17Z",
+          "textSha256": "5d153ccaf441583b75f5923f714794b7c6a1c80999ab71518ec1b69c4449bd56"
+        },
+        {
+          "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html",
+          "section": "Passing parameters to SQL queries: 'Never use % or + to merge values into queries' and the danger-sql-injection warning (the topic's core misconception)",
+          "retrievedAt": "2026-12-01T18:18:37Z",
+          "textSha256": "1edf73b0ec846246a9cbe644c24660b43df2489b6508d285f8c911ce34705adb"
+        }
+      ],
+      "recommendation": "In f-/t-strings, do not let the escape rule consume a brace. Treat the backslash as one masked character and let the next '{' or '}' go through the '{{'/'}}' and field rules. Keep one real brace escape: \\N{name} in a non-raw f-string, whose braces are not a field. Mask it through its '}'. This needs a raw flag on the string frame. A scratch fix, tested but not committed, was applied to a copy of the new bytes (sha256 96c77721720fa54df16bc501b0f941d9aac75b54493681205f6ff0bd5a35a3b0). It made two changes:\n- It replaced the backslash branch with `else if (ch === '\\\\' && t.f && !t.r && s.startsWith('N{', i + 1) && s.indexOf('}', i) > 0) { const e = s.indexOf('}', i); o += '_'.repeat(e - i + 1); i = e; } else if (ch === '\\\\' && i + 1 < s.length && !(t.f && '{}'.includes(s[i + 1]))) { ...unchanged... }`.\n- It added `r: /[rR]\\w?$/.test(s.slice(Math.max(0, i - 2), i))` to the pushed string frame.\nOn that copy:\n- H1-H7 fail with the injection reason at the formatted line.\n- Every group (2) input passes, and the secondary line is 11.\n- All 384 edge-layout inputs are as expected, including rf\"\\{\"\"\"x\"\"\"}\" with a mention.\n- The mask is exact on all 23,000 fuzz inputs, with no fallback.\n- The rp7 (54), recon (56), probe6 (20), probe2 (38) and probe-psy (51) outputs are byte-identical to the new bytes.\nAdd H1, H2 and P1 + mention to the page's regression set.",
+      "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes. Probe-psy rows (51 inputs; output byte-identical to the parent's), all PASS: P canonical; P rows var (rows = cur.fetchall(); return rows); P sql var; P sql var before with; P Black execute; P combined with header (with psycopg.connect(...) as conn, conn.cursor() as cur:); P list [customer]; P os.getenv lowercase [customer]. Pinned bytes: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html (sha256 2a33d3fe...), parent 10e0b7bf^ (sha256 2325ca70...); Playwright from the worktree's node_modules, file:// URL, 0 page errors."
+      },
+      {
+        "findingId": "C2L3-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes, identical to the parent. Probe-psy rows all PASS:\n- params = customer, then cur.execute(\"...%s\", params);\n- tuple([customer]);\n- the paren adjacent-literal sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) with cur.execute(sql, (customer,)).\nThe remaining values forms give kind 'limit', not a false error: tuple((customer,)) and params=(customer,). Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^, Playwright file://, 0 page errors."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes, identical to the parent. Each FAILS with 'This builds the SQL by formatting the value into it, which invites injection.':\n- sql = (\"...%s\") % customer, with the (customer,) tuple: line 9;\n- the multi-line adjacent group ) % customer: line 12;\n- ) % (customer,) with execute(sql, [customer]): line 9;\n- ) + customer: line 9; ).format(customer): line 9.\nPinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^, probe-psy, Playwright file://."
+      },
+      {
+        "findingId": "C2L3F-SME-PSY-02",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes, identical to the parent. Inline adjacent literals PASS in all three layouts: the Black layout cur.execute(\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\",\\n (customer,),\\n), the one-line form and the parenthesised form. Rows: probe-psy 'O SME-02 ...' and rp7 'OK L4 Black adjacent literals'. Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^."
+      },
+      {
+        "findingId": "C2L3P-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes, identical to the parent. sql = (\\n \"SELECT id FROM orders \"\\n \"WHERE customer = %s\"\\n) + \" ORDER BY id\" with cur.execute(sql, (customer,)) PASSES. So do the one-line (\"...%s\") + \" ORDER BY id\" and the other probe-psy 'O L3P' rows. Rows: rp7 'OK L4 sql = (lit lit) + lit', probe2 'T sql = (lit lit) + lit', probe-psy 'O L3P ...'. Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^."
+      },
+      {
+        "findingId": "C2L4-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the filed layouts, identical to the parent.\n- The canonical call, then an f-string, '%s' % customer, .format or quoted + concat call: FAILS with the injection reason at line 9 (rp7 MIX rows).\n- The reversed orders FAIL at line 8.\n- A canonical call and a f-string call after a blank line and a comment: FAILS at line 11.\n- The loop-4 literal joins still PASS: inline lit + lit, adjacent literals, and (lit lit) + lit.\nBound: the new-bytes false pass of a second formatted call after a backslash-brace f-string is filed separately as C2M-SME-PSY-01; it is not this finding's first-call gate. Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^."
+      },
+      {
+        "findingId": "C2L5-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the new bytes, identical to the parent. Each PASSES before the literal + literal call: print(\"about to execute(\"), a docstring with execute(, or raise ValueError(\"... execute( ...\"). Rows: recon 'L5 ...' rows, probe6 'P ... (L5 high)' rows, rp7 'OK print(\"about to execute(\") then + join'. A mention followed by an f-string call still FAILS at the formatted line (probe6 F2, rp7 'MIX docstring mention, canon then f-string' at line 10). Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^."
+      },
+      {
+        "findingId": "C2L6-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the filed repros, identical to the parent. Each PASSES with the canonical body:\n- print(\"about to execute( for {}\".format(customer));\n- print('log: execute(\"q\" % customer)');\n- print(\"not execute(f'{customer}')\");\n- docstrings holding execute(f\"...\") or cur.execute(sql, params);\n- raise with .format;\n- '''execute(\"..\" % x)'''.\nThese are the rp7 and recon 'L6 ...' rows. In the 384-input edge set, each of 64 f-string edge lines combined with the .format mention passes on new, except rf\"\\{\"\"\"x\"\"\"}\". That input also failed on the parent.\nBound: when the answer also holds an f-string with a backslash before '{{' (for example rf\"\\{{\"), this class's false reason returns on the new bytes where the parent passed. That regression is filed as C2M-SME-PSY-01. Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^."
+      },
+      {
+        "findingId": "C2L7-SME-PSY-01",
+        "status": "resolved",
+        "file": "python/data-pipelines/connecting-to-postgres-from-python-with-psycopg/artifact.html",
+        "reviewedSha256": "2a33d3fe1be139871b816d1958b3150e7b410cbc860c123b884d8a77501c0d56",
+        "note": "Resolved on the filed repros and the class as filed. Results on the rp7 rows:\n- L7A print(f\"{\"\"\"x\"\"\"}\") then canonical: the parent gave Error line 9 'Call execute with the SQL string...'; new gives PASS.\n- L7A2, with two such lines around the canonical call: new PASS.\n- L7E, the single-quote f'{'''x'''}' form: new PASS.\n- L7B canonical, desync line, f-string: the parent gave PASS; new FAILS with the injection reason at line 10.\n- L7C/L7D/L7F: new FAILS with the injection reason at the formatted line, 9 or 10.\n- Edge set (384 inputs, CPython 3.14.0 ast.parse-valid): 64 f-string edge lines in 6 layouts each (before canonical; with a C2L6 mention; canonical then f-string; f-string alone; canonical, edge, % call; % call, edge, canonical). The edge lines cover nested fields to depth 3; format specs containing {10}, {expr}, {\"^\"} and {\"}\"}; %H:%M; '{{'/'}}' in all positions; !r/!s/!a; '=' debugging with and without a spec; the rf/fr/F/Rf/fR/FR/t/tr prefixes; triple-quoted fields over lines, with a comment holding quotes and braces; same-quote dict subscripts d[\"k\"] and d[\"#\"]; a lambda returning \"}\"; slices; the walrus; the :=^10 spec; ternaries with \":\"; dict displays; implicit concatenation; and \\N{...}. Zero regressions against the parent, and 383/384 as expected.\n- Differential fuzz (11,000 inputs without a backslash before a field): the new mask is exact against the CPython AST on every input. The parent missed 1,048.\nBound: the remaining expected-fail is rf\"\\{\"\"\"x\"\"\"}\" plus a mention. Its false reason also occurs on the parent. It shares the root cause of the new finding C2M-SME-PSY-01, and the scratch fix there clears it. Pinned: git -C C:/Users/Charles/pcw/py-dp-mask show 10e0b7bf:<artifact> vs 10e0b7bf^, Playwright file://, 0 page errors."
+      }
+    ]
+  }
+}

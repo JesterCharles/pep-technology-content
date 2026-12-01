@@ -4,7 +4,7 @@ channel: Microsoft Developer
 url: https://www.youtube.com/watch?v=sKW-zdYZNX4
 runtimeMinutes: 6.5
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - A function with one parameter that returns a value, and storing the result of the call (0:04 to 0:46)
   - A second parameter, and positional arguments passed in the order the parameters are declared (1:26 to 2:27)
@@ -47,7 +47,7 @@ rejected:
 # Video: Parameterized Functions | Python for Beginners [31 of 44]
 
 Microsoft Developer, 6:31 (391 s), https://www.youtube.com/watch?v=sKW-zdYZNX4.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

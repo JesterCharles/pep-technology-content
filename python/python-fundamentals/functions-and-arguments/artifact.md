@@ -154,7 +154,7 @@ Call activity for def log(*parts, **fields): print(parts, fields), with values =
 
 ### explore
 
-Coding activity: complete functions.py so describe has an annotated positional parameter, an annotated default parameter, a parameter that collects extra positional arguments, one that collects extra keyword arguments and a return annotation; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments. Run checks only the structure of these parts. Expected result: Run reports the signature, annotations and both unpackings found.
+Coding activity: complete functions.py so describe has an annotated positional parameter, an annotated default parameter, a parameter that collects extra positional arguments, one that collects extra keyword arguments and a return annotation; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments, and call it again by keyword with nights named before room. Run checks only the structure of these parts. Expected result: Run reports the signature, annotations, both unpackings and the keyword call found.
 
 ### mcq
 

@@ -4,7 +4,7 @@ channel: Semantic Square
 url: https://www.youtube.com/watch?v=2DmVrTaDRKQ
 runtimeMinutes: 5.4
 embeddable: true
-checkedAt: 2026-10-13
+checkedAt: 2026-12-01
 covers:
   - A month-to-season switch statement with colon labels and break in every case (0:29 to 0:52)
   - A missing break letting control fall through into the next case and set the wrong season (0:52 to 1:20)
@@ -41,7 +41,7 @@ rejected:
 # Video: Switch Expressions - Java Short
 
 Semantic Square, 5:24 (324 s), https://www.youtube.com/watch?v=2DmVrTaDRKQ.
-Live, public and embeddable on 2026-10-13 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

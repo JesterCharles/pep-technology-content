@@ -4,7 +4,7 @@ channel: Python Morsels
 url: https://www.youtube.com/watch?v=GXSxIt8Ofik
 runtimeMinutes: 3.1
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - Two variables that point to the same list after b = a (0:00 to 0:20)
   - Appending through b and seeing a grow too, because both names point to one object (0:20 to 1:02)
@@ -44,7 +44,7 @@ rejected:
 # Video: Assignment vs Mutation in Python
 
 Python Morsels, 3:07 (187 s), https://www.youtube.com/watch?v=GXSxIt8Ofik.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
