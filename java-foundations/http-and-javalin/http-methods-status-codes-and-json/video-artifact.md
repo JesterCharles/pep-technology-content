@@ -7,7 +7,7 @@ embeddable: true
 checkedAt: 2026-12-01
 covers:
   - Resources named by nouns in URIs, such as /products rather than /getAllProducts (0:56 to 1:27)
-  - The request line, with POST to create, GET to read, PUT to update (replace) and DELETE to remove, mapped to CRUD (1:27 to 2:10)
+  - The request line, with POST to create, GET to read, PUT to update and DELETE to remove, mapped to CRUD (1:27 to 2:10)
   - Optional request and response bodies, usually encoded as JSON (2:10 to 2:23, 3:26)
   - The status code on the response's first line, with 2xx for success, 4xx for a problem with the request and 5xx for a server failure (2:23 to 2:59)
   - Idempotency, where repeating a request has the same effect as making it once, and why a POST that creates a resource usually is not idempotent (2:59 to 3:26)
