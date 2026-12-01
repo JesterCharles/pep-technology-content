@@ -220,7 +220,7 @@
     'OUTER CROSS NATURAL USING GROUP BY ORDER HAVING LIMIT OFFSET FETCH FIRST NEXT ROWS ROW ONLY DISTINCT ALL ANY SOME UNION ' +
     'INTERSECT EXCEPT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP ALTER ADD COLUMN CONSTRAINT PRIMARY KEY FOREIGN ' +
     'REFERENCES UNIQUE CHECK DEFAULT INDEX VIEW IF CASE WHEN THEN ELSE END ASC DESC TRUE FALSE BEGIN COMMIT ROLLBACK ' +
-    'TRANSACTION CASCADE RESTRICT RETURNING WITH RECURSIVE OVER PARTITION WINDOW NULLS LATERAL CAST GENERATED ALWAYS IDENTITY ' +
+    'TRANSACTION CASCADE RESTRICT RETURNING WITH RECURSIVE OVER PARTITION WINDOW NULLS LAST LATERAL CAST GENERATED ALWAYS IDENTITY ' +
     'AUTO_INCREMENT TRUNCATE REPLACE TEMPORARY TEMP SCHEMA DATABASE GRANT REVOKE CONFLICT DO NOTHING');
   var SQL_TYPES = words('INT INTEGER BIGINT SMALLINT TINYINT SERIAL BIGSERIAL DECIMAL NUMERIC REAL DOUBLE PRECISION FLOAT ' +
     'VARCHAR CHAR CHARACTER VARYING TEXT DATE TIME TIMESTAMP TIMESTAMPTZ INTERVAL BOOLEAN BOOL UUID JSON JSONB BLOB BYTEA');
@@ -483,7 +483,10 @@
     if (l) LANGS[l](src, o); else o.add('', src);
     return o.t;
   }
-  /* Bracket pairs by nesting depth. Returns one entry per token: null, or {depth, match, bad} for a bracket. */
+  /* Bracket pairs by nesting depth. Returns one entry per token: null, or {depth, match, bad} for a bracket.
+     Only a closing bracket with no opening partner is bad. An unclosed opening bracket is never marked: while a
+     learner types a new block, the brackets after the caret pair with it and leave some earlier, untouched opener
+     unclosed, so marking openers would flag code the learner has not changed. */
   function pairs(tokens) {
     var stack = [], info = tokens.map(function () { return null; });
     tokens.forEach(function (t, k) {
@@ -493,11 +496,9 @@
       var want = BR_OPEN[BR_CLOSE.indexOf(c)], m = stack.length - 1;
       while (m >= 0 && tokens[stack[m]][1] !== want) m--;
       if (m < 0) { info[k] = { depth: stack.length, match: -1, bad: true }; return; }
-      for (var x = m + 1; x < stack.length; x++) info[stack[x]].bad = true;
       var o = stack[m]; info[o].match = k; info[k] = { depth: info[o].depth, match: o, bad: false };
       stack.length = m;
     });
-    stack.forEach(function (k) { info[k].bad = true; });
     return info;
   }
 

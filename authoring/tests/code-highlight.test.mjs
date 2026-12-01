@@ -105,6 +105,7 @@ test("sql: doubled quotes, comments, keywords and types", async () => {
   assert.ok(kinds(tokens, "kw").includes("SELECT") && kinds(tokens, "kw").includes("HAVING"));
   assert.ok(kinds(tokens, "type").includes("VARCHAR"));
   assert.deepEqual(kinds(H.tokenize("sql", "select x from t where y = 1"), "kw"), ["select", "from", "where"]);
+  assert.deepEqual(kinds(H.tokenize("sql", "ORDER BY city NULLS LAST, id NULLS FIRST"), "kw"), ["ORDER", "BY", "NULLS", "LAST", "NULLS", "FIRST"]);
   assert.deepEqual(brackets("sql", "COUNT(o.id) -- )\n'('"), ["(0", ")0"]);
 });
 
@@ -190,11 +191,13 @@ test("shell: quoting, expansions, flags and keywords", async () => {
   assert.deepEqual(brackets("shell", 'x=$((1 + (2))) # )\necho "(" [ -f a ]'), ["(0", "(1", "(2", ")2", ")1", ")0", "[0", "]0"]);
 });
 
-test("bracket pairs: depth, mismatches and unclosed brackets", () => {
+test("bracket pairs: depth, stray closers and unclosed openers", () => {
   assert.deepEqual(brackets("javascript", "f(a[b{c}])"), ["(0", "[1", "{2", "}2", "]1", ")0"]);
-  assert.deepEqual(brackets("javascript", "f(]"), ["(0!", "]1!"]);
-  assert.deepEqual(brackets("javascript", "{ ( }"), ["{0", "(1!", "}0"]);
-  assert.deepEqual(brackets("javascript", ") x ("), [")0!", "(0!"]);
+  assert.deepEqual(brackets("javascript", "f(]"), ["(0", "]1!"]);
+  assert.deepEqual(brackets("javascript", "{ ( }"), ["{0", "(1", "}0"]);
+  assert.deepEqual(brackets("javascript", ") x ("), [")0!", "(0"]);
+  /* Typing a new block inside starter code pairs the starter's closer with the new opener; no opener is ever marked. */
+  assert.deepEqual(brackets("java", "class Ticket {\n  Ticket(String e) {\n  int seat;\n}\n"), ["{0", "(1", ")1", "{1", "}1"]);
   assert.deepEqual(brackets("java", '"(" + x)'), [")0!"]);
   assert.deepEqual(brackets("sql", "-- (\nSELECT 1)"), [")0!"]);
   const tokens = H.tokenize("java", "a(b(c))");
@@ -405,7 +408,7 @@ function inkDiff(page, first, second) {
   }, [first.toString("base64"), second.toString("base64")]);
 }
 
-test("caret outlines the matching bracket and unmatched brackets get a non-colour cue", { timeout: 120000 }, async () => {
+test("caret outlines the matching bracket and a stray closer gets a non-colour cue", { timeout: 120000 }, async () => {
   await withPage({}, async (page) => {
     await page.click("#java");
     await page.evaluate(() => { const ta = document.getElementById("java"); const at = ta.value.indexOf("{") + 1; ta.setSelectionRange(at, at); });
@@ -420,9 +423,9 @@ test("caret outlines the matching bracket and unmatched brackets get a non-colou
     const bad = await page.evaluate(() => {
       const node = document.querySelector(".pep-ch-bad");
       const style = getComputedStyle(node);
-      return { text: node.textContent, line: style.textDecorationLine, kind: style.textDecorationStyle };
+      return { text: node.textContent, line: style.textDecorationLine, kind: style.textDecorationStyle, mark: style.textDecorationColor };
     });
-    assert.deepEqual(bad, { text: "}", line: "underline", kind: "wavy" });
+    assert.deepEqual(bad, { text: "}", line: "underline", kind: "wavy", mark: "rgb(90, 97, 110)" }, "muted, not a status colour");
     await page.click("#reset");
     await settle(page);
     assert.equal(await page.locator(".pep-ch-bad").count(), 0);
