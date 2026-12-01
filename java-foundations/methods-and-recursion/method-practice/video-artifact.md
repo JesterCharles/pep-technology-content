@@ -13,6 +13,7 @@ covers:
   - A recap of when to use and when to skip Extract Method (3:24 to 4:08)
 gaps:
   - "o2: testing a method with ordinary, boundary and invalid inputs is not covered"
+  - "o3: the video splits one long method into one method per job; merging duplicated code into one reusable method is not named, checking that behavior is unchanged is unconfirmed, and the payoff (2:31) then adds a new discount"
 cautions:
   - Small, new third-party channel (I'll Be Backend), published 2026-10-14
   - The Java bonus (2:59) uses streams, which a later course teaches; the Split Variable refactoring also goes beyond this topic
@@ -29,11 +30,12 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: one method doing four jobs (0:00), extracting one method per job (1:18), the payoff (2:31), a streams bonus (2:59) and a recap (3:24).
-It matches objectives o1 and o3.
+It matches objective o1 and part of o3.
 
 ## Gaps against the objectives
 
 - o2: testing a method with ordinary, boundary and invalid inputs is not covered.
+- o3: the video splits one long method into one method per job; merging duplicated code into one reusable method is not named, checking that behavior is unchanged is unconfirmed, and the payoff (2:31) then adds a new discount.
 
 ## Alternates
 

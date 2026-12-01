@@ -14,10 +14,11 @@ covers:
   - Identifying data issues (6:01 to 7:26)
 gaps:
   - "o2: step over, step into and step out are not named one by one; the chapter says stepping"
+  - "o3: locating the line where a variable first takes a wrong value is not named; the data-parsing (3:36) and data-issue (6:01) chapters suggest it; unconfirmed"
 cautions:
   - First-party JetBrains channel for IntelliJ IDEA, published 2025-03-20; menus and shortcuts may differ in your IDE version
   - It starts from a failing unit test rather than from running main
-  - The track workbook points to 0:00 to 2:06; logging and conditional breakpoints (4:35 onward) go beyond this topic
+  - If short on time, watch 0:00 to 2:06; logging and conditional breakpoints (4:35 onward) go beyond this topic
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -31,11 +32,12 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 ## What it covers
 
 Per its description and chapter markers: debugging a failing test (0:00), stepping and evaluating (1:01), fixing a runtime exception and a parsing bug (2:36, 3:36), and non-suspending and conditional breakpoints (4:35, 5:25).
-It matches objectives o1 and o3, and part of o2.
+It matches objective o1, and part of o2 and o3.
 
 ## Gaps against the objectives
 
 - o2: step over, step into and step out are not named one by one; the chapter says stepping.
+- o3: locating the line where a variable first takes a wrong value is not named; the data-parsing (3:36) and data-issue (6:01) chapters suggest it; unconfirmed.
 
 ## Alternates
 

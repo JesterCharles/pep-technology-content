@@ -12,10 +12,11 @@ covers:
   - Why Java is always pass by value (4:20 to 5:22)
 gaps:
   - "o1: a primitive parameter is not named in the chapters; unconfirmed"
-  - "o2: reassigning a String parameter is not named; the chapters describe an object of the presenter's own class"
+  - "o2: reassigning a String parameter is not named; the chapters name object properties"
 cautions:
   - Third-party educator channel (Coding with John), published 2021-08-30; Java argument passing is unchanged in Java 25
   - The description promotes the presenter's paid Java course and carries affiliate links
+  - The example appears to change the fields of an object of a class the presenter writes (0:32, unconfirmed); classes come in a later module, and this topic shows the same rule with arrays
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -34,7 +35,7 @@ It matches objective o3.
 ## Gaps against the objectives
 
 - o1: a primitive parameter is not named in the chapters; unconfirmed.
-- o2: reassigning a String parameter is not named; the chapters describe an object of the presenter's own class.
+- o2: reassigning a String parameter is not named; the chapters name object properties.
 
 ## Alternates
 

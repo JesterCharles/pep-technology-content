@@ -6,15 +6,15 @@ runtimeMinutes: 6.13
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - Overloaded methods share a name but have different parameters; a signature is the name plus the parameters (0:00 to 1:01)
+  - Overloaded methods share a name but have different parameters; the description's comment defines a signature as name + parameters, strictly the parameter types (0:00 to 1:01)
   - Overloading with more parameters (1:01 to 2:46)
   - A bakePizza example with one, two and three String parameters (2:46 to 6:08)
 gaps:
-  - "o2: every overload in the example takes String parameters, so the compiler's choice with a widening conversion is not shown"
-  - "o3: the description defines a signature as name plus parameters, but does not say that a different return type alone cannot overload"
+  - "o2: a widening conversion is not named in the chapters, and the description's bakePizza example uses only String parameters; unconfirmed for 0:00 to 2:46"
+  - "o3: the description's comment defines a signature as name + parameters (strictly, the parameter types) but does not say that a different return type alone cannot overload"
 cautions:
   - Third-party educator channel (Bro Code), published 2024-12-05
-  - The track workbook points to 0:00 to 2:46
+  - If short on time, watch 0:00 to 2:46; the pizza example after it repeats the same idea
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates: []
 rejected: []
@@ -32,8 +32,8 @@ It matches objective o1.
 
 ## Gaps against the objectives
 
-- o2: every overload in the example takes String parameters, so the compiler's choice with a widening conversion is not shown.
-- o3: the description defines a signature as name plus parameters, but does not say that a different return type alone cannot overload.
+- o2: a widening conversion is not named in the chapters, and the description's bakePizza example uses only String parameters; unconfirmed for 0:00 to 2:46.
+- o3: the description's comment defines a signature as name + parameters (strictly, the parameter types) but does not say that a different return type alone cannot overload.
 
 ## Alternates
 
