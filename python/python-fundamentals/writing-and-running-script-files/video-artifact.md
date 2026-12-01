@@ -4,7 +4,7 @@ channel: Python Morsels
 url: https://www.youtube.com/watch?v=fbqEdQP5nS8
 runtimeMinutes: 5.8
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "A script, fixme.py, that takes a directory name on the command line and is run from the terminal (0:00 to 0:40)"
   - Checking the argument and ending the program early with sys.exit after printing an error (0:40 to 1:00)
@@ -46,7 +46,7 @@ rejected:
 # Video: Exiting a Python program
 
 Python Morsels, 5:45 (345 s), https://www.youtube.com/watch?v=fbqEdQP5nS8.
-Live, public and embeddable on 2026-10-14 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 
