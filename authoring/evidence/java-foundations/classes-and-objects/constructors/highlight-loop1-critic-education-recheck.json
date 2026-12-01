@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "code-highlight-education-critic (independent education critic subagent; did not author the change), code-highlight@1 pilot, loop 1 recheck",
+  "reviewedPath": "java-foundations/classes-and-objects/constructors/artifact.html",
+  "reviewedSha256": "f58f6902bda3b12a86773acc35de2e726f0007bbca49d1512b5a726c4f130eac",
+  "artifactHashes": {
+    "artifact.html": "f58f6902bda3b12a86773acc35de2e726f0007bbca49d1512b5a726c4f130eac",
+    "artifact.gift": "b4b007ad154b40fa9425d0b28d4f8d9ed02fbb6c046fc3ebdb1c902cb88b43de",
+    "video-artifact.md": "b34e7839be3c6a375657a987337a95630493f0acc984a03b11828174c8dab672"
+  },
+  "findings": [
+    {
+      "id": "EDUCATION-HL-constructors-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "#ed-3 + pre.pep-ch (layout(): `if (!ta.getClientRects().length) { pre.style.display = 'none'; return; }` in the embedded component.js)"
+      },
+      "claim": "This is pre-existing: it was in the first bytes too and the fixes did not cause it. While an activity is hidden, layout() sets the coloured layer to display:none but leaves textarea.pep-ch-on, whose glyphs are transparent. When the page reveals the activity, the layer comes back only after ResizeObserver, then requestAnimationFrame, then update. In headless Chromium the textarea was visible with transparent text and no layer synchronously, and still after two animation frames; the layer showed by 100 ms. So for a few frames a newly revealed editor looks empty. Reproduce: education-evidence/edu-probe5.mjs on #ed-3. The mechanism is component-wide, so it applies to every pilot editor that starts hidden. I filed it once here. I have not verified that a learner can perceive it in a real browser; it is most likely a brief flash.",
+      "evidence": [],
+      "recommendation": "Remove pep-ch-on while the layer is hidden for a not-rendered textarea and re-add it in the same layout() pass that shows the layer. Alternatively, call update() directly from the ResizeObserver callback instead of via requestAnimationFrame. Either way, the textarea's own glyphs show until the coloured layer is in place.",
+      "reviewedSha256": "f58f6902bda3b12a86773acc35de2e726f0007bbca49d1512b5a726c4f130eac"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/constructors/critic-education.json",
+    "items": [
+      {
+        "findingId": "EDUCATION-HL-constructors-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "reviewedSha256": "f58f6902bda3b12a86773acc35de2e726f0007bbca49d1512b5a726c4f130eac",
+        "note": "The page bytes match the stated sha in both the Windows and WSL trees, and the embedded js and css equal tooling 46692bca byte for byte. pairs() no longer marks openers (component.js:496-503) and .pep-ch-bad is now only a --pep-text-muted wavy underline, with no --pep-danger. A real-keyboard retype of the first constructor shows 0 marks, with the caret on line 8 (education-evidence/recheck-java-midtyping-*.png). An anchored-insert simulation shows 0 of 97 keystrokes marked, where it was 83 before. The missing-} variant is no longer marked on line 1. An extra ) is marked on its own line (line 8 here, line 11 in the E7 variant), which agrees with the page checker, and it keeps its bracket colour with a muted underline (5.81 light / 6.85 dark on sunken; recheck-java-stray-closer-*.png). No regressions found. My E7 configs rerun on the final pilots are identical to main (constructors 5 of 5, let-const 4 of 4). The author's rerun after-files still compare identical=true for all five pages. All E7 final variants carry 0 marks. In a 320 px dark probe, the accessibility snapshot is unchanged (textbox only, pre aria-hidden), overlay text equals the value, and horizontal overflow is 0. A theme switch with no interaction recolours plain code: light rgb(23,26,32), then dark rgb(231,235,241) on both pre and textarea. Switching forced colours on live hides the layer, switching back restores it, and there are 0 animations. One pre-existing timing gap is filed as a new low finding below."
+      }
+    ]
+  }
+}

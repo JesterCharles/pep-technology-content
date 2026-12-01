@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "code-highlight-sme-critic (independent SME critic subagent; did not author the change), diff-only recheck of the code-highlight@1 pilot, first pass",
+  "reviewedPath": "java-foundations/classes-and-objects/constructors/artifact.html",
+  "reviewedSha256": "af0450cf2519f2cf7cdcc2227449f7dc037e75644cede65233d1fe76cc487d33",
+  "artifactHashes": {
+    "artifact.html": "af0450cf2519f2cf7cdcc2227449f7dc037e75644cede65233d1fe76cc487d33",
+    "artifact.gift": "b4b007ad154b40fa9425d0b28d4f8d9ed02fbb6c046fc3ebdb1c902cb88b43de",
+    "video-artifact.md": "b34e7839be3c6a375657a987337a95630493f0acc984a03b11828174c8dab672"
+  },
+  "findings": [
+    {
+      "id": "SME-HL-constructors-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "textarea#ed-3[data-pep-highlight=\"java\"] + pre.pep-ch"
+      },
+      "claim": "Plain (uncoloured-role) code becomes unreadable when the colour scheme changes while the page is open. The overlay copies the textarea's computed color into an inline style only inside layout() ('color' is in COPY), and nothing calls layout() when prefers-color-scheme or html[data-theme] changes; the textarea's glyphs are transparent, so identifiers, operators and punctuation keep the old theme's colour. Reproduction (pilot, headless Chromium): open the page in light, reveal #ed-3, then switch the emulated scheme to dark without touching the page: textarea color rgb(231, 235, 241) but overlay color stays rgb(23, 26, 32) on the rgb(22, 25, 31) editor well (about 1.0:1), so names such as the identifiers vanish while keywords, strings and brackets stay visible (screenshot critics/sme-evidence/theme-sql-dark-stale.png; same values on all five pilot pages). Setting data-theme=\"dark\" on <html> behaves the same. Scrolling the page does not repair it; the first click, key press or selection change anywhere does. On main the plain textarea recolours instantly, so this is a pilot-only regression. Trigger is an OS light/dark switch (manual or scheduled auto dark mode) or a host theme attribute during a session.",
+      "evidence": [],
+      "recommendation": "Stop pinning the colour, or re-copy it when the theme changes. Either drop 'color' from COPY and give the overlay its colour from CSS (for example .pep-ch { color: var(--pep-text-strong) } or a per-page custom property mirroring the textarea's colour), or in attach() add window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', later) plus a MutationObserver on document.documentElement with attributeFilter ['data-theme', 'class', 'style'] that calls later(), and remove both in detach(). Add a component test that flips the emulated colour scheme and asserts the overlay's computed colour equals the textarea's without any interaction. The issue is still present at e0bf5c1c.",
+      "reviewedSha256": "af0450cf2519f2cf7cdcc2227449f7dc037e75644cede65233d1fe76cc487d33"
+    },
+    {
+      "id": "SME-HL-constructors-02",
+      "severity": "low",
+      "location": {
+        "file": "components/code-highlight/component.js",
+        "line": 500
+      },
+      "claim": "At the reviewed bytes pairs() marks every unclosed opening bracket bad (red --pep-danger colour and wavy underline), and because a later closer pairs with the nearest opener, typing a new block inside existing code flags an untouched, correct opener instead of the new one. Reproduction with the reviewed component (5a5bfd74) in node: class Ticket {\\n    String event;\\n    int seat;\\n\\n    Ticket(String event, int seat) {\\n        this.event = event;\\n\\n}\\n flags the class's { on line 1, not the constructor's {. It is transient while typing and does not affect value or checks.",
+      "evidence": [],
+      "recommendation": "Already changed on the tooling branch by e0bf5c1c (only a stray closing bracket is marked, with a muted underline); confirm the refreshed page bytes carry it and re-pin the review sha.",
+      "reviewedSha256": "af0450cf2519f2cf7cdcc2227449f7dc037e75644cede65233d1fe76cc487d33"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/constructors/critic-sme.json",
+    "items": []
+  }
+}
