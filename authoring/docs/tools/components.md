@@ -68,7 +68,7 @@ changes in its `component.json`, and leave the old directory untouched for the p
 | For new and re-authored pages | Replaces | What changed |
 | --- | --- | --- |
 | `mcq@1` | `mcq-with-confidence@1` | No confidence step. A settled answer shows the correct answer first, then why each other option is wrong, also after a correct pick. Learner wording drops "settled". |
-| `predict-choice@1` | `predict@1` | No confidence step. Check prediction needs only a chosen option. Labeled as a light guess: "Quick guess, not scored: you'll learn this next". |
+| `predict-choice@1` | `predict@1` | No confidence step. Check prediction needs only a chosen option. The legend is the question itself, with no "not scored" wording, and feedback does not describe what the options already show. |
 
 The replaced components stay for existing pages until each page is next re-authored
 (`authoring/docs/html-artifact-contract.md` §4, transition).

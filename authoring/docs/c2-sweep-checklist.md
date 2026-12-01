@@ -2,7 +2,7 @@
 
 Provenance: adopted from the new-learner review of six PEP pages (2026-11-25) as the per-page checklist for re-authoring learner pages into the C2 path anatomy (`data-pep-anatomy="path"`, root `DESIGN.md`).
 
-Apply every item to every re-authored page. An item whose condition does not hold on the page (for example A6 on a page that is not a lab, or C3 on a page without a warm-up guess) is recorded as not applicable, with a reason. The author checks each item before handing the page to critics, and the educational and technology SME critics (`authoring/docs/workflow.md` §2.3) record a finding for each item that fails. Each item is a yes/no check. ★ marks items a beginner notices first.
+Apply every item to every re-authored page. An item whose condition does not hold on the page (for example A6 on a page that is not a lab, or C3 on a page without a guess) is recorded as not applicable, with a reason. The author checks each item before handing the page to critics, and the educational and technology SME critics (`authoring/docs/workflow.md` §2.3) record a finding for each item that fails. Each item is a yes/no check. ★ marks items a beginner notices first.
 
 Items marked **Pending captain decision** state the open question. Do not record them as a failure until the captain decides; note the page's current behaviour instead.
 
@@ -29,19 +29,20 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 - [ ] ★ C1. Before any task asks the learner to write or recognise something, the reading column shows one complete worked example of exactly that thing (markup, a conflict block, a query with its result).
 - [ ] C2. Any data a question refers to (people, tables, files) is visible when the question is asked.
-- [ ] C3. Any warm-up guess comes after the context step, is one plainly worded question with options only (no simulator panel, success box or confidence row), says it is not scored ("Quick guess, not scored: you'll learn this next") and is not required for Continue, completion or credit.
+- [ ] C3. Any guess comes after a context step and is just the question, its options and one check button: no task steps, checklist, Skip button, simulator panel, success box or confidence row, and no wording that calls it unscored or optional. Continue stays available whether or not the learner answers.
 - [ ] C4. Notation in sample data (arrows, compressed rows) is explained or replaced with a plain table. Data the page never uses is removed.
-- [ ] ★ C5. **Context first.** The page, and each activity, opens with a context step: 2–3 plain sentences on what this is and why it matters on the job, directly under the step heading. It asks for nothing, and no lock, required control or Continue gate stops the learner reading it. The order is context, light guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
+- [ ] ★ C5. **Context first.** The page opens with a context step, and each later activity that starts a new idea is preceded by one: the step heading and 2–3 plain sentences on what this is and why it matters on the job, then Continue. It has no task, steps, checklist, input or button of its own. The order is context, guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
 
 ## D. Exercises
 
-- [ ] ★ D1. The goal is stated in one sentence before any controls. Multi-step tasks are numbered, with one action per step and one button per checked thing.
+- [ ] ★ D1. The goal is stated in one sentence, the **Your task** lead line, before any controls, with one button per checked thing.
 - [ ] D2. If the objective is to write code or markup, the learner types it (the Real Task Rule). Selectors are used only for genuinely discrete choices.
 - [ ] D3. Lanes and options use the vocabulary the page just taught. No item depends on an untaught distinction.
 - [ ] D4. A simulated tool that stands in for a real one names the real one (for example, "these buttons match VS Code's Accept Current Change and Accept Incoming Change").
 - [ ] D5. Every activity that can stall has at least one hint that adds a reasoning step. A hint never repeats the teaching and never gives the answer.
 - [ ] D6. Where real problems come in more than one shape (combine both sides of a conflict, several matches), at least one shape beyond the trivial one is practised or named.
 - [ ] D7. Option positions are planned with the answer-order tools (`authoring/tools/html/answer-order.mjs`, `authoring/tools/gift/answer-order.mjs`), and the correct option is not the longest. T26 reports both.
+- [ ] ★ D8. **One list instead of two.** A task's steps and its success criteria are one checklist under the goal line, inside the task. Each item ticks as the learner completes it. There is no separate **What success looks like** region and no second numbered list, and mechanics the interface already makes obvious ("type X and press Enter", "Press Continue") are left out.
 
 ## E. Feedback and attempts
 
@@ -59,7 +60,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] F1. The first screen a learner sees is the learning goal and the first activity's context step (C5), not metadata.
 - [ ] F2. Grading internals, anti-cheat detail and test mechanics sit after the tasks, not before them.
 - [ ] F3. No paragraph in learner-facing instructions runs over about 80 words. Troubleshooting uses "If you see X, do Y" lines.
-- [ ] F4. Task text is not duplicated in adjacent blocks (for example a task's "how to know it's done" and the activity checks).
+- [ ] ★ F4. **Say it once.** No sentence restates what a visible control, label or the checklist already says: no "Use the buttons below to…", no feedback line describing what the options now show, no task paragraph that repeats the checklist, and no task text duplicated in adjacent blocks.
 - [ ] F5. Simulator disclaimers agree with status messages. A page never says both "not real SQL" and "PostgreSQL rejected the statement".
 - [ ] ★ F6. **Code font in prose.** Every command, flag, file name, path, identifier and piece of literal output inside a sentence is in `<code>`, and every key the learner presses is in `<kbd>`, in teaching, tasks, options, feedback, hints and the On the job card (`authoring/docs/html-artifact-contract.md` §11).
 - [ ] F7. **File trees.** A folder or file structure uses `├──`, `└──` and `│` tree glyphs in a monospace block, not indentation alone. The glyphs are hidden from assistive technology, and a nested list (or an equivalent structure) gives screen readers the same tree (root `DESIGN.md`, Code and terminal surfaces).
@@ -72,6 +73,6 @@ The layout cannot supply these; the author writes them.
 - [ ] G2. The **Your task** lead line (at most about 160 characters) states the real-work goal ("List each enrolled student with their course"), not the mechanics ("Choose one and press Check answer").
 - [ ] G3. Every worked example, sample query or sample code the task depends on sits in the reading column, with any sample data it refers to.
 - [ ] G4. The On the job decision headline is a question a practitioner would ask. Its **Choose something else when** alternative is already taught or explained in a clause. The card carries the **At work** and **In interviews** rows (A1).
-- [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first.
+- [ ] G5. The activity checks read sensibly before the task, because on a narrow column they come first. Not applicable on context-first pages, where the checklist sits inside the task (D8).
 - [ ] G6. **Pending captain decision.** Scenario cards present real situations. When the thing sorted is a code fragment, DESIGN.md's "scenario, never item" rule still applies; whether a plain label such as "code part" is allowed instead is not decided.
 - [ ] G7. The page is checked in the narrow frame (about 570 px) as the main learner view, not only at desktop width.
