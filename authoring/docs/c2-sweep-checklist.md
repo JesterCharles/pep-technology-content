@@ -2,7 +2,7 @@
 
 Provenance: adopted from the new-learner review of six PEP pages (2026-11-25) as the per-page checklist for re-authoring learner pages into the C2 path anatomy (`data-pep-anatomy="path"`, root `DESIGN.md`).
 
-Apply every item to every re-authored page. An item whose condition does not hold on the page (for example A6 on a page that is not a lab, or C3 on a page without a prediction-first activity) is recorded as not applicable, with a reason. The author checks each item before handing the page to critics, and the educational and technology SME critics (`authoring/docs/workflow.md` §2.3) record a finding for each item that fails. Each item is a yes/no check. ★ marks items a beginner notices first.
+Apply every item to every re-authored page. An item whose condition does not hold on the page (for example A6 on a page that is not a lab, or C3 on a page without a warm-up guess) is recorded as not applicable, with a reason. The author checks each item before handing the page to critics, and the educational and technology SME critics (`authoring/docs/workflow.md` §2.3) record a finding for each item that fails. Each item is a yes/no check. ★ marks items a beginner notices first.
 
 Items marked **Pending captain decision** state the open question. Do not record them as a failure until the captain decides; note the page's current behaviour instead.
 
@@ -29,8 +29,9 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 - [ ] ★ C1. Before any task asks the learner to write or recognise something, the reading column shows one complete worked example of exactly that thing (markup, a conflict block, a query with its result).
 - [ ] C2. Any data a question refers to (people, tables, files) is visible when the question is asked.
-- [ ] C3. A prediction-first activity says plainly that the learner has not been taught this yet and should guess.
+- [ ] C3. Any warm-up guess comes after the context step, is one plainly worded question with options only (no simulator panel, success box or confidence row), says it is not scored ("Quick guess, not scored: you'll learn this next") and is not required for Continue, completion or credit.
 - [ ] C4. Notation in sample data (arrows, compressed rows) is explained or replaced with a plain table. Data the page never uses is removed.
+- [ ] ★ C5. **Context first.** The page, and each activity, opens with a context step: 2–3 plain sentences on what this is and why it matters on the job, directly under the step heading. It asks for nothing, and no lock, required control or Continue gate stops the learner reading it. The order is context, light guess, teach, do, apply (`authoring/docs/html-artifact-contract.md` §4).
 
 ## D. Exercises
 
@@ -55,11 +56,13 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 
 ## F. Page hygiene
 
-- [ ] F1. The first screen a learner sees is the learning goal and the first activity, not metadata.
+- [ ] F1. The first screen a learner sees is the learning goal and the first activity's context step (C5), not metadata.
 - [ ] F2. Grading internals, anti-cheat detail and test mechanics sit after the tasks, not before them.
 - [ ] F3. No paragraph in learner-facing instructions runs over about 80 words. Troubleshooting uses "If you see X, do Y" lines.
 - [ ] F4. Task text is not duplicated in adjacent blocks (for example a task's "how to know it's done" and the activity checks).
 - [ ] F5. Simulator disclaimers agree with status messages. A page never says both "not real SQL" and "PostgreSQL rejected the statement".
+- [ ] ★ F6. **Code font in prose.** Every command, flag, file name, path, identifier and piece of literal output inside a sentence is in `<code>`, and every key the learner presses is in `<kbd>`, in teaching, tasks, options, feedback, hints and the On the job card (`authoring/docs/html-artifact-contract.md` §11).
+- [ ] F7. **File trees.** A folder or file structure uses `├──`, `└──` and `│` tree glyphs in a monospace block, not indentation alone. The glyphs are hidden from assistive technology, and a nested list (or an equivalent structure) gives screen readers the same tree (root `DESIGN.md`, Code and terminal surfaces).
 
 ## G. Path-anatomy content
 

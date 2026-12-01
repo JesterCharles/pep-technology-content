@@ -34,7 +34,9 @@ Reusable authoring components are copied into the learner artifact. A source mar
 
 - Follow root `DESIGN.md` for page anatomy. New or re-authored pages mark their root `<main data-pep-responsive>` to opt into the deterministic 320/390/768, touch and zoom contract; migration is per page, never a marker-only mass edit. Add `data-pep-guidance-contract` only when the page also adopts every required guidance hook below and every applicable conditional hook.
 - A topic bar contains activity position, honest "about N min" text, a usable **Restart activity** control and one native `[data-pep-objectives]` disclosure labeled **Objectives** or **What you’ll learn**. Objectives are informational and print expanded; they are not a page-wide Goals task. Native focus/click/keyboard/tap remain available even if fine-pointer hover also opens it; Escape and outside click close the enhanced view. The bar uses the contract's clearest accent surface and rail; reading/instructions stay quieter than the bordered card surface around `[data-pep-workspace]`.
-- The learner predicts before any teaching.
+- Each page and each activity runs context, light guess, teach, do, apply:
+  - **Context first.** The first thing a learner meets on a page, and at the start of each activity, is a context step: 2–3 plain sentences on what this is and why it matters on the job. It asks for nothing, and no interaction lock or Continue gate stops the learner from reading it. It opens the reading column, directly after the step heading; where an activity is split into steps, its first step is the context step.
+  - **Light guess, before any teaching.** A warm-up guess may follow the context. It is one plainly worded question with options only: no simulator panel, success box or confidence row. It is labeled as not scored, for example "Quick guess, not scored: you'll learn this next". It is never required: skipping it blocks no Continue, completion or credit. A page that has no guess still teaches before the learner is asked to do anything.
 - The page builds one mental model.
 - Teach then do, 2-3 times, with at most 120 words per teach step and nothing used before it is taught.
 - In source and visual reading order, all instructions needed for an interaction precede that interaction. A page under the current `data-pep-responsive` contract marks the pair with `data-pep-instructions` and `data-pep-workspace`; both are present and instructions come first. A task heading says **Your task** and names the action and location precisely enough that the learner can state what to do and where.
@@ -42,13 +44,14 @@ Reusable authoring components are copied into the learner artifact. A source mar
 - Per-activity requirements are a visible peer region after that activity's non-empty task in `[data-pep-activity-checks]`, labeled **What success looks like** or **Activity checks**, never Goals or course objectives. They are not hidden, inert, disclosure-wrapped or borrowed from nested content.
 - Use root `DESIGN.md`'s stable semantic surface roles: `[data-pep-where-fits]` is a card with an accent rail; top-level `[data-pep-hint]` and required `[data-pep-activity-checks]` use accent-soft help/requirement surfaces and accent rails; the anecdote is a neutral card with a strong-neutral rail; and the optional challenge is a control surface with a strong-neutral rail. The same type keeps the same token role everywhere. Success, warning and danger colors remain exclusive to actual states. Color is never the only cue: each role retains its prescribed visible label plus boundary/rail and source-order placement in screen, forced-colors and print modes.
 - An apply check goes straight from the learner's pick to feedback; it asks for no confidence rating. Once an answer settles (correct, or revealed after the retry), feedback marks the correct answer and explains why each other option is wrong. A correct first pick gets the same explanation, so a lucky guess still sees the reasoning. The shared `mcq@1` and `predict-choice@1` components (`authoring/docs/tools/components.md`) implement this.
-  - Transition (captain decision, 2026-12-01): pages authored before this rule keep their confidence step, its labels and any calibration reply until they are next re-authored, when the step is removed. Critics do not raise findings asking to remove or relabel it before then. Every new or re-authored page has no confidence step.
 - A recap closes the required path, with an optional cheat sheet marked `data-section-skip`.
 - The page offers at least 2 genuine manipulations, not just reading and clicking "next".
 - Every option is explained, right or wrong.
 - A wrong answer gets one retry, then the answer is revealed.
 - An answer locks once settled.
 - Each activity can restart without duplicate credit; the last edit counts. Restart remains a 44 px target at narrow widths, resets only the current required activity to its authored start, clears its feedback and credit, preserves every other activity's work, and never duplicates credit. It does not re-lock an already unlocked activity. It may close optional disclosures; if it resets an optional challenge starter, that reset is still optional and cannot change required progress.
+
+**Transition (captain decisions, 2026-12-01).** Four rules adopted on 2026-12-01 apply to every new or re-authored page: no confidence step with settled feedback that explains the other options (above), context first with a light guess (above), and the code-font and tree-glyph rules in §11. A page authored before then keeps its current behaviour, including any confidence step, its labels and calibration reply, guess-first opening, plain-text commands and indented trees, until it is next re-authored, when it adopts all four. Critics do not raise findings asking an existing page to change for these rules before then.
 
 ### Reversible activity navigation
 
@@ -168,6 +171,9 @@ Committed paths retain starter, placeholder, malformed/incomplete, unsupported-s
 - Learners see one interface, built from shared components embedded from `components/` at a declared version recorded in `topic.json`.
 - Pages stay standalone and hand-authored; components are copied in, never loaded at runtime.
 - A drift gate flags embedded component copies that differ from their declared version.
+- **Code font in prose.** Any command, flag, file name, path, identifier or literal output inside a sentence is wrapped in `<code>`, or in `<kbd>` for a key or key combination the learner presses. Root `DESIGN.md`'s `code, kbd, samp` rule styles them; this applies to instructions, teaching, options, feedback, hints and the On the job card alike.
+- **File and folder trees.** A folder or file structure shown to learners uses the `├──`, `└──` and `│` tree layout in a monospace block, never indentation alone. The glyphs are decorative (`aria-hidden="true"`, or a CSS-drawn tree over a nested list), and screen readers get a nested list or an equivalent accessible structure. Root `DESIGN.md` (Code and terminal surfaces) gives the pattern.
+- These two rules follow the §4 transition.
 
 ### Component embedding markers
 
