@@ -138,7 +138,7 @@ test("DESIGN.md lesson anatomy on every page", () => {
 
 test("every editor production follows the teaching of each construct it requires", () => {
   const need = {
-    "functions-and-arguments": ["fned", [/-&gt; int:/, /nights: int = 1/, /\*parts/, /\*\*fields/, /\*values/, /\*\*opts/]],
+    "functions-and-arguments": ["fned", [/-&gt; int:/, /nights: int = 1/, /\*parts/, /\*\*fields/, /\*values/, /\*\*opts/, /nights=2, room=/]],
     "exceptions-and-logging": ["exed", [/raise OutOfStock\(/, /class OutOfStock\(Exception\)/, /except ValueError:/, /<code>else<\/code>/, /<code>finally<\/code>/, /logger\.exception/, /getLogger\(__name__\)/, /<code>info<\/code>/, /<code>debug<\/code>/]],
     "writing-and-running-script-files": ["sced", [/sys\.argv\[1\]/, /Check its length/, /sys\.exit\(2\)/, /file=sys\.stderr/, /if __name__ == "__main__":/, /sys\.exit\(main\(sys\.argv\)\)/]],
     "testing-with-pytest": ["pted", [/plain <code>assert<\/code>/, /pytest\.raises\(/, /@pytest\.fixture/, /@pytest\.mark\.parametrize/]],

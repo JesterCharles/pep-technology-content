@@ -61,7 +61,8 @@ var SHAPES={
     rule(4,/^return\s+room\s*,\s*nights\s*,\s*parts\s*,\s*fields$/,'the supplied return inside describe'),
     rule(0,/^values\s*=\s*\[[^\]]+\]$/,'the supplied values list at top level'),
     rule(0,/^options\s*=\s*\{[^}]+\}$/,'the supplied options dict at top level'),
-    rule(0,/^result\s*=\s*describe\s*\(\s*\*values\s*,\s*\*\*options\s*\)$/,'the unpacked describe call at top level')
+    rule(0,/^result\s*=\s*describe\s*\(\s*\*values\s*,\s*\*\*options\s*\)$/,'the unpacked describe call at top level'),
+    rule(0,/^booking\s*=\s*describe\s*\(\s*nights\s*=\s*[^,()=]+?\s*,\s*room\s*=\s*S\s*,?\s*\)$/,'a describe call by keyword at top level, naming nights before room',function(s){return s.length===1&&s[0].trim().length>0;},function(c){if(!/^booking\s*=\s*describe\s*\(/.test(c)){return null;}if(/^booking\s*=\s*describe\s*\(\s*room\s*=/.test(c)){return 'Name nights first, then room: keyword arguments can come in any order, and this call shows it.';}if(!/\bnights\s*=/.test(c)||!/\broom\s*=/.test(c)){return 'Pass both arguments by name, nights first: nights=... then room=....';}return null;})
   ],
   exceptions:[
     rule(0,/^import\s+logging$/,'the logging import'),
