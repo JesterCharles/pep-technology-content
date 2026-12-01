@@ -6,14 +6,19 @@ runtimeMinutes: 10.22
 embeddable: true
 checkedAt: 2026-12-01
 covers:
-  - Pagination and sorting with Spring Data JPA in a Spring Boot 4 application, per its title
+  - Pagination and sorting in the repository (0:00 to 2:07)
+  - Updating the service layer and its methods for paged results (2:07 to 3:40)
+  - The controller that accepts the paging and sorting request (3:40 to 7:05)
+  - A code review and refinement (7:05 to 7:46), then testing the endpoint with Postman (7:46 to the end)
 gaps:
-  - "o1: accepting page, size and sort as a Pageable is the video's subject, but how it is shown is unconfirmed"
-  - "o2: predicting a page's content and metadata is unconfirmed"
-  - "o3: returning a stable paged shape with PagedModel instead of serializing PageImpl is unconfirmed"
+  - "o1: whether the controller takes a Pageable parameter or separate page, size and sort values is not stated in its chapters; unconfirmed"
+  - "o2: the page metadata in the response is not named in its chapters; unconfirmed"
+  - "o3: returning a stable paged shape with PagedModel instead of serializing PageImpl is not named in its chapters; unconfirmed"
 cautions:
   - LeetJourney, a third-party channel, published 2026-01-13; its title targets Spring Boot 4, which matches this course
-  - Its description has no summary or chapter markers, and no transcript was available when checked, so fit was judged from the title alone; the video was not watched end to end
+  - It builds on the channel's previous part of a series, so the starting project is not shown
+  - It tests with Postman; the page uses curl, and either sends the same request
+  - Fit was judged from the title and the chapter markers on the YouTube watch page (YouTube generates some of these automatically); the description has no summary, the video was not watched end to end and no transcript was read
 alternates:
   - title: Relationships, the N+1 problem, projections and paging with Spring Data JPA in Spring Boot 4 (Spring Universe)
     url: https://www.youtube.com/watch?v=FcugImCtMOo
@@ -31,13 +36,19 @@ Live, public and embeddable on 2026-12-01 (oEmbed HTTP 200, playability OK, play
 
 ## What it covers
 
-Per its title: pagination and sorting with Spring Data JPA in a Spring Boot 4 application. Its description gives no summary or chapters, so the details are unconfirmed.
+Per its title and the chapter markers on its YouTube watch page:
 
-It matches the subject of objectives o1 and o2.
+- Pagination and sorting in the repository (0:00 to 2:07).
+- Updating the service layer and its methods for paged results (2:07 to 3:40).
+- The controller that accepts the paging and sorting request (3:40 to 7:05).
+- A code review and refinement (7:05 to 7:46), then testing the endpoint with Postman (7:46 to the end).
+
+It matches the subject of objective o1.
 
 ## Gaps against the objectives
 
-- o1 and o2: how `Pageable` and the page metadata are shown is unconfirmed.
+- o1: whether the controller takes a `Pageable` is unconfirmed.
+- o2: the page metadata in the response is unconfirmed.
 - o3: `PagedModel` is unconfirmed.
 
 ## Alternates
