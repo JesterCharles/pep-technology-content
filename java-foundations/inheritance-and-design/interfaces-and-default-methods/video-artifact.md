@@ -15,7 +15,7 @@ gaps:
   - "o3: choosing between an interface and an abstract class is not covered; see the Coding with John alternate"
 cautions:
   - Third-party educator channel (Bro Code), published 2024-12-05
-  - If short on time, watch 0:35 to 5:51; the opening and closing minutes introduce and recap the same example
+  - If short on time, watch 0:00 to 5:51 and skip the closing summary
   - The video defines an interface as a set of abstract methods; since Java 8 an interface may also hold default and static methods with bodies (private methods since Java 9), which implementing classes need not define
   - Fit was judged from the video description and the chapter markers on its YouTube watch page (YouTube generates some markers automatically); captions were not read and the video was not watched end to end
 alternates:
