@@ -8,7 +8,7 @@
 
 ## Teaching
 
-A button sits inside a `div`, and both have click listeners. Predict what you will see when the button is clicked.
+This has not been taught yet, so make your best guess. `el.addEventListener("click", fn)` registers a listener: a function the browser runs when `el` is clicked. A button sits inside a `div`, and both have one.
 
 ```
 box.addEventListener("click", () => console.log("box"));
@@ -16,7 +16,7 @@ button.addEventListener("click", () => console.log("button"));
 // <div id="box"><button>Save</button></div>
 ```
 
-After firing on the clicked element, most events bubble up through each ancestor, running any listeners there.
+After firing on the clicked element, most events bubble up through each ancestor (each element that contains it), running any listeners there.
 
 Inside a listener, `event.target` is the element where the event started. `event.currentTarget` is the element whose listener is running now. `target` stays the same as the event rises, while `currentTarget` changes.
 
@@ -25,14 +25,15 @@ Inside a listener, `event.target` is the element where the event started. `event
 `addEventListener(type, handler)` registers a function to run on each event of that type. Pass the function; do not call it. The browser calls it with an event object.
 
 ```
-button.addEventListener("click", (event) => {
-  console.log(event.type);
+like.addEventListener("click", (event) => {
+  count.textContent = "1 like";
+  console.log(event.type, event.target.id); // click like
 });
 ```
 
-You can add several listeners to one element, and they all run. Registering it is not the same as running it, so nothing happens until the event occurs.
+Here `like` and `count` were selected with `querySelector`. Registering a listener is not running it: nothing happens until the event occurs.
 
-Bubbling allows event delegation: put one listener on a parent and inspect `event.target`. It also covers items added later.
+Bubbling allows event delegation: put one listener on a parent and inspect `event.target`. It also covers items added later. `closest(selector)` returns the nearest element, starting from itself and walking up, that matches the selector, or `null`.
 
 ```
 menu.addEventListener("click", (event) => {
@@ -43,7 +44,7 @@ menu.addEventListener("click", (event) => {
 });
 ```
 
-`preventDefault()` cancels the browser's default action, such as following a link. It does not stop bubbling. This example opens a panel; your task does something different.
+`preventDefault()` cancels the browser's default action, such as following a link. It does not stop bubbling.
 
 Each list item now has an icon inside it. Clicks on the text work, but clicks on the icon do nothing.
 
@@ -64,10 +65,10 @@ list.addEventListener("click", (event) => {
 
 What does one click on the button log?
 
-- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
 - `box` then `button`: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.
 - Only `button`: not correct. Click events bubble, so the parent is told too.
 - Only `box`: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.
+- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
 
 Where to act: The checkbox under the boxes.
 
@@ -99,7 +100,7 @@ Attach one click listener to the list, return early unless the target matches th
 
 What is the best fix?
 
-- Use `event.target.closest("li")`, and handle the case where it returns null: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
+- Use `event.target.closest("li")` instead: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
 - Use `event.currentTarget.matches("li")`: not correct. `currentTarget` is the list, because that is where the listener is. It would never match.
 - Call `event.stopPropagation()` in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.
 - Call `event.preventDefault()` first: not correct. That cancels a default action. It does not change which element was the target.
@@ -118,7 +119,7 @@ parent.addEventListener("click", (event) => {
 - MDN: EventTarget.addEventListener, retrieved 2026-11-04
 - WHATWG DOM standard, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -128,10 +129,10 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does one click on the button log?
 
-- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
 - `box` then `button`: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.
 - Only `button`: not correct. Click events bubble, so the parent is told too.
 - Only `box`: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.
+- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
 
 ### explore
 
@@ -157,7 +158,7 @@ Attach one click listener to the list, return early unless the target matches th
 
 What is the best fix?
 
-- Use `event.target.closest("li")`, and handle the case where it returns null: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
+- Use `event.target.closest("li")` instead: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
 - Use `event.currentTarget.matches("li")`: not correct. `currentTarget` is the list, because that is where the listener is. It would never match.
 - Call `event.stopPropagation()` in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.
 - Call `event.preventDefault()` first: not correct. That cancels a default action. It does not change which element was the target.

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-This cart has two lines: 2 times 3, and 5 times 2, which should total 16. Trace the code before you use any tools.
+Debugging tools come next, so for now trace the loop by hand and make your best guess. This cart has two lines: 2 times 3, and 5 times 2, which should total 16. `lineTotal(item)` returns price times quantity.
 
 ```
 let total = 0;
@@ -22,13 +22,15 @@ A breakpoint pauses code at a line, so you can inspect live values. `console.log
 
 A conditional breakpoint pauses only when an expression is true, which is ideal for loops. The `debugger;` statement also pauses, when DevTools is open. Remove it before you commit.
 
-This step needs desktop Chrome or Firefox.
+If you have set breakpoints in a Java IDE, DevTools works the same way. This step needs desktop Chrome or Firefox.
 
 While paused, three controls move you forward. Step over runs the current line and stops at the next one, without going inside any function it calls. Step into enters the function being called. Step out finishes the current function and returns to its caller.
 
 Watch the values in Scope after each step, and predict them first. This simulator runs a fixed trace of the same script, and real tools may stop at slightly different positions.
 
 Debugging ends with a fix you can verify. Change only what the evidence points to, then check the original case and one edge case. A small fix on the faulty line is better than rewriting code you have not traced.
+
+A running total adds to its current value on every pass: `sum += 4` means `sum = sum + 4`.
 
 A loop processes 5,000 orders. Order 4,812 produces a wrong total, and you know its `id`. Pausing on every pass would take all day.
 
@@ -67,8 +69,8 @@ The assignment in the loop must add to total rather than replace it. The cart th
 
 What should you do?
 
-- Set a conditional breakpoint in the loop with a condition such as `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
 - Set a plain breakpoint and resume 4,811 times: not correct. That works, but wastes your time. It is exactly what a condition avoids.
+- Add a conditional breakpoint: `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
 - Add `console.log(order)` in the loop and search 5,000 lines: not correct. It may find the order, but you cannot inspect or step from that point, and the log must be removed later.
 - Step into every function from the start of the program: not correct. You would spend hours in code unrelated to the bad order.
 
@@ -87,7 +89,7 @@ What should you do?
 - MDN: debugger, retrieved 2026-11-04
 - Firefox DevTools: Debugger, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -126,7 +128,7 @@ The assignment in the loop must add to total rather than replace it. The cart th
 
 What should you do?
 
-- Set a conditional breakpoint in the loop with a condition such as `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
 - Set a plain breakpoint and resume 4,811 times: not correct. That works, but wastes your time. It is exactly what a condition avoids.
+- Add a conditional breakpoint: `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
 - Add `console.log(order)` in the loop and search 5,000 lines: not correct. It may find the order, but you cannot inspect or step from that point, and the log must be removed later.
 - Step into every function from the start of the program: not correct. You would spend hours in code unrelated to the bad order.

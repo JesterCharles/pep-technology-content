@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- First draft: unreviewed. Not final, not green, not upload-safe, not published. Education and JavaScript SME review are still pending. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +8,8 @@
 <meta name="pep:module" content="dom-tooling-and-async">
 <meta name="pep:topic" content="Events and event bubbling">
 <meta name="pep:topic-id" content="events-and-event-bubbling">
-<meta name="pep:budget-minutes" content="13">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/html-css-js/dom-tooling-and-async/events-and-event-bubbling/sources.json">
-<meta name="pep:draft-status" content="first-draft-unreviewed">
 <style>
 :root {
   color-scheme: light dark;
@@ -454,106 +452,180 @@ select, .pep-input { min-height: 44px; width: 100%; max-width: 100%; padding: 8p
 @media print { .is-enhanced .pep-static { display: block !important; } }
 .pep-editor > .pep-static { margin: 0; border: 0; border-top: 1px solid var(--pep-line); border-radius: 0; }
 
+/* Path anatomy (DESIGN.md, data-pep-anatomy="path") */
+[data-pep-anatomy="path"] .pep-objectives { position: relative; }
+[data-pep-anatomy="path"] .pep-objectives > summary { gap: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); list-style: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary::-webkit-details-marker { display: none; }
+[data-pep-anatomy="path"] .pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+[data-pep-anatomy="path"] .pep-objectives > div { width: min(360px, 100%); }
+[data-pep-anatomy="path"] .pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { [data-pep-anatomy="path"] .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-region--reading { gap: 0; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
+[data-pep-anatomy="path"] [data-pep-activity-checks] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+.pep-task-lead { margin: 0 0 8px; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
+.pep-actions-slot .pep-activity-actions { margin-bottom: 0; }
+@media (forced-colors: active) {
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  [data-pep-anatomy="path"] .pep-objectives > summary { border-color: CanvasText; }
+}
+@media print {
+  [data-pep-path], .pep-path-home, .pep-actions-slot { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  [data-pep-anatomy="path"] .pep-objectives[open] > div { position: static; width: auto; }
+}
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<main class="pep-main" id="lesson" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
 <h1 id="page-title">Events and event bubbling</h1>
-<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 13 min · <span id="progress">0 of 5 complete</span></span>
+<span class="pep-topicbar__progress"><span id="pep-position">5 activities</span> · about 14 min · <span id="progress">0 of 5 complete</span></span>
 <details class="pep-objectives" data-pep-objectives>
-<summary aria-controls="pep-objectives-body">Objectives</summary>
+<summary aria-controls="pep-objectives-body"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Topic objectives</summary>
 <div id="pep-objectives-body"><ul><li>Attach event listeners with addEventListener</li><li>Trace an event's bubbling path and distinguish event.target from event.currentTarget</li><li>Use event delegation and preventDefault in a list or form handler</li></ul></div>
 </details>
-<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <div class="pep-progress" id="pep-segments" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
-<nav aria-label="Activities" class="pep-noprint"><ol class="pep-steps">
-<li><a class="pep-step" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-step__n">1</span><span>Activity 1</span></a></li>
-<li><a class="pep-step" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-step__n">2</span><span>Activity 2</span></a></li>
-<li><a class="pep-step" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-step__n">3</span><span>Activity 3</span></a></li>
-<li><a class="pep-step" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-step__n">4</span><span>Activity 4</span></a></li>
-<li><a class="pep-step" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-step__n">5</span><span>Activity 5</span></a></li>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+<li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="timeline-a1" href="#activity-1" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess which click listener runs first</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="timeline-a2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Watch a click bubble through nested boxes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="timeline-a3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Make a Save button respond to clicks</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="timeline-a4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Handle Remove links on a growing to-do list</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+<li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="timeline-a5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a handler that misses icon clicks</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<h2 id="activity-1-title" tabindex="-1">Activity 1 of 5: Predict the order of listeners</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-1-title" tabindex="-1">Guess which click listener runs first</h2>
 <div data-pep-teaching>
-<p>A button sits inside a <code>div</code>, and both have click listeners. Predict what you will see when the button is clicked.</p>
+<p>This has not been taught yet, so make your best guess. <code>el.addEventListener(&quot;click&quot;, fn)</code> registers a listener: a function the browser runs when <code>el</code> is clicked. A button sits inside a <code>div</code>, and both have one.</p>
 <pre class="pep-code"><code>box.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;box&quot;));
 button.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;button&quot;));
 // &lt;div id=&quot;box&quot;&gt;&lt;button&gt;Save&lt;/button&gt;&lt;/div&gt;</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-1">
+<h3 id="checks-1">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You locked in a prediction and read every explanation.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-1" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">A button and the <code>div</code> around it both listen for clicks. What does one click on the button log?</p>
 <ol class="pep-task-steps"><li>Read the two listeners, and note which is registered first.</li><li>Select what a click on the button logs.</li><li>Press <strong>Lock in prediction</strong> and read each explanation.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-1">
-<h3 id="checks-1">What success looks like</h3>
-<ul><li>You locked in a prediction and read every explanation.</li></ul>
-</section>
 <div data-interaction="predict">
 <fieldset class="pep-options"><legend class="pep-legend">What does one click on the button log?</legend>
 <label class="pep-option">
-<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
-<span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text"><code>button</code> then <code>box</code><span class="pep-option__tag" hidden></span></span>
-<span class="pep-explain" hidden></span>
-</label>
-<label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-2" value="1">
-<span class="pep-option__key" aria-hidden="true">B</span>
+<span class="pep-option__key" aria-hidden="true">A</span>
 <span class="pep-option__text"><code>box</code> then <code>button</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-3" value="2">
-<span class="pep-option__key" aria-hidden="true">C</span>
+<span class="pep-option__key" aria-hidden="true">B</span>
 <span class="pep-option__text">Only <code>button</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
 <input type="radio" name="a1-choice" id="a1-opt-4" value="3">
-<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__key" aria-hidden="true">C</span>
 <span class="pep-option__text">Only <code>box</code><span class="pep-option__tag" hidden></span></span>
+<span class="pep-explain" hidden></span>
+</label>
+<label class="pep-option">
+<input type="radio" name="a1-choice" id="a1-opt-1" value="0">
+<span class="pep-option__key" aria-hidden="true">D</span>
+<span class="pep-option__text"><code>button</code> then <code>box</code><span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 </fieldset>
 
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does one click on the button log?</p><ul><li><code>button</code> then <code>box</code>: <strong>correct.</strong> The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.</li><li><code>box</code> then <code>button</code>: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.</li><li>Only <code>button</code>: not correct. Click events bubble, so the parent is told too.</li><li>Only <code>box</code>: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What does one click on the button log?</p><ul><li><code>box</code> then <code>button</code>: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.</li><li>Only <code>button</code>: not correct. Click events bubble, so the parent is told too.</li><li>Only <code>box</code>: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.</li><li><code>button</code> then <code>box</code>: <strong>correct.</strong> The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a1-check" data-pep-submit>Lock in prediction</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
 </div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
 </div>
-
-
 </section>
 
 <section class="pep-activity" id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<h2 id="activity-2-title" tabindex="-1">Activity 2 of 5: Watch a real event bubble</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-2-title" tabindex="-1">Watch a click bubble through nested boxes</h2>
 <div data-pep-teaching>
-<p>After firing on the clicked element, most events <strong>bubble</strong> up through each ancestor, running any listeners there.</p>
+<p>After firing on the clicked element, most events <strong>bubble</strong> up through each ancestor (each element that contains it), running any listeners there.</p>
 <p>Inside a listener, <code>event.target</code> is the element where the event started. <code>event.currentTarget</code> is the element whose listener is running now. <code>target</code> stays the same as the event rises, while <code>currentTarget</code> changes.</p>
 <p><code>event.stopPropagation()</code> stops the rise. Use it rarely, because other code may be listening higher up.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-2">
+<h3 id="checks-2">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You saw <code>target</code> stay fixed while <code>currentTarget</code> changed.</li><li>You saw <code>stopPropagation</code> keep the event from reaching the section.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="model">
 <div id="task-2" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In the model, press <strong>button#inner</strong> and read the log: which <code>target</code> and <code>currentTarget</code> does each line show?</li><li>Press <strong>button#side</strong> and compare the <code>target</code>.</li><li>Tick the <code>stopPropagation</code> box, then press <strong>button#inner</strong> again. When you have seen a stopped event, press <strong>Check what I covered</strong>.</li></ol>
+<p class="pep-task-lead">Click buttons in nested boxes and watch which listeners run, and in what order.</p>
+<ol class="pep-task-steps"><li>In the nested boxes below, press <strong>button#inner</strong> and read the log: which <code>target</code> and <code>currentTarget</code> does each line show?</li><li>Press <strong>button#side</strong> and compare the <code>target</code>.</li><li>Tick the <code>stopPropagation</code> box, then press <strong>button#inner</strong> again. When you have seen a stopped event, press <strong>Check what I covered</strong>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary>
 <div class="pep-hint__body">
@@ -563,10 +635,6 @@ button.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;button&quo
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-2">
-<h3 id="checks-2">What success looks like</h3>
-<ul><li>You saw <code>target</code> stay fixed while <code>currentTarget</code> changed.</li><li>You saw <code>stopPropagation</code> keep the event from reaching the section.</li></ul>
-</section>
 <div class="pep-lab" data-interaction="explore">
 <div class="pep-box" id="a2-outer"><div class="pep-box__label">section#outer</div>
 <div class="pep-box" id="a2-middle"><div class="pep-box__label">div#middle</div>
@@ -579,31 +647,37 @@ button.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;button&quo
 </div>
 <div class="pep-actions pep-needs-js"><button class="pep-btn pep-btn--primary" type="button" id="a2-finish" data-pep-finish data-pep-submit>Check what I covered</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
-<noscript data-pep-no-js data-section-skip><p>This model needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
-</div>
-</div>
-
+<noscript data-pep-no-js data-section-skip><p>This simulator needs JavaScript. Use the static alternative above for the same reasoning.</p></noscript>
 <p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<h2 id="activity-3-title" tabindex="-1">Activity 3 of 5: Attach a listener</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-3-title" tabindex="-1">Make a Save button respond to clicks</h2>
 <div data-pep-teaching>
 <p><code>addEventListener(type, handler)</code> registers a function to run on each event of that type. Pass the function; do not call it. The browser calls it with an event object.</p>
-<pre class="pep-code"><code>button.addEventListener(&quot;click&quot;, (event) =&gt; {
-  console.log(event.type);
+<pre class="pep-code"><code>like.addEventListener(&quot;click&quot;, (event) =&gt; {
+  count.textContent = &quot;1 like&quot;;
+  console.log(event.type, event.target.id); // click like
 });</code></pre>
-<p>You can add several listeners to one element, and they all run. Registering it is not the same as running it, so nothing happens until the event occurs.</p>
+<p>Here <code>like</code> and <code>count</code> were selected with <code>querySelector</code>. Registering a listener is not running it: nothing happens until the event occurs.</p>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-3">
+<h3 id="checks-3">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>After a click, the preview reads <code>Saved</code>.</li><li><strong>Output</strong> shows <code>save</code>.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="save msg">
 <div id="task-3" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
-<ol class="pep-task-steps"><li>In <code>save.js</code>, attach a <code>click</code> listener to the <code>#save</code> button.</li><li>In the listener, set the text of <code>#msg</code> to <code>Saved</code>, and log <code>event.target.id</code>.</li><li>Press <strong>Run</strong>, then press the real <strong>Save</strong> button in the live preview to try it.</li><li>The check also presses it once for you, and looks for the new text and the logged <code>save</code>.</li></ol>
+<p class="pep-task-lead">The Save button does nothing yet. Wire it up so a click shows Saved and logs which element was clicked.</p>
+<ol class="pep-task-steps"><li>In <code>save.js</code>, use <code>addEventListener</code> to attach a <code>click</code> listener to the <code>#save</code> button.</li><li>In the listener, set the text of <code>#msg</code> to <code>Saved</code>, and log <code>event.target.id</code>.</li><li>Press <strong>Run</strong>, then press the real <strong>Save</strong> button in the live preview to try it.</li><li>The check also presses it once for you, and looks for the new text and the logged <code>save</code>.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary>
 <div class="pep-hint__body">
@@ -613,10 +687,6 @@ button.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;button&quo
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-3">
-<h3 id="checks-3">What success looks like</h3>
-<ul><li>After a click, the preview reads <code>Saved</code>.</li><li><strong>Output</strong> shows <code>save</code>.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="3">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a3-file-1">save.js</button></div>
@@ -644,37 +714,45 @@ const msg = document.querySelector(&quot;#msg&quot;);
 const msg = document.querySelector(&quot;#msg&quot;);
 // Attach your listener here.
 </code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output, and a document object limited to the preview box. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<h2 id="activity-4-title" tabindex="-1">Activity 4 of 5: Delegate clicks and prevent the default</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-4-title" tabindex="-1">Handle Remove links on a growing to-do list</h2>
 <div data-pep-teaching>
-<p>Bubbling allows <strong>event delegation</strong>: put one listener on a parent and inspect <code>event.target</code>. It also covers items added later.</p>
+<p>Bubbling allows <strong>event delegation</strong>: put one listener on a parent and inspect <code>event.target</code>. It also covers items added later. <code>closest(selector)</code> returns the nearest element, starting from itself and walking up, that matches the selector, or <code>null</code>.</p>
 <pre class="pep-code"><code>menu.addEventListener(&quot;click&quot;, (event) =&gt; {
   const link = event.target.closest(&quot;a.open&quot;);
   if (!link) return;
   event.preventDefault();
   showPanel(link.dataset.panel);
 });</code></pre>
-<p><code>preventDefault()</code> cancels the browser's default action, such as following a link. It does not stop bubbling. This example opens a panel; your task does something different.</p>
+<p><code>preventDefault()</code> cancels the browser's default action, such as following a link. It does not stop bubbling.</p>
 
 </div>
-<section data-pep-where-fits aria-labelledby="where-fits-4">
-<h2 id="where-fits-4">Where this fits</h2>
-<p data-pep-fit-decision><strong>Decision:</strong> Use one delegated listener or a listener on each item.</p>
-<p data-pep-fit-good><strong>Good fit:</strong> Delegate on a parent for lists that change or grow, so new items work without extra code.</p>
-<p data-pep-fit-boundary><strong>Choose something else when:</strong> An event does not bubble, as with <code>focus</code>, or one element needs its own distinct behavior. Listen directly there.</p>
+<section data-pep-where-fits aria-labelledby="on-the-job-4">
+<h2 id="on-the-job-4">On the job</h2>
+<p data-pep-fit-decision><strong>Decision:</strong> One listener on the list, or one on each item?</p>
+<p data-pep-fit-good><strong>Use it when:</strong> The list changes or grows, like a to-do list or search results: one delegated listener on the parent handles new items with no extra code.</p>
+<p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The event does not bubble, as with <code>focus</code>, or one element needs its own behaviour; attach a listener directly to that element instead.</p>
+<p data-pep-fit-work><strong>At work:</strong> Lists that grow, such as a cart or a table of orders, use delegation; reviewers question a loop that adds one listener per row.</p>
+<p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is event delegation and why use it?”, often with “what is the difference between <code>event.target</code> and <code>event.currentTarget</code>?”</p>
 </section>
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-4">
+<h3 id="checks-4">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>Clicking a Remove link removes only its item and does not change the page address.</li><li>A newly added item works too.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="list">
 <div id="task-4" data-pep-task data-pep-may-stall>
 <h3>Your task</h3>
+<p class="pep-task-lead">The to-do list gains items while the page is open. Make every Remove link work with one listener on the list.</p>
 <ol class="pep-task-steps"><li>In <code>todos.js</code>, attach exactly one <code>click</code> listener to <code>#todos</code>.</li><li>In it, ignore clicks unless the target matches <code>a.remove</code>.</li><li>Prevent the link's default action, then remove the <code>li</code> that contains the clicked link.</li><li>Press <strong>Run</strong>, then try the links in the preview. The check also adds a new item and clicks its link, so a listener per item will not pass.</li></ol>
 <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip>
 <summary><span>Need a hint?</span> <span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary>
@@ -692,10 +770,6 @@ const msg = document.querySelector(&quot;#msg&quot;);
 </div>
 </details>
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-4">
-<h3 id="checks-4">What success looks like</h3>
-<ul><li>Clicking a Remove link removes only its item and does not change the page address.</li><li>A newly added item works too.</li></ul>
-</section>
 <div class="pep-editor" data-interaction="terminal" data-steps="4">
 <div class="pep-editor__bar">
 <div class="pep-editor__files"><button class="pep-editor__file" type="button" data-pep-file-tab aria-pressed="true" id="a4-file-1">todos.js</button></div>
@@ -721,16 +795,17 @@ const msg = document.querySelector(&quot;#msg&quot;);
 <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> Attach one click listener to the list. Ignore clicks that are not on a remove link, prevent the default action, and remove the list item containing the clicked link.</p><p><strong>todos.js</strong></p><pre class="pep-code"><code>const list = document.querySelector(&quot;#todos&quot;);
 // Attach one listener to the list here.
 </code></pre><p>Supported in the practice editor: ordinary JavaScript statements with console output, and a document object limited to the preview box. Compare your result with what the task says you should see.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
 <section class="pep-activity" id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<h2 id="activity-5-title" tabindex="-1">Activity 5 of 5: Apply it: a delegated handler misses clicks</h2>
-<div class="pep-regions">
-<div class="pep-region" data-pep-instructions>
+<div class="pep-regions pep-regions--path">
+<div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+<h2 id="activity-5-title" tabindex="-1">Fix a handler that misses icon clicks</h2>
 <div data-pep-teaching>
 <p>Each list item now has an icon inside it. Clicks on the text work, but clicks on the icon do nothing.</p>
 <pre class="pep-code"><code>// &lt;li data-id=&quot;4&quot;&gt;&lt;span class=&quot;icon&quot;&gt;&lt;/span&gt; Tea&lt;/li&gt;
@@ -741,24 +816,23 @@ list.addEventListener(&quot;click&quot;, (event) =&gt; {
 });</code></pre>
 
 </div>
-
-</div>
+<section data-pep-activity-checks aria-labelledby="checks-5">
+<h3 id="checks-5">What success looks like</h3><span class="pep-checks__status" data-pep-checks-status></span>
+<ul><li>You rated your confidence before feedback.</li><li>You can name <code>target</code> and <code>currentTarget</code> in this handler.</li></ul>
+</section>
+</div></div></div>
 <div class="pep-region pep-region--workspace" data-pep-workspace="choice">
 <div id="task-5" data-pep-task>
 <h3>Your task</h3>
+<p class="pep-task-lead">A teammate's handler ignores clicks on the icon inside each list item. Which change fixes it?</p>
 <ol class="pep-task-steps"><li>Work out what <code>event.target</code> is when the icon is clicked.</li><li>Select the best fix.</li><li>Rate how sure you are, then press <strong>Check answer</strong>. You get one retry, then the answer is shown.</li></ol>
-
 </div>
-<section data-pep-activity-checks aria-labelledby="checks-5">
-<h3 id="checks-5">What success looks like</h3>
-<ul><li>You rated your confidence before feedback.</li><li>You can name <code>target</code> and <code>currentTarget</code> in this handler.</li></ul>
-</section>
 <div data-interaction="mcq" data-confidence>
 <fieldset class="pep-options"><legend class="pep-legend">What is the best fix?</legend>
 <label class="pep-option">
 <input type="radio" name="a5-choice" id="a5-opt-1" value="0">
 <span class="pep-option__key" aria-hidden="true">A</span>
-<span class="pep-option__text">Use <code>event.target.closest(&quot;li&quot;)</code>, and handle the case where it returns null<span class="pep-option__tag" hidden></span></span>
+<span class="pep-option__text">Use <code>event.target.closest(&quot;li&quot;)</code> instead<span class="pep-option__tag" hidden></span></span>
 <span class="pep-explain" hidden></span>
 </label>
 <label class="pep-option">
@@ -781,18 +855,20 @@ list.addEventListener(&quot;click&quot;, (event) =&gt; {
 </label>
 </fieldset>
 <fieldset class="pep-confidence"><legend>How sure are you?</legend><div class="pep-confidence__row"><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-1" value="Guessing"> Guessing</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-2" value="Fairly sure"> Fairly sure</label><label class="pep-chip-option"><input type="radio" name="a5-choice-conf" id="a5-conf-3" value="Certain"> Certain</label></div></fieldset>
-<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What is the best fix?</p><ul><li>Use <code>event.target.closest(&quot;li&quot;)</code>, and handle the case where it returns null: <strong>correct.</strong> When the icon is clicked, <code>target</code> is the span, so <code>matches(&quot;li&quot;)</code> is false. <code>closest</code> walks up to the item, whatever was clicked inside it.</li><li>Use <code>event.currentTarget.matches(&quot;li&quot;)</code>: not correct. <code>currentTarget</code> is the list, because that is where the listener is. It would never match.</li><li>Call <code>event.stopPropagation()</code> in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.</li><li>Call <code>event.preventDefault()</code> first: not correct. That cancels a default action. It does not change which element was the target.</li></ul></div>
+<div class="pep-static" data-static-alt data-section-skip><h3>Static alternative</h3><p>What is the best fix?</p><ul><li>Use <code>event.target.closest(&quot;li&quot;)</code> instead: <strong>correct.</strong> When the icon is clicked, <code>target</code> is the span, so <code>matches(&quot;li&quot;)</code> is false. <code>closest</code> walks up to the item, whatever was clicked inside it.</li><li>Use <code>event.currentTarget.matches(&quot;li&quot;)</code>: not correct. <code>currentTarget</code> is the list, because that is where the listener is. It would never match.</li><li>Call <code>event.stopPropagation()</code> in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.</li><li>Call <code>event.preventDefault()</code> first: not correct. That cancels a default action. It does not change which element was the target.</li></ul></div>
 </div>
 <div class="pep-needs-js pep-actions"><button class="pep-btn pep-btn--primary" type="button" id="a5-check" data-pep-submit>Check answer</button></div>
 <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
 <noscript data-pep-no-js data-section-skip><p>Checking needs JavaScript. Choose your answer on paper, then compare with the static alternative above.</p></noscript>
-</div>
-</div>
-
 <p class="pep-back"><a href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
+<div class="pep-actions-slot" data-pep-actions-slot></div>
+</div>
+<div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+</div>
 </section>
 
-<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation">
+<div class="pep-activity-actions pep-needs-js" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+<button class="pep-btn pep-needs-js" type="button" id="restart" data-pep-reset>Restart activity</button>
 <button class="pep-btn" type="button" id="previous-activity" data-pep-previous>Previous activity</button>
 <button class="pep-btn pep-btn--primary" type="button" id="next-activity" data-pep-next>Next activity</button>
 </div>
@@ -809,10 +885,10 @@ list.addEventListener(&quot;click&quot;, (event) =&gt; {
 
 <details class="pep-optional pep-sources" data-pep-sources data-section-skip>
 <summary><span>Sources and review date</span><span class="pep-optional__cue">Optional</span></summary>
-<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling" rel="noopener">MDN: Event bubbling</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" rel="noopener">MDN: EventTarget.addEventListener</a>, retrieved 2026-11-04</li><li><a href="https://dom.spec.whatwg.org/" rel="noopener">WHATWG DOM standard</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04; independent review pending.</p></div>
+<div class="pep-optional__body"><ul><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling" rel="noopener">MDN: Event bubbling</a>, retrieved 2026-11-04</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" rel="noopener">MDN: EventTarget.addEventListener</a>, retrieved 2026-11-04</li><li><a href="https://dom.spec.whatwg.org/" rel="noopener">WHATWG DOM standard</a>, retrieved 2026-11-04</li></ul><p>Sources checked on 2026-11-04 and re-checked on 2026-11-30.</p></div>
 </details>
 </main>
-<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"That upward travel is bubbling. Next you can watch it on real elements.","options":[{"ok":true,"why":"The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter."},{"ok":false,"why":"That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box."},{"ok":false,"why":"Click events bubble, so the parent is told too."},{"ok":false,"why":"With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners."}]},{"type":"lab","key":"a2","explore":true},{"type":"code","key":"a3","stage":true,"docMode":"stage","capture":[],"modules":false,"settled":"Registration needs two arguments: the event type as a string, and a function. The event object arrives as that function's parameter."},{"type":"code","key":"a4","stage":true,"docMode":"stage","capture":[],"modules":false,"settled":"The whole job fits in one listener on the list: filter on the target, prevent the default, then remove the closest `li`."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":true,"why":"When the icon is clicked, `target` is the span, so `matches(\"li\")` is false. `closest` walks up to the item, whatever was clicked inside it."},{"ok":false,"why":"`currentTarget` is the list, because that is where the listener is. It would never match."},{"ok":false,"why":"That stops the event from reaching the list, which makes the problem worse."},{"ok":false,"why":"That cancels a default action. It does not change which element was the target."}]}]}</script>
+<script type="application/json" id="pep-data">{"activities":[{"type":"mcq","key":"a1","mode":"predict","after":"That upward travel is bubbling. Next you can watch it on real elements.","options":[{"ok":false,"why":"That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box."},{"ok":false,"why":"Click events bubble, so the parent is told too."},{"ok":false,"why":"With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners."},{"ok":true,"why":"The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter."}]},{"type":"lab","key":"a2","explore":true},{"type":"code","key":"a3","stage":true,"docMode":"stage","capture":[],"modules":false,"settled":"Registration needs two arguments: the event type as a string, and a function. The event object arrives as that function's parameter."},{"type":"code","key":"a4","stage":true,"docMode":"stage","capture":[],"modules":false,"settled":"The whole job fits in one listener on the list: filter on the target, prevent the default, then remove the closest `li`."},{"type":"mcq","key":"a5","mode":"apply","options":[{"ok":true,"why":"When the icon is clicked, `target` is the span, so `matches(\"li\")` is false. `closest` walks up to the item, whatever was clicked inside it."},{"ok":false,"why":"`currentTarget` is the list, because that is where the listener is. It would never match."},{"ok":false,"why":"That stops the event from reaching the list, which makes the problem worse."},{"ok":false,"why":"That cancels a default action. It does not change which element was the target."}]}]}</script>
 <script>
 window.PEP_FN = {
   a2: { lab: (api) => {
@@ -835,25 +911,26 @@ window.PEP_FN = {
         [inner, side, middle, outer].forEach(listen);
         return { reset: () => { lines = []; sawInner = false; sawSide = false; sawStop = false; clearing = false; out.textContent = 'No clicks yet.'; } };
       } },
-  a3: { check: (r) => {
-        if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
+  a3: { setup: (ctx) => { const st = ctx.stage; (st.pepAdded || []).forEach((a) => EventTarget.prototype.removeEventListener.call(st, ...a)); st.pepAdded = []; st.pepLoaded = []; st.addEventListener = (...a) => { if (a[0] === 'DOMContentLoaded') st.pepLoaded.push(a[1]); else { st.pepAdded.push(a); EventTarget.prototype.addEventListener.call(st, ...a); } }; return {}; }, check: (r) => {
+        if (r.err) { const m = r.fmt(r.err); return { ok: false, msg: /undefined/.test(m) && /\b(target|currentTarget)\b/.test(m) ? 'Your function ran once, straight away, with no event. Pass it to `addEventListener` without `()` after its name.' : `The run stopped: ${m}.` }; }
         const code = r.sources['save.js'];
-        if (!/addEventListener\s*\(/.test(code)) return { ok: false, msg: 'Use `addEventListener` to register the handler.' };
+        (r.stage.pepLoaded || []).forEach((fn) => fn(new Event('DOMContentLoaded')));
         const before = r.logs.length;
         r.stage.querySelector('#save').click();
         const logged = r.logs.slice(before).map((l) => l.text);
         if (r.stage.querySelector('#msg').textContent !== 'Saved') return { ok: false, msg: 'After a click, `#msg` should read `Saved`.' };
         if (!logged.includes('save')) return { ok: false, msg: 'After a click, the listener should log `event.target.id`, which is `save`.' };
+        if (!/addEventListener\s*\(/.test(code)) return { ok: false, near: true, msg: 'This task practises `addEventListener`: register your function with it rather than an `onclick` property, then run again.' };
         return { ok: true, msg: 'The check clicked the button, and your listener changed the page. Try the real button too.' };
       } },
-  a4: { check: (r) => {
+  a4: { setup: (ctx) => { const st = ctx.stage; (st.pepAdded || []).forEach((a) => EventTarget.prototype.removeEventListener.call(st, ...a)); st.pepAdded = []; st.pepLoaded = []; st.addEventListener = (...a) => { if (a[0] === 'DOMContentLoaded') st.pepLoaded.push(a[1]); else { st.pepAdded.push(a); EventTarget.prototype.addEventListener.call(st, ...a); } }; return {}; }, check: (r) => {
         if (r.err) return { ok: false, msg: `The run stopped: ${r.fmt(r.err)}.` };
-        const code = r.sources['todos.js'];
         const stage = r.stage;
-        let prevented = false;
-        const guard = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };
+        let prevented = false; let reached = false;
+        const guard = (e) => { reached = true; prevented = e.defaultPrevented; e.preventDefault(); };
+        (stage.pepLoaded || []).forEach((fn) => fn(new Event('DOMContentLoaded')));
         stage.addEventListener('click', guard);
-        const fire = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        const fire = (el) => { reached = false; const ev = new MouseEvent('click', { bubbles: true, cancelable: true }); el.dispatchEvent(ev); if (!reached) prevented = ev.defaultPrevented; };
         try {
           const first = stage.querySelector('#todos li a.remove');
           fire(first);
@@ -869,7 +946,6 @@ window.PEP_FN = {
           names = [...stage.querySelectorAll('#todos li')].map((x) => x.firstChild.textContent.trim());
           if (names.includes('Jam')) return { ok: false, msg: 'A newly added item did not respond. Put one listener on the list, not one on each link.' };
           fire(stage.querySelector('#todos'));
-          if (!/closest|parentElement|parentNode/.test(code)) return { ok: false, msg: 'It works, but find the item by walking up from the target, so it still works if the link is nested deeper.' };
           return { ok: true, msg: 'One listener handles every item, now and later, and the links stay on the page.' };
         } finally {
           stage.removeEventListener('click', guard);
@@ -911,7 +987,7 @@ window.PEP_FN = {
       } else target.append(document.createTextNode(part));
     });
   }
-  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Settled, not correct', info: 'Note' };
+  const KINDS = { success: 'Correct', danger: 'Not yet', warning: 'Not passed this time', info: 'Note' };
   function setFeedback(i, kind, text, word) {
     const box = $('[data-pep-feedback]', activities[i]);
     if (!kind) { box.replaceChildren(); box.className = 'pep-feedback'; return; }
@@ -989,16 +1065,22 @@ window.PEP_FN = {
     renderActivity(current);
     if (i + 1 === current && document.activeElement && document.activeElement.disabled && !next.disabled) next.focus();
   }
-  function attempt(i, ok, okText, retryText, settledText) {
+  function attempt(i, ok, okText, retryText, settledText, word) {
     const s = state[i];
     s.attempts += 1;
     if (ok) complete(i, 1, 'success', okText);
     else if (s.attempts >= 2) settleMiss(i, settledText);
-    else { reflect(i); setFeedback(i, 'danger', retryText); }
+    else { reflect(i); setFeedback(i, word ? 'warning' : 'danger', retryText, word); }
     return s.settled;
   }
 
   /* ---------- multiple choice ---------- */
+  function calibrate(right, level) {
+    if (right) return level === 'Guessing' ? ' You were guessing, so read the reason again and make it your own.' : ' Your confidence matched your answer.';
+    if (level === 'Certain') return ' You were certain, so something here works differently from what you expected: worth a second look at this activity\'s teaching.';
+    if (level === 'Fairly sure') return ' You were fairly sure; the teaching for this activity shows what to check.';
+    return ' You were guessing, so the teaching for this activity is the place to look.';
+  }
   function setupMcq(i, a, def) {
     const options = $$('.pep-option', a);
     const inputs = options.map((o) => $('input', o));
@@ -1036,9 +1118,9 @@ window.PEP_FN = {
       const settledNow = state[i].attempts + 1 >= 2 || opt.ok;
       if (settledNow) reveal(pick);
       attempt(i, Boolean(opt.ok),
-        `${opt.why} You rated this: ${conf.value}.`,
+        `${opt.why}${calibrate(true, conf.value)}`,
         `${opt.why} One retry remains; choose again.`,
-        `${opt.why} The answer is now marked and every option is explained. You rated this: ${conf.value}.`);
+        `${opt.why} The answer is now marked and every option is explained.${calibrate(false, conf.value)}`);
     });
     return {
       reset() {
@@ -1193,15 +1275,18 @@ window.PEP_FN = {
     const pageClearTimeout = (id) => { if (timers.delete(id)) { realClearTimeout(id); pending -= 1; } };
     const params = { console: consoleFacade, setTimeout: pageSetTimeout, clearTimeout: pageClearTimeout, __pepTick: tick };
     if (def.docMode === 'stage' && stage) {
-      params.document = {
+      params.document = new Proxy({
         querySelector: (s) => stage.querySelector(s),
         querySelectorAll: (s) => stage.querySelectorAll(s),
         getElementById: (s) => stage.querySelector(`#${CSS.escape(s)}`),
+        getElementsByClassName: (c) => stage.getElementsByClassName(c),
+        getElementsByTagName: (t) => stage.getElementsByTagName(t),
         createElement: (t) => document.createElement(t),
         createTextNode: (t) => document.createTextNode(t),
         addEventListener: (...a) => stage.addEventListener(...a),
+        removeEventListener: (...a) => stage.removeEventListener(...a),
         body: stage,
-      };
+      }, { get: (t, k) => { if (typeof k === 'symbol' || k in t) return t[k]; throw Object.assign(new Error(`document.${k} is not supported in this practice editor. Use document.querySelector or document.querySelectorAll instead.`), { pepLimit: true }); } });
     }
     const setup = FN[def.key]?.setup;
     if (setup) Object.assign(r.inject, setup(ctx) || {});
@@ -1420,10 +1505,10 @@ window.PEP_FN = {
       }
       const s = state[i];
       if (s.settled) {
-        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your last edit counts.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already settled, so you can keep practising.'; }
+        if (verdict.ok) { complete(i, 1, 'success', `${verdict.msg} Your latest edit passes.`); status.textContent = 'Checks passed.'; } else { setFeedback(i, 'warning', verdict.msg); status.textContent = 'Checks not met yet. This activity is already finished, so you can keep practising.'; }
         return;
       }
-      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} One retry counts; edit and run again.`, `${verdict.msg} ${def.settled}`);
+      attempt(i, verdict.ok, verdict.msg, `${verdict.msg} You have one more try; edit and run again.`, `${verdict.msg} ${def.settled}`, verdict.near ? 'Almost' : undefined);
       status.textContent = verdict.ok ? 'Run finished. Checks passed.' : 'Run finished. Checks not met yet.';
     });
     resetCode.addEventListener('click', () => {
@@ -1577,6 +1662,57 @@ window.PEP_FN = {
   renderActivity(requested <= unlocked ? requested : 1, 'replace');
 })();
 
+</script>
+<script>
+(() => {
+  'use strict';
+  // Path anatomy (DESIGN.md): moves each lesson-path row into the current activity's before- or after-slot,
+  // moves the activity navigation group to the foot of the current workspace, and shows status words.
+  // It reads the page's own state attributes and never changes attempts, completion or progress.
+  var lesson = document.getElementById('lesson');
+  var home = document.querySelector('[data-pep-path-home]');
+  if (!lesson || !home) return;
+  var rows = Array.prototype.slice.call(home.querySelectorAll('[data-pep-path-row]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-pep-activity]'));
+  var nav = document.querySelector('[data-pep-activity-nav]');
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function done(i) { return sections[i].getAttribute('data-pep-completed') === 'true'; }
+  function sync() {
+    var current = Number(lesson.getAttribute('data-pep-current-activity')) || 1;
+    var unlocked = Number(lesson.getAttribute('data-pep-unlocked-through')) || 1;
+    var section = sections[current - 1];
+    if (!section) return;
+    var before = section.querySelector('[data-pep-path-slot="before"]');
+    var after = section.querySelector('[data-pep-path-slot="after"]');
+    var wantBefore = rows.slice(0, current), wantAfter = rows.slice(current);
+    function same(list, want) { return list.children.length === want.length && want.every(function (r, k) { return list.children[k] === r; }); }
+    if (!same(before, wantBefore)) wantBefore.forEach(function (r) { before.appendChild(r); });
+    if (!same(after, wantAfter)) wantAfter.forEach(function (r) { after.appendChild(r); });
+    rows.forEach(function (row, i) {
+      var n = i + 1;
+      var status = row.querySelector('[data-pep-path-status]');
+      var word = done(i) ? 'Done' : n > unlocked ? 'Locked' : 'Open';
+      if (status.textContent !== word) status.textContent = word;
+      row.classList.toggle('is-current', n === current);
+      row.classList.toggle('is-done', done(i));
+      row.classList.toggle('is-locked', n > unlocked);
+    });
+    home.hidden = true;
+    var slot = section.querySelector('[data-pep-actions-slot]');
+    if (nav && slot && nav.parentNode !== slot) slot.appendChild(nav);
+    sections.forEach(function (sec, i) {
+      var tag = sec.querySelector('[data-pep-checks-status]');
+      if (!tag) return;
+      var isDone = done(i);
+      if (tag.getAttribute('data-state') === String(isDone)) return;
+      tag.setAttribute('data-state', String(isDone));
+      tag.classList.toggle('is-done', isDone);
+      tag.innerHTML = isDone ? CHECK + 'Done' : 'In progress';
+    });
+  }
+  new MutationObserver(sync).observe(lesson, { attributes: true, subtree: true, attributeFilter: ['data-pep-current-activity', 'data-pep-unlocked-through', 'data-pep-completed'] });
+  sync();
+})();
 </script>
 </body>
 </html>

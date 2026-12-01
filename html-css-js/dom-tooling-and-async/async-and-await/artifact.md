@@ -8,7 +8,7 @@
 
 ## Teaching
 
-This function returns a plain number. Predict what the caller receives.
+This has not been taught yet, so make your best guess. The `async` keyword marks a function that can wait for promises. This one returns a plain number.
 
 ```
 async function f() {
@@ -71,9 +71,9 @@ An `async` function always returns a promise. `await` pauses only that function 
 
 What does line 4 log?
 
-- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
 - `1`: not correct. That would need `await f()`, or a `then` callback, to get the value out.
 - `undefined`: not correct. The function does return something, wrapped in a promise.
+- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
 - A SyntaxError, because there is no `await`: not correct. `await` is optional in an `async` function.
 
 Where to act: The first line of `showName`.
@@ -100,7 +100,7 @@ Two awaits in sequence take about 500 ms, the sum of the delays. Promise.all tak
 
 Why does the catch block not run?
 
-- `postData()` is not awaited, so the `try` finishes before the rejection happens: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
+- `postData()` is not awaited: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
 - `try` and `catch` do not work in `async` functions: not correct. They work well there, but only for promises you await.
 - The `catch` needs to be a `.catch` on `save()`: not correct. That handles rejections from `save` itself, and `save` does not reject here.
 - `err` needs a type, as in Java: not correct. JavaScript `catch` parameters take no type.
@@ -121,7 +121,7 @@ async function load() {
 - MDN: await, retrieved 2026-11-04
 - MDN: async function, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -131,9 +131,9 @@ Sources checked on 2026-11-04; independent review pending.
 
 What does line 4 log?
 
-- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
 - `1`: not correct. That would need `await f()`, or a `then` callback, to get the value out.
 - `undefined`: not correct. The function does return something, wrapped in a promise.
+- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
 - A SyntaxError, because there is no `await`: not correct. `await` is optional in an `async` function.
 
 ### terminal
@@ -160,7 +160,7 @@ Two awaits in sequence take about 500 ms, the sum of the delays. Promise.all tak
 
 Why does the catch block not run?
 
-- `postData()` is not awaited, so the `try` finishes before the rejection happens: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
+- `postData()` is not awaited: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
 - `try` and `catch` do not work in `async` functions: not correct. They work well there, but only for promises you await.
 - The `catch` needs to be a `.catch` on `save()`: not correct. That handles rejections from `save` itself, and `save` does not reject here.
 - `err` needs a type, as in Java: not correct. JavaScript `catch` parameters take no type.

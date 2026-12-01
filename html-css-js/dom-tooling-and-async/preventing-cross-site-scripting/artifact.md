@@ -8,32 +8,35 @@
 
 ## Teaching
 
-A comment box on your site saves any text. A visitor submits this comment, and your page displays it with the code below for every other visitor.
+This has not been taught yet, so make your best guess. `innerHTML` replaces an element's content with a string, the way `textContent` does, but reads the string as HTML. A comment box on your site saves any text. A visitor submits this comment, and your page displays it with the code below for every other visitor.
 
 ```
 // comment is: <img src=x onerror="stealData()">
 card.innerHTML = "<p>" + comment + "</p>";
 ```
 
-Cross-site scripting happens when untrusted data reaches a page as code. A sink is an API that can turn a string into something active. `innerHTML` parses its string as HTML; `textContent` always treats it as plain text.
+Cross-site scripting (XSS) happens when untrusted data, meaning anything a visitor or another system controls, reaches a page as code. A sink is an API that can turn a string into something active. `innerHTML` parses its string as HTML; `textContent` always treats it as plain text.
 
-This model never runs the input. It parses in an inert document and reports what the page would have created.
+The simulator below never runs the input. It parses in an inert document and reports what the page would have created.
 
 The fix is to build elements and insert data as text, never as HTML.
 
 ```
 const label = document.createElement("span");
+label.classList.add("tag");
 label.textContent = untrusted;   // always plain text
 container.replaceChildren(label);
 ```
 
 String-escaping by hand is easy to get wrong. Use `textContent`, `createTextNode` and `setAttribute` on safe attributes, so the browser keeps data as data.
 
-Some sinks parse HTML: `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. URL attributes such as `href` are risky too, because `javascript:` URLs run code when followed, so check the scheme of untrusted URLs.
+Some sinks parse HTML: `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. URL attributes such as `href` are risky too, because `javascript:` URLs run code when followed, so check the scheme (the part before the colon, such as `https:`) of untrusted URLs.
 
-Text APIs and ordinary attributes keep data inert. Rendering through a framework helps, but its own escape hatches bring the risk back.
+Text APIs and ordinary attributes keep data inert. A framework such as React, covered in a later course, escapes text for you, but its raw-HTML escape hatches bring the risk back.
 
-A teammate says: "Our API validates comments before saving them, so `innerHTML` on the client is fine. We also added a Content Security Policy." The comments only need to be plain text.
+“This puts user data into `innerHTML`” is one of the most common security comments in front-end code review.
+
+A teammate says: "Our API validates comments before saving them, so `innerHTML` on the client is fine. We also added a Content Security Policy." A Content Security Policy (CSP) is a response header that tells the browser which scripts it may run. The comments only need to be plain text.
 
 ## Recap
 
@@ -43,8 +46,8 @@ XSS happens when untrusted data reaches a sink that treats it as code. Build ele
 
 What happens when another visitor views the comment?
 
-- The browser builds an `img`, the load fails, and `stealData()` runs in that visitor's session: correct. `innerHTML` parses the string as HTML, so data becomes markup. The `onerror` handler then runs with the full power of your page.
 - The text shows literally, with its angle brackets: not correct. That is what `textContent` does. `innerHTML` parses the string.
+- An `img` fails to load and `stealData()` runs: correct. `innerHTML` parses the string as HTML, so data becomes markup. The `onerror` handler then runs with the full power of your page.
 - Nothing runs, because `innerHTML` never runs scripts: not correct. A `script` tag inserted this way does not run, but event handler attributes do.
 - The browser blocks it, because the text came from a form: not correct. The browser cannot tell where your string came from.
 
@@ -80,9 +83,9 @@ Next step: Ask what could happen if a visitor supplies the whole URL, including 
 
 What is the best response?
 
-- Use `textContent` anyway. Validation and CSP are extra layers and do not make an HTML sink safe: correct. Encoding for the output context is the primary defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
-- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss payloads.
+- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss attack strings.
 - Keep it: a CSP stops all cross-site scripting: not correct. CSP is a valuable second layer, but policies can be weak, and it is not the primary fix.
+- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Inserting data as text, never as HTML, is the main defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
 - Replace `<` with an empty string before using `innerHTML`: not correct. Hand-written filters are fragile, and they also corrupt legitimate text.
 
 ```
@@ -102,7 +105,7 @@ link.href = data; // check the scheme first
 - MDN: Element.innerHTML, retrieved 2026-11-04
 - MDN: Content Security Policy, retrieved 2026-11-04
 
-Sources checked on 2026-11-04; independent review pending.
+Sources checked on 2026-11-04 and re-checked on 2026-11-30.
 
 ## Static interaction alternatives
 
@@ -112,8 +115,8 @@ Sources checked on 2026-11-04; independent review pending.
 
 What happens when another visitor views the comment?
 
-- The browser builds an `img`, the load fails, and `stealData()` runs in that visitor's session: correct. `innerHTML` parses the string as HTML, so data becomes markup. The `onerror` handler then runs with the full power of your page.
 - The text shows literally, with its angle brackets: not correct. That is what `textContent` does. `innerHTML` parses the string.
+- An `img` fails to load and `stealData()` runs: correct. `innerHTML` parses the string as HTML, so data becomes markup. The `onerror` handler then runs with the full power of your page.
 - Nothing runs, because `innerHTML` never runs scripts: not correct. A `script` tag inserted this way does not run, but event handler attributes do.
 - The browser blocks it, because the text came from a form: not correct. The browser cannot tell where your string came from.
 
@@ -145,7 +148,7 @@ Create the paragraph with createElement, set its class, assign the comment with 
 
 What is the best response?
 
-- Use `textContent` anyway. Validation and CSP are extra layers and do not make an HTML sink safe: correct. Encoding for the output context is the primary defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
-- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss payloads.
+- Keep it: server validation means the data is trusted from then on: not correct. Stored data can arrive by other routes, and validation rules can miss attack strings.
 - Keep it: a CSP stops all cross-site scripting: not correct. CSP is a valuable second layer, but policies can be weak, and it is not the primary fix.
+- Switch to `textContent`: those layers do not make `innerHTML` safe: correct. Inserting data as text, never as HTML, is the main defense. Validation can miss things, other data paths exist, and CSP reduces the impact of a mistake without removing it.
 - Replace `<` with an empty string before using `innerHTML`: not correct. Hand-written filters are fragile, and they also corrupt legitimate text.
