@@ -41,6 +41,7 @@ Structural gates cover only part of this list: on path pages T08 checks the stru
 - [ ] D5. Every activity that can stall has at least one hint that adds a reasoning step. A hint never repeats the teaching and never gives the answer.
 - [ ] D6. Where real problems come in more than one shape (combine both sides of a conflict, several matches), at least one shape beyond the trivial one is practised or named.
 - [ ] D7. Option positions are planned with the answer-order tools (`authoring/tools/html/answer-order.mjs`, `authoring/tools/gift/answer-order.mjs`), and the correct option is not the longest. T26 reports both.
+- [ ] D8. The topic's practice quiz (`artifact.gift`) has at least one question for every objective in `topic.json`, does not repeat a page question's stem or options near-verbatim, and never depends on content taught only in the optional video. T16 enforces the first and reports the second (`authoring/docs/tools/validators.md`).
 
 ## E. Feedback and attempts
 

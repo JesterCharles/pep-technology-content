@@ -77,6 +77,47 @@ ASCII, contain no `<` or `>`, use `$CATEGORY: course/module/topic`, title every 
 correct option, and give every option `#` feedback beginning `Correct.` or `Not quite.`. Escape literal GIFT
 control characters with a backslash.
 
+The quiz is the only traceable measure of a topic, so T16 also checks that each topic bank
+(`<course>/<module>/<topic>/artifact.gift`) measures the topic (`authoring/tools/gift/quiz-measure.mjs`):
+
+- **Objective coverage (enforced).** Every question title starts with the objective it tests: `oN <words>` or
+  `<topic-id> oN <words>`, where `oN` is an objective id from the topic's `topic.json` (schema pattern
+  `^o[1-9][0-9]*$`), followed by a space. Every objective has at least one question, and every title names one of the
+  topic's objectives. A title with no such prefix, a title naming an objective the topic does not have, and an objective
+  with no question each fail T16. All 237 topic banks on main passed when the check landed (2026-12-01), so it is
+  enforced from the start (`ENFORCE_COVERAGE` in `T16-gift.mjs`).
+- **Page repeats (report-only).** A quiz question must not repeat one of the page's own questions near-verbatim, so it
+  measures understanding rather than memory of the page. T16 prints `T16 report:` lines and passes
+  (`ENFORCE_REPEATS` is `false`), because rewording a question needs critic review.
+  - Page questions are the radio groups and checkbox sets under an element with `data-interaction="mcq"` or
+    `"predict"` in the topic's `artifact.html`. A confidence rating in its own fieldset is not a question.
+  - A page question's text is its legend, the elements its inputs, fieldsets or interaction element name in
+    `aria-describedby` or `aria-labelledby`, the nearest `data-pep-task` before its first option, the code and prompt
+    between that task and the first option, and the `Question:` part of `data-static-alt`.
+  - Option text is the label's own words, without the letter key, verdict tags, hidden parts or per-option feedback.
+  - Questions drawn only by script are not seen; `--report` counts interaction elements with no readable input.
+  - Text is normalized: lower case, straight quotes, collapsed whitespace, and `. , ; : ! ?` dropped at the end of a
+    word. Code punctuation is kept, so `cd ../notes` and `cd ~/notes` stay different.
+  - Similarity is word-level: 1 minus the word edit distance over the longer text's word count. Changing one word in
+    five gives 0.8.
+  - A **stem repeat** is a quiz stem at 0.8 or above against any page-question text, when both have at least 5 words.
+  - An **option repeat** is a quiz question whose every option pairs with a different option of one page question at 0.8
+    or above, in any order. Option sets under 12 words in all count only when the quiz stem is also at least 0.5
+    similar to that same page question. A shared vocabulary set (the four ACID properties; Step Into, Step Over,
+    Step Out, Resume) asked under a new stem is not a repeat.
+  - The thresholds were tuned on every topic bank on main (2026-12-01; 1,301 quiz questions, 540 page questions):
+    - The only stems at 0.8 or above were two re-asked page questions: health-checks o1 at 0.83 and
+      navigating-the-shell o2 at 0.80.
+    - The next closest was 0.64: the same question sentence asked about a different scenario.
+    - Option sets either matched exactly as shared vocabulary under unrelated stems, or reached at most 0.67.
+
+List the per-course counts and every finding, or dump each quiz question's closest page match when retuning:
+
+```sh
+node authoring/tools/gift/quiz-measure.mjs --report
+node authoring/tools/gift/quiz-measure.mjs --pairs
+```
+
 The four course-final MCQ banks (`<course>/assessments/<module-check>/final-mcq.gift`) that use Moodle's `[html]`
 text format are checked with `--html` (`validateGift(bytes, category, { html: true })`), not by T16. After GIFT
 unescaping, every stem must start with `[html]`. Stems, options and feedback may use only bare, balanced `<p>`,
