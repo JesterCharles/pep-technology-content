@@ -62,7 +62,7 @@ It matches parts of objectives o1 and o2.
 - InfoWorld, "How to get better web requests in Python with httpx", https://www.youtube.com/watch?v=qdGwkbaiqKA, 4:04 (244 s). It is a short httpx overview (o1).
 - ProgrammingKnowledge, "How to work with Environment variables and Configuration Files in FastAPI", https://www.youtube.com/watch?v=TI1jU2YbIPA, 5:40 (340 s). It reads settings from environment variables (o1).
 
-The 2026-12-01 searches for `httpx.MockTransport` testing (o3) and for httpx timeout errors (o2) produced no candidate listed here.
+The 2026-12-01 searches for httpx timeout errors (o2) and `httpx.MockTransport` testing (o3) found no video that covers either objective per its chapters; the httpx candidates considered in that pass are the InfoWorld alternate above and the John Watson Rooney video under Rejected.
 
 ## Rejected
 
