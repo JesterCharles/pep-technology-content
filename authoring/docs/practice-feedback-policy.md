@@ -23,7 +23,7 @@ This policy sits beside `authoring/docs/html-artifact-contract.md` and root `DES
 - The rule covers visible text, `aria-label`, `aria-live` announcements, hints, feedback, button labels and the Markdown and PDF companions. It does not cover attribute names and values that learners do not read, such as `data-pep-credit` or `data-pep-settled`.
 - A term that is the subject of the lesson is not a grader word. "Model" in a data-modelling topic or an AI topic, and "credit" in a banking scenario, are fine when the page teaches them.
 - Authoring metadata (track or calendar codes, "review pending", authoring time estimates) is not learner text either.
-- Known gaps: shared components at `@1` still show some of these words, for example "Answered and settled: this check is not marked correct" in `components/mcq-with-confidence` and "settled, not correct" in `components/progress`. Pages embed components at a declared version, so an author does not edit those strings in place. A page is not failed on B4 for them until a component version changes them; page-owned text is still held to this rule.
+- Known gaps: some shared components still show these words, for example "Answered and settled: this check is not marked correct" in `components/mcq-with-confidence@1` and "settled, not correct" in `components/progress@1`. Pages embed components at a declared version, so an author does not edit those strings in place. A page is not failed on B4 for them until it moves to a component that changes them; page-owned text is still held to this rule. `components/mcq@1`, the confidence-free replacement for `mcq-with-confidence@1`, says "Not this time" instead, so a page that embeds it has no such gap.
 
 ### 1.3 Error locations point at the line to change
 

@@ -540,6 +540,20 @@ async function expectRenderedCurrentGuidance(target) {
     };
     const current = root.querySelector("[data-pep-activity]:not([hidden])");
     if (!current) return "current activity is not rendered";
+    // Context-first flow (T08): context and guess activities have no task or checklist, and a
+    // task's checklist sits inside the task with no separate heading.
+    const contextFirst = root.getAttribute("data-pep-flow") === "context-first";
+    const kind = contextFirst ? current.getAttribute("data-pep-activity-kind") ?? "task" : "task";
+    if (kind === "context") {
+      const context = [...current.querySelectorAll("[data-pep-context]")].filter((node) => node.closest("[data-pep-activity]") === current);
+      return context.length === 1 && rendered(context[0]) && visibleOwnedText(context[0], "template, script, style")
+        ? "" : "current context step is hidden or has no rendered text";
+    }
+    if (kind === "guess") {
+      const questions = [...current.querySelectorAll("[data-interaction]")].filter((node) => node.closest("[data-pep-activity]") === current);
+      return questions.length === 1 && rendered(questions[0]) && visibleOwnedText(questions[0], "template, script, style")
+        ? "" : "current guess question is hidden or has no rendered text";
+    }
     const tasks = [...current.querySelectorAll("[data-pep-task]")]
       .filter((task) => task.closest("[data-pep-activity]") === current);
     if (!tasks.length || tasks.some((task) => !rendered(task) ||
@@ -550,6 +564,11 @@ async function expectRenderedCurrentGuidance(target) {
       .filter((check) => check.closest("[data-pep-activity]") === current);
     if (checks.length !== 1 || !rendered(checks[0])) return "current activity-check block is not rendered";
     const check = checks[0];
+    if (contextFirst) {
+      const items = [...check.querySelectorAll(":scope > ul > li, :scope > ol > li")]
+        .filter((item) => rendered(item) && normalize(item.innerText));
+      return items.length ? "" : "current task checklist items are hidden or empty";
+    }
     const headings = [...check.querySelectorAll(":scope > h2, :scope > h3")]
       .filter((heading) => rendered(heading) && /^(What success looks like|Activity checks)$/u.test(normalize(heading.innerText)));
     if (headings.length !== 1) return "current activity-check heading is hidden or empty";
@@ -627,6 +646,10 @@ async function divergeCurrentControls(target, current, authored, label, mode) {
 }
 
 async function activateGuidance(locator, mode) {
+  // On a context-first guess, Continue reads Check while an option is picked; a navigation press must not check.
+  if (await locator.getAttribute("data-pep-next-mode") === "check") {
+    throw new Error("Continue is in check mode on a guess; QA setup must check the guess or leave it unpicked before navigating");
+  }
   if (await locator.getAttribute("aria-disabled") === "true") {
     if (mode === "keyboard") {
       await locator.focus();
@@ -727,7 +750,10 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   state = await expectDestination(target, 1, state);
   await activateGuidance(links.nth(current - 1), mode);
   state = await expectDestination(target, current, state);
-  const back = target.locator(`#activity-${current} [data-pep-back-link]`);
+  // Context-first pages have no Back to activity link; the predecessor's lesson-path link goes back instead.
+  const back = await root.getAttribute("data-pep-flow") === "context-first"
+    ? links.nth(current - 2)
+    : target.locator(`#activity-${current} [data-pep-back-link]`);
   await activateGuidance(back, mode);
   state = await expectDestination(target, current - 1, state);
 
@@ -767,8 +793,11 @@ async function checkGuidanceInvariants(target, setupActions, mode = "pointer") {
   await activateGuidance(target.locator("[data-pep-reset]"), mode);
   const restartedComplete = await guidanceState(target);
   const resetActivity = restartedComplete.activities[completedNumber - 1];
+  // A context-first guess never holds back Continue, so its authored start keeps Continue available.
+  const keepsContinue = await root.getAttribute("data-pep-flow") === "context-first" &&
+    await activities.nth(completedNumber - 1).getAttribute("data-pep-activity-kind") === "guess";
   if (resetActivity.attempts !== "0" || resetActivity.settled !== "false" || resetActivity.completed !== "false" ||
-      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== "false" ||
+      resetActivity.credit !== "0" || resetActivity.grade !== "0" || resetActivity.canContinue !== (keepsContinue ? "true" : "false") ||
       resetActivity.feedback.some((item) => item.text.trim())) {
     throw new Error("Restart after completion left stale current state");
   }
@@ -887,8 +916,9 @@ async function checkPrint(browser, topic) {
       for (let index = 0; index < await items.count(); index++) await visibleText(items.nth(index), selector);
     }
     const checks = page.locator("[data-pep-activity-checks]");
+    const contextFirst = (await page.locator('main[data-pep-flow="context-first"]').count()) > 0;
     for (let index = 0; index < await checks.count(); index++) {
-      await visibleText(checks.nth(index).locator(":scope > h2, :scope > h3"), "activity-check heading");
+      if (!contextFirst) await visibleText(checks.nth(index).locator(":scope > h2, :scope > h3"), "activity-check heading");
       await visibleText(checks.nth(index).locator(":scope > p, :scope > ul > li, :scope > ol > li").first(), "activity-check criteria");
     }
     const objectives = page.locator("details[data-pep-objectives]");
@@ -963,6 +993,7 @@ async function checkOffline(browser, topic) {
       const activities = page.locator("[data-pep-activity]");
       const links = page.locator("a[data-pep-activity-link]");
       const count = await activities.count();
+      const contextFirst = (await page.locator('main[data-pep-flow="context-first"]').count()) > 0;
       if (count < 2 || await links.count() !== count) throw new Error("guided no-JavaScript reading requires one timeline anchor per activity");
       for (let index = 0; index < count; index++) {
         const activity = activities.nth(index);
@@ -972,6 +1003,16 @@ async function checkOffline(browser, topic) {
         await links.nth(index).evaluate((link) => link.click());
         if (await page.evaluate(() => location.hash) !== `#${id}`) throw new Error("no-JavaScript timeline anchor did not reach its activity");
         const back = activity.locator("a[data-pep-back-link]");
+        if (contextFirst) {
+          // No Back to activity link: the predecessor's lesson-path anchor is the no-JavaScript way back.
+          if (await back.count()) throw new Error("context-first page has a Back to activity link");
+          if (index > 0) {
+            const priorId = await activities.nth(index - 1).getAttribute("id");
+            await links.nth(index - 1).evaluate((link) => link.click());
+            if (await page.evaluate(() => location.hash) !== `#${priorId}`) throw new Error("no-JavaScript lesson-path link did not reach the predecessor");
+          }
+          continue;
+        }
         if (index === 0 && await back.count()) throw new Error("first activity has an unexpected no-JavaScript back link");
         if (index > 0) {
           const priorId = await activities.nth(index - 1).getAttribute("id");
@@ -1238,7 +1279,8 @@ async function semanticSurfaceAudit(page, { forcedColors = false } = {}) {
       { name: "Where this fits", nodes: [...root.querySelectorAll("[data-pep-where-fits]")], label: ":scope > h2, :scope > h3", labelPattern: /^(Where this fits|On the job)$/u, surface: "--pep-card", border: "--pep-accent", edge: "block" },
       { name: "Another way to think about it", nodes: [...root.querySelectorAll('.pep-optional--anecdote[data-pep-optional="anecdote"]')], label: ":scope > summary", labelPattern: /^Another way to think about it/u, surface: "--pep-card", border: "--pep-line-strong", edge: "block" },
       { name: "Need a hint?", nodes: [...root.querySelectorAll("details[data-pep-hint]")].filter((node) => !node.parentElement?.closest("details[data-pep-hint]")), label: ":scope > summary", labelPattern: /^Need a hint\?/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
-      { name: "activity checks", nodes: [...root.querySelectorAll("[data-pep-activity-checks]")], label: ":scope > h2, :scope > h3", labelPattern: /^(What success looks like|Activity checks)$/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
+      // A context-first task checklist is part of the task inside the workspace, not a separate labelled surface.
+      { name: "activity checks", nodes: [...root.querySelectorAll("[data-pep-activity-checks]")].filter((node) => !node.closest('main[data-pep-flow="context-first"]')), label: ":scope > h2, :scope > h3", labelPattern: /^(What success looks like|Activity checks)$/u, surface: "--pep-accent-soft", border: "--pep-accent", edge: "block" },
       { name: "Challenge (optional)", nodes: [...root.querySelectorAll('.pep-optional--challenge[data-pep-optional="challenge"]')], label: ":scope > summary", labelPattern: /^Challenge \(optional\)$/u, surface: "--pep-control", border: "--pep-line-strong", edge: "block" },
     ];
     const problems = [];
