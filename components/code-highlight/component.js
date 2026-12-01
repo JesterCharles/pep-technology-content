@@ -293,7 +293,7 @@
     var i = 0, n = s.length, j, w;
     while (i < n) {
       var c = s[i];
-      if (s.startsWith('<!--', i)) { j = upto(s, i + 4, '-->'); o.add('com', s.slice(i, j)); i = j; continue; }
+      if (s.startsWith('<!-' + '-', i)) { j = upto(s, i + 4, '-->'); o.add('com', s.slice(i, j)); i = j; continue; }
       if (c === '<' && s[i + 1] === '!') { j = upto(s, i, '>'); o.add('kw', s.slice(i, j)); i = j; continue; }
       if (c === '<' && s[i + 1] === '/' && (w = at(TAG_NAME, s, i + 2))) {
         o.add('', '</'); o.add('tag', w); i += 2 + w.length;
