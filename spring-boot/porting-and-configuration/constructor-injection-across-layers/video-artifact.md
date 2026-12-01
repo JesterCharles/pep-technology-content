@@ -24,7 +24,7 @@ cautions:
 alternates:
   - title: Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4) (Spring Universe)
     url: https://www.youtube.com/watch?v=Z8zt0ZZ6IGY
-    reason: "7:43, 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2; it is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2"
+    reason: "7:43, 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers the constructor-injection idea of o1 (one service with its helpers, not three layers) and o2; it is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2"
 rejected:
   - title: "Spring Constructor Injection: Why is it the recommended approach to Dependency Injection? (Dan Vega)"
     url: https://www.youtube.com/watch?v=aX-bgylmprA
@@ -64,7 +64,7 @@ It matches the reasoning behind objective o1. The core segment is 8:23 to 10:44;
 
 ## Alternates
 
-- Spring Universe, "Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4)", https://www.youtube.com/watch?v=Z8zt0ZZ6IGY, 7:43 (463 s), 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers o1 and o2. It is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2.
+- Spring Universe, "Dependency Injection and IoC in Spring, from First Principles (Spring Boot 4)", https://www.youtube.com/watch?v=Z8zt0ZZ6IGY, 7:43 (463 s), 2026. Its chapters move dependencies into the constructor (1:54), test with a fake (2:35) and wire by hand before Spring does it (3:06 to 5:19), which covers the constructor-injection idea of o1 (one service with its helpers, not three layers) and o2. It is the video for the dependency-injection topic, from a new channel with very few subscribers; rewatch 1:54 to 3:06 for o1 and o2.
 
 ## Rejected
 

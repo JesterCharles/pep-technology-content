@@ -18,7 +18,7 @@ gaps:
 cautions:
   - "Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-11-10 and had few views when checked"
   - Its description lists Spring Boot 4, Spring Framework 7 and Java 25 and says every line of output is real
-  - "The page keeps the Javalin error body by writing an @ExceptionHandler; the video's ProblemDetail body (RFC 9457) is a different, standard shape, so treat it as an option rather than the page's answer"
+  - "The page keeps the Javalin error body by writing an @ExceptionHandler; the video's ProblemDetail body (RFC 9457) is a different, standard shape; it is an option for other APIs, but not for this port, which must keep the Javalin body"
   - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read
 alternates:
   - title: Spring Boot REST API error handling with @ControllerAdvice explained (with diagrams) (LeepCast)
@@ -57,7 +57,7 @@ It matches part of objective o2. Watch it for the handler mechanism only (0:36 t
 
 - Spring Universe is a new third-party channel (about 21 subscribers, first videos in October 2026), not a first-party Spring source; it was published 2026-11-10 and had few views when checked.
 - Its description lists Spring Boot 4, Spring Framework 7 and Java 25 and says every line of output is real.
-- The page keeps the Javalin error body by writing an @ExceptionHandler; the video's ProblemDetail body (RFC 9457) is a different, standard shape, so treat it as an option rather than the page's answer.
+- The page keeps the Javalin error body by writing an @ExceptionHandler; the video's ProblemDetail body (RFC 9457) is a different, standard shape; it is an option for other APIs, but not for this port, which must keep the Javalin body.
 - Fit was judged from the chapter markers and the description; the video was not watched end to end and no transcript was read.
 
 ## Alternates

@@ -24,10 +24,10 @@ cautions:
 alternates:
   - title: "Database Migration with Flyway, SpringBoot and PostgreSQL | Clean Code | Geekific (Geekific)"
     url: https://www.youtube.com/watch?v=efree1FbtQA
-    reason: "4:33, 2024. From the YouTube search 'spring boot flyway migration tutorial' run 2026-12-01; a Spring Boot and PostgreSQL migration walkthrough; Spring Boot 3 era; screened by title and runtime only"
+    reason: "4:33, 2024. From the YouTube search 'spring boot flyway migration tutorial' run 2026-12-01; a Spring Boot and PostgreSQL migration walkthrough; Spring Boot 3 era; screened by title and runtime only; by its title, versioned migrations in a Spring Boot app (o1); if it predates Spring Boot 4, add spring-boot-starter-flyway as the page shows"
   - title: "DB migration and version control with Flyway | Springboot Example (LeetJourney)"
     url: https://www.youtube.com/watch?v=X6LzJg8P-qI
-    reason: "11:53, 2025. From the same search; screened by title and runtime only. No Spring Boot 4 Flyway walkthrough within the 14-minute budget was found"
+    reason: "11:53, 2025. From the same search; screened by title and runtime only; by its title, versioned migrations in a Spring Boot app (o1); if it predates Spring Boot 4, add spring-boot-starter-flyway as the page shows. No Spring Boot 4 Flyway walkthrough within the 14-minute budget was found"
 rejected:
   - title: "Spring Boot 4: Why Flyway Silently Never Runs (Dan Vega)"
     url: https://www.youtube.com/watch?v=G4oiGPFD5iU
@@ -69,8 +69,8 @@ It matches parts of objectives o1, o2 and o3.
 
 From the YouTube search "spring boot flyway migration tutorial", run on 2026-12-01. No Spring Boot 4 Flyway walkthrough within the 14-minute budget was found.
 
-- Geekific, "Database Migration with Flyway, SpringBoot and PostgreSQL | Clean Code | Geekific", https://www.youtube.com/watch?v=efree1FbtQA, 4:33 (273 s), 2024. A Spring Boot and PostgreSQL migration walkthrough from the Spring Boot 3 era; screened by title and runtime only.
-- LeetJourney, "DB migration and version control with Flyway | Springboot Example", https://www.youtube.com/watch?v=X6LzJg8P-qI, 11:53 (713 s), 2025. Screened by title and runtime only.
+- Geekific, "Database Migration with Flyway, SpringBoot and PostgreSQL | Clean Code | Geekific", https://www.youtube.com/watch?v=efree1FbtQA, 4:33 (273 s), 2024. A Spring Boot and PostgreSQL migration walkthrough from the Spring Boot 3 era; screened by title and runtime only; by its title, versioned migrations in a Spring Boot app (o1); if it predates Spring Boot 4, add spring-boot-starter-flyway as the page shows.
+- LeetJourney, "DB migration and version control with Flyway | Springboot Example", https://www.youtube.com/watch?v=X6LzJg8P-qI, 11:53 (713 s), 2025. Screened by title and runtime only; by its title, versioned migrations in a Spring Boot app (o1); if it predates Spring Boot 4, add spring-boot-starter-flyway as the page shows.
 
 ## Rejected
 
