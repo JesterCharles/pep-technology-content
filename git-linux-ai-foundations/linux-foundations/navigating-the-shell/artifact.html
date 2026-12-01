@@ -1057,8 +1057,9 @@ function runTerminal(box){
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */
 function restart(){var n=S.step,name=nameOf(n),sec=section(n);
-  /* A context step asks for nothing: Restart leaves it, its optional question and its completion as they are. */
-  if(kindOf(n)==='context'){var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
+  /* A context step asks for nothing: Restart clears only its optional guess; the step stays complete and Continue stays available. */
+  if(kindOf(n)==='context'){qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+    S.guessed=false;A[n-1].attempts=0;say('',n);render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
   A[n-1]=blank(n);delete S.done[name];delete S.settled[name];pageDone=false;$('complete-msg').textContent='';
   if(name==='warmup'){S.guessed=false;}
   qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
