@@ -73,7 +73,7 @@ Before the updated design is final, the approved layout is rendered once per lea
 | Language or engine | Review render | Fits the rules as written | Amendment |
 | --- | --- | --- | --- |
 | Shell (terminal simulator) | `git-linux-ai-foundations/linux-foundations/navigating-the-shell` (reference page) | Yes, approved as draft 10 | None |
-| Java (editor) | Java pilot | Pending | Pending |
+| Java (editor) | Java pilot (`java-foundations` running a first program) | No: starters did not say what to do, and the first program was missing `main` | Editor starters state the work as TODO comments matching the checklist ("use the TODO for comments for what they need to accomplish this will also aid them as they get to labs"); scaffolding fades from a full skeleton to a minimal shell plus TODOs; entry points such as Java `main` are taught before they are required. Contract §4, `DESIGN.md`, checklist D11, education critic. |
 | SQL (query editor) | Pending | Pending | Pending |
 | Python (editor) | Pending | Pending | Pending |
 | JavaScript (editor) | Pending | Pending | Pending |
