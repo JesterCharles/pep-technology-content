@@ -174,7 +174,7 @@ Report-reading activity on real pytest 9.1.1 output. The report's lines: a FAILU
 
 ### explore
 
-Authoring activity: complete test_seats.py with one plain assert, pytest.raises(ValueError), a @pytest.fixture and a @pytest.mark.parametrize decorator. Run checks only those structures in this scaffold; the terminal separately demonstrates real pytest output. Expected result: all four pytest techniques are reported found.
+Coding activity: complete test_seats.py with one plain assert, pytest.raises(ValueError), a @pytest.fixture and a @pytest.mark.parametrize decorator. Run checks only the structure of these parts; the terminal separately demonstrates real pytest output. Expected result: all four pytest techniques are reported found.
 
 ### mcq
 

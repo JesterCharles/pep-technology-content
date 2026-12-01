@@ -132,9 +132,9 @@ def reserve(n):
 
 ## Cheat sheet
 
-A newsroom editor sets one threshold each morning: only stories at least this important reach the front page. Reporters still write up the minor items, but those stay in the notebook unless the editor lowers the threshold. With no instruction at all, the house default is fairly high, so routine updates never make the paper while warnings and emergencies always do.
+A newsroom editor sets one threshold each morning: only stories at least this important reach the front page. Reporters still file the minor items, but the editor bins them unread unless the threshold is lowered. With no instruction at all, the house default is fairly high, so routine updates never make the paper while warnings and emergencies always do.
 
-A logging level is that threshold, set once where the program starts; messages below it are still written but are not shown.
+A logging level is that threshold, set once at startup; messages below it are dropped, not stored.
 
 Optional time: about 5 minutes, in addition to the time above
 
@@ -178,7 +178,7 @@ Logging activity. app.py calls logging.basicConfig(level=...), then inventory.lo
 
 ### explore
 
-Authoring activity: complete inventory.py. Keep the supplied OutOfStock class and module logger; raise OutOfStock with a message, catch it with except, add else and finally blocks, and log the handled exception with logger.exception. Run checks only these structures in this scaffold. Expected result: all exception-flow and logging requirements are reported found.
+Coding activity: complete inventory.py. Keep the supplied OutOfStock class and module logger; raise OutOfStock with a message, catch it with except, add else and finally blocks, and log the handled exception with logger.exception. Run checks only the structure of these parts. Expected result: all exception-flow and logging requirements are reported found.
 
 ### mcq
 

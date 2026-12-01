@@ -8,22 +8,25 @@
 
 ## Teaching
 
-### Activity 1 of 4: Start with a guess
+### Start with a guess
 
 Practice prediction, not scored. Java's `list.subList(1, 3)` takes positions 1 and 2. Guess what Python's slice gives before any rules are shown.
 
+### What success looks like
+
+In progress
+
+You chose a prediction and a confidence, then read why each option is right or wrong.
+
 ### Your task
+
+Guess what `nums[1:3]` prints before any slicing rules are shown.
 
 1. Where to look: The two lines of code just below.
 2. What to do or type: Under Prediction, pick the output you expect.
 3. What to expect: Pick Low, Medium or High confidence, then press Check my prediction.
-4. How to know it's done: Feedback explains every option and Next activity becomes available. A wrong guess is fine.
 
-### What success looks like
-
-You chose a prediction and a confidence, then read why each option is right or wrong.
-
-### Activity 2 of 4: start:stop:step
+### start:stop:step
 
 `s[start:stop]` takes items from `start` up to, but not including, `stop`. Leave one out to go from the beginning or to the end: `s[:3]`, `s[2:]`.
 
@@ -31,38 +34,43 @@ Negative numbers count from the end: `-1` is the last item, so `s[-2:]` is the l
 
 A third number is the step: `s[::2]` takes every second item, and a step of `-1` walks backwards, so `s[::-1]` is a reversed copy. Slicing works on strings and lists and returns a same-type sequence value. A list slice is a new list; for immutable sequences such as strings, do not rely on object identity either way. Ordinary out-of-range slice bounds do not raise `IndexError`.
 
-### Your task
+### On the job
 
-Build slices of `word = "python"` or `nums = [10, 20, 30, 40, 50]` until all three checks below are done. Examples use Python 3.10 or later.
+Decision: A slice, or a loop over index numbers?
 
-1. Where to look: Build a slice, below the positions table.
-2. What to do or type: Pick a sequence, a start, a stop and a step, then press Run slice. (none) leaves that part out.
-3. What to expect: The slice and its real Python result print under the button; the table marks the items taken.
-4. How to know it's done: All three checks below read done.
+Use it when: You need one stretch of a list or string by position, such as the last ten log lines or the first page of results.
+
+→ Choose something else when: You need the items that match a condition, not a position, such as every failed order; keep them with a comprehension, one expression that builds a new list from the items that pass a test (Activity 3).
+
+At work: Scripts that page through results or show the last few log lines use slices every day, and reviewers flag hand-written index loops that a slice would replace.
+
+In interviews: Expect quick questions such as “Reverse this string” or “What does `nums[-3:]` give?” Activity 2 practises both.
 
 ### What success looks like
+
+In progress
 
 - A negative start or stop that returns items
 - A step of 2
 - A full reversed copy
 
-### Activity 3 of 4: Loops that build collections become comprehensions
+### Your task
+
+Build slices of a word and a list until all three activity checks are done.
+
+Use `word = "python"` or `nums = [10, 20, 30, 40, 50]`. Examples use Python 3.10 or later.
+
+1. Where to look: Build a slice, below the positions table.
+2. What to do or type: Pick a sequence, a start, a stop and a step, then press Run slice. (none) leaves that part out.
+3. What to expect: The slice and its real Python result print under the button; the table marks the items taken.
+
+### Loops that build collections become comprehensions
 
 A loop that only fills a new list can be one expression: `big = [n * 10 for n in counts if n < 5]`. Read it as: the value to keep, then the `for`, then an optional `if` filter.
 
 Curly braces build a set, `rems = {n % 3 for n in counts}`, which drops duplicates. Curly braces with `key: value` build a dict: `squares = {n: n * n for n in counts}`. A `key: value` inside square brackets is a `SyntaxError`.
 
-### Where this fits
-
-Decision: You hold a small collection in memory, such as the prices in one shopping cart, and need a new list, set or dict from it. Comprehension or ordinary loop?
-
-Good fit: A comprehension, when each kept item gets one clear change and you want the whole new collection: discounted prices for a receipt, or the distinct tags on a page of posts.
-
-Choose something else when: each item triggers an action such as sending an email, needs several branches or its own error handling, or should stop early: write a `for` loop. For a huge or streaming source, consider a generator expression.
-
-### Your task
-
-This loop visits `prices`, keeps each price over 10, doubles it and appends it, building `[24, 24, 60]`. The repeated 24 stays because a list keeps duplicates.
+Your task works from this loop. It visits `prices`, keeps each price over 10, doubles it and appends it, building `[24, 24, 60]`. The repeated 24 stays because a list keeps duplicates.
 
 ```
 prices = [4, 12, 12, 30]
@@ -72,24 +80,49 @@ for p in prices:
         result.append(p * 2)
 ```
 
-1. Where to look: The comprehensions.py editor below. Each `___` is one whole comprehension, not one number or keyword.
-2. What to do or type: First, replace the placeholder in `result = ___` with one list comprehension that builds the loop's list.
-3. Second edit: replace the placeholder in `doubled = ___` with one set or dict comprehension of the doubled prices over 10, then press Run.
-4. What to expect: Problems points to any line to fix; Output compares each value with the loop's result.
-5. How to know it's done: Both checks below read done. Two runs that still differ settle the activity without penalty.
+### On the job
+
+Decision: Comprehension or ordinary loop?
+
+Use it when: You build one new list, set or dict from a small collection already in memory, and each kept item gets one clear change, such as discounted prices for a receipt.
+
+→ Choose something else when: Each item triggers an action such as sending an email, needs its own error handling, or should stop early; write an ordinary `for` loop instead. For a huge or streaming source, use a generator expression, which produces values one at a time.
+
+At work: Reviewers often suggest turning a short append-in-a-loop into a comprehension, and turning a long, nested comprehension back into a loop so it is easier to read.
+
+In interviews: Expect “Rewrite this loop as a list comprehension” and “When would you not use one?” Activities 3 and 4 practise both.
 
 ### What success looks like
+
+In progress
 
 - `result`: a list comprehension equal to the loop's `[24, 24, 60]`
 - `doubled`: a set or dict comprehension giving `{24, 60}` or `{12: 24, 30: 60}`
 
-### Activity 4 of 4: Comprehension or loop?
+### Your task
+
+Rewrite the price loop from the lesson as one list comprehension, then as a set or dict comprehension.
+
+1. Where to look: The comprehensions.py editor below. Each `___` is one whole comprehension, not one number or keyword.
+2. What to do or type: First, replace the placeholder in `result = ___` with one list comprehension that builds the loop's list.
+3. Second edit: replace the placeholder in `doubled = ___` with one set or dict comprehension of the doubled prices over 10, then press Run.
+4. What to expect: Problems points to any line to fix; Output compares each value with the loop's result.
+
+### Comprehension or loop?
 
 Use a comprehension when the point is the new collection it builds and it stays readable as one expression.
 
 Use an ordinary `for` loop when the point is an action: printing, writing a file, sending a request, appending to some other list. `[print(n) for n in names]` works, but it builds a throw-away list of `None` values and hides the real intent. A loop also suits logic that needs several statements, `try`/`except` or `break`.
 
+### What success looks like
+
+In progress
+
+You chose the line that runs only for its side effect and can say why a loop states that intent better.
+
 ### Your task
+
+A teammate's pull request uses comprehensions. Find the line that should be an ordinary loop.
 
 Which line is a poor use of a comprehension?
 
@@ -98,11 +131,6 @@ Same idea, new form: you must send a reminder to every user and you do not need 
 1. Where to look: The four lines of code in the options below.
 2. What to do or type: Pick one answer, pick your confidence, then press Check answer.
 3. What to expect: Feedback explains every option. After a wrong first answer, a second question appears with Check second try.
-4. How to know it's done: Feedback appears and the recap opens below the activities.
-
-### What success looks like
-
-You chose the line that runs only for its side effect and can say why a loop states that intent better.
 
 ## Model
 

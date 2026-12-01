@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-kite (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "a3dd7c09ce2baa412922235afdf8af9b019d262f4321b3d76c0a04b8c3e0eccb",
+  "artifactHashes": {
+    "artifact.html": "a3dd7c09ce2baa412922235afdf8af9b019d262f4321b3d76c0a04b8c3e0eccb",
+    "artifact.md": "4f8a5de79240e7fce18e2d255abc87497daa45bcbbf01ceff26456ffe65ea2fe",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-MOD-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "TOPIC.run (Activity 2 practice terminal) fallback branches"
+      },
+      "claim": "E7; html-artifact-contract.md §5 (no invented output; Good-enough rules 1 and 2); workflow.md §2.3 (correct code given a false reason is at least high). Common spacing and path forms of the taught commands get a false reason. Run against the page's own TOPIC.run. `python -m pip freeze>requirements.txt` and `python -m pip freeze >requirements.txt` are the taught record command with different redirect spacing. Both get 'python: not available in this practice terminal', which says the interpreter is missing, though it is active and working. `python3 -m venv .venv/` (trailing slash, as shell tab completion writes it) gets 'python3: not available in this practice terminal'. `python -m pip install -r ./requirements.txt` gets 'Installing other packages is not available', but it is the same file. The terminal also answers some other valid commands wrongly. `.venv/bin/python -m pip --version` and `.venv/bin/python -m pip install -r requirements.txt` use a venv without activating it, which is valid. The page's own Activity 3 and GIFT feedback name `.venv/bin/python`, yet both commands get '.venv/bin/python: not available in this practice terminal'. `python3 -m venv venv` and `python -m pip freeze >requirements.txt` get 'python3: not available in this practice terminal' (or 'python: ...'), which suggests the interpreter itself is missing. `ls .venv` prints the project folder's listing. All of these were reproduced in headless Chromium on the current bytes. The steps give the exact commands, and the terminal counts attempts but sets no limit on them, so nothing is blocked; the recommended sequence completes all five checks. E7 variant record. Pass: `source .venv/bin/activate` and `. .venv/bin/activate`; `python -m pip install -r requirements.txt` and `python3 -m pip install -r requirements.txt` once active; `python -m pip --version` and `-V`; `python -m pip freeze > requirements.txt`. Honest unsupported or redirect nudge: bare `pip ...`. Core misconception (installing outside the venv) fails as it should: before activation, `python3 -m pip install -r requirements.txt` gives error: externally-managed-environment, and `python ...` gives bash: python: command not found. Activity 3 uses buttons only, so E7 does not apply there. Bare `pip` already gets a good nudge.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/library/venv.html",
+          "section": "How venvs work: \"You don’t specifically need to activate a virtual environment, as you can just specify the full path to that environment’s Python interpreter when invoking Python.\"",
+          "retrievedAt": "2026-11-30T14:46:03Z",
+          "textSha256": "a5dacaf5b5ae1e74b2a102d630bf40a47c88244aa9ff79ea17c4b699048bde00"
+        }
+      ],
+      "recommendation": "Normalise before matching: collapse spaces around `>`, strip a trailing `/` from `.venv/` and a leading `./` from file names, so the common forms of the taught commands pass. For any other unmatched python or python3 command, say that this form is not supported here and name the supported one, instead of 'python3: not available'. Treat `.venv/bin/python` (once .venv exists) as the venv's Python, or nudge 'activate .venv, then use python'. Make `ls` with an argument other than -a say it is unsupported.",
+      "reviewedSha256": "a3dd7c09ce2baa412922235afdf8af9b019d262f4321b3d76c0a04b8c3e0eccb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-modules-imports-and-virtual-environments",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "a3dd7c09ce2baa412922235afdf8af9b019d262f4321b3d76c0a04b8c3e0eccb",
+        "note": "Every activity's Your task now opens with a .pep-task-lead line and a numbered ol.steps list (Where to look / What to do or type / What to expect). Under the C2 path anatomy, completion is the reading column's activity-checks block, which F4 says must not be repeated in the task. Checked on the current bytes for all four activities."
+      }
+    ]
+  }
+}

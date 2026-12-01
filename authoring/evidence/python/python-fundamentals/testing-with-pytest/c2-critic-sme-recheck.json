@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-critic-tern (independent sme critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/testing-with-pytest/artifact.html",
+  "reviewedSha256": "7ddc5fceb088ec7483a8486955aa85dfe0cedf1eef8f7b237b5a86bcbad8321b",
+  "artifactHashes": {
+    "artifact.html": "7ddc5fceb088ec7483a8486955aa85dfe0cedf1eef8f7b237b5a86bcbad8321b",
+    "artifact.md": "74c41554c2a6269f44531d2f691bac5641a0b6991549293bc14d925e27c55262",
+    "artifact.gift": "80a36fd55201811262ba9bd2a8e41358a6733e075575e273532ee2d3e37a8223"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-PYT-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "inline script validate(): line-count check `lines.length!==shape.length`, scan() one entry per physical line; SHAPES.pytest parametrize rule; editor #pted"
+      },
+      "claim": "Standing rule 2 / E5: a parametrize decorator split across lines is valid Python (implicit line joining inside brackets) and a common formatter layout, but the scaffold rejects it. Examples: `@pytest.mark.parametrize(\"taken, left\", [` / `    (3, 7),` / `    (10, 0),` / `])`, or a layout with the names and the list on their own lines. scan() records each physical line as its own statement, so the line count no longer matches the shape. The learner sees \"Ln 17 Still needed Keep the supplied pytest scaffold and complete only its named structures.\" That points at the def line below the decorator, not the decorator, and implies they changed the scaffold. A learner adding a third case (as the optional challenge asks) is the likeliest to wrap the list. Single-line forms pass, including tuple or list argnames, \"taken,left\" without the space, @pytest.fixture(), reversed assert operands and an assert message. Core misconceptions are caught: assertEquals, return instead of assert, pytest.raises(TypeError) and parametrize names that do not match the parameters are rejected. The terminal and report text cannot be re-run here because pytest is not installed on this machine; I checked them against the pytest docs only.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html#implicit-line-joining",
+          "section": "2.1.6 Implicit line joining",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "88fa41663dda35189ca32cc30e07428be33309d113525a886f1a53623b3a0b1d"
+        },
+        {
+          "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+          "section": "@pytest.mark.parametrize: parametrizing test functions",
+          "retrievedAt": "2026-11-30T14:48:31Z",
+          "textSha256": "9edc4f312462a53091035ab16052e7cbfd263d0e13cd43b94bb9f1eb582fc972"
+        }
+      ],
+      "recommendation": "In scan(), join physical lines while the bracket stack is non-empty, so a bracketed statement becomes one logical line at its first line's number and indent. That also covers multi-line calls on the other two pages. If that is too much, give a nudge: \"Write the parametrize decorator on one line in this practice editor.\"",
+      "reviewedSha256": "7ddc5fceb088ec7483a8486955aa85dfe0cedf1eef8f7b237b5a86bcbad8321b"
+    },
+    {
+      "id": "C2-SME-PYT-02",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "selector": "inline script TOPIC.run: echo $? branch and the non-pytest branches (ls, cat, pwd, clear, unsupported forms)"
+      },
+      "claim": "Simulator fidelity: only the pytest branches set the status, so `echo $?` after another command repeats the last pytest status. Running `python -m pytest -q` (status 1), then `ls`, then `echo $?` prints 1, but bash prints 0 because ls succeeded. The page teaches reading pytest's status (0 only when all passed, 1 when tests failed) and lists echo $? as supported, so a stale 1 after ls can make a learner think ls or the folder failed.",
+      "evidence": [
+        {
+          "url": "https://docs.pytest.org/en/stable/reference/exit-codes.html",
+          "section": "Exit codes: Exit code 0",
+          "retrievedAt": "2026-11-30T14:49:34Z",
+          "textSha256": "38f5039b28679a5b7e586ce03cf46575ae02797777375fe90daf56efa5502719"
+        },
+        {
+          "url": "https://docs.pytest.org/en/stable/reference/exit-codes.html",
+          "section": "Exit codes: Exit code 1",
+          "retrievedAt": "2026-11-30T14:49:34Z",
+          "textSha256": "1d12893d117ce2e98fb058f1219e1a6b04e4cc1c44337b730fa0587f94722065"
+        }
+      ],
+      "recommendation": "Set t.st=0 after ls, cat, pwd and clear succeed, and set a non-zero status after an unsupported or errored command, as the script-files page already does for its own commands.",
+      "reviewedSha256": "7ddc5fceb088ec7483a8486955aa85dfe0cedf1eef8f7b237b5a86bcbad8321b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/testing-with-pytest/critic-sme.json",
+    "items": [
+      {
+        "findingId": "pyf-sme-steps-testing-with-pytest",
+        "status": "resolved",
+        "file": "python/python-fundamentals/testing-with-pytest/artifact.html",
+        "reviewedSha256": "7ddc5fceb088ec7483a8486955aa85dfe0cedf1eef8f7b237b5a86bcbad8321b",
+        "note": "Current bytes: every activity's Your task opens with a .pep-task-lead line and a numbered <ol class=\"steps\"> carrying Where to look / What to do or type / What to expect labels (Activity 4 adds \"If you get stuck\"); the completion criterion is the data-pep-activity-checks block at the end of the reading column, which the current contract uses instead of a fourth \"How to know done\" label (c2-sweep-checklist F4 forbids duplicating it; DESIGN.md Path anatomy \"Activity checks as a tracker\"). The four-label demand is no longer in DESIGN.md or html-artifact-contract.md, so the observable completion path the finding asked for is present."
+      }
+    ]
+  }
+}

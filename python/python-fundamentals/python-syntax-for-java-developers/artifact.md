@@ -4,7 +4,7 @@
 
 - Rewrite a short Java method body that uses variables, if/elif/else and for and while loops as Python, using indentation instead of braces and no type declarations
 - Predict the output of short Python snippets that depend on dynamic typing, truthiness and true division (/) versus floor division (//)
-- Compare values with == and test for None with \`is None\`, and explain how this differs from Java's equals(), == and null
+- Compare values with == and test for None with is None, and explain how this differs from Java's equals(), == and null
 
 ## Teaching
 
@@ -18,7 +18,7 @@ Python drops braces, semicolons and type declarations. Assignment is just `steps
 
 A colon ends each `if`, `elif`, `else`, `for` and `while` line, and the indented lines under it are the block (four spaces by convention). `else if` is spelled `elif`.
 
-There is no `++`: write `steps += 1`. `&&`, `||` and `!` become `and`, `or` and `not`.
+There is no `++`: write `steps += 1`. Java's `/` on two ints drops the fraction. In Python `/` always gives a float; for non-negative numbers, `//` drops the fraction as Java does. `&&`, `||` and `!` become `and`, `or` and `not`.
 
 A for-each loop reads `for s in scores:`, and `for i in range(n):` counts 0 up to n - 1.
 
@@ -36,7 +36,7 @@ In `if` and `while`, zero and empty values count as false: `0`, `0.0`, `""`, `[]
 
 `is` asks whether two names point to the very same object, like Java's `==` on references.
 
-`None` plays the role of `null`. There is only one `None` object, so test it with `x is None` or `x is not None`. Do not use `is` to compare strings or numbers: Python warns, and the answer depends on how objects happen to be stored, not on their values.
+`None` plays the role of `null`. There is only one `None` object, so test it with `x is None` or `x is not None`. Do not use `is` to compare strings or numbers: the answer depends on how objects happen to be stored, not on their values, and Python warns when one side is a literal such as `"admin"`.
 
 ## Model
 
@@ -146,7 +146,7 @@ Editor activity in a lesson simulator (it checks and runs only this exercise; it
 
 ### explore
 
-For-loop translation activity: translate Java for (int i = 0; i < 5; i++) { total += i; } as a Python for statement using range(5), a colon and an indented total += i body. Expected: the bounded check reports all three structures found; it does not run arbitrary Python.
+For-loop translation activity: translate Java for (int i = 0; i < 5; i++) { total += i; } as a Python for statement using range(5), a colon and an indented total += i body. Expected: with total starting at 0, the loop ends with total = 10, as the Java does.
 
 ### explore
 

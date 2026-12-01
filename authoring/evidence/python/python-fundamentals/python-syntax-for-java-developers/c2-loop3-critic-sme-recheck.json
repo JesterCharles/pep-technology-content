@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "kestrel-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+  "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+  "artifactHashes": {
+    "artifact.html": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+    "artifact.md": "52c965658853e9cec229abc68a7ce38c3942a2396ef674fb29215a74d1c505e9",
+    "artifact.gift": "665b6eaf4dfde4127a31530ed47b4b10e98d5354ae935c5c3331259c4fa7c6e6"
+  },
+  "findings": [
+    {
+      "id": "C2L3-SME-SYN-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "TOPIC.act for-run: forCheck (first-line for regex, trailing-line scope loop, and the final body fallback \"In the body, add the loop variable ...\")"
+      },
+      "claim": "html-artifact-contract §5 rules 1-2 and workflow §2.3 (correct code given a failure verdict or a false reason is at least high). Pre-existing residue, not introduced by loop 3: these branches are unchanged by 85cec237. Correct Python that CPython 3.14.0 runs to total = 10 (with total = 0 in scope) still gets an error-styled \"Not yet\" verdict from the loop check. (1) An initialisation line above the loop, \"total = 0\\nfor i in range(5):\\n    total += i\", gets \"Not yet (line 1): Start the first line with for, a loop variable, in and range(...), as in for s in scores: from Activity 2.\" The program is correct and complete. The pass message itself says \"With total starting at 0\", so a Java developer who knows Python needs total defined may add this line. Of the residual forms, this one is the most plausible. (2) Equivalent bodies that the anchored body regex cannot recognise get a false reason: \"total += int(i)\" and \"total += i + 0\" each get \"Not yet (line 2): In the body, add the loop variable i to total, as total += i does in the Java.\", although the body does add i to total. These two are uncommon, and §5 rule 2 allows reporting them as unsupported, but not giving them a false reason. (3) For \"for i in range(5):\\n    total += i\\nprint(total)\" the reason is true (\"Not yet (line 3): Only the loop is needed here; the line after the body is not indented, so it is outside the loop.\"). The code is correct, though, and only goes beyond the editor's scope, so §5 rule 2 calls for the \"Not supported\" label, not \"Not yet\". The harm is small, because the starter text supplies line 1 and the common forms pass. The rating follows the §2.3 floor that the loop-1 and loop-2 reconciliations applied.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/simple_stmts.html",
+          "section": "7.2.1 Augmented assignment statements",
+          "retrievedAt": "2026-11-30T19:56:54Z",
+          "textSha256": "cc4e7a47dec0e17381ee12df84fbd86417eb2fa2f96fbafc09591bd3937cf4bc"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements (suite definition)",
+          "retrievedAt": "2026-11-30T19:56:54Z",
+          "textSha256": "231e18f8190579aaabc00edccdcb81cb5100fb578b23f516e7d779c14188c73a"
+        }
+      ],
+      "recommendation": "Keep \"Not yet\" only for inputs the check can show are wrong. Report other correct-looking input as \"Not supported\" (r.limit), as loop 3 already does for \";\" bodies. (a) Before matching the for line, skip leading lines that match /^total\\s*=\\s*-?\\d+$/. Alternatively, when a later line matches the for header, return limit \"This practice editor reads only the loop; start with the for line.\" (b) In the body fallback, when no body line passes acc but one assigns to total (/^total\\s*(\\+=|=)/) and mentions the loop variable as a word, return limit \"This practice editor cannot check this form of the body; write total += '+v+'\". Keep \"Not yet\" for bodies that do not assign total, such as \"total + i\" or \"print(i)\". (c) Optionally, in the trailing-line loop, report \"Not supported\" when the body already passes acc. Keep \"Not yet\" when the accumulation is the unindented line, because that is the outside-the-loop misconception. After the fix, the three inputs above and the 18 must-pass forms in this recheck must pass or get \"Not supported\". These must still fail: range(1, 5), range(6), a missing colon, an unindented body and the pasted Java header.",
+      "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/python-syntax-for-java-developers/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L1-SME-SYN-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+        "note": "Resolved on the current bytes. Method: headless Chromium via Playwright from the worktree node_modules (Node 22), file:// URL of the HEAD 85cec237 bytes, 570 px viewport, a fresh browser context per input; no page errors or console errors on any run. Each input was entered in the real #for-code textarea, [data-act=\"for-run\"] was clicked, and the result was read from #out-for. CPython 3.14.0 (C:\\Python314\\python.exe -I, exec with total = 0) gives total = 10 for every must-pass input. Must pass, now passing (\"Loop header and indented body found ... total = 10\"): \"total += i ;\", \"total = total + i ;\", \"total += (i)\", \"total = (total + i)\", \"total = ((total) + (i))\", \"total += ( i ) ;\", \"total = (total) + (i);\", \"(total) += i\", the one-line \"for i in range(5): total += i ;\" and \"for i in range(5): total += i;\", and \"total += i;\". The earlier must-pass set also still passes: range(5); range(0, 5) with total = total + i; range(0, 5, 1); the one-line for n in range(5): total += n; a tab body with total = i + total; a two-space body; total+=i; a trailing comment; and print(i) on its own line before total += i. Must fail, still failing with true reasons. range(1, 5) gets \"Not yet: your loop counts 1, 2, 3, 4; the Java counts 0, 1, 2, 3, 4.\" CPython also gives total 10 for it, so the sequence probe is what catches it. range(6) gets \"counts 0, ..., 5\" and range(1, 6) gets \"counts 1, ..., 5\". A missing colon gets \"End the for line with a colon.\", an unindented body gets \"Indent the body under the for line ...\", and the pasted Java header gets \"Start the first line with for ...\". \"total + i\" and a body of only print(i) get the body reason, and the placeholders get \"Replace both ___ placeholders first.\". Regression check: the only change to the acc test is norm(). It strips \\s*;\\s*$ instead of ;\\s*$ and removes parentheses that are not preceded by a word character and hold only [\\w\\s+]. Every input that passed acc before still passes, and no failure verdict moved. New known limits from the paren strip (§5 rule 4, low at most, not a finding): \"total (+)= i\", \"total += ()i\" and \"total = (total +) i\" are SyntaxErrors in CPython but now pass. They are outside the core misconception (range bounds, colon, indentation), which is still caught. The residual correct forms that still get \"Not yet\" predate loop 3 and are filed once as C2L3-SME-SYN-01."
+      },
+      {
+        "findingId": "C2L2-SME-SYN-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+        "note": "Resolved on the current bytes. The recorded fix is in place (forCheck, artifact.html line 1191). Method: headless Chromium via Playwright from the worktree node_modules (Node 22), file:// URL of the HEAD 85cec237 bytes, 570 px viewport, a fresh browser context per input; no page errors or console errors on any run. Several-statement bodies are now reported honestly as unsupported, without a failure verdict. Each gets the non-error line \"Not supported (line N): This practice editor reads one statement per line, so it cannot check a body with several ; statements. Put total += i on its own line.\": one-line \"for i in range(5): total += i; print(i)\" (line 1), one-line \"for i in range(5): print(i); total += i\" (line 1), \"total += i; print(i)\" on line 2 (line 2), and \"print(i); total += i\" on line 2 (line 2). CPython 3.14.0 runs all four to total = 10, and the language reference suite definition allows several semicolon-separated simple statements. The space-before-; residue passes (see C2L1-SME-SYN-01). The optional cosmetic fix landed: a one-line suite now reports line 1. The limit branch calls api.hit(null, msg) (artifact.html line 1198). hit() at line 1275 sets a goal only when k is truthy, so an unsupported report awards no credit and does not complete the activity. I confirmed that by reading the code, not in the UI: my harness ran the control while Activity 1 was current, so the Activity 3 goal list was not rendered. The core misconception still fails, as listed under C2L1-SME-SYN-01. Known limit (§5 rule 4, not a finding): the Java residue bodies \"total += i; }\" and \"total += i; i++\" are CPython SyntaxErrors. Before loop 3 they got \"Not yet\"; they now get the \"Not supported\" line, so they are neither passed nor failed. The pasted Java header still fails at line 1."
+      },
+      {
+        "findingId": "C2-SME-SYN-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+        "note": "Still resolved on the current bytes. The loop-3 diff (HEAD~1..HEAD) changes only forCheck and the out-for rendering, both JavaScript. Every form the finding named passes through the real control (method as in C2L1-SME-SYN-01): range(0, 5); range(0, 5, 1); the body total = total + i; the trailing comment \"total += i  # add\"; a two-space indented body; and the one-line for i in range(5): total += i. CPython 3.14.0 gives total 10 for each. The sequence probe still rejects range(1, 5), range(6) and range(1, 6) and reports the true counted sequence."
+      },
+      {
+        "findingId": "pyf-sme-nojs-001",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+        "note": "Still resolved on the current bytes (the loop-3 diff is JavaScript-only). In a Chromium context with javaScriptEnabled=false (file://, 570 px), all four [data-pep-activity] sections are visible. The single noscript[data-pep-no-js] in the Activity 2 editor renders visible (711 characters). It restates the task, the half-translated describe.py starter, the supported subset and the way to compare (\"run your version in any Python 3.10 or later interpreter ... describe(1) is 'tiny', describe(10) is 'small', and describe(100) is 'large'\"). Those expected values are true for the floor-division translation, and the text reveals no graded answer."
+      },
+      {
+        "findingId": "pyf-sme-steps-python-syntax-for-java-developers",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "c322892f6ce5ef7dd9b5f8a1b75ebfb7ea8cc902aad982cb544997e159f4ef96",
+        "note": "Still resolved on the current bytes (the loop-3 diff is JavaScript-only). Each of the four activities has a [data-pep-task] \"Your task\" with a .pep-task-lead line and an ol.steps labelled Where to look / What to do or type / What to expect (Activity 2 adds If you get stuck). A [data-pep-activity-checks] block follows; under the current path-anatomy contract it is the completion criterion. All four sections and their checks are visible without JavaScript."
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-rechecker-shearwater (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+  "reviewedSha256": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a",
+  "reviewedCommit": "829dc33ec473d9b7f79cdcd0de9d24b490195abd",
+  "artifactHashes": {
+    "artifact.html": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a",
+    "artifact.md": "52c965658853e9cec229abc68a7ce38c3942a2396ef674fb29215a74d1c505e9",
+    "artifact.gift": "665b6eaf4dfde4127a31530ed47b4b10e98d5354ae935c5c3331259c4fa7c6e6",
+    "video-artifact.md": "be04ad857afe52c9b3e79ae66b98d556c39aaac31d378bc5d5410928175350a9"
+  },
+  "findings": [
+    {
+      "id": "C2L2-SME-SYN-01",
+      "severity": "low",
+      "location": {
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "selector": "TOPIC.act 'for-run' forCheck: body.some(function(b){return acc.test(b.trim().replace(/;\\s*$/,''));})"
+      },
+      "claim": "html-artifact-contract §5 rule 2: an uncommon correct form is reported as unsupported, not given a false reason. These are residuals of the loop-2 fix for C2L1-SME-SYN-01; loop 2 did not introduce them, and the pre-loop check rejected both too. Each was checked on a fresh page in headless Chromium.\n(1) The fix strips ';' and the spaces after it, but not a space before it. 'for i in range(5):\\n    total += i ;' gets 'Not yet (line 2): In the body, add the loop variable i to total, as total += i does in the Java.'\n(2) A one-line suite with a second statement, 'for i in range(5): total += i; print(i)', gets the same reason, reported at 'line 2' of a one-line answer. The body test matches the whole suite text, not each ';'-separated statement.\nBoth reasons are false: CPython 3.14.0 runs each form and leaves total = 10, and the stmt_list grammar allows several ';'-separated statements and a trailing ';'.\nSeverity: rated low under the brief's standing rule 2 (high when a learner following the teaching would plausibly write it). Java style never puts a space before ';', and the task asks only for the loop. The common forms 'total += i;' and the one-line 'for i in range(5): total += i;' pass. Note for the reconciler: a strict reading of workflow §2.3 line 38 (correct code given a false reason is at least high) would rate this high. I depart from it because the brief's standing rules override checklist pressure, and both forms are uncommon. Loop 1 applied the floor to the uncommon absolute activate paths (C2L1-SME-MOD-01, high); the reconciler should pick one reading for both topics.",
+      "evidence": [
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements, stmt_list grammar",
+          "retrievedAt": "2026-11-30T15:59:23.000Z",
+          "quotedText": "stmt_list: simple_stmt (\";\" simple_stmt)* [\";\"]",
+          "textSha256": "8cf6d13c5f123c82d3770cb60c4761b6f1bedde38da94e85fc1a3de46cee0dff"
+        },
+        {
+          "url": "https://docs.python.org/3/reference/compound_stmts.html",
+          "section": "8. Compound statements, introduction",
+          "retrievedAt": "2026-11-30T15:59:23.000Z",
+          "quotedText": "A suite can be one or more semicolon-separated simple statements on the same line as the header, following the header’s colon, or it can be one or more indented statements on subsequent lines.",
+          "textSha256": "45853be4f5b4380c16d2921a6dbccab4becd3d6b113cb678fa574f04bdbf234b"
+        }
+      ],
+      "recommendation": "Change the strip to .replace(/\\s*;\\s*$/,''), and test each ';'-separated statement of the body (b.split(';')) with acc. Add 'total += i ;' and 'for i in range(5): total += i; print(i)' to the must-pass variants. Alternatively, answer any body that contains ';' and fails acc with the honest unsupported line.",
+      "reviewedSha256": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/python-syntax-for-java-developers/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-SYN-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a",
+        "note": "The for-run check now builds the counted sequence and passes only when it equals 0, 1, 2, 3, 4. Through the page's own TOPIC.act('for-run') in headless Chromium: range(1, 5) now gets 'Not yet: your loop counts 1, 2, 3, 4; the Java counts 0, 1, 2, 3, 4.', range(10, 11) gets 'counts 10', range(6) 'counts 0, 1, 2, 3, 4, 5', range(0, 4) 'counts 0, 1, 2, 3', range(0) 'counts nothing', range(100) 'counts 0, 1, 2, 3, 4, 5, 6, 7, ...'. On a fresh page, range(1, 5), range(10, 11) and range(4, -1, -1) each leave the 'for' check 'open' (the code calls api.hit(null, ...)). CPython 3.14.0 agrees with every listed sequence (list(range(1, 5)) == [1, 2, 3, 4], list(range(10, 11)) == [10]). Still passing: range(5), range(0, 5), range(0, 5, 1), 'range(5) :', a tab body, a renamed variable (n), 'total = total + i'. range(4, -1, -1) now fails with the true 'your loop counts 4, 3, 2, 1, 0; the Java counts 0, 1, 2, 3, 4' (same total, different order from the Java; acceptable). The feedback hint for a wrong start ('Python stops before the stop value') is generic but true, and the output line names the actual difference."
+      },
+      {
+        "findingId": "C2L1-SME-SYN-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a",
+        "note": "The body test now strips one trailing ';' before matching. In headless Chromium: 'for i in range(5):\\n    total += i;', the one-line 'for i in range(5): total += i;', 'total += i;   ', 'total += i;  # add' and 'total = total + i;' all pass with 'Your Python loop counts the same numbers as the Java and builds the same total.'; CPython 3.14.0 runs each and leaves total = 10. Must-fail still fails with true reasons: missing colon, unindented body, the pasted Java header. 'total += i;;' is rejected and CPython also rejects it (SyntaxError). Ruled resolved because both inputs the finding named now pass. Two residual semicolon forms still get the false body reason: 'total += i ;' (space before ';') and the one-line 'total += i; print(i)'. Both are filed as the new low C2L2-SME-SYN-01, with the severity reasoning stated there."
+      },
+      {
+        "findingId": "C2L1-SME-SYN-02",
+        "status": "resolved",
+        "file": "python/python-fundamentals/python-syntax-for-java-developers/artifact.html",
+        "reviewedSha256": "3e514b8a841b3f2f37627f6e588b3776e61d4f01f8d131652baadc37fffd614a",
+        "note": "#activity-2 [data-pep-teaching] paragraph 3 (HTML line 549) and artifact.md line 21 now read: \"Java's / on two ints drops the fraction. In Python / always gives a float; for non-negative numbers, // drops the fraction as Java does.\" That is true and bounded. CPython 3.14.0 gives 7 // 2 == 3, -7 // 2 == -4 and int(-7 / 2) == -3. No other companion carries the old 'use // for that' wording."
+      }
+    ]
+  }
+}

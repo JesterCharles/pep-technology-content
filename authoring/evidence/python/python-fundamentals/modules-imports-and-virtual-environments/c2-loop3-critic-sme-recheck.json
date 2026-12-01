@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "kestrel-rechecker (independent technology SME critic, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+  "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+  "artifactHashes": {
+    "artifact.html": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+    "artifact.md": "1fbf45b6e95cca967bc656e7eb186beb316baad1c6eae2687a7e9bc5af93e8ac",
+    "artifact.gift": "e10033d9c26e1ed6db0ef24abcd8e3f6b2ad5def86be9852c7b906f4aa99fc01"
+  },
+  "findings": [
+    {
+      "id": "C2L3-SME-MOD-01",
+      "severity": "high",
+      "location": {
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "selector": "TOPIC.run fallback branch: else if((cmd==='source'||cmd==='.')&&/\\/bin\\/activate$/.test(rest)&&rest.indexOf('$')<0) (artifact.html line 764)"
+      },
+      "claim": "html-artifact-contract §5 (\"no invented error ... for code the real tool accepts\"; rule 2) and workflow §2.3 (a failure verdict or false reason on correct input is at least high). Pre-existing residue of the same root cause as C2L1-SME-MOD-01 and C2L2-SME-MOD-01, not introduced by loop 3. The fallback still invents a bash error for any literal activate path that is not one of the normalised spellings. After \"python3 -m venv .venv\" (prompt folder /home/sam/shop), \"source ../shop/.venv/bin/activate\", \"source .venv/./bin/activate\" and \"source .venv//bin/activate\" each print \"bash: <path>: No such file or directory\". Each gets the feedback \"Your environment folder is .venv: activate it with source .venv/bin/activate\", and the environment stays inactive. Real bash 5.3.15 activates all three, because they name the same file: dot-dot is the parent directory, and repeated slashes count as one. Plausibility is low; none of these is a taught or tab-completed form. The rating follows the §2.3 floor that the loop-1 and loop-2 reconciliations applied to this branch.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html",
+          "section": "4.1 Bourne Shell Builtins: . (source)",
+          "retrievedAt": "2026-11-30T19:56:34Z",
+          "textSha256": "5262d1840868764f795ba0717134421b6cd7b281b3ad63d3c37ec092784a969d"
+        },
+        {
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html",
+          "section": "4.16 Pathname Resolution (dot-dot)",
+          "retrievedAt": "2026-11-30T19:56:54Z",
+          "textSha256": "b2c55fa4b23457008cb2b825d46e6767bffaf81434587a0a5f962e55261c709d"
+        },
+        {
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html",
+          "section": "3.254 Pathname (multiple successive slashes)",
+          "retrievedAt": "2026-11-30T19:56:34Z",
+          "textSha256": "737778e64a545059f3272f7c39e633ee21e663e6d212f85c0f5ab2299a386ebf"
+        }
+      ],
+      "recommendation": "Smallest fix: narrow the fallback's fabricated error to plain literal paths, as loop 3 did for \"$\". Add &&!/(^|\\/)\\.\\.?\\/|\\/\\//.test(rest) to the condition, so that paths with \"..\", \".\" or empty segments fall through to the honest final branch (\"source: not available in this practice terminal\" / \"Not available in this practice terminal; nothing changed.\"). A fuller fix normalises those segments against /home/sam/shop first and activates. Must still activate: source .venv/bin/activate, . .venv/bin/activate, source ./.venv/bin/activate, source /home/sam/shop/.venv/bin/activate and source ~/shop/.venv/bin/activate. Must still get the true bash error: source venv/bin/activate and source /home/sam/other/.venv/bin/activate. Before the venv exists, the activate command must still get \"Create the environment first.\"",
+      "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/python-fundamentals/modules-imports-and-virtual-environments/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2L2-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+        "note": "Resolved on the current bytes. The recorded fix is in place: the fallback condition now includes &&rest.indexOf('$')<0. Method: headless Chromium via Playwright from the worktree node_modules (Node 22), file:// URL of the HEAD 85cec237 bytes, 570 px viewport, a fresh browser context per input; no page errors or console errors on any run. Each run answered the first prediction (the first input[name=predict] radio, the first input[name=pconf], #predict-check, #next), then typed each command into #cmd-2 and pressed Enter. I read the new #log-2 lines and the visible [data-region=\"current-feedback\"] text. Real bash semantics: GNU bash 5.3.15 (Git Bash) against a scratch shop/.venv/bin/activate that sets a marker variable, with HOME pointed at the scratch parent. After python3 -m venv .venv, these commands no longer print an invented error: \"source $PWD/.venv/bin/activate\", \"source $HOME/shop/.venv/bin/activate\", \"source ${PWD}/.venv/bin/activate\" and \". $PWD/.venv/bin/activate\". Each gets the honest \"source: not available in this practice terminal\" (\".: ...\" for the dot form) with \"Not available in this practice terminal; nothing changed.\". The environment stays inactive, and a following python -m pip --version truthfully reports \"bash: python: command not found\". The quoted \"$HOME/...\" form, and $PWD typed before the venv exists, get the same honest line. Real bash expands each form and activates (the bash manual puts parameter and variable expansion in its order of expansions before the command runs), so \"not available\" is the correct §5 rule 2 unsupported report, not a failure. Must pass, still activating, with python -m pip --version then showing /home/sam/shop/.venv/...: source .venv/bin/activate, . .venv/bin/activate, source ./.venv/bin/activate, source /home/sam/shop/.venv/bin/activate and source ~/shop/.venv/bin/activate. Must fail, still failing truthfully. pip install before activating (-r requirements.txt or pytest==9.1.1) gets \"error: externally-managed-environment\" and \"Nothing installed. Activate .venv first.\". source venv/bin/activate and source /home/sam/other/.venv/bin/activate get \"No such file or directory\", which real bash also prints. Activating before the venv exists gets \"Create the environment first.\". Regression check: the change only narrows an error-printing branch, so no input that activated before is affected. Known limit (§5 rule 4, not a finding): the wrong path \"source $PWD/venv/bin/activate\" now gets the honest unsupported line instead of the real bash error. The ../shop/, /./ and // paths are a residue of the same branch that predates loop 3, filed once as C2L3-SME-MOD-01."
+      },
+      {
+        "findingId": "C2-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+        "note": "Still resolved on the current bytes. The loop-3 diff changes only the activate fallback condition. Re-run through the real #cmd-2 terminal (method as in C2L2-SME-MOD-01): \"python3 -m venv .venv/\" creates .venv. \"python -m pip freeze>requirements.txt\" is read as the record command, and cat requirements.txt then shows the five pins. \"python -m pip install -r ./requirements.txt\" installs pytest 9.1.1 and its four dependencies into .venv. \".venv/bin/python -m pip --version\", run without activation, reports the .venv pip path. The full taught cycle (venv, activate, install -r, freeze >, cat, install -r) completes with \"The record-and-rebuild cycle is complete.\". No page errors."
+      },
+      {
+        "findingId": "C2L1-SME-MOD-01",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+        "note": "Still resolved on the current bytes (method as in C2L2-SME-MOD-01). After python3 -m venv .venv, \"source /home/sam/shop/.venv/bin/activate\" and \"source ~/shop/.venv/bin/activate\" each activate, and python -m pip --version then reports /home/sam/shop/.venv/lib/python3.14/site-packages/pip. Relative names of folders that do not exist (venv/bin/activate) and another project's absolute path keep the true \"No such file or directory\". The cases this finding named are fixed. The ../shop/, /./ and // spellings share its root cause but were not named in it, so they are filed once as C2L3-SME-MOD-01 rather than reopening this finding."
+      },
+      {
+        "findingId": "pyf-sme-steps-modules-imports-and-virtual-environments",
+        "status": "resolved",
+        "file": "python/python-fundamentals/modules-imports-and-virtual-environments/artifact.html",
+        "reviewedSha256": "c9de141ccd3a0770d0e07caa91a432eb6b85b0be4b87ce90f30d36c6a2b07b51",
+        "note": "Still resolved on the current bytes (the loop-3 diff is JavaScript-only). Each of the four activities has a [data-pep-task] \"Your task\" with a .pep-task-lead line and an ol.steps labelled Where to look / What to do or type / What to expect, followed by a [data-pep-activity-checks] block. With javaScriptEnabled=false, all four sections and their checks are visible."
+      }
+    ]
+  }
+}

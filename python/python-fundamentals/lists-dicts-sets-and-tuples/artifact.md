@@ -20,11 +20,11 @@ A tuple `(...)` is an ordered sequence that cannot change after it is made: good
 
 A set `{...}` holds unique items in no guaranteed order and answers "is x in it?" quickly.
 
-A dict `{key: value}` maps unique keys to values, like Java's `HashMap`, and keeps insertion order. Keys must be hashable: strings and numbers work, and a tuple works only when all its elements are hashable; a list or a tuple containing a list does not.
+A dict `{key: value}` maps unique keys to values, like Java's `HashMap`, and keeps insertion order. Keys must be hashable, meaning Python can compute a fixed hash code for them, as Java's `hashCode()` does: strings and numbers work, and a tuple works only when all its elements are hashable; a list or a tuple containing a list does not.
 
 ### Change and look up entries
 
-Lists: `queue.append(x)` adds at the end, `queue.pop(0)` removes and returns the first item, `queue.remove(x)` deletes the first matching value (`ValueError` if absent), and `queue[0]` reads by position.
+Lists: `queue.append(x)` adds at the end, `queue.pop(0)` removes and returns the first item (fine for short lists; for a long queue, `collections.deque`, a queue type built for adding and removing at both ends, removes from the front faster), `queue.remove(x)` deletes the first matching value (`ValueError` if absent), and `queue[0]` reads by position.
 
 Dicts: `stock["pen"] = 5` adds the key or updates its value, and `del stock["pen"]` removes it. `stock["cap"]` raises `KeyError` for a missing key; `stock.get("cap")` returns `None`, and `stock.get("cap", 0)` returns your default instead.
 
@@ -106,7 +106,7 @@ Prediction (practice, not scored): seats = {"A1": "Ana"}; print(seats["B2"]). Op
 
 ### drag
 
-Sorting activity. Rows read from a file, kept in order, duplicates possible: list (ordered, allows repeats). The unit price for each product code: dict (lookup by key). Every distinct email that signed up, checked often for membership: set (unique items, fast membership test). One (latitude, longitude) pair that must never change and is used as a dict key: tuple (immutable, so it can be a key; a list cannot). Tasks waiting to run, added at the end and removed from the front: list (ordered and changeable). Seat assignments: seat label to attendee name: dict (look up a value by a unique key).
+Sorting activity. Rows read from a file and added one at a time, kept in order, duplicates possible: list (ordered, allows repeats, can grow). The unit price for each product code: dict (lookup by key). Every distinct email that signed up, checked often for membership: set (unique items, fast membership test). One (latitude, longitude) pair that must never change and is used as a dict key: tuple (immutable, so it can be a key; a list cannot). Tasks waiting to run, added at the end and removed from the front: list (ordered and changeable). Seat assignments: seat label to attendee name: dict (look up a value by a unique key).
 
 ### explore
 

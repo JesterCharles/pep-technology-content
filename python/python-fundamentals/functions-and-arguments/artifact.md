@@ -16,9 +16,9 @@ Practice prediction, not scored. Java matches arguments by position only; Python
 
 `def` starts a function; no return or parameter types are required.
 
-A parameter with `=` has a default: `nights=1` is used when the call leaves it out. Among ordinary positional-or-keyword parameters, required parameters come before defaulted ones; keyword-only parameters have additional forms.
+A parameter with `=` has a default: `nights=1` is used when the call leaves it out. In a def like `book`'s, required parameters come before the ones with defaults.
 
-A call can pass arguments by position, `book("A12", 3)`, or by name, `book(nights=3, room="A12")`. Named (keyword) arguments may come in any order. In introductory calls without starred unpacking, put positional arguments before keywords, and never give one parameter two values.
+A call can pass arguments by position, `book("A12", 3)`, or by name, `book(nights=3, room="A12")`. Named (keyword) arguments may come in any order. In calls like these, put positional arguments before named ones, and never give one parameter two values.
 
 ### *args, **kwargs and unpacking
 
@@ -154,7 +154,7 @@ Call activity for def log(*parts, **fields): print(parts, fields), with values =
 
 ### explore
 
-Authoring activity: complete functions.py so describe has an annotated positional parameter, an annotated default parameter, a parameter that collects extra positional arguments, one that collects extra keyword arguments and a return annotation; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments. Run checks only those required structures in this scaffold. Expected result: the checker reports the signature, annotations and both unpackings found.
+Coding activity: complete functions.py so describe has an annotated positional parameter, an annotated default parameter, a parameter that collects extra positional arguments, one that collects extra keyword arguments and a return annotation; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments. Run checks only the structure of these parts. Expected result: Run reports the signature, annotations and both unpackings found.
 
 ### mcq
 
