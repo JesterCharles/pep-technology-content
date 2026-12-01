@@ -522,7 +522,7 @@
     var l = lang(name || ta.getAttribute(ATTR));
     var host = ta.parentNode;
     if (!l || !host || !host.insertBefore) return null;
-    var pre = document.createElement('pre'), last = null, brs = [], lit = [], queued = false, frame = 0, listeners = [], ro = null, mo = null, hosted = false;
+    var pre = document.createElement('pre'), last = null, brs = [], lit = [], queued = false, frame = 0, listeners = [], ro = null, mo = null, theme = null, hosted = false;
     function on(target, type, fn) { target.addEventListener(type, fn); listeners.push([target, type, fn]); }
     function read() { return VALUE.get.call(ta); }
     function render() {
@@ -592,6 +592,7 @@
       listeners = [];
       if (ro) ro.disconnect();
       if (mo) mo.disconnect();
+      if (theme) theme.disconnect();
       if (frame) cancelAnimationFrame(frame);
       if (Object.prototype.hasOwnProperty.call(ta, 'value')) delete ta.value;
       ta.classList.remove('pep-ch-on', 'pep-ch-ime');
@@ -617,6 +618,11 @@
       on(ta, 'compositionstart', function () { ime(true); });
       on(ta, 'compositionend', function () { ime(false); });
       on(window, 'resize', later);
+      /* The overlay copies the textarea's computed colour, so a scheme or theme switch must re-run layout at once. */
+      ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)'].forEach(function (q) {
+        if (typeof matchMedia === 'function') on(matchMedia(q), 'change', later);
+      });
+      if (typeof MutationObserver === 'function') { theme = new MutationObserver(later); theme.observe(document.documentElement, { attributes: true }); if (document.body) theme.observe(document.body, { attributes: true }); }
       if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(later); ro.observe(ta); ro.observe(host); }
       if (typeof MutationObserver === 'function') { mo = new MutationObserver(function () { if (!ta.isConnected) detach(); }); mo.observe(host, { childList: true }); }
       ta.pepCodeHighlight = handle;

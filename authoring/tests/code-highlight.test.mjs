@@ -432,12 +432,23 @@ test("caret outlines the matching bracket and a stray closer gets a non-colour c
   });
 });
 
-test("themes swap token colours without re-rendering", { timeout: 120000 }, async () => {
+test("theme and colour-scheme switches recolour the overlay without interaction", { timeout: 120000 }, async () => {
   await withPage({}, async (page) => {
     const colour = () => page.evaluate(() => getComputedStyle(document.querySelector("#java + .pep-ch .pep-ch-kw")).color);
     assert.equal(await colour(), "rgb(91, 63, 214)");
+    const plain = () => page.evaluate(() => [getComputedStyle(document.querySelector("#java + .pep-ch")).color, getComputedStyle(document.getElementById("java")).color]);
+    let [overlay, textarea] = await plain();
+    assert.equal(overlay, textarea);
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     assert.equal(await colour(), "rgb(165, 149, 255)");
+    await settle(page);
+    [overlay, textarea] = await plain();
+    assert.equal(textarea, "rgb(231, 235, 241)");
+    assert.equal(overlay, textarea, "plain code follows a theme switch without any interaction");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await settle(page);
+    [overlay, textarea] = await plain();
+    assert.equal(overlay, textarea, "plain code follows a colour-scheme change");
   });
 });
 
