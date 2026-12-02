@@ -1235,9 +1235,10 @@ function normal(code){return String(code).replace(/\r\n?/g,'\n').replace(/[ \t]+
 function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(normal(code)===normal(cfg.starter)){say(n,'<p>That is still the starting file. Write your statements in the empty lines under the TODO comments, then run it.</p>');return;}
   if(report.status==='limit'){say(n,'<p>Not run yet: fix what <em>Problems</em> names, then run again. The editor names the line where it noticed the problem; a missing comma or semicolon is often at the end of the line before it. This run did not use up a try.</p>');return;}
-  var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false;
+  var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false,why=cfg.explain===false?'':SQLCHK.explain(report);
   if(!s.completed){s.g={};} /* ticks show the current run until the activity is completed */
   cfg.goals.forEach(function(g){if(done[g]){s.g[g]=1;}if(!done[g]){all=false;}});
+  if(why){m.push(why);}
   (r.notes||[]).forEach(function(t){m.push(t);});
   if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
   if(!s.completed){s.attempts++;

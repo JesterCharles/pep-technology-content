@@ -1597,7 +1597,7 @@ tasks:{
    sc:{label:'Student and course',ok:'many',why:{one:'a course has many students and a student takes many courses, so both sides are many.',many:'a student takes many courses, and a course has many students.'}},
    fk:{label:'Author link',ok:'books',why:{books:'the foreign key sits on the many side, so each book stores its one <code>author_id</code>.',authors:'one column in <code>authors</code> could hold only one book id, but an author has many books.',junction:'a junction table is for many-to-many; one-to-many needs only <code>books.author_id</code>.'}},
    jt:{label:'Borrowing needs',ok:'junction',why:{mcol:'one column in <code>members</code> holds one book, but a member borrows many.',bcol:'one column in <code>books</code> holds one member, but a book is borrowed by many.',junction:'each <code>loans</code> row pairs one member with one book, with a foreign key to each.'}}}}},
-sql:{5:{file:'account-changes.sql',goals:['kai','ben'],
+sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
   starter:'-- TODO: Add customer 3, Kai, and his order 8.\n\n-- TODO: Remove customer 2, Ben, and his order 7.\n\n',
   fallback:'Add customer 3, Kai, and his order 8 (customer_id 3); then remove customer 2, Ben, and his order 7, in an order the keys accept.',
   check:function(rep,H){var done={},notes=[],near=false;
@@ -1874,9 +1874,10 @@ function normal(code){return String(code).replace(/\r\n?/g,'\n').replace(/[ \t]+
 function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(normal(code)===normal(cfg.starter)){say(n,'<p>That is still the starting file. Write your statements in the empty lines under the TODO comments, then run it.</p>');return;}
   if(report.status==='limit'){say(n,'<p>Not run yet: fix what <em>Problems</em> names, then run again. The editor names the line where it noticed the problem; a missing comma or semicolon is often at the end of the line before it. This run did not use up a try.</p>');return;}
-  var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false;
+  var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false,why=cfg.explain===false?'':SQLCHK.explain(report);
   if(!s.completed){s.g={};} /* ticks show the current run until the activity is completed */
   cfg.goals.forEach(function(g){if(done[g]){s.g[g]=1;}if(!done[g]){all=false;}});
+  if(why){m.push(why);}
   (r.notes||[]).forEach(function(t){m.push(t);});
   if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
   if(!s.completed){s.attempts++;

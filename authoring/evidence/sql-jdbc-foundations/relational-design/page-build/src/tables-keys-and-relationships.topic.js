@@ -58,7 +58,7 @@ tasks:{
    sc:{label:'Student and course',ok:'many',why:{one:'a course has many students and a student takes many courses, so both sides are many.',many:'a student takes many courses, and a course has many students.'}},
    fk:{label:'Author link',ok:'books',why:{books:'the foreign key sits on the many side, so each book stores its one <code>author_id</code>.',authors:'one column in <code>authors</code> could hold only one book id, but an author has many books.',junction:'a junction table is for many-to-many; one-to-many needs only <code>books.author_id</code>.'}},
    jt:{label:'Borrowing needs',ok:'junction',why:{mcol:'one column in <code>members</code> holds one book, but a member borrows many.',bcol:'one column in <code>books</code> holds one member, but a book is borrowed by many.',junction:'each <code>loans</code> row pairs one member with one book, with a foreign key to each.'}}}}},
-sql:{5:{file:'account-changes.sql',goals:['kai','ben'],
+sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
   starter:'-- TODO: Add customer 3, Kai, and his order 8.\n\n-- TODO: Remove customer 2, Ben, and his order 7.\n\n',
   fallback:'Add customer 3, Kai, and his order 8 (customer_id 3); then remove customer 2, Ben, and his order 7, in an order the keys accept.',
   check:function(rep,H){var done={},notes=[],near=false;
