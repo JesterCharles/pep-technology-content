@@ -579,6 +579,7 @@ pre.code .cm { color: var(--pep-text-muted); }
 .dtab caption { text-align: left; padding-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
 .dtab th, .dtab td { padding: 4px 8px; border: 1px solid var(--pep-line-strong); text-align: left; vertical-align: top; overflow-wrap: normal; }
 .dtab th { white-space: nowrap; }
+.dtab td, .mtable.data td { white-space: nowrap; }
 .tables.datascroll { flex-wrap: nowrap; flex-direction: column; padding-bottom: 4px; }
 .tables.datascroll > * { max-width: none; }
 .dtab th { background: var(--pep-card); font-weight: 600; }
@@ -691,7 +692,7 @@ pre.code .cm { color: var(--pep-text-muted); }
           <caption class="vh">The three parts of a PostgreSQL setup</caption>
           <thead><tr><th scope="col">Part</th><th scope="col">What it is</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Server</th><td>A background program that manages many databases and listens for connections on a port, a numbered door on the machine, usually 5432.</td></tr>
+            <tr><th scope="row">Server</th><td>A background program that manages many databases and listens for connections on a port of this computer, called <code>localhost</code>: a numbered door on the machine, usually 5432.</td></tr>
             <tr><th scope="row">Database</th><td>A named set of tables inside the server, often one per project.</td></tr>
             <tr><th scope="row">Client</th><td>A program that connects to one database. <code>psql practice</code> connects psql to the database named <code>practice</code>.</td></tr>
           </tbody>
@@ -730,7 +731,7 @@ pre.code .cm { color: var(--pep-text-muted); }
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> At the shell prompt, type <code>psql</code> and the database name. At the <code>practice=&gt;</code> prompt, ask for the version with a statement that ends in a semicolon.</p></div></details>
       </div>
       <div class="control q" data-restore="2">
-        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: connect with psql practice, then run SELECT version();. Worked result: psql prints psql (18.6) and Type &quot;help&quot; for help., the prompt becomes practice=&gt;, and SELECT version(); prints a one-row table whose value starts PostgreSQL 18.6.">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: connect with psql practice, then run SELECT version();. Worked result: psql prints psql (18.7) and Type &quot;help&quot; for help., the prompt becomes practice=&gt;, and SELECT version(); prints a one-row table whose value starts PostgreSQL 18.7.">
           <p class="term-top"><span>Practice terminal (simulated psql 18)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Esc</kbd> leaves</span></p>
           <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
           <div class="cmdline" data-term="2">
@@ -804,11 +805,15 @@ pre.code .cm { color: var(--pep-text-muted); }
             <caption class="vh">How to install PostgreSQL 18 on each system</caption>
             <thead><tr><th scope="col">System</th><th scope="col">Install PostgreSQL 18</th><th scope="col">Then</th></tr></thead>
             <tbody>
-              <tr><th scope="row">macOS</th><td>Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select <strong>Initialize</strong></td><td>Put its tools on your path with <code>sudo mkdir -p /etc/paths.d &amp;&amp; echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</code>. Your user is your macOS name, with no password</td></tr>
+              <tr><th scope="row">macOS</th><td>Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select <strong>Initialize</strong></td><td>Put its tools on your path (command below). Your user is your macOS name, with no password</td></tr>
               <tr><th scope="row">Windows</th><td>The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user <code>postgres</code></td><td>Add <code>C:\Program Files\PostgreSQL\18\bin</code> to Path, and add <code>-U postgres</code> to the checks below</td></tr>
-              <tr><th scope="row">Ubuntu or Debian</th><td>Add the PostgreSQL Apt Repository as the download page shows, then <code>sudo apt install postgresql-18</code></td><td>Create your own user with <code>sudo -u postgres createuser --createdb --pwprompt "$USER"</code></td></tr>
+              <tr><th scope="row">Ubuntu or Debian</th><td>Add the PostgreSQL Apt Repository as the download page shows, then <code>sudo apt install postgresql-18</code></td><td>Create your own database user (command below)</td></tr>
             </tbody>
           </table></div>
+          <p>macOS, put the tools on your path:</p>
+          <pre class="code">sudo mkdir -p /etc/paths.d &amp;&amp; echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</pre>
+          <p>Ubuntu or Debian, create your database user:</p>
+          <pre class="code">sudo -u postgres createuser --createdb --pwprompt "$USER"</pre>
           <p><strong>Check the client, the server and the connection.</strong> In a new terminal, run:</p>
           <pre class="code">psql --version
 pg_isready -h localhost -p 5432
@@ -848,7 +853,7 @@ psql -h localhost -d postgres -c "SELECT version();"</pre>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-4-lead">Describe <code>orders</code> in the database <code>shop</code>, read which of its columns may be left empty, then leave psql.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="conn"><span>psql is connected to <code>shop</code></span><span class="st"></span></li><li data-goal="d"><span>The <code>orders</code> table is described</span><span class="st"></span></li><li data-goal="q"><span>psql is closed</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> Connect to the database by name, as in activity 2. Then use the backslash command that takes a table name, and read its Nullable column: an empty cell there means the column may be left empty.</p></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> Connect to the database by name, as in activity 2, then use the backslash command that takes a table name and look at the column that says whether a value is required.</p></div></details>
       </div>
       <div class="control q" data-restore="4">
         <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: connect with psql shop, describe the table with \d orders, then quit with \q. Worked result: \d orders lists id integer not null, customer_id integer not null, total numeric(8,2) not null and note text with an empty Nullable cell, so note is the column that may be left empty; then it lists the primary key orders_pkey and the foreign key orders_customer_id_fkey.">
@@ -981,7 +986,7 @@ function term(cfg){return {
    if(ver){o('o','psql (PostgreSQL) 18.7');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
    if(host&&host!=='localhost'&&host!=='127.0.0.1'){o('w','Only the local server (localhost) exists in this practice terminal.');return {out:out};}
    if(user!=='ana'){o('w','Only the PostgreSQL user ana exists in this practice terminal.');return {out:out};}
-   var where=host?'connection to server at "'+host+'" (127.0.0.1), port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
+   var where=host?'connection to server at "'+host+'"'+(host==='127.0.0.1'?'':' (127.0.0.1)')+', port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
    if(port!=='5432'){e('psql: error: '+where+(host?'Connection refused':'No such file or directory'));e(host?'\tIs the server running on that host and accepting TCP/IP connections?':'\tIs the server running locally and accepting connections on that socket?');
     return {out:out,msg:'Nothing listens on port '+port+' here. The server uses the default port, 5432.'};}
    if(db===null){db=user;}
@@ -992,7 +997,8 @@ function term(cfg){return {
    return {out:out,msg:'Connected to '+db+'. The task needs <code>'+cfg.db+'</code>: type <code>\\q</code>, then connect to it.'};
   }
   if(trimmed.charAt(0)==='\\'){
-   var mm=trimmed.match(/^\\(\S+)\s*(.*)$/),cmd=mm[1],arg=mm[2].trim().replace(/;+\s*$/,'');
+   var mm=trimmed.match(/^\\(\S+)\s*(.*)$/),cmd=mm[1],words=mm[2].trim().split(/\s+/).filter(Boolean),arg=(words[0]||'').replace(/;+$/,'');
+   words.slice(1).forEach(function(x){o('w','\\'+cmd.replace(/;+$/,'')+': extra argument "'+x+'" ignored');});
    /* psql strips trailing semicolons from a pattern, folds unquoted names to lower case and drops double quotes */
    if(cmd.charAt(cmd.length-1)===';'){cmd=cmd.replace(/;+$/,'');}
    var pat=/^".*"$/.test(arg)?arg.slice(1,-1):arg.toLowerCase();
@@ -1010,9 +1016,11 @@ function term(cfg){return {
    e('invalid command \\'+cmd);e('Try \\? for help.');return {out:out};}
   if(!trimmed){return {out:out};}
   /* Since PostgreSQL 11, exit or quit alone on an empty prompt leaves psql, the same as \q */
+  if(/^help\s*;?$/i.test(trimmed)&&!t.buf){['You are using psql, the command-line interface to PostgreSQL.','Type:  \\copyright for distribution terms','       \\h for help with SQL commands','       \\? for help with psql commands','       \\g or terminate with semicolon to execute query','       \\q to quit'].forEach(function(l){o('o',l);});
+   return {out:out,msg:'That is psql\'s own help. This practice terminal runs <code>\\l</code>, <code>\\dt</code>, <code>\\d</code>, <code>\\q</code> and <code>SELECT version();</code>.'};}
   if(/^(exit|quit)\s*;?$/i.test(trimmed)){
    if(!t.buf){var was2=t.db;t.mode='shell';t.db=null;if(cfg.quitAfter?t.g[cfg.quitAfter]&&was2===cfg.db:true){t.g.q=1;}return {out:out,msg:'psql quit; you are back at the shell prompt.'};}
-   o('o','Use \\q to quit.');return {out:out,msg:'psql is still waiting for the statement you started. Finish it with <code>;</code>, or type <code>\\q</code>.'};}
+   o('o','Use \\q to quit.');t.buf=t.buf+'\n'+line;return {out:out,msg:'psql is still waiting for the statement you started. Finish it with <code>;</code>, or type <code>\\q</code>.'};}
   t.buf=t.buf?t.buf+'\n'+line:line;
   var semi=t.buf.indexOf(';');
   if(semi<0){return {out:out,msg:'No semicolon yet, so psql waits for more of the statement. Type <code>;</code> to finish it.'};}

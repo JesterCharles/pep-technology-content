@@ -71,7 +71,7 @@ function term(cfg){return {
    if(ver){o('o','psql (PostgreSQL) 18.7');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
    if(host&&host!=='localhost'&&host!=='127.0.0.1'){o('w','Only the local server (localhost) exists in this practice terminal.');return {out:out};}
    if(user!=='ana'){o('w','Only the PostgreSQL user ana exists in this practice terminal.');return {out:out};}
-   var where=host?'connection to server at "'+host+'" (127.0.0.1), port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
+   var where=host?'connection to server at "'+host+'"'+(host==='127.0.0.1'?'':' (127.0.0.1)')+', port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
    if(port!=='5432'){e('psql: error: '+where+(host?'Connection refused':'No such file or directory'));e(host?'\tIs the server running on that host and accepting TCP/IP connections?':'\tIs the server running locally and accepting connections on that socket?');
     return {out:out,msg:'Nothing listens on port '+port+' here. The server uses the default port, 5432.'};}
    if(db===null){db=user;}
@@ -82,7 +82,8 @@ function term(cfg){return {
    return {out:out,msg:'Connected to '+db+'. The task needs <code>'+cfg.db+'</code>: type <code>\\q</code>, then connect to it.'};
   }
   if(trimmed.charAt(0)==='\\'){
-   var mm=trimmed.match(/^\\(\S+)\s*(.*)$/),cmd=mm[1],arg=mm[2].trim().replace(/;+\s*$/,'');
+   var mm=trimmed.match(/^\\(\S+)\s*(.*)$/),cmd=mm[1],words=mm[2].trim().split(/\s+/).filter(Boolean),arg=(words[0]||'').replace(/;+$/,'');
+   words.slice(1).forEach(function(x){o('w','\\'+cmd.replace(/;+$/,'')+': extra argument "'+x+'" ignored');});
    /* psql strips trailing semicolons from a pattern, folds unquoted names to lower case and drops double quotes */
    if(cmd.charAt(cmd.length-1)===';'){cmd=cmd.replace(/;+$/,'');}
    var pat=/^".*"$/.test(arg)?arg.slice(1,-1):arg.toLowerCase();
@@ -100,9 +101,11 @@ function term(cfg){return {
    e('invalid command \\'+cmd);e('Try \\? for help.');return {out:out};}
   if(!trimmed){return {out:out};}
   /* Since PostgreSQL 11, exit or quit alone on an empty prompt leaves psql, the same as \q */
+  if(/^help\s*;?$/i.test(trimmed)&&!t.buf){['You are using psql, the command-line interface to PostgreSQL.','Type:  \\copyright for distribution terms','       \\h for help with SQL commands','       \\? for help with psql commands','       \\g or terminate with semicolon to execute query','       \\q to quit'].forEach(function(l){o('o',l);});
+   return {out:out,msg:'That is psql\'s own help. This practice terminal runs <code>\\l</code>, <code>\\dt</code>, <code>\\d</code>, <code>\\q</code> and <code>SELECT version();</code>.'};}
   if(/^(exit|quit)\s*;?$/i.test(trimmed)){
    if(!t.buf){var was2=t.db;t.mode='shell';t.db=null;if(cfg.quitAfter?t.g[cfg.quitAfter]&&was2===cfg.db:true){t.g.q=1;}return {out:out,msg:'psql quit; you are back at the shell prompt.'};}
-   o('o','Use \\q to quit.');return {out:out,msg:'psql is still waiting for the statement you started. Finish it with <code>;</code>, or type <code>\\q</code>.'};}
+   o('o','Use \\q to quit.');t.buf=t.buf+'\n'+line;return {out:out,msg:'psql is still waiting for the statement you started. Finish it with <code>;</code>, or type <code>\\q</code>.'};}
   t.buf=t.buf?t.buf+'\n'+line:line;
   var semi=t.buf.indexOf(';');
   if(semi<0){return {out:out,msg:'No semicolon yet, so psql waits for more of the statement. Type <code>;</code> to finish it.'};}

@@ -37,7 +37,7 @@ Each part of the story has a usual place in the design.
 | Many X with many Y | A junction table holding two foreign keys, one row per pairing |
 | A fact about the link itself | A column in the junction table |
 
-Signing up is many-to-many: a member signs up for many events, and an event has many members. So the club design needs a junction table, called `attendances` here.
+Signing up is many-to-many: a member signs up for many events, and an event has many members. So the club design needs a junction table, called `registrations` here.
 
 Read each acceptance criterion and point to the table and column that store it. If you cannot point to one, something is missing: a column, a table or a key.
 
@@ -84,7 +84,7 @@ Next step: Ask “does the story keep many of these?” (entity), “is it one f
 
 Where to act: The options under each decision.
 
-Next step: Many members and many events means neither table can hold a single link column, so the link and anything about it live in `attendances`.
+Next step: Many members and many events means neither table can hold a single link column, so the link and anything about it live in `registrations`.
 
 Where to act: The draft, then the options under each criterion.
 
@@ -100,7 +100,7 @@ Where to act: The `course_id` column.
 
 Next step: In a one-to-many relationship the foreign key goes on the many side. Ask which side has many.
 
-Quick reference Close Cheat sheet From a user story to a table design, with generic examples The story hasWhat it becomesExample A kind of thing it keeps many ofA table with a primary key`pets (id PRIMARY KEY, …)` A fact about one thingA column in that thing's table`pets.birth_date` One X with many YA foreign key in Y, pointing at X`pets.owner_id` Many X with many YA junction table with two foreign keys`visits (pet_id, vet_id)` A fact about the linkA column in the junction table`visits.visited_on` A junction table's keyThe pair of foreign keys, so a pairing is stored once`PRIMARY KEY (pet_id, vet_id)`
+Quick reference Close Cheat sheet From a user story to a table design, with generic examples The story hasWhat it becomesExample A kind of thing it keeps many ofA table with a primary key`pets (id PRIMARY KEY, …)` A fact about one thingA column in that thing's table`pets.birth_date` One X with many YA foreign key in Y, pointing at X`pets.owner_id` Many X with many YA junction table with two foreign keys`visits (pet_id, vet_id)` A fact about the linkA column in the junction table`visits.visited_on` A junction table's keyThe pair of foreign keys, so a pairing is stored once`PRIMARY KEY (pet_id, vet_id)` The examples are sketches of names and keys; a real `CREATE TABLE` also gives each column a type.
 
 ## Sources
 
@@ -122,11 +122,11 @@ Tagging activity with answers. member: entity, a table. event: entity, a table. 
 
 ### explore
 
-Design decisions with answers. Primary key of members: id, because two members can share a name. Primary key of events: id, because titles can repeat. Members and events link through a junction table, attendances. attendances.member_id is a foreign key to members.id. registered_at goes in attendances, one value per sign-up.
+Design decisions with answers. Primary key of members: id, because two members can share a name. Primary key of events: id, because titles can repeat. Members and events link through a junction table, registrations. registrations.member_id is a foreign key to members.id. registered_at goes in registrations, one value per sign-up.
 
 ### explore
 
-Review activity with answers. The draft is members (id PRIMARY KEY, name), events (id PRIMARY KEY, title, event_date), attendances (member_id REFERENCES members (id), event_id REFERENCES events (id)). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and capacity: missing a column, capacity. Criterion 3, many-to-many sign-ups: met by the junction table. Criterion 4, when each sign-up was made: missing a column, registered_at in attendances. Primary key rule: missing a key, attendances has none; PRIMARY KEY (member_id, event_id) fixes it.
+Review activity with answers. The draft is members (id PRIMARY KEY, name), events (id PRIMARY KEY, title, event_date), registrations (member_id REFERENCES members (id), event_id REFERENCES events (id)). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and capacity: missing a column, capacity. Criterion 3, many-to-many sign-ups: met by the junction table. Criterion 4, when each sign-up was made: missing a column, registered_at in registrations. Primary key rule: missing a key, registrations has none; its pair of foreign keys can serve as its primary key.
 
 ### explore
 

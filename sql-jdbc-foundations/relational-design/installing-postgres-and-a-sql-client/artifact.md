@@ -10,7 +10,7 @@
 
 | Part | What it is |
 | --- | --- |
-| Server | A background program that manages many databases and listens for connections on a port, a numbered door on the machine, usually 5432. |
+| Server | A background program that manages many databases and listens for connections on a port of this computer, called `localhost`: a numbered door on the machine, usually 5432. |
 | Database | A named set of tables inside the server, often one per project. |
 | Client | A program that connects to one database. `psql practice` connects psql to the database named `practice`. |
 
@@ -37,9 +37,21 @@ Mo is writing a form that saves orders, and asks which fields of the `orders` ta
 
 | System | Install PostgreSQL 18 | Then |
 | --- | --- | --- |
-| macOS | Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select Initialize | Put its tools on your path with `sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin \| sudo tee /etc/paths.d/postgresapp`. Your user is your macOS name, with no password |
+| macOS | Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select Initialize | Put its tools on your path (command below). Your user is your macOS name, with no password |
 | Windows | The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user `postgres` | Add `C:\Program Files\PostgreSQL\18\bin` to Path, and add `-U postgres` to the checks below |
-| Ubuntu or Debian | Add the PostgreSQL Apt Repository as the download page shows, then `sudo apt install postgresql-18` | Create your own user with `sudo -u postgres createuser --createdb --pwprompt "$USER"` |
+| Ubuntu or Debian | Add the PostgreSQL Apt Repository as the download page shows, then `sudo apt install postgresql-18` | Create your own database user (command below) |
+
+macOS, put the tools on your path:
+
+```
+sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
+```
+
+Ubuntu or Debian, create your database user:
+
+```
+sudo -u postgres createuser --createdb --pwprompt "$USER"
+```
 
 Check the client, the server and the connection. In a new terminal, run:
 
@@ -77,7 +89,7 @@ Next step: Run each backslash command from the reading column, one at a time. Th
 
 Where to act: The input line at the foot of the terminal.
 
-Next step: Connect to the database by name, as in activity 2. Then use the backslash command that takes a table name, and read its Nullable column: an empty cell there means the column may be left empty.
+Next step: Connect to the database by name, as in activity 2, then use the backslash command that takes a table name and look at the column that says whether a value is required.
 
 Quick reference Close Cheat sheet psql commands from this topic, with generic examples Command or syntaxWhat it doesExample `psql --version`Prints the version of the psql client program`psql --version` `psql` databaseConnects psql to that database`psql inventory` `psql -h` host `-p` port `-U` user `-d` databaseConnects with the host, port and user named`psql -h localhost -U app -d inventory` `SELECT version();`Asks the server you are connected to for its version`SELECT version();` `\l`Lists the databases in the server`\l` `\dt`Lists the tables in the connected database`\dt` `\d` tableDescribes one table: columns, types, Nullable and keys`\d products` `\q`Quits psql`\q` Without a database name, psql tries a database named after your user name.
 
@@ -107,7 +119,7 @@ Question: you want to type SQL. Which part of a PostgreSQL setup do you type it 
 
 ### terminal
 
-Terminal activity: connect with psql practice, then run SELECT version();. Worked result: psql prints psql (18.6) and Type "help" for help., the prompt becomes practice=>, and SELECT version(); prints a one-row table whose value starts PostgreSQL 18.6.
+Terminal activity: connect with psql practice, then run SELECT version();. Worked result: psql prints psql (18.7) and Type "help" for help., the prompt becomes practice=>, and SELECT version(); prints a one-row table whose value starts PostgreSQL 18.7.
 
 ### terminal
 
