@@ -37,7 +37,7 @@ for p in prices:
         result.append(p * 2)
 ```
 
-Choosing between a comprehension and a loop is a code-review question you will meet weekly. Use a comprehension when the point is the new collection it builds. Use an ordinary `for` loop when the point is an action: printing, writing a file, sending a request.
+Choosing between a comprehension and a loop is a common code-review question. Use a comprehension when the point is the new collection it builds. Use an ordinary `for` loop when the point is an action: printing, writing a file, sending a request.
 
 `shown = [print(n) for n in names]` prints every name, but `shown` is a throw-away list of `None` values and the line hides its intent. A loop says what it does:
 

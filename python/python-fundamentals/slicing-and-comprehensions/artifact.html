@@ -10,12 +10,12 @@
 <meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/python/python-fundamentals/slicing-and-comprehensions/sources.json">
 <meta name="lesson-editor-source" content="python-comprehension@1 sha256:f1ebf3ddb2abab6578ed1d3b7431685b62f49a290ff868f9e23ee4be18baa316">
-<meta name="lesson-editor-source" content="python-receipt@1 sha256:d8fbf7d9079c32dabe7154b569b33704b8c66de8ec4b9aa77aaf65e137662e6f">
+<meta name="lesson-editor-source" content="python-receipt@1 sha256:807bc133a48985422de4bcaaf5321bd05fae00b291db1c6243addc0cfd3b21a5">
 <meta name="lesson-editor-fragment" content="shell.css sha256:1cd49d1975874be0b75df5c7d884cfa0f55bbd1dfb813d7a5db6820f3a767854">
 <meta name="lesson-editor-fragment" content="shell.js sha256:9a94f105183cb5076a43caf858ca3e270dc515e6e4e48cc9bdf1d999506d3702">
 <meta name="lesson-editor-fragment" content="comprehension-adapter.js sha256:f6cb97c9def5093a31159adc8ba62782f34b0ce237b7895c53317364f2e98b19">
-<meta name="lesson-editor-fragment" content="receipt-adapter.js sha256:c98007bd32d229c6086ae8fadda9d1bf4ededd86b4c112361cb622c86c02db6e">
-<meta name="py-engine" content="controller.js sha256:295c613f1656db89802414ffc6055a38daf5a75f759d8ba244a6149c5946d034">
+<meta name="lesson-editor-fragment" content="receipt-adapter.js sha256:c677c20f5ad45935867dd095889eb813baf7ca242601076bd3c98799f2695ed6">
+<meta name="py-engine" content="controller.js sha256:ac9cc1dfd1ef285b43bb7daf469fae59992b3bf3f37875d26d862d9bf252133d">
 <meta name="py-engine" content="engine.css sha256:db3ef2038f4cf07d15b7cc7bf94d5f68ac2ae812590919d11e7e4466d52552a3">
 <meta name="py-engine" content="base.css sha256:0612a2fae1a7a90626bb094a896f6055a1b764af9cfbf75df366c4e48742d55f">
 <meta name="py-engine" content="py.css sha256:a8d9872d18a65e441155c5349cd66cdc0cd6e7dfe14edd43add2bfc792a08a8a">
@@ -788,7 +788,7 @@ doubled = ___</pre><p>Expected: <code>result</code> is <code>[24, 24, 60]</code>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Print a receipt with a slice, a comprehension and a loop</h2>
       <div data-pep-teaching>
-        <p>Choosing between a comprehension and a loop is a code-review question you will meet weekly. Use a comprehension when the point is the new collection it builds. Use an ordinary <code>for</code> loop when the point is an action: printing, writing a file, sending a request.</p>
+        <p>Choosing between a comprehension and a loop is a common code-review question. Use a comprehension when the point is the new collection it builds. Use an ordinary <code>for</code> loop when the point is an action: printing, writing a file, sending a request.</p>
         <p><code>shown = [print(n) for n in names]</code> prints every name, but <code>shown</code> is a throw-away list of <code>None</code> values and the line hides its intent. A loop says what it does:</p>
         <pre class="code">for name in names:
     print(name)</pre>
@@ -1096,10 +1096,13 @@ return {id:'python-comprehension',version:'1',language:'Python',kindLabels:{erro
    prices = [40, 4, 12, 12, 30]; recent = a slice of prices; doubled = a list comprehension over recent; then a for
    loop whose indented body prints. It reuses the comprehension adapter's tokenizer and comprehension parser, reads
    slices with whole-number parts, and print(...) of the loop name with + - * // %. Anything else is a lesson limit,
-   never a claim that the Python is invalid; Error is used only where CPython certainly rejects the file. */
+   never a claim that the Python is invalid; Error is used only where CPython certainly rejects the file. Valid code
+   outside the model is reported as "This simulator doesn't cover ... — try ...", and its indented block is skipped
+   whole, so an unmodelled block header never turns its body into a false IndentationError. */
 var LESSON_EDITOR_RECEIPT=(function(){
-var C=LESSON_EDITOR_COMPREHENSION,PRICES=[40,4,12,12,30];
+var C=LESSON_EDITOR_COMPREHENSION,PRICES=[40,4,12,12,30],NAMES=['prices','recent','doubled'];
 function problem(line,col,kind,msg){return {line:line,col:col||1,kind:kind,msg:msg};}
+function nc(what,tryThis){return 'This simulator doesn’t cover '+what+' — try '+tryThis+'.';}
 function Lim(msg){this.msg=msg;}
 function pyList(a){return '['+a.join(', ')+']';}
 /* Python slice semantics for a list of length n */
@@ -1114,32 +1117,46 @@ function ev(n,x){if(n.num!==undefined){return n.num;}if(n.name){return x;}
     case '==':return a===b;case '!=':return a!==b;case '<':return a<b;case '<=':return a<=b;case '>':return a>b;case '>=':return a>=b;}}
 /* print( expr ) where expr uses one name, whole numbers, + - * // % and parentheses */
 function parsePrintArg(text,allowed){var ts=C.tokens(text),i=0;
-  ts.forEach(function(t){if(t.t==='bad'){throw new Lim('The character '+t.v+' is outside this practice editor.');}});
+  var plain='print('+allowed[0]+')';
+  ts.forEach(function(t){if(t.t==='bad'){throw new Lim(nc(/["']/.test(t.v)?'strings inside print(...)':'the character '+t.v+' inside print(...)',plain));}});
   function peek(){return ts[i]||{t:'end',v:''};}function is(v){var p=peek();return p.t==='op'&&p.v===v;}
   function expr(){var n=term();while(is('+')||is('-')){var o=ts[i++].v;n={op:o,a:n,b:term()};}return n;}
   function term(){var n=factor();while(is('*')||is('//')||is('%')){var o=ts[i++].v;n={op:o,a:n,b:factor()};}return n;}
   function factor(){var p=peek();if(is('-')||is('+')){i++;return {op:'u'+p.v,a:factor()};}
-    if(is('(')){i++;var e=expr();if(!is(')')){throw new Lim('Close the parenthesis.');}i++;return e;}
+    if(is('(')){i++;var e=expr();if(!is(')')){throw new Lim(nc('that expression inside print(...)',plain));}i++;return e;}
     if(p.t==='num'){i++;return {num:+p.v};}
-    if(p.t==='name'){i++;if(allowed.indexOf(p.v)<0){throw new Lim('Inside print(...), use the loop name '+allowed[0]+'; '+p.v+' is outside this practice editor.');}return {name:p.v};}
-    throw new Lim('This practice editor prints the loop name, or a sum or product of it, such as print('+allowed[0]+').');}
-  var e=expr();if(i<ts.length){throw new Lim('Print one value: print('+allowed[0]+').');}return e;}
+    if(p.t==='name'){i++;if(allowed.indexOf(p.v)<0){throw new Lim(is('(')||is('.')||is('[')?nc(p.v+(is('(')?'(...)':is('[')?'[...]':'.')+' inside print(...)',plain):nc('the name '+p.v+' inside print(...)',plain));}return {name:p.v};}
+    throw new Lim(nc('that expression inside print(...)',plain+' or '+allowed[0]+' plus or times a whole number'));}
+  var e=expr();if(i<ts.length){throw new Lim(nc('more than one value or option in print(...)',plain));}return e;}
+/* Index just past an indented block that starts at raw[j] (blank and comment-only lines included). */
+function blockEnd(raw,j){for(;j<raw.length;j++){var c=raw[j].replace(/#.*$/,'');if(c.trim()&&!/^[ \t]/.test(c)){break;}}return j;}
 function check(src){
   var raw=String(src).replace(/\r\n?/g,'\n').split('\n'),problems=[],prog={},order=[];
   function top(name,n,col){if(prog[name]){problems.push(problem(n,1,'limit','Assign '+name+' only once.'));return false;}order.push(name);return true;}
+  /* Join physical lines while a bracket is open, or after a trailing backslash, as Python does; joined lines become
+     blank so line numbers stay true. */
+  for(var p0=0,depth=0,into=-1,bs=false;p0<raw.length;p0++){var c0=raw[p0].replace(/#.*$/,'');
+    if(depth>0||bs){raw[into]=raw[into].replace(/#.*$/,'').replace(/\\\s*$/,'').replace(/\s+$/,'')+' '+c0.trim();raw[p0]='';}else{into=p0;}
+    for(var k0=0;k0<c0.length;k0++){var ch0=c0[k0];if('([{'.indexOf(ch0)>=0){depth++;}else if(')]}'.indexOf(ch0)>=0){depth=Math.max(0,depth-1);}}
+    bs=/\\\s*$/.test(c0);}
+  var header=false;
   for(var n=0;n<raw.length;n++){var line=raw[n],hash=line.indexOf('#'),code=(hash<0?line:line.slice(0,hash)).replace(/\s+$/,''),ln=n+1;
     if(!code.trim()){continue;}
-    if(/["']/.test(code)){problems.push(problem(ln,1,'limit','Strings are outside this practice editor; this exercise uses only numbers.'));continue;}
-    if(/^\s/.test(code)){problems.push(problem(ln,1,'error','IndentationError: unexpected indent. Only the body of the for loop is indented.'));continue;}
+    if(/^\s/.test(code)){
+      if(header){problems.push(problem(ln,1,'limit',nc('that kind of block','only the prices, recent and doubled lines, then one for loop that prints')));n=blockEnd(raw,n)-1;header=false;continue;}
+      problems.push(problem(ln,1,'error','IndentationError: unexpected indent. Only the body of the for loop is indented.'));continue;}
+    header=/:$/.test(code)&&!/^for\s/.test(code);
+    if(/["']/.test(code)){problems.push(problem(ln,1,'limit',nc('strings in this exercise','numbers only, such as print(p)')));continue;}
     var m;
     if(/^___$/.test(code)){problems.push(problem(ln,1,'limit','Replace this ___ placeholder with your for loop.'));prog.loopSeen=true;continue;}
     if((m=/^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/.exec(code))){var name=m[1],rhs=m[2],col=code.indexOf(rhs)+1;
       if(/\b___\b/.test(rhs)){problems.push(problem(ln,col,'limit','Replace the ___ placeholder.'));if(top(name)){prog[name]={line:ln,placeholder:true};}continue;}
       if(name==='prices'){if(rhs.replace(/\s+/g,'')!=='[40,4,12,12,30]'){problems.push(problem(ln,col,'limit','Keep the supplied prices line: prices = [40, 4, 12, 12, 30].'));}if(top(name)){prog.prices={line:ln};}continue;}
       if(name==='recent'){var s=/^prices\s*\[\s*(-?\d*)\s*:\s*(-?\d*)\s*(?::\s*(-?\d*)\s*)?\]$/.exec(rhs);
-        if(!s){problems.push(problem(ln,col,'limit','recent must be one slice of prices, such as prices[1:4].'));prog.recent=prog.recent||{line:ln,bad:true};continue;}
+        if(!s){problems.push(problem(ln,col,'limit',nc('that form of recent','one slice of prices with whole numbers, such as prices[1:4]')));prog.recent=prog.recent||{line:ln,bad:true};continue;}
         if(top(name)){prog.recent={line:ln,rhs:rhs,a:s[1],b:s[2],c:s[3]===undefined?'':s[3]};}continue;}
-      if(name==='doubled'){try{var ts=C.tokens(rhs),k,srcName=null;
+      if(name==='doubled'){try{if(!/^[[{]/.test(rhs)){throw new Lim(nc('building doubled that way','a list comprehension in square brackets over recent'));}
+          var ts=C.tokens(rhs),k,srcName=null;
           for(k=0;k<ts.length-1;k++){if(ts[k].t==='kw'&&ts[k].v==='in'&&ts[k+1].t==='name'){srcName=ts[k+1].v;ts[k+1]={t:'name',v:'prices'};break;}}
           if(srcName&&srcName!=='recent'&&srcName!=='prices'){throw new Lim('Build doubled from recent: for ... in recent.');}
           var comp=C.parseComp(ts);
@@ -1149,31 +1166,37 @@ function check(src){
           if(e.constructor&&e.constructor.name==='SynErr'){problems.push(problem(ln,col,'error',msg));}
           else if(e.msg!==undefined){problems.push(problem(ln,col,'limit',msg));}else{throw e;}}
         continue;}
-      problems.push(problem(ln,1,'limit','This file assigns only prices, recent and doubled, then loops.'));continue;}
+      problems.push(problem(ln,1,'limit',nc('assigning '+name,'only the prices, recent and doubled lines, then the loop')));continue;}
     if((m=/^\[\s*print\s*\((.*)\)\s+for\s+([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)\s*\]$/.exec(code))){
       try{prog.loop={kind:'printcomp',line:ln,name:m[2],src:m[3],body:[parsePrintArg(m[1],[m[2]])]};prog.loopSeen=true;order.push('loop');
         problems.push(problem(ln,1,'hint','Python runs this line, but it builds a throw-away list of None just to print. The point is the action, so write a for loop.'));}
       catch(e){problems.push(problem(ln,1,'limit',e.msg));}continue;}
-    if((m=/^print\s*\(\s*([A-Za-z_]\w*)\s*\)$/.exec(code))){if(['prices','recent','doubled'].indexOf(m[1])<0){problems.push(problem(ln,1,'limit','print(...) here prints prices, recent or doubled.'));continue;}
+    if((m=/^print\s*\(\s*([A-Za-z_]\w*)\s*\)$/.exec(code))){if(NAMES.indexOf(m[1])<0){problems.push(problem(ln,1,'limit',nc('printing '+m[1],'printing prices, recent or doubled')));continue;}
       prog.loop={kind:'print',line:ln,src:m[1]};prog.loopSeen=true;order.push('loop');continue;}
-    if((m=/^for\s+([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)\s*(:?)\s*(.*)$/.exec(code))){
-      if(!m[3]){problems.push(problem(ln,code.length+1,'error',"SyntaxError: expected ':' at the end of the for line."));prog.loopSeen=true;continue;}
-      if(m[4]){problems.push(problem(ln,1,'limit','Put the loop body on its own indented line under the for line.'));prog.loopSeen=true;continue;}
-      if(['prices','recent','doubled'].indexOf(m[2])<0){problems.push(problem(ln,1,'limit','Loop over doubled, recent or prices in this exercise.'));prog.loopSeen=true;continue;}
+    if(/^for\s/.test(code)){prog.loopSeen=true;
+      /* A for statement with no colon at all is certainly rejected; any other form CPython may accept is a limit. */
+      if(code.indexOf(':')<0){problems.push(problem(ln,code.length+1,'error',"SyntaxError: expected ':' at the end of the for line."));continue;}
+      var skip=function(msg){problems.push(problem(ln,1,'limit',msg));n=blockEnd(raw,n+1)-1;};
+      m=/^for\s+(.+?)\s+in\s+(.+?)\s*:$/.exec(code);
+      if(!m){skip(nc('a loop body on the for line','print(...) on its own indented line under the for line'));continue;}
+      if(!/^[A-Za-z_]\w*$/.test(m[1])){skip(nc('more than one loop name','one loop name that holds each value'));continue;}
+      if(NAMES.indexOf(m[2])<0){var rng=/^range\s*\(/.test(m[2]);skip(nc(rng?'looping over positions with range(...)':'looping over '+m[2],rng?'looping over the list itself, so the loop name holds each value':'looping over prices, recent or doubled'));continue;}
       var body=[],ind=null,j=n+1,bad=false;
       for(;j<raw.length;j++){var bl=raw[j],bh=bl.indexOf('#'),bc=(bh<0?bl:bl.slice(0,bh)).replace(/\s+$/,'');
         if(!bc.trim()){continue;}
         var lead=/^[ \t]*/.exec(bc)[0];if(!lead){break;}
         if(ind===null){ind=lead;}
         else if(lead!==ind){bad=true;var mixed=/\t/.test(lead+ind)&&/ /.test(lead+ind);
-          problems.push(problem(j+1,1,'error',mixed?'TabError: inconsistent use of tabs and spaces in indentation.':(lead.length>ind.length?'IndentationError: unexpected indent.':'IndentationError: unindent does not match any outer indentation level.')));break;}
+          problems.push(problem(j+1,1,'error',mixed?'TabError: inconsistent use of tabs and spaces in indentation.':(lead.length>ind.length?'IndentationError: unexpected indent.':'IndentationError: unindent does not match any outer indentation level.')));
+          j=blockEnd(raw,j);break;}
         var pm=/^print\s*\((.*)\)$/.exec(bc.trim());
-        if(!pm){problems.push(problem(j+1,lead.length+1,'limit','The loop body here is one or more print(...) lines.'));bad=true;break;}
-        try{body.push(parsePrintArg(pm[1],[m[1]]));}catch(e){problems.push(problem(j+1,lead.length+1,'limit',e.msg));bad=true;break;}}
+        if(!pm){problems.push(problem(j+1,lead.length+1,'limit',nc(/:$/.test(bc)?'a block inside the loop body':'the line '+bc.trim()+' in the loop body','print('+m[1]+') as the loop body')));bad=true;j=blockEnd(raw,j);break;}
+        try{body.push(parsePrintArg(pm[1],[m[1]]));}catch(e){problems.push(problem(j+1,lead.length+1,'limit',e.msg));bad=true;j=blockEnd(raw,j);break;}}
       if(!bad&&!body.length){problems.push(problem(ln+1>raw.length?ln:ln+1,1,'error',"IndentationError: expected an indented block after 'for' statement on line "+ln+'.'));}
-      prog.loopSeen=true;if(!bad&&body.length){prog.loop={kind:'for',line:ln,name:m[1],src:m[2],body:body};order.push('loop');}
+      if(!bad&&body.length){prog.loop={kind:'for',line:ln,name:m[1],src:m[2],body:body};order.push('loop');}
       n=j-1;continue;}
-    problems.push(problem(ln,1,'limit','This practice editor reads only the prices, recent and doubled lines and one for loop that prints.'));}
+    var kw=/^(if|elif|else|while|def|class|with|try|except|finally|import|from|return)\b/.exec(code);
+    problems.push(problem(ln,1,'limit',nc(kw?kw[1]+' statements':'this line','only the prices, recent and doubled lines, then one for loop that prints')));}
   var firstErr=problems.filter(function(p){return p.kind==='error';})[0];
   if(firstErr){return {problems:problems.filter(function(p){return p===firstErr||(p.kind!=='error'&&p.line<firstErr.line);}),program:prog};}
   ['prices','recent','doubled'].forEach(function(k){if(!prog[k]){problems.push(problem(raw.length,1,'limit','Keep the '+k+' line from the starter.'));}});
@@ -1258,11 +1281,12 @@ TOPIC.editors[3].grade=function(report,code,api){var m=[],g=null,esc=api.esc;
     else{m.push('<code>doubled</code> is <code>'+esc(r.shown)+'</code>. Build the doubled prices over 10 in curly braces, as a set of values or as a dict of price-to-double pairs.');}});}
   return {goals:g,msgs:m,pass:report.status==='pass'};};
 
-/* Activity 4: the receipt, run by the bounded receipt adapter. Runs that cannot run do not use a try. */
+/* Activity 4: the receipt, run by the bounded receipt adapter. The engine already let a run the simulator does not
+   cover go free; a real error or a check mismatch is a counted try. Only the untouched starter is free here. */
 TOPIC.editors[4].grade=function(report,code,api){var m=[],esc=api.esc;
   if(api.normal(code)===api.normal(TOPIC.editors[4].starter)){return {skip:'<p>That is still the starting file. Replace the three <code>___</code> placeholders, then run it.</p>'};}
-  if(report.status==='syntax'||report.status==='limit'){return {skip:'<p>Not run yet: fix what <em>Problems</em> names, then run again. This run did not use up a try.</p>'};}
-  if(report.status==='runtime'){return {skip:'<p>Python stopped: <code>'+esc(report.lines[report.lines.length-1].replace(/^Traceback: /,''))+'</code>.</p>'};}
+  if(report.status==='syntax'||report.status==='limit'){return {goals:null,msgs:['Not run yet: fix what <em>Problems</em> names, then run again.'],pass:false};}
+  if(report.status==='runtime'){return {goals:null,msgs:['Python stopped: <code>'+esc(report.lines[report.lines.length-1].replace(/^Traceback: /,''))+'</code>.'],pass:false};}
   var r=report.results,g=report.goals||{};
   if(!g.recent){m.push(r.recent.shown==='[40, 4, 12]'?'<code>recent</code> is <code>[40, 4, 12]</code>, the first three prices: a negative start counts from the end.':(r.recent.shown==='[12, 12]'?'<code>recent</code> is <code>[12, 12]</code>: the stop is excluded, so leave the stop out to run to the end.':'<code>recent</code> is <code>'+esc(r.recent.shown)+'</code>; the last three prices are <code>[12, 12, 30]</code>.'));}
   if(!g.doubled){m.push(r.doubled.src==='prices'?'<code>doubled</code> walks <code>prices</code>, so it doubles 40 too: build it from <code>recent</code>.':'<code>doubled</code> does not give <code>[24, 24, 60]</code> from <code>[12, 12, 30]</code>; keep double each recent price over 10, as in activity 3.');}
@@ -1274,11 +1298,16 @@ TOPIC.editors[4].grade=function(report,code,api){var m=[],esc=api.esc;
      TOPIC.predict          the activity 1 guess: {correct, why:{value: html}}
      TOPIC.editors[n]       a lesson-editor task: {root, file, adapter, starter, fallback, grade(report, code, api), ...}
      TOPIC.mcq[n]           a multiple-choice task: {correct, why, miss, hint, okNote, retry?}
-     TOPIC.custom[n]        a topic-owned interaction: {init(api), restart(api)}
+     TOPIC.custom[n]        a topic-owned interaction: {init(api), restart(api)}; for a custom editor also {adapter, grade}
+     TOPIC.customEditors[n] the engine's config for a custom editor (markup, starter, wording), built from topic.mjs
    Attempt rules (user decision 2026-12-02):
      - Hands-on (editor and custom) tasks never settle or lock. They complete only on a passing run; after 2 failed
        checks Continue unlocks (not on the final activity, which has no Continue); no solution is ever revealed.
+     - A run blocked only by "this simulator doesn't cover ..." (or a run stopped at a simulator limit) is free: it
+       never counts toward the 2 failed checks. A real syntax or indentation error, or a check mismatch, counts.
      - Multiple-choice tasks keep one retry, then reveal the answer and lock (settled, no credit).
+   Answer safety: adapter Problems messages pass through a page-side filter (topic rules first, then the defaults
+   below), so a message never names the code a TODO hides. The shared adapters stay unchanged.
    The guess morphs Continue -> Check -> Continue; lesson-path rows move with the activity; the final activity ends on
    the Topic complete panel; Quick reference is a modal dialog. */
 (function(){
@@ -1291,7 +1320,7 @@ var acts=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=acts.l
 var prevBtn=$('previous-activity'),nextBtn=$('next-activity'),resetBtn=$('reset');
 var MIN=main.getAttribute('data-pep-required-minutes');
 var pathHome=d.querySelector('[data-pep-path-home]'),rows=qa('[data-pep-path-row]'),navGroup=d.querySelector('[data-pep-activity-nav]');
-var ED=TOPIC.editors||{},MQ=TOPIC.mcq||{},CU=TOPIC.custom||{};
+var ED=TOPIC.editors||{},MQ=TOPIC.mcq||{},CU=TOPIC.custom||{},CE=TOPIC.customEditors||{};
 var UNLOCK='Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.';
 function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
 function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:kindOf(n)==='context',missed:false,g:{}};}
@@ -1368,7 +1397,7 @@ function unlock(n){var s=A[n-1];
   if(!s.completed&&!s.canContinue&&n<N){s.canContinue=true;S.unlocked=Math.max(S.unlocked,n+1);}}
 var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,section:section,render:render,complete:complete,unlock:unlock,
   /* A topic-owned task reports one counted check: goals it met, the feedback, and whether every goal passed. */
-  check:function(n,r){return counted(n,r,CU[n]||{});}};
+  check:function(n,r){return counted(n,r,CE[n]||CU[n]||{});}};
 
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
@@ -1398,9 +1427,40 @@ function counted(n,r,E){var s=A[n-1],m=(r.msgs||[]).slice(),lead='',fresh=false;
   if(fresh&&n===N){var dh=$('done-h');if(dh){dh.focus();}}
   return fresh;}
 
-/* Editors: the topic's grade(report, code, api) returns {skip: html} for a run that does not count, or {goals, msgs, pass}. */
+/* Problems-message filter. A rule is [regex source, replacement]; the first rule that matches rewrites the message
+   (String.replace, so $1 works). Topic rules (editor.messages) run before these per-adapter defaults. */
+var MSG_DEFAULTS={
+  'python-scaffold':[
+    ['^Expected here: [\\s\\S]*$','This line is not yet what the TODO above it asks for. Reread that TODO and the task checklist; if the line already does it another valid way, this practice editor does not recognise that form.'],
+    ['^Still needed after this line: [\\s\\S]*$','A step the starter asks for is still missing after this line. Check the TODO comments below it.']],
+  'python-comprehension':[
+    ['^This practice editor works with whole numbers[\\s\\S]*$','This simulator doesn’t cover / or ** — try * // or %, which keep whole numbers.'],
+    ['^This practice editor reads only the loop name[\\s\\S]*$','This simulator doesn’t cover that value or condition — try the loop name, whole numbers, + - * // % and parentheses.'],
+    ['^Use one comparison in the filter in this practice editor\\.$','This simulator doesn’t cover chained comparisons — try one comparison in the filter.'],
+    ['^Use one for part and at most one comparison in this practice editor\\.$','This simulator doesn’t cover a second for part, and or or — try one for part and at most one comparison.'],
+    ['^This file holds three assignments: prices, result and doubled\\.$','This simulator doesn’t cover this line — try only the prices, result and doubled assignments.'],
+    ['^Assign only prices, result and doubled in this exercise\\.$','This simulator doesn’t cover other names here — try only the prices, result and doubled assignments.']]};
+function filtered(ad,rules){var R=(rules||[]).concat(MSG_DEFAULTS[ad.id]||[]).map(function(r){return [new RegExp(r[0]),r[1]];});
+  if(!R.length){return ad;}var f=Object.create(ad);
+  f.check=function(src){var a=ad.check(src);a.problems=(a.problems||[]).map(function(p){
+    for(var i=0;i<R.length;i++){if(R[i][0].test(p.msg)){var q={},k;for(k in p){q[k]=p[k];}q.msg=p.msg.replace(R[i][0],R[i][1]);return q;}}return p;});return a;};
+  return f;}
+/* Free runs (coordinator ruling 2026-12-02): no error, and a limit the simulator does not cover, or a run stopped at
+   a simulator limit. editor.free adds topic patterns. Classified on the filtered messages the learner sees. */
+var FREE=/doesn[’']t cover|\boutside this (?:lesson simulator|practice editor)\b|\blesson simulator (?:cannot|does not) run/;
+var FREE_MSG='Not counted as a try: this simulator doesn’t cover part of your code. <em>Problems</em> says what to try instead.';
+function freeRun(rep,E){var ps=rep.problems||[],extra=((E&&E.free)||[]).map(function(s){return new RegExp(s);});
+  if(ps.some(function(p){return p.kind==='error';})){return false;}
+  if(rep.status==='stopped'){return true;}
+  return ps.some(function(p){return p.kind==='limit'&&(FREE.test(p.msg)||extra.some(function(x){return x.test(p.msg);}));});}
+window.PY_ENGINE={free:freeRun,filter:filtered};
+
+/* Editors: the topic's grade(report, code, api) returns {skip: html} for a run that does not count, or {goals, msgs, pass}.
+   Custom editors (TOPIC.customEditors[n]) take their adapter and grade from TOPIC.custom[n] and report through api.check. */
 var editors={};
-function onRun(n,report,code){var E=ED[n],r=E.grade(report,code,api)||{};
+function onRun(n,report,code){var E=ED[n]||CE[n],G=ED[n]||CU[n];
+  if(freeRun(report,E)){say(n,'<p>'+(E.freeMsg||FREE_MSG)+'</p>');return;}
+  var r=G.grade(report,code,api)||{};
   if(r.skip!==undefined){say(n,r.skip);return;}
   counted(n,r,E);}
 
@@ -1427,7 +1487,7 @@ function restart(){var n=S.step,sec=section(n);
   A[n-1]=blank(n);summarize();
   qa('[data-restore]',sec).forEach(function(b){b.innerHTML=SNAP[b.getAttribute('data-restore')];});
   if(CU[n]&&CU[n].restart){CU[n].restart(api);}
-  if(editors[n]){editors[n].set(ED[n].starter);}
+  if(editors[n]){editors[n].set((ED[n]||CE[n]).starter);}
   say(n,'');render();
   var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
 d.addEventListener('click',function(e){
@@ -1466,9 +1526,12 @@ addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=
 
 /* Topic-owned interactions, then the editors. A failed mount leaves the static exercise text in place. */
 Object.keys(CU).forEach(function(k){if(CU[k].init){CU[k].init(api);}});
-Object.keys(ED).forEach(function(k){var n=+k,E=ED[n];
-  try{editors[n]=LESSON_EDITOR.mount($(E.root),{adapter:E.adapter,file:E.file,starter:E.starter,calls:E.calls||null,fallbackText:E.fallback,onRun:function(r,c){onRun(n,r,c);}});}
-  catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}});
+function mountEditor(n,E,owner){
+  try{owner.adapter=filtered(owner.adapter,E.messages);
+    editors[n]=LESSON_EDITOR.mount($(E.root),{adapter:owner.adapter,file:E.file,starter:E.starter,calls:E.calls||null,fallbackText:E.fallback,onRun:function(r,c){onRun(n,r,c);}});}
+  catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
+Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
+Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
