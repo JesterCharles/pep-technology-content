@@ -26,7 +26,7 @@ code:{
   if(x.stage!=='ran'){return null;}
   var a=got.join('|'),b=(x.probe({place:2})||{got:[]}).got.join('|'),c=(x.probe({place:3})||{got:[]}).got.join('|'),o=(x.probe({place:7})||{got:[]}).got.join('|');
   g.p1=a==='Gold'?1:0;g.p2=b==='Silver'?1:0;g.p3=c==='Bronze'&&o==='Thanks for racing'?1:0;
-  if(!g.p1){return got.length>1?'Place 1 prints '+C(got.join(' / '))+': after '+C('Gold')+' it runs on into the next case. End case 1 so it stops after its own line.':'Place 1 prints '+(a?C(a):'nothing')+'. It should print only '+C('Gold')+'.';}
+  if(!g.p1){return got.length>1?'Place 1 prints '+C(got.join(' / '))+': after '+C('Gold')+' it runs on into the next case. End '+C('case 1')+' so it stops after its own line.':'Place 1 prints '+(a?C(a):'nothing')+'. It should print only '+C('Gold')+'.';}
   if(!g.p2){return 'Place 2 prints '+(b?C(b.replace(/\|/g,' / ')):'nothing')+'. It should print only '+C('Silver')+'.';}
   if(!g.p3){return c!=='Bronze'?'Place 3 prints '+(c?C(c.replace(/\|/g,' / ')):'nothing')+'. It should print only '+C('Bronze')+'.':'Place 7 prints '+(o?C(o.replace(/\|/g,' / ')):'nothing')+'. Any other place should print only '+C('Thanks for racing')+'.';}
   return 'Each place prints only its own line: the check tried places 1, 2, 3 and 7.';}},

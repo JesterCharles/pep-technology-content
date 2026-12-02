@@ -74,7 +74,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Run it, then picture a 25 kg parcel going down the chain: which test does it pass first? Follow a 25 kg parcel: which test does it pass first, and which band should it stop at? For the light parcels, a chain ends with a branch that runs when no test is true.
+Run it, then picture a 25 kg parcel going down the chain: which test does it pass first? It passes `kg > 5` first and stops there, at cost 8. Which band does a 25 kg parcel belong in? For the light parcels, a chain ends with a branch that runs when no test is true.
 
 Run it: Output shows every line from the matching case down to the end. Each case needs something that ends it before the next case starts. The example shows what `case 2` has that `case 1` lacks.
 

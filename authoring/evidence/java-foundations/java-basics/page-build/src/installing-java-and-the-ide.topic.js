@@ -38,7 +38,7 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
     else{st.jhome=ex.v.replace(/\/+$/,'');msg=C('JAVA_HOME')+' set. Maven uses the Java in '+C('$JAVA_HOME/bin')+'.';if(!M.JDK[st.jhome]){o('w','Note: '+st.jhome+' is not a Java folder on this machine.');}}}}}
  else if(/^export\s+\S+/.test(s)){o('e','Only PATH and JAVA_HOME can be set in this practice terminal.');}
  else if((m=s.match(/^echo\s+(.+)$/))){var e2=expand(m[1].replace(/^"|"$/g,''),/^".*"$/.test(m[1]));if(e2.err){o('e',e2.err);}else{o('o',e2.v);}}
- else if((m=s.match(/^which\s+(\S+)$/))){var w=findCmd(st,m[1],true);st.look={cmd:m[1],dir:w};if(w){o('o',w+'/'+m[1]);}else{o('w','(which prints nothing: '+m[1]+' is not in any PATH folder)');}}
+ else if((m=s.match(/^which\s+(\S+)$/))){var w=findCmd(st,m[1],true);st.look={cmd:m[1],dir:w};st.look.tilde=!w&&!!findCmd(st,m[1],false);if(w){o('o',w+'/'+m[1]);}else if(st.look.tilde){o('w','(which prints nothing: which does not expand ~ in PATH)');}else{o('w','(which prints nothing: '+m[1]+' is not in any PATH folder)');}}
  else if(/^(java|javac|mvn|jshell)(\s|$)/.test(s)){var cmd=s.split(/\s+/)[0],arg=s.slice(cmd.length).trim(),dir=findCmd(st,cmd);st.look={cmd:cmd,dir:dir};
   if(!dir){o('e','bash: '+cmd+': command not found');msg=cmd==='mvn'?'No '+C('PATH')+' folder holds '+C('mvn')+'. Maven\'s '+C('bin')+' folder needs to be on '+C('PATH')+'.':'No '+C('PATH')+' folder holds '+C(cmd)+'.';}
   else if(cmd==='java'&&arg==='-version'){var v=M.VER[home(st,dir)];(v==='25'?V25:V17).forEach(function(l){o('o',l);});
@@ -59,7 +59,7 @@ function drawModel(x){var n=x.E.n,st=x.E.st,M=MACHINES[st.m],l=document.getEleme
  st.path.forEach(function(p){var li=document.createElement('li'),a=document.createElement('code'),h=document.createElement('span');a.textContent=p;h.className='has';
   h.textContent=(M.LOC[home(st,p)]||[]).filter(function(c){return /^(java|javac|jshell|mvn)$/.test(c);}).join(', ')||'other tools';
   if(st.look&&st.look.dir===p){li.className='hit';h.textContent+=' (used for '+st.look.cmd+')';}li.appendChild(a);li.appendChild(document.createTextNode(' '));li.appendChild(h);l.appendChild(li);});
- document.getElementById('lookup-'+n).textContent=st.look?(st.look.dir?st.look.cmd+' found in '+st.look.dir:st.look.cmd+': not in any PATH folder'):'None yet.';
+ document.getElementById('lookup-'+n).textContent=st.look?(st.look.dir?st.look.cmd+' found in '+st.look.dir:st.look.tilde?st.look.cmd+': which does not expand ~ in PATH':st.look.cmd+': not in any PATH folder'):'None yet.';
  document.getElementById('jhome-'+n).textContent=st.jhome||'(not set)';}
 var TOPIC={
 acts:['warmup','path','ide','repair'],

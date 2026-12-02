@@ -16,7 +16,7 @@
 | `"Row " + 4 + 2` | `Row 42` | Left to right: `"Row 4"`, then `"Row 42"`. |
 | `4 + 2 + " rows"` | `6 rows` | Left to right: `4 + 2` is added first. |
 
-A text block holds several lines between `"""` marks. The opening `"""` ends its own line, the spaces every line shares, closing `"""` included, are removed, and a closing `"""` on its own line ends the text with a line break:
+A text block holds several lines between `"""` marks. The opening `"""` ends its own line. Spaces that every line starts with, the closing `"""` line included, are removed. A closing `"""` on its own line ends the text with a line break:
 
 ```
 String note = """

@@ -46,7 +46,7 @@ code:{
   g.assign=g.decl&&/(^|[;{}\s])sold\s*(?:=\s*(?:150|sold\s*\+\s*30|30\s*\+\s*sold)|\+=\s*30)\s*;/.test(src.replace(/\b(?:int|long|var)\s+sold\s*=/g,'#'))&&/^150 sold/.test(line)?1:0;
   g.share=line==='150 sold, 0.75 full'&&got.length===1?1:0;
   var dot=/^(\d+\.0) sold/.exec(line);
-  if(dot){return C('sold')+' prints '+dot[1]+': a count of tickets is a whole number, so declare it as '+C('int')+'.';}
+  if(dot){return C('sold')+' prints '+C(dot[1])+': a count of tickets is a whole number, so declare it as '+C('int')+'.';}
   if(!g.decl){return 'Declare '+C('sold')+' with its starting value, 120, first.';}
   if(!g.assign){return /^120 sold/.test(line)?C('sold')+' still prints 120. Give it its new total, 150, on a second line.':'Then give '+C('sold')+' its new total, 150, with an assignment on its own line.';}
   if(!g.share){return / 0(\.0)? full$/.test(line)?C('share')+' comes out as 0: '+C('sold')+' and 200 are both whole numbers, so the division drops the fraction. Make one side a <code>double</code>.':'Output reads '+(line?C(line):'nothing')+'. It should read '+C('150 sold, 0.75 full')+'.';}

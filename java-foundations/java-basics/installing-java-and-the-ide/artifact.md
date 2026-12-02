@@ -44,7 +44,7 @@ If you see `command not found` (Windows: `is not recognized`), put that tool's `
 
 ## Recap
 
-- Install the full JDK 25: it has `javac` as well as `java`; a runtime only runs programs.
+- Install the full JDK 25: it has `javac` as well as `java`; a JRE only runs programs.
 - The shell runs the first match it finds in `PATH`, left to right; put the JDK's and Maven's `bin` folders first.
 - Maven uses `JAVA_HOME` when it is set; check each tool with `java -version`, `javac -version` and `mvn -v` in a new terminal.
 - In the IDE, open the project's `pom.xml` as a project and select JDK 25 as the project SDK.
@@ -57,7 +57,7 @@ Run `echo $PATH` and `which java`, and compare the folders with where JDK 25 and
 
 The table names the file to open and the menu that sets the SDK. A Maven project is described by its `pom.xml`. Then match the SDK to the Java version the lab needs.
 
-Start with `which java`, then `ls` that folder: is `javac` there? Look in `/usr/lib/jvm` for another Java folder, and check its `bin` folder. Maven lives in `~/tools`, as on Ana's machine.
+Start with `which java`, then `ls` that folder: is `javac` there? Look in `/usr/lib/jvm` for another Java folder, and check its `bin` folder.
 
 Quick reference Close Cheat sheet Commands and IDE settings from this topic, with generic examples Command or syntaxWhat it doesExample `java -version`Shows which Java runs, and its version`java -version` `javac -version`Shows whether the compiler is found, and its version`javac -version` `mvn -v`Shows Maven's version and the Java it uses`mvn -v` `which tool`Shows where the shell found a tool (macOS, Linux)`which java` `echo $PATH`Shows the folders the shell searches, in order`echo $PATH` `export PATH="folder:$PATH"`Puts a folder first, keeping the rest, for this session`export PATH="/opt/tool/bin:$PATH"` `export JAVA_HOME=folder`Sets the Java that Maven uses`export JAVA_HOME=/opt/tool` File | Project Structure | ProjectSets the project SDK in IntelliJ IDEASDK: 25 An `export` line lasts for the current terminal only; add it to your shell's startup file (for example `~/.bashrc` or `~/.zshrc`) to keep it. On Windows, the Temurin installer can set `PATH` and `JAVA_HOME` for the JDK; you add Maven's `bin` folder to `Path` yourself. Version numbers on your machine will differ from the practice terminals.
 

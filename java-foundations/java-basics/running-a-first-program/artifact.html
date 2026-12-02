@@ -12,7 +12,7 @@
 <meta name="jb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jb-engine" content="minijava.js sha256:772518fd060bee9db3b009a7b13f91987e14a041c35162980fcb02f0e1cf56f2">
-<meta name="jb-engine" content="engine.js sha256:50e30403f9a78c8822e3a442f032e935c7928e6fa2ed2a8cb0cca73063dd09b1">
+<meta name="jb-engine" content="engine.js sha256:00458b4c52ea4c86bd1849b1b923b5464f70cc13fa77e0da038007813a50519e">
 <title>Running a first program · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1948,7 +1948,7 @@ function plain(msg){
   if(/^unclosed string literal/.test(msg))return 'Text starts with '+C('"')+' here but has no closing '+C('"')+'.';
   if(/^unclosed character literal/.test(msg))return 'Text goes in double quotes; single quotes hold one character.';
   if(/^package (\S+) does not exist/.test(msg)){var p=/^package (\S+)/.exec(msg)[1];return /^system$/i.test(p)?C('System')+' needs a capital S.':'Java does not know the name '+C(p)+'. Check its spelling and capitals: '+C('System')+' starts with a capital S.';}
-  if(/^cannot find symbol/.test(msg))return 'A name here is misspelled or has the wrong capitals. The '+C('symbol')+' line says which.';
+  if(/^cannot find symbol/.test(msg))return 'A name here is misspelled or has the wrong capitals.';
   if(/^reached end of file/.test(msg))return 'A '+C('{')+' has no matching '+C('}')+': add the missing '+C('}')+' where its block ends.';
   if(/is public, should be declared in a file named/.test(msg))return 'A '+C('public')+' class needs the same name as its file.';
   if(/<identifier> expected|illegal start of type/.test(msg))return 'A statement sits outside every method. Statements go inside the braces of '+C('main')+'.';
@@ -2027,7 +2027,7 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
   else if(!r1.compiled){var ds=r1.compile.diags,first=ds[0];x.stage='error';x.diags=ds;x.first=first;x.parse=!!r1.compile.parse;
     /* When the practice compiler stopped before the end of the file it does not know javac's full count, so it gives none. */
     st.textContent=(r1.compile.partial?'':ds.length+' error'+(ds.length>1?'s':'')+': ')+'javac wrote no class file, so nothing ran';
-    msg=/is public, should be declared/.test(first.msg)?'It did not compile: a public class needs the same name as its file, '+C(cfg.file)+'.':
+    msg=/is public, should be declared/.test(first.msg)?'It did not compile: a '+C('public')+' class needs the same name as its file, '+C(cfg.file)+'.':
       'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+plain(first.msg)+(ds.length>1?' Fix that, then run again.':'');}
   else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with a run-time error':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
     msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but stopped with an error while running (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
