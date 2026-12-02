@@ -7,14 +7,12 @@ function Menu() {
   // TODO: Ask Cafe to add the drink instead.
   const [order, setOrder] =
     useState([]);
-  function add(drink) {
-    setOrder([...order, drink]);
-  }
+  const add = d =>
+    setOrder([...order, d]);
   return (
     <div>
       {DRINKS.map(d => (
-        <button
-          key={d}
+        <button key={d}
           onClick={() => add(d)}>
           Add {d}
         </button>
@@ -25,17 +23,10 @@ function Menu() {
 
 function Bill() {
   // TODO: Work the total out from the order.
-  const [total, setTotal] =
-    useState(0);
+  const [total, setTotal] = useState(0);
   return <p>Total: ${total}</p>;
 }
-
 function Cafe() {
   // TODO: Keep the order here and share it.
-  return (
-    <main>
-      <Menu />
-      <Bill />
-    </main>
-  );
+  return <main><Menu /><Bill /></main>;
 }
