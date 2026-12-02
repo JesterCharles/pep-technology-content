@@ -20,6 +20,14 @@ Repeated facts cause three kinds of anomaly, and a crowded cell causes a fourth 
 | Delete anomaly | Removing one row also removes a fact you wanted to keep |
 | Multi-valued cell | Several values crowd one cell, such as two titles; keep one value per cell, and give a repeating group rows of its own |
 
+The loan sheet
+
+| loan_id | member_name | member_email | book_title | due_on |
+| --- | --- | --- | --- | --- |
+| 1 | Ana | ana@example.com | Kindred | 2026-11-01 |
+| 2 | Ana | ana@example.com | Beloved | 2026-11-08 |
+| 3 | Ben | ben@example.com | Kindred | 2026-11-03 |
+
 Normalization moves each group of related facts into its own table, with a primary key, and links the tables with foreign keys.
 
 To place a column, ask whose fact it is. A fact about a member goes in `members`, and a fact about a book goes in `books`. A fact about one loan stays in `loans`, which points at the member and the book by key.
@@ -74,7 +82,7 @@ Another hint Hint 2 of 2 for Activity 5
 
 Where to act: The `guest_id` column.
 
-Next step: A guest has many bookings and each booking has one guest, so the link sits on the many side.
+Next step: In a one-to-many link the foreign key goes on the many side. Ask: can one guest have many bookings, or can one booking have many guests?
 
 Quick reference Close Cheat sheet Normalization problems and fixes, with generic examples PatternWhat it meansExample Update anomalyOne fact in many rows, so a change can miss a copyA supplier's phone on every product row Insert anomalyOne fact cannot be stored without anotherA supplier with no products yet Delete anomalyRemoving a row also removes a fact you needDeleting the last product loses its supplier Multi-valued cellSeveral values in one cell`'red, blue'` in a `colours` cell Split by whose fact it isEach table holds the facts about one kind of thing`suppliers (id, phone)` Link by keyThe many side stores the other table's key instead of a copy of its facts`products.supplier_id`
 
@@ -98,7 +106,7 @@ Sheet activity. Changing Ana's email in row 1 only leaves row 1 with ana@new.exa
 
 ### explore
 
-Naming activity with answers. Ana's email is changed in row 1 but not in row 2: update anomaly. Chen joins but has borrowed nothing, so there is no loan row to put Chen in: insert anomaly. Loan 3 is deleted and Ben's email disappears with it: delete anomaly. A book_titles cell holds Kindred, Beloved: multi-valued cell.
+Naming activity with answers. Ana's email is changed in row 1 but not in row 2: update anomaly. Chen joins but has borrowed nothing, so there is no loan row to put Chen in: insert anomaly. Loan 3 is deleted and Ben's email disappears with it: delete anomaly. If the sheet had one row per member with a book_titles cell holding Kindred, Beloved: multi-valued cell.
 
 ### explore
 

@@ -558,7 +558,8 @@ pre.code .cm { color: var(--pep-text-muted); }
 .mtable.data thead th { white-space: nowrap; overflow-wrap: normal; }
 .datascroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 .datascroll:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
-[data-pep-teaching] .pep-table td code, [data-pep-teaching] .pep-table th code { white-space: normal; overflow-wrap: anywhere; }
+[data-pep-teaching] .pep-table td code, [data-pep-teaching] .pep-table th code { white-space: normal; overflow-wrap: normal; word-break: normal; }
+.pep-table-wrap:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 @media (max-width: 480px) {
   [data-pep-workspace="code"] { padding: 12px; }
   #lesson .le .le-gutter { min-width: 2.4em; padding: 8px 6px 8px 4px; }
@@ -664,14 +665,14 @@ pre.code .cm { color: var(--pep-text-muted); }
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Where your SQL goes</h2>
       <div class="pep-context" data-pep-context>
-        <p>Every SQL statement you write runs on a database server: a program that runs in the background and holds your databases. You never type into the server itself. You use a client, a program that connects to the server, sends your SQL and shows the answer. psql is PostgreSQL's terminal client, the one you reach for to check a table or try a query. In this topic you connect psql to a practice server, look around with its commands, then set up a real server of your own.</p>
+        <p>Every SQL statement you write runs on a database server: a program that runs in the background and holds your databases. You never type into the server itself. You use a client, a program that connects to the server, sends your SQL and shows the answer. psql is PostgreSQL's terminal client, the one you reach for to check a table or try a query (a SQL statement that asks for data). In this topic you connect psql to a practice server, look around with its commands, then set up a real server of your own.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: you want to type SQL. Which part of a PostgreSQL setup do you type it into? Options: into psql, a client that connects to the server; straight into the server program; into the database's files on disk; into the PostgreSQL download page. Answer: into psql. A client connects to the server and sends what you type.">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: you want to type SQL. Which part of a PostgreSQL setup do you type it into? Options: into psql, a client program; straight into the server program; into the database's files on disk; into the PostgreSQL download page. Answer: into psql. A client connects to the server and sends what you type.">
           <legend class="pep-task-lead" id="guess-q">You want to type SQL. Which part of a PostgreSQL setup do you type it into?</legend>
-          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Into psql, a client that connects to the server</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Straight into the server program</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Into the database's files on disk</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Into the PostgreSQL download page</span></label></div>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Into psql, a client program</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Straight into the server program</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Into the database's files on disk</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Into the PostgreSQL download page</span></label></div>
         </fieldset>
       </div>
       <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
@@ -686,16 +687,17 @@ pre.code .cm { color: var(--pep-text-muted); }
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Connect and ask the server</h2>
       <div data-pep-teaching>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="The three parts of a PostgreSQL setup"><table class="pep-table">
           <caption class="vh">The three parts of a PostgreSQL setup</caption>
           <thead><tr><th scope="col">Part</th><th scope="col">What it is</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Server</th><td>A background program that manages many databases and listens for connections, usually on port 5432.</td></tr>
+            <tr><th scope="row">Server</th><td>A background program that manages many databases and listens for connections on a port, a numbered door on the machine, usually 5432.</td></tr>
             <tr><th scope="row">Database</th><td>A named set of tables inside the server, often one per project.</td></tr>
             <tr><th scope="row">Client</th><td>A program that connects to one database. <code>psql practice</code> connects psql to the database named <code>practice</code>.</td></tr>
           </tbody>
         </table></div>
         <p>The prompt <code>practice=&gt;</code> means psql is ready. A statement runs when you end it with a semicolon; without one, psql waits for more and shows <code>practice-&gt;</code>.</p>
+        <p><code>SELECT version();</code> is a SQL statement that asks the server you are connected to which version it runs. The answer is a one-row table under the heading <code>version</code>, starting <code>PostgreSQL 18.7 on</code>.</p>
         <figure class="model" aria-labelledby="model-2-cap">
           <figcaption id="model-2-cap">The practice server, its databases and the psql client</figcaption>
           <svg viewBox="0 0 300 330" width="100%" role="img" aria-labelledby="pgsvg-t pgsvg-d">
@@ -737,7 +739,7 @@ pre.code .cm { color: var(--pep-text-muted); }
             <button type="button" class="ghost runbtn">Run</button>
           </div>
         </div>
-        <p class="simnote">Runs <code>psql</code> with a database name or <code>-d</code>, <code>-h</code>, <code>-p</code>, <code>-U</code>; <code>psql --version</code>; and <code>SELECT version();</code>.</p>
+        <p class="simnote">Runs <code>psql</code> with a database name, <code>psql --version</code> and <code>SELECT version();</code>.</p>
       </div>
       <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
       <div class="pep-actions-slot" data-pep-actions-slot></div>
@@ -752,13 +754,13 @@ pre.code .cm { color: var(--pep-text-muted); }
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Look around with backslash commands</h2>
       <div data-pep-teaching>
         <p>Commands that start with a backslash belong to psql itself, not to SQL, and need no semicolon.</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="psql backslash commands"><table class="pep-table">
           <caption class="vh">psql backslash commands</caption>
           <thead><tr><th scope="col">Command</th><th scope="col">What it shows or does</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>\l</code></th><td>Lists the databases in the server</td></tr>
             <tr><th scope="row"><code>\dt</code></th><td>Lists the tables in the database you are connected to</td></tr>
-            <tr><th scope="row"><code>\d</code> <var>name</var></th><td>Describes one table: its columns, their types, whether each may be empty, and its keys</td></tr>
+            <tr><th scope="row"><code>\d</code> <var>name</var></th><td>Describes one table: its columns, their types and its keys (the columns that identify and link rows, taught in the next topic). Its Nullable column reads <code>not null</code> when a value is required, and is empty when the column may be left empty</td></tr>
             <tr><th scope="row"><code>\q</code></th><td>Quits psql and returns you to the shell</td></tr>
           </tbody>
         </table></div>
@@ -796,33 +798,23 @@ pre.code .cm { color: var(--pep-text-muted); }
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Inspect a teammate's table</h2>
       <div data-pep-teaching>
         <p>Mo is writing a form that saves orders, and asks which fields of the <code>orders</code> table, in the database <code>shop</code>, can be left blank.</p>
-        <p>The terminal on this page is a simulation; the same commands work on a real server.</p>
         <div class="real-setup">
           <h3>Now on your own computer</h3>
-          <p>Open the install steps for your system.</p>
-          <details class="route"><summary>macOS: Postgres.app</summary><ol>
-            <li><strong>Where:</strong> postgresapp.com.</li>
-            <li><strong>What:</strong> move Postgres.app into Applications, open it and select <strong>Initialize</strong>. Then put its tools on your path:<pre class="code">sudo mkdir -p /etc/paths.d &amp;&amp; echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</pre></li>
-            <li><strong>Expect:</strong> the app shows a running server on port 5432. Your PostgreSQL user is your macOS user name, with no password.</li>
-          </ol></details>
-          <details class="route"><summary>Windows: the installer</summary><ol>
-            <li><strong>Where:</strong> the installer on the PostgreSQL download page for Windows.</li>
-            <li><strong>What:</strong> run it with the default components and port 5432. Choose a password for the superuser <code>postgres</code> and keep it. Then add <code>C:\Program Files\PostgreSQL\18\bin</code> to your Path environment variable.</li>
-            <li><strong>Expect:</strong> the server runs as a Windows service that starts with Windows.</li>
-            <li><strong>Done:</strong> in a new terminal, the checks below pass with <code>-U postgres</code> added and that password.</li>
-          </ol></details>
-          <details class="route"><summary>Linux: Ubuntu or Debian</summary><ol>
-            <li><strong>Where:</strong> a terminal. Other distributions: see the PostgreSQL download page for Linux.</li>
-            <li><strong>What:</strong> install the server, then create a PostgreSQL user with your name that may create databases:<pre class="code">sudo apt install postgresql
-sudo -u postgres createuser --createdb --pwprompt "$USER"</pre></li>
-            <li><strong>Expect:</strong> the server starts after installing; <code>createuser</code> asks for your new password twice.</li>
-          </ol></details>
+          <div class="pep-table-wrap" tabindex="0" role="region" aria-label="How to install PostgreSQL 18 on each system"><table class="pep-table">
+            <caption class="vh">How to install PostgreSQL 18 on each system</caption>
+            <thead><tr><th scope="col">System</th><th scope="col">Install PostgreSQL 18</th><th scope="col">Then</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">macOS</th><td>Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select <strong>Initialize</strong></td><td>Put its tools on your path with <code>sudo mkdir -p /etc/paths.d &amp;&amp; echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</code>. Your user is your macOS name, with no password</td></tr>
+              <tr><th scope="row">Windows</th><td>The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user <code>postgres</code></td><td>Add <code>C:\Program Files\PostgreSQL\18\bin</code> to Path, and add <code>-U postgres</code> to the checks below</td></tr>
+              <tr><th scope="row">Ubuntu or Debian</th><td>Add the PostgreSQL Apt Repository as the download page shows, then <code>sudo apt install postgresql-18</code></td><td>Create your own user with <code>sudo -u postgres createuser --createdb --pwprompt "$USER"</code></td></tr>
+            </tbody>
+          </table></div>
           <p><strong>Check the client, the server and the connection.</strong> In a new terminal, run:</p>
           <pre class="code">psql --version
 pg_isready -h localhost -p 5432
 psql -h localhost -d postgres -c "SELECT version();"</pre>
-          <p><code>psql (PostgreSQL) 18.x</code> proves only that the client exists, <code>accepting connections</code> that the server runs, and a row starting <code>PostgreSQL 18</code> that you are connected.</p>
-          <div class="pep-table-wrap"><table class="pep-table">
+          <p><code>psql (PostgreSQL) 18.x</code> proves only that the client exists, <code>accepting connections</code> that the server runs, and a row starting <code>PostgreSQL 18</code> that you are connected. A different major version, such as 16, means another installation answered: install 18 as above.</p>
+          <div class="pep-table-wrap" tabindex="0" role="region" aria-label="What to do when a check fails"><table class="pep-table">
             <caption class="vh">What to do when a check fails</caption>
             <thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
             <tbody>
@@ -836,7 +828,7 @@ psql -h localhost -d postgres -c "SELECT version();"</pre>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Check a table's columns in psql, or read the application code that created it?</p>
         <p data-pep-fit-good><strong>Use it when:</strong> You need what the database holds right now; <code>\d</code> shows the live columns and keys.</p>
-        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need to know why a column exists; read the project's migration files instead.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need to know why a column exists; read the project's migration files, the scripts that created and changed the tables.</p>
         <p data-pep-fit-work><strong>At work:</strong> Running <code>\d</code> on a table before you write a query or a form against it is a quick first check.</p>
         <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you see the columns of a table?” or “what is the difference between the PostgreSQL server and psql?”</p>
       </section>
@@ -854,7 +846,7 @@ psql -h localhost -d postgres -c "SELECT version();"</pre>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">Find out which columns of <code>orders</code> in the database <code>shop</code> may be left empty, then leave psql.</p>
+        <p class="pep-task-lead" id="task-4-lead">Describe <code>orders</code> in the database <code>shop</code>, read which of its columns may be left empty, then leave psql.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="conn"><span>psql is connected to <code>shop</code></span><span class="st"></span></li><li data-goal="d"><span>The <code>orders</code> table is described</span><span class="st"></span></li><li data-goal="q"><span>psql is closed</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> Connect to the database by name, as in activity 2. Then use the backslash command that takes a table name, and read its Nullable column: an empty cell there means the column may be left empty.</p></div></details>
       </div>
@@ -892,7 +884,7 @@ psql -h localhost -d postgres -c "SELECT version();"</pre>
   <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
   <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
     <h3 id="cheat-h">Cheat sheet</h3>
-    <div class="pep-table-wrap"><table class="pep-table">
+    <div class="pep-table-wrap" tabindex="0" role="region" aria-label="psql commands from this topic, with generic examples"><table class="pep-table">
       <caption class="vh">psql commands from this topic, with generic examples</caption>
       <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
       <tbody>
@@ -910,14 +902,14 @@ psql -h localhost -d postgres -c "SELECT version();"</pre>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against these live PostgreSQL pages on 2026-12-02.</p><ul><li><a href="https://www.postgresql.org/download/" rel="noopener">PostgreSQL: Downloads</a></li><li><a href="https://www.postgresql.org/download/macosx/" rel="noopener">PostgreSQL: macOS packages (Postgres.app)</a></li><li><a href="https://www.postgresql.org/download/windows/" rel="noopener">PostgreSQL: Windows installers</a></li><li><a href="https://www.postgresql.org/download/linux/ubuntu/" rel="noopener">PostgreSQL: Linux downloads (Ubuntu)</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-install.html" rel="noopener">PostgreSQL tutorial: Installation</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-createdb.html" rel="noopener">PostgreSQL tutorial: Creating a Database</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-accessdb.html" rel="noopener">PostgreSQL tutorial: Accessing a Database</a></li><li><a href="https://www.postgresql.org/docs/current/app-psql.html" rel="noopener">PostgreSQL reference: psql</a></li><li><a href="https://www.postgresql.org/docs/current/app-pg-isready.html" rel="noopener">PostgreSQL reference: pg_isready</a></li><li><a href="https://www.postgresql.org/docs/current/server-start.html" rel="noopener">PostgreSQL: Starting the Database Server</a></li><li><a href="https://www.postgresql.org/docs/current/client-authentication-problems.html" rel="noopener">PostgreSQL: Authentication Problems</a></li></ul>
-    <p>The installer steps (button names, paths, the service and the first-connection prompt) describe the current installers and packages, which can change; their download pages are the reference. The practice terminal is a simulation: its version text copies the PostgreSQL tutorial's example, and its <code>shop</code> tables follow psql's output format; your own server prints its own version and platform. The <code>\l</code> locale columns depend on how your server was set up.</p>
+    <p>Checked against these live PostgreSQL pages, with the manual pinned to version 18, on 2026-12-02.</p><ul><li><a href="https://www.postgresql.org/download/" rel="noopener">PostgreSQL: Downloads</a></li><li><a href="https://www.postgresql.org/download/macosx/" rel="noopener">PostgreSQL: macOS packages (Postgres.app)</a></li><li><a href="https://www.postgresql.org/download/windows/" rel="noopener">PostgreSQL: Windows installers</a></li><li><a href="https://www.postgresql.org/download/linux/ubuntu/" rel="noopener">PostgreSQL: Linux downloads (Ubuntu)</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-install.html" rel="noopener">PostgreSQL tutorial: Installation</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-createdb.html" rel="noopener">PostgreSQL tutorial: Creating a Database</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-accessdb.html" rel="noopener">PostgreSQL tutorial: Accessing a Database</a></li><li><a href="https://www.postgresql.org/docs/18/app-psql.html" rel="noopener">PostgreSQL reference: psql</a></li><li><a href="https://www.postgresql.org/docs/18/app-pg-isready.html" rel="noopener">PostgreSQL reference: pg_isready</a></li><li><a href="https://www.postgresql.org/docs/18/server-start.html" rel="noopener">PostgreSQL: Starting the Database Server</a></li><li><a href="https://www.postgresql.org/docs/18/client-authentication-problems.html" rel="noopener">PostgreSQL: Authentication Problems</a></li></ul>
+    <p>The installer steps (button names, paths, the service and the first-connection prompt) describe the current installers and packages, which can change; their download pages are the reference. The practice terminal is a simulation: its version text is adapted from the PostgreSQL 18 tutorial's example, and its <code>shop</code> tables follow psql's output format; your own server prints its own version and platform. The <code>\l</code> locale columns depend on how your server was set up.</p>
   </section>
 </dialog>
 </main>
 <script>
 var TOPIC=(function(){
-var VERSION='PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 4.9.2-10) 4.9.2, 64-bit';
+var VERSION='PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Debian 4.9.2-10) 4.9.2, 64-bit';
 /* psql's aligned format: a centred title, centred headers, left-aligned text cells, one space of padding. */
 function grid(title,head,rows,foot){
   var w=head.map(function(h,i){return Math.max(h.length,Math.max.apply(null,rows.map(function(r){return r[i].length;}).concat([0])));});
@@ -986,7 +978,7 @@ function term(cfg){return {
     else{pos.push(x);}}
    if(!bad&&!ver&&pos.length){if(db===null){db=pos[0];if(pos[1]){user=pos[1];}}else{user=pos[0];}}
    if(bad){bad.split('\n').forEach(function(l){o(/not available/.test(bad)?'w':'e',l);});return {out:out};}
-   if(ver){o('o','psql (PostgreSQL) 18.6');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
+   if(ver){o('o','psql (PostgreSQL) 18.7');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
    if(host&&host!=='localhost'&&host!=='127.0.0.1'){o('w','Only the local server (localhost) exists in this practice terminal.');return {out:out};}
    if(user!=='ana'){o('w','Only the PostgreSQL user ana exists in this practice terminal.');return {out:out};}
    var where=host?'connection to server at "'+host+'" (127.0.0.1), port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
@@ -995,7 +987,7 @@ function term(cfg){return {
    if(db===null){db=user;}
    if(DBS.indexOf(db)<0){e('psql: error: '+where+'FATAL:  database "'+db+'" does not exist');
     return {out:out,msg:(pos.length||a.length?'There is no database named '+db+'.':'With no database name, psql tries a database named after your user, ana, and there is none.')+' Name the database: <code>'+cfg.db+'</code>.'};}
-   o('o','psql (18.6)');o('o','Type "help" for help.');o('o','');t.mode='psql';t.db=db;t.buf='';
+   o('o','psql (18.7)');o('o','Type "help" for help.');o('o','');t.mode='psql';t.db=db;t.buf='';
    if(db===cfg.db){t.g.conn=1;return {out:out,msg:'Connected. The prompt now names the database.'};}
    return {out:out,msg:'Connected to '+db+'. The task needs <code>'+cfg.db+'</code>: type <code>\\q</code>, then connect to it.'};
   }
@@ -1207,7 +1199,7 @@ function buildCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[dat
   else{render();}
   if(finished(n,fresh)){say(n,'');return;}
   if(all){say(n,'<p class="verdict ok">Every fact is in the right place.</p><p>'+t.done+'</p>');return;}
-  var tail=s.completed?'':(s.attempts>=2?(n===N?'That was your second check, so this activity now counts as attempted. You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
+  var tail=s.completed?'':(s.attempts>=2?(n===N?'You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
   say(n,'<p class="verdict no">'+right+' of '+items.length+' are in the right place'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not placed yet':'')+'.</p>'+(lines.length?'<ul>'+lines.join('')+'</ul>':'')+'<p>'+tail+'</p>');}
 function buildChanged(target){if(!target.matches||!target.matches('select[data-place]')){return;}
   var sec=target.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1,row=target.closest('[data-item]');
@@ -1254,7 +1246,7 @@ function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
   if(!s.completed){s.attempts++;
     if(all){lead='<p class="verdict ok">Every check is met.</p>';fresh=complete(n,1);}
-    else if(s.attempts>=2){m.push(n===N?'That was your second try, so this activity now counts as attempted. You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
+    else if(s.attempts>=2){m.push(n===N?'You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
     else{m.push('The hint gives the next step.');render();}}
   else{if(all){lead='<p class="verdict ok">Every check is met again.</p>';}render();}
   if(finished(n,fresh)){say(n,'');return;}
@@ -1317,6 +1309,9 @@ for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);}
 if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
   /* The shared shell labels editor notes with the adapter's names; this page shows them in learner words. */
   EDITOR=Object.create(TOPIC.ddl&&typeof LESSON_EDITOR_DDL!=='undefined'?LESSON_EDITOR_DDL:LESSON_EDITOR_SQL);EDITOR.kindLabels={error:'Error',limit:'Not in this practice editor',hint:'Hint'};EDITOR.language='PostgreSQL server';
+  /* A table name written with its schema, public.customers, is the same table here: drop the prefix outside quotes before reading. */
+  var baseCheck=EDITOR.check;EDITOR.check=function(src){var s=String(src),out='',q=null;for(var i=0;i<s.length;i++){var ch=s[i];if(q){out+=ch;if(ch===q){q=null;}continue;}if(ch==="'"||ch==='"'){q=ch;out+=ch;continue;}
+    if(/^public\./i.test(s.slice(i,i+7))&&!/[A-Za-z0-9_]/.test(s[i-1]||'')){i+=6;continue;}out+=ch;}return baseCheck.call(this,out);};
   Object.keys(TOPIC.sql).forEach(function(k2){mountEditor(+k2);});}
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

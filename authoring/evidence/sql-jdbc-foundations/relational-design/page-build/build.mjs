@@ -107,6 +107,9 @@ for (const topicId of moduleJson.topicOrder) {
       const at = attrs(a);
       return editor(at, box.TOPIC.sql[at.n].starter);
     });
+  // Every comparison table scrolls inside a focusable region named by its caption, so a keyboard can reach what overflows.
+  body = body.replace(/<div class="pep-table-wrap"><table class="pep-table">(\s*)<caption class="vh">([^<]*)<\/caption>/g,
+    (m, ws, cap) => `<div class="pep-table-wrap" tabindex="0" role="region" aria-label="${escAttr(cap)}"><table class="pep-table">${ws}<caption class="vh">${cap}</caption>`);
   const left = body.match(/\{\{[A-Z]+\}\}|<!--pep:[a-z]+/);
   if (left) throw new Error(`${topicId}: unexpanded macro ${left[0]}`);
   const head = `<!doctype html>

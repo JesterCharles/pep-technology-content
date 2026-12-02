@@ -29,35 +29,35 @@ predict:{correct:'a',why:{
   d:'Breaking a constraint is an error, not a warning, so the row is not inserted.'}},
 tasks:{
  2:{prompt:'library=>',
-  init:function(){return {authors:[[1,'Octavia Butler'],[2,'Ursula K. Le Guin']],books:[[10,'Kindred',1]],fresh:{},seen:{}};},
+  init:function(){return {authors:[[11,'Octavia Butler'],[12,'Ursula K. Le Guin']],books:[[31,'Kindred',11]],fresh:{},seen:{}};},
   render:tables,
-  stmts:{dup:{sql:"INSERT INTO authors VALUES (2, 'Toni Morrison');",run:insA(2,'Toni Morrison')},
+  stmts:{dup:{sql:"INSERT INTO authors VALUES (12, 'Toni Morrison');",run:insA(12,'Toni Morrison')},
    nul:{sql:"INSERT INTO authors VALUES (NULL, 'Toni Morrison');",run:insA(null,'Toni Morrison')},
-   add:{sql:"INSERT INTO authors VALUES (3, 'Toni Morrison');",run:insA(3,'Toni Morrison')}},
+   add:{sql:"INSERT INTO authors VALUES (13, 'Toni Morrison');",run:insA(13,'Toni Morrison')}},
   goals:function(t){return {dup:!!t.seen.dup,nul:!!t.seen.nul,add:t.authors.some(function(r){return r[1]==='Toni Morrison';})};}},
  3:{prompt:'library=>',
-  init:function(){return {authors:[[1,'Octavia Butler'],[2,'Ursula K. Le Guin'],[3,'Toni Morrison']],books:[[10,'Kindred',1]],fresh:{},seen:{}};},
+  init:function(){return {authors:[[11,'Octavia Butler'],[12,'Ursula K. Le Guin'],[13,'Toni Morrison']],books:[[31,'Kindred',11]],fresh:{},seen:{}};},
   render:tables,
-  stmts:{b4:{sql:"INSERT INTO books VALUES (11, 'Beloved', 4);",run:insB(11,'Beloved',4)},
-   b3:{sql:"INSERT INTO books VALUES (11, 'Beloved', 3);",run:insB(11,'Beloved',3)},
-   da1:{sql:'DELETE FROM authors WHERE id = 1;',run:function(t){
-    if(!has(t.authors,1)){return {ok:true,out:[['o','DELETE 0']],note:'No author has id 1 any more, so nothing was deleted.'};}
-    if(t.books.some(function(r){return r[2]===1;})){return {ok:false,out:[['e','ERROR:  update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"'],['e','DETAIL:  Key (id)=(1) is still referenced from table "books".']],note:'<em>Kindred</em> still points at author 1, so the parent cannot go yet.'};}
-    t.authors=t.authors.filter(function(r){return r[0]!==1;});return {ok:true,out:[['o','DELETE 1']],note:'No book points at author 1 any more, so the delete is allowed.'};}},
-   db10:{sql:'DELETE FROM books WHERE id = 10;',run:function(t){
-    if(!has(t.books,10)){return {ok:true,out:[['o','DELETE 0']],note:'Book 10 is already gone.'};}
-    t.books=t.books.filter(function(r){return r[0]!==10;});return {ok:true,out:[['o','DELETE 1']],note:'Deleting a child row is always allowed, because nothing points at a book.'};}}},
-  goals:function(t){return {beloved:t.books.some(function(r){return r[1]==='Beloved'&&r[2]===3;}),gone:!has(t.authors,1)};}},
+  stmts:{b4:{sql:"INSERT INTO books VALUES (32, 'Beloved', 14);",run:insB(32,'Beloved',14)},
+   b3:{sql:"INSERT INTO books VALUES (32, 'Beloved', 13);",run:insB(32,'Beloved',13)},
+   da1:{sql:'DELETE FROM authors WHERE id = 11;',run:function(t){
+    if(!has(t.authors,11)){return {ok:true,out:[['o','DELETE 0']],note:'No author has id 11 any more, so nothing was deleted.'};}
+    if(t.books.some(function(r){return r[2]===11;})){return {ok:false,out:[['e','ERROR:  update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"'],['e','DETAIL:  Key (id)=(11) is still referenced from table "books".']],note:'<em>Kindred</em> still points at author 11, so the parent cannot go yet.'};}
+    t.authors=t.authors.filter(function(r){return r[0]!==11;});return {ok:true,out:[['o','DELETE 1']],note:'No book points at author 11 any more, so the delete is allowed.'};}},
+   db10:{sql:'DELETE FROM books WHERE id = 31;',run:function(t){
+    if(!has(t.books,31)){return {ok:true,out:[['o','DELETE 0']],note:'Book 31 is already gone.'};}
+    t.books=t.books.filter(function(r){return r[0]!==31;});return {ok:true,out:[['o','DELETE 1']],note:'Deleting a child row is always allowed, because nothing points at a book.'};}}},
+  goals:function(t){return {beloved:t.books.some(function(r){return r[1]==='Beloved'&&r[2]===13;}),gone:!has(t.authors,11)};}},
  4:{done:'One-to-many links go on the many side; many-to-many needs a junction table.',
   hint:'ask “can one X have many Y?”, then the reverse. If both answers are yes, it is many-to-many.',
   goals:{kinds:['ab','mb','co','sc'],links:['fk','jt']},
   items:{
-   ab:{label:'Author and book',ok:'one',why:{one:'one author has many books, and each book here has exactly one author.',many:'each book has one author in this design, so the reverse direction is “one”, not “many”.'}},
-   mb:{label:'Member and book, borrowing',ok:'many',why:{one:'over time a book is borrowed by many members, so both directions are “many”.',many:'a member borrows many books, and a book is borrowed by many members.'}},
+   ab:{label:'Department and employee',ok:'one',why:{one:'a department has many employees, and each employee here works in exactly one department.',many:'each employee works in one department in this design, so the reverse direction is “one”, not “many”.'}},
+   mb:{label:'Order and product',ok:'many',why:{one:'a product appears on many orders, so both directions are “many”.',many:'an order lists many products, and a product appears on many orders.'}},
    co:{label:'Customer and order',ok:'one',why:{one:'a customer places many orders, and each order belongs to one customer.',many:'each order belongs to exactly one customer, so it is one-to-many.'}},
    sc:{label:'Student and course',ok:'many',why:{one:'a course has many students and a student takes many courses, so both sides are many.',many:'a student takes many courses, and a course has many students.'}},
-   fk:{label:'Author link',ok:'books',why:{books:'the foreign key sits on the many side, so each book stores its one <code>author_id</code>.',authors:'one column in <code>authors</code> could hold only one book id, but an author has many books.',junction:'a junction table is for many-to-many; one-to-many needs only <code>books.author_id</code>.'}},
-   jt:{label:'Borrowing needs',ok:'junction',why:{mcol:'one column in <code>members</code> holds one book, but a member borrows many.',bcol:'one column in <code>books</code> holds one member, but a book is borrowed by many.',junction:'each <code>loans</code> row pairs one member with one book, with a foreign key to each.'}}}}},
+   fk:{label:'Department link',ok:'books',why:{books:'the foreign key sits on the many side, so each employee stores its one <code>department_id</code>.',authors:'one column in <code>departments</code> could hold only one employee id, but a department has many employees.',junction:'a junction table is for many-to-many; one-to-many needs only <code>employees.department_id</code>.'}},
+   jt:{label:'Orders and products need',ok:'junction',why:{mcol:'one column in <code>orders</code> holds one product, but an order lists many.',bcol:'one column in <code>products</code> holds one order, but a product appears on many.',junction:'each <code>order_lines</code> row pairs one order with one product, with a foreign key to each.'}}}}},
 sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
   starter:'-- TODO: Add customer 3, Kai, and his order 8.\n\n-- TODO: Remove customer 2, Ben, and his order 7.\n\n',
   fallback:'Add customer 3, Kai, and his order 8 (customer_id 3); then remove customer 2, Ben, and his order 7, in an order the keys accept.',
@@ -72,7 +72,9 @@ sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
     var fkIns=err(/^insert or update on table "orders" violates foreign key/),fkDel=err(/^update or delete on table "customers" violates foreign key/),dupk=err(/^duplicate key value/),nul=err(/^null value in column/);
     var kaiCase=cu.filter(function(r){return String(r[1]).toLowerCase()==='kai';})[0],dq=err(/^column "[^"]+" does not exist/);
     if(!done.kai){
-      if(!kai&&dq){var w=/^column "([^"]+)"/.exec(String(dq.error))[1];notes.push('Line '+dq.line+' wrote <code>"'+w+'"</code> in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: <code>\''+w+'\'</code>.');}
+      var badInt=err(/^invalid input syntax for type integer/);
+      if(!kai&&badInt){notes.push('Line '+badInt.line+' put text where a number goes. <code>VALUES</code> lists the values in the table\'s column order: the id first, then the name.');}
+      else if(!kai&&dq){var w=/^column "([^"]+)"/.exec(String(dq.error))[1];notes.push('Line '+dq.line+' wrote <code>"'+w+'"</code> in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: <code>\''+w+'\'</code>.');}
       else if(!kai&&kaiCase){notes.push('The new customer is stored as <code>\''+kaiCase[1]+'\'</code>. Text is compared exactly, so write the name as <code>\'Kai\'</code>.');}
       else if(!kai&&dupk){notes.push('A row was refused on line '+dupk.line+' because its id is already used. Kai is a new customer, so he gets the new id 3.');}
       else if(!kai){notes.push('Kai is not in <code>customers</code> yet. Add one row for him under the first TODO.');}

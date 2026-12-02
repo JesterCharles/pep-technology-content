@@ -1,5 +1,5 @@
 var TOPIC=(function(){
-var VERSION='PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 4.9.2-10) 4.9.2, 64-bit';
+var VERSION='PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Debian 4.9.2-10) 4.9.2, 64-bit';
 /* psql's aligned format: a centred title, centred headers, left-aligned text cells, one space of padding. */
 function grid(title,head,rows,foot){
   var w=head.map(function(h,i){return Math.max(h.length,Math.max.apply(null,rows.map(function(r){return r[i].length;}).concat([0])));});
@@ -68,7 +68,7 @@ function term(cfg){return {
     else{pos.push(x);}}
    if(!bad&&!ver&&pos.length){if(db===null){db=pos[0];if(pos[1]){user=pos[1];}}else{user=pos[0];}}
    if(bad){bad.split('\n').forEach(function(l){o(/not available/.test(bad)?'w':'e',l);});return {out:out};}
-   if(ver){o('o','psql (PostgreSQL) 18.6');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
+   if(ver){o('o','psql (PostgreSQL) 18.7');return {out:out,msg:'That is the version of the psql client program. <code>SELECT version();</code> inside psql asks the server instead.'};}
    if(host&&host!=='localhost'&&host!=='127.0.0.1'){o('w','Only the local server (localhost) exists in this practice terminal.');return {out:out};}
    if(user!=='ana'){o('w','Only the PostgreSQL user ana exists in this practice terminal.');return {out:out};}
    var where=host?'connection to server at "'+host+'" (127.0.0.1), port '+port+' failed: ':'connection to server on socket "/var/run/postgresql/.s.PGSQL.'+port+'" failed: ';
@@ -77,7 +77,7 @@ function term(cfg){return {
    if(db===null){db=user;}
    if(DBS.indexOf(db)<0){e('psql: error: '+where+'FATAL:  database "'+db+'" does not exist');
     return {out:out,msg:(pos.length||a.length?'There is no database named '+db+'.':'With no database name, psql tries a database named after your user, ana, and there is none.')+' Name the database: <code>'+cfg.db+'</code>.'};}
-   o('o','psql (18.6)');o('o','Type "help" for help.');o('o','');t.mode='psql';t.db=db;t.buf='';
+   o('o','psql (18.7)');o('o','Type "help" for help.');o('o','');t.mode='psql';t.db=db;t.buf='';
    if(db===cfg.db){t.g.conn=1;return {out:out,msg:'Connected. The prompt now names the database.'};}
    return {out:out,msg:'Connected to '+db+'. The task needs <code>'+cfg.db+'</code>: type <code>\\q</code>, then connect to it.'};
   }

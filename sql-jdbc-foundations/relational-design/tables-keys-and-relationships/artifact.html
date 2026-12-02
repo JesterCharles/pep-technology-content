@@ -558,7 +558,8 @@ pre.code .cm { color: var(--pep-text-muted); }
 .mtable.data thead th { white-space: nowrap; overflow-wrap: normal; }
 .datascroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 .datascroll:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
-[data-pep-teaching] .pep-table td code, [data-pep-teaching] .pep-table th code { white-space: normal; overflow-wrap: anywhere; }
+[data-pep-teaching] .pep-table td code, [data-pep-teaching] .pep-table th code { white-space: normal; overflow-wrap: normal; word-break: normal; }
+.pep-table-wrap:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 @media (max-width: 480px) {
   [data-pep-workspace="code"] { padding: 12px; }
   #lesson .le .le-gutter { min-width: 2.4em; padding: 8px 6px 8px 4px; }
@@ -700,9 +701,9 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: books.author_id links each book to an author. You add a book whose author_id is 4, but no author has id 4. What does PostgreSQL do? Options: rejects the insert with an error; inserts the book with an empty author; creates author 4 automatically; inserts the book and shows a warning. Answer: it rejects the insert. The foreign key requires every non-null author_id to match an existing author, so nothing is stored and nothing is created.">
-          <legend class="pep-task-lead" id="guess-q"><code>books.author_id</code> links each book to an author. You add a book whose <code>author_id</code> is 4, but no author has id 4. What does PostgreSQL do?</legend>
-          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Rejects the insert with an error</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Inserts the book with an empty author</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Creates author 4 automatically</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Inserts the book and shows a warning</span></label></div>
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: books.author_id links each book to an author. You add a book whose author_id is 14, but no author has id 14. What does PostgreSQL do? Options: rejects the insert with an error; inserts the book with an empty author; creates author 14 automatically; inserts the book and shows a warning. Answer: it rejects the insert. The foreign key requires every non-null author_id to match an existing author, so nothing is stored and nothing is created.">
+          <legend class="pep-task-lead" id="guess-q"><code>books.author_id</code> links each book to an author. You add a book whose <code>author_id</code> is 14, but no author has id 14. What does PostgreSQL do?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Rejects the insert with an error</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Inserts the book with an empty author</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Creates author 14 automatically</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Inserts the book and shows a warning</span></label></div>
         </fieldset>
       </div>
       <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
@@ -719,6 +720,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div data-pep-teaching>
         <p>A table stores one kind of thing, and each row is one of them. The <strong>primary key</strong> is the column whose value identifies a row, like <code>authors.id</code>.</p>
         <p>PostgreSQL requires every primary key value to be <strong>unique</strong> and <strong>not null</strong>. Two rows with the same id, or a row with no id, could not be told apart.</p>
+        <p>PostgreSQL calls rules like these <strong>constraints</strong> and names each one, such as <code>authors_pkey</code>. Its error messages say <em>relation</em> for a table.</p>
         <pre class="code">CREATE TABLE authors (
     id   integer PRIMARY KEY,
     name text NOT NULL
@@ -732,12 +734,12 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="dup"><span>See a repeated id rejected</span><span class="st"></span></li><li data-goal="nul"><span>See a missing id rejected</span><span class="st"></span></li><li data-goal="add"><span>Toni Morrison is in <code>authors</code></span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The statement buttons, then the log under them.</p><p data-pep-hint-step><strong>Next step:</strong> Compare each statement's id with the ids already in <code>authors</code>. A primary key value must be new, and it cannot be <code>NULL</code>.</p></div></details>
       </div>
-      <div class="control runner" data-runner="pk" data-restore="2" data-interaction="explore" data-static-alt="Statement activity on authors (ids 1 and 2 exist). INSERT INTO authors VALUES (2, 'Toni Morrison'); is rejected: ERROR: duplicate key value violates unique constraint &quot;authors_pkey&quot;, DETAIL: Key (id)=(2) already exists. INSERT INTO authors VALUES (NULL, 'Toni Morrison'); is rejected: ERROR: null value in column &quot;id&quot; of relation &quot;authors&quot; violates not-null constraint. INSERT INTO authors VALUES (3, 'Toni Morrison'); is accepted: INSERT 0 1.">
+      <div class="control runner" data-runner="pk" data-restore="2" data-interaction="explore" data-static-alt="Statement activity on authors (ids 11 and 12 exist). INSERT INTO authors VALUES (12, 'Toni Morrison'); is rejected: ERROR: duplicate key value violates unique constraint &quot;authors_pkey&quot;, DETAIL: Key (id)=(12) already exists. INSERT INTO authors VALUES (NULL, 'Toni Morrison'); is rejected: ERROR: null value in column &quot;id&quot; of relation &quot;authors&quot; violates not-null constraint. INSERT INTO authors VALUES (13, 'Toni Morrison'); is accepted: INSERT 0 1.">
         <figure class="model" aria-labelledby="model-2-cap"><figcaption id="model-2-cap">The library tables, as they are now. A new row has a double border.</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-2-cap"></div></figure>
         <div class="stmts" role="group" aria-label="Statements to run">
-          <button type="button" class="ghost" data-stmt="dup">INSERT INTO authors VALUES (2, 'Toni Morrison');</button>
+          <button type="button" class="ghost" data-stmt="dup">INSERT INTO authors VALUES (12, 'Toni Morrison');</button>
           <button type="button" class="ghost" data-stmt="nul">INSERT INTO authors VALUES (NULL, 'Toni Morrison');</button>
-          <button type="button" class="ghost" data-stmt="add">INSERT INTO authors VALUES (3, 'Toni Morrison');</button>
+          <button type="button" class="ghost" data-stmt="add">INSERT INTO authors VALUES (13, 'Toni Morrison');</button>
         </div>
         <div class="out" data-log role="log" tabindex="0" aria-label="PostgreSQL replies, scrollable"></div>
       </div>
@@ -754,7 +756,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Link each book to a real author</h2>
       <div data-pep-teaching>
         <p><code>books.author_id</code> is a <strong>foreign key</strong>: it <code>REFERENCES authors (id)</code>. The table that holds the foreign key is the child, and the table it points at is the parent.</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="What the foreign key books.author_id checks for each kind of change"><table class="pep-table">
           <caption class="vh">What the foreign key books.author_id checks for each kind of change</caption>
           <thead><tr><th scope="col">Change</th><th scope="col">What PostgreSQL does</th></tr></thead>
           <tbody>
@@ -776,16 +778,16 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div id="task-3" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">Add <em>Beloved</em> by Toni Morrison and remove Octavia Butler. Some statements will be refused, so find an order that works.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="beloved"><span><em>Beloved</em> is in <code>books</code>, linked to Toni Morrison</span><span class="st"></span></li><li data-goal="gone"><span>Octavia Butler (id 1) is gone from <code>authors</code></span><span class="st"></span></li></ul></section>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="beloved"><span><em>Beloved</em> is in <code>books</code>, linked to Toni Morrison</span><span class="st"></span></li><li data-goal="gone"><span>Octavia Butler (id 11) is gone from <code>authors</code></span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The statement buttons, then the log under them.</p><p data-pep-hint-step><strong>Next step:</strong> Read each refusal. A book cannot point at an author who does not exist, and an author cannot go while a book still points at them.</p></div></details>
       </div>
-      <div class="control runner" data-runner="fk" data-restore="3" data-interaction="explore" data-static-alt="Statement activity. Authors 1 Octavia Butler, 2 Ursula K. Le Guin and 3 Toni Morrison exist; book 10, Kindred, references author 1. INSERT INTO books VALUES (11, 'Beloved', 4); is rejected: ERROR: insert or update on table &quot;books&quot; violates foreign key constraint &quot;books_author_id_fkey&quot;, DETAIL: Key (author_id)=(4) is not present in table &quot;authors&quot;. INSERT INTO books VALUES (11, 'Beloved', 3); is accepted. DELETE FROM authors WHERE id = 1; is rejected while Kindred still references author 1: ERROR: update or delete on table &quot;authors&quot; violates foreign key constraint &quot;books_author_id_fkey&quot; on table &quot;books&quot;, DETAIL: Key (id)=(1) is still referenced from table &quot;books&quot;. An order that works: DELETE FROM books WHERE id = 10; then DELETE FROM authors WHERE id = 1;">
+      <div class="control runner" data-runner="fk" data-restore="3" data-interaction="explore" data-static-alt="Statement activity. Authors 11 Octavia Butler, 12 Ursula K. Le Guin and 13 Toni Morrison exist; book 31, Kindred, references author 11. INSERT INTO books VALUES (32, 'Beloved', 14); is rejected: ERROR: insert or update on table &quot;books&quot; violates foreign key constraint &quot;books_author_id_fkey&quot;, DETAIL: Key (author_id)=(14) is not present in table &quot;authors&quot;. INSERT INTO books VALUES (32, 'Beloved', 13); is accepted. DELETE FROM authors WHERE id = 11; is rejected while Kindred still references author 11: ERROR: update or delete on table &quot;authors&quot; violates foreign key constraint &quot;books_author_id_fkey&quot; on table &quot;books&quot;, DETAIL: Key (id)=(11) is still referenced from table &quot;books&quot;. An order that works: DELETE FROM books WHERE id = 31; then DELETE FROM authors WHERE id = 11;">
         <figure class="model" aria-labelledby="model-3-cap"><figcaption id="model-3-cap">The library tables, as they are now. A new row has a double border.</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-3-cap"></div></figure>
         <div class="stmts" role="group" aria-label="Statements to run">
-          <button type="button" class="ghost" data-stmt="b4">INSERT INTO books VALUES (11, 'Beloved', 4);</button>
-          <button type="button" class="ghost" data-stmt="b3">INSERT INTO books VALUES (11, 'Beloved', 3);</button>
-          <button type="button" class="ghost" data-stmt="da1">DELETE FROM authors WHERE id = 1;</button>
-          <button type="button" class="ghost" data-stmt="db10">DELETE FROM books WHERE id = 10;</button>
+          <button type="button" class="ghost" data-stmt="b4">INSERT INTO books VALUES (32, 'Beloved', 14);</button>
+          <button type="button" class="ghost" data-stmt="b3">INSERT INTO books VALUES (32, 'Beloved', 13);</button>
+          <button type="button" class="ghost" data-stmt="da1">DELETE FROM authors WHERE id = 11;</button>
+          <button type="button" class="ghost" data-stmt="db10">DELETE FROM books WHERE id = 31;</button>
         </div>
         <div class="out" data-log role="log" tabindex="0" aria-label="PostgreSQL replies, scrollable"></div>
       </div>
@@ -802,7 +804,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Decide where each link goes</h2>
       <div data-pep-teaching>
         <p>To find the kind of relationship, ask two questions: can one X have many Y, and can one Y have many X?</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="The two kinds of relationship and where each one's link goes"><table class="pep-table">
           <caption class="vh">The two kinds of relationship and where each one's link goes</caption>
           <thead><tr><th scope="col">Kind</th><th scope="col">The answers</th><th scope="col">Where the link goes</th></tr></thead>
           <tbody>
@@ -839,13 +841,13 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="kinds"><span>Each of the four relationships has the right kind</span><span class="st"></span></li><li data-goal="links"><span>Both links are in the right place</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each relationship.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether one X can have many Y, then ask the reverse. If both answers are yes, it is many-to-many and needs a junction table.</p></div></details>
       </div>
-      <div class="control sorter" data-sorter data-restore="4" data-interaction="explore" data-static-alt="Classification activity with answers. Author and book, where each book has one author: one-to-many. Member and book, borrowing over time: many-to-many. Customer and order, where each order belongs to one customer: one-to-many. Student and course enrollment: many-to-many. The author link goes in books, as books.author_id. Member and book borrowing needs a junction table, loans (member_id, book_id).">
-        <fieldset class="sitem" data-item="ab"><legend>Author and book (each book has one author)</legend><div class="chips"><label><input type="radio" name="4-ab" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-ab" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
-        <fieldset class="sitem" data-item="mb"><legend>Member and book, borrowing over time</legend><div class="chips"><label><input type="radio" name="4-mb" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-mb" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
+      <div class="control sorter" data-sorter data-restore="4" data-interaction="explore" data-static-alt="Classification activity with answers. Department and employee, where each employee works in one department: one-to-many. Order and product, where an order lists several products: many-to-many. Customer and order, where each order belongs to one customer: one-to-many. Student and course enrollment: many-to-many. The department link goes in employees, as employees.department_id. Linking orders and products needs a junction table, order_lines (order_id, product_id).">
+        <fieldset class="sitem" data-item="ab"><legend>Department and employee (each employee works in one department)</legend><div class="chips"><label><input type="radio" name="4-ab" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-ab" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="mb"><legend>Order and product (an order lists several products)</legend><div class="chips"><label><input type="radio" name="4-mb" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-mb" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
         <fieldset class="sitem" data-item="co"><legend>Customer and order (each order belongs to one customer)</legend><div class="chips"><label><input type="radio" name="4-co" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-co" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
         <fieldset class="sitem" data-item="sc"><legend>Student and course (students enrol in courses)</legend><div class="chips"><label><input type="radio" name="4-sc" value="one"> <span class="ot">One-to-many</span></label><label><input type="radio" name="4-sc" value="many"> <span class="ot">Many-to-many</span></label></div><span class="mark"></span></fieldset>
-        <fieldset class="sitem" data-item="fk"><legend>Where does the author link go?</legend><div class="chips"><label><input type="radio" name="4-fk" value="books"> <span class="ot"><code>books.author_id</code></span></label><label><input type="radio" name="4-fk" value="authors"> <span class="ot"><code>authors.book_id</code></span></label><label><input type="radio" name="4-fk" value="junction"> <span class="ot">A junction table</span></label></div><span class="mark"></span></fieldset>
-        <fieldset class="sitem" data-item="jt"><legend>What does member and book borrowing need?</legend><div class="chips"><label><input type="radio" name="4-jt" value="mcol"> <span class="ot"><code>members.book_id</code></span></label><label><input type="radio" name="4-jt" value="bcol"> <span class="ot"><code>books.member_id</code></span></label><label><input type="radio" name="4-jt" value="junction"> <span class="ot"><code>loans (member_id, book_id)</code></span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="fk"><legend>Where does the department link go?</legend><div class="chips"><label><input type="radio" name="4-fk" value="books"> <span class="ot"><code>employees.department_id</code></span></label><label><input type="radio" name="4-fk" value="authors"> <span class="ot"><code>departments.employee_id</code></span></label><label><input type="radio" name="4-fk" value="junction"> <span class="ot">A junction table</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="jt"><legend>What does linking orders and products need?</legend><div class="chips"><label><input type="radio" name="4-jt" value="mcol"> <span class="ot"><code>orders.product_id</code></span></label><label><input type="radio" name="4-jt" value="bcol"> <span class="ot"><code>products.order_id</code></span></label><label><input type="radio" name="4-jt" value="junction"> <span class="ot"><code>order_lines (order_id, product_id)</code></span></label></div><span class="mark"></span></fieldset>
         <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-4-lead">Check my answers</button></div>
       </div>
       <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
@@ -897,7 +899,7 @@ DELETE FROM tags WHERE id = 4;</pre>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-5-lead">Kai is a new customer placing order 8, and Ben has asked to close his account. Write the changes in one file.</p>
+        <p class="pep-task-lead" id="task-5-lead">Record new customer Kai with his order 8 and close Ben's account, in an order the keys accept.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="kai"><span>Customer 3, Kai, is in <code>customers</code>, and order 8 is linked to him</span><span class="st"></span></li><li data-goal="ben"><span>Customer 2, Ben, and his order 7 are gone; Ana and her order stay</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The lines under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> An order can only point at a customer who already exists, so the customer's row has to be stored before the order's row.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The lines under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Ben cannot go while order 7 still points at him. Remove the child row first, then the parent.</p></div></details></div></details>
       </div>
@@ -940,7 +942,7 @@ DELETE FROM tags WHERE id = 4;</pre>
   <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
   <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
     <h3 id="cheat-h">Cheat sheet</h3>
-    <div class="pep-table-wrap"><table class="pep-table">
+    <div class="pep-table-wrap" tabindex="0" role="region" aria-label="Keys, links and the errors they raise, with generic examples"><table class="pep-table">
       <caption class="vh">Keys, links and the errors they raise, with generic examples</caption>
       <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
       <tbody>
@@ -959,7 +961,7 @@ DELETE FROM tags WHERE id = 4;</pre>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against current official PostgreSQL documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording for the same errors.</p><ul><li><a href="https://www.postgresql.org/docs/current/ddl-basics.html" rel="noopener">PostgreSQL: Table Basics</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" rel="noopener">PostgreSQL: Constraints (primary keys, foreign keys)</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-fk.html" rel="noopener">PostgreSQL tutorial: Foreign Keys</a></li><li><a href="https://www.postgresql.org/docs/current/dml-insert.html" rel="noopener">PostgreSQL: Inserting Data</a></li><li><a href="https://www.postgresql.org/docs/current/dml-delete.html" rel="noopener">PostgreSQL: Deleting Data</a></li></ul>
+    <p>Checked against the official PostgreSQL 18 documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording for the same errors.</p><ul><li><a href="https://www.postgresql.org/docs/18/ddl-basics.html" rel="noopener">PostgreSQL: Table Basics</a></li><li><a href="https://www.postgresql.org/docs/18/ddl-constraints.html" rel="noopener">PostgreSQL: Constraints (primary keys, foreign keys)</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-fk.html" rel="noopener">PostgreSQL tutorial: Foreign Keys</a></li><li><a href="https://www.postgresql.org/docs/18/dml-insert.html" rel="noopener">PostgreSQL: Inserting Data</a></li><li><a href="https://www.postgresql.org/docs/18/dml-delete.html" rel="noopener">PostgreSQL: Deleting Data</a></li></ul>
   </section>
 </dialog>
 </main>
@@ -1568,35 +1570,35 @@ predict:{correct:'a',why:{
   d:'Breaking a constraint is an error, not a warning, so the row is not inserted.'}},
 tasks:{
  2:{prompt:'library=>',
-  init:function(){return {authors:[[1,'Octavia Butler'],[2,'Ursula K. Le Guin']],books:[[10,'Kindred',1]],fresh:{},seen:{}};},
+  init:function(){return {authors:[[11,'Octavia Butler'],[12,'Ursula K. Le Guin']],books:[[31,'Kindred',11]],fresh:{},seen:{}};},
   render:tables,
-  stmts:{dup:{sql:"INSERT INTO authors VALUES (2, 'Toni Morrison');",run:insA(2,'Toni Morrison')},
+  stmts:{dup:{sql:"INSERT INTO authors VALUES (12, 'Toni Morrison');",run:insA(12,'Toni Morrison')},
    nul:{sql:"INSERT INTO authors VALUES (NULL, 'Toni Morrison');",run:insA(null,'Toni Morrison')},
-   add:{sql:"INSERT INTO authors VALUES (3, 'Toni Morrison');",run:insA(3,'Toni Morrison')}},
+   add:{sql:"INSERT INTO authors VALUES (13, 'Toni Morrison');",run:insA(13,'Toni Morrison')}},
   goals:function(t){return {dup:!!t.seen.dup,nul:!!t.seen.nul,add:t.authors.some(function(r){return r[1]==='Toni Morrison';})};}},
  3:{prompt:'library=>',
-  init:function(){return {authors:[[1,'Octavia Butler'],[2,'Ursula K. Le Guin'],[3,'Toni Morrison']],books:[[10,'Kindred',1]],fresh:{},seen:{}};},
+  init:function(){return {authors:[[11,'Octavia Butler'],[12,'Ursula K. Le Guin'],[13,'Toni Morrison']],books:[[31,'Kindred',11]],fresh:{},seen:{}};},
   render:tables,
-  stmts:{b4:{sql:"INSERT INTO books VALUES (11, 'Beloved', 4);",run:insB(11,'Beloved',4)},
-   b3:{sql:"INSERT INTO books VALUES (11, 'Beloved', 3);",run:insB(11,'Beloved',3)},
-   da1:{sql:'DELETE FROM authors WHERE id = 1;',run:function(t){
-    if(!has(t.authors,1)){return {ok:true,out:[['o','DELETE 0']],note:'No author has id 1 any more, so nothing was deleted.'};}
-    if(t.books.some(function(r){return r[2]===1;})){return {ok:false,out:[['e','ERROR:  update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"'],['e','DETAIL:  Key (id)=(1) is still referenced from table "books".']],note:'<em>Kindred</em> still points at author 1, so the parent cannot go yet.'};}
-    t.authors=t.authors.filter(function(r){return r[0]!==1;});return {ok:true,out:[['o','DELETE 1']],note:'No book points at author 1 any more, so the delete is allowed.'};}},
-   db10:{sql:'DELETE FROM books WHERE id = 10;',run:function(t){
-    if(!has(t.books,10)){return {ok:true,out:[['o','DELETE 0']],note:'Book 10 is already gone.'};}
-    t.books=t.books.filter(function(r){return r[0]!==10;});return {ok:true,out:[['o','DELETE 1']],note:'Deleting a child row is always allowed, because nothing points at a book.'};}}},
-  goals:function(t){return {beloved:t.books.some(function(r){return r[1]==='Beloved'&&r[2]===3;}),gone:!has(t.authors,1)};}},
+  stmts:{b4:{sql:"INSERT INTO books VALUES (32, 'Beloved', 14);",run:insB(32,'Beloved',14)},
+   b3:{sql:"INSERT INTO books VALUES (32, 'Beloved', 13);",run:insB(32,'Beloved',13)},
+   da1:{sql:'DELETE FROM authors WHERE id = 11;',run:function(t){
+    if(!has(t.authors,11)){return {ok:true,out:[['o','DELETE 0']],note:'No author has id 11 any more, so nothing was deleted.'};}
+    if(t.books.some(function(r){return r[2]===11;})){return {ok:false,out:[['e','ERROR:  update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"'],['e','DETAIL:  Key (id)=(11) is still referenced from table "books".']],note:'<em>Kindred</em> still points at author 11, so the parent cannot go yet.'};}
+    t.authors=t.authors.filter(function(r){return r[0]!==11;});return {ok:true,out:[['o','DELETE 1']],note:'No book points at author 11 any more, so the delete is allowed.'};}},
+   db10:{sql:'DELETE FROM books WHERE id = 31;',run:function(t){
+    if(!has(t.books,31)){return {ok:true,out:[['o','DELETE 0']],note:'Book 31 is already gone.'};}
+    t.books=t.books.filter(function(r){return r[0]!==31;});return {ok:true,out:[['o','DELETE 1']],note:'Deleting a child row is always allowed, because nothing points at a book.'};}}},
+  goals:function(t){return {beloved:t.books.some(function(r){return r[1]==='Beloved'&&r[2]===13;}),gone:!has(t.authors,11)};}},
  4:{done:'One-to-many links go on the many side; many-to-many needs a junction table.',
   hint:'ask “can one X have many Y?”, then the reverse. If both answers are yes, it is many-to-many.',
   goals:{kinds:['ab','mb','co','sc'],links:['fk','jt']},
   items:{
-   ab:{label:'Author and book',ok:'one',why:{one:'one author has many books, and each book here has exactly one author.',many:'each book has one author in this design, so the reverse direction is “one”, not “many”.'}},
-   mb:{label:'Member and book, borrowing',ok:'many',why:{one:'over time a book is borrowed by many members, so both directions are “many”.',many:'a member borrows many books, and a book is borrowed by many members.'}},
+   ab:{label:'Department and employee',ok:'one',why:{one:'a department has many employees, and each employee here works in exactly one department.',many:'each employee works in one department in this design, so the reverse direction is “one”, not “many”.'}},
+   mb:{label:'Order and product',ok:'many',why:{one:'a product appears on many orders, so both directions are “many”.',many:'an order lists many products, and a product appears on many orders.'}},
    co:{label:'Customer and order',ok:'one',why:{one:'a customer places many orders, and each order belongs to one customer.',many:'each order belongs to exactly one customer, so it is one-to-many.'}},
    sc:{label:'Student and course',ok:'many',why:{one:'a course has many students and a student takes many courses, so both sides are many.',many:'a student takes many courses, and a course has many students.'}},
-   fk:{label:'Author link',ok:'books',why:{books:'the foreign key sits on the many side, so each book stores its one <code>author_id</code>.',authors:'one column in <code>authors</code> could hold only one book id, but an author has many books.',junction:'a junction table is for many-to-many; one-to-many needs only <code>books.author_id</code>.'}},
-   jt:{label:'Borrowing needs',ok:'junction',why:{mcol:'one column in <code>members</code> holds one book, but a member borrows many.',bcol:'one column in <code>books</code> holds one member, but a book is borrowed by many.',junction:'each <code>loans</code> row pairs one member with one book, with a foreign key to each.'}}}}},
+   fk:{label:'Department link',ok:'books',why:{books:'the foreign key sits on the many side, so each employee stores its one <code>department_id</code>.',authors:'one column in <code>departments</code> could hold only one employee id, but a department has many employees.',junction:'a junction table is for many-to-many; one-to-many needs only <code>employees.department_id</code>.'}},
+   jt:{label:'Orders and products need',ok:'junction',why:{mcol:'one column in <code>orders</code> holds one product, but an order lists many.',bcol:'one column in <code>products</code> holds one order, but a product appears on many.',junction:'each <code>order_lines</code> row pairs one order with one product, with a foreign key to each.'}}}}},
 sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
   starter:'-- TODO: Add customer 3, Kai, and his order 8.\n\n-- TODO: Remove customer 2, Ben, and his order 7.\n\n',
   fallback:'Add customer 3, Kai, and his order 8 (customer_id 3); then remove customer 2, Ben, and his order 7, in an order the keys accept.',
@@ -1611,7 +1613,9 @@ sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
     var fkIns=err(/^insert or update on table "orders" violates foreign key/),fkDel=err(/^update or delete on table "customers" violates foreign key/),dupk=err(/^duplicate key value/),nul=err(/^null value in column/);
     var kaiCase=cu.filter(function(r){return String(r[1]).toLowerCase()==='kai';})[0],dq=err(/^column "[^"]+" does not exist/);
     if(!done.kai){
-      if(!kai&&dq){var w=/^column "([^"]+)"/.exec(String(dq.error))[1];notes.push('Line '+dq.line+' wrote <code>"'+w+'"</code> in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: <code>\''+w+'\'</code>.');}
+      var badInt=err(/^invalid input syntax for type integer/);
+      if(!kai&&badInt){notes.push('Line '+badInt.line+' put text where a number goes. <code>VALUES</code> lists the values in the table\'s column order: the id first, then the name.');}
+      else if(!kai&&dq){var w=/^column "([^"]+)"/.exec(String(dq.error))[1];notes.push('Line '+dq.line+' wrote <code>"'+w+'"</code> in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: <code>\''+w+'\'</code>.');}
       else if(!kai&&kaiCase){notes.push('The new customer is stored as <code>\''+kaiCase[1]+'\'</code>. Text is compared exactly, so write the name as <code>\'Kai\'</code>.');}
       else if(!kai&&dupk){notes.push('A row was refused on line '+dupk.line+' because its id is already used. Kai is a new customer, so he gets the new id 3.');}
       else if(!kai){notes.push('Kai is not in <code>customers</code> yet. Add one row for him under the first TODO.');}
@@ -1839,7 +1843,7 @@ function buildCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[dat
   else{render();}
   if(finished(n,fresh)){say(n,'');return;}
   if(all){say(n,'<p class="verdict ok">Every fact is in the right place.</p><p>'+t.done+'</p>');return;}
-  var tail=s.completed?'':(s.attempts>=2?(n===N?'That was your second check, so this activity now counts as attempted. You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
+  var tail=s.completed?'':(s.attempts>=2?(n===N?'You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
   say(n,'<p class="verdict no">'+right+' of '+items.length+' are in the right place'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not placed yet':'')+'.</p>'+(lines.length?'<ul>'+lines.join('')+'</ul>':'')+'<p>'+tail+'</p>');}
 function buildChanged(target){if(!target.matches||!target.matches('select[data-place]')){return;}
   var sec=target.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1,row=target.closest('[data-item]');
@@ -1886,7 +1890,7 @@ function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
   if(!s.completed){s.attempts++;
     if(all){lead='<p class="verdict ok">Every check is met.</p>';fresh=complete(n,1);}
-    else if(s.attempts>=2){m.push(n===N?'That was your second try, so this activity now counts as attempted. You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
+    else if(s.attempts>=2){m.push(n===N?'You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
     else{m.push('The hint gives the next step.');render();}}
   else{if(all){lead='<p class="verdict ok">Every check is met again.</p>';}render();}
   if(finished(n,fresh)){say(n,'');return;}
@@ -1949,6 +1953,9 @@ for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);}
 if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
   /* The shared shell labels editor notes with the adapter's names; this page shows them in learner words. */
   EDITOR=Object.create(TOPIC.ddl&&typeof LESSON_EDITOR_DDL!=='undefined'?LESSON_EDITOR_DDL:LESSON_EDITOR_SQL);EDITOR.kindLabels={error:'Error',limit:'Not in this practice editor',hint:'Hint'};EDITOR.language='PostgreSQL server';
+  /* A table name written with its schema, public.customers, is the same table here: drop the prefix outside quotes before reading. */
+  var baseCheck=EDITOR.check;EDITOR.check=function(src){var s=String(src),out='',q=null;for(var i=0;i<s.length;i++){var ch=s[i];if(q){out+=ch;if(ch===q){q=null;}continue;}if(ch==="'"||ch==='"'){q=ch;out+=ch;continue;}
+    if(/^public\./i.test(s.slice(i,i+7))&&!/[A-Za-z0-9_]/.test(s[i-1]||'')){i+=6;continue;}out+=ch;}return baseCheck.call(this,out);};
   Object.keys(TOPIC.sql).forEach(function(k2){mountEditor(+k2);});}
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

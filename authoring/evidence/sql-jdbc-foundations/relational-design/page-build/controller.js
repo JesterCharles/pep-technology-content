@@ -160,7 +160,7 @@ function buildCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[dat
   else{render();}
   if(finished(n,fresh)){say(n,'');return;}
   if(all){say(n,'<p class="verdict ok">Every fact is in the right place.</p><p>'+t.done+'</p>');return;}
-  var tail=s.completed?'':(s.attempts>=2?(n===N?'That was your second check, so this activity now counts as attempted. You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
+  var tail=s.completed?'':(s.attempts>=2?(n===N?'You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
   say(n,'<p class="verdict no">'+right+' of '+items.length+' are in the right place'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not placed yet':'')+'.</p>'+(lines.length?'<ul>'+lines.join('')+'</ul>':'')+'<p>'+tail+'</p>');}
 function buildChanged(target){if(!target.matches||!target.matches('select[data-place]')){return;}
   var sec=target.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1,row=target.closest('[data-item]');
@@ -207,7 +207,7 @@ function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
   if(!s.completed){s.attempts++;
     if(all){lead='<p class="verdict ok">Every check is met.</p>';fresh=complete(n,1);}
-    else if(s.attempts>=2){m.push(n===N?'That was your second try, so this activity now counts as attempted. You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
+    else if(s.attempts>=2){m.push(n===N?'You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
     else{m.push('The hint gives the next step.');render();}}
   else{if(all){lead='<p class="verdict ok">Every check is met again.</p>';}render();}
   if(finished(n,fresh)){say(n,'');return;}
@@ -270,6 +270,9 @@ for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);}
 if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
   /* The shared shell labels editor notes with the adapter's names; this page shows them in learner words. */
   EDITOR=Object.create(TOPIC.ddl&&typeof LESSON_EDITOR_DDL!=='undefined'?LESSON_EDITOR_DDL:LESSON_EDITOR_SQL);EDITOR.kindLabels={error:'Error',limit:'Not in this practice editor',hint:'Hint'};EDITOR.language='PostgreSQL server';
+  /* A table name written with its schema, public.customers, is the same table here: drop the prefix outside quotes before reading. */
+  var baseCheck=EDITOR.check;EDITOR.check=function(src){var s=String(src),out='',q=null;for(var i=0;i<s.length;i++){var ch=s[i];if(q){out+=ch;if(ch===q){q=null;}continue;}if(ch==="'"||ch==='"'){q=ch;out+=ch;continue;}
+    if(/^public\./i.test(s.slice(i,i+7))&&!/[A-Za-z0-9_]/.test(s[i-1]||'')){i+=6;continue;}out+=ch;}return baseCheck.call(this,out);};
   Object.keys(TOPIC.sql).forEach(function(k2){mountEditor(+k2);});}
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

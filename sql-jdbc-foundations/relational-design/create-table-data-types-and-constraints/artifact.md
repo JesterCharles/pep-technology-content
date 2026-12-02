@@ -128,7 +128,7 @@ Quick reference Close Cheat sheet CREATE TABLE syntax, types and constraints, wi
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording and default constraint names for the same errors. The manual says only that the system chooses a constraint's name, so the naming pattern is listed as unverified in this topic's review record.
+Checked against the official PostgreSQL 18 documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording and default constraint names for the same errors. The manual says only that the system chooses a constraint's name, so the naming pattern is listed as unverified in this topic's review record.
 
 - PostgreSQL reference: CREATE TABLE
 - PostgreSQL: Data Types

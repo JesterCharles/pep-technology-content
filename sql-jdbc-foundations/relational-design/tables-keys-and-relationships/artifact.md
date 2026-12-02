@@ -12,6 +12,8 @@ A table stores one kind of thing, and each row is one of them. The primary key i
 
 PostgreSQL requires every primary key value to be unique and not null. Two rows with the same id, or a row with no id, could not be told apart.
 
+PostgreSQL calls rules like these constraints and names each one, such as `authors_pkey`. Its error messages say relation for a table.
+
 ```
 CREATE TABLE authors (
     id   integer PRIMARY KEY,
@@ -130,7 +132,7 @@ Quick reference Close Cheat sheet Keys, links and the errors they raise, with ge
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording for the same errors.
+Checked against the official PostgreSQL 18 documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording for the same errors.
 
 - PostgreSQL: Table Basics
 - PostgreSQL: Constraints (primary keys, foreign keys)
@@ -142,19 +144,19 @@ Checked against current official PostgreSQL documentation on 2026-12-02. The sta
 
 ### predict
 
-Question: books.author_id links each book to an author. You add a book whose author_id is 4, but no author has id 4. What does PostgreSQL do? Options: rejects the insert with an error; inserts the book with an empty author; creates author 4 automatically; inserts the book and shows a warning. Answer: it rejects the insert. The foreign key requires every non-null author_id to match an existing author, so nothing is stored and nothing is created.
+Question: books.author_id links each book to an author. You add a book whose author_id is 14, but no author has id 14. What does PostgreSQL do? Options: rejects the insert with an error; inserts the book with an empty author; creates author 14 automatically; inserts the book and shows a warning. Answer: it rejects the insert. The foreign key requires every non-null author_id to match an existing author, so nothing is stored and nothing is created.
 
 ### explore
 
-Statement activity on authors (ids 1 and 2 exist). INSERT INTO authors VALUES (2, 'Toni Morrison'); is rejected: ERROR: duplicate key value violates unique constraint "authors_pkey", DETAIL: Key (id)=(2) already exists. INSERT INTO authors VALUES (NULL, 'Toni Morrison'); is rejected: ERROR: null value in column "id" of relation "authors" violates not-null constraint. INSERT INTO authors VALUES (3, 'Toni Morrison'); is accepted: INSERT 0 1.
+Statement activity on authors (ids 11 and 12 exist). INSERT INTO authors VALUES (12, 'Toni Morrison'); is rejected: ERROR: duplicate key value violates unique constraint "authors_pkey", DETAIL: Key (id)=(12) already exists. INSERT INTO authors VALUES (NULL, 'Toni Morrison'); is rejected: ERROR: null value in column "id" of relation "authors" violates not-null constraint. INSERT INTO authors VALUES (13, 'Toni Morrison'); is accepted: INSERT 0 1.
 
 ### explore
 
-Statement activity. Authors 1 Octavia Butler, 2 Ursula K. Le Guin and 3 Toni Morrison exist; book 10, Kindred, references author 1. INSERT INTO books VALUES (11, 'Beloved', 4); is rejected: ERROR: insert or update on table "books" violates foreign key constraint "books_author_id_fkey", DETAIL: Key (author_id)=(4) is not present in table "authors". INSERT INTO books VALUES (11, 'Beloved', 3); is accepted. DELETE FROM authors WHERE id = 1; is rejected while Kindred still references author 1: ERROR: update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books", DETAIL: Key (id)=(1) is still referenced from table "books". An order that works: DELETE FROM books WHERE id = 10; then DELETE FROM authors WHERE id = 1;
+Statement activity. Authors 11 Octavia Butler, 12 Ursula K. Le Guin and 13 Toni Morrison exist; book 31, Kindred, references author 11. INSERT INTO books VALUES (32, 'Beloved', 14); is rejected: ERROR: insert or update on table "books" violates foreign key constraint "books_author_id_fkey", DETAIL: Key (author_id)=(14) is not present in table "authors". INSERT INTO books VALUES (32, 'Beloved', 13); is accepted. DELETE FROM authors WHERE id = 11; is rejected while Kindred still references author 11: ERROR: update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books", DETAIL: Key (id)=(11) is still referenced from table "books". An order that works: DELETE FROM books WHERE id = 31; then DELETE FROM authors WHERE id = 11;
 
 ### explore
 
-Classification activity with answers. Author and book, where each book has one author: one-to-many. Member and book, borrowing over time: many-to-many. Customer and order, where each order belongs to one customer: one-to-many. Student and course enrollment: many-to-many. The author link goes in books, as books.author_id. Member and book borrowing needs a junction table, loans (member_id, book_id).
+Classification activity with answers. Department and employee, where each employee works in one department: one-to-many. Order and product, where an order lists several products: many-to-many. Customer and order, where each order belongs to one customer: one-to-many. Student and course enrollment: many-to-many. The department link goes in employees, as employees.department_id. Linking orders and products needs a junction table, order_lines (order_id, product_id).
 
 ### explore
 

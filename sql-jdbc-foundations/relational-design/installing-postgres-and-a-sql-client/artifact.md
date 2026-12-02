@@ -10,11 +10,13 @@
 
 | Part | What it is |
 | --- | --- |
-| Server | A background program that manages many databases and listens for connections, usually on port 5432. |
+| Server | A background program that manages many databases and listens for connections on a port, a numbered door on the machine, usually 5432. |
 | Database | A named set of tables inside the server, often one per project. |
 | Client | A program that connects to one database. `psql practice` connects psql to the database named `practice`. |
 
 The prompt `practice=>` means psql is ready. A statement runs when you end it with a semicolon; without one, psql waits for more and shows `practice->`.
+
+`SELECT version();` is a SQL statement that asks the server you are connected to which version it runs. The answer is a one-row table under the heading `version`, starting `PostgreSQL 18.7 on`.
 
 The practice server, its databases and the psql client
 
@@ -26,42 +28,18 @@ Commands that start with a backslash belong to psql itself, not to SQL, and need
 | --- | --- |
 | `\l` | Lists the databases in the server |
 | `\dt` | Lists the tables in the database you are connected to |
-| `\d` name | Describes one table: its columns, their types, whether each may be empty, and its keys |
+| `\d` name | Describes one table: its columns, their types and its keys (the columns that identify and link rows, taught in the next topic). Its Nullable column reads `not null` when a value is required, and is empty when the column may be left empty |
 | `\q` | Quits psql and returns you to the shell |
 
 Mo is writing a form that saves orders, and asks which fields of the `orders` table, in the database `shop`, can be left blank.
 
-The terminal on this page is a simulation; the same commands work on a real server.
-
 ### Now on your own computer
 
-Open the install steps for your system.
-
-macOS: Postgres.app
-
-1. Where: postgresapp.com.
-2. What: move Postgres.app into Applications, open it and select Initialize. Then put its tools on your path:
-   ```
-   sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
-   ```
-3. Expect: the app shows a running server on port 5432. Your PostgreSQL user is your macOS user name, with no password.
-
-Windows: the installer
-
-1. Where: the installer on the PostgreSQL download page for Windows.
-2. What: run it with the default components and port 5432. Choose a password for the superuser `postgres` and keep it. Then add `C:\Program Files\PostgreSQL\18\bin` to your Path environment variable.
-3. Expect: the server runs as a Windows service that starts with Windows.
-4. Done: in a new terminal, the checks below pass with `-U postgres` added and that password.
-
-Linux: Ubuntu or Debian
-
-1. Where: a terminal. Other distributions: see the PostgreSQL download page for Linux.
-2. What: install the server, then create a PostgreSQL user with your name that may create databases:
-   ```
-   sudo apt install postgresql
-   sudo -u postgres createuser --createdb --pwprompt "$USER"
-   ```
-3. Expect: the server starts after installing; `createuser` asks for your new password twice.
+| System | Install PostgreSQL 18 | Then |
+| --- | --- | --- |
+| macOS | Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select Initialize | Put its tools on your path with `sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin \| sudo tee /etc/paths.d/postgresapp`. Your user is your macOS name, with no password |
+| Windows | The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user `postgres` | Add `C:\Program Files\PostgreSQL\18\bin` to Path, and add `-U postgres` to the checks below |
+| Ubuntu or Debian | Add the PostgreSQL Apt Repository as the download page shows, then `sudo apt install postgresql-18` | Create your own user with `sudo -u postgres createuser --createdb --pwprompt "$USER"` |
 
 Check the client, the server and the connection. In a new terminal, run:
 
@@ -71,7 +49,7 @@ pg_isready -h localhost -p 5432
 psql -h localhost -d postgres -c "SELECT version();"
 ```
 
-`psql (PostgreSQL) 18.x` proves only that the client exists, `accepting connections` that the server runs, and a row starting `PostgreSQL 18` that you are connected.
+`psql (PostgreSQL) 18.x` proves only that the client exists, `accepting connections` that the server runs, and a row starting `PostgreSQL 18` that you are connected. A different major version, such as 16, means another installation answered: install 18 as above.
 
 | You see | What to do |
 | --- | --- |
@@ -105,7 +83,7 @@ Quick reference Close Cheat sheet psql commands from this topic, with generic ex
 
 ## Sources
 
-Checked against these live PostgreSQL pages on 2026-12-02.
+Checked against these live PostgreSQL pages, with the manual pinned to version 18, on 2026-12-02.
 
 - PostgreSQL: Downloads
 - PostgreSQL: macOS packages (Postgres.app)
@@ -119,13 +97,13 @@ Checked against these live PostgreSQL pages on 2026-12-02.
 - PostgreSQL: Starting the Database Server
 - PostgreSQL: Authentication Problems
 
-The installer steps (button names, paths, the service and the first-connection prompt) describe the current installers and packages, which can change; their download pages are the reference. The practice terminal is a simulation: its version text copies the PostgreSQL tutorial's example, and its `shop` tables follow psql's output format; your own server prints its own version and platform. The `\l` locale columns depend on how your server was set up.
+The installer steps (button names, paths, the service and the first-connection prompt) describe the current installers and packages, which can change; their download pages are the reference. The practice terminal is a simulation: its version text is adapted from the PostgreSQL 18 tutorial's example, and its `shop` tables follow psql's output format; your own server prints its own version and platform. The `\l` locale columns depend on how your server was set up.
 
 ## Static interaction alternatives
 
 ### predict
 
-Question: you want to type SQL. Which part of a PostgreSQL setup do you type it into? Options: into psql, a client that connects to the server; straight into the server program; into the database's files on disk; into the PostgreSQL download page. Answer: into psql. A client connects to the server and sends what you type.
+Question: you want to type SQL. Which part of a PostgreSQL setup do you type it into? Options: into psql, a client program; straight into the server program; into the database's files on disk; into the PostgreSQL download page. Answer: into psql. A client connects to the server and sends what you type.
 
 ### terminal
 

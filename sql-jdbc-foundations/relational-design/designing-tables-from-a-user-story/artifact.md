@@ -13,7 +13,7 @@ Read the story for three kinds of part. Each becomes something different in the 
 | Part | What it is | Becomes |
 | --- | --- | --- |
 | Entity | A kind of thing the story keeps many of, such as members | A table |
-| Attribute | A fact about one of those things, such as a member's email | A column |
+| Attribute | A fact about one of those things, such as a member's email, or a fact about a link between them, such as when a loan was returned | A column |
 | Relationship | A verb that links two kinds of thing, such as “signs up for” | A key |
 
 The acceptance criteria list what must be stored. The person using the system is not data unless a criterion asks for it.
@@ -23,7 +23,7 @@ The club story
 Story: As a club organiser, I want members to sign up for events, so that I know who is coming to each event.
 
 - Each member has a name and an email address.
-- Each event has a title, a date and a room.
+- Each event has a title, a date and a capacity.
 - A member can sign up for many events, and an event can have many members.
 - The organiser can see when each sign-up was made.
 
@@ -37,17 +37,17 @@ Each part of the story has a usual place in the design.
 | Many X with many Y | A junction table holding two foreign keys, one row per pairing |
 | A fact about the link itself | A column in the junction table |
 
-Signing up is many-to-many: a member signs up for many events, and an event has many members. So the club design needs a junction table, called `signups` here.
+Signing up is many-to-many: a member signs up for many events, and an event has many members. So the club design needs a junction table, called `attendances` here.
 
 Read each acceptance criterion and point to the table and column that store it. If you cannot point to one, something is missing: a column, a table or a key.
 
 Check one more rule too: every table needs a primary key, including a junction table. A junction table's key can be its pair of foreign keys, which also stops the same pairing being stored twice.
 
 ```
-PRIMARY KEY (member_id, event_id)
+PRIMARY KEY (player_id, team_id)
 ```
 
-A new story, and a design that already works for part of it.
+A new story, and a design that already works for part of it. The design is a sketch of names and keys; a real `CREATE TABLE` also gives each column a type, in the next topic.
 
 The teacher's story
 
@@ -84,7 +84,7 @@ Next step: Ask “does the story keep many of these?” (entity), “is it one f
 
 Where to act: The options under each decision.
 
-Next step: Many members and many events means neither table can hold a single link column, so the link and anything about it live in `signups`.
+Next step: Many members and many events means neither table can hold a single link column, so the link and anything about it live in `attendances`.
 
 Where to act: The draft, then the options under each criterion.
 
@@ -92,7 +92,7 @@ Next step: For each criterion, name the exact table and column that would store 
 
 Where to act: The first two columns in the builder.
 
-Next step: A course has facts of its own, so it is an entity, and an entity gets its own table with its own key.
+Next step: Does a course have facts of its own that many assignments share? What does a design give a kind of thing like that?
 
 Another hint Hint 2 of 2 for Activity 5
 
@@ -104,7 +104,7 @@ Quick reference Close Cheat sheet From a user story to a table design, with gene
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-12-02. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms; they are listed as unverified in this topic's review record.
+Checked against the official PostgreSQL 18 documentation on 2026-12-02. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms; they are listed as unverified in this topic's review record.
 
 - PostgreSQL: Table Basics
 - PostgreSQL: Constraints (primary and foreign keys, many-to-many example)
@@ -114,7 +114,7 @@ Checked against current official PostgreSQL documentation on 2026-12-02. The use
 
 ### predict
 
-Question: how many tables does the club story need? Story: as a club organiser, I want members to sign up for events, so that I know who is coming to each event. Criteria: each member has a name and an email address; each event has a title, a date and a room; a member can sign up for many events, and an event can have many members; the organiser can see when each sign-up was made. Options: one table for everything; two, members and events; three, members, events and sign-ups; four, adding organisers. Answer: three. Members and events are the two kinds of thing, and because both sides of signing up are many, the sign-ups need a table of their own. No criterion asks to store organisers.
+Question: how many tables does the club story need? Story: as a club organiser, I want members to sign up for events, so that I know who is coming to each event. Criteria: each member has a name and an email address; each event has a title, a date and a capacity; a member can sign up for many events, and an event can have many members; the organiser can see when each sign-up was made. Options: one table for everything; two, members and events; three, adding sign-ups; four, adding organisers and sign-ups. Answer: three. Members and events are the two kinds of thing, and because both sides of signing up are many, the sign-ups need a table of their own. No criterion asks to store organisers.
 
 ### explore
 
@@ -122,11 +122,11 @@ Tagging activity with answers. member: entity, a table. event: entity, a table. 
 
 ### explore
 
-Design decisions with answers. Primary key of members: id, because two members can share a name. Primary key of events: id, because titles can repeat. Members and events link through a junction table, signups. signups.member_id is a foreign key to members.id. signed_up_at goes in signups, one value per sign-up.
+Design decisions with answers. Primary key of members: id, because two members can share a name. Primary key of events: id, because titles can repeat. Members and events link through a junction table, attendances. attendances.member_id is a foreign key to members.id. registered_at goes in attendances, one value per sign-up.
 
 ### explore
 
-Review activity with answers. The draft is members (id PRIMARY KEY, name), events (id PRIMARY KEY, title, event_date), signups (member_id REFERENCES members (id), event_id REFERENCES events (id)). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and room: missing a column, room. Criterion 3, many-to-many sign-ups: met by the junction table. Criterion 4, when each sign-up was made: missing a column, signed_up_at in signups. Primary key rule: missing a key, signups has none; PRIMARY KEY (member_id, event_id) fixes it.
+Review activity with answers. The draft is members (id PRIMARY KEY, name), events (id PRIMARY KEY, title, event_date), attendances (member_id REFERENCES members (id), event_id REFERENCES events (id)). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and capacity: missing a column, capacity. Criterion 3, many-to-many sign-ups: met by the junction table. Criterion 4, when each sign-up was made: missing a column, registered_at in attendances. Primary key rule: missing a key, attendances has none; PRIMARY KEY (member_id, event_id) fixes it.
 
 ### explore
 
