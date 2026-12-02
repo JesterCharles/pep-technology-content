@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "author": "collections-streams new-flow author (Claude Opus 5.5)",
+  "decidedBy": "non-author reconciler rec-l1 (fresh agent)",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+  "decisions": [
+    {
+      "findingId": "nf-l1-sme-wrap-01",
+      "decision": "accept",
+      "rationale": "Reproduced (probe1.cjs 'L3-01'): in OrderCheck, 'boolean same = q(sent, i) == q(got, i);' with 'static Integer q(...)' gets value:Done, count:Done and 'Every pair is compared by value ... All done.' Real Java compares the objects (JDK 25.0.5, jdk/BoxProbe.java: q(a,0) == q(b,0) on 1000 prints false; big() == big() prints false). The core misconception gets full credit, so the check must catch it. The root cause is pepjava.js boxedExpr, but a topic-level fix is available: PepJava.walk exposes Method nodes with ret {name, prim} and Record nodes with typed fields (probe6.cjs), so wrapper-types-and-autoboxing.topic.js can see these shapes itself. Shares the E7 run with L1-CC2. Fix: Topic-level, in wrapper-types-and-autoboxing.topic.js: extend the wrapper-expression test with (a) calls to a user method whose declared ret is Integer/Long/Short/Byte/Character/Double/Float/Boolean with no dims, (b) record accessor calls whose record component has a wrapper type, and (c) Collections.max/min on a list of wrappers. In editors 3 and 4, any == or != whose two operands are both wrapper expressions (old or new test) fails the value item with the BOXED message and its line, the same way as a recorded boxedEq. In editor 2, add a sentence after the verdict when such an == is present: 'Line N compares two <code>Integer</code> objects with <code>==</code>: real Java compares the objects and usually prints <code>false</code> outside -128 to 127, so that line of the output can differ here.' Ship E7: L3-01, L3-09 (record accessor), L4-02 (helper in Audit) must fail value; L2-13 shows the note; equals, Objects.equals, intValue() == and unboxed int locals still pass in editors 3 and 4. The pepjava.js root-cause fix (return types in boxedExpr) is DEFERRED to the engine batch (L1-CC4), not this loop.",
+      "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html"
+    },
+    {
+      "findingId": "nf-l1-sme-wrap-02",
+      "decision": "accept",
+      "rationale": "Reproduced (probe1.cjs): L2-02 'System.out.println(\"total=\" + (stock.get(\"ink\") + tape));' after 'int tape = stock.getOrDefault(\"tape\", 0);' and L2-03 'int ink = stock.get(\"ink\"); ... (ink + tape)' both print tape=0 / total=40 and leave the total item To do with 'it adds a value that is already an int'; only re-reading tape from the map (L2-05) passes. JDK 25.0.5 prints total=40 for L2-02 (jdk/BoxProbe.java). Both shapes unbox Integer map reads, one in the + and one on assignment, as the Activity 2 table teaches (int a = m.get(\"A\")). Contract §5 rule 1: a common correct shape never gets a near-miss. Duplicate of nf-l1-edu-wrap-01 (L1-CC2). Fix: See L1-CC2.",
+      "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html"
+    },
+    {
+      "findingId": "nf-l1-edu-wrap-01",
+      "decision": "accept",
+      "rationale": "Same defect as nf-l1-sme-wrap-02, reproduced with the same variants. The edu recommendation (keep a miss for int ink + int tape) would still fail L2-03, the round-1 starter's own form, so the sme rule is adopted: a local initialised from a map read counts as a map read. Fix: See L1-CC2.",
+      "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html"
+    },
+    {
+      "findingId": "nf-l1-sme-wrap-03",
+      "decision": "accept",
+      "rationale": "From the code: pepjava.js ELEMENT_READS includes orElse, which also covers OptionalInt.orElse (a primitive int), and patch 17's limit message says 'outside -128 to 127' for any boxed Character. JDK 25.0.5 prints true for Character 'a' == 'a' (jdk/BoxProbe.java). Neither shape is a realistic way to do OrderCheck, Audit or StockReport. The cause is in pepjava.js, and the Character limit becomes a counted miss through engine.js's boxedEqFails path before the topic check runs, so no topic-level fix exists. Fix: ENGINE CHANGE, DEFERRED (L1-CC4): in pepjava.js (a new tools/patch-classfile.mjs patch), do not treat orElse/orElseThrow on an OptionalInt/OptionalLong/OptionalDouble or a primitive-stream result as a wrapper read, and treat boxed Character values 0..127 as cached like Integer -128..127. Not part of loop 2.",
+      "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html"
+    },
+    {
+      "findingId": "nf-l1-sme-wrap-04",
+      "decision": "accept",
+      "rationale": "Reproduced (probe4.cjs 'W3-10'): 'Integer big1 = 1000, big2 = 1000; System.out.println(big1 == big2);' before a correct loop gives status 'Compiled and ran', Output 'javac OrderCheck.java / java OrderCheck' and no lines, while real Java prints false and the four loop lines. The verdict (counted miss, BOXED message) is right. The transcript and status come from engine.js runEditor's boxedEqFails branch, so the fix has to be in the engine. Fix: ENGINE CHANGE, DEFERRED (L1-CC4): in engine.js's boxedEqFails branch, end the transcript with 'Stopped at line N: this practice editor does not run == on two wrapper objects outside -128 to 127' and set the status to 'Stopped at line N'. Not part of loop 2.",
+      "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html"
+    }
+  ]
+}
