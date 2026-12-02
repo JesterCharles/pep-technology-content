@@ -596,8 +596,69 @@ async function inspectHtml(html, browser, spec) {
       if (pathAnatomy && timeline.some((link) => link.closest(".pep-topicbar") || !link.closest("[data-pep-path]"))) {
         problems.guidance.push("path-anatomy activity links must live in the lesson path ([data-pep-path]), not the topic bar");
       }
+      // Context-first flow (html-artifact-contract.md §4, DESIGN.md "Context first"): an opt-in page
+      // marker for pages authored from 2026-12-01. Unmarked pages keep every rule below unchanged.
+      const flow = root?.getAttribute("data-pep-flow") ?? null;
+      const contextFirst = flow === "context-first";
+      if (flow !== null && !contextFirst) problems.guidance.push('data-pep-flow must be "context-first"');
+      if (contextFirst && !pathAnatomy) {
+        problems.guidance.push('context-first flow pages require the path anatomy (data-pep-anatomy="path")');
+      }
+      if (!contextFirst && root?.querySelector("[data-pep-activity-kind]")) {
+        problems.guidance.push('data-pep-activity-kind requires the context-first flow marker (data-pep-flow="context-first")');
+      }
+      // On a guess, the one primary button is Continue; it reads Check while an option is picked.
+      const nextModes = [...root?.querySelectorAll("[data-pep-next-mode]") ?? []];
+      if (nextModes.some((node) => !contextFirst || !node.matches("button[data-pep-next]") ||
+          !["continue", "check"].includes(node.getAttribute("data-pep-next-mode")))) {
+        problems.guidance.push('data-pep-next-mode belongs only on the context-first Continue button (button[data-pep-next]) and is "continue" or "check"');
+      }
+      const activityKind = (activity) => contextFirst ? activity.getAttribute("data-pep-activity-kind") ?? "task" : "task";
+      if (contextFirst) {
+        for (const activity of activities) {
+          if (!["context", "task"].includes(activityKind(activity))) {
+            problems.guidance.push(`activity ${JSON.stringify(activity.id)} data-pep-activity-kind must be context or task`);
+          }
+        }
+        if (activities.length && activityKind(activities[0]) !== "context") {
+          problems.guidance.push('context-first flow pages must open with a context activity (data-pep-activity-kind="context")');
+        }
+      }
+      const ownedBy = (activity, selector) => [...activity.querySelectorAll(selector)].filter((node) => nearestActivity(node) === activity);
+      const extraButtons = (activity) => ownedBy(activity, "button")
+        .filter((button) => !button.closest("details[data-pep-optional]") &&
+          !["data-pep-previous", "data-pep-next", "data-pep-reset"].some((name) => button.hasAttribute(name)));
       activities.forEach((activity, index) => {
         if (!focusableHeading(activity)) problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires a focusable labelled heading`);
+        const kind = activityKind(activity);
+        const label = JSON.stringify(activity.id);
+        if (kind === "context") {
+          const context = ownedBy(activity, "[data-pep-context]");
+          if (context.length !== 1 || !normalize(context[0].textContent) || hiddenByStructure(context[0], activity)) {
+            problems.guidance.push(`context activity ${label} requires exactly one visible non-empty data-pep-context block`);
+          }
+          if (ownedBy(activity, "[data-pep-task], [data-pep-activity-checks], [data-pep-hint], select, textarea").length ||
+              extraButtons(activity).length) {
+            problems.guidance.push(`context activity ${label} asks for nothing beyond an optional guess: no task, checklist, hint, text field or button of its own (Continue becomes Check)`);
+          }
+          // The optional guess: one plain radio question in the workspace, after the context in the reading column.
+          const questions = ownedBy(activity, "[data-interaction]");
+          const radios = questions.length === 1 ? [...questions[0].querySelectorAll('input[type="radio"]')] : [];
+          const strayInputs = ownedBy(activity, "input").filter((input) => !questions[0]?.contains(input));
+          if (questions.length > 1 || strayInputs.length || (questions.length === 1 &&
+              (radios.length < 2 || new Set(radios.map((radio) => radio.name)).size !== 1 || !normalize(questions[0].textContent)))) {
+            problems.guidance.push(`context activity ${label} allows at most one guess ([data-interaction]) with at least two radio options of one group`);
+          }
+          // The guess's question is its fieldset legend; it is also the visible label of the workspace that holds it.
+          if (questions.length === 1 && (questions[0].tagName !== "FIELDSET" || !normalize(questions[0].querySelector(":scope > legend")?.textContent))) {
+            problems.guidance.push(`context activity ${label} guess must be a fieldset whose legend states the question`);
+          }
+          if (questions.length === 1 && context.length === 1 &&
+              Boolean(questions[0].compareDocumentPosition(context[0]) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            problems.guidance.push(`context activity ${label} puts its context (reading column) before its guess (workspace)`);
+          }
+        }
+        if (kind !== "task") return;
         const tasks = [...activity.querySelectorAll("[data-pep-task]")].filter((task) => nearestActivity(task) === activity);
         if (!tasks.length) problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires a non-empty task`);
         for (const task of tasks) {
@@ -607,7 +668,18 @@ async function inspectHtml(html, browser, spec) {
         }
         const checks = [...activity.querySelectorAll("[data-pep-activity-checks]")]
           .filter((check) => nearestActivity(check) === activity);
-        const check = checks[0];
+        if (contextFirst) {
+          // One list instead of two: the task's steps and its success criteria are one checklist inside the task.
+          const list = checks[0];
+          const items = list ? [...list.querySelectorAll(":scope > ul > li, :scope > ol > li")].filter((item) => normalize(item.textContent)) : [];
+          if (checks.length !== 1 || !tasks.length || list.closest("[data-pep-task]") !== tasks[0] || !items.length || hiddenByStructure(list, activity)) {
+            problems.guidance.push(`activity ${label} context-first tasks require one visible checklist ([data-pep-activity-checks]) inside the task with at least one non-empty list item`);
+          }
+          if (tasks.some((task) => [...task.querySelectorAll("ol")].some((ol) => !ol.closest("[data-pep-activity-checks], details[data-pep-hint]")))) {
+            problems.guidance.push(`activity ${label} context-first tasks keep their steps in the checklist: no other numbered list in the task`);
+          }
+        }
+        const check = contextFirst ? null : checks[0];
         const heading = check && ownedText(check, "h2, h3", "[data-pep-activity-checks]")
           .find((item) => /^(What success looks like|Activity checks)$/u.test(normalize(item.textContent)));
         const criteria = check && ownedText(check, "p, li", "[data-pep-activity-checks]");
@@ -615,7 +687,7 @@ async function inspectHtml(html, browser, spec) {
         const misplaced = pathAnatomy
           ? !readingColumn || nearestActivity(readingColumn) !== activity || Boolean(check.closest("[data-pep-task]"))
           : Boolean(check?.closest("[data-pep-task]")) || check?.parentElement !== tasks[0]?.parentElement;
-        if (checks.length !== 1 || !heading || !criteria?.length || hiddenByStructure(check, activity) || (!pathAnatomy && misplaced)) {
+        if (!contextFirst && (checks.length !== 1 || !heading || !criteria?.length || hiddenByStructure(check, activity) || (!pathAnatomy && misplaced))) {
           problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires exactly one visible peer activity-check block with direct non-empty criteria`);
         }
         if (pathAnatomy && check && misplaced) {
@@ -631,12 +703,17 @@ async function inspectHtml(html, browser, spec) {
             ![...activity.querySelectorAll(":scope > h2, :scope > h3")].some((item) => normalize(item.textContent).includes("Your task"))) {
           problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires a Your task heading naming the action and location`);
         }
+        // Context-first pages go back with Previous activity and the lesson-path links, which also work without JavaScript.
+        if (contextFirst) return;
         const back = [...activity.querySelectorAll("a[data-pep-back-link]")].filter((link) => nearestActivity(link) === activity);
         if (index === 0 && back.length) problems.guidance.push("the first activity must not contain a predecessor back link");
         if (index > 0 && (back.length !== 1 || back[0].getAttribute("href") !== `#${activityIds[index - 1]}`)) {
           problems.guidance.push(`activity ${JSON.stringify(activity.id)} requires exactly one back link to its predecessor`);
         }
       });
+      if (contextFirst && root?.querySelector("a[data-pep-back-link]")) {
+        problems.guidance.push("context-first pages have no Back to activity links (data-pep-back-link); Previous activity and the lesson-path links go back");
+      }
 
       if (!root?.querySelector("button[data-pep-previous]") || !root?.querySelector("button[data-pep-next]")) {
         problems.guidance.push("guided activities require Previous activity and Continue/Next button actions");

@@ -2967,6 +2967,80 @@ test("non-path pages keep the optional three-field Where this fits rule", async 
     ["Where this fits requires a direct heading and one non-empty decision, good-fit and boundary field, each directly owned"], "the existing message is unchanged");
 });
 
+// The path fixture rebuilt for the context-first flow: activity 1 becomes a context step, and each
+// task's success criteria move into one checklist inside the task.
+async function contextFirstFixture() {
+  const { migrated } = await pathAnatomyFixture();
+  let flow = migrated.replace(' data-pep-anatomy="path"', ' data-pep-anatomy="path" data-pep-flow="context-first"');
+  const activityOne = flow.match(/<section class="activity" id="activity-1"[^]*?\n      <\/section>/u)[0];
+  flow = flow.replace(activityOne, '<section class="activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="activity-1-title">\n' +
+    '        <h2 id="activity-1-title" tabindex="-1">Why effects have boundaries</h2>\n' +
+    '        <p data-pep-context>Some changes stay on the page you are using. Others reach another system, so a team reviews them more carefully.</p>\n      </section>');
+  for (const [n, taskOpen] of [[2, '<div id="task-explain" data-pep-task data-pep-may-stall>'], [3, '<div id="task-recap" data-pep-task data-pep-may-stall>']]) {
+    const block = flow.match(new RegExp(`<div data-pep-instructions>\\s*<section class="activity-checks" data-pep-activity-checks aria-labelledby="checks-${n}">[\\s\\S]*?</section></div>\\s*`, "u"))[0];
+    const criterion = block.match(/<p>([^<]*)<\/p>/u)[1];
+    flow = flow.replace(block, "").replace(taskOpen, `${taskOpen}\n          <section data-pep-activity-checks><ul><li>${criterion}</li></ul></section>`);
+  }
+  // No Back to activity links: Previous activity and the lesson-path links go back.
+  flow = flow.replace(/\s*<p><a class="back-link" href="#activity-\d" data-pep-back-link>Back to activity \d<\/a><\/p>/gu, "");
+  return { migrated, flow };
+}
+
+// The optional guess sits in the context step's workspace, after its context in the reading column.
+const guess = (radios = 2) => '<div data-pep-workspace="guess"><fieldset data-interaction="predict"><legend>Where does a note preview stay?</legend>' +
+  ["local", "external"].slice(0, radios).map((value) => `<label><input type="radio" name="guess" value="${value}"> ${value}</label>`).join("") + "</fieldset></div>";
+const withGuess = (flow, extra = "", radios = 2) => flow.replace(/(<p data-pep-context>[^<]*<\/p>)\n/u, `$1\n        ${guess(radios)}${extra}\n`);
+
+test("context-first flow accepts a context step with an optional guess and one checklist per task", async () => {
+  const { flow } = await contextFirstFixture();
+  assert.deepEqual(await validateLearnerGuidance(flow), [], "context step without a guess, plus merged checklists");
+  assert.deepEqual(await validateLearnerGuidance(withGuess(flow)), [], "context step with a guess in its workspace");
+  for (const mode of ["continue", "check"]) {
+    assert.deepEqual(await validateLearnerGuidance(withGuess(flow).replace("data-pep-next>", `data-pep-next data-pep-next-mode="${mode}">`)), [], `Continue in ${mode} mode`);
+  }
+  // The visible activity name may be the lesson-path row; the labelled heading only has to exist and take focus.
+  assert.deepEqual(await validateLearnerGuidance(flow.replace('<h2 id="activity-1-title" tabindex="-1">', '<h2 id="activity-1-title" class="pep-activity-heading" tabindex="-1">')), [], "visually hidden heading class");
+  assert.deepEqual(await validateLearnerGuidance(flow.replace("<section data-pep-activity-checks><ul>", "<section data-pep-activity-checks><ol>").replace("</li></ul></section>", "</li></ol></section>")), [], "numbered checklist");
+});
+
+test("context-first flow rejects pages that ask for something before context or keep two lists", async () => {
+  const { migrated, flow } = await contextFirstFixture();
+  const has = async (html, pattern, label) => assert.match((await validateLearnerGuidance(html)).join("; "), pattern, label);
+  const activityOne = flow.match(/<section class="activity" id="activity-1"[^]*?\n      <\/section>/u)[0];
+  const asks = /context activity "activity-1" asks for nothing beyond an optional guess/u;
+  const oneGuess = /context activity "activity-1" allows at most one guess/u;
+
+  await has(flow.replace(' data-pep-anatomy="path"', ""), /context-first flow pages require the path anatomy/u, "marker off the path anatomy");
+  await has(flow.replace('data-pep-flow="context-first"', 'data-pep-flow="v2"'), /data-pep-flow must be "context-first"/u, "unknown flow value");
+  await has(migrated.replace('id="activity-2" data-pep-activity', 'id="activity-2" data-pep-activity data-pep-activity-kind="task"'),
+    /data-pep-activity-kind requires the context-first flow marker/u, "kind without the marker");
+  await has(flow.replace(' data-pep-activity-kind="context"', ' data-pep-activity-kind="guess"'), /must be context or task/u, "separate guess kind");
+  await has(flow.replace(' data-pep-activity-kind="context"', ' data-pep-activity-kind="task"'), /must open with a context activity/u, "page opens with a task");
+  await has(flow.replace(" data-pep-context>", ">"), /context activity "activity-1" requires exactly one visible non-empty data-pep-context block/u, "context text unmarked");
+  await has(flow.replace(activityOne, activityOne.replace("</p>\n", '</p><label for="ctx-in">Name</label><input id="ctx-in">\n')), oneGuess, "context step with a text input");
+  await has(flow.replace(activityOne, activityOne.replace("</p>\n", '</p><button type="button">Got it</button>\n')), asks, "context step with its own button");
+  await has(withGuess(flow, "", 1), oneGuess, "guess with one option");
+  await has(withGuess(flow, guess()), oneGuess, "two guesses");
+  await has(withGuess(flow).replace("<legend>Where does a note preview stay?</legend>", ""), /guess must be a fieldset whose legend states the question/u, "guess without a legend");
+  await has(withGuess(flow, "<section data-pep-activity-checks><ul><li>Pick one.</li></ul></section>"), asks, "guess with a checklist");
+  await has(withGuess(flow, '<button type="button">Skip</button>'), asks, "guess with a Skip button");
+  await has(withGuess(flow, '<button type="button">Check</button>'), asks, "guess with its own Check button");
+  await has(flow.replace(/(<p data-pep-context>[^<]*<\/p>)\n/u, `${guess()}$1\n`), /puts its context \(reading column\) before its guess/u, "guess before the context");
+  await has(withGuess(flow, '<p><a class="back-link" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>'),
+    /context-first pages have no Back to activity links/u, "Back to activity link on a context-first page");
+  await has(flow.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="skip">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "unknown Continue mode");
+  await has(migrated.replace("data-pep-next>", 'data-pep-next data-pep-next-mode="check">'), /data-pep-next-mode belongs only on the context-first Continue button/u, "Continue mode without the marker");
+
+  // The earlier separate success region is not accepted on a context-first task.
+  const twoLists = migrated.replace(' data-pep-anatomy="path"', ' data-pep-anatomy="path" data-pep-flow="context-first"').replace(
+    migrated.match(/<section class="activity" id="activity-1"[^]*?\n      <\/section>/u)[0], activityOne);
+  await has(twoLists, /context-first tasks require one visible checklist \(\[data-pep-activity-checks\]\) inside the task/u, "checks left in the reading column");
+  await has(flow.replace(/(<section data-pep-activity-checks><ul>)<li>[^<]*<\/li>/u, "$1<li> </li>"),
+    /context-first tasks require one visible checklist/u, "empty checklist item");
+  await has(flow.replace("<p>Explain in the field below", "<ol><li>Type your explanation.</li><li>Press Check.</li></ol><p>Explain in the field below"),
+    /context-first tasks keep their steps in the checklist/u, "numbered steps beside the checklist");
+});
+
 test("topic schema accepts an optional career object and rejects malformed ones", async () => {
   const { default: addFormats } = await import("ajv-formats");
   const ajv = new Ajv2020({ allErrors: true, strict: false });
