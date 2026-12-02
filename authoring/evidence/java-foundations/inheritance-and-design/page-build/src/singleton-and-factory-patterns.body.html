@@ -1,0 +1,242 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Singleton and factory patterns</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Recognize a singleton and explain the risk of hidden global state</li>
+        <li>Recognize a static factory method and explain what it hides from the caller</li>
+        <li>Decide when passing a dependency in is simpler than using a singleton</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">One shared instance</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Spot the pattern</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Singleton or pass it in</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Write a static factory method</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">One shared instance</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Some objects should exist only once in a program, and some classes want a say in how their objects are made. A singleton keeps one instance and hands it to anyone who asks; a static factory method replaces a bare <code>new</code> with a named method call. You will meet both in library code and in the classes your team maintains. Here you sort the two patterns, decide when to pass an object in instead, and write a factory method.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: Counter keeps one private static final instance and returns it from getInstance(); next() returns ++count. Two unrelated parts of the program each call Counter.getInstance().next() and store the result in a and b. What does System.out.println(a + &quot; &quot; + b) print? Options: 1 1; 1 2; 2 2; a compile error because the constructor is private. Answer: 1 2. Both parts share the same object and its count, and a stores 1 before the second call runs.">
+          <legend class="pep-task-lead" id="guess-q">Two unrelated parts of a program each ask <code>Counter</code> for its instance and call <code>next()</code>. What does the last line print?</legend>
+          <pre class="ex pep-guess__code"><code>class Counter {
+    private static final Counter
+        INSTANCE = new Counter();
+    private int count;
+    private Counter() { }
+    static Counter getInstance() {
+        return INSTANCE;
+    }
+    int next() { return ++count; }
+}
+// in main, part one:
+int a = Counter.getInstance()
+    .next();
+// part two:
+int b = Counter.getInstance()
+    .next();
+System.out.println(a + " " + b);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="oneone"><span class="ot"><code>1 1</code></span></label><label class="opt"><input type="radio" name="predict" value="right"><span class="ot"><code>1 2</code></span></label><label class="opt"><input type="radio" name="predict" value="twotwo"><span class="ot"><code>2 2</code></span></label><label class="opt"><input type="radio" name="predict" value="err"><span class="ot">A compile error: the constructor is private</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Spot the pattern</h2>
+      <div data-pep-teaching>
+        <p>Both patterns take object creation away from <code>new</code> at the call site. A singleton always hands back the same object; a factory decides what to hand back.</p>
+        <p>A <strong>singleton</strong> allows exactly one instance: a <code>private</code> constructor, a <code>static final</code> field holding the instance, and a static method such as <code>getInstance()</code>. An <code>enum</code> with one constant is the simplest single-instance form.</p>
+        <p>A <strong>static factory method</strong> is a static method that returns an object, such as <code>List.of(1, 2)</code>, <code>Integer.valueOf(42)</code> or <code>Money.ofDollars(3)</code>. Unlike a constructor it has a descriptive name, and it may return a cached object or a subtype without the caller knowing.</p>
+        <pre class="ex"><code>class Counter {
+    private static final Counter
+        INSTANCE = new Counter();
+    private int count;
+    private Counter() { }
+    static Counter getInstance() {
+        return INSTANCE;
+    }
+    int next() { return ++count; }
+}</code></pre>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>An office has one shared whiteboard in the corridor. Anyone can write on it or wipe it, so a note left on Monday may be gone by Tuesday, and nobody can tell who changed it. Each team's own notebook, handed to whoever needs it, has no such surprises.</p>
+          <p data-pep-anecdote-map>A singleton with changing state is the shared whiteboard; passing an object to whoever needs it is the notebook.</p>
+        </div>
+      </details>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Sort each piece of code as a singleton, a static factory method or neither.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All seven pieces of code sit in the right lanes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The code shown above the three buttons.</span> <span data-pep-hint-step>Look for how the object is obtained: a direct <code>new</code> call is neither pattern; a static method returning an object is a factory; a design that only ever allows one instance is a singleton.</span></div></details>
+      </div>
+      <div class="pep-js-only control">
+        <fieldset class="pep-lanes" data-interaction="drag" id="lanes-2" aria-labelledby="task-2-lead" data-static-alt="Sorting activity. A class with a private constructor, a private static final INSTANCE field and static getInstance(): singleton. enum Registry { INSTANCE; }: singleton. List.of(1, 2, 3): static factory method. Integer.valueOf(42): static factory method, which may return a cached object. Money.ofDollars(3): static factory method. new ArrayList&lt;&gt;(): neither, a constructor call. new Greeter(new SystemClock()): neither, a constructor call that passes a dependency in.">
+          <legend class="vh">Sort the code</legend>
+          <p class="pep-lanes__item" id="ln-item-2" aria-live="polite"></p>
+          <div class="pep-lanes__btns"><button type="button" class="ghost" data-pep-act="2" data-lane="single" aria-describedby="ln-item-2">Singleton</button><button type="button" class="ghost" data-pep-act="2" data-lane="factory" aria-describedby="ln-item-2">Static factory method</button><button type="button" class="ghost" data-pep-act="2" data-lane="neither" aria-describedby="ln-item-2">Neither</button></div>
+          <p class="pep-lanes__count" id="ln-count-2"></p>
+          <div class="pep-lanes__board" id="ln-board-2"></div>
+        </fieldset>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Each piece of code, its lane and why:</p><ul><li>A class with a <code>private</code> constructor, <code>private static final Logger INSTANCE = new Logger();</code> and <code>static Logger getInstance()</code>: Singleton. The classic singleton shape: no outside <code>new</code>, one stored instance, one static accessor.</li><li><code>enum Registry { INSTANCE; }</code>: Singleton. An enum constant is created exactly once, so a one-constant enum is a single-instance type.</li><li><code>List.of(1, 2, 3)</code>: Static factory method. A static method that returns a new unmodifiable list; the caller does not see which class it is.</li><li><code>Integer.valueOf(42)</code>: Static factory method. A static factory that may return a cached <code>Integer</code> instead of a new one.</li><li><code>Money.ofDollars(3)</code>: Static factory method. A named static method that builds <code>Money</code> and hides the cents representation.</li><li><code>new ArrayList&lt;&gt;()</code>: Neither. A direct constructor call.</li><li><code>new Greeter(new SystemClock())</code>: Neither. Two constructor calls: the clock is passed in, which is dependency injection, not a creational pattern here.</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Singleton or pass it in</h2>
+      <div data-pep-teaching>
+        <p>A singleton is global state in disguise: any code can reach it, so a change in one place silently affects another, and a test cannot swap it. Passing the object in through a constructor makes the dependency visible and replaceable.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read the scenario, choose the simplest fix, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>You pick the simplest fix</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control">
+        <div id="q1-3">
+          <p class="pep-task-q" id="q1-3-q"><code>ReportService.run()</code> calls <code>Database.getInstance()</code> to load data. Tests must run against a small in-memory database instead of the real one. What is the simplest change?</p>
+          <fieldset data-interaction="mcq" aria-labelledby="q1-3-q" data-static-alt="Question: ReportService.run() calls Database.getInstance() to load data; tests must run against a small in-memory database. What is the simplest change? Options: add Database.setInstanceForTests(...) and reset it after each test; give ReportService a constructor that takes the database and pass an in-memory one in the tests; add a second singleton TestDatabase.getInstance() and an if that picks one; keep the singleton and test against the real database. Answer: give ReportService a constructor that takes the database. Retry: Checkout reads ShippingRates.getInstance() and one program now runs two stores whose shipping rates differ; pass each Checkout the ShippingRates object for its own store.">
+            <legend class="vh">Simplest fix</legend>
+            <div class="opts"><label class="opt"><input type="radio" name="q1-3" value="setter"><span class="ot">Add <code>Database.setInstanceForTests(...)</code> and remember to reset it after each test</span></label><label class="opt"><input type="radio" name="q1-3" value="right"><span class="ot">Give <code>ReportService</code> a constructor that takes the database, and pass an in-memory one in the tests</span></label><label class="opt"><input type="radio" name="q1-3" value="second"><span class="ot">Add a second singleton, <code>TestDatabase.getInstance()</code>, and an <code>if</code> that picks one</span></label><label class="opt"><input type="radio" name="q1-3" value="real"><span class="ot">Keep the singleton and run the tests against the real database</span></label></div>
+          </fieldset>
+        </div>
+        <div id="q2-3" hidden>
+          <p class="pep-task-lead" id="q2-3-lead" tabindex="-1">Retry: same idea, a different class.</p>
+          <p class="pep-task-q" id="q2-3-q"><code>Checkout</code> reads <code>ShippingRates.getInstance()</code>. One program now runs two stores whose shipping rates differ. What is the simplest change?</p>
+          <fieldset data-interaction="mcq" aria-labelledby="q2-3-lead q2-3-q">
+            <legend class="vh">Simplest fix</legend>
+            <div class="opts"><label class="opt"><input type="radio" name="q2-3" value="branch"><span class="ot">Add an <code>if</code> on the store name inside <code>ShippingRates</code></span></label><label class="opt"><input type="radio" name="q2-3" value="reset"><span class="ot">Reset the singleton's rates before each sale</span></label><label class="opt"><input type="radio" name="q2-3" value="right"><span class="ot">Pass each <code>Checkout</code> the <code>ShippingRates</code> object for its own store</span></label><label class="opt"><input type="radio" name="q2-3" value="static"><span class="ot">Make every method of <code>ShippingRates</code> static</span></label></div>
+          </fieldset>
+        </div>
+        <div class="pep-check-row"><button type="button" class="primary" id="apply-3">Check</button></div>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Simplest fix: pass the database into <code>ReportService</code> through its constructor.</p><ul><li>A test-only setter: wrong; it keeps hidden global state that every test must remember to reset.</li><li>A second singleton and an <code>if</code>: wrong; it adds more global state and test logic to real code.</li><li>Testing against the real database: wrong; slow, fragile and possibly destructive.</li></ul><p><strong>Retry form:</strong> with two stores, a single global <code>ShippingRates</code> cannot hold both sets of rates; pass each <code>Checkout</code> the <code>ShippingRates</code> object for its own store.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Write a static factory method</h2>
+      <div data-pep-teaching>
+        <p>A factory method is a named doorway. Callers ask for what they mean; the class decides how to build it.</p>
+        <p><code>Money</code> stores cents, and its constructor is <code>private</code>, so other classes cannot call <code>new Money(...)</code> and pass dollars by mistake. A static factory method, declared <code>static</code> and returning <code>Money</code>, is the public way in.</p>
+        <p><code>Money.ofDollars(3)</code> says what the number means and hides how the amount is stored. If <code>Money</code> later stores its value differently, callers do not change.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Reach a shared object through a singleton, or pass it in through the constructor?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Pass it in for anything with state or anything tests may replace, such as a database, a clock or shipping rates; a single-instance <code>enum</code> suits a truly stateless constant.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The object is immutable, stateless and never replaced, such as a shared comparator: then a single shared instance, often from a static factory method, is fine.</p>
+      </section>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 4 minutes, in addition to this topic's time.</p>
+          <p>Turn <code>Counter</code> from activity 1 into an ordinary class with a public constructor, and pass one <code>Counter</code> to the two parts that should share it and a separate one to a third part that should not.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> the shared parts print <code>1 2</code>, the separate part prints <code>1</code>, and you can point to the line where each part receives its counter.</p>
+      </div></details>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A singleton has a private constructor, one stored instance and a static accessor; a one-constant <code>enum</code> is the simplest form.</li>
+        <li>A singleton with changing state is hidden global state: one part of a program can silently affect another, and tests cannot swap it.</li>
+        <li>A static factory method, such as <code>List.of</code> or <code>Money.ofDollars</code>, names the creation and hides which object, class or representation the caller gets.</li>
+        <li>Passing a dependency in through a constructor is usually simpler than a singleton: it is visible and replaceable.</li>
+      </ul>
+      <p>The Quick reference keeps these patterns handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">In <code>Money</code>, add a static method <code>ofDollars</code> that takes a <code>long dollars</code> and returns a new <code>Money</code> holding the right number of cents. Run compiles your <code>Money</code> with these lines in <code>main</code>:</p>
+        <pre class="ex"><code>Money m = Money.ofDollars(3);
+System.out.println(m);</code></pre>
+        <p class="ex-cap">Expected output</p>
+        <pre class="ex pep-expected-out" aria-label="Expected output"><code>300 cents</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sig"><span>A <code>static</code> method <code>ofDollars</code> takes a <code>long dollars</code></span><span class="st"></span></li><li data-goal="cents"><span>It returns a new <code>Money</code> holding that amount in cents</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The first <code>TODO</code>, between the constructor and <code>toString()</code>.</span> <span data-pep-hint-step>Declare a method that <code>main</code> can call on the class itself, without an object: it needs the keyword <code>static</code>, the return type <code>Money</code>, the name <code>ofDollars</code> and one <code>long</code> parameter.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>ofDollars</code>, at the second <code>TODO</code>.</span> <span data-pep-hint-step>Inside the class, the private constructor is allowed. Call it with the amount converted from dollars to cents, which is 100 cents per dollar.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, Money.java: a private final long field cents, a private constructor Money(long cents), a TODO to add a static method ofDollars that takes a long dollars, a TODO to return a new Money holding that amount in cents, and toString() returning cents plus the word cents. main runs Money m = Money.ofDollars(3); System.out.println(m); and the expected output is 300 cents. The starter does not compile: cannot find symbol, method ofDollars. Without static, main cannot call the method on the class: non-static method cannot be referenced from a static context.">
+          <legend class="vh">Write and run Money.java</legend>
+          {{EDITOR:4:Money:Main}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work on paper or in any Java 25 setup you already use.</p><p><strong>Task:</strong> add a static method <code>ofDollars(long dollars)</code> that returns a new <code>Money</code> holding the right number of cents.</p><p><strong>Starter, Money.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> with the two <code>main</code> lines in the task, the program must print <code>300 cents</code>. The starter does not compile: <code>cannot find symbol</code> for <code>ofDollars</code>. Without <code>static</code>, the compiler reports that a non-static method cannot be referenced from a static context. Passing <code>dollars</code> unchanged prints <code>3 cents</code>. An <code>int</code> parameter compiles and can print the target, but does not earn the mark, because the task asks for <code>long</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You told singletons from static factory methods, chose to pass a shared object in, and wrote a static factory method for <code>Money</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Singleton and static factory forms from this topic</caption>
+      <thead><tr><th scope="col">Form</th><th scope="col">What it looks like</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Singleton</th><td><code>private</code> constructor, <code>static final INSTANCE</code>, <code>getInstance()</code></td></tr>
+        <tr><th scope="row">Single-instance enum</th><td><code>enum Registry { INSTANCE; }</code></td></tr>
+        <tr><th scope="row">Static factory</th><td>A <code>static</code> method, often named <code>of...</code>, <code>from...</code> or <code>valueOf</code>, that returns an object of its class</td></tr>
+        <tr><th scope="row">Library factories</th><td><code>List.of(...)</code>, <code>Integer.valueOf(...)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice compiler on this page models only the Java this task uses: your <code>Money</code> class with two fixed lines of <code>main</code>. It reports the compiler errors <code>javac</code> gives for those forms; other forms are shown as not supported.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Java language and API facts on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Program output and compiler messages were confirmed on OpenJDK 25.0.4.1 (Eclipse Temurin); the practice compiler's responses were checked on sample inputs against OpenJDK 25.0.5 (Eclipse Temurin). The risks of singletons and the advice to pass dependencies in are widely taught design practice rather than rules stated in these references; the Java mechanics shown are.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

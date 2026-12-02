@@ -1,0 +1,241 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>SOLID basics: single responsibility, dependency inversion</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Identify a class with more than one reason to change and split it</li>
+        <li>Make a class depend on an interface passed in through its constructor rather than on a concrete class</li>
+        <li>Explain how dependency inversion lets a test supply a different implementation</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">One class, many reasons to change</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">One reason to change</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">What a test can do</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Pass the dependency in</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">One class, many reasons to change</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Three groups of people care about <code>OrderManager</code>: finance sets the tax rules, marketing designs the customer email, and the database team owns the tables. Each of them can ask for a change, and every change lands in the same file. A class that builds its own helpers is hard to change in another way: it is welded to them. Here you split a class by its reasons to change, see what a test can do with a dependency passed in, and change a class to receive one.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: class OrderManager has double total(Order o) for tax and discount rules, String toEmailText(Order o) for the customer email layout, and void save(Order o) for the database table and columns. How many independent reasons does it have to change? Options: one, it is all about orders; three, tax rules, email layout and storage; none, it already works; as many as its lines of code. Answer: three. Finance, marketing and the database team can each require a change for its own reason.">
+          <legend class="pep-task-lead" id="guess-q">How many independent reasons does <code>OrderManager</code> have to change?</legend>
+          <pre class="ex pep-guess__code"><code>class OrderManager {
+    // tax and discount rules
+    double total(Order o) { ... }
+    // customer email layout
+    String toEmailText(Order o) {
+        ...
+    }
+    // database table and columns
+    void save(Order o) { ... }
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="one"><span class="ot">One: it is all about orders</span></label><label class="opt"><input type="radio" name="predict" value="three"><span class="ot">Three: tax rules, email layout and storage</span></label><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot">None: it already works</span></label><label class="opt"><input type="radio" name="predict" value="many"><span class="ot">As many as its lines of code</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">One reason to change</h2>
+      <div data-pep-teaching>
+        <p>A class should answer to one group of decisions. When unrelated decisions share a class, a change for one risks breaking the others.</p>
+        <p>The <strong>single responsibility principle</strong> says a class should have one reason to change. <code>OrderManager</code> has three: tax rules, email layout and storage. A typo fix in the email could break tax calculation in the same file, and the class grows with every request.</p>
+        <p>Split it so that each class owns one concern, such as <code>OrderPricing</code>, <code>OrderEmail</code> and <code>OrderStore</code>, each changed only for its own reason.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Sort each method into the class it belongs in after the split.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All six methods sit in the right classes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The method shown above the three buttons.</span> <span data-pep-hint-step>Ask who would request a change to it: finance for prices and tax, marketing for wording and layout, or the database team for storing and loading.</span></div></details>
+      </div>
+      <div class="pep-js-only control">
+        <fieldset class="pep-lanes" data-interaction="drag" id="lanes-2" aria-labelledby="task-2-lead" data-static-alt="Sorting activity. double total(Order o): OrderPricing, totals follow the tax and discount rules. String toEmailText(Order o): OrderEmail, its wording and layout change for marketing reasons. void save(Order o): OrderStore, saving follows the database tables and columns. double applyDiscount(Order o, String code): OrderPricing, discount codes are a pricing rule. Order findById(long id): OrderStore, loading an order is storage. String subjectLine(Order o): OrderEmail, the subject line is part of the email's wording.">
+          <legend class="vh">Sort the methods</legend>
+          <p class="pep-lanes__item" id="ln-item-2" aria-live="polite"></p>
+          <div class="pep-lanes__btns"><button type="button" class="ghost" data-pep-act="2" data-lane="price" aria-describedby="ln-item-2">OrderPricing</button><button type="button" class="ghost" data-pep-act="2" data-lane="email" aria-describedby="ln-item-2">OrderEmail</button><button type="button" class="ghost" data-pep-act="2" data-lane="store" aria-describedby="ln-item-2">OrderStore</button></div>
+          <p class="pep-lanes__count" id="ln-count-2"></p>
+          <div class="pep-lanes__board" id="ln-board-2"></div>
+        </fieldset>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Each method, the class it belongs in and why:</p><ul><li><code>double total(Order o)</code>: <code>OrderPricing</code>. Totals follow the tax and discount rules.</li><li><code>String toEmailText(Order o)</code>: <code>OrderEmail</code>. Wording and layout of the customer email change for marketing reasons.</li><li><code>void save(Order o)</code>: <code>OrderStore</code>. Saving follows the database tables and columns.</li><li><code>double applyDiscount(Order o, String code)</code>: <code>OrderPricing</code>. Discount codes are a pricing rule.</li><li><code>Order findById(long id)</code>: <code>OrderStore</code>. Loading an order is storage.</li><li><code>String subjectLine(Order o)</code>: <code>OrderEmail</code>. The subject line is part of the email's wording.</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">What a test can do</h2>
+      <div data-pep-teaching>
+        <p>A class that creates its own concrete helper is welded to it. A class that receives an interface can work with any implementation it is given.</p>
+        <p>The <strong>dependency inversion principle</strong> says high-level code should depend on abstractions, not concrete classes. <code>Greeter</code> builds its own <code>SystemClock</code>, so it always reads the real time.</p>
+        <p>When <code>Greeter</code> receives its <code>Clock</code> instead, a test can pass a <code>FixedClock</code>, which always reports the hour it was given, and check both greetings instantly, at any time of day.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A wall lamp wired straight into the house can only ever be that lamp. A lamp with a plug works with any socket, and the socket works with any lamp, a heater or a phone charger, because both sides agree only on the shape of the plug.</p>
+          <p data-pep-anecdote-map>The interface is the plug shape: the class accepts any implementation that fits it.</p>
+        </div>
+      </details>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read the scenario, choose the best change, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>You pick the change that lets the test pass whenever it runs</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control">
+        <div id="q1-3">
+          <p class="pep-task-q" id="q1-3-q">A test must check that <code>Greeter</code> says <code>Good afternoon</code> after noon, and it must pass whenever it runs, even at 9 in the morning. Suppose <code>Greeter</code> has the constructor <code>Greeter(Clock clock)</code>. What should the test do?</p>
+          <fieldset data-interaction="mcq" aria-labelledby="q1-3-q" data-static-alt="Question: a test must check that Greeter says Good afternoon after noon and pass whenever it runs, even at 9 in the morning; Greeter has the constructor Greeter(Clock clock). What should the test do? Options: change the computer's clock to 3 p.m. before the test; create new Greeter(new FixedClock(15)) and check greet(); call greet() repeatedly until it says Good afternoon; run the test only in the afternoon. Answer: create new Greeter(new FixedClock(15)) and check greet(). The test supplies its own Clock, so the result is the same at any time of day.">
+            <legend class="vh">Best change</legend>
+            <div class="opts"><label class="opt"><input type="radio" name="q1-3" value="clock"><span class="ot">Change the computer's clock to 3 p.m. before the test</span></label><label class="opt"><input type="radio" name="q1-3" value="right"><span class="ot">Create <code>new Greeter(new FixedClock(15))</code> and check <code>greet()</code></span></label><label class="opt"><input type="radio" name="q1-3" value="loop"><span class="ot">Call <code>greet()</code> repeatedly until it says <code>Good afternoon</code></span></label><label class="opt"><input type="radio" name="q1-3" value="skip"><span class="ot">Run the test only in the afternoon</span></label></div>
+          </fieldset>
+        </div>
+        <div id="q2-3" hidden>
+          <p class="pep-task-lead" id="q2-3-lead" tabindex="-1">Retry: same idea, a different class.</p>
+          <p class="pep-task-q" id="q2-3-q"><code>DoorAlarm.trigger()</code> creates <code>new LoudSiren()</code> inside the method and sounds a real siren. A test must check that the alarm would sound, without making any noise. Which change makes that possible?</p>
+          <fieldset data-interaction="mcq" aria-labelledby="q2-3-lead q2-3-q">
+            <legend class="vh">Best change</legend>
+            <div class="opts"><label class="opt"><input type="radio" name="q2-3" value="flag"><span class="ot">Add a <code>testMode</code> flag that skips the real siren</span></label><label class="opt"><input type="radio" name="q2-3" value="stat"><span class="ot">Make <code>LoudSiren</code> a static field</span></label><label class="opt"><input type="radio" name="q2-3" value="right"><span class="ot">Give <code>DoorAlarm</code> a constructor that takes a <code>Siren</code> interface, and pass a fake siren in the test</span></label><label class="opt"><input type="radio" name="q2-3" value="cat"><span class="ot">Catch the exception when no siren is connected</span></label></div>
+          </fieldset>
+        </div>
+        <div class="pep-check-row"><button type="button" class="primary" id="apply-3">Check</button></div>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> The test should create <code>new Greeter(new FixedClock(15))</code> and check <code>greet()</code>: the test supplies its own <code>Clock</code>, so the result is the same at any time of day.</p><ul><li>Changing the computer's clock: wrong; it is slow, fragile and affects everything else on the machine.</li><li>Calling <code>greet()</code> repeatedly: wrong; the test could wait for hours.</li><li>Running only in the afternoon: wrong; a test must pass whenever it runs.</li></ul><p><strong>Retry form:</strong> give <code>DoorAlarm</code> a constructor that takes a <code>Siren</code> interface, and pass a fake siren in the test. A <code>testMode</code> flag mixes test logic into the real class, a static <code>LoudSiren</code> is still the real siren, and catching the exception hides failures.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Pass the dependency in</h2>
+      <div data-pep-teaching>
+        <p>Declare the field as the <code>Clock</code> interface, without creating one, and add a constructor <code>Greeter(Clock clock)</code> that stores the clock it receives. Whoever creates a <code>Greeter</code> now decides which <code>Clock</code> it uses.</p>
+        <p>These classes are compiled with your <code>Greeter</code>:</p>
+        <pre class="ex"><code>interface Clock { int hour(); }
+class SystemClock implements Clock {
+    public int hour() {
+        return java.time.LocalTime
+            .now().getHour();
+    }
+}
+class FixedClock implements Clock {
+    private final int h;
+    FixedClock(int h) { this.h = h; }
+    public int hour() { return h; }
+}</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Split a class into smaller ones, or keep its methods together?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Split when the parts change for different reasons or on behalf of different people, such as pricing rules and storage.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The methods always change together for the same reason: keep them in one class rather than scattering one idea across many one-method classes.</p>
+      </section>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>Write the <code>Siren</code> interface, a <code>LoudSiren</code> stub and a <code>FakeSiren</code> that remembers how many times it sounded, then change <code>DoorAlarm</code> to receive a <code>Siren</code>. Try it in any Java 25 setup you already use.</p>
+          <p><strong>Success criteria:</strong> <code>DoorAlarm</code> never mentions <code>LoudSiren</code>, and a <code>main</code> method can pass a <code>FakeSiren</code> and print the count it captured.</p>
+      </div></details>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Single responsibility: give a class one reason to change; split classes whose parts change for different reasons.</li>
+        <li>Dependency inversion: depend on an interface, such as <code>Clock</code>, and receive it through the constructor instead of creating a concrete class inside.</li>
+        <li>Whoever creates the object chooses the implementation, so a test can pass a fixed or fake one.</li>
+        <li>Do not split ideas that always change together into many tiny classes.</li>
+      </ul>
+      <p>The Quick reference keeps these rules handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Change <code>Greeter</code> so callers pass the <code>Clock</code> in. Run compiles your <code>Greeter</code> with the <code>Clock</code> classes and these lines in <code>main</code>:</p>
+        <pre class="ex"><code>System.out.println(new Greeter(
+    new FixedClock(9)).greet());
+System.out.println(new Greeter(
+    new FixedClock(15)).greet());</code></pre>
+        <p class="ex-cap">Expected output</p>
+        <pre class="ex pep-expected-out" aria-label="Expected output"><code>Good morning
+Good afternoon</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="field"><span>The field is a <code>Clock</code>, and <code>Greeter</code> no longer mentions <code>SystemClock</code></span><span class="st"></span></li><li data-goal="ctor"><span><code>Greeter</code> receives a <code>Clock</code> in its constructor and stores it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The field line under the first <code>TODO</code>.</span> <span data-pep-hint-step>Keep the type <code>Clock</code> and the name, but delete the part that creates a concrete clock, so the field waits for one to be supplied.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The second <code>TODO</code>, between the field and <code>greet()</code>.</span> <span data-pep-hint-step>Write a constructor named after the class whose one parameter has the interface type, and store that parameter in the field using <code>this.</code>.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, Greeter.java: a TODO to declare the field as a Clock without creating one, above private final Clock clock = new SystemClock(); a TODO to add a constructor that receives a Clock and stores it; and a method greet() that returns Good morning when clock.hour() is below 12 and Good afternoon otherwise. Clock is an interface with int hour(); SystemClock reads the real time; FixedClock(int h) always returns h. main prints new Greeter(new FixedClock(9)).greet() and new Greeter(new FixedClock(15)).greet(). The expected output is Good morning, then Good afternoon. The starter does not compile: main passes a clock to new Greeter(...), but Greeter has only the default constructor. A field and constructor typed as FixedClock run, but tie Greeter to one concrete class.">
+          <legend class="vh">Write and run Greeter.java</legend>
+          {{EDITOR:4:Greeter:Main}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work on paper or in any Java 25 setup you already use.</p><p><strong>Task:</strong> declare the field as a <code>Clock</code> without creating a <code>SystemClock</code>, and add a constructor that receives a <code>Clock</code> and stores it.</p><p><strong>Starter, Greeter.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> with the <code>Clock</code> classes from the reading and the two <code>main</code> lines in the task, the program prints <code>Good morning</code>, then <code>Good afternoon</code>. The starter does not compile because <code>main</code> passes a clock to <code>new Greeter(...)</code> and <code>Greeter</code> has only the default constructor.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You split a class by its reasons to change, chose how a test supplies its own dependency, and changed <code>Greeter</code> to receive its <code>Clock</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Single responsibility and dependency inversion from this topic</caption>
+      <thead><tr><th scope="col">Idea</th><th scope="col">What it looks like</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">One reason to change</th><td><code>OrderPricing</code>, <code>OrderEmail</code>, <code>OrderStore</code></td></tr>
+        <tr><th scope="row">Depend on the interface</th><td>A field typed as the interface, not as a concrete class</td></tr>
+        <tr><th scope="row">Constructor injection</th><td>The constructor takes the dependency as a parameter and stores it</td></tr>
+        <tr><th scope="row">Who chooses</th><td>The code that creates the object passes the implementation in</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice compiler on this page models only the Java this task uses: your <code>Greeter</code> class with the <code>Clock</code> classes and two fixed lines of <code>main</code>. It reports the compiler errors <code>javac</code> gives for those forms; other forms are shown as not supported.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Java language facts on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Program output and compiler messages were confirmed on OpenJDK 25.0.4.1 (Eclipse Temurin); the practice compiler's responses were checked on sample inputs against OpenJDK 25.0.5 (Eclipse Temurin). Single responsibility and dependency inversion are widely taught design principles rather than rules stated in these references; the Java behavior they rely on, interface types and final fields set in constructors, is.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
