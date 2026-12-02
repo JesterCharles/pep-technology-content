@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of stash",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+  "reviewedSha256": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e",
+  "artifactHashes": {
+    "artifact.html": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e",
+    "artifact.gift": "a5b3a34e0d03447879eaae9cbd294008180c03eb5b9545b0798dbb4847c00fdd",
+    "video-artifact.md": "413af7d4beb8f4132ebe5cef169be081ecc0792023982b5b7fa768d531a88921"
+  },
+  "findings": [
+    {
+      "id": "C2S-ST-01",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "#activity-2 .term (kit switchTo refusal)"
+      },
+      "claim": "Simulator fidelity (contract §5): in Activity 2, git switch main prints one \"would be overwritten by checkout\" block listing index.html and search.js. Real Git 2.56 (and Linux Git 2.43) prints two separate error blocks here, one for the staged index.html and one for the unstaged search.js, each ending \"Please commit your changes or stash them before you switch branches.\", then one \"Aborting\". The page lists the switch refusal wording as not confirmed, so the learner impact is small. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-switch",
+          "section": "DESCRIPTION: the operation is aborted if it would lose local changes (page sha256 309a08480d835f6bc3daeb9bb4be386e4ef4e6170c154bf3b4c54b197ab2bdc3)",
+          "retrievedAt": "2026-12-02T09:20:33Z"
+        }
+      ],
+      "recommendation": "In the kit switchTo refusal, print one block for paths with staged changes and a second for paths with only unstaged changes, as Git does; Activity 4 (one unstaged file) already matches Git.",
+      "reviewedSha256": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e"
+    },
+    {
+      "id": "C2S-ST-02",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-4 .log"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): the practice terminal drops the blank lines real Git prints between the sections of git status and git stash pop output. Git 2.56 separates \"Changes to be committed\", \"Changes not staged\", \"Untracked files\"/\"Unmerged paths\" and the closing line with an empty line; the kit renders empty output lines as zero-height divs, so the sections run together, while the page's static examples keep the blank lines. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "OUTPUT: long format sections (page sha256 a3aad0ab8a64f3fdec62b4d95020225fda57680eb7c8bd5cb8c769de663fb22b)",
+          "retrievedAt": "2026-12-02T09:20:33Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js (or its log CSS) give an empty output line a visible height (render a non-breaking space, or min-height: 1lh on an empty .log line), so status, stash pop and merge output keep Git's blank separators. One kit fix covers every git page.",
+      "reviewedSha256": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e"
+    },
+    {
+      "id": "C2S-ST-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "#activity-4 [data-pep-feedback] after git switch -"
+      },
+      "claim": "F5 and E1: git switch - (valid Git, not taught here) prints \"git switch: only -c is available in this practice terminal.\" while the feedback panel says \"Command run.\", so the status line contradicts the terminal and gives no next step.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-switch",
+          "section": "<branch>: \"-\" means the previously checked-out branch (page sha256 309a08480d835f6bc3daeb9bb4be386e4ef4e6170c154bf3b4c54b197ab2bdc3)",
+          "retrievedAt": "2026-12-02T09:20:33Z"
+        }
+      ],
+      "recommendation": "When the kit reports an option as unavailable, make the feedback say so and name the supported form, for example \"That form is not available here; use git switch reviews.\"",
+      "reviewedSha256": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e"
+    },
+    {
+      "id": "C2S-ST-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "::stash o2 - which entry pop takes:: feedback of the last option"
+      },
+      "claim": "GIFT feedback overstates: \"Only a conflicting apply keeps the entry.\" git stash pop also keeps the entry when it refuses to apply because local changes would be overwritten (Git 2.56 prints \"error: Your local changes to the following files would be overwritten by merge ... Aborting\" and \"The stash entry is kept in case you need it again.\"). The question and its keyed answer stay correct, and the page itself says it correctly (\"If the entry does not apply cleanly, pop keeps it in the stash\"). Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-stash",
+          "section": "COMMANDS pop: \"Applying the state can fail with conflicts; in this case, it is not removed from the stash list.\" (page sha256 9f6c7c76a262a8dea15e014bc8221efb60f673984708d74e7527b45aea09cb0a)",
+          "retrievedAt": "2026-12-02T09:20:32Z"
+        }
+      ],
+      "recommendation": "At the next GIFT thaw, reword to \"If the apply fails, for example with conflicts, pop keeps the entry.\"",
+      "reviewedSha256": "394f61d56023eda96f5e9455003cb441f5aed8ab6143373e5fda47688ed8484e"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D4": "pass: the terminal is labelled \"Practice terminal (simulated Git and bash on Linux)\" and the repository panel \"(simulated)\"",
+    "D5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D13": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "E1": "pass with a low note (C2S-ST-03): refusals are translated with a next step (\"Switch back to search first\", \"Press Restart activity ...\", the -u pointer)",
+    "E2": "n/a: Pending captain decision (recorded, not failed)",
+    "E3": "pass: plain git stash in Activity 4 gets the specific nudge that reviews.js is still in the working copy; >> keeping the typo gets \"A single > replaces the whole file\"",
+    "E4": "n/a: Pending captain decision; terminals have no attempt limit and editor checks allow one retry, as the brief records",
+    "E5": "n/a: no editor or line-located errors on this page",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "pass: see e7; at least three correct variants per task pass and the core misconceptions (popping on main, plain stash leaving the untracked file behind) fail with true reasons",
+    "E8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F5": "pass with a low note (C2S-ST-03): \"not available in this practice terminal\" lines never pair with a Git-style rejection; one unsupported form is followed by \"Command run.\"",
+    "F6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G6": "n/a: Pending captain decision",
+    "G7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5"
+  },
+  "e7": "Driven headless in Chromium through the page controls (scratch-sme/sme3-drive.mjs; cases scratch-sme/sme3/stash-runs.json, output stash-out.json) and compared with Git 2.56 replaying the same repositories. Activity 2 (stash+left): PASS git stash + git status; git stash push + git status --short; git stash -u + git status (feedback says plain stash would have left ideas.txt); git stash push --include-untracked; git stash save \"search wip\" (label \"On search: search wip\", matches Git); git stash push -m \"half-done search\"; stash twice (\"No local changes to save\", matches Git). HONEST UNSUPPORTED: git stash --keep-index, git stash -k. FAILS AS INTENDED: git switch main before stashing (refusal text right, block grouping differs: C2S-ST-01). Activity 3 (list/back/pop): PASS list + switch + pop; list + checkout + pop; list + switch + apply + drop; pop stash@{0} (\"Dropped stash@{0} (...)\", matches Git); pop 0 (\"Dropped refs/stash@{0}\", matches Git). CORE MISCONCEPTION pop on main: fails with \"needs a merge ... not available\" and \"Switch back to search first\" (real Git conflicts and keeps the entry, so not-available is honest). Also pop --index not available; pop stash@{3} \"fatal: log for 'stash' only has 1 entries\" (matches Git); drop then pop \"No stash entries found.\" (matches Git). Activity 4 (aside/fix/back): PASS git stash -u + switch + echo > + add + commit -m + switch + pop; git add reviews.js + plain stash + commit -am (pop restores reviews.js staged as \"new file\", matches Git); git add -A + stash + checkout + single-quoted echo + add . + commit; git stash push -u + commit -a -m ticks aside and fix (that run then tried git switch -, see C2S-ST-03). CORE MISCONCEPTION plain git stash: fails (aside never ticks; nudge names reviews.js; final message says it travelled to main and back). Also git stash -a/--all honest not available with a pointer to -u; switch without stash refused (matches Git); pop on main honest not available (real Git conflicts); sed -i, nano, printf > honest not available; git switch - not available but panel says \"Command run.\" (C2S-ST-03). No page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/stash/critic-sme.json",
+    "items": []
+  }
+}

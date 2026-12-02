@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 1 recheck of branches-and-switching",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+  "reviewedSha256": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63",
+  "artifactHashes": {
+    "artifact.html": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63",
+    "artifact.gift": "f8e89c45c80e360cb670d516cdd57051ecc7f068fb72f23f48b45b316a4026ef",
+    "video-artifact.md": "f6cc642cbc774eb8e74e1b1af07eae9ab2d7c4e93bdbb401129bf14967b7da80"
+  },
+  "findings": [
+    {
+      "id": "C2E-BS-04",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "kit topic() T.run fallback 'if(!msg&&ev.failed){…}' (shared by every git page); #activity-3"
+      },
+      "claim": "E1/E3: the new kit fallback gives a false reason for a command real Git accepts. The fallback picks its wording from ev.kind, and only badopt, unsupported and notallowed get the 'not available' text. Several kit branches print '… is not available in this practice terminal' but set another kind, or none: detach, pathcommit, conflict, octopus, the multi-commit revert, and the stash untracked-overwrite. Those all fall through to 'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.' On this page, git checkout HEAD~1 in activity 3 prints 'Checking out a single commit (detached HEAD) is not available in this practice terminal.' and the panel then says Git refused the command and the learner should fix it. Real Git runs it (it detaches HEAD), so the reason is untrue, the line above contradicts it, and no fix to the command exists. The same defect shows on undoing-revert-and-reset (C2E-UR-04).",
+      "evidence": [
+        {
+          "section": "scratch-education/order.mjs (kinds2.json), activity 3: git checkout HEAD~1 -> output 'Checking out a single commit (detached HEAD) is not available in this practice terminal.' and feedback 'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.' Kit source: ev.kind='detach', and kinds 'pathcommit', 'octopus' and 'conflict' and the multi-revert branch (no kind) are all outside /^(badopt|unsupported|notallowed)$/.",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Kit fix, one change for every git page. Mark every branch that prints 'not available in this practice terminal' as unavailable: add ev.unavailable=true next to each such o('w',…) line, or route them through one helper that sets it. In the fallback, test ev.unavailable||/^(badopt|unsupported|notallowed)$/.test(ev.kind) for the 'That form is not available in this practice terminal …' wording. Keep 'Git refused …' for real Git errors (pathspec, fatal, the dirty-tree refusal).",
+      "reviewedSha256": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/branches-and-switching/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-BS-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63",
+        "note": "A text-node scan of the rendered page finds no learner-visible HEAD outside <code>, apart from one 'HEAD -> main' label span in the commit-list panel. In the check() feedback HEAD is always C('HEAD'): the activity 5 replies, for example, render '<code>HEAD</code> is on <code>main</code>'. The only other bare HEAD is in static alt text, which is allowed."
+      },
+      {
+        "findingId": "C2E-BS-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63",
+        "note": "Activity 5: git switch main, git switch -c fix-tax main and git switch fix-tax print 'M<TAB>tax.js' and now end with 'The M line above lists tax.js as a modified file that came along.' The note is left out after git switch -c fix-tax at HEAD, where no M line prints. Each message matches the terminal."
+      },
+      {
+        "findingId": "C2E-BS-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "96c66cb9fbdf9195b95541e48f2c5c90354c76b7cf2b2fdab3bea67107ceec63",
+        "note": "#task-2-lead, #task-3-lead and #task-4-lead are one sentence each, worded as the reconciler gave them."
+      }
+    ]
+  }
+}

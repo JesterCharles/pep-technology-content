@@ -8,103 +8,145 @@
 
 ## Teaching
 
-### Start with a guess
+| Since the branches split | What Git does |
+| --- | --- |
+| Only one branch changed a file | Takes that change |
+| Both changed different parts | Combines both |
+| Both changed nearby lines | Stops with a conflict |
 
-Merging joins the work of two branches. Usually Git combines them on its own. The model shows `main` and `feature/title`, which both changed the page heading.
+Nearby means the same line, the line next to it, or new lines added at the same spot: Git needs at least one unchanged line between two changes to combine them.
 
-### Reading and resolving a conflict
+`git status` lists merged and unmerged files; `git merge --abort` backs out.
 
-When both branches changed the same lines, Git stops with a conflict and writes both versions into the file:
+`git merge` branch brings that branch into the branch you are on, so run it from the branch that receives the work.
 
-- `<<<<<<< HEAD` starts your current branch's version.
-- `=======` separates the two.
-- `>>>>>>> feature/title` ends the incoming branch's version.
+On `main`, merging a `docs` branch:
 
-To resolve: edit the file to the final text and delete all three marker lines; `git add` the file to mark it resolved; `git commit` to finish the merge. `git merge --abort` cancels everything.
+```
+$ git merge docs
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+```
 
-### Apply it to a new conflict
+Git writes both versions into the file between three marker lines.
 
-Same markers, different file.
+| Marker line | What it means |
+| --- | --- |
+| `<<<<<<< HEAD` | Start of the block. Your version follows; `HEAD` is the branch you are on. |
+| `=======` | End of your version, start of the incoming one |
+| `>>>>>>> docs` | End of the block, named after the branch being merged in |
+
+To resolve, write the final text and delete the marker lines. `git add` marks the file resolved; `git commit` records the merge.
+
+Keeping the incoming `docs` line:
+
+```
+<<<<<<< HEAD
+Start with npm start
+=======
+Start with npm run dev
+>>>>>>> docs
+```
+
+The file now holds only `Start with npm run dev`:
+
+```
+$ git add README.md
+$ git commit -m "Merge docs"
+```
+
+The right result is not always one side:
+
+```
+<<<<<<< HEAD
+Ships in 2 days
+=======
+Free returns
+>>>>>>> faq
+```
+
+| Way | Result | VS Code button |
+| --- | --- | --- |
+| Keep yours | `Ships in 2 days` | Accept Current Change |
+| Keep incoming | `Free returns` | Accept Incoming Change |
+| Keep both | `Ships in 2 days` `Free returns` | Accept Both Changes |
+| Write new text | `Ships in 2 days, free returns` | None: you type it |
+
+Ana and Sam changed the same line of `contact.html`.
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository (simulated)
 
-### History newest first
+On branch `main`
 
-1. C4 Store title feature/title
-2. C3 Shop title HEAD → main
-3. C2 Add cart
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `index.html` | same as commit | same as commit |
+| `styles.css` | same as commit | same as commit |
 
-### index.html, heading line index.html on main
+Commits, newest first
 
-```
-Welcome to PEP Shop
-```
-
-Practice repository Simulation: no real Git runs
-
-### History newest first
-
-1. C4 Store title feature/title
-2. C3 Shop title HEAD → main
-3. C2 Add cart
-
-### index.html, heading line index.html on main
-
-```
-Welcome to PEP Shop
-```
-
-New situation: a conflict in price.txt Simulation: no real Git runs
-
-### price.txt during git merge sale on main
-
-```
-<<<<<<< HEADprice = 10=======price = 12>>>>>>> sale
-```
+1. `db81c7d` HEAD -> main Mention the delivery minimum
+2. `e9d8621` sale-banner Add summer sale banner
+3. `ef2c3b9` Add home page
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- A common conflict happens when both branches change the same area and Git cannot combine the changes automatically; Git stops and asks you.
-- Between `<<<<<<< HEAD` and `=======` is your current branch; after it, the incoming branch.
-- Resolve by editing to the final text and deleting all markers, then `git add` and `git commit`.
-- Git lets you commit leftover markers, so check the file first. `git merge --abort` starts over.
+- Git stops a merge only where both branches changed the same part of a file.
+- Your version (`HEAD`) comes first in a conflict block; the incoming one follows `=======`.
+- Resolve: write the final text, delete the markers, then `git add` and `git commit`.
+- `git merge --abort` backs out of a stopped merge.
 
 ## Cheat sheet
 
-Where to act: In `index.html` after the merge stops, using the edit actions beside the terminal.
+The merge output names the file Git stopped on; `git status` also shows what Git did merge. A stopped merge stays in progress until you finish it or back out with a `git merge` option.
 
-Next step: Decide which side of the markers holds the heading the team chose, keep only that text with no marker lines, then mark the file resolved and finish the merge.
+The marker lines say where each version came from. Saving is not enough: until you stage the file, Git still lists it as unmerged.
 
-|  |  |
-| --- | --- |
-| `git merge <branch>` | merge <branch> into the current branch |
-| `git status` | lists unmerged (conflicted) files |
-| `git add <file>` | mark a conflict resolved |
-| `git commit` | finish the merge |
-| `git merge --abort` | cancel and restore the pre-merge state |
+<h1>Shop</h1> <<<<<<< HEAD <p>Free delivery over $50</p> ======= <p>Summer sale: 20% off</p> >>>>>>> sale-banner <a href="/shop">Browse</a>
+
+Neither link is wrong: each branch added a different one. Before you stage, read the whole file once more: no line may start with `<<<<<<<`, `=======` or `>>>>>>>`.
+
+<nav> <a href="/">Home</a> <a href="/shop">Shop</a> <<<<<<< HEAD <a href="/gifts">Gifts</a> ======= <a href="/sale">Sale</a> >>>>>>> sale-link </nav>
+
+Each side kept one old value. Compare the two versions part by part: which side changed the hours, and which changed the number?
+
+<h2>Contact</h2> <p>Open 8-18, call 555-0100</p>
+
+Quick reference Close Cheat sheet Git merge commands and conflict markers from this topic, with generic examples Command or syntaxWhat it doesExample `git merge` branchMerges a branch into the one you are on`git merge docs` `git status`During a merge, lists merged files and unmerged paths`git status` `git merge --abort`Backs out of a stopped merge`git merge --abort` `<<<<<<<`Starts a conflict block`<<<<<<< HEAD` `=======`Separates the two versions`=======` `>>>>>>>`Ends a conflict block`>>>>>>> docs` `git add` fileStages a file; during a merge, marks it resolved`git add README.md` `git commit -m "`message`"`Records the staged snapshot; during a merge, the merge commit`git commit -m "Merge docs"` Git's status hints differ slightly between versions; the marker lines do not.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-merge: how conflicts are presented
-- git-merge: how to resolve conflicts
-- git-merge: merge strategies
+- Git reference: git-merge (how conflicts are presented and resolved)
+- Pro Git: basic merge conflicts
+- Git reference: git-status
+- Git reference: git-commit
+- VS Code docs: resolve merge conflicts
+
+Not confirmed by these sources: that Git commits leftover marker lines without a warning, and the exact wording of the hint lines Git prints, which changes between Git versions.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). You and a teammate changed the same line of index.html on different branches. You run git merge. What does Git do? Options: Stops with a conflict and asks you to decide; Keeps the newest change automatically; Keeps your version; Combines both lines automatically. Answer: Stops with a conflict and asks you to decide. Stops with a conflict and asks you to decide: When both sides changed the same lines, Git cannot know which you want, so it stops and marks the file as conflicted. Keeps the newest change automatically: Attractive, but Git never picks a winner by time; newer is not always right. Keeps your version: Git does not prefer your branch; it asks you. Combines both lines automatically: Git combines changes automatically only when they touch different lines.
+Question: Ana changed the shop's page title on main, and on Sam's branch Sam changed the same line differently. Ana merges Sam's branch into main. What does Git do? Options: Git keeps Ana's line; Git stops and shows you both; Git keeps the incoming branch's line; Git puts back the original line. Answer: Git stops and shows you both. Both branches changed the same line, so Git cannot know which version is right; it writes both into the file with marker lines and waits for you.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: You are on main. Merge feature/title. The team chose the heading from feature/title. Goals: Start the merge and meet the conflict; Heading is the team's choice, with no markers; Mark it resolved and finish the merge. One sequence that meets every goal: git merge feature/title, then Edit: keep feature/title line only, then git add index.html, then git commit -m "Merge feature/title".
+Terminal activity: run git merge sale-banner, which merges styles.css and stops with a conflict in index.html; run git status, which lists styles.css under Changes to be committed and index.html under Unmerged paths as both modified; then run git merge --abort, which puts main back as it was.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You are on main, merging sale. The model shows the conflict in price.txt. Which line came from sale? Options: price = 12; price = 10; Both lines; Neither; Git invented them. Answer: price = 12. price = 12: Right: it sits between ======= and >>>>>>> sale, the incoming branch's part. price = 10: That line follows <<<<<<< HEAD, so it is the version on main, the branch you are on. Both lines: Each side contributes one version; only one line is from sale. Neither; Git invented them: Git copies each side's real content between the markers. Retry question: You are on main, merging feature/menu into it. Where in a conflict block is the feature/menu version? Options: After ======= and before >>>>>>> feature/menu; After <<<<<<< HEAD and before =======; The whole file; In the marker lines themselves. Answer: After ======= and before >>>>>>> feature/menu. After ======= and before >>>>>>> feature/menu: Right: the lower part belongs to the branch being merged in, named on the closing marker. After <<<<<<< HEAD and before =======: The upper part is HEAD: the branch you are on, main. The whole file: Only the lines inside the markers differ; the rest merged cleanly. In the marker lines themselves: Marker lines only label the parts, and must be deleted.
+Editor and terminal activity: index.html holds a conflict block. Between <<<<<<< HEAD and ======= is main's banner, Free delivery over $50; between ======= and >>>>>>> sale-banner is Sam's banner, Summer sale: 20% off. Delete main's line and the three marker lines, save, then run git add index.html and git commit -m with a message. Keeping main's line keeps the wrong side; staging the file with marker lines still in it marks it resolved anyway.
+
+### terminal
+
+Editor and terminal activity: menu.html holds a conflict block with Ana's Gifts link on the HEAD side and Sam's Sale link on the sale-link side. Keep both links, delete the three marker lines, save, then run git add menu.html and git commit -m with a message. Keeping only one link drops the other branch's work.
+
+### terminal
+
+Editor and terminal activity: run git merge new-phone, which stops with a conflict in contact.html. The HEAD side has the new hours 8-18 with the old number 555-0100; the new-phone side has the old hours 9-17 with the new number 555-0199. Write one line, <p>Open 8-18, call 555-0199</p>, delete the marker lines, save, then run git add contact.html and git commit -m with a message.
