@@ -100,7 +100,7 @@ Checked against these live sources on 2026-12-02, for Java SE 25, and every prog
 
 ### predict
 
-Question: a method needs a rule that receives a name and answers true or false; which standard functional interface fits? Options: Consumer<String>; Predicate<String>; Function<String, Boolean>; Supplier<Boolean>. Answer: Predicate<String>, whose test method takes a String and returns boolean and which adds and, or and negate. A Consumer returns nothing; a Function to Boolean fits the types but has no combining methods; a Supplier takes no input.
+Question: which argument makes names.removeIf(...) remove the blank names? Options: name.isBlank(); name -> name.isBlank(); boolean test(String name) { return name.isBlank(); }; isBlank. Answer: the lambda name -> name.isBlank(), which removeIf calls for each element. name.isBlank() calls the method at once on a variable that does not exist; a method declaration cannot be an argument; a bare method name is not an expression (the method reference String::isBlank is).
 
 ### terminal
 

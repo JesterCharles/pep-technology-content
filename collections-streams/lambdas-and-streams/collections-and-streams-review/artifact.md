@@ -15,7 +15,7 @@ Teams move code between loops and pipelines all the time, and doing it stage by 
 | `for (x : list)` | `list.stream()` |
 | An `if` that keeps some items | `.filter(test)` |
 | A value worked out from each item | `.map(f)` |
-| `merge(key, 1L, Long::sum)` | `.collect(groupingBy(key, counting()))`, with both from `Collectors` |
+| `merge(key, 1L, Long::sum)` | `.collect(Collectors.groupingBy(key, Collectors.counting()))` |
 
 Going the other way is just as common: a loop is easier to step through in a debugger, or needs an early exit.
 

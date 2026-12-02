@@ -11,12 +11,12 @@ function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o
 function say(bad,R){return C(bad.c.label)+': '+bad.o.detail+'.';}
 var C=function(s){return '<code>'+String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>';};
 return {
-guess:{correct:'predicate',
+guess:{correct:'lambda',
  why:{
- predicate:'<code>Predicate&lt;String&gt;</code> fits: its one method, <code>test</code>, takes a <code>String</code> and returns <code>boolean</code>, and it adds <code>and</code>, <code>or</code> and <code>negate</code> for combining rules.',
- consumer:'A <code>Consumer</code> takes a value and returns nothing, so it cannot answer true or false.',
- function:'The types fit, but it returns a boxed <code>Boolean</code> and has no <code>and</code>, <code>or</code> or <code>negate</code>. <code>Predicate</code> is the interface made for a yes-or-no test.',
- supplier:'A <code>Supplier</code> takes nothing. This rule needs the name as its input.'}},
+ lambda:'<code>name -&gt; name.isBlank()</code> is a lambda: a parameter, an arrow, then the expression to return. <code>removeIf</code> calls it once for each element and removes those it returns <code>true</code> for.',
+ call:'<code>name.isBlank()</code> calls the method right away, on a variable that does not exist here. <code>removeIf</code> needs the rule itself, to call later for each element.',
+ method:'A method declaration cannot be written as an argument. A lambda is the short form that can: <code>name -&gt; name.isBlank()</code>.',
+ bare:'A method name on its own is not an expression. The short form that names a method is a method reference, <code>String::isBlank</code>, which the next topic covers.'}},
 choice:{
  4:{correct:'area',
   why:{

@@ -1,11 +1,12 @@
 // Build-only data for lambdas-and-functional-interfaces-in-depth.
 export default {
   guessOptions: [
-    { value: "consumer", html: "<code>Consumer&lt;String&gt;</code>" },
-    { value: "predicate", html: "<code>Predicate&lt;String&gt;</code>" },
-    { value: "function", html: "<code>Function&lt;String, Boolean&gt;</code>" },
-    { value: "supplier", html: "<code>Supplier&lt;Boolean&gt;</code>" },
+    { value: "call", html: "<code>name.isBlank()</code>" },
+    { value: "lambda", html: "<code>name -&gt; name.isBlank()</code>" },
+    { value: "method", html: "<code>boolean test(String name) { return name.isBlank(); }</code>" },
+    { value: "bare", html: "<code>isBlank</code>" },
   ],
+  timingNote: "Activity 2 is costed at two edit-and-run cycles, where main costed its six declarations at four; the four placeholder lambdas here are one line each, written in one pass and fixed in a second.",
   choices: {
     4: [
       { value: "pair", name: "Pair", html: "<pre class=\"ex\"><code>@FunctionalInterface\ninterface Pair {\n    int first();\n    int second();\n}</code></pre>" },

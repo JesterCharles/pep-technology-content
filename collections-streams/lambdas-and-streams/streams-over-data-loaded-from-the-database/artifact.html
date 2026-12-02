@@ -3404,11 +3404,24 @@ function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=p
    {problems:[{kind,line,msg}], output, status, msg:[{s}], ok, unsupported, unassessed}; cfg.limit runs that miss settle it. */
 function md(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
 function shape(s){return String(s).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');}
+/* CC1: a ported checker reports "expected 'X'" both for real slips and for legal Java it cannot read (ArrayList::new,
+   new ArrayList<Integer>(), 1 + ...). Only a confirmed missing ';' is shown as an Error, on the line that lacks it (javac's
+   line): the line before ends a statement-like token and line N starts a new statement. Every other "expected 'X'" stays
+   Not supported. Either way the run uses no try. */
+function semiLine(src,n){var ls=String(src).split('\n'),strip=function(x){return x.replace(/\/\/.*$/,'').trim();},cur=strip(ls[n-1]||''),k=n-2;
+  while(k>=0&&!strip(ls[k]))k--;if(k<0)return 0;var prev=strip(ls[k]);
+  if(!/[\w)\]"']$/.test(prev)||/^(\}\s*)?(if|for|while|else|do|switch|try|catch|finally)\b/.test(prev)||/^(public|private|protected|static|class|interface|record|import|package)\b/.test(prev))return 0;
+  return /^[A-Za-z_$}]/.test(cur)?k+1:0;}
+function portedProblem(src,p){var m=String(p.msg).replace(/^(error|not supported in this practice editor): /,''),ex=/^expected '([^']+)'$/.exec(m),L;
+  if(ex&&ex[1]===';'&&(p.kind==='error'||(L=semiLine(src,p.line))))return {kind:'error',line:L||p.line,message:"';' expected: add it at the end of line "+(L||p.line),file:p.file};
+  if(ex)return {kind:'limit',line:p.line,message:'it stopped reading here',file:p.file};
+  return {kind:p.kind==='error'?'error':'limit',line:p.line,message:m,file:p.file};}
 function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1],wasDone=pageDone;
   if(shape(src)===shape(E.starter)){problems(E,[]);transcript(E,[['w','Not run: the starter is unchanged.']]);tab(E,'out');st.textContent='Not assessed: edit the starter first';
     say('<p>That is the starter code: edit it, then run again. This run did not use a try.</p>',n);render();return;}
   var r=cfg.runner(src);
-  problems(E,(r.problems||[]).map(function(p){var m=String(p.msg).replace(/^(error|not supported in this practice editor): /,'');var ex=/^expected '([^']+)'/.exec(m);return {kind:p.kind==='error'||ex?'error':'limit',line:p.line,message:ex?'\''+ex[1]+'\' expected: add it on line '+p.line:m,file:p.file};}),true);
+  var P=(r.problems||[]).map(function(p){return portedProblem(src,p);});problems(E,P,true);
+  if(r.unsupported&&P.some(function(p){return p.kind==='error'&&/^';' expected/.test(p.message);})){r.status='1 compiler diagnostic: not assessed';r.msg=[{s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}];}
   if(r.output!=null){transcript(E,String(r.output).replace(/\n$/,'').split('\n').map(function(x){return ['o',x];}));if(!(r.problems||[]).length){tab(E,'out');}else{tab(E,'prob');}}
   else{transcript(E,[['w','No output: it did not run.']]);tab(E,'prob');}
   st.textContent=r.status||'';
@@ -3423,7 +3436,7 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
-  var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,false);return;}
+  var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}
   var r=PepJava.run(src,{prelude:cfg.prelude,maxSteps:cfg.maxSteps});
   var L=[['c','javac '+cfg.file]],probs=r.problems.slice();
   if(!probs.length&&r.classFile&&r.classFile.name!==cfg.cls){probs.push({kind:'error',line:1,message:'class '+r.classFile.name+' is public, should be declared in a file named '+r.classFile.name+'.java'});}

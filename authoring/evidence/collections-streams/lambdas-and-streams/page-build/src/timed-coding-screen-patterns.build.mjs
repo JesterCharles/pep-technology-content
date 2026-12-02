@@ -20,6 +20,7 @@ export default {
       { value: "nlog", html: "O(n log n) time and O(n) extra space" },
     ],
   },
+  timingNote: "Main required a 6-minute time box and costed it (+2 min); here the time box is optional practice that never gates completion, so it is not in the worst path. Objective 2's 'inside a time box' is offered, not enforced.",
   editors: {
     4: {
       file: "Screen.java",
