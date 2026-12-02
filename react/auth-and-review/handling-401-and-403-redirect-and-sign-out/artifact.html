@@ -706,7 +706,7 @@ const res = await fetch('/api/admin/reports');
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Separate signing out on screen from the server</h2>
       <div data-pep-teaching>
         <p>Two different things can be called “signing out”. <strong>Client-side:</strong> forget the user in app state and go to the login page. <strong>Server-side:</strong> the server ends the session, which for an <code>HttpOnly</code> cookie takes a logout request, since scripts cannot touch that cookie. A Sign out button needs both.</p>
-        <p>A Sign out button that only clears the user in app state leaves the server session valid, and the cookie still goes out with every request until the server ends it. The page below reuses <code>handleStatus</code> from the last activity, so every request can call it.</p>
+        <p>A Sign out button that only clears the user in app state leaves the server session valid, and the cookie still goes out with every request until the server ends it. (Spring Security expects a CSRF token on a logout POST by default; the practice code leaves it out to keep the exercise small, and a real cookie-session app would send it.) The page below provides its own <code>handleStatus</code>, which reacts to a 401 or a 403 as in the last activity, so every request can call it.</p>
       </div>
       
     </div>
@@ -721,7 +721,7 @@ const res = await fetch('/api/admin/reports');
       </ul>
       <p>The Quick reference keeps this syntax handy.</p>
     </section></div></div>
-    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="loadOrders signOut handleStatus">
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="loadOrders signOut">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-4-lead">Make a request helper that hands a refusal to <code>handleStatus</code>, and a sign-out that ends the session on the server too.</p>
@@ -729,20 +729,13 @@ const res = await fetch('/api/admin/reports');
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: the TODO lines in <code>loadOrders</code>, then the one in <code>signOut</code>.</p><p data-pep-hint-step>A response has an <code>ok</code> flag and a <code>status</code>. The logout is a request of its own, so make it before you forget the user on screen.</p></div></details>
       </div>
       <p class="rt-note">Check runs both functions against a fake <code>fetch</code> and stand-in callbacks that record each call.</p>
-      <div class="pep-editor" data-interaction="terminal" data-steps="3" data-static-alt="Practice editor holding requests.js. handleStatus is already finished and reacts to 401 and 403. loadOrders takes fetch and the handlers, fetches /api/orders, and has two TODO comments before a placeholder return of null. signOut takes fetch and an object with clearAuth and navigate, and has one TODO comment. The task is to pass a failed response's status to handleStatus, return the parsed orders for a good response, and make signOut ask the server to end the session with a POST before it clears auth and goes to /login. Use the status and sign-out ideas in the reading; the check runs both against a fake fetch and stand-in callbacks.">
+      <div class="pep-editor" data-interaction="terminal" data-steps="3" data-static-alt="Practice editor holding requests.js. handleStatus is provided by the page and is not shown; it reacts to 401 and 403. loadOrders takes fetch and the handlers, fetches /api/orders, and has two TODO comments before a placeholder return of null. signOut takes fetch and an object with clearAuth and navigate, and has one TODO comment. The task is to pass a failed response's status to handleStatus, return the parsed orders for a good response, and make signOut ask the server to end the session with a POST before it clears auth and goes to /login. Use the status and sign-out ideas in the reading; the check runs both against a fake fetch and stand-in callbacks.">
         <div class="pep-editor__bar">
           <div class="pep-editor__files"><span class="pep-editor__file" id="a4-file-1">requests.js</span></div>
           <button class="pep-btn pep-btn--primary pep-needs-js" type="button" id="a4-run" data-pep-run data-pep-submit>Check</button>
           <button class="pep-btn pep-needs-js" type="button" id="a4-reset-code" data-pep-reset-code>Reset code</button>
         </div>
-        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a4-editor" data-file="requests.js" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for requests.js" aria-describedby="task-4-lead" data-section-skip data-pep-highlight="js">function handleStatus(status, { clearAuth, navigate, showNotAllowed, location }) {
-  if (status === 401) {
-    clearAuth();
-    navigate('/login', { state: { from: location }, replace: true });
-  } else if (status === 403) {
-    showNotAllowed();
-  }
-}
+        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a4-editor" data-file="requests.js" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for requests.js" aria-describedby="task-4-lead" data-section-skip data-pep-highlight="js">// handleStatus(status, handlers) is provided by the page: it reacts to a 401 or a 403.
 
 async function loadOrders(fetch, handlers) {
   const res = await fetch('/api/orders');
@@ -1227,6 +1220,12 @@ window.PEP_GUESS = { correct: 'message', why: {
   const fromOk = (n, loc) => { const from = n.opts?.state?.from; return from === loc || (typeof from === 'string' && from.startsWith('/orders')) || (from && typeof from === 'object' && from.pathname === '/orders'); };
   const describe = (status, log) => `${status}: clearAuth ${log.clear}x, navigate ${JSON.stringify(log.nav)}, showNotAllowed ${log.not}x`;
 
+  /* The page's own handleStatus, provided to Activity 4 and not shown in its starter, so Activity 3's answer is never displayed. */
+  const pageHandleStatus = (status, { clearAuth, navigate, showNotAllowed, location }) => {
+    if (status === 401) { clearAuth(); navigate('/login', { state: { from: location }, replace: true }); }
+    else if (status === 403) { showNotAllowed(); }
+  };
+
   window.PEP_ACTIVITIES = [
     { kind: 'guess' },
     { kind: 'mcq', correct: 'right', why: {
@@ -1271,8 +1270,8 @@ window.PEP_GUESS = { correct: 'message', why: {
       success: 'Failed requests get their reaction, and signing out ends the session on the server too.',
       evaluate: async (code, { kit }) => {
         let fns;
-        try { fns = kit.runJs(code, ['handleStatus', 'loadOrders', 'signOut']); } catch (e) { return kit.compileError(e); }
-        if (!fns.handleStatus || !fns.loadOrders || !fns.signOut) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep handleStatus, loadOrders and signOut.' }] };
+        try { fns = kit.runJs(code, ['loadOrders', 'signOut'], { handleStatus: pageHandleStatus }); } catch (e) { return kit.compileError(e); }
+        if (!fns.loadOrders || !fns.signOut) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep loadOrders and signOut.' }] };
         const problems = []; const lines = [];
         const goals = { refusal: false, orders: false, signout: false };
         const load = async (status, body) => {

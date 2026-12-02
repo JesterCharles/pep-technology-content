@@ -19,6 +19,12 @@ window.PEP_GUESS = { correct: 'message', why: {
   const fromOk = (n, loc) => { const from = n.opts?.state?.from; return from === loc || (typeof from === 'string' && from.startsWith('/orders')) || (from && typeof from === 'object' && from.pathname === '/orders'); };
   const describe = (status, log) => `${status}: clearAuth ${log.clear}x, navigate ${JSON.stringify(log.nav)}, showNotAllowed ${log.not}x`;
 
+  /* The page's own handleStatus, provided to Activity 4 and not shown in its starter, so Activity 3's answer is never displayed. */
+  const pageHandleStatus = (status, { clearAuth, navigate, showNotAllowed, location }) => {
+    if (status === 401) { clearAuth(); navigate('/login', { state: { from: location }, replace: true }); }
+    else if (status === 403) { showNotAllowed(); }
+  };
+
   window.PEP_ACTIVITIES = [
     { kind: 'guess' },
     { kind: 'mcq', correct: 'right', why: {
@@ -63,8 +69,8 @@ window.PEP_GUESS = { correct: 'message', why: {
       success: 'Failed requests get their reaction, and signing out ends the session on the server too.',
       evaluate: async (code, { kit }) => {
         let fns;
-        try { fns = kit.runJs(code, ['handleStatus', 'loadOrders', 'signOut']); } catch (e) { return kit.compileError(e); }
-        if (!fns.handleStatus || !fns.loadOrders || !fns.signOut) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep handleStatus, loadOrders and signOut.' }] };
+        try { fns = kit.runJs(code, ['loadOrders', 'signOut'], { handleStatus: pageHandleStatus }); } catch (e) { return kit.compileError(e); }
+        if (!fns.loadOrders || !fns.signOut) return { incomplete: true, problems: [{ kind: 'error', msg: 'Keep loadOrders and signOut.' }] };
         const problems = []; const lines = [];
         const goals = { refusal: false, orders: false, signout: false };
         const load = async (status, body) => {

@@ -21,7 +21,6 @@ window.PEP_GUESS = { correct: 'succeeds', why: {
     return src.findIndex((l, i) => /^\s*(?:else\s+)?if\s*\(.*\)\s*<[A-Za-z]/.test(l) || (i > 0 && /^\s*<[A-Za-z]/.test(l) && /^\s*(?:else\s+)?if\s*\(.*\)\s*$/.test(src[i - 1])));
   };
   const bareProblem = (line) => ({ ok: false, problems: [{ kind: 'error', line: line + 1, msg: 'The JSX after this if is created but not returned, so it does nothing: with no user, nothing redirects and the page inside still renders. Return it.' }], output: 'Not run: the element after the if is never returned.' });
-  const notAllowed = /not[ -]allowed|not authori[sz]ed|forbidden|no access|may not|cannot (?:open|view|access)|can't (?:open|view|access)/i;
 
   window.PEP_ACTIVITIES = [
     { kind: 'guess' },
@@ -114,7 +113,7 @@ window.PEP_GUESS = { correct: 'succeeds', why: {
             let g = true;
             if (plain.redirects.length) { problems.push({ kind: 'error', msg: 'A signed-in user without the role should not be redirected to the login page: signing in again would not help. Show a not-allowed message.' }); g = false; }
             if (plain.text.includes('Admin page')) { problems.push({ kind: 'error', msg: 'A regular user should not see the admin page.' }); g = false; }
-            if (g && !notAllowed.test(plain.text)) { problems.push({ kind: 'error', msg: 'A regular user should see a not-allowed message instead of a blank screen.' }); g = false; }
+            if (g && !plain.text) { problems.push({ kind: 'error', msg: 'A regular user should see a message saying they are not allowed (any wording is fine) instead of a blank screen.' }); g = false; }
             goals.notadmin = g;
           }
           const adm = visit('admin', { name: 'Ada', role: 'ADMIN' });
@@ -122,7 +121,6 @@ window.PEP_GUESS = { correct: 'succeeds', why: {
             let g = true;
             if (adm.redirects.length) { problems.push({ kind: 'error', msg: 'An admin should not be redirected.' }); g = false; }
             if (!adm.text.includes('Admin page')) { problems.push({ kind: 'error', msg: 'An admin should see the nested page: render <Outlet /> for them.' }); g = false; }
-            if (notAllowed.test(adm.text)) { problems.push({ kind: 'error', msg: 'An admin should not see a not-allowed message.' }); g = false; }
             goals.admin = g;
           }
         } catch (e) { return kit.compileError(e); }

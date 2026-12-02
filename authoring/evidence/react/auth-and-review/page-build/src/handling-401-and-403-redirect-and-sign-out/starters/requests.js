@@ -1,11 +1,4 @@
-function handleStatus(status, { clearAuth, navigate, showNotAllowed, location }) {
-  if (status === 401) {
-    clearAuth();
-    navigate('/login', { state: { from: location }, replace: true });
-  } else if (status === 403) {
-    showNotAllowed();
-  }
-}
+// handleStatus(status, handlers) is provided by the page: it reacts to a 401 or a 403.
 
 async function loadOrders(fetch, handlers) {
   const res = await fetch('/api/orders');
