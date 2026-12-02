@@ -589,7 +589,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
             <tr><th scope="row">Two pointers</th><td>Two positions in a sorted array</td><td>Find a pair with a given sum</td></tr>
           </tbody>
         </table></div>
-        <p>Two pointers come from Java Foundations' Two pointers: reversing and counting, and Big-O basics gives each pattern's cost.</p>
+        <p>Two pointers is the technique from the Java Foundations topic "Two pointers: reversing and counting"; Big-O basics gives each pattern's cost.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -671,7 +671,7 @@ return Optional.empty();</code></pre>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Start with the simple pattern, or an optimised one?</p>
         <p data-pep-fit-good><strong>Use it when:</strong> The pattern's state answers the question directly, as a set answers "seen before?": write that first, test it, then improve only if asked.</p>
-        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A stated limit rules it out, such as "no extra memory": say so and name the trade-off; for example, sorting a copy and checking neighbours answers "is there any repeat?" but no longer finds the first one.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A stated limit rules it out, such as "no extra memory": say so and name the trade-off; for example, sorting the values in place, when you may change them, needs no set, but it answers "is there any repeat?" and no longer finds the first one.</p>
         <p data-pep-fit-work><strong>At work:</strong> The same patterns sit in everyday code: counting events per user, skipping duplicate messages, matching nested tags, and merging two sorted lists.</p>
         <p data-pep-fit-interview><strong>In interviews:</strong> Expect "Talk me through your approach and its complexity before you code", and "What happens if the list is empty?"</p>
       </section>
@@ -790,29 +790,93 @@ public class Screen {
    The six value checks are main's (f74decd9, a2c), unchanged; main's three structure rules are kept (firstRepeat
    declared, a HashSet or LinkedHashSet created, no nested loop or contains/indexOf/lastIndexOf/frequency on values
    in a loop). Main's form-field plan (contract and two edge-case rows) becomes a checklist item: main must call
-   firstRepeat on an empty list and on a list where nothing repeats. Each argument is judged by its value after the
-   run, so locals, new ArrayList<>(), Arrays.asList, Collections.emptyList and List.of all count. */
+   firstRepeat on an empty list and on a list where nothing repeats. The page reads each argument after the run, so
+   (m2 loop 2, nf2-edu-tcsp-01) it reads back only an argument whose value cannot have changed since the call: a list
+   written in the call, or a name declared once in main and never changed (rules at analyse below). Any other
+   argument is reported as not readable, never as a missing test. */
 var TOPIC=(function(){
 var C=function(s){return '<code>'+String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>';};
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
-/* Source text of each argument main passes to firstRepeat, rebuilt from main's tokens (comments dropped). */
+/* Source text rebuilt from tokens (comments dropped): a space after a comma and between two words. */
 function tokText(t){if(t.t==='str'){return JSON.stringify(t.v);}if(t.t==='chr'){return "'"+(t.v==="'"||t.v==='\\'?'\\'+t.v:t.v)+"'";}
  if(t.t==='num'){return String(t.v)+(t.kind==='long'?'L':t.kind==='double'&&/^-?\d+$/.test(String(t.v))?'.0':'');}return t.v;}
-function testArgs(R){var k;try{k=R.P.lex(R.src);}catch(e){return [];}
- var i=0,out=[];while(i<k.length&&!(k[i].t==='id'&&k[i].v==='main'&&k[i+1]&&k[i+1].v==='(')){i++;}
- while(i<k.length&&k[i].v!=='{'){i++;}
- var depth=0,end=i;for(;end<k.length;end++){if(k[end].v==='{'){depth++;}else if(k[end].v==='}'){depth--;if(!depth){break;}}}
- for(var j=i;j<end;j++){if(k[j].t==='id'&&k[j].v==='firstRepeat'&&k[j+1]&&k[j+1].v==='('){
-  var d=0,parts=[];for(var m=j+1;m<end;m++){var v=k[m].v;if(k[m].t==='op'&&(v==='('||v==='['||v==='{')){d++;}if(k[m].t==='op'&&(v===')'||v===']'||v==='}')){d--;}
-   if(d===0){break;}if(m>j+1){parts.push(tokText(k[m]));}}
-  if(parts.length){out.push(parts.join(' '));}}}
- return out;}
+function text(k,s,e){var o='';for(var i=s;i<e;i++){if(i>s&&(k[i-1].v===','||k[i-1].t!=='op'&&k[i].t!=='op')){o+=' ';}o+=tokText(k[i]);}return o;}
+/* The index of the bracket that closes the one at i. */
+function close(k,i){var d=0;for(var m=i;m<k.length;m++){var v=k[m].t==='op'?k[m].v:'';if(v==='('||v==='['||v==='{'){d++;}else if(v===')'||v===']'||v==='}'){d--;if(!d){return m;}}}return k.length-1;}
+var KW={'return':1,'new':1,'else':1,'do':1,'case':1,'throw':1,'yield':1,'assert':1};
+var SETS={'=':1,'+=':1,'-=':1,'*=':1,'/=':1,'%=':1,'++':1,'--':1};
+var MUT={add:1,addAll:1,addFirst:1,addLast:1,remove:1,removeIf:1,removeFirst:1,removeLast:1,removeAll:1,clear:1,set:1,sort:1,replaceAll:1,retainAll:1,iterator:1,listIterator:1,subList:1};
+/* True when token q ends a type, as in int, var, int[] or List<Integer>: the token before a declared name. */
+function typeEnd(k,q){var t=k[q];if(!t){return false;}if(t.t==='id'){return !KW[t.v];}if(t.v===']'){return !!k[q-1]&&k[q-1].v==='[';}
+ if(t.v!=='>'){return false;}var d=0;for(var m=q;m>0;m--){var v=k[m].v;if(v==='>'){d++;}else if(v==='<'){d--;if(!d){return k[m-1].t==='id';}}
+  else if(k[m].t!=='id'&&v!==','&&v!=='.'&&v!=='?'&&v!=='['&&v!==']'&&v!=='&'){return false;}}return false;}
+/* The first token of a list built in place whose argument list opens at o: List.of(..), Arrays.asList(..),
+   Collections.emptyList() or new ArrayList<>(..); -1 for any other call. */
+function makerStart(k,o){var a=k[o-1],b=k[o-2],c=k[o-3];if(!a||!b){return -1;}
+ if(b.v==='.'&&c&&(a.v==='of'&&c.v==='List'||a.v==='asList'&&c.v==='Arrays'||a.v==='emptyList'&&c.v==='Collections')){return o-3;}
+ if(a.v==='ArrayList'&&b.v==='new'){return o-2;}
+ if(a.v==='>'&&b.v==='<'&&c&&c.v==='ArrayList'&&k[o-4]&&k[o-4].v==='new'){return o-4;}
+ if(a.v==='>'&&c&&c.v==='<'&&k[o-4]&&k[o-4].v==='ArrayList'&&k[o-5]&&k[o-5].v==='new'){return o-5;}return -1;}
+/* Which firstRepeat arguments the page can read back after the run. Readable: a list built in the call (List.of,
+   Arrays.asList, new ArrayList<>(...), Collections.emptyList()) whose local names are all stable, or a stable name.
+   A name is stable when main declares it once, at main's top level, with an initializer whose local names are
+   stable; it is never assigned again; no mutating method (add, remove, clear, set, sort...) is called on it; and
+   it is passed nowhere but into firstRepeat, println or a for-each, or copied into a list built in place. Every
+   other argument is unread: loop and block names, reassigned, mutated or aliased lists, and any firstRepeat call
+   or method reference outside main (a helper's test cannot be read back). */
+function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e){return res;}
+ var M=null,F=null,i,j;
+ for(i=1;i<k.length;i++){if(k[i].t!=='id'||!k[i+1]||k[i+1].v!=='('){continue;}
+  if(!M&&k[i].v==='main'){for(j=i;j<k.length&&k[j].v!=='{';j++){}if(j<k.length){M=[j,close(k,j)];}}
+  else if(!F&&k[i].v==='firstRepeat'&&typeEnd(k,i-1)){for(j=close(k,i+1);j<k.length&&k[j].v!=='{';j++){}if(j<k.length){F=[j,close(k,j)];}}}
+ if(!M){return res;}
+ for(i=1;i<k.length;i++){if(k[i].t!=='id'||k[i].v!=='firstRepeat'||F&&i>F[0]&&i<F[1]){continue;}var inMain=i>M[0]&&i<M[1];
+  if(k[i-1].v==='::'){res.unread.push(text(k,i-2,i+1));continue;}
+  if(!k[i+1]||k[i+1].v!=='('||!inMain&&typeEnd(k,i-1)){continue;}
+  var e=close(k,i+1);if(!inMain){res.unread.push(text(k,i,e+1));continue;}
+  res.args.push({s:i+2,e:e});}
+ /* Main's local declarations: name -> [{p, top, init:[s, e] or null}]. */
+ var decls={},depth=0,par=0;
+ for(i=M[0]+1;i<M[1];i++){var v=k[i].t==='op'?k[i].v:'',n=k[i+1];
+  if(v==='{'){depth++;}else if(v==='}'){depth--;}else if(v==='('){par++;}else if(v===')'){par--;}
+  if(k[i].t!=='id'||KW[k[i].v]||!n||n.t!=='op'||!/^(=|;|,|:|\))$/.test(n.v)||!typeEnd(k,i-1)){continue;}
+  var d={p:i,top:!depth&&!par,init:null};
+  if(n.v==='='){var m=i+2,dd=0;for(;m<M[1];m++){var w=k[m].t==='op'?k[m].v:'';if(w==='('||w==='['||w==='{'){dd++;}else if(w===')'||w===']'||w==='}'){dd--;}
+    if(dd<0||!dd&&(w===';'||w===',')){break;}}d.init=[i+2,m];}
+  (decls[k[i].v]=decls[k[i].v]||[]).push(d);}
+ /* A value use of a name at p: through lists built in place, into firstRepeat, println or a for-each, or an initializer. */
+ function valueUseOk(p){var q=p,made=false;
+  for(;;){var dd=0,o=-1;for(var m=q-1;m>M[0];m--){var w=k[m].t==='op'?k[m].v:'';
+    if(w===')'||w===']'||w==='}'){dd++;}else if(w==='('||w==='['||w==='{'){if(!dd){o=m;break;}dd--;}else if(!dd&&w===';'){break;}}
+   if(o<0||k[o].v!=='('){return o<0&&made&&k[q-1].v==='=';}
+   var f=k[o-1]?k[o-1].v:'';
+   if(f==='firstRepeat'||f==='println'||f==='print'){return true;}
+   if(f==='for'&&!made){return k[p-1].v===':';}
+   var st=makerStart(k,o);if(st<0){return false;}made=true;q=st;}}
+ function useOk(p){var b=k[p-1].v,a=k[p+1]?k[p+1].v:'';
+  if(b==='.'||b==='::'||a==='('){return true;}
+  if(SETS[a]||b==='++'||b==='--'){return false;}
+  if(a==='['){var z=k[close(k,p+1)+1];return !(z&&SETS[z.v]);}
+  if(a==='.'||a==='::'){return !(k[p+2]&&MUT[k[p+2].v]);}
+  return valueUseOk(p);}
+ var memo={};
+ function stable(nm,seen){if(nm in memo){return memo[nm];}if(seen[nm]){return false;}seen[nm]=1;
+  var ds=decls[nm]||[],ok=ds.length===1&&ds[0].top&&!!ds[0].init;
+  for(var x=M[0]+1;ok&&x<M[1];x++){if(x!==ds[0].p&&k[x].t==='id'&&k[x].v===nm&&!useOk(x)){ok=false;}}
+  ok=ok&&localsStable(ds[0].init[0],ds[0].init[1],seen);memo[nm]=ok;return ok;}
+ function localsStable(s,e,seen){for(var x=s;x<e;x++){var t=k[x];
+   if(t.t==='id'&&decls[t.v]&&k[x-1].v!=='.'&&k[x-1].v!=='::'&&!(k[x+1]&&k[x+1].v==='(')&&!stable(t.v,seen)){return false;}}return true;}
+ function readable(s,e){if(e-s===1&&k[s].t==='id'){return !!decls[k[s].v]&&stable(k[s].v,{});}
+  for(var o=s;o<e&&k[o].v!=='(';o++){}return o<e&&close(k,o)===e-1&&makerStart(k,o)===s&&localsStable(o+1,e-1,{});}
+ res.args=res.args.map(function(x){return {text:text(k,x.s,x.e),ok:readable(x.s,x.e)};});
+ return res;}
 /* Evaluates a Java expression against main's variables after the run: its printed value, or null if it cannot run. */
 function val(R,text){var r=R.run;try{var o=r.settle(function(){return r.evaluate(text);});return o.ok?r.jStr(o.value):null;}catch(e){return null;}}
 /* What main tested: an empty list, a non-empty list with no repeat, and any argument this page cannot read back. */
 function tested(R){var res={empty:false,noRep:false,unread:[]};if(R.threw||R.stopped){return res;}
- testArgs(R).forEach(function(a){var x='('+a+')';
-  if(val(R,x+'.size()')===null){res.unread.push(a);return;}
+ var an=analyse(R);res.unread=an.unread.slice();
+ an.args.forEach(function(a){var x='('+a.text+')';
+  if(!a.ok||val(R,x+'.size()')===null){res.unread.push('firstRepeat('+a.text+')');return;}
   if(val(R,x+'.isEmpty()')==='true'){res.empty=true;}
   else if(val(R,'new HashSet<>'+x+'.size() == '+x+'.size()')==='true'){res.noRep=true;}});
  return res;}
@@ -860,8 +924,9 @@ code:{
    if(w){return C(w.c.label)+': '+w.o.detail+'.'+(w.c.expect==='Optional.empty()'?' When nothing repeats, return '+C('Optional.empty()')+'.':' It should be the first value that appears a second time, reading left to right.');}
    if(!onePass){return 'The answers are right, but a loop inside a loop (or a scan of '+C('values')+' such as '+C('contains')+' or '+C('Collections.frequency')+' inside the loop) compares every pair. Keep what you have seen in a set instead.';}
    if(!hasSet){return 'The answers are right. Keep the values seen so far in a '+C('HashSet')+', so each check is expected constant time.';}
+   if(!g.tests&&t.unread.length){return C('firstRepeat')+' works. This page cannot read back '+C(t.unread[0])+' after the run, so it cannot tell which cases it tested: pass each test list written in the call, or in a variable declared once in '+C('main')+' and not changed.';}
    if(!g.tests){var miss=[];if(!t.empty){miss.push('an empty list');}if(!t.noRep){miss.push('a list where nothing repeats');}
-    return C('firstRepeat')+' works. Still to test in '+C('main')+': '+miss.join(' and ')+'.'+(t.unread.length?' This page cannot read back '+C('firstRepeat('+t.unread[0]+')')+' after the run, so it is not counted: pass a list written in the call or declared directly in '+C('main')+'.':'');}
+    return C('firstRepeat')+' works. Still to test in '+C('main')+': '+miss.join(' and ')+'.';}
    return 'One pass with a set, and both edge cases tested.';}}}
 };
 })();

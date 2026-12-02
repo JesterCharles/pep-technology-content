@@ -15,11 +15,11 @@ Translate one stage at a time, and the result stays the same.
 | `for (Account a : accounts)` | `accounts.stream()` |
 | An `if` that keeps some items | `.filter(test)` |
 | A value worked out from each item | `.map(f)` |
-| `merge(key, 1L, Long::sum)` | `.collect(groupingBy(key, counting()))` |
+| `merge(key, 1L, Long::sum)` | `.collect(Collectors.groupingBy(key, Collectors.counting()))` |
 
 A loop is easier to step through in a debugger. Read the pipeline left to right and give each stage a place: create the result list before the loop; inside the loop, test like `filter`, work out the value like `map`, and `add` it; after the loop, sort like `sorted()`, with `Collections.sort(list)` or `list.sort(null)`.
 
-A bug report gives a symptom, not a cause. These three bugs throw an exception; others fail silently.
+A bug report gives a symptom, not a cause. These three bugs usually show up as an exception; others fail silently.
 
 | Symptom | Cause and repair |
 | --- | --- |
@@ -54,7 +54,7 @@ The two needs: an update for every order, and alphabetical output. Which collect
 
 The first exception in Output, then the second once the first is fixed. For the count, what already holds the long names after `toList()`? For the empty result, which `Optional` method takes a default?
 
-Quick reference Close Cheat sheet Collection and stream syntax reviewed on this page, with generic examples Command or syntaxWhat it doesExample `list.stream().filter(p)`Keeps the items that pass a test`.filter(o -> o.paid())` `.map(f)`Turns each item into a value`.map(Order::id)` `Collectors.groupingBy(k, Collectors.counting())`Counts items per key, as a map`groupingBy(Order::city, counting())` `Collections.sort(list)`Sorts a list in natural order`Collections.sort(ids)` `opt.orElse(d)`The value, or d when empty`found.orElse("n/a")` `list.stream()` againA stream works once; a used one throws `IllegalStateException`, so keep its result or make a new one`long n = ids.stream().count();` `list.removeIf(p)`Removes matching items safely`ids.removeIf(i -> i < 0)` The practice compiler on this page reads small programs with collections, lambdas and streams. Real `javac` checks much more.
+Quick reference Close Cheat sheet Collection and stream syntax reviewed on this page, with generic examples Command or syntaxWhat it doesExample `list.stream().filter(p)`Keeps the items that pass a test`.filter(o -> o.paid())` `.map(f)`Turns each item into a value`.map(Order::id)` `Collectors.groupingBy(k, Collectors.counting())`Counts items per key, as a map`Collectors.groupingBy(Order::city, Collectors.counting())` `Collections.sort(list)`Sorts a list in natural order`Collections.sort(ids)` `opt.orElse(d)`The value, or d when empty`found.orElse("n/a")` `list.stream()` againA stream works once; a used one throws `IllegalStateException`, so keep its result or make a new one`long n = ids.stream().count();` `list.removeIf(p)`Removes matching items safely`ids.removeIf(i -> i < 0)` The practice compiler on this page reads small programs with collections, lambdas and streams. Real `javac` checks much more.
 
 ## Sources
 

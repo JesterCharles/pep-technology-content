@@ -39,7 +39,8 @@ code:{
   check:function(R,g){var L=R.out,i=L.indexOf('[T5, T8]'),k=L.lastIndexOf('2');
    g.ids=i>=0?1:0;
    g.count=!R.threw&&k>=0&&(i<0||k>i)?1:0;
-   if(R.threw&&R.threw.cls==='IllegalStateException'){var ln=R.src.split('\n')[R.threw.line-1]||'';return 'It stopped with '+C('IllegalStateException')+' at line '+R.threw.line+': '+(/\burgent\b/.test(ln)?C('urgent'):'the stream used there')+' was already used by an earlier call ('+C('map')+', '+C('filter')+' or a terminal step), and a stream object takes only one operation.';}
+   /* m2l2 (nf2-l1-sme-sdb-01): string literals are blanked first, and urgent is named only when the line calls a method on it. */
+   if(R.threw&&R.threw.cls==='IllegalStateException'){var ln=(R.src.split('\n')[R.threw.line-1]||'').replace(/"(?:[^"\\]|\\.)*"/g,'""');return 'It stopped with '+C('IllegalStateException')+' at line '+R.threw.line+': '+(/\burgent\s*\.\s*\w+\s*\(/.test(ln)?C('urgent'):'the stream used there')+' was already used by an earlier call ('+C('map')+', '+C('filter')+' or a terminal step), and a stream object takes only one operation.';}
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(!g.ids){
     if(L.some(function(s){return s.indexOf('Ticket[')>=0;})){return 'It prints whole '+C('Ticket')+' records. Turn each urgent ticket into its '+C('id')+' before collecting the list.';}

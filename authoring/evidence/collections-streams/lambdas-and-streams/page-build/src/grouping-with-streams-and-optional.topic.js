@@ -18,7 +18,7 @@ guess:{correct:'list',
 choice:{},
 code:{
  2:{file:'Teams.java',cls:'Teams',
-  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['count','ids'],
+  errorTip:function(p){if(/incompatible equality constraints Integer,Long/.test(String(p.message))){return C('counting()')+' counts as a '+C('Long')+': declare the map as '+C('Map<String, Long>')+', or use '+C('var')+'.';}var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['count','ids'],
   check:function(R,g){
    var c=all(R,[{label:'countByTeam.get("web")',expr:'countByTeam.get("web")',expect:'3L',needs:['countByTeam']},{label:'countByTeam.get("db")',expr:'countByTeam.get("db")',expect:'1L',needs:['countByTeam']},{label:'countByTeam.size()',expr:'countByTeam.size()',expect:'3',needs:['countByTeam']}]);
    var i=all(R,[{label:'idsByTeam.get("web")',expr:'idsByTeam.get("web")',expect:'List.of("T1", "T3", "T5")',needs:['idsByTeam']},{label:'idsByTeam.get("api")',expr:'idsByTeam.get("api")',expect:'List.of("T2")',needs:['idsByTeam']},{label:'idsByTeam.size()',expr:'idsByTeam.size()',expect:'3',needs:['idsByTeam']}]);

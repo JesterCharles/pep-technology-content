@@ -32,6 +32,9 @@ choice:{
   nudge:{hash:'Check the second half: what does a <code>HashMap</code> promise about the order of its keys?',list:'How does an <code>ArrayList</code> find the entry for one city?',set:'Where would the count for each city be stored?'}}},
 code:{
  2:{file:'Teams.java',cls:'Teams',goals:['pipeline'],
+  /* m2 loop 2 (nf2-l1-sme-csr-01): the grouping page's Collectors tip (identifiers in code font), so an unqualified
+     collector gets a next step. */
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},
   check:function(R,g){
    var v=all(R,[{label:'streamTotals',expr:'streamTotals',expect:'Map.of("web", 2L, "data", 1L)',needs:['streamTotals']},{label:'streamTotals.equals(totals)',expr:'streamTotals.equals(totals)',expect:'true',needs:['streamTotals','totals']}]);
    var shape=lastAssign(R,'streamTotals');shape=shape?pipelineOk(R,shape):R.shape({kind:'decl',name:'streamTotals',calls:['stream','filter','groupingBy','counting'],refs:['accounts']});

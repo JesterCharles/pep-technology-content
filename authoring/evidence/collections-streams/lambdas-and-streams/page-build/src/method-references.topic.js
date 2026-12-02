@@ -20,6 +20,10 @@ function refMsg(R,name,tip){var d=decl(R,name),l=d&&d.init;
  if(one){return C(name)+' works, but its lambda only passes '+C(p)+' to one method. Name that method with a reference instead.';}
  if(n>=2){return 'This lambda calls '+(n===2?'two':'more than two')+' methods, so it cannot become one reference as written. '+tip;}
  return C(name)+' works, but its lambda does more than pass '+C(p||'its parameter')+' to one method, so it cannot become a reference as written. '+tip;}
+/* m2l2 (nf2-edu-mref-02): hashed forced into a reference (String::startsWith, "#"::startsWith) is told to keep the lambda;
+   a reference to the learner's own helper (Tags::isHashed) is a fair way to name it, so it gets no such nudge. */
+var KEEP='<code>hashed</code> adds its own value, <code>"#"</code>, so it cannot become a reference: keep the lambda.';
+function ownRef(R,name){var d=decl(R,name),q=d&&d.init&&d.init.k==='MRef'&&d.init.qual;return !!(q&&q.k==='Name'&&q.name==='Tags');}
 function isLambda(R,name){var d=decl(R,name);return !!(d&&d.init&&d.init.k==='Lambda');}
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
 function say(bad){return C(bad.c.label)+': '+bad.o.detail+'.';}
@@ -42,7 +46,7 @@ guess:{correct:'removed',
 choice:{},
 code:{
  2:{file:'Intake.java',cls:'Intake',
-  errorTip:function(p){var m=String(p.message),k=/in (Integer|Long|Double) and/.exec(m);if(/reference to toString is ambiguous/.test(m)){var c=k?k[1]:'Integer';return c+' has both a static toString('+(c==='Integer'?'int':c.toLowerCase())+') and an instance toString(), so Java cannot tell which you mean: String::valueOf has only one.';}if(/startsWith/.test(m)&&/unbound lookup/.test(m)){return 'startsWith needs a String argument, but a Predicate gives it only the tag.';}return '';},goals:['label','print','size','unique'],
+  errorTip:function(p){var m=String(p.message),k=/in (Integer|Long|Double) and/.exec(m);if(/reference to toString is ambiguous/.test(m)){var c=k?k[1]:'Integer';return C(c)+' has both a static '+C('toString('+(c==='Integer'?'int':c.toLowerCase())+')')+' and an instance '+C('toString()')+', so Java cannot tell which you mean. Every '+C('String.valueOf')+' is static, so '+C('String::valueOf')+' has no such clash.';}if(/startsWith/.test(m)&&/unbound lookup/.test(m)){return 'startsWith needs a String argument, but a Predicate gives it only the tag.';}return '';},goals:['label','print','size','unique'],
   check:function(R,g){
    var l=all(R,[{label:'label.apply(42)',expr:'label.apply(42)',expect:'"42"',needs:['label']},{label:'label.apply(-7)',expr:'label.apply(-7)',expect:'"-7"',needs:['label']}]);
    var p=all(R,[{label:'print.accept("hi")',do:'print.accept("hi");',stdout:'hi',needs:['print']}]);
@@ -64,7 +68,7 @@ code:{
    if(!us){return kindMsg(R,'unique','constructor');}
    return 'All four are method references now, one of each kind, and each does the same job as its lambda.';}},
  3:{file:'Tags.java',cls:'Tags',
-  errorTip:function(p){var m=String(p.message),k=/in (Integer|Long|Double) and/.exec(m);if(/reference to toString is ambiguous/.test(m)){var c=k?k[1]:'Integer';return c+' has both a static toString('+(c==='Integer'?'int':c.toLowerCase())+') and an instance toString(), so Java cannot tell which you mean: String::valueOf has only one.';}if(/startsWith/.test(m)&&/unbound lookup/.test(m)){return 'startsWith needs a String argument, but a Predicate gives it only the tag.';}return '';},goals:['refs','blank','hashed','show'],
+  errorTip:function(p,src){var m=String(p.message),k=/in (Integer|Long|Double) and/.exec(m);if(/reference to toString is ambiguous/.test(m)){var c=k?k[1]:'Integer';return C(c)+' has both a static '+C('toString('+(c==='Integer'?'int':c.toLowerCase())+')')+' and an instance '+C('toString()')+', so Java cannot tell which you mean. Every '+C('String.valueOf')+' is static, so '+C('String::valueOf')+' has no such clash.';}if(/startsWith/.test(m)&&/unbound lookup/.test(m)){return C('startsWith')+' needs a '+C('String')+' argument, but a '+C('Predicate')+' gives it only the tag.'+(/\bhashed\s*=[^;]*::\s*startsWith\b/.test(String(src||''))?' '+KEEP:'');}return '';},goals:['refs','blank','hashed','show'],
   check:function(R,g){var L=R.out;
    var b=all(R,[{label:'blank.test(" ")',expr:'blank.test(" ")',expect:'true',needs:['blank']},{label:'blank.test("")',expr:'blank.test("")',expect:'true',needs:['blank']},{label:'blank.test("db")',expr:'blank.test("db")',expect:'false',needs:['blank']}]);
    var h=all(R,[{label:'hashed.test("#ui")',expr:'hashed.test("#ui")',expect:'true',needs:['hashed']},{label:'hashed.test("db")',expr:'hashed.test("db")',expect:'false',needs:['hashed']},{label:'hashed.test("a#b")',expr:'hashed.test("a#b")',expect:'false',needs:['hashed']}]);
@@ -73,7 +77,7 @@ code:{
    g.blank=!b?1:0;g.hashed=!h?1:0;g.show=!s&&printed?1:0;g.refs=bRef&&sRef?1:0;
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(b){return say(b)+' It should be true for an empty or all-space tag, and false for one with text.';}
-   if(h){return say(h)+' It should be true only when the tag starts with '+C('#')+'.';}
+   if(h){return say(h)+' It should be true only when the tag starts with '+C('#')+'.'+(ownRef(R,'hashed')?'':isRef(R,'hashed')?' '+KEEP:'');}
    if(s){return say(s)+' It should print the tag it is given, on its own line.';}
    if(!printed){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('db')+', then '+C('api')+': keep the three lines that use the rules.';}
    if(!bRef){return refMsg(R,'blank','String has one method that tests for an empty or all-space tag: reference that.');}

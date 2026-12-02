@@ -17,7 +17,7 @@ const head = (cls) => [
   "        int priority) {}",
   "",
   "    public static void main(String[] args) {",
-  "        // The loaded rows; the TODOs follow",
+  "        // The TODOs are below",
   ...rows,
 ];
 export default {

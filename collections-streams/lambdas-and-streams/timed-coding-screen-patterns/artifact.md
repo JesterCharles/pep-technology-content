@@ -17,7 +17,7 @@ Naming the pattern in the first minute leaves the rest of the time for code and 
 | `ArrayDeque` stack | The most recent open item, on top | Nested brackets, undo, back navigation |
 | Two pointers | Two positions in a sorted array | Find a pair with a given sum |
 
-Two pointers come from Java Foundations' Two pointers: reversing and counting, and Big-O basics gives each pattern's cost.
+Two pointers is the technique from the Java Foundations topic "Two pointers: reversing and counting"; Big-O basics gives each pattern's cost.
 
 Expect to be asked for the cost of your plan before you type, so you show you chose the approach on purpose.
 

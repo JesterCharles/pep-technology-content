@@ -582,7 +582,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
             <tr><th scope="row"><code>for (Account a : accounts)</code></th><td><code>accounts.stream()</code></td></tr>
             <tr><th scope="row">An <code>if</code> that keeps some items</th><td><code>.filter(<var>test</var>)</code></td></tr>
             <tr><th scope="row">A value worked out from each item</th><td><code>.map(<var>f</var>)</code></td></tr>
-            <tr><th scope="row"><code>merge(key, 1L, Long::sum)</code></th><td><code>.collect(groupingBy(<var>key</var>, counting()))</code></td></tr>
+            <tr><th scope="row"><code>merge(key, 1L, Long::sum)</code></th><td><code>.collect(<br>Collectors.groupingBy(<br><var>key</var>, Collectors.counting()))</code></td></tr>
           </tbody>
         </table></div>
       </div>
@@ -756,9 +756,9 @@ public class Idle {
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Name the bug from its symptom</h2>
       <div data-pep-teaching>
-        <p>A bug report gives a symptom, not a cause. These three bugs throw an exception; others fail silently.</p>
-        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="Three bugs that throw, with their repairs"><table class="pep-table">
-          <caption class="vh">Three bugs that throw, with their repairs</caption>
+        <p>A bug report gives a symptom, not a cause. These three bugs usually show up as an exception; others fail silently.</p>
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="Three bugs that usually throw, with their repairs"><table class="pep-table">
+          <caption class="vh">Three bugs that usually throw, with their repairs</caption>
           <thead><tr><th scope="col">Symptom</th><th scope="col">Cause and repair</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>ConcurrentModificationException</code> in a for-each</th><td>The loop changed its collection: use <code>removeIf</code> or the iterator's <code>remove</code></td></tr>
@@ -952,7 +952,7 @@ public class Report {
       <tbody>
         <tr><th scope="row"><code><var>list</var>.stream().filter(<var>p</var>)</code></th><td>Keeps the items that pass a test</td><td><code>.filter(o -&gt; o.paid())</code></td></tr>
         <tr><th scope="row"><code>.map(<var>f</var>)</code></th><td>Turns each item into a value</td><td><code>.map(Order::id)</code></td></tr>
-        <tr><th scope="row"><code>Collectors.groupingBy(<var>k</var>, Collectors.counting())</code></th><td>Counts items per key, as a map</td><td><code>groupingBy(Order::city, counting())</code></td></tr>
+        <tr><th scope="row"><code>Collectors.groupingBy(<var>k</var>, Collectors.counting())</code></th><td>Counts items per key, as a map</td><td><code>Collectors.groupingBy(Order::city, Collectors.counting())</code></td></tr>
         <tr><th scope="row"><code>Collections.sort(<var>list</var>)</code></th><td>Sorts a list in natural order</td><td><code>Collections.sort(ids)</code></td></tr>
         <tr><th scope="row"><code><var>opt</var>.orElse(<var>d</var>)</code></th><td>The value, or <var>d</var> when empty</td><td><code>found.orElse("n/a")</code></td></tr>
         <tr><th scope="row"><code><var>list</var>.stream()</code> again</th><td>A stream works once; a used one throws <code>IllegalStateException</code>, so keep its result or make a new one</td><td><code>long n = ids.stream().count();</code></td></tr>
@@ -1002,6 +1002,9 @@ choice:{
   nudge:{hash:'Check the second half: what does a <code>HashMap</code> promise about the order of its keys?',list:'How does an <code>ArrayList</code> find the entry for one city?',set:'Where would the count for each city be stored?'}}},
 code:{
  2:{file:'Teams.java',cls:'Teams',goals:['pipeline'],
+  /* m2 loop 2 (nf2-l1-sme-csr-01): the grouping page's Collectors tip (identifiers in code font), so an unqualified
+     collector gets a next step. */
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},
   check:function(R,g){
    var v=all(R,[{label:'streamTotals',expr:'streamTotals',expect:'Map.of("web", 2L, "data", 1L)',needs:['streamTotals']},{label:'streamTotals.equals(totals)',expr:'streamTotals.equals(totals)',expect:'true',needs:['streamTotals','totals']}]);
    var shape=lastAssign(R,'streamTotals');shape=shape?pipelineOk(R,shape):R.shape({kind:'decl',name:'streamTotals',calls:['stream','filter','groupingBy','counting'],refs:['accounts']});
