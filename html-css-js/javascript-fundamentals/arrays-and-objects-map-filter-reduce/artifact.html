@@ -884,9 +884,10 @@ window.PEP_FN = (() => {
           const b = r.vars && r.vars.basket;
           const tea = Array.isArray(b) && b.length === 3 && b[2] && b[2].name === 'Tea' && b[2].price === 2;
           const second = r.lines[0] === 'Cap';
-          const lastLog = logs(r, 'basket.js')[1] || '';
-          const fixed = /\bbasket\s*\[\s*2\s*\]/.test(r.code('basket.js'));
-          const last = r.lines[1] === '2' && /\bbasket\b/.test(lastLog) && !fixed;
+          const code = r.code('basket.js');
+          const fixed = /\bbasket\s*\[\s*2\s*\](?!\s*=[^=])/.test(code);
+          const fromEnd = /\.length\s*-\s*1|\.at\(\s*-1\s*\)|\.slice\(\s*-1\s*\)/.test(code);
+          const last = r.lines[1] === '2' && fromEnd && !fixed;
           const goals = { add: !!tea, second, last };
           if (r.err) return { ok: false, goals, msg: /reading '(name|price)'/.test(r.fmt(r.err)) ? 'One index points past the end of the array, so there is no item there. Indexes start at 0: count again from there.' : stopped(r) };
           if (!tea) return { ok: false, goals, msg: '`basket` should end with a third object: name `"Tea"`, price `2`.' };
