@@ -1,0 +1,183 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Mocking with Mockito</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Create a mock and stub a method with <code>when(...).thenReturn(...)</code></li>
+        <li>Verify that a method was called with expected arguments</li>
+        <li>Decide when a hand-written fake is clearer than a mock</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What Mockito builds for a test</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Choose between a mock and a fake</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Stub a result, then verify a call</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What Mockito builds for a test</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A hand-written stub or fake is one more class to write for each test. Mockito, a Java testing library, builds such stand-ins for you: <code>mock(Type.class)</code> creates one, <code>when(...).thenReturn(...)</code> scripts its answer, and <code>verify(...)</code> checks that a call happened. That last part matters when an effect has no return value to assert on, such as an e-mail being sent. Here you decide when a mock beats a fake, then stub a payment and verify a receipt.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: mock(...) comes from Mockito and creates a stand-in object for the PaymentGateway interface, whose method is boolean charge(String card, int cents). Nothing has told the mock what charge should return. A test calls gateway.charge with card 4111 and 500 cents and prints the result. What is printed? Options: true; false; a NullPointerException; a compile error, because the interface has no method body. Answer: false. An unstubbed Mockito method returns a default value, and for a boolean that is false.">
+          <legend class="pep-task-lead" id="guess-q"><code>mock(...)</code> comes from Mockito and creates a stand-in object for the interface; nothing has told it what <code>charge</code> should return. What does the last line print?</legend>
+          <pre class="ex pep-guess__code"><code>interface PaymentGateway {
+    boolean charge(String card,
+                   int cents);
+}
+
+// In a test method:
+PaymentGateway gateway =
+    mock(PaymentGateway.class);
+boolean ok =
+    gateway.charge("4111", 500);
+System.out.println(ok);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot"><code>true</code></span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot"><code>false</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">A <code>NullPointerException</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">A compile error, because the interface has no method body</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Choose between a mock and a fake</h2>
+      <div data-pep-teaching>
+        <p>A mock is quick when the test cares about one or two calls: a payment that succeeds, a receipt that must be sent. Each extra call the code makes needs another <code>when</code> line, though, and every <code>verify</code> ties the test to how the code works inside.</p>
+        <p>When the dependency stores data that the code saves and then reads back, a hand-written fake usually reads more clearly: it simply remembers, and the test asserts on results. Mockito’s own documentation warns that over-specified interaction checks make tests harder to maintain.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead"><code>CartService</code> calls <code>repository.save(cart)</code> after every <code>addItem</code> and <code>repository.find(id)</code> before each one; a test adds three items and then checks the total, so choose the test double that makes this test clearest.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You chose the clearest test double for this test; a wrong first answer leaves one more try</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The sentence describing how <code>CartService</code> uses the repository.</span> <span data-pep-hint-step>Count how many saves and finds the test triggers, and notice that each find must return what the previous save stored.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="mf-2" data-interaction="mcq" aria-labelledby="task-2-lead" data-static-alt="Which test double makes this test clearest? Options: a Mockito mock, with a when(repository.find(id)) line for each of the three states the cart passes through; a hand-written in-memory fake repository that stores carts in a Map; a mock with verify(repository, times(3)).save(cart) and no assertion on the total; the production database, so the test needs no double. Answer: the in-memory fake. It remembers each save, so every find returns the latest cart and the test only asserts on the final total.">
+          <legend class="vh">Which test double makes this test clearest?</legend>
+          <div class="opts" id="g-2-1"><label class="opt"><input type="radio" name="a-2" value="a" aria-describedby="task-2-lead"><span class="ot">A Mockito mock, with a <code>when(repository.find(id))</code> line for each of the three states the cart passes through</span></label><label class="opt"><input type="radio" name="a-2" value="b" aria-describedby="task-2-lead"><span class="ot">A hand-written in-memory fake repository that stores carts in a <code>Map</code></span></label><label class="opt"><input type="radio" name="a-2" value="c" aria-describedby="task-2-lead"><span class="ot">A mock with <code>verify(repository, times(3)).save(cart)</code> and no assertion on the total</span></label><label class="opt"><input type="radio" name="a-2" value="d" aria-describedby="task-2-lead"><span class="ot">The production database, so the test needs no double</span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-2">Check answer</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Answer and why.</strong> The hand-written in-memory fake repository that stores carts in a <code>Map</code>: it remembers each save, so every find returns the latest cart, and the test only asserts on the final total. A mock would need a <code>when</code> line for every intermediate cart; a <code>verify</code> count checks how often the code saved, not the total; the production database turns a fast unit test into an integration test.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="paidOrderSendsReceipt" aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Stub a result, then verify a call</h2>
+      <div data-pep-teaching>
+        <p>Mockito builds stand-ins for you. <code>mock(Mailer.class)</code> creates a mock that remembers every call made to it. Two tools then do the work:</p>
+        <ul>
+          <li><strong>Stub</strong> a result: <code>when(rates.rate("EUR")).thenReturn(1.25);</code> makes that call return 1.25 from now on.</li>
+          <li><strong>Verify</strong> a call: <code>verify(audit).record("refund", 30);</code> fails the test unless that method was called with exactly those arguments. Add <code>times(2)</code> or <code>never()</code> as a second argument to <code>verify</code> to check a count.</li>
+        </ul>
+        <p>Use <code>verify</code> for calls whose effect you cannot see in a return value, such as sending a message.</p>
+        <details class="pep-optional" data-section-skip><summary><span>Another way to think about it</span></summary>
+          <p data-pep-anecdote-story>A stage rehearsal uses a stand-in actor who reads cue cards: when asked a question, they give the scripted reply. Afterwards, the director checks the notebook to confirm the lead actually handed over the letter at the right moment.</p>
+          <p data-pep-anecdote-map>The scripted reply is stubbing; checking the notebook afterwards is verification.</p>
+        </details>
+        <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 3 minutes, in addition to the required activity.</p>
+          <p>Add a second test where <code>charge</code> is stubbed to return <code>false</code>. Assert that <code>pay</code> returns <code>false</code> and verify that <code>send</code> was <code>never()</code> called with any arguments, using <code>anyString()</code> for both.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> Both tests pass, and the second fails if you change <code>never()</code> to <code>times(1)</code>.</p>
+        </div></details>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Use a Mockito mock or a hand-written fake for this dependency?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A mock when the test checks a single outgoing call or a fixed answer, such as “a receipt e-mail was sent” or “the payment was approved”.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The code saves several things and reads them back across calls, such as a basket or repository: write a small in-memory fake and assert on the results instead of stubbing each call.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>mock(Type.class)</code> creates a stand-in; unstubbed methods return defaults such as <code>false</code>, <code>0</code>, <code>null</code> or an empty collection.</li>
+        <li><code>when(call).thenReturn(value)</code> stubs a result; <code>verify(mock).method(args)</code> checks a call happened with those arguments, once by default.</li>
+        <li><code>verify(mock, never())</code> and <code>verify(mock, times(n))</code> check other counts; with argument matchers, every argument must be a matcher.</li>
+        <li>Prefer a hand-written fake when the code saves and reads back data; prefer a mock for one or two fixed answers or outgoing calls.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read <code>Checkout.java</code>, then fill in <code>paidOrderSendsReceipt</code> in <code>CheckoutTest.java</code>, one step under each TODO with a card, amount and e-mail address you choose, and run it until it passes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="mock"><span>A mock <code>Mailer</code> is created, and that line runs</span><span class="st"></span></li><li data-goal="stub"><span>The gateway’s <code>charge</code> is stubbed with <code>when(...).thenReturn(...)</code>, and that line runs</span><span class="st"></span></li><li data-goal="pay"><span>A <code>Checkout</code> built from the two mocks pays, and an assertion on the result of <code>pay</code> passes and would fail if <code>pay</code> reported failure</span><span class="st"></span></li><li data-goal="verify"><span><code>verify(...).send(...)</code> checks the receipt and the test passes; it fails if <code>pay</code> does nothing or if <code>Checkout</code> never sends the receipt</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The blank line under the first TODO.</span> <span data-pep-hint-step>The <code>gateway</code> field above the test shows how a mock is created. Do the same for the other interface that <code>Checkout</code> needs.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The blank line under the second TODO.</span> <span data-pep-hint-step>A stub names one exact call and the answer to give. Read <code>pay</code> to see which call it makes on the gateway with your card and amount, and which answer lets the payment go through.</span>
+            <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="3" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 3 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The blank line under the last TODO.</span> <span data-pep-hint-step>Verification comes after the act. Read <code>pay</code> again to work out which address and receipt text it sends for your values, then check that the mailer received exactly those.</span></div></details>
+          </div></details>
+        </div></details>
+      </div>
+      {{READONLY:3:Checkout.java}}
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice JUnit editor with Mockito. Read-only production code, Checkout.java: interfaces PaymentGateway (boolean charge(String card, int cents)) and Mailer (void send(String to, String text)), and Checkout, whose pay(card, cents, email) charges the card and, when the charge succeeds, sends email the text Paid followed by the cents, then returns true. CheckoutTest.java has a mock gateway field and one empty test, paidOrderSendsReceipt, with four TODOs. Task: create a mock Mailer, stub the gateway so the charge that pay makes succeeds, build a Checkout from both mocks and assert that pay reports success, then verify that the mailer was sent the receipt pay builds; the learner chooses the card, amount and address. Checks: each step runs; the assertion fails if pay reports failure; the test passes, and it fails if pay does nothing or never sends the receipt.">
+          <legend class="vh">Write and run CheckoutTest.java</legend>
+          {{EDITOR:3:CheckoutTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven, with Mockito on the test classpath.</p><p><strong>Task:</strong> <code>Checkout.pay</code> charges the card through <code>PaymentGateway</code> and, if the charge returns <code>true</code>, sends a receipt through <code>Mailer</code> with the text <code>"Paid "</code> followed by the cents. Fill in the test in four steps with values you choose: create a mock <code>Mailer</code>, stub the gateway so the charge that <code>pay</code> makes succeeds, build a <code>Checkout</code> from both mocks and assert that <code>pay</code> reports success, then verify that the mailer was sent the receipt <code>pay</code> builds.</p><p><strong>Starter, CheckoutTest.java:</strong></p><pre><code>{{STARTER:3}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You chose between a mock and a fake, then stubbed a payment and verified a receipt with Mockito.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Mockito calls for creating, stubbing and verifying a mock, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>import static org.mockito.Mockito.*;</code></th><td>Brings in <code>mock</code>, <code>when</code>, <code>verify</code>, <code>times</code>, <code>never</code> and the matchers</td><td>A line at the top of a test file</td></tr>
+        <tr><th scope="row"><code>mock(<var>Type</var>.class)</code></th><td>Creates a stand-in that remembers every call</td><td><code>RateSource rates = mock(RateSource.class);</code></td></tr>
+        <tr><th scope="row"><code>when(<var>call</var>).thenReturn(<var>value</var>)</code></th><td>Stubs a result: that call returns the value from now on</td><td><code>when(rates.rate("EUR")).thenReturn(1.25);</code></td></tr>
+        <tr><th scope="row"><code>verify(<var>mock</var>).<var>method</var>(<var>args</var>)</code></th><td>Fails unless that call happened with those arguments, once by default</td><td><code>verify(audit).record("refund", 30);</code></td></tr>
+        <tr><th scope="row"><code>verify(<var>mock</var>, times(<var>n</var>))</code>, <code>verify(<var>mock</var>, never())</code></th><td>Checks another count; with matchers, every argument must be a matcher</td><td><code>verify(audit, times(2)).flush();</code><br><code>verify(audit, never()).record(anyString(), anyInt());</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice runner on this page reads a small Java subset: classes and interfaces with fields, constructors and methods; <code>if</code>/<code>else</code>, for-each over a <code>List</code>, <code>return</code> and <code>throw</code>; <code>String</code>, <code>int</code>, <code>long</code>, <code>double</code>, <code>boolean</code>, <code>List</code> and <code>Map</code>; and lambdas. It knows JUnit Jupiter <code>@Test</code>, <code>@BeforeEach</code> and the common <code>Assertions</code> methods, plus Mockito <code>mock</code>, <code>when</code>/<code>thenReturn</code>, <code>verify</code>, <code>times</code>, <code>never</code> and a few argument matchers, for interfaces only. Anything else shows <em>Not supported here</em>: that is a limit of this page, not a claim that the Java is wrong. <em>Error</em> is used only where javac or JUnit certainly rejects the code. It is not javac or the JUnit Platform: it runs tests in source order and shortens its messages. Confirm real projects with Maven or your IDE.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-10-16. The Mockito site links its current API documentation on javadoc.io (mockito-core 5.24.0); the older javadoc copy on site.mockito.org shows version 2.2.7 and was not used. The practice runner imitates Mockito interfaces only and shortens its messages.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

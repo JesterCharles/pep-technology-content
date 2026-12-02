@@ -1,0 +1,172 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Test doubles: fakes and stubs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Replace a dependency with a hand-written fake that works in memory</li>
+        <li>Write a stub that returns canned answers for a test</li>
+        <li>Explain why depending on an interface makes a class testable</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a test double is and why tests need one</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write a stub that returns a canned answer</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write a fake that works in memory</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a test double is and why tests need one</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Real code depends on things a test cannot control, such as the time of day or a database. A test that reads them can pass in the morning and fail in the afternoon, or need a database just to run. A test double is a stand-in written for the test: a <strong>stub</strong> returns a fixed answer, and a <strong>fake</strong> is a simple version that works in memory. Here you write a stub for a clock and a fake for a user store.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: this greet() method reads the real time of day itself: it returns Good morning when LocalTime.now().getHour() is below 12, otherwise Good afternoon. Its test expects the morning greeting. What happens when the build server runs the test at 15:00? Options: it passes, because JUnit sets the clock to midnight for tests; it fails, because greet() returns Good afternoon at 15:00; it does not compile, because tests cannot call code that reads the clock; it passes at any time, because the if is checked only once. Answer: it fails. The hour is 15, so the if is false.">
+          <legend class="pep-task-lead" id="guess-q">This <code>greet()</code> reads the real time, and its test expects the morning greeting. What happens when the build server runs the test at 15:00?</legend>
+          <pre class="ex pep-guess__code"><code>String greet() {
+    int h = LocalTime.now().getHour();
+    if (h &lt; 12) {
+        return "Good morning";
+    }
+    return "Good afternoon";
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It passes: JUnit sets the clock to midnight for tests</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It fails: <code>greet()</code> returns <code>"Good afternoon"</code> at 15:00</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It does not compile: tests cannot call code that reads the clock</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It passes at any time: the <code>if</code> is checked only once</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="hour greetsInTheMorning" aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write a stub that returns a canned answer</h2>
+      <div data-pep-teaching>
+        <p>The fix: let the class <em>receive</em> what it depends on. <code>GreetingService</code> now asks a <code>Clock</code> interface for the hour, and the caller passes one in through the constructor, so any class that implements <code>Clock</code> will do.</p>
+        <p>A test can pass a <strong>stub</strong>: a tiny class written for the test that returns a fixed, canned answer and has no real logic. With a stub that always says hour 9, the test gives the same result at any time of day.</p>
+        <details class="pep-optional" data-section-skip><summary><span>Another way to think about it</span></summary>
+          <p data-pep-anecdote-story>A flight school trains pilots in a simulator. The instructor dials in a storm at a fixed moment, so every trainee meets the same weather on a calm, sunny day.</p>
+          <p data-pep-anecdote-map>A stub works like that dial: it hands the code the exact answer the test needs, every time.</p>
+        </details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Read <code>GreetingService.java</code>, then in <code>GreetingServiceTest.java</code> write a stub <code>Clock</code> and a test that uses it to check the morning greeting, and run it until it passes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="stub"><span>A class of yours implements <code>Clock</code>, and its <code>public int hour()</code> only returns a fixed whole number from 0 to 11</span><span class="st"></span></li><li data-goal="test"><span><code>greetsInTheMorning</code> builds a <code>GreetingService</code> with your stub, asserts on <code>greet()</code> and passes, and it fails if <code>greet()</code> does nothing or always says the afternoon greeting</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The blank line under the first TODO, above <code>class GreetingServiceTest</code>.</span> <span data-pep-hint-step>Start the header with <code>class</code>, a name you choose such as <code>MorningClock</code>, then <code>implements Clock</code>, then braces.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside your stub class.</span> <span data-pep-hint-step>Copy the method from the <code>Clock</code> interface, add <code>public</code> in front because interface methods are public, and give it a body with a single <code>return</code> of a whole number below 12.</span>
+            <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="3" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 3 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside <code>greetsInTheMorning</code>.</span> <span data-pep-hint-step>Pass <code>new</code> followed by your stub’s name to the <code>GreetingService</code> constructor, then compare <code>"Good morning"</code> with what <code>greet()</code> returns using <code>assertEquals</code>, expected value first.</span></div></details>
+          </div></details>
+        </div></details>
+      </div>
+      {{READONLY:2:GreetingService.java}}
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice JUnit editor. Read-only production code, GreetingService.java: interface Clock with int hour(), and GreetingService, which takes a Clock in its constructor and returns Good morning when clock.hour() is below 12, otherwise Good afternoon. GreetingServiceTest.java starts with a TODO to write a stub class that implements Clock and whose hour() always returns one morning hour, and an empty test method greetsInTheMorning with a TODO to arrange a GreetingService with the stub, call greet() and assert the result. Checks: the stub's public int hour() returns a fixed whole number from 0 to 11; the test uses the stub, asserts on greet() and passes; it fails if greet() does nothing or always gives the afternoon greeting.">
+          <legend class="vh">Write and run GreetingServiceTest.java</legend>
+          {{EDITOR:2:GreetingServiceTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven.</p><p><strong>Task:</strong> <code>Clock</code> is an interface with one method, <code>int hour()</code>. <code>GreetingService</code> receives a <code>Clock</code> in its constructor and returns <code>"Good morning"</code> when the hour is below 12. In <code>GreetingServiceTest.java</code>, write a class that implements <code>Clock</code> and always returns one morning hour, then make <code>greetsInTheMorning</code> build a <code>GreetingService</code> with that stub and assert that <code>greet()</code> returns <code>"Good morning"</code>. It should pass at any time of day.</p><p><strong>Starter, GreetingServiceTest.java:</strong></p><pre><code>{{STARTER:2}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="save exists" aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Write a fake that works in memory</h2>
+      <div data-pep-teaching>
+        <p>A canned answer is not enough when the code saves something and later asks about it, as with a store of users.</p>
+        <p>A <strong>fake</strong> is a working but simplified implementation, written by hand for tests: a fake user store can keep names in a <code>List</code> in memory instead of a database. It runs in milliseconds and needs no setup.</p>
+        <p>A fake answers later questions from what it was given earlier, not from a fixed reply. The collections you already know are enough to hold that memory.</p>
+        <p>Both doubles work because each service depends on an <strong>interface</strong> it receives, not on a class it creates with <code>new</code>. It cannot tell a stub or fake from the real thing, so the test chooses what to pass in. A class that creates its own dependency, like the first <code>greet()</code> reading the system clock, gives a test no way to swap it.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Stand in for a dependency with a stub, a fake, or the real thing?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A stub for one or two fixed answers, such as the hour; a fake when the code saves data and reads it back, such as a user store.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The behavior to prove lives in the dependency itself, such as a SQL query: write an integration test against a real test database.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A class that receives its dependencies through an interface can be tested with a stand-in; one that creates them itself cannot.</li>
+        <li>A stub returns fixed, canned answers chosen by the test, such as hour 9.</li>
+        <li>A fake is a simple working implementation, such as a store that keeps names in a <code>List</code> in memory.</li>
+        <li>Use a real dependency, in an integration test, when the behavior you need to prove lives in that dependency.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read <code>SignupService.java</code>, then finish the fake <code>InMemoryUserStore</code> in <code>SignupServiceTest.java</code> so the provided test passes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="save"><span><code>save</code> remembers each name it is given in the <code>names</code> list</span><span class="st"></span></li><li data-goal="exists"><span><code>exists</code> answers from that list, so every test passes, and so does the checker's own test on a fresh store that signs up two names in turn and then each name again</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>save</code>, under its TODO.</span> <span data-pep-hint-step>Call a method on the <code>names</code> field that puts the <code>name</code> parameter into the list; one statement is enough.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The <code>return</code> line in <code>exists</code>.</span> <span data-pep-hint-step>Return what the list says when you ask whether it holds the <code>name</code> parameter, instead of always returning <code>false</code>.</span></div></details>
+        </div></details>
+      </div>
+      {{READONLY:3:SignupService.java}}
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice JUnit editor. Read-only production code, SignupService.java: interface UserStore with save(String name) and exists(String name), and SignupService, which returns taken when store.exists(name) is true, otherwise saves the name and returns welcome. SignupServiceTest.java holds InMemoryUserStore, a fake with a List of names whose save body has a TODO to remember the name and whose exists has a TODO to answer from the list above return false, and a provided test expecting welcome then taken for two signups of ada. Checks: save keeps each name in the list; every test passes, and a checker-owned test on a fresh store signs up two names in turn and then each again, and finds each name welcome the first time and taken the second.">
+          <legend class="vh">Finish and run SignupServiceTest.java</legend>
+          {{EDITOR:3:SignupServiceTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven.</p><p><strong>Task:</strong> <code>UserStore</code> has <code>save(String name)</code> and <code>exists(String name)</code>. <code>SignupService</code> says <code>"taken"</code> for a name the store already has, and otherwise saves it and says <code>"welcome"</code>. Finish <code>InMemoryUserStore</code> so it remembers the names it saves and answers <code>exists</code> from them; the provided test expects <code>"welcome"</code> and then <code>"taken"</code> for two signups of the same name.</p><p><strong>Starter, SignupServiceTest.java:</strong></p><pre><code>{{STARTER:3}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You replaced a clock with a stub and a database-backed store with a fake, so each test runs the same way every time.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">A dependency interface, a stub and a fake, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>interface <var>Name</var> { … }</code></th><td>The dependency a class receives, so a test can pass in any implementation</td><td><code>interface RateSource { double rate(String currency); }</code></td></tr>
+        <tr><th scope="row">Stub: <code>class <var>X</var> implements <var>Name</var></code></th><td>A canned answer: each method returns a fixed value</td><td><code>class FixedRates implements RateSource</code>, whose <code>rate</code> returns <code>1.25</code></td></tr>
+        <tr><th scope="row">Fake: <code>class <var>X</var> implements <var>Name</var></code></th><td>Works in memory: it keeps what it is given in a collection</td><td><code>class InMemoryStock implements Stock</code>, whose <code>receive</code> adds to a <code>Map&lt;String, Integer&gt;</code> that <code>level</code> reads</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice runner on this page reads a small Java subset: classes and interfaces with fields, constructors and methods; <code>if</code>/<code>else</code>, for-each over a <code>List</code>, <code>return</code> and <code>throw</code>; <code>String</code>, <code>int</code>, <code>long</code>, <code>double</code>, <code>boolean</code>, <code>List</code> and <code>Map</code>; and lambdas. It knows JUnit Jupiter <code>@Test</code>, <code>@BeforeEach</code> and the common <code>Assertions</code> methods. Anything else shows <em>Not supported here</em>: that is a limit of this page, not a claim that the Java is wrong. <em>Error</em> is used only where javac or JUnit certainly rejects the code. It is not javac or the JUnit Platform. Confirm real projects with Maven or your IDE.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-10-16. The words fake and stub have no first-party definition in the JUnit or Mockito documentation; this page defines them as course vocabulary.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

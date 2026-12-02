@@ -1,0 +1,204 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading: code coverage</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read a JaCoCo report for line and branch coverage</li>
+        <li>Explain why high coverage does not prove code is correct</li>
+        <li>Find an untested branch and add a test for it</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a coverage report tells you</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Explain what coverage does not prove</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Find the untested branches and test them</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a coverage report tells you</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A coverage tool such as JaCoCo watches your tests run and records which lines and decisions of the code executed. Its report then marks every line by what ran, which points you at code no test reaches yet. Reading that report well, and knowing what it cannot tell you, keeps a team from chasing a number. Here you check what coverage proves, then write tests until every line and branch of a shipping-cost method runs.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: Shipping.cost(orderTotal, express) starts the cost at 5, sets it to 0 when orderTotal is 50 or more, and adds 10 when express is true. Its only test asserts that cost(20, false) is 5. How does a coverage tool mark the line if (orderTotal >= 50) { after the test runs? Options: fully covered, the line ran; partly covered, the line ran but only one of its two branches was taken; not covered, no test reached it; not marked at all, because coverage tools ignore if lines. Answer: partly covered. With 20 the condition is false every time, so the true branch never runs.">
+          <legend class="pep-task-lead" id="guess-q">Here is a class and its only test. How does a coverage tool mark the line <code>if (orderTotal &gt;= 50) {</code> after the test runs?</legend>
+          <pre class="ex pep-guess__code"><code>class Shipping {
+    int cost(int orderTotal,
+             boolean express) {
+        int cost = 5;
+        if (orderTotal &gt;= 50) {
+            cost = 0;
+        }
+        if (express) {
+            cost = cost + 10;
+        }
+        return cost;
+    }
+}
+
+@Test
+void smallStandardOrderPaysBaseCost() {
+    Shipping s = new Shipping();
+    assertEquals(5, s.cost(20, false));
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Fully covered: the line ran</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Partly covered: the line ran, but only one of its two branches was taken</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Not covered: no test reached it</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Not marked at all, because coverage tools ignore <code>if</code> lines</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Explain what coverage does not prove</h2>
+      <div data-pep-teaching>
+        <p>Coverage tells you what ran, not whether the result was right. A test that calls a method and checks nothing still executes every line it reaches, so the report turns green.</p>
+        <p>A wrong expected value is just as invisible: coverage counts the line the same way whether the assertion is correct, wrong or missing. Use coverage to find code no test reaches; use assertions, and tests that fail when you break the code on purpose, to judge correctness.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">This test gives <code>Shipping</code> 100% line and branch coverage; choose what it proves.</p>
+        <pre class="ex"><code>@Test
+void runsEveryLine() {
+    Shipping shipping = new Shipping();
+    shipping.cost(60, true);
+    shipping.cost(20, false);
+}</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You chose what <code>runsEveryLine</code> proves; a wrong first answer leaves one more try</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>runsEveryLine</code>.</span> <span data-pep-hint-step>Look for the line that would fail if <code>cost</code> returned the wrong number; ask what happens when there is none.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="mf-2" data-interaction="mcq" aria-labelledby="task-2-lead" data-static-alt="What does runsEveryLine prove? The test creates a Shipping, calls cost(60, true) and cost(20, false), and asserts nothing. Options: that cost returns the right value for every input, because coverage is 100%; only that both calls finish without throwing, and it would still pass if cost returned wrong numbers; nothing, because JUnit fails any test that has no assertion; that the coverage tool reports 0%, because coverage counts only assertions. Answer: only that both calls finish without throwing. With no assertion, the test passes whatever the method returns.">
+          <legend class="vh">What does runsEveryLine prove?</legend>
+          <div class="opts" id="g-2-1"><label class="opt"><input type="radio" name="a-2" value="a" aria-describedby="task-2-lead"><span class="ot">That <code>cost</code> returns the right value for every input, because coverage is 100%</span></label><label class="opt"><input type="radio" name="a-2" value="b" aria-describedby="task-2-lead"><span class="ot">Only that both calls finish without throwing; it would still pass if <code>cost</code> returned wrong numbers</span></label><label class="opt"><input type="radio" name="a-2" value="c" aria-describedby="task-2-lead"><span class="ot">Nothing, because JUnit fails any test that has no assertion</span></label><label class="opt"><input type="radio" name="a-2" value="d" aria-describedby="task-2-lead"><span class="ot">That the coverage tool reports 0%, because coverage counts only assertions</span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-2">Check answer</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Answer and why.</strong> Only that both calls finish without throwing: with no assertion, the test passes whatever <code>cost</code> returns, so full coverage proves nothing about correctness. JUnit passes a test that finishes without an exception, with or without assertions, and coverage counts executed code, not assertions.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="largeOrderShipsFree expressOrderAddsTen" aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Find the untested branches and test them</h2>
+      <div data-pep-teaching>
+        <p>JaCoCo is a coverage tool for Java. During a test run it records what executed, then its HTML report colors each source line. Lines with an <code>if</code> or <code>switch</code> also get a diamond for <strong>branch coverage</strong>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each JaCoCo color means for a line and for a branch diamond</caption>
+          <thead><tr><th scope="col">Color</th><th scope="col">Line</th><th scope="col">Diamond on <code>if</code> or <code>switch</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Green</th><td>All of the line’s instructions ran</td><td>Every branch was taken</td></tr>
+            <tr><th scope="row">Yellow</th><td>Only some instructions ran</td><td>Some branches were taken</td></tr>
+            <tr><th scope="row">Red</th><td>None of them ran</td><td>No branch was taken</td></tr>
+          </tbody>
+        </table></div>
+        <p>A hint such as “1 of 2 branches missed” tells you which test is still to write. To raise branch coverage, add a test whose inputs send a decision the other way, and still assert the expected result.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> How much should a coverage number drive your testing?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Use the report to find code that no test reaches, such as a missed error branch or a discount rule, and then write a test that asserts on it.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need confidence that results are right: review what each test asserts and whether it fails when the code is broken, rather than chasing a higher percentage.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>JaCoCo marks lines green (all instructions ran), yellow (some ran) or red (none ran).</li>
+        <li>Branch coverage counts the outcomes of each <code>if</code> or <code>switch</code>; “1 of 2 branches missed” means one outcome was never taken.</li>
+        <li>To cover a missed branch, add a test whose inputs take that branch, and assert the expected result.</li>
+        <li>High coverage shows code ran, not that it is right: a test with no assertion, or a wrong one, covers lines just as well.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Press Run tests and read the coverage view below the editor, then fill in <code>largeOrderShipsFree</code> and <code>expressOrderAddsTen</code> so their inputs reach the lines still missed, each with an <code>assertEquals</code> of the cost you expect, and run them until every line and branch of <code>Shipping.java</code> is covered.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="free"><span><code>largeOrderShipsFree</code> asserts a cost and passes, and it fails if the first <code>if</code>’s free shipping is broken on purpose</span><span class="st"></span></li><li data-goal="express"><span><code>expressOrderAddsTen</code> asserts a cost and passes, and it fails if the express charge is broken on purpose; every test passes and runs an assertion, and both <code>if</code> lines show 2 of 2 branches</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>largeOrderShipsFree</code>, aimed at the first partly covered <code>if</code> line in the coverage view.</span> <span data-pep-hint-step>Its missing side is the true branch: choose an order total that makes <code>orderTotal &gt;= 50</code> true and work out the cost by hand before you assert it.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>expressOrderAddsTen</code>, aimed at the second <code>if</code>, on <code>express</code>.</span> <span data-pep-hint-step>Every call so far passes <code>false</code>; in this test pass <code>true</code>, and decide what cost that order should have when you assert it.</span></div></details>
+        </div></details>
+      </div>
+      <pre data-pep-prelude="3" data-file="Shipping.java" hidden><code>class Shipping {
+    int cost(int orderTotal,
+             boolean express) {
+        int cost = 5;
+        if (orderTotal &gt;= 50) {
+            cost = 0;
+        }
+        if (express) {
+            cost = cost + 10;
+        }
+        return cost;
+    }
+}</code></pre>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice JUnit editor with a coverage view. Shipping.cost(orderTotal, express) starts at 5, sets the cost to 0 when orderTotal is 50 or more, and adds 10 when express is true. ShippingTest.java has one passing test, smallStandardOrderPaysBaseCost, asserting that cost(20, false) is 5, which leaves the line cost = 0 and the line cost = cost + 10 not covered and each if partly covered (one of two branches). It also has two empty test methods, largeOrderShipsFree and expressOrderAddsTen, each with a TODO to choose inputs that take the untested side of an if and assert the cost expected. The coverage view below the editor marks each statement line of Shipping.java as fully, partly or not covered after the last run. Checks: each new test passes and fails when the branch it covers is broken on purpose; every test passes and runs an assertion; every line runs and both if lines show 2 of 2 branches.">
+          <legend class="vh">Write and run ShippingTest.java</legend>
+          {{EDITOR:3:ShippingTest}}
+        </fieldset>
+        <div class="pep-cov" id="cov-3"><p class="pep-readonly__label"><code>Shipping.java</code> (read-only production code): coverage after your last run</p><ol aria-label="Shipping.java with coverage marks"><li class="pep-cov__line"><span class="ln">1</span><span class="code">class Shipping {</span></li><li class="pep-cov__line"><span class="ln">2</span><span class="code">    int cost(int orderTotal,</span></li><li class="pep-cov__line"><span class="ln">3</span><span class="code">             boolean express) {</span></li><li class="pep-cov__line"><span class="ln">4</span><span class="code">        int cost = 5;</span></li><li class="pep-cov__line"><span class="ln">5</span><span class="code">        if (orderTotal &gt;= 50) {</span></li><li class="pep-cov__line"><span class="ln">6</span><span class="code">            cost = 0;</span></li><li class="pep-cov__line"><span class="ln">7</span><span class="code">        }</span></li><li class="pep-cov__line"><span class="ln">8</span><span class="code">        if (express) {</span></li><li class="pep-cov__line"><span class="ln">9</span><span class="code">            cost = cost + 10;</span></li><li class="pep-cov__line"><span class="ln">10</span><span class="code">        }</span></li><li class="pep-cov__line"><span class="ln">11</span><span class="code">        return cost;</span></li><li class="pep-cov__line"><span class="ln">12</span><span class="code">    }</span></li><li class="pep-cov__line"><span class="ln">13</span><span class="code">}</span></li></ol><p class="pep-cov__summary" data-cov-summary aria-live="polite">Not run yet: press Run tests to see which lines and branches your tests execute.</p><p class="pep-cov__label">Each statement line says fully covered, partly covered or not covered, with the branch count on <code>if</code> lines. Like JaCoCo, the view uses green, yellow and red tints; the words carry the same meaning.</p></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven, and read the JaCoCo report your build produces.</p><p><strong>Task:</strong> <code>Shipping.cost</code> starts at 5, sets the cost to 0 for orders of 50 or more, and adds 10 for express. The one existing test, <code>cost(20, false)</code>, never takes the true side of either <code>if</code>, so <code>cost = 0;</code> and <code>cost = cost + 10;</code> never run. Fill in <code>largeOrderShipsFree</code> and <code>expressOrderAddsTen</code> with inputs that take each missing branch, and assert the cost you expect.</p><p><strong>Starter, ShippingTest.java:</strong></p><pre><code>{{STARTER:3}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You saw what coverage cannot prove, then covered every line and branch of <code>Shipping</code> with tests that assert the cost.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Reading a coverage report, and a test written for a missed branch</caption>
+      <thead><tr><th scope="col">Report mark or syntax</th><th scope="col">What it means</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Green line</th><td>Every instruction ran</td></tr>
+        <tr><th scope="row">Yellow line</th><td>Some instructions ran</td></tr>
+        <tr><th scope="row">Red line</th><td>Nothing ran</td></tr>
+        <tr><th scope="row">Diamond on <code>if</code>/<code>switch</code></th><td>Branches taken; “1 of 2 branches missed” names an outcome still untested</td></tr>
+        <tr><th scope="row"><code>assertEquals(90, new Pricing().price(100, true));</code></th><td>A test with inputs chosen to take a missed branch, and the expected result worked out by hand</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice runner on this page reads a small Java subset: classes and interfaces with fields, constructors and methods; <code>if</code>/<code>else</code>, for-each over a <code>List</code>, <code>return</code> and <code>throw</code>; <code>String</code>, <code>int</code>, <code>long</code>, <code>double</code>, <code>boolean</code>, <code>List</code> and <code>Map</code>; and lambdas. It knows JUnit Jupiter <code>@Test</code>, <code>@BeforeEach</code> and the common <code>Assertions</code> methods. Anything else shows <em>Not supported here</em>: that is a limit of this page, not a claim that the Java is wrong. <em>Error</em> is used only where javac or JUnit certainly rejects the code. It is not javac or the JUnit Platform: it runs tests in source order and shortens its messages. Confirm real projects with Maven or your IDE.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-10-16. The practice coverage view marks statement lines and if-branches from the runner; JaCoCo measures bytecode instructions and branches, so a real report can also mark lines such as a method’s closing brace.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
