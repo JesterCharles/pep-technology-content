@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of checking-ai-changes",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+  "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a",
+  "artifactHashes": {
+    "artifact.html": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a",
+    "artifact.gift": "4d9f694fff8552c571c6881f45c58009c6ba0a357c27c0e581a28ea22ca4620a",
+    "video-artifact.md": "e16a9121ed47ddd86a5c8677bb0fdbdfdd436dc2479e990825f081ffee8e2577"
+  },
+  "findings": [
+    {
+      "id": "C2S-CK-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-2 #sort-2-4 (claim “Every test still passes.”), TOPIC.SORT[3]"
+      },
+      "claim": "★ E7: a correct match is marked wrong. The diff in the reading column keeps the context line `assert shipping(49.99) == 4.99` (test_ac2_rate_under_50) and adds `return 5.99`. From the diff alone, `+ return 5.99` contradicts “Every test still passes”, because that remaining test now fails. Activity 3 then shows it failing. A learner who picks “Added return 5.99” for claim 4 gets “3 of 4 matches are right” and loses an attempt. After the retry the reveal calls the claim only “weakened”, which understates it: the claim is false, and the diff shows it.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-diff",
+          "section": "--output-indicator-new/-old/-context: new, old and context lines are marked +, - and a space (the context line belongs to the file after the change)",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        },
+        {
+          "url": "https://docs.pytest.org/en/stable/how-to/output.html",
+          "section": "progress characters: . for passing, F for failure; real run of tests/test_shipping.py on pytest 9.2.0 prints .F (scratch-pytest/realpty.txt, re-run in scratch-sme/ck-real.txt)",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "Accept `rate` as a correct lane for claim 4 as well as `test`. Give the settled explanation both reasons: “+return 5.99 makes test_ac2_rate_under_50 fail, and the deleted test_zero_total can no longer fail.” Or keep one answer by rewording claim 4 so that only the deleted test bears on it, for example “Keeps every existing test.”",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-4 TOPIC.judge (the request regex)"
+      },
+      "claim": "★ E7: common correct decision wordings are not recognised. Two reviews are rejected with “Not ready to post yet: Say your decision: approve or request changes.” and use an attempt: “Needs changes: test_ac2_no_fee fails with 3.0 instead of 0.0, because return 3.00 dropped the if chosen check.” and “Changes needed. AC2 fails: 3.0 instead of 0.0. The new return 3.00 ignores chosen.” Both state a request-changes decision with the right evidence. A correct form the checker cannot recognise must not get a failure verdict.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+          "section": "Submitting your review: Request changes submits feedback that must be addressed before the pull request can be merged",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "Extend the request pattern to cover `needs? (some )?changes`, `changes? (are )?(needed|required)` and `(blocking|block)`. If a review has both the check and the line but no decision word the regex knows, answer without using an attempt, for example: “Start with your decision: Request changes or Approve.”",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 [data-pep-fit-good] (On the job, Use it when)"
+      },
+      "claim": "The ‘Use it when’ row says a change is ready to merge when “Every claim has a supporting line or a passing check, and every acceptance check you ran matched.” That contradicts the page's own rule in the same activity: “A matching line makes a claim supported, not verified.” It also contradicts GIFT o2: “Every acceptance criterion must be run and match before the result is verified.” As written, a change where the learner ran only AC1 would count as ready to merge.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/copilot/get-started/best-practices",
+          "section": "Check Copilot's work: use automated tests and tooling to check Copilot's work",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "Reword it to: “Use it when: you ran every acceptance check, each one passed, and no line in the diff contradicts a claim in the summary.”",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-04",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 terminal, TOPIC.run git diff branch"
+      },
+      "claim": "Simulator fidelity (contract §5). `git diff <path>` with a path that does not exist (for example `git diff nothere.py`, or `git diff test_shipping.py` without `tests/`) prints nothing in the practice terminal, and the feedback says “git diff shows what changed; it runs nothing.” Real Git 2.56 exits 128 with `fatal: ambiguous argument 'nothere.py': unknown revision or path not in the working tree.`, then `Use '--' to separate paths from revisions, like this:` and `'git <command> [<revision>...] -- [<file>...]'`. Empty output tells a learner the file has no changes, which is false.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-diff",
+          "section": "path arguments limit the diff to the named paths; checked against git 2.56.0 in a scratch repository (Git Bash)",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "For a path that is neither a modelled file nor a folder, print Git's three-line `fatal: ambiguous argument …` message as an error. Then give feedback such as “There is no file by that name here; `ls` and `ls tests` list the files.”",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-05",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-1 [data-pep-context] p; Quick reference sources paragraph"
+      },
+      "claim": "Sources honesty. The context says “assistants sometimes change more than they say, or report that tests pass after deleting one.” No cited source supports this: the Copilot best-practices page says only to validate, understand and review suggestions and to use automated tests. The author note lists the claim as not verified, but the page's “Not confirmed by these sources” sentence names only the supports, contradicts and weakens labels. So the page presents the claim as checked.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/copilot/get-started/best-practices",
+          "section": "Check Copilot's work (no statement that assistants under-report changes or delete tests)",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "Add the claim to the page's Not confirmed sentence and to topic.json freshness.unverifiedItems, for example: “…and that assistants sometimes change more than their summary says, which is this course's framing.” Or soften the context to “a summary can leave things out”.",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p:first-child; #pep-quickref .pep-quickref__note"
+      },
+      "claim": "The teaching says “A review decision is Approve or Request changes”, and the cheat-sheet note says “GitHub calls the two decisions Approve and Request changes”. GitHub's review form has three options: Comment, Approve and Request changes. The cited source lists all three. A learner who opens GitHub will see Comment as the default and may not know whether it counts as a decision.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+          "section": "Submitting your review: Comment leaves general feedback without explicitly approving or requesting changes; Approve; Request changes",
+          "retrievedAt": "2026-12-02T10:00:40Z"
+        }
+      ],
+      "recommendation": "Add one clause, for example: “GitHub also offers Comment, which gives feedback without a decision.”",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    },
+    {
+      "id": "C2S-CK-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 terminal, TOPIC.run ls and cat branches"
+      },
+      "claim": "Simulator fidelity (contract §5), compared with real coreutils 9.4 in WSL:\n- `ls shipping.py cart.py` prints only `shipping.py`; real `ls` prints `cart.py  shipping.py`.\n- `cat tests/` prints `cat: tests: Is a directory`; real `cat` echoes the argument as typed, `cat: tests/: Is a directory`. The feedback then says “That shows the file.”\n- After any `python -m pytest` run, real `ls` and `ls tests` list `__pycache__`, and the simulated ones do not. The author note records this one as known.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html",
+          "section": "ls lists each operand; checked in WSL Ubuntu 24.04 (coreutils 9.4) with the page's project files (scratch-sme/ck-shell.sh); www.gnu.org did not respond from this machine on 2026-12-02",
+          "retrievedAt": "2026-12-02T09:58:00Z"
+        }
+      ],
+      "recommendation": "List every operand in `ls` and sort them as GNU ls does. Print `cat` errors with the argument as typed, and give no “That shows the file” feedback after an error. Either add `__pycache__` to `ls` and `ls tests` after the first pytest run, or have `ls` say the cache folders are not shown.",
+      "reviewedSha256": "b52e9073782decb8d5a2b6d07c9361cd35bed061f40850688626e3e777ccfb0a"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D4": "pass: the terminal is labelled 'Practice terminal (simulated bash and pytest on Linux, in ~/shop)' and the Sources line names pytest 9.2 on Python 3.12; the sort and the review editor do not stand in for a tool",
+    "D5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D9": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D10": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D11": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D12": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D13": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "E1": "pass: wrong sorts, empty or incomplete reviews, unknown files, plain-pytest import errors, refused options and wrong case each say what to do next; the git diff of a missing path is covered under C2S-CK-04",
+    "E2": "Pending captain decision: an empty review or an incomplete sort uses no attempt; a refused terminal line counts as a run, but terminals never settle",
+    "E3": "pass: a review missing one part gets a specific nudge per missing part ('Name the check that failed…', 'Point to the diff line…'); a partly right sort gets 'N of 4 matches are right' with the wrong rows outlined",
+    "E4": "Pending captain decision: one retry, then reveal, on the sort and the editor, as recorded for this page type",
+    "E5": "pass: wrong sort rows are outlined in place; the editor names which part of the review is missing",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-CK-01, C2S-CK-02)",
+    "E8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F5": "pass: the terminal says 'simulated' and every unmodelled form prints 'not available in this practice terminal'; no status message claims a real tool ran",
+    "F6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G9": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G10": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G11": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G12": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)"
+  },
+  "e7": "Headless Chromium, the page's own controls, scratch-sme/ck-cases.json (48 cases, probe output in scratch-sme/ck-e7.out.json, no page errors).\n\nActivity 2 (sort):\n- correct mapping (ge, none, rate, test) passes and settles;\n- claim 4 matched to `return 5.99` is marked wrong (C2S-CK-01);\n- the core misconception (only added lines read; claims 3 and 4 matched to none) fails, 2 of 4;\n- the deleted test not seen fails;\n- the speed claim matched to a line fails;\n- an incomplete sort is invalid and uses no attempt.\n\nActivity 3 (terminal). These pass:\n- two node IDs one at a time, and two node IDs in one run;\n- `python -m pytest`, `tests/test_shipping.py`, `tests/`, `./tests/test_shipping.py`, `python3 -m pytest -v tests`;\n- `-k ac`, `-k AC1` then `-k AC2`, an option after the path, `-q --tb=no`, `-v` on each node ID.\n\nActivity 3, unsupported but honest. These print an honest not-available line and tick nothing: `-k \"ac1 or ac2\"`, `-x`, `--tb=short`.\n\nActivity 3, these fail as they should:\n- plain `pytest tests/test_shipping.py`: a real ModuleNotFoundError, matching real pytest, with a next step naming `python -m pytest`;\n- `git diff` (core misconception): nothing ticks, with a next step;\n- AC1 only: partial, with 'Now run AC2';\n- the cart test file and `python shipping.py`: no tick, with a next step.\n\nActivity 3, fidelity info:\n- `git diff nothere.py` prints nothing (C2S-CK-04);\n- `cat tests/` and `ls shipping.py cart.py` (C2S-CK-07);\n- `git status` after a run matches real Git 2.56 for the tracked changes.\n\npytest oracle:\n- My comparer loads TOPIC from the pinned artifact.html (scratch-sme/ck-compare.cjs).\n- Against the recorded corpus realpty*.txt: 122 identical; 3 refused on purpose (-qq, -q -q, -vv).\n- 43 new real pty runs (pytest 9.2.0, Python 3.12.3, 52 columns; scratch-sme/ck-cmds.txt and ck-real.txt), including -k variants (ac2, AC2, Ac, free, rate, 50, test, ac_, py, .py, test_shipping, t, under, ship, nothing) and options placed after paths. 41 are identical. Two differ, both exotic:\n  - `tests/./test_shipping.py`: real runs it; the page says file not found;\n  - `TESTS/test_shipping.py`: a case-insensitive /mnt/c artefact, not a page fault.\n- `git diff` and `git status` re-created with Git 2.56.0 from scratch-pytest/orig and shop: identical, including the index hashes and the hunk headers; gift_wrap diff identical too.\n\nActivity 4 (editor). These pass:\n- the worked shape;\n- `Changes requested … (3.0 != 0.0) … every order`;\n- `I can't approve … second acceptance criterion … if chosen else 0.00`;\n- `Request changes: AC2 failed (expected 0.0, got 3.0) … always returns 3.00`;\n- `Don't merge … 3.0 vs 0.0 … ignores chosen`;\n- the `assert 3.0 == 0.0` form;\n- `AC2 (not chosen -> 0.00) … return 3.00 lost the else`;\n- the `conditional expression` wording.\n\nActivity 4, these fail as they should, each with its own message:\n- Approve (core misconception) and LGTM: 'Approve does not fit the evidence';\n- 'this looks wrong';\n- 'because an AI assistant wrote it';\n- approve with evidence.\n\nActivity 4, known limits:\n- `Needs changes …` and `Changes needed …` are rejected with a 'Say your decision' verdict (C2S-CK-02);\n- 'the no-gift-wrap check failed' (hyphenated) is not taken as naming the check;\n- 'restore the ternary' is not taken as pointing to the line.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/checking-ai-changes/critic-sme.json",
+    "items": []
+  }
+}

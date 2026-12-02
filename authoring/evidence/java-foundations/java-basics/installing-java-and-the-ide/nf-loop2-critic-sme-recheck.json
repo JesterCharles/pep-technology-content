@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), final confirmation recheck after correction loop 2 and the attempt rule of the context-first re-authoring, reviewed commit d4a1bf56",
+  "reviewedPath": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+  "reviewedSha256": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac",
+  "artifactHashes": {
+    "artifact.html": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac",
+    "artifact.gift": "d662d8b47ba29699ad5a4e0b35a7306dc192ca2ae45c9b40048985a406679245",
+    "video-artifact.md": "e9b18b43203cb3d11f550c469dab03bae23cda097bd37ff620b6393ca184b0a3"
+  },
+  "findings": [
+    {
+      "id": "JBS-INS-R3-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/java-foundations/java-basics/page-build/engine.js (embedded)",
+        "selector": "#activity-2 #cmd-2 / #fb-2 (runTerminal and finish in the shared engine)"
+      },
+      "claim": "This is introduced by the attempt-rule bytes, and the product-owner rule is not implemented as stated for terminal tasks. The rule unlocks Continue after 2 failed checks. runTerminal() calls attempt(n) on every non-empty command, and finish() unlocks on attempts>=2 && !done. So the unlock line fires after any 2 commands, including 2 correct steps of a multi-command task. On the ideal path, installing A2's export then java -version, the second correct command ticks a goal and still prints 'You can go on with Continue now and come back to this task later. It stays open until it passes.'. Every learner who does the task right sees this, which tells them they failed. Export followed by any which command does the same. Nobody is blocked, and nothing false is stated about Java, so this is medium. Evidence: file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r3/scratch-sme/own.log, PERFECT PATH installing-java-and-the-ide A2: attempts=2, goals ticked, freed=true, retrieved 2026-12-02T00:00:00Z",
+      "evidence": [],
+      "recommendation": "Engine only, with no page words, so it is safe on the capped page. In runTerminal(), count a terminal attempt only when the command ticks no new goal: compare left(E).length before and after the sim/term call, and call attempt(n) only when it did not drop. Editor Runs and settings Apply keep counting every check. Add an E7 trace that asserts no unlock line on the ideal command sequence, and an unlock after 2 non-advancing commands.",
+      "reviewedSha256": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/java-basics/installing-java-and-the-ide/critic-sme.json",
+    "items": [
+      {
+        "findingId": "JBS-INS-01",
+        "status": "resolved",
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+        "reviewedSha256": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac",
+        "note": "The activity 2 lead and the worked lines give $HOME/tools/apache-maven-3.10.0, and the quoted-~ export prints 'Note: inside quotes ~ stays as text; bash still searches it, but write $HOME.' After it, mvn -v runs (own.log V1, V2, V8), as in real GNU bash 5.2.21 (scratch-sme/tilde3.out: mvn ran from .../tools/apache-maven-3.10.0/bin/mvn). The author's installing set reruns 18/18, including the quoted-~ and unquoted-~ variants."
+      },
+      {
+        "findingId": "JBS-INS-R2-01",
+        "status": "resolved",
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+        "reviewedSha256": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac",
+        "note": "This is the decided fix, on these bytes. With a quoted ~ entry that holds the command, which prints '(which prints nothing: which does not expand ~ in PATH)', and Last lookup reads 'mvn: which does not expand ~ in PATH'. My variants (scratch-sme/own.mjs, own.log): V1 quoted ~ first, A2; V2 quoted ~ appended after $PATH; V8 Raj's machine, A4, after JAVA_HOME; V9 A4, then which javac, which prints the JDK path. All give the new gloss and panel, and V1, V2 and V8 then pass with mvn -v. These keep the old gloss: V3 quoted ~ with a mistyped folder ('mvn is not in any PATH folder', then 'command not found'), V6 which gradle, and V7 which before any export. V4 unquoted ~ prints /home/ana/tools/apache-maven-3.10.0/bin/mvn, and V5 which java prints /opt/jdk-25/bin/java. Each matches real bash 5.2.21 with debianutils which 5.17 (tilde3.out V1-V6): which prints nothing for the quoted ~ and the mistyped folder, bash runs mvn only through the real folder, and unquoted ~ is expanded. Scope: this was checked against debianutils which (Ubuntu/Debian). The GNU which man page (man.archlinux.org/man/which.1, 2.25) lists --skip-tilde, which suggests GNU which may search ~ entries by default. That is unverified and not raised."
+      },
+      {
+        "findingId": "ATTEMPT-RULE",
+        "status": "open",
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+        "reviewedSha256": "0eaf8ae407d18baa0277a2d75b39a7f24930bc77ab47d4ef80121a09712420ac",
+        "note": "Settings task (A3): two wrong Applies unlock Continue with 'You can go on with Continue now and come back to this task later. It stays open until it passes.'. The radios stay enabled, settled=false and credit=0, and a later right Apply completes it with credit 1. The final terminal task (A4) never settles after 3 failed commands, shows no unlock, and completes on a pass. The Topic complete panel shows. These match the rule. Still failing on terminal tasks: every command counts as a check. On the ideal A2 path (export, then java -version), the second correct command ticks a goal and still prints the unlock line, at attempts=2 and goals Y.. (own.log PERFECT PATH). It is not tied to 2 failed checks. See JBS-INS-R3-01. There is no multiple-choice task, so that clause is not applicable."
+      }
+    ]
+  }
+}

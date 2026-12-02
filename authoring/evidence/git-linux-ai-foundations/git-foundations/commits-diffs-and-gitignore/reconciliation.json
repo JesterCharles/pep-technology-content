@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+  "reviewedSha256": "a5eeab3683390ae0ff41e6bd728c147e495a71b89ba07ca049ee2177b8ce9d1f",
+  "decisions": [
+    {
+      "findingId": "C2E-CD-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in the page's check() for step 3: g.check is set only by git diff --staged run while price.js is staged, and the commit branch sets g.stage and g.commit but never g.check, so after a commit nothing can tick \"Check what the next commit will hold\" and no message mentions Restart. This is the same dead end as C2S-CD-04; it is decided once there, with one fix.",
+      "fix": "Same single change as C2S-CD-04.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Activity 4 says \"patterns Git should not track\", \"a matching untracked file\" and \".gitignore does not untrack a file Git already has\" with no definition; this is the first topic in the module, so no earlier topic defines the words (the stash topic defines them two topics later). Objective o3 turns on the distinction. B1 is a starred item.",
+      "fix": "In activity 4's teaching, insert before \"A .gitignore file lists name patterns…\": \"Git <em>tracks</em> a file once it has been staged or committed; a new file it has never been told about is <em>untracked</em>.\" Nothing else changes.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: check() step 2 has no commit branch, so a commit there returns '' and the kit prints \"Command run.\"; afterwards git diff is empty and the diff item cannot tick.",
+      "fix": "In check() step 2, add first: \"if(ev.sub==='commit'&&ev.commit){return 'That committed the changes, so there is nothing left to look at. Press Restart activity to get them back, then look without committing.';}\".",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-04",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: the step 4 commit branch falls through to \"That commit holds .gitignore.\" when the committed file lost node_modules/ (keepsOld false), with no reason and no next step (E1).",
+      "fix": "In check() step 4's commit branch, before the final return, add: \"if(cf2==='.gitignore'&&!keepsOld){return 'That commit holds a '+C('.gitignore')+' without the '+C('node_modules/')+' rule, because '+C('>')+' replaced the whole file. Add the rule back with '+C('echo \\\"node_modules/\\\" >> .gitignore')+', then commit '+C('.gitignore')+' again.';}\". Committing the repaired file then ticks both items through the existing success branch.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-05",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed against linux-foundations/environment-variables-and-secrets (r3): its task keeps .env out with >> into .gitignore and teaches >> versus >. A5 asks for the link back. The critic's suggested wording would put the activity's exact answer into the reading, which the worked example deliberately avoids (it uses *.tmp), so the fix below links back without the command.",
+      "fix": "In activity 4's teaching, replace the sentence \"echo \"text\" >> file adds a line to the end of a file. A single > replaces the whole file.\" with: \"You kept a secrets file out of Git in the environment variables topic; here you also commit the rule so the whole team shares it. As there, <code>&gt;&gt;</code> adds a line to the end of a file and a single <code>&gt;</code> replaces the whole file.\" Do not name .env in a command.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-06",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: \"Pull\" is taught in remotes-clone-push-fetch-pull, four topics later (B2).",
+      "fix": "In the step 4 success message, change \"everyone who pulls the project\" to \"everyone who gets the project\".",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-07",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: D1 asks for the goal in one sentence, and every task lead on the approved reference page is one sentence. Low polish, cheap to fix.",
+      "fix": "#task-3-lead: \"Commit the price fix on its own, leaving your scratch notes out of the commit.\" #task-4-lead: \"Keep Ana's new .env, which holds a key, out of Git, and share the rule with the team.\" #task-5-lead: \"Commit the reviewed config.js with a rule that keeps every log file out, leaving your newer edit for its own review.\" Keep the code markup.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: check() step 5 returns fixed text for any git diff, so after git add config.js the --staged reply says the staging area holds only timeout = 30 while the terminal shows +retries = 3, and the plain diff reply claims an unstaged line that no longer exists. Untrue statements on the misconception path.",
+      "fix": "Replace the step 5 diff line with: \"if(ev.sub==='diff'&&ev.ok){if(ev.staged){return /retries = 3/.test(R.index['config.js']||'')?'The staging area now holds your newer, unreviewed line '+C('retries = 3')+' as well. Press Restart activity to get the reviewed version back.':'The staging area holds the reviewed change, '+C('timeout = 30')+'.';}return R.work['config.js']!==R.index['config.js']?'Your working copy also has a newer line, '+C('retries = 3')+', which is not staged.':'Nothing in '+C('config.js')+' is unstaged now: your newer edit is staged too. Press Restart activity to get the reviewed version back.';}\". Add cases y5-a and y5-b to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: the step 4 write branch says \"No pattern in .gitignore matches .env yet\" whenever .env is in the index, and the status branch tests only R.ignored('.env'), so it claims .env \"no longer appears\" while git status lists it as a new file. gitignore(5): files already tracked by Git are not affected. Untrue feedback on the exact rule the activity teaches.",
+      "fix": "In check() step 4: (1) in the write branch, before the \"No pattern…\" return, add \"if(R.ignored('.env')&&('.env' in R.index)){return 'The rule matches '+C('.env')+', but '+C('.env')+' is already staged, and '+C('.gitignore')+' does not untrack a file Git already has. Take it out with '+C('git restore --staged .env')+'.';}\"; (2) change the status condition to \"ev.sub==='status'&&R.ignored('.env')&&!('.env' in R.index)\" and add before it \"if(ev.sub==='status'&&('.env' in R.index)){return C('.env')+' is still listed, under Changes to be committed: it is staged, so the rule does not apply to it. Take it out with '+C('git restore --staged .env')+'.';}\"; (3) add \"if(ev.sub==='restore'&&ev.ok&&keepsOld&&R.ignored('.env')&&!('.env' in R.index)){g.ignore=1;return C('.env')+' is out of the staging area and matches the rule, so '+C('git status')+' stops listing it. Commit the rule so your team shares it.';}\" so the repaired route can finish. Add cases cd4-g, cd4-h and y4-a to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in kit Repo.prototype.ignored: \"**\" becomes \"[^/]*[^/]*\" and the slash stays, so \"**/*.log\" cannot match debug.log; gitignore(5) says a leading \"**/\" matches in all directories. A correct pattern is then told it is wrong. Kit-level, so one fix covers every git page.",
+      "fix": "Kit fix in kit/git-engine.js Repo.prototype.ignored, one change for every git page: build the pattern's regex with a small helper instead of the two chained replace calls: \"function gpat(pt){var r='',i=0;while(i<pt.length){if(pt.substr(i,3)==='**/'&&(i===0||pt.charAt(i-1)==='/')){r+='(?:.*/)?';i+=3;}else if(pt.substr(i,2)==='**'&&i===pt.length-2&&i>0&&pt.charAt(i-1)==='/'){r+='.*';i+=2;}else{var c=pt.charAt(i);r+=c==='*'?'[^/]*':(c==='?'?'[^/]':<escape c exactly as the current code escapes regex characters>);i++;}}return r;}\", then \"var rx=new RegExp('^'+gpat(pt)+(dir?'/':'(/|$)'));\". The reconciler ran this helper against 13 cases: \"**/*.log\" matches debug.log and a/b/x.log; \"*.log\", \"*.tmp\", \"?.js\", \".env\", \"node_modules/\", \"logs/**\" and \"a/**/b\" keep or gain their gitignore meaning; \"/.env\" still does not match a/.env. Add \"**/*.log\" as a pass case for activity 5 in the E7 file; the step 5 commit test /\\*\\.log/ already matches it.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-04",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed (same dead end as C2E-CD-01, merged here). git status while only price.js is staged lists exactly what the next commit holds, and the page's own On the job row names git status and git diff --staged as the pre-commit check, so it is a common correct variant (E7). A commit without any check must still say how to finish.",
+      "fix": "In check() step 3: (1) add before the add branch \"if(ev.sub==='status'&&ev.ok&&staged==='price.js'){g.check=1;return C('git status')+' lists only '+C('price.js')+' under Changes to be committed, so the next commit holds the price fix alone.';}\"; (2) in the commit branch, when \"cf==='price.js'&&!g.check\", set g.stage=1 and g.commit=1 and return \"'Committed, and only the price fix went in, but you skipped the check. Press Restart activity, and before you commit look at what the staging area holds with '+C('git diff --staged')+'.'\". Add cases cd3-e and cd3-f to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-05",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: with server.log and debug.log ignored by name and committed with the reviewed config.js, the commit reply says \"the log rule is not in the same commit\", which is false; after the first by-name line the write reply says \"The log files still show as untracked\" although server.log is ignored.",
+      "fix": "In check() step 5: (1) replace the write branch's last return with \"var left=['server.log','debug.log'].filter(function(f){return !R.ignored(f);});return C(left[0])+(left.length>1?' and '+C(left[1])+' still show':' still shows')+' as untracked. Check the pattern with '+C('cat .gitignore')+'.';\"; (2) in the commit branch, before the \"log rule is not in the same commit\" return, add \"if(T['config.js']==='timeout = 30\\n'&&/server\\.log/.test(T['.gitignore']||'')&&/debug\\.log/.test(T['.gitignore']||'')){return 'The commit ignores both log files, but by name. One pattern with '+C('*')+' would also cover the next log file. Press Restart activity to use one pattern.';}\". Do not print the finished pattern.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-06",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed against Git 2.56 here: \"git commit -m Fix total now\" prints \"error: pathspec 'total' did not match any file(s) known to git\" and the same for 'now', exit 1. The kit instead says file-name commits are unavailable and tells a learner who has staged the file to stage it. Shared kit behaviour (also C2S-BS-01).",
+      "fix": "Kit fix in kit/git-engine.js G.commit, one change for every git page: at the top of the \"if(paths.length)\" branch, compute \"var unk=paths.filter(function(p){var q=p.replace(/^\\.\\//,'');return !(q in R.work)&&!(q in R.index);});\". If \"unk.length&&msg!==null\", print one line per unknown word, \"error: pathspec '<word>' did not match any file(s) known to git\" (Git 2.56 prints one such line per word; checked with \"git commit -m Fix total now\", exit 1), set \"ev.failed=true;ev.kind='pathspec';\" and \"ev.msg=function(C){return 'Git took only the first word after '+C('-m')+' as the message and read the rest as file names. Put the whole message in quotes: '+C('git commit -m \\\"'+[msg].concat(paths).join(' ')+'\\\"')+'.';};\", then return. Keep the existing \"git commit with file names is not available\" branch for words that are real files.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-07",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: the activity 2 note says \"plus ls, cat and echo\", while the kit's unknown-command message lists ls, cat, echo, pwd and cd, and pwd and cd run (F5).",
+      "fix": "Make the note under the terminal list the same shell commands as the kit's unknown-command message, which this terminal really runs: change its \"plus <code>ls</code>, <code>cat</code> and <code>echo</code>\" to \"plus <code>ls</code>, <code>cat</code>, <code>echo</code>, <code>pwd</code> and <code>cd</code>\". The kit message stays as it is.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-08",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: The cheat sheet and three-places table teach git log --oneline without a cited source, and the teaching's \"* matches any characters\" is broader than gitignore(5), \"An asterisk \"*\" matches anything except a slash\"; the cheat sheet already says \"in a name\".",
+      "fix": "Add \"Git reference: git-log\" (https://git-scm.com/docs/git-log) to the Sources list and to sources.json with its retrieval date. In activity 4's teaching, write \"In a pattern, <code>*</code> matches any characters in a name.\"",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-09",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: a pathspec error, git add with no path and a write to \"gitignore\" all end in \"Command run.\"; the kit's git diff <commit> line says \"Comparing commits\" although git diff HEAD compares the working copy with a commit. Low polish; the shared part is one kit change.",
+      "fix": "Kit fix, one change for every git page: in kit/git-engine.js topic() T.run, right after \"if(!msg){msg=ev.msg?ev.msg(C):'';}\", add \"if(!msg&&ev.failed){msg=/^(badopt|unsupported|notallowed)$/.test(ev.kind)?'That form is not available in this practice terminal, so nothing changed. Use a form from the reading or the Quick reference.':'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.';}\". A refused or unsupported command then never gets \"Command run.\"; successful commands with no page message keep it. Also in kit G.diff's revs branch, print \"git diff with a commit is not available in this practice terminal.\" And in check() steps 4 and 5 add first \"if(ev.kind==='write'&&ev.file==='gitignore'){return 'That made a new file named '+C('gitignore')+'. The rules file is '+C('.gitignore')+', with a leading dot: press Restart activity and write to that one.';}\".",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-08",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in the engine. The step 5 commit branch tests the committed .gitignore by its text (/\\*\\.log/ and /\\.env/). So echo \"*.log\" > .gitignore, git add .gitignore, git commit falls through to 'the log rule is not in the same commit', although the commit holds *.log. That is a false reason (E1/E3, high). One rewrite of the step 5 commit branch settles this finding, C2E-CD-09 (lost node_modules/ rule), C2S-CD-11 (lost newer edit) and C2S-CD-13 (*log tested by text). It is decided here once.",
+      "fix": "In check() step 5, keep the commit branch's two existing returns for the 'unreviewed edit' and 'A log file went into the commit'. Replace the lines after them with:\nvar Tg=T['.gitignore']||'',sv=R.work['.gitignore'];R.work['.gitignore']=Tg;var cov=R.ignored('server.log')&&R.ignored('debug.log')&&R.ignored('next.log');if(sv===undefined){delete R.work['.gitignore'];}else{R.work['.gitignore']=sv;}\nvar keeps=/node_modules\\//.test(Tg)&&/\\.env/.test(Tg),newer=R.work['config.js']==='timeout = 30\\nretries = 3\\n';\nif(T['config.js']==='timeout = 30\\n'&&cov&&keeps){if(!newer){return 'The reviewed '+C('config.js')+' and the log rule are committed, but your newer edit, '+C('retries = 3')+', is no longer in the working copy. Press Restart activity, and leave the working copy alone.';}g.logs=1;g.ship=1;return 'Shipped: the reviewed '+C('config.js')+' and the log rule are committed, and your newer edit is still in the working copy for later.';}\n(keep the existing by-name return here, unchanged)\nif(T['config.js']==='timeout = 30\\n'&&!keeps){return 'The commit holds a '+C('.gitignore')+' that lost earlier rules, because '+C('>')+' replaced the whole file. Press Restart activity and add the pattern with '+C('>>')+'.';}\nif(T['config.js']==='timeout = 30\\n'){return 'The reviewed '+C('config.js')+' is committed, but the commit has no rule that ignores every '+C('.log')+' file. Press Restart activity to commit them together.';}\nreturn '';\nAdd two E7 cases. echo \"*.log\" > .gitignore, then add and commit, must give the lost-rules reply with ship not ticked. echo \"*log\" >> .gitignore, then add and commit, must ship.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-09",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed. The step 5 write reply names only the .env rule, and the old success test never checked for node_modules/. So a learner who repairs only .env ships with node_modules/ lost, which activity 4 rejects. The commit side is fixed by the C2E-CD-08 rewrite, whose keeps test requires both node_modules/ and .env. Only the write reply changes here.",
+      "fix": "In check() step 5's write branch, replace \"if(!/\\.env/.test(gi5)){return C('>')+' replaced the whole file and dropped the '+C('.env')+' rule. Put it back with '+C('>>')+'.';}\" with:\nvar lost5=['node_modules/','.env'].filter(function(r){return gi5.indexOf(r)<0;});if(lost5.length){return C('>')+' replaced the whole file, so the '+lost5.map(function(r){return C(r);}).join(' and ')+' rule'+(lost5.length>1?'s are':' is')+' gone. Press Restart activity and add the pattern with '+C('>>')+'.';}",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-10",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in kit/git-engine.js exec(), the cd branch. Bare cd leaves to undefined and prints 'bash: cd: undefined: No such file or directory'. cd . builds '<cwd>/.' and cd .. builds /home/ana/projects. Neither is R.dir or an R.extraDirs key, so both print 'No such file or directory' for folders that exist. That is untrue output (contract §5) on a terminal whose note advertises cd (high). One kit fix covers commits, branches, undoing, stash, remotes, merge-conflicts, merge-vs-rebase and pull-requests. git-and-shell-review keeps its own cd handler (see its C2S-GR-05). This is a kit change (kit/git-engine.js). Every git page, and foundations-course-check, which builds on the same kit, must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix in kit/git-engine.js exec(), the 'if(cmd===\\'cd\\')' branch. Keep the 'too many arguments' line. Replace the 'var dest=...' line and the two lines after it with:\nvar raw=!to||to==='~'?'/home/ana':(to.charAt(0)==='/'?to:(to.charAt(0)==='~'?'/home/ana'+to.slice(1):R.cwd+'/'+to)),seg=[];raw.split('/').forEach(function(s){if(!s||s==='.'){return;}if(s==='..'){seg.pop();}else{seg.push(s);}});\nvar dest='/'+seg.join('/'),par=dest.replace(/\\/[^\\/]+$/,'')||'/',nm=dest.split('/').pop();\nif(dest===R.dir||R.extraDirs[dest]){R.cwd=dest;ev.ok=true;ev.kind='cd';return ev;}\nif(par===R.dir&&(nm in R.work)){o('e','bash: cd: '+to+': Not a directory');ev.kind='cd-fail';ev.failed=true;ev.msg=function(C){return C(to)+' is a file, not a folder; '+C('cat')+' shows what is in it.';};return ev;}\nvar absent=par===R.dir?(nm!=='.git'&&!keys(R.work).some(function(f){return f.indexOf(nm+'/')===0;})):(!!R.extraDirs[par]&&R.extraDirs[par].concat((R.hiddenDirs||{})[par]||[]).indexOf(nm)<0);\nif(absent){o('e','bash: cd: '+to+': No such file or directory');ev.kind='cd-fail';ev.failed=true;ev.msg=function(C){return 'There is no folder by that name here; '+C('ls')+' lists what is in this folder.';};return ev;}\no('w','Moving to '+dest+' is not available in this practice terminal.');ev.kind='cd-unmodelled';ev.failed=true;ev.msg=function(C){return 'That folder is outside what this practice terminal models, so you stayed in '+C(R.cwd)+'.';};return ev;\nResult:\n- cd . stays where it is and prints nothing.\n- cd .. and bare cd print an honest not-available line, or move where the page models that folder (as remotes does for ~ and ~/projects).\n- A missing name inside a modelled folder keeps bash's error and kind 'cd-fail', which the remotes page relies on.\nAdd cd ., cd .. and cd to each git page's E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-10",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in the engine. Step 2's commit reply ('That committed the changes, so there is nothing left to look at') and its status reply ('lists price.js and scratch.txt as changed in the working copy, not staged yet') are fixed text. After git add price.js and a commit, scratch.txt is still changed. After git commit -am, git status prints 'nothing to commit, working tree clean', yet the reply names both files and ticks the item. Untrue statements (high).",
+      "fix": "In check() step 2, replace the commit line and the status line with:\nif(ev.sub==='commit'&&ev.commit){var left=R.status().filter(function(s){return !s.untracked;}).map(function(s){return C(s.p);});return 'That committed '+ev.committedFiles.map(function(x){return C(x);}).join(' and ')+(left.length?', and '+left.join(' and ')+(left.length>1?' are':' is')+' still changed':'')+'. This task only looks: press Restart activity to get the changes back, then look without committing.';}\nif(ev.sub==='status'&&ev.ok){var S2=R.status().filter(function(s){return !s.untracked;}),un=S2.filter(function(s){return s.y!==' ';}).map(function(s){return C(s.p);}),st=S2.filter(function(s){return s.x!==' ';}).map(function(s){return C(s.p);});\n if(!un.length&&!st.length){return 'Nothing is changed now, because the changes were committed. Press Restart activity to get them back.';}\n g.status=1;return C('git status')+' lists '+(un.length?un.join(' and ')+' as changed but not staged':'')+(un.length&&st.length?', and ':'')+(st.length?st.join(' and ')+' as staged':'')+'.';}\nAdd cases n2-b and n2-c to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-11",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed. git restore config.js copies the staged, reviewed version over the working copy, so retries = 3 is gone. Yet the ship reply says 'your newer edit is still in the working copy', and a plain git diff after it says 'your newer edit is staged too'. Untrue success (high). The C2E-CD-08 commit-branch rewrite fixes the commit: its newer test withholds ship and gives the Restart reply. The C2S-CD-01 diff and restore replies fix the rest. No further change.",
+      "fix": "See C2E-CD-08, which requires the newer edit in the working copy before ship. See C2S-CD-01 for the plain git diff and git restore replies when retries = 3 is gone. Add case n5-c to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-12",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in kit G.commit. With -a and extra words, the simulator prints a pathspec error per word, while Git 2.56 prints one line: \"fatal: paths '<word> ...' with -a does not make sense\". The advice also rebuilds the command with -m only, which commits nothing when the change is unstaged. During a merge, Git instead prints 'fatal: cannot do a partial commit during a merge.' (C2S-MC-07). One kit change, decided here, covers this finding, C2S-BS-06, C2S-ST-05, C2S-RM-10 and C2S-MC-07. This is a kit change (kit/git-engine.js). Every git page, and foundations-course-check, which builds on the same kit, must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix in kit/git-engine.js G.commit, right after the 'if(bad){badopt(...)}' line:\nvar quote=function(C){return 'Git took only the first word after '+C('-m')+' as the message and read the rest as file names. Put the whole message in quotes: '+C('git commit '+(all?'-am':'-m')+' \"'+[msg].concat(paths).join(' ')+'\"')+'.';};\nif(paths.length&&all){o('e',\"fatal: paths '\"+paths[0]+\" ...' with -a does not make sense\");ev.failed=true;ev.kind='pathspec';if(msg!==null){ev.msg=quote;}return;}\nif(paths.length&&R.merge){o('e','fatal: cannot do a partial commit during a merge.');ev.failed=true;ev.kind='pathspec';if(msg!==null){ev.msg=quote;}return;}\nThen comes the unk test from C2S-CD-06, whose branch also sets ev.msg=quote.\nAdd E7 cases:\n- git commit -am <unquoted words> to commits (activity 4), branches (activity 5), stash (activity 4) and remotes (activity 5);\n- git commit -m <unquoted words> during the merge to merge-conflicts (activity 3).",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-13",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed. The write branch judges the rule by its effect (R.ignored) and accepts echo \"*log\" >> .gitignore. The commit branch tests the text /\\*\\.log/, so that commit gets 'the log rule is not in the same commit', a false reason. The C2E-CD-08 rewrite fixes it: it tests the committed .gitignore by effect, against server.log, debug.log and an unseen next.log. No further change.",
+      "fix": "See C2E-CD-08. Add case n5-e to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-14",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed. Once the rule is in place, git add .env prints Git's ignored-paths block, which ends 'hint: Use -f if you really want to add them.' The shared fallback then adds 'fix the command and run it again'. Together they point to git add -f, the one command that stages the secret. That is a wrong next step on the topic's core risk. A one-line kit fix in G.add serves every page. This is a kit change (kit/git-engine.js). Every git page, and foundations-course-check, which builds on the same kit, must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix in kit/git-engine.js G.add. In the 'if(ign.length){...}' line, after ev.failed=true, add:\nev.kind='ignored';ev.msg=function(C){var it=ign.length>1?'them':'it';return 'Git did not stage '+ign.map(function(x){return C(x);}).join(' and ')+', because a '+C('.gitignore')+' rule ignores '+it+'. That is the rule doing its job: leave '+it+' out, and do not force '+it+' in with '+C('-f')+'.';};\nSteps 4 and 5 of this page return '' for these events, so the message shows. Add cases n4-g and n5-i to the E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-15",
+      "decision": "accept",
+      "rationale": "Round r3 reconciliation: Confirmed in kit/git-engine.js G.commit (pinned page embeds it): a commit with extra words that are all tracked or staged files falls to the 'pathcommit' branch, whose fixed reply is 'Stage the file with git add first, then commit with git commit -m \"Your message\"'. In activity 4, after git add . has staged .env (the page has just said to take it out with git restore --staged .env), git commit -m Ignore .env is told to stage the file, .env, and commit. Real Git 2.56 (checked here in a throwaway repo) commits .env with the message 'Ignore', so the reply's next step walks the learner into the activity's core misconception, a secret in history; the page catches that commit only afterwards. The terminal line itself is honest. Low in impact because it needs two slips, but it is a wrong next step that leads into the core misconception, so it goes before the PR; it costs nothing extra because it shares K1 with C2S-GR-06. Shared cause K1: kit/git-engine.js G.commit file-name handling (the quote helper on the '-a' and merge branches, and the 'pathcommit' reply). C2S-GR-06, C2S-PR-07 and C2S-CD-15 are fixed by one kit change; every page built on the kit (the nine git-foundations pages and foundations-course-check) must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix K1 in kit/git-engine.js G.commit. (a) Before the '-a' and 'R.merge' refusals, compute tracked=paths.filter(p=>{var q=p.replace(/^\\.\\//,'');return q in R.index||q in H0;}) (move the H0 line above them). Keep both fatal lines exactly as now. Use ev.msg=quote only when msg!==null and some extra word is not a tracked file. When every extra word is a tracked file, set ev.kind='pathcommit' and ev.msg=function(C){return 'Git read '+paths.map(C).join(' and ')+' as file names, and with '+C(all?'-a':'a merge in progress')+' it refuses file names, so nothing changed. If they were meant as part of the message, put the whole message in quotes; if not, leave them out. '+C('git status')+' shows what the commit would hold.';}. (b) Replace the plain 'pathcommit' reply ('Stage the file with git add first, then commit with git commit -m \"Your message\"') with: 'Committing named files is not available in this practice terminal, so nothing changed. If those words belong to the message, put the whole message in quotes; if you meant files, leave the names out: '+C('git commit -m \"Your message\"')+' commits what is staged, and '+C('git status')+' shows what that is.'. Page checks that branch on 'pathcommit' (git-and-shell-review step 3) then take over for the -a form too. Page add-on in specs/commits-diffs-and-gitignore.engine.js check() step 4, before the generic replies: if(ev.kind==='pathcommit'&&('.env' in R.index)){return C('.env')+' is staged, so any commit now would put the secret in history. Take it out with '+C('git restore --staged .env')+' first.';} Add old case n4-i (git add .; git commit -m Ignore .env) and n3-i (git add price.js; git commit -m Fix price.js) to e7/commits-diffs-and-gitignore.json.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-12",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed in kit/attempt-rule.cjs: in an activity with no Check button, FAIL[n] rises on every non-empty run where goalsDone does not rise and TOPIC.run returns no {progress:true}. This page's run hook sets progress for no look and no needed step, so successful looks and needed steps count as failed checks. The note text is true where it appears (Continue enables, the task stays open with no credit, nothing is revealed), but the R4 checks 'a correct route never shows the note' and, where quoted, 'one failed check keeps Continue locked' fail. A learner notices this, but no statement is untrue and no wrong technique is taught, so it is medium, and per the no-further-loop rule it is a known issue. Rerun headless on the pinned bytes: activity 4 'echo \".env\" >> .gitignore ; git status ; git add .gitignore' shows the note on git add's 'Command run.' before git commit -m \"Ignore .env\" completes. Duplicate of C2S-CD-16, which has the same cause and fix.",
+      "fix": "Follow-up, one kit change for all git pages: in kit/attempt-rule.cjs, count a terminal run as a failed check only when it is a real miss. That means the kit event failed, was refused or is not available (unknown command), or the page reply is corrective (add a TOPIC.run flag such as {fail:true} on mistake or Restart replies, or have runs default to progress unless the page flags them). Successful read-only looks never count: git status, log, diff, branch, stash list, remote -v, ls, cat, pwd and cd. Successful needed steps never count either: git add of the task file, git branch or git switch onto the task branch, git fetch. Rebuild every kit page. Add each quoted route to the topic's e7 file as a pass case that must show no [data-pep-unlocked] before completion. Extend ar-probe check (A) with the solve path plus an inserted git status, and with exactly one slip, where the note must not appear.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-16",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed in kit/attempt-rule.cjs: in an activity with no Check button, FAIL[n] rises on every non-empty run where goalsDone does not rise and TOPIC.run returns no {progress:true}. This page's run hook sets progress for no look and no needed step, so successful looks and needed steps count as failed checks. The note text is true where it appears (Continue enables, the task stays open with no credit, nothing is revealed), but the R4 checks 'a correct route never shows the note' and, where quoted, 'one failed check keeps Continue locked' fail. A learner notices this, but no statement is untrue and no wrong technique is taught, so it is medium, and per the no-further-loop rule it is a known issue. Same activity 4 rerun as C2E-CD-12: the page's own hint route shows the note before it completes. Merged with C2E-CD-12.",
+      "fix": "See C2E-CD-12 (shared kit fix).",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2S-CD-17",
+      "decision": "escalate",
+      "rationale": "Round r4 reconciliation: Confirmed in kit/git-engine.js G.commit: a path word counts as tracked only when its name is a key of R.index or of HEAD's tree, so '.' is never tracked. With -m it goes to the unk branch and prints the invented \"error: pathspec '.' did not match any file(s) known to git\" plus the quote advice. With -a it prints Git's real fatal line, but refuse() takes the quote advice because allTracked is false. The advice presumes an unquoted message, and following it moves the dot into the message. Git 2.56.0.windows.4 oracle (my own run): with tax.js modified and debug.txt staged, git commit -m \"Fix tax\" . exits 0 with '2 files changed' (debug.txt created), and git commit -am \"Fix tax\" . prints \"fatal: paths '. ...' with -a does not make sense\" (exit 128). Headless reruns on the pinned bytes. In activity 4, 'echo \".env\" >> .gitignore ; git commit -m \"Ignore .env\" .' prints the invented error. Following the advice, git commit -m \"Ignore .env .\" gets \"Nothing is staged\". Real Git commits .gitignore there, so a correct route is rejected (★ E7). In activity 3, 'git add price.js ; git commit -m \"Fix total\" .' prints the same error and quote advice. Real Git would also commit scratch.txt there, and that misconception goes uncaught. High, escalated. This is the reference finding for the shared cause.",
+      "fix": "Follow-up, one kit change: in G.commit, count a path word as tracked when, after removing a leading ./, it is '.', a directory prefix, or a glob that matches at least one path in R.index or HEAD's tree. Then the plain form prints the honest 'git commit with file names is not available in this practice terminal.' line with the kit or page file-name reply, and the -a and merge forms get the pathcommit reply. Never print a pathspec error for a word that matches. Add the quoted '.' inputs to each topic's e7 file, rebuild every kit page and rerun every git E7 file. Page follow-up: in activities 3 and 5, a '.' commit that would take scratch.txt or the newer config.js gets the page's existing misconception reply.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    },
+    {
+      "findingId": "C2E-CD-11",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed by a headless rerun on the pinned bytes, activity 3: git add price.js, then git commit -am \"Fix price\" price.js. The kit reply ends 'if not, leave it out. git status shows what the commit would hold.' git status then says 'the next commit holds the price fix alone', and git commit -am \"Fix price\" commits price.js and scratch.txt, which the page catches ('press Restart activity'). Every statement is true for its input: Git does refuse file names with -a, and git status describes a plain commit. The page also catches the misconception. The kit's next step, though, keeps -a and walks the learner into it, so the failure is noticeable: medium, known issue.",
+      "fix": "Follow-up in the kit G.commit pathcommit reply for -a: add '-a also stages every changed tracked file; to commit only what is staged, drop -a: git commit -m \"message\".' In this page's step 3 git status reply, say 'a plain git commit -m now holds the price fix alone'. Add the activity 3 and 5 routes with the follow-up -am commit to e7/commits-diffs-and-gitignore.json.",
+      "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html"
+    }
+  ]
+}
