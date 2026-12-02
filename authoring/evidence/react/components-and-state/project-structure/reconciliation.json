@@ -1,81 +1,8 @@
 {
   "schemaVersion": 1,
-  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
-  "decidedBy": "c2-react-cas-reconciler (independent non-author reconciliation subagent, read-only)",
+  "author": "react new-flow author (page author; did not decide)",
+  "decidedBy": "react new-flow non-author reconciler (independent subagent)",
   "reviewedPath": "react/components-and-state/project-structure/artifact.html",
-  "reviewedSha256": "aed7580574de92589fde189a84bb0fddba20b4091340ebb5ac98886244409ca9",
-  "decisions": [
-    {
-      "findingId": "C2E-CAS-struct-01",
-      "decision": "accept",
-      "rationale": "Verified with rvariants.mjs and recon/project-structure.recon-cases.json: the Activity 3 check keys imports by their literal local name, so three correct forms get a failure with a false reason (before: \"default imported under another local name, JSX tag renamed\" and \"default as Header inside braces\" fail with \"App needs an import that brings in Header.\"; \"named import renamed with as\" fails with \"App needs an import that brings in Nav.\"). The page itself teaches \"A default import can use any local name\". Merged fix for C2E-CAS-struct-01 and C2S-CAS-project-structure-03 (same lines of check code), which also makes the rename-with-as form named in C2S-CAS-project-structure-02 pass. Fix in PEP_ACTIVITIES[2].evaluate: replace the block from \"const found = {};\" through \"const h = found.Header, n = found.Nav;\" with a parser that records, for each import line, one entry per binding: { imported, local, braces, path, line }, where a binding without braces is imported 'default' with braces false, and each comma-separated item inside braces is split on /\\s+as\\s+/ into imported and local (local defaults to imported) with braces = imported !== 'default'. Then set appCode = code.slice(app), usedAsTag = name => /^[A-Za-z_$][\\w$]*$/.test(name) && new RegExp('<' + name + '\\\\b').test(appCode) (the identifier test stops a namespace import such as * as H from building an invalid regular expression), h = the entry whose local is 'Header', else the entry with imported 'default' whose local is used as a tag, and n = the entry whose imported is 'Nav', else the entry whose local is 'Nav'. The rest of the check (the h.braces, n.braces and path tests and their messages) is unchanged. After the change on a patched copy: five correct variants pass (default without braces plus named in braces with ./Header.jsx; one combined import line with \"./Header\" in double quotes; default imported as SiteHeader and used as that tag; default as Header inside braces; Nav renamed with as); the core misconceptions (braces on the default import; no braces on the named import) fail with their current messages; the bare 'Header.jsx' path fails; a default renamed while the JSX still uses Header still fails; a namespace import fails with the ordinary missing-import message, not a raw regular-expression error; the qa-paths.json fill value keeps its non-passing verdict.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-project-structure-03",
-      "decision": "accept",
-      "rationale": "Verified with rvariants.mjs and recon/project-structure.recon-cases.json: the Activity 3 check keys imports by their literal local name, so three correct forms get a failure with a false reason (before: \"default imported under another local name, JSX tag renamed\" and \"default as Header inside braces\" fail with \"App needs an import that brings in Header.\"; \"named import renamed with as\" fails with \"App needs an import that brings in Nav.\"). The page itself teaches \"A default import can use any local name\". Merged fix for C2E-CAS-struct-01 and C2S-CAS-project-structure-03 (same lines of check code), which also makes the rename-with-as form named in C2S-CAS-project-structure-02 pass. Fix in PEP_ACTIVITIES[2].evaluate: replace the block from \"const found = {};\" through \"const h = found.Header, n = found.Nav;\" with a parser that records, for each import line, one entry per binding: { imported, local, braces, path, line }, where a binding without braces is imported 'default' with braces false, and each comma-separated item inside braces is split on /\\s+as\\s+/ into imported and local (local defaults to imported) with braces = imported !== 'default'. Then set appCode = code.slice(app), usedAsTag = name => /^[A-Za-z_$][\\w$]*$/.test(name) && new RegExp('<' + name + '\\\\b').test(appCode) (the identifier test stops a namespace import such as * as H from building an invalid regular expression), h = the entry whose local is 'Header', else the entry with imported 'default' whose local is used as a tag, and n = the entry whose imported is 'Nav', else the entry whose local is 'Nav'. The rest of the check (the h.braces, n.braces and path tests and their messages) is unchanged. After the change on a patched copy: five correct variants pass (default without braces plus named in braces with ./Header.jsx; one combined import line with \"./Header\" in double quotes; default imported as SiteHeader and used as that tag; default as Header inside braces; Nav renamed with as); the core misconceptions (braces on the default import; no braces on the named import) fail with their current messages; the bare 'Header.jsx' path fails; a default renamed while the JSX still uses Header still fails; a namespace import fails with the ordinary missing-import message, not a raw regular-expression error; the qa-paths.json fill value keeps its non-passing verdict.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-02",
-      "decision": "accept",
-      "rationale": "Verified: row 1 is also Activity 1's own heading and says the import is \"mismatched\", which rules out the two \"it works\" options before the learner predicts; row 5 names the diagnosis (\"not exported\") that Activity 5 asks for. Fix (row title and h2 both carry each title; element ids unchanged): replace \"Guess what a mismatched import does\" with \"Guess what happens after moving Header\" (2 occurrences) and \"Fix a component that was not exported\" with \"Fix a build that broke after a file move\" (2 occurrences); update the spec titles to match. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 989 to 1007 words, P50 8.38 to 8.47, interaction counts unchanged, so the modeled worst path moves from 11.46 to about 11.55, under the 12 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-03",
-      "decision": "accept",
-      "rationale": "Verified: no activity practises or checks creating a project; the create command appears once in teaching and the Activity 4 terminal accepts only dev and build. The frozen GIFT o1 item asks about the entry chain, not the command. Fix (narrow the objective to what Activity 2 checks; this also removes the undefined word \"Scaffold\", closing C2E-CAS-struct-07): replace o1 \"Scaffold a React project with Vite and state the role of index.html, src/main.jsx, src/App.jsx and package.json\" with \"State the role of index.html, src/main.jsx, src/App.jsx and package.json in a starter React project created with Vite\" in the page objectives, topic.json objectives[0].text (id o1 unchanged) and artifact.md. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 989 to 1007 words, P50 8.38 to 8.47, interaction counts unchanged, so the modeled worst path moves from 11.46 to about 11.55, under the 12 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-04",
-      "decision": "accept",
-      "rationale": "Verified: the first Activity 4 check \"You ran both commands and read what each produced.\" restates steps 1 and 2. Fix: replace \"<li>You ran both commands and read what each produced.</li>\" with \"<li>You can say which command leaves files in <code>dist/</code>.</li>\". The teaching already states that build writes to dist/, so this does not disclose more than the reading column. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 989 to 1007 words, P50 8.38 to 8.47, interaction counts unchanged, so the modeled worst path moves from 11.46 to about 11.55, under the 12 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-05",
-      "decision": "accept",
-      "rationale": "Verified: the check \"Both imports point at ./Header.jsx.\" spells out the exact string that fixes the starter's second import and shows first on narrow screens (G5). Fix: replace \"<li>Both imports point at <code>./Header.jsx</code>.</li>\" with \"<li>Both imports point at your own Header file.</li>\". The teaching's \"Use ./ for your own files\" stays as the taught rule.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-06",
-      "decision": "reject-with-evidence",
-      "rationale": "C1 (c2-sweep-checklist) requires the reading column to show one complete worked example of exactly the thing the task asks for, and here that thing is one default and one named import from the same file. The critic confirms the example does not complete the editor: the learner still has to read the export lines to decide which of Header and Nav is the default, and fix the starter's bare path, which the example does not show going wrong. Moving the named export to another file would make the example differ from the task's real shape (both exports in one file) without adding a reasoning step. No change.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-struct-07",
-      "decision": "accept",
-      "rationale": "Verified: o1 uses \"Scaffold\", which the page never defines (it says \"creates a starter React project\"). Fixed by the o1 rewrite given in C2E-CAS-struct-03 (one change), which uses the page's own words \"starter React project created with Vite\".",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-project-structure-01",
-      "decision": "accept",
-      "rationale": "Verified against vite.dev Dependency Pre-Bundling (file system cache in node_modules/.vite): the dev server does write files, so \"writes no files\" is false; the terminal line, noscript text and cheat sheet are already accurate. Fix in the Activity 4 teaching (and artifact.md): replace \"it serves your source live and writes no files.\" with \"it serves your source live and writes nothing to <code>dist/</code>.\". Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 989 to 1007 words, P50 8.38 to 8.47, interaction counts unchanged, so the modeled worst path moves from 11.46 to about 11.55, under the 12 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-project-structure-02",
-      "decision": "accept",
-      "rationale": "Verified against MDN import (import { export1 as alias1 }) and the topic's own GIFT (\"unless you rename it with as\"): \"A named import must use the exported name.\" overstates the rule. Fix in the Activity 3 teaching (and artifact.md): replace \"A named import must use the exported name.\" with \"A named import uses the exported name in the braces, or renames it with <code>as</code>.\". The check change under C2E-CAS-struct-01 makes the renamed form pass, so teaching and check agree. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 989 to 1007 words, P50 8.38 to 8.47, interaction counts unchanged, so the modeled worst path moves from 11.46 to about 11.55, under the 12 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-project-structure-04",
-      "decision": "accept",
-      "rationale": "Verified: the Sources list says \"registry.npmjs.org/vite/latest: version 8.3.4\" while the registry's latest on 30 November is 8.4.0 per the critic's fetch, and sources.json records 2026-11-08. Covered by the planned 2026-11-30 re-fetch of sources.json bound to the final bytes, which makes the date line true. Fix: at that re-fetch, set the vite registry label in sources.json sectionsUsed, the page's Sources list and artifact.md to the version actually fetched (8.4.0 at the critic's fetch). No page claim depends on the patch version.",
-      "file": "react/components-and-state/project-structure/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-project-structure-L1-01",
-      "decision": "accept",
-      "file": "authoring/evidence/react/components-and-state/project-structure/sources.json",
-      "rationale": "Loop 1 recheck finding, decided by c2-react-cas-reconciler on the bytes with sha256 efb385871e38…: Verified on commit 61599eb3: sources.json records the registry.npmjs.org/vite/latest fetch at 2026-11-30T20:33:20.841Z with sha256 464efe077634..., which equals the critic's 30 November hash of the 8.4.0 body, and the page's Sources list reads \"version 8.4.0 (npm registry metadata)\", but sectionsUsed still says \"version 8.3.4 (npm registry metadata)\". Fix (evidence JSON only; the page is unchanged): in authoring/evidence/react/components-and-state/project-structure/sources.json, for the source with url https://registry.npmjs.org/vite/latest, replace the sectionsUsed entry \"version 8.3.4 (npm registry metadata)\" with \"version 8.4.0 (npm registry metadata)\". Leave url, checkedAt and sha256 as they are, then regenerate the module lock."
-    }
-  ]
+  "reviewedSha256": "8f71e72d6d3ee0087eb1938b7246a77c78311455db370b68eca5728408d8fdee",
+  "decisions": []
 }
