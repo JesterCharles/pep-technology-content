@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-m3-b1 (fresh agent, round nf), reviewed commit 43110cf9; verdict changes-needed; checklist A1, D5, D7, E8, F5, G3",
+  "reviewedPath": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+  "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+  "artifactHashes": {
+    "artifact.html": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+    "artifact.md": "82ea2920e671866a43e8116bdc5fff3cf92965420e2d415d448e85125732faa7"
+  },
+  "findings": [
+    {
+      "id": "nf3-edu-crv-01",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "selector": "#out-4"
+      },
+      "claim": "The practice Output never shows the toMap exception message, yet Activity 4's teaching says 'the message names the key and both values', the hint's first clue is 'The exception in Output: the key and the two values it names', and the guess feedback repeats it. A stuck learner opens the hint and finds nothing to read; the page also contradicts its own Output. Evidence: Playwright, starter Run: Output is 'Exception in thread \"main\" java.lang.IllegalStateException' then 'Thrown at line 17 of Longest.java. Java also prints a stack trace here.', with no 'Duplicate key Ana (attempted merging values 30 and 20)'. Cause: page-build/engine.js line 221 prints r.threw.jmsg, but pepjava.js line 2395 returns the message as threw.message (jmsg exists only on the JavaThrow object); pepjava.js line 1508 builds the right text and IllegalStateException is in the EXACT set. The same engine line is in the lambdas-and-streams page-build, so it is shared.",
+      "evidence": [],
+      "recommendation": "In engine.js print r.threw.message (or have pepjava return jmsg) so the Output reads 'java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)', as JDK 25 prints; re-run the E7 cases and check the other pages that share this engine.",
+      "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9"
+    },
+    {
+      "id": "nf3-edu-crv-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/src/collections-and-streams-review-scenarios.build.mjs",
+        "line": 13
+      },
+      "claim": "Activity 2 and 3 feedback names options by letter ('Correct answer: Option C', 'Why each other option is wrong: Option A: ...', 'Output D (your answer)'), but the option rows show no letters: the names live only in a data-name attribute. In the two-column grid at desktop width the learner must guess which row is A, B, C or D to read why a distractor fails, which weakens the E8 explanation. The names are also set in code font although they are not code. Evidence: DOM: <label class=\"opt\" data-name=\"Option A\"> with no visible name; engine.js optHtml() returns '<code>'+data-name+'</code>' for feedback. Screenshot at 1280 px shows unlabelled rows in a 2x2 grid. The lambdas-and-streams pages give no name, so their feedback quotes each option's own text.",
+      "evidence": [],
+      "recommendation": "Show each name visibly at the start of its option row (plain text, not code), or drop the name fields so feedback quotes the option content as the sibling pages do; for Activity 3 visible labels ('Output A'...) are the better choice because the outputs are multi-line.",
+      "reviewedSha256": "da8c91381976ebdd5f09785476dcebc35bbd28a37d30e29b1d1ebf7064d7017c"
+    },
+    {
+      "id": "nf3-edu-crv-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "selector": "#task-3 > pre.ex"
+      },
+      "claim": "Activity 3's 25-line program sits inside the workspace task under the lead line, while its data table and teaching are in the reading column. DESIGN.md and checklist G3 put sample code the task depends on in the reading column, with its data, and keep the task to its lead line, checklist, hint and controls. Here the learner reads the rows on the left and the program on the right, and the program pushes the options below the fold. Evidence: DESIGN.md 'Your task leads the workspace': 'worked examples and sample code are teaching and belong in the reading column'; c2-sweep-checklist G3. Body source lines 109-133 place the pre inside #task-3. Of the re-authored lambdas-and-streams and collections-in-depth pages, only three short (5-8 line) samples sit in a task; this one is 25 lines.",
+      "evidence": [],
+      "recommendation": "Move the program into Activity 3's data-pep-teaching block after the rows table and the groupingBy sentence, and keep the task as the lead line, checklist, hint and options. This also puts the program into artifact.md (see nf3-edu-crv-05).",
+      "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9"
+    },
+    {
+      "id": "nf3-edu-crv-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "selector": "#cf-3 label pre"
+      },
+      "claim": "At desktop width the Activity 3 output options sit in a two-column grid and each output's first line is clipped (for example '{low=[Ana, Cy, Ben], high=[Ben, A' and '{high=[Ben, Ana], low=[Ana, Cy, E'), so the learner compares maps whose endings are hidden behind a small scroller inside a radio label. Evidence: Playwright at 1280x900: first option pre scrollWidth 273 > clientWidth 232, overflow-x auto, not focusable (tabIndex -1). Screenshot shows all four first lines cut off. At 390 px the single-column layout shows them whole.",
+      "evidence": [],
+      "recommendation": "Lay Activity 3's options out in one column at every width (or let the option pre wrap at ', '), so each full output is visible without scrolling.",
+      "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9"
+    },
+    {
+      "id": "nf3-edu-crv-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.md",
+        "line": 67
+      },
+      "claim": "The Markdown companion is not a usable text alternative for this page. It leaves out the context paragraph, the three-needs table, Activity 3's program (so the Activity 3 static alternative cannot be answered: it lists four outputs for code the file never shows) and the On the job card. Under '## Cheat sheet' it prints the three hints, and the real cheat sheet is flattened into one run-on paragraph that starts 'Quick reference Close Cheat sheet ...'. Evidence: html-artifact-contract.md §12: artifact.md carries 'title, objectives, teaching text, model description, recap, cheat sheet and sources' and each interaction's static alternative. grep finds no 'This last page', 'byLevel', 'Undo the most recent' or 'Dashboards' in artifact.md. Lines 67-75 show the misplaced hints and the flattened table. The re-authored grouping-with-streams-and-optional artifact.md has the same flattened 'Quick reference Close' line, so part of this comes from the shared exporter.",
+      "evidence": [],
+      "recommendation": "Page side: move the Activity 3 program into teaching (nf3-edu-crv-03) or add it to that fieldset's data-static-alt, and add the three needs to Activity 2's alternative, which it already summarises. Exporter side (tooling branch): export data-pep-context and the On the job card, render the cheat-sheet table as a Markdown table under its heading, and put hints under their own heading. Then regenerate artifact.md.",
+      "reviewedSha256": "82ea2920e671866a43e8116bdc5fff3cf92965420e2d415d448e85125732faa7"
+    },
+    {
+      "id": "nf3-edu-crv-06",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "selector": "[data-pep-fit-work]"
+      },
+      "claim": "The At work row frames the bug around a claimed time: 'a repeated key in live data is a classic first-week bug'. A1 and the contract require framing around the work itself, never around a claimed time. Evidence: c2-sweep-checklist A1: 'never around a claimed time such as \"in your first week as a junior developer\"'. The same text is in topic.json career.atWork.",
+      "evidence": [],
+      "recommendation": "Reword in both places, for example: '... and a repeated key in live data is one of the first collector bugs you meet when a report runs on real rows.' or '... a repeated key in live data is a common cause of a report that suddenly fails.'",
+      "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9"
+    },
+    {
+      "id": "nf3-edu-crv-07",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/engine.js",
+        "line": 217
+      },
+      "claim": "When the editor meets an unsupported construct, the message says 'Rewrite it the way the examples on the left do', but Activity 4's reading column has no code examples, only the inline Collectors.toMap(key, value). Evidence: Playwright: merge BinaryOperator.maxBy(Comparator.naturalOrder()) gives 'Not run: the practice editor cannot run line 20 (see Problems). Rewrite it the way the examples on the left do.'",
+      "evidence": [],
+      "recommendation": "Set this editor's limitTip, for example 'Write the merge as a lambda or a method reference that takes two values and returns one.'",
+      "reviewedSha256": "b46074468def2b656581a88ed334ed8a77b252abd9a2062bd38e66d86c00587d"
+    },
+    {
+      "id": "nf3-edu-crv-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/src/collections-and-streams-review-scenarios.build.mjs",
+        "line": 9
+      },
+      "claim": "The guess's correct option, 'It throws IllegalStateException', is the longest of the four options and the only one with a code term, so a test-wise learner can pick it without recalling the rule. Evidence: Text lengths: first 26, last 25, sum 24, throws 31. Checklist D7: the correct option is not the longest.",
+      "evidence": [],
+      "recommendation": "Balance the options, for example 'It keeps Ana's first value (30)', 'It keeps Ana's last value (20)', 'It adds them: Ana gets 50', 'It throws an exception'.",
+      "reviewedSha256": "da8c91381976ebdd5f09785476dcebc35bbd28a37d30e29b1d1ebf7064d7017c"
+    },
+    {
+      "id": "nf3-edu-crv-09",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "selector": "[data-pep-cheat-sheet] tbody tr:nth-child(4) td:last-child"
+      },
+      "claim": "The cheat sheet example 'new TreeMap<>(totals)' is the exact shape of Activity 4's second step, written as a bare expression rather than as an assignment to a name the task does not use. Evidence: DESIGN.md Quick reference: 'Write an example that could itself be a task's answer as an assignment to a name the task does not use'.",
+      "evidence": [],
+      "recommendation": "Write it as 'var byCity = new TreeMap<>(totals);' (or 'Map<String, Integer> byCity = new TreeMap<>(totals);').",
+      "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9"
+    },
+    {
+      "id": "nf3-edu-crv-10",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/engine.js",
+        "line": 156
+      },
+      "claim": "After completing Activity 4 with Activities 2 and 3 settled but not passed, the message reads 'Activity 2 and 3 are still to do'. Evidence: Playwright wrong-twice route on Activities 2 and 3, then a passing Activity 4 run.",
+      "evidence": [],
+      "recommendation": "Use 'Activities 2 and 3 are still to do' when more than one activity is listed.",
+      "reviewedSha256": "b46074468def2b656581a88ed334ed8a77b252abd9a2062bd38e66d86c00587d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/course-review/collections-and-streams-review-scenarios/critic-education.json",
+    "items": [
+      {
+        "findingId": "education-1",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Activity 3's reading column teaches the three-argument groupingBy before the code (a map factory that supplies the empty map, usually a constructor reference like TreeMap::new, tied to ArrayList::new), and module.json states this one small API extension honestly."
+      },
+      {
+        "findingId": "education-2",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "The recap now closes Activity 4 and appears only on completion; the Quick reference cheat sheet uses generic forms with an unrelated Order domain. No option text, Ticket:: identifier set or keyed result appears outside its own activity (Activity 4's target output and checklist are its own)."
+      },
+      {
+        "findingId": "education-3",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Moot in its old form: main's Activity 3 choice is now the Activity 4 editor, and its one hint asks which of the two values to keep without listing outcomes. Its first clue points at a message the Output does not show, raised separately as nf3-edu-crv-01."
+      },
+      {
+        "findingId": "education-4",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Each activity now has one hint covering one reasoning chain, which DESIGN.md allows ('Use one hint when one reasoning step is enough'); the old 'rather than arrival order or no promised order' contrast is gone."
+      },
+      {
+        "findingId": "education-5",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Activity 2 keeps the lookup-cost trap (frequent id checks, linear ArrayDeque.contains versus a companion HashSet), a decision no topic check poses; Activity 4 now makes the learner write the max merge rather than recognise it (note: the incoming grouping-with-streams-and-optional re-author lists Math::max in a merge table, so Activity 2 carries the new transfer)."
+      },
+      {
+        "findingId": "education-6",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "artifact.md now exists beside artifact.html and topic.json's 'present' is true; its content gaps are a new finding (nf3-edu-crv-05)."
+      },
+      {
+        "findingId": "education-7",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Moot: the counting() option is gone; the Integer::sum misconception now runs in the editor and its message ('Ana 50 and Ben 35: the merge adds the two tickets') matches a real run."
+      },
+      {
+        "findingId": "education-8",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "o1 reads 'Choose the stack, queue, set and map implementations whose ordering and cost guarantees fit a described feature' identically in topic.json, the HTML objectives and artifact.md, matching the choice-only check."
+      },
+      {
+        "findingId": "education-9",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "The On the job 'Use it when' row describes the bounded real situation (one running app's working state, already loaded, where the order or per-key rule is part of the feature) without mapping needs to guarantees; decision and database boundary kept."
+      },
+      {
+        "findingId": "education-10",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "o3 reads '...and write the merge function that produces the intended per-key result' identically in topic.json, the HTML and artifact.md; policy-neutral and matches the editor."
+      }
+    ]
+  }
+}

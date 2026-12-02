@@ -7,9 +7,10 @@
 <meta name="pep:module" content="linux-foundations">
 <meta name="pep:topic" content="Environment variables and keeping secrets out of code">
 <meta name="pep:topic-id" content="environment-variables-and-secrets">
-<meta name="pep:budget-minutes" content="6">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/sources.json">
 <title>Environment variables and keeping secrets out of code · Linux Foundations</title>
+<script>document.documentElement.classList.add('pep-js');</script>
 <style>
 :root {
   color-scheme: light dark;
@@ -75,86 +76,178 @@ img, svg { max-width: 100%; height: auto; }
 button, input, select, textarea, summary { font: inherit; }
 a { color: var(--pep-accent-text); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
-code, kbd, samp { font-family: var(--pep-font-mono); font-size: 0.875em; }
-code, kbd, samp { font-size: max(12px, 0.875em); }
+code, kbd, samp { font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
 :not(pre) > code { padding: 1px 6px; border-radius: var(--pep-radius-sm); background: var(--pep-control); color: var(--pep-text-strong); overflow-wrap: anywhere; }
 :focus-visible, button:focus, a:focus, summary:focus { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 ::selection { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-html:not(.is-enhanced) .pep-js-only { display: none; }
+html:not(.pep-js) .pep-js-only { display: none !important; }
 .pep-main { max-width: 1200px; margin: 0 auto; padding: 24px; min-width: 0; }
 .nojs { max-width: 1200px; margin: 16px auto 0; padding: 12px 16px; border: 1px solid var(--pep-warning); border-radius: var(--pep-radius-md); background: var(--pep-warning-soft); color: var(--pep-text-strong); }
+.nojs p { margin: 0; }
 
-/* Topic bar, objectives, timeline */
-.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 16px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+/* Topic bar */
+.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 24px; border: 1px solid var(--pep-accent); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
 .pep-topicbar h1 { flex: 1 1 240px; min-width: 0; }
-.pep-topicbar__meta { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
-.pep-topicbar__progress { color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pep-progress { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.pep-progress > span { height: 6px; border-radius: var(--pep-radius-pill); background: var(--pep-control); border: 1px solid var(--pep-line-strong); }
-.pep-progress > span.is-done, .pep-progress > span.is-current { background: var(--pep-accent); border-color: var(--pep-accent); }
-.pep-progress > span.is-settled { background: var(--pep-warning-soft); border: 1px dashed var(--pep-warning); }
-.pep-objectives { break-inside: avoid; min-width: 0; }
-.pep-objectives > summary { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; cursor: pointer; color: var(--pep-accent-text); font-weight: 600; }
-.pep-objectives > div { width: min(360px, 100%); padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
-.pep-objectives ul { margin: 0; }
-.pep-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
-.pep-step { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 6px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
-.pep-step[aria-current="step"] { background: var(--pep-accent-soft); border-color: var(--pep-accent); color: var(--pep-text-strong); }
-.pep-step[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-topicbar__progress { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; }
+.pep-progress { order: -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; width: 100%; min-width: 120px; max-width: 220px; }
+.pep-progress > .seg { height: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-pill); background: var(--pep-page); }
+.pep-progress > .seg.is-current { border-color: var(--pep-accent); }
+.pep-progress > .seg.is-done { border-color: var(--pep-accent); background: var(--pep-accent); }
+.pep-progress > .seg.is-settled { border-color: var(--pep-warning); background: var(--pep-warning); }
+.pep-topicbar__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+/* One compact header row: title, then the progress ovals stacked above the activity text, then Topic objectives. It wraps on phones. */
+.pep-topicbar h1 { flex: 1 1 240px; }
+@media (min-width: 640px) { .pep-topicbar { flex-wrap: nowrap; } }
+@media (max-width: 639px) { .pep-topicbar h1 { flex-basis: 100%; } .pep-topicbar__actions { flex: 1 1 100%; } }
+.pep-objectives { position: relative; min-width: 0; max-width: 100%; break-inside: avoid; }
+.pep-objectives > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; cursor: pointer; list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives > summary::after { content: "\25BE"; font-size: 13px; }
+.pep-objectives[open] > summary::after { content: "\25B4"; }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > div { width: min(360px, 100%); margin-top: 8px; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+.pep-objectives ul { margin: 0; padding-left: 20px; }
+.pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
 
-/* Buttons */
-.pep-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; border: 1px solid var(--pep-line-strong); background: var(--pep-control); color: var(--pep-text-strong); transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
-.pep-btn--primary { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
-.pep-btn--primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent); }
-.pep-btn:disabled, .pep-btn--primary:disabled { cursor: not-allowed; background: var(--pep-control); border-color: var(--pep-line-strong); color: var(--pep-text-muted); }
+/* Lesson path (DESIGN.md, data-pep-anatomy="path") */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
 
 /* Activities and regions */
-[data-pep-activity] { margin-bottom: 32px; min-width: 0; }
-[data-pep-activity] h2 { outline-offset: 4px; margin-bottom: 8px; }
+.pep-activity { margin: 0; min-width: 0; }
+.pep-activity + .pep-activity { margin-top: 48px; }
+html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 .pep-regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-@media (min-width: 960px) { .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
 .pep-region { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--reading { gap: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
 [data-pep-teaching] > :last-child { margin-bottom: 0; }
-[data-pep-teaching] ul.chunks { list-style: none; padding: 0; }
-[data-pep-teaching] ul.chunks li { margin-bottom: 8px; }
+[data-pep-teaching] ul { margin: 0 0 12px; }
+[data-pep-teaching] li + li { margin-top: 4px; }
+.ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
-[data-pep-task] ol { margin: 4px 0 0; }
-[data-pep-task] ol li { margin-bottom: 4px; }
-[data-pep-task] > p { margin: 8px 0 0; font-weight: 600; color: var(--pep-text-strong); }
-[data-pep-activity-checks] { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
-[data-pep-activity-checks] ul { margin: 8px 0 0; }
-[data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
+[data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+[data-pep-task] > h3 { margin: 0; color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.pep-task-lead { margin: 0; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-activity-checks]:not(.pep-checklist) { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+[data-pep-anatomy="path"] [data-pep-activity-checks]:not(.pep-checklist) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+[data-pep-activity-checks] p, [data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
 .goals { list-style: none; padding: 0; }
-.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--pep-line-strong); }
+.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; max-width: none; border-top: 1px solid var(--pep-line-strong); }
 .goals li:first-child { border-top: 0; }
 .goals .st { flex: 0 0 auto; min-width: 48px; text-align: right; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.goals li.done .st { color: var(--pep-success); }
-.pep-back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
-.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.pep-activity-actions .pep-btn { flex: 1 1 180px; }
-@media (min-width: 481px) { .pep-activity-actions .pep-btn { flex: 0 1 auto; } }
+.goals li.done .st { color: var(--pep-accent-text); }
+.goals li.done .st::before { content: "\2713\00a0"; }
+
+/* On the job */
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+
+/* Buttons */
+button { min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
+.ghost { background: var(--pep-control); color: var(--pep-text-strong); border: 1px solid var(--pep-line-strong); }
+.ghost:hover { border-color: var(--pep-accent); }
+.primary { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); border: 1px solid var(--pep-accent); }
+.primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent-fill-hover); }
+button:disabled, .primary:disabled, .ghost:disabled { cursor: not-allowed; background: var(--pep-control); border: 1px solid var(--pep-line-strong); color: var(--pep-text-muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pep-activity-actions button { flex: 1 1 180px; }
+@media (min-width: 481px) { .pep-activity-actions button { flex: 0 1 auto; } }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
 
 /* Hints */
-.pep-hint, details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; margin-top: 12px; }
-.pep-hint > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
-.pep-hint > summary::marker { color: var(--pep-accent-text); }
+details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; }
+details[data-pep-hint] > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
+details[data-pep-hint] > summary::marker { color: var(--pep-accent-text); }
 .pep-hint__ordinal { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
-.pep-hint__body { padding: 4px 0 12px; }
+.pep-hint__body { padding: 4px 0 12px; font: 400 14px/22px var(--pep-font-sans); }
 .pep-hint__body p { margin: 0 0 8px; font: 400 14px/20px var(--pep-font-sans); }
 .pep-hint__body p:last-child { margin-bottom: 0; }
 
-/* Model, options, confidence */
+/* Folder tree model: tree glyphs drawn in text, nested lists for assistive technology */
 .model { margin: 0; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); min-width: 0; }
 .model figcaption { margin: 0 0 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.model code { font-size: 1em; }
-.control { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.navmodel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { margin: 0; padding: 0; max-width: none; }
+.tree .node { display: flex; flex-wrap: wrap; align-items: center; padding: 0 6px; border: 2px solid transparent; border-radius: var(--pep-radius-sm); font: 400 14px/22px var(--pep-font-mono); color: var(--pep-text-strong); }
+.tree .g { white-space: pre; color: var(--pep-text-muted); }
+.tree .nm { overflow-wrap: anywhere; }
+.tree .file > .node .nm { color: var(--pep-text-muted); }
+.tree .node.via { border-color: var(--pep-accent); }
+.tree .node.goal { border: 2px dashed var(--pep-accent); }
+.tree .node.here { background: var(--pep-accent-fill); border-color: var(--pep-accent); }
+.tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: var(--pep-on-accent-fill); }
+.tag { margin-inline-start: auto; padding-inline-start: 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); white-space: nowrap; }
+.tag:empty { display: none; }
+.where .wl { margin: 0; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.readout { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
+.route { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; font: 400 14px/20px var(--pep-font-mono); }
+.route li { padding: 4px 8px; border: 2px solid var(--pep-accent); border-radius: var(--pep-radius-sm); }
+.route li.fail { border-style: dashed; border-color: var(--pep-danger); color: var(--pep-danger); background: var(--pep-danger-soft); }
+.route li.plain { border: 0; padding-left: 0; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
+.legend { margin: 0; font: 400 13px/28px var(--pep-font-sans); color: var(--pep-text-muted); }
+.lg { display: inline-block; padding: 0 8px; margin-right: 4px; border: 2px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); }
+.here-k { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
+.via-k { border-color: var(--pep-accent); }
+
+/* Options and feedback */
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-weight: 600; }
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.opts.one { grid-template-columns: minmax(0, 1fr); }
-.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
+.opt { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
 .opt > span { min-width: 0; overflow-wrap: anywhere; }
 .opt:hover { border-color: var(--pep-accent); }
 .opt:has(input:checked) { border: 2px solid var(--pep-accent); background: var(--pep-accent-soft); padding: 9px 15px 9px 47px; }
@@ -167,32 +260,9 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .opt:has(input:disabled) { cursor: default; }
 .opt.right, .opt.right:has(input:checked) { border: 2px solid var(--pep-success); background: var(--pep-success-soft); padding: 9px 15px 9px 47px; }
 .opt.wrong, .opt.wrong:has(input:checked) { border: 2px dashed var(--pep-danger); background: var(--pep-danger-soft); padding: 9px 15px 9px 47px; }
-.opt .badges { display: block; margin-top: 4px; }
-.opt .why { display: block; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; flex: 1 1 100%; }
-.conf .opt { min-height: 44px; }
-.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-
-/* Practice terminal */
-.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
-.term:focus-within { border-color: var(--pep-focus); }
-.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
-.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
-.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.log .c { font-weight: 600; }
-.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
-.log .e { color: var(--pep-danger); }
-.log .w { color: var(--pep-warning); }
-.log .h { color: var(--pep-text-muted); font-family: var(--pep-font-sans); }
-.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
-.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
-.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
-.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
-.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
-.cmdline .pep-btn { flex: 0 0 auto; }
-
-/* Feedback */
+.opt .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ot { flex: 1 1 auto; min-width: 0; }
+.opt .why { display: block; flex: 1 1 100%; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
 .feedback { min-width: 0; }
 .feedback:not(:empty) { padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text); }
 .feedback p { margin: 0 0 8px; }
@@ -210,28 +280,41 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .badge.ok { color: var(--pep-success); }
 .badge.no { color: var(--pep-danger); }
 .badge.me { color: var(--pep-text-strong); }
-.explain { list-style: none; padding: 0; margin: 4px 0 8px; }
-.explain li { margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--pep-line-strong); }
-.explain li + li { margin-top: 4px; }
-.explain li.mine { border-left-color: var(--pep-accent); }
-.explain .on, .explain .ex { display: block; }
-.explain .ex::first-letter { text-transform: uppercase; }
-.conf-report { color: var(--pep-text-muted); }
+.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 
-/* Recap, cheat sheet, sources */
-.pep-recap { padding: 24px 0 0; margin-top: 48px; border-block-start: 1px solid var(--pep-line-strong); }
-.pep-recap > h2 { margin-bottom: 8px; }
-.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-success); border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); font-weight: 600; }
+/* Practice terminal */
+.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
+.term:focus-within { border-color: var(--pep-focus); }
+.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
+.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .c { font-weight: 600; }
+.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
+.log .e { color: var(--pep-danger); }
+.log .w { color: var(--pep-warning); }
+.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
+.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
+.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
+.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
+.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
+.cmdline button { flex: 0 0 auto; }
+
+/* Recap */
+.recap { margin: 24px 0 0; padding: 16px 0 0 16px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+.recap ul { margin: 8px 0 12px; } .recap li + li { margin-top: 8px; } .recap li { line-height: 1.6; }
+html.pep-js .recap.is-pending { display: none; }
+.recap > h3 { margin-bottom: 8px; }
+.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); color: var(--pep-text-strong); font-weight: 600; }
 .complete:empty { display: none; }
-.pep-recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
-.pep-recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap details > :last-child { margin-bottom: 12px; }
-.pep-recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
-.pep-recap tr:last-child td { border-bottom: 0; }
-.pep-recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
+.recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
+.recap details > :last-child { margin-bottom: 12px; }
+.recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
+.recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
+.recap tr:last-child td { border-bottom: 0; }
+.recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
+.recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
+.recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 480px) {
   .pep-main { padding: 16px; }
@@ -240,468 +323,948 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
   .opts { grid-template-columns: minmax(0, 1fr); }
   .log { max-height: 180px; }
   .cmdline label { flex: 1 0 100%; max-width: none; }
+  .term-top .keys { display: none; }
+  .navmodel { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 720px) { .navmodel { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-color: CanvasText; }
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-objectives > summary { border-color: CanvasText; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  .tree .node.here { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: HighlightText; }
+  .here-k { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media print {
-  .pep-activity-actions, nav[aria-label="Activities"], .pep-back, [data-pep-reset], .pep-js-only.pep-progress { display: none !important; }
-  [data-pep-activity], [data-pep-activity][hidden], .pep-recap[hidden] { display: block !important; }
-  .pep-objectives > div { display: block !important; width: auto; }
-  .pep-topicbar, [data-pep-workspace], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
-  .model, .term, .pep-recap details { break-inside: avoid; }
+  [data-pep-path], .pep-path-home, .pep-actions-slot, .pep-activity-actions { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  .pep-activity, .pep-activity[hidden], html.pep-js .recap.is-pending { display: block !important; }
+  .pep-objectives > div { display: block !important; position: static; width: auto; }
+  .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+  .model, .term, .recap details, .ex { break-inside: avoid; }
   .log { max-height: none; overflow: visible; }
 }
-/* Page model: shell variables, started program and repository files */
-#live-model[data-step="4"] .repo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-#live-model[data-step]:not([data-step="3"]) .fbody, #live-model[data-step]:not([data-step="3"]) .dec { display: none; }
-#live-model[data-step]:not([data-step="3"]) .repo li { padding: 4px 8px; }
-#live-model[data-step]:not([data-step="3"]) .repo { gap: 4px; }
-#live-model[data-step="4"] .envmodel > .box:first-child { display: none; }
-#live-model[data-step="4"] .envmodel { grid-template-columns: minmax(0, 1fr); }
-.envmodel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.box { min-width: 0; }
-.bl { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.vars { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
-.vars li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; max-width: none; padding: 4px 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); font: 400 14px/20px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
-.vars li.exp { border-color: var(--pep-accent); border-inline-start-width: 4px; }
-.vars .vs { font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.vars li.exp .vs { color: var(--pep-accent-text); }
-.child { margin: 0; padding: 8px; border: 1px dashed var(--pep-line-strong); border-radius: var(--pep-radius-sm); font: 400 14px/20px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
-.child.got { border-style: solid; border-color: var(--pep-accent); }
-.repo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.repo li { max-width: none; min-width: 0; padding: 4px 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); }
-.repo li.out { border-style: dashed; }
-.repo li.bad { border: 2px solid var(--pep-danger); background: var(--pep-danger-soft); }
-.fh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-.fname { font-weight: 600; font-size: 16px; }
-.repo code { background: none; padding: 0; }
-.fbody { display: block; font-size: 14px; color: var(--pep-text-muted); overflow-wrap: anywhere; }
-.dec { min-height: 44px; padding: 8px 12px; border-radius: var(--pep-radius-sm); font: 600 14px/20px var(--pep-font-sans); background: var(--pep-page); color: var(--pep-text-strong); border: 1px solid var(--pep-line-strong); cursor: pointer; }
-.dec[aria-pressed="true"], .dec:disabled[aria-pressed="true"] { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
-.dec.kept { border: 2px dashed var(--pep-line-strong); background: var(--pep-control); }
-.dec:disabled { color: var(--pep-text-muted); cursor: default; }
-@media (max-width: 480px) { .envmodel, #live-model[data-step="4"] .repo { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .dec[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } .vars li.exp, .child.got { border-color: Highlight; } }
-@media (max-width: 480px) { .term-top .keys { display: none; } }
+
+/* Readability pass: one weight for emphasis, more air, flatter panels (tokens only). */
+[data-pep-teaching] p, [data-pep-teaching] li { line-height: 1.6; }
+[data-pep-teaching] p { margin: 0 0 12px; }
+[data-pep-teaching] ul { padding-inline-start: 20px; }
+[data-pep-teaching] li + li { margin-top: 12px; }
+.pep-path-rail > [data-pep-instructions] { gap: 24px; }
+.ex-cap { margin-top: 8px; }
+.pep-path__link { font-weight: 400; }
+.pep-path__row.is-current .pep-path__link { font-weight: 600; }
+/* The current row's title is the activity heading just below it, so the row shows only its number and status. */
+.pep-path__row.is-current .pep-path__link { font-weight: 700; }
+/* The activity title lives in the current path row; its h2 stays as the focus target and screen-reader heading. */
+@media screen { .pep-js [data-pep-flow="context-first"] .pep-activity-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* Context and guess steps: one reading column. */
+.pep-regions--single { display: block; max-width: 760px; }
+.pep-context p { margin: 0 0 12px; line-height: 1.6; }
+.pep-context p:last-child { margin-bottom: 0; }
+.pep-guess legend.pep-task-lead { margin-bottom: 12px; }
+.pep-regions--single .feedback:not(:empty) { margin-top: 16px; }
+.pep-regions--single .pep-actions-slot { margin-top: 24px; }
+.pep-regions--single .pep-path--after:not(:empty) { margin-top: 24px; }
+/* One checklist inside the task: an unticked box and "To do", then the accent check and "Done" (done is not correct). */
+.pep-checklist { margin: 4px 0 0; }
+.pep-checklist .goals li { align-items: baseline; }
+.pep-checklist .goals .st::before { content: "\2610\00a0"; }
+.pep-checklist .goals li.done .st::before { content: "\2713\00a0"; }
+/* When navigation moves focus to that heading, show the focus ring on the visible title row instead. */
+.pep-region--reading:has(.pep-activity-heading:focus) .pep-path__row.is-current .pep-path__link { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail h2 { font-weight: 600; }
+[data-pep-task] > h3 { font: 400 13px/20px var(--pep-font-sans); text-transform: none; letter-spacing: 0; color: var(--pep-text-muted); }
+.pep-task-lead { font-weight: 600; }
+[data-pep-activity-checks] > h3 { font-weight: 600; }
+.goals .st { font-weight: 400; }
+[data-pep-workspace] { gap: 20px; }
+.opts + .row, fieldset + .row, .control > .row { margin-top: 12px; }
+.model { border: 0; border-radius: var(--pep-radius-sm); background: var(--pep-page); }
+.term { border-color: var(--pep-line); border-radius: var(--pep-radius-sm); }
+.term:focus-within { border-color: var(--pep-focus); }
+.log:empty { min-height: 44px; }
+.legend { margin: 8px 0 0; font: 400 13px/20px var(--pep-font-sans); }
+.legend .lg { padding: 0 6px; margin: 0 4px 0 0; border-width: 1px; }
+/* Reference tables (DESIGN.md .pep-table-wrap): compare parallel definitions at a glance; scroll inside on narrow screens. */
+.pep-table-wrap { margin: 0 0 12px; border: 1px solid var(--pep-line); border-radius: var(--pep-radius-md); overflow-x: auto; }
+.pep-table { width: 100%; border-collapse: collapse; font: 400 14px/22px var(--pep-font-sans); }
+.pep-table th, .pep-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--pep-line); }
+.pep-table thead th { border-top: 0; background: var(--pep-card); color: var(--pep-text-strong); font-weight: 600; font-size: 13px; }
+.pep-table tbody th { color: var(--pep-text-strong); font-weight: 600; white-space: nowrap; }
+.pep-table td code { white-space: nowrap; }
+@media (max-width: 480px) { .pep-table td code { white-space: normal; } }
+@media (max-width: 400px) { .tree .node { font-size: 12px; } .pep-table th, .pep-table td { padding: 8px 6px; } }
+/* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
+   of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
+.pep-quickref-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
+.pep-quickref-trigger:hover { border-color: var(--pep-accent); }
+
+/* Quick reference modal (DESIGN.md): centred dialog, scrolling inside, nearly full-screen on phones. */
+.pep-quickref { box-sizing: border-box; width: min(720px, 92vw); max-height: 80vh; overflow: auto; overscroll-behavior: contain; padding: 0 24px 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); }
+.pep-quickref::backdrop { background: rgb(0 0 0 / 0.5); }
+@media (max-width: 480px) { .pep-quickref { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--pep-radius-lg) var(--pep-radius-lg) 0 0; padding: 0 16px 16px; } }
+/* Without JavaScript and in print, the dialog is an ordinary section at the end of the page. */
+html:not(.pep-js) dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 48px 0 0; }
+html:not(.pep-js) [data-pep-quickref-close] { display: none; }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
+.pep-quickref__head h2 { margin: 0; font-size: 18px; }
+.pep-quickref__part + .pep-quickref__part { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pep-line); }
+.pep-quickref__part h3 { margin: 0 0 8px; font-size: 15px; }
+.pep-quickref .pep-table th[scope="row"] { white-space: normal; }
+.pep-quickref var { font-style: italic; font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
+.pep-quickref__note, .pep-quickref .sources p, .pep-quickref .sources li { font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
+.pep-quickref .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+@media print { dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 24px 0 0; border: 0; padding: 0; } [data-pep-quickref-close], .pep-quickref-trigger { display: none !important; } }
+/* Completion moment: success token with a check icon and words, never colour alone; a subtle fade unless motion is reduced. */
+.pep-done { padding: 12px 16px; border: 1px solid var(--pep-success); border-inline-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); animation: pep-done-in var(--pep-dur-2) var(--pep-ease); }
+.pep-done h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--pep-text-strong); }
+.pep-done h3:focus { outline: none; }
+.pep-done h3:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-done__icon { width: 20px; height: 20px; color: var(--pep-success); flex: 0 0 auto; }
+.pep-done p { margin: 4px 0 0; }
+@keyframes pep-done-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) { .pep-done { border-color: CanvasText; } .pep-done__icon { color: CanvasText; } }
+/* Sweep kit additions (shared by every page of this course) */
+.pep-path__title code { white-space: nowrap; }
+/* An empty output line keeps its height, so blank lines in real tool output stay visible. */
+.log > div:empty::before { content: "\200b"; }
+
+/* Topic-specific workspace */
+.vcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vcols > div { min-width: 0; }
+.vlist { list-style: none; margin: 4px 0 0; padding: 0; font: 400 14px/22px var(--pep-font-mono); color: var(--pep-text-strong); }
+.vlist li { max-width: none; margin: 0 0 4px; padding: 0 6px; overflow-wrap: anywhere; border: 2px solid var(--pep-accent); border-radius: var(--pep-radius-sm); }
+.vlist li.plain { border: 0; padding-left: 0; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
+.model .wl { margin: 0; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+@media (max-width: 400px) { .vcols { grid-template-columns: 1fr; } .vlist { font-size: 13px; } }
 </style>
 </head>
 <body>
-<noscript><p class="nojs">This topic needs JavaScript for its practice activities and checks. Turn JavaScript on to take part.</p></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="6">
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
-<h1>Environment variables and keeping secrets out of code</h1>
-<div class="pep-topicbar__meta progress" data-pep-progress><span class="pep-topicbar__progress" id="pep-position">4 activities · about 6 min</span><div class="pep-progress pep-js-only" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="pep-topicbar__progress pep-js-only" id="prog-text">Activities done: 0 of 4</span></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="pep-objectives-body">Objectives</summary><div id="pep-objectives-body"><ul>
-<li>Set, read and export an environment variable in the shell</li>
-<li>Explain why an unexported variable is not seen by a program you start</li>
-<li>Keep a secret out of commits by reading it from an environment variable and git-ignoring the .env file before it is ever added, and revoke or rotate any secret that was committed</li>
-</ul></div></details>
-<button class="pep-btn pep-js-only" type="button" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button><span class="vh" id="reset-help">Clears only the current activity; earlier activities keep their results.</span>
+  <h1>Environment variables and keeping secrets out of code</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 14 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Set, read and export an environment variable in the shell</li>
+        <li>Explain why an unexported variable is not seen by a program you start</li>
+        <li>Keep a secret out of commits by reading it from an environment variable and git-ignoring the <code>.env</code> file before it is ever added, and revoke or rotate any secret that was committed</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" href="#activity-1" data-pep-activity-link>Activity 1</a></li><li><a class="pep-step" href="#activity-2" data-pep-activity-link>Activity 2</a></li><li><a class="pep-step" href="#activity-3" data-pep-activity-link>Activity 3</a></li><li><a class="pep-step" href="#activity-4" data-pep-activity-link>Activity 4</a></li></ol></nav>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why settings and secrets live outside code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Set and read a shell variable</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Export a variable for the programs you start</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep a key out of git with <code>.env</code></span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Start a job with the key from <code>.env</code></span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
 
-<section id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-1-title" tabindex="-1">Start with a guess</h2>
-<p>Practice prediction, not scored. <code>./app</code> is a small program that prints the <code>API_KEY</code> it receives.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-1" data-pep-task><h3>Your task</h3><ol id="task-1-do"><li>You type <code>API_KEY=demo-123</code>, then <code>./app</code>. What does it print?</li><li>Choose your confidence, then press <strong>Check my prediction</strong>.</li></ol></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><ul><li>You check one prediction.</li></ul></section>
-<div data-model-slot>
-<figure id="live-model" class="model" aria-labelledby="model-cap">
-  <figcaption id="model-cap">Where values live. Fictional project; the terminal and git are simulated.</figcaption>
-  <div class="envmodel">
-    <div class="box">
-      <p class="bl">Your shell</p>
-      <ul class="vars" id="vars" aria-label="Shell variables"></ul>
-      <p class="bl">Program started from it: <code>./app</code></p>
-      <p class="child" id="child">Not run yet.</p>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why settings and secrets live outside code</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every program you run needs settings that change from machine to machine, like its log level (how much detail it writes to its log) or the key it uses to call a payment service. The shell holds them in variables, and the ones you export reach every program you start. Secret keys go in a local <code>.env</code> file that git, the tool that saves a project's history, is told to skip, never in the code. This topic covers setting, reading and exporting variables, and keeping a key out of git.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: hello.sh holds echo &quot;Hi, $FRIEND&quot;. You type FRIEND=Sam, then ./hello.sh. What does it print? Options: Hi, Sam; Hi, $FRIEND; Hi, with nothing after it; bash: FRIEND: command not found. Answer: Hi, with nothing after it. FRIEND=Sam set a shell variable only, and the script runs as a separate program that receives only exported variables, so $FRIEND is empty inside it.">
+          <legend class="pep-task-lead" id="guess-q">You run these lines. What does <code>./hello.sh</code> print?</legend>
+          <pre class="ex" aria-label="A script that prints FRIEND, then two commands"><code>$ cat hello.sh
+echo &quot;Hi, $FRIEND&quot;
+$ FRIEND=Sam
+$ ./hello.sh</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="sam"><span class="ot"><code>Hi, Sam</code></span></label><label class="opt"><input type="radio" name="predict" value="literal"><span class="ot"><code>Hi, $FRIEND</code></span></label><label class="opt"><input type="radio" name="predict" value="empty"><span class="ot"><code>Hi,</code> with nothing after it</span></label><label class="opt"><input type="radio" name="predict" value="err"><span class="ot"><code>bash: FRIEND: command not found</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
-    <div class="box">
-      <p class="bl">Repository: what gets committed</p>
-      <ul class="repo" id="repo" aria-label="Repository files" data-interaction="explore" data-pep-explore data-static-alt="Repository activity: set each file to Commit or Keep out. Commit app.sh (it reads $API_KEY and holds no value), .env.example (placeholder value replace-me, shows teammates which variables to set) and .gitignore (it lists .env). Keep out .env, which holds the real value. Add .env to .gitignore before it is ever added; .gitignore does not untrack a file git already tracks."><li data-file="app.sh"><div class="fh"><code class="fname">app.sh</code><button type="button" class="dec" data-act="dec" data-f="app.sh" aria-pressed="false" aria-describedby="task-3-do" disabled>Not decided</button></div><code class="fbody">echo "calling weather API with $API_KEY"</code></li><li data-file=".env"><div class="fh"><code class="fname">.env</code><button type="button" class="dec" data-act="dec" data-f=".env" aria-pressed="false" aria-describedby="task-3-do" disabled>Not decided</button></div><code class="fbody">API_KEY=not-real-42</code></li><li data-file=".env.example"><div class="fh"><code class="fname">.env.example</code><button type="button" class="dec" data-act="dec" data-f=".env.example" aria-pressed="false" aria-describedby="task-3-do" disabled>Not decided</button></div><code class="fbody">API_KEY=replace-me</code></li><li data-file=".gitignore"><div class="fh"><code class="fname">.gitignore</code><button type="button" class="dec" data-act="dec" data-f=".gitignore" aria-pressed="false" aria-describedby="task-3-do" disabled>Not decided</button></div><code class="fbody">.env</code></li></ul>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Set and read a shell variable</h2>
+      <div data-pep-teaching>
+        <p>A variable is a name that holds a value in your shell. Names are case-sensitive; environment ones are usually in capitals. Set one with no spaces around <code>=</code>; read it with <code>$</code> before the name.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What bash does with four lines that use the variable TEAM</caption>
+          <thead><tr><th scope="col">You type</th><th scope="col">What bash does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>TEAM=orders</code></th><td>Sets <code>TEAM</code>; prints nothing</td></tr>
+            <tr><th scope="row"><code>echo "$TEAM"</code></th><td>Prints <code>orders</code>, the value</td></tr>
+            <tr><th scope="row"><code>echo TEAM</code></th><td>Prints the word <code>TEAM</code></td></tr>
+            <tr><th scope="row"><code>TEAM = orders</code></th><td>Looks for a command named <code>TEAM</code>: <code>bash: TEAM: command not found</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Quotes keep a value with spaces as one word.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Ana's team's orders service reads its log level from <code>LOG_LEVEL</code>. Set it to <code>warn</code> in this shell, then print it back to check.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="set"><span>Set <code>LOG_LEVEL</code> to <code>warn</code></span><span class="st"></span></li><li data-goal="read"><span>Print the value it holds</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Setting and reading are two lines: one stores the value, the next asks for it.</span> <span data-pep-hint-step>If you see <code>command not found</code>, look for spaces around <code>=</code>.</span></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model q" aria-labelledby="model-cap">
+  <figcaption id="model-cap">This terminal, in <code>~/orders-api</code> (simulated)</figcaption>
+  <div class="vcols" id="vars-box">
+    <div><p class="wl">Shell variables</p><ul class="vlist" id="vs" aria-label="Shell variables you set, not exported"><li class="plain">None yet.</li></ul></div>
+    <div><p class="wl">Environment variables</p><ul class="vlist" id="ve" aria-label="Exported variables you set, which programs you start receive"><li class="plain">None yet.</li></ul></div>
+  </div>
+  <div id="gi-box" hidden>
+    <p class="wl">Lines in <code>.gitignore</code></p>
+    <ul class="vlist" id="gi" aria-label="Lines in .gitignore"></ul>
+  </div>
+</figure></div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: set LOG_LEVEL with LOG_LEVEL=warn (no spaces around =), then print it with echo &quot;$LOG_LEVEL&quot;, which prints warn. LOG_LEVEL = warn prints bash: LOG_LEVEL: command not found, and echo LOG_LEVEL prints the word LOG_LEVEL.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>echo</code>, <code>export</code>, <code>env</code>, <code>printenv</code>, <code>unset</code>, <code>source</code>, <code>cat</code>, <code>grep</code>, <code>ls</code> and this folder's scripts.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</figure>
-</div>
-<div class="control q" data-ctl="1">
-<fieldset data-interaction="predict" data-confidence data-pep-predict id="predict-fs" aria-describedby="task-1-do" data-static-alt="Prediction (practice, not scored): you type API_KEY=demo-123, then ./app. Options: app: API_KEY is not set (correct: the variable exists only in the shell; a program you start receives only exported variables); app: using API_KEY=demo-123 (would need export); the shell closes with an error (setting a variable is valid); it depends on the folder (export status, not the folder, decides).">
-    <legend>Prediction</legend>
-    <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"> <span>app: API_KEY is not set</span></label><label class="opt"><input type="radio" name="predict" value="b"> <span>app: using API_KEY=demo-123</span></label><label class="opt"><input type="radio" name="predict" value="c"> <span>The shell closes with an error</span></label><label class="opt"><input type="radio" name="predict" value="d"> <span>It depends on the folder</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="pconf" data-pep-predict-confidence aria-describedby="pconf-help">
-    <legend id="pconf-help">Confidence, then check</legend>
-    <label class="opt"><input type="radio" name="pconf" value="low"> <span>Low</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="medium"> <span>Medium</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="high"> <span>High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="predict-check" data-pep-predict-check disabled aria-describedby="task-1-do pconf-help">Check my prediction</button>
-  </div>
-</div>
-<div class="feedback" id="fb-1" data-pep-feedback data-pep-predict-feedback aria-live="polite"></div>
-</div>
-</div>
 </section>
 
-<section id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-2-title" tabindex="-1">Shell variables and exported ones</h2>
-<p><code>NAME=value</code> sets a variable in your shell; no spaces around <code>=</code>. <code>echo "$NAME"</code> prints it.</p>
-  <p>A program you start gets a copy of the environment, which holds only exported variables. <code>export NAME</code> marks an existing variable; <code>export NAME=value</code> sets and exports in one step.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-2-do"><li><code>API_KEY</code> is set but not exported. In the practice terminal, export it.</li><li>Then run <code>./app</code> so it receives the value.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> In the terminal command line, at the prompt.</p><p data-pep-hint-step><strong>Next step:</strong> Mark the variable that already exists for export, then start the program and read what it received.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul><li><code>./app</code> receives the value.</li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="2">
-<div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: API_KEY is set but not exported. Export it, then run ./app. Worked example: export API_KEY, then ./app prints app: using API_KEY=demo-123. echo &quot;$API_KEY&quot; reads the value in the shell itself.">
-    <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-2">Enter runs · ↑↓ history · Tab completes · Esc leaves</span></p>
-    <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
-    <div class="cmdline" data-term="2">
-      <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
-      <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-do keys-2">
-      <button type="button" class="pep-btn runbtn">Run</button>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Export a variable for the programs you start</h2>
+      <div data-pep-teaching>
+        <p>A shell variable stays inside this shell. An environment variable is one you exported: every program you start, such as a script, gets a copy of the environment. <code>env</code> lists it.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three ways to set or export a variable, and who sees it</caption>
+          <thead><tr><th scope="col">You type</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>NAME=value</code></th><td>Sets a shell variable only</td></tr>
+            <tr><th scope="row"><code>export NAME</code></th><td>Exports a variable that is already set</td></tr>
+            <tr><th scope="row"><code>export NAME=value</code></th><td>Sets and exports in one step</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Exporting <code>GREETING</code>, checked with <code>env</code> and <code>grep</code>:</p>
+        <pre class="ex"><code>$ GREETING=hello
+$ env | grep GREETING
+$ export GREETING
+$ env | grep GREETING
+GREETING=hello</code></pre>
+        <p>Variables last only as long as their shell: a new terminal starts without them, and each activity here opens a new one.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The orders service, <code>./app.sh</code>, should log at <code>debug</code> level. Give it that level and check the environment.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="exp"><span>Make <code>LOG_LEVEL</code> an environment variable holding <code>debug</code></span><span class="st"></span></li><li data-goal="env"><span>Find it in the <code>env</code> list</span><span class="st"></span></li><li data-goal="app"><span>Start <code>./app.sh</code> and see <code>log level: debug</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Ask whether <code>./app.sh</code> is part of this shell or a separate program it starts.</span> <span data-pep-hint-step>If <code>env | grep</code> prints nothing, the variable is not in the environment yet.</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: export LOG_LEVEL=debug (or LOG_LEVEL=debug, then export LOG_LEVEL). env | grep LOG_LEVEL prints LOG_LEVEL=debug. ./app.sh then prints log level: debug. Without export, ./app.sh prints log level: with nothing after it, because a program you start receives only exported variables.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-2" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
 </section>
 
-<section id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-3-title" tabindex="-1">Keep secrets out of code</h2>
-<p><strong>The risk:</strong> a key typed into a source file gets committed; anyone with the repository can read it in the history, even after you delete the line.</p>
-  <ul class="chunks">
-    <li><strong>Code:</strong> reads <code>API_KEY</code> from the environment.</li>
-    <li><strong>Real value:</strong> in a local <code>.env</code> file, listed in <code>.gitignore</code> so git ignores it.</li>
-    <li><strong>Teammates:</strong> by convention, commit a <code>.env.example</code> with a placeholder.</li>
-    <li><strong>Ever committed?</strong> It counts as leaked: revoke or rotate it.</li>
-  </ul>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-3-do"><li>Set each file to Commit or Keep out.</li><li>Then check the commit.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The button beside each file name in the repository list.</p><p data-pep-hint-step><strong>Next step:</strong> For each file, ask whether it holds a real value or only reads, ignores or describes one.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul><li>The commit check passes.</li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="3">
-<p class="simnote" id="dec-help">Each file's button switches between Commit and Keep out.</p>
-  <div class="row"><button type="button" class="pep-btn pep-btn--primary" data-act="checkcommit" data-interaction="explore" aria-describedby="task-3-do dec-help" data-static-alt="Commit check: checking the commit confirms the decision. Correct state: app.sh, .env.example and .gitignore are committed; .env is kept out because it holds the value.">Check this commit</button></div>
-</div>
-<div class="feedback" id="fb-3" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep a key out of git with <code>.env</code></h2>
+      <div data-pep-teaching>
+        <p>A key typed into code ends up in a commit, a snapshot git keeps even after you delete the line. A key that was ever committed counts as leaked: revoke (cancel) or rotate (replace) it with the service that issued it.</p>
+        <p>So code reads the key from an environment variable, and the value sits in a local <code>.env</code> file. List <code>.env</code> in <code>.gitignore</code> before git starts tracking (recording) it: <code>.gitignore</code> has no effect on tracked files.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The files in ~/orders-api, what each holds and whether it is committed</caption>
+          <thead><tr><th scope="col">File</th><th scope="col">Holds</th><th scope="col">Committed?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>payments.sh</code></th><td>Code that reads <code>$PAYMENTS_KEY</code></td><td>Yes</td></tr>
+            <tr><th scope="row"><code>.env</code></th><td>The real value</td><td>No: <code>.gitignore</code> lists it</td></tr>
+            <tr><th scope="row"><code>.env.example</code></th><td>A placeholder teammates copy</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>.gitignore</code></th><td>Names git leaves out</td><td>Yes</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">In another project, Ana adds <code>tmp/</code> to its <code>.gitignore</code>. <code>&gt;&gt;</code> adds a line to the end of a file; <code>&gt;</code> would replace the whole file:</p>
+        <pre class="ex"><code>$ echo "tmp/" &gt;&gt; .gitignore
+$ cat .gitignore
+*.log
+tmp/</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should this value live in the code or in the environment?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It is secret, such as an API key, or differs between machines, such as a log level.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> It is the same everywhere and not secret, such as a page title: keep it in the code, where reviewers see it.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When a service calls a payment or email provider, the code reads the key from the environment; developers keep it in an ignored <code>.env</code>, and servers set their own.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “How do you keep secrets out of a project's git history?” or “What do you do about a committed key?”</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate just put the payments key in <code>.env</code>, and nothing is committed yet. Make sure git leaves <code>.env</code> out.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="look"><span>See what <code>.gitignore</code> lists now</span><span class="st"></span></li><li data-goal="ign"><span>Add <code>.env</code> to it, keeping its other line</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>You are adding a line, not replacing the file.</span> <span data-pep-hint-step>Print the file after each change to see which lines it holds.</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: cat .gitignore prints *.log. echo &quot;.env&quot; &gt;&gt; .gitignore adds .env as a new last line, and cat .gitignore then prints *.log and .env. Using &gt; instead of &gt;&gt; replaces the file, so the *.log line is lost.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
 </section>
 
-<section id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-4-title" tabindex="-1">Apply it to a new case</h2>
-<p>A teammate's script, a different secret, the same rules.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-4" data-pep-task><h3>Your task</h3><ol id="task-4-do"><li id="task-apply">A teammate committed <code>db.sh</code> with <code>DB_PASSWORD=hunter2</code> written inside. What is the right fix?</li><li>Choose one and your confidence, then press <strong>Check answer</strong>. You get one retry.</li></ol>
-  <p id="task-apply-b" tabindex="-1" data-retry hidden>Same problem as a setup. Which one keeps the password out of git and still lets <code>db.sh</code> run?</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><ul><li>You rate your confidence and check one fix.</li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="4">
-<div data-first>
-<fieldset id="apply-a" data-interaction="mcq" data-confidence data-pep-apply aria-describedby="task-apply" data-static-alt="Apply question: a teammate committed db.sh with DB_PASSWORD=hunter2 inside. The right fix: read it from the environment, keep the value in an ignored .env and change the password. Deleting the line in a new commit leaves the password in history; renaming the variable keeps the same password in code and history; adding db.sh to .gitignore does not affect a tracked file, and history keeps the password. Retry as setups: .env listed in .gitignore with db.sh reading $DB_PASSWORD is correct.">
-    <legend>Choose a fix</legend>
-    <div class="opts"><label class="opt"><input type="radio" name="apply-a" value="a"> <span>Delete the line in a new commit</span></label><label class="opt"><input type="radio" name="apply-a" value="b"> <span>Rename the variable so it is harder to spot</span></label><label class="opt"><input type="radio" name="apply-a" value="c"> <span>Add db.sh to .gitignore now</span></label><label class="opt"><input type="radio" name="apply-a" value="d"> <span>Read it from the environment, keep the value in an ignored .env, change the password</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="conf" data-pep-confidence aria-describedby="conf-help">
-    <legend id="conf-help">Confidence, then check</legend>
-    <label class="opt"><input type="radio" name="conf" value="low"> <span>Low</span></label>
-    <label class="opt"><input type="radio" name="conf" value="medium"> <span>Medium</span></label>
-    <label class="opt"><input type="radio" name="conf" value="high"> <span>High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="apply-check" data-pep-apply-check disabled aria-describedby="task-apply conf-help">Check answer</button>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Start a job with the key from <code>.env</code></h2>
+      <div data-pep-teaching>
+        <p><code>source</code> <var>file</var> (or <code>.</code> <var>file</var>) runs a file's lines in this shell as if you typed them, so <code>NAME=value</code> lines become shell variables. Many tools and libraries load <code>.env</code> for you.</p>
+        <p class="ex-cap">Loading a teammate's <code>colors.env</code>:</p>
+        <pre class="ex"><code>$ cat colors.env
+THEME=dark
+$ source colors.env
+$ echo "$THEME"
+dark</code></pre>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>NAME=value</code> sets a shell variable; <code>$NAME</code> reads it.</li>
+        <li>Programs you start get only exported variables (<code>export</code>, checked with <code>env</code>). A new terminal starts without them.</li>
+        <li>Code reads a secret from the environment; its <code>.env</code> file is git-ignored before git tracks it, and a committed key is revoked or rotated.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">The payments job, <code>./payments.sh</code>, needs <code>PAYMENTS_KEY</code>. Start it with the key from <code>.env</code>, without typing the key.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="load"><span>Load <code>.env</code> into this shell</span><span class="st"></span></li><li data-goal="run"><span>Start <code>./payments.sh</code> and see <code>payments: key loaded</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Ask which of this shell's variables a program you start receives.</span> <span data-pep-hint-step>If the job says the key is not set, check the environment with <code>env | grep</code>.</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="5">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: source .env sets PAYMENTS_KEY as a shell variable, so ./payments.sh still prints payments: PAYMENTS_KEY is not set. export PAYMENTS_KEY, then ./payments.sh prints payments: key loaded. set -a before source .env also exports what it sets.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="5">
+            <label for="cmd-5"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-5" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-5-lead keys-5">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You exported variables, kept <code>.env</code> out of git and started a job with its key.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-  </div>
-  <div data-retry hidden>
-<fieldset id="apply-b" aria-describedby="task-apply-b">
-      <legend>Choose a setup</legend>
-      <div class="opts"><label class="opt"><input type="radio" name="apply-b" value="a"> <span>.env with the value is committed; db.sh reads $DB_PASSWORD</span></label><label class="opt"><input type="radio" name="apply-b" value="b"> <span>.env with the value is listed in .gitignore; db.sh reads $DB_PASSWORD</span></label><label class="opt"><input type="radio" name="apply-b" value="c"> <span>db.sh holds the value; .gitignore lists db.sh</span></label><label class="opt"><input type="radio" name="apply-b" value="d"> <span>.env.example holds the real value; .env is ignored</span></label></div>
-    </fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" id="apply-check-b" data-pep-apply-check-retry disabled aria-describedby="task-apply-b">Check second try</button></div>
-  </div>
-</div>
-<div class="feedback" id="fb-4" data-pep-feedback data-pep-apply-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
 </section>
 
-<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation"><button class="pep-btn" type="button" id="prev" data-pep-previous>Previous activity</button><button class="pep-btn pep-btn--primary" type="button" id="next" data-pep-next>Continue</button></div>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
 
-<section class="pep-recap" id="pep-recap" data-pep-recap aria-labelledby="recap-title">
-  <h2 id="recap-title">Recap</h2>
-  <p id="complete-msg" class="complete pep-js-only"></p>
-<ul><li><code>NAME=value</code> sets a shell variable; <code>echo "$NAME"</code> prints it.</li><li>Programs you start only receive exported variables: <code>export NAME=value</code>.</li><li>Code reads secrets from the environment; the real values sit in a <code>.env</code> listed in <code>.gitignore</code>.</li><li>A secret that was committed stays in history, so change it.</li></ul>
-  <details data-section-skip>
-    <summary>Cheat sheet</summary>
-    <table><tr><td><code>NAME=value</code></td><td>shell variable</td></tr><tr><td><code>export NAME=value</code></td><td>passed to programs you start</td></tr><tr><td><code>echo "$NAME"</code></td><td>print a value</td></tr><tr><td><code>env</code></td><td>list exported variables</td></tr><tr><td><code>.gitignore</code> with <code>.env</code></td><td>git ignores the file</td></tr></table>
-    <p>A .env file is not read by the shell automatically; your tools or framework load it. .gitignore only affects files git is not already tracking.</p>
-  </details>
-  <details data-section-skip class="sources" data-pep-sources><summary>Sources and review date</summary><p>Partly checked against these live sources on 2026-10-12. Commands and messages follow GNU/Linux (bash, coreutils, grep); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Parameters.html" rel="noopener">GNU Bash 5.3 Reference Manual: shell parameters and assignment</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Environment.html" rel="noopener">GNU Bash 5.3 Reference Manual: environment and export</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/env-invocation.html" rel="noopener">GNU Coreutils manual: env invocation</a></li><li><a href="https://git-scm.com/docs/gitignore#_description" rel="noopener">Git documentation: gitignore</a></li><li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" rel="noopener">GitHub Docs: removing sensitive data from a repository</a></li></ul><p>The .env and .env.example files are a common convention, not a feature of bash or git; no official source defines them.</p></details>
-</section>
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Commands and syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><var>NAME</var><code>=</code><var>value</var></th><td>Sets a shell variable</td><td><code>GREETING=hello</code></td></tr>
+        <tr><th scope="row"><code>$</code><var>NAME</var></th><td>Is replaced by the variable's value</td><td><code>echo "$GREETING"</code></td></tr>
+        <tr><th scope="row"><code>export</code> <var>NAME</var></th><td>Passes a variable that is set to the programs you start</td><td><code>export GREETING</code></td></tr>
+        <tr><th scope="row"><code>export</code> <var>NAME</var><code>=</code><var>value</var></th><td>Sets it and passes it on in one step</td><td><code>export GREETING=hello</code></td></tr>
+        <tr><th scope="row"><code>env</code></th><td>Lists the environment</td><td><code>env | grep GREETING</code></td></tr>
+        <tr><th scope="row"><code>source</code> <var>file</var></th><td>Runs a file's lines in this shell</td><td><code>source colors.env</code></td></tr>
+        <tr><th scope="row"><var>command</var> <code>&gt;&gt;</code> <var>file</var></th><td>Adds the output to the end of a file; <code>&gt;</code> replaces it</td><td><code>echo "tmp/" &gt;&gt; .gitignore</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note"><code>.env</code> and <code>.env.example</code> are a common convention, not part of bash or git. A real <code>env</code> lists more variables, in an order that varies.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Partly checked against these live sources on 2026-12-02. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Parameters.html" rel="noopener">GNU Bash 5.3 Reference Manual: shell parameters</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Environment.html" rel="noopener">GNU Bash 5.3 Reference Manual: environment</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: export, source and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html" rel="noopener">GNU Bash 5.3 Reference Manual: redirections</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-History-Facilities.html" rel="noopener">GNU Bash 5.3 Reference Manual: history</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/env-invocation.html" rel="noopener">GNU Coreutils manual: env invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/printenv-invocation.html" rel="noopener">GNU Coreutils manual: printenv invocation</a></li><li><a href="https://git-scm.com/docs/gitignore" rel="noopener">Git documentation: gitignore</a></li><li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" rel="noopener">GitHub Docs: removing sensitive data from a repository</a></li></ul><p>Not confirmed by these sources: the <code>.env</code> and <code>.env.example</code> convention, which no official bash or git source defines; that many tools and libraries load <code>.env</code> for you; that variable names are case-sensitive; that environment variable names are usually in capitals; and the exact wording of bash's error messages. GitHub's guide says to revoke or rotate a secret that is in a project's git history as the first step.</p>
+  </section>
+</dialog>
 </main>
 <script>
-var TOPIC={
-steps:5,acts:['predict','export','commit','apply'],
-prompt:function(){return 'ana@pep:~$';},
-complete:function(v,S){var i=v.length;while(i>0&&v.charAt(i-1)!==' '){i--;}var w=v.slice(i),pre=v.slice(0,i);if(!w){return null;}var vars=Object.keys(S.t.vars),first=!pre.trim();
- var opts=first?['export','echo','env','unset','./app']:(w.charAt(0)==='$'?vars.map(function(k){return '$'+k;}):vars);
- var c=opts.filter(function(x){return x.indexOf(w)===0&&x!==w;});return c.length===1?pre+c[0]+(first?' ':''):null;},
+var TOPIC=(function(){
+/* A small bash emulation for one folder, ~/orders-api: variables, export, env, source, cat, grep, ls, >> and two scripts.
+   The log holds only what bash and the tools print, plus honest "not available" lines; explanations go to the feedback panel. */
+var HOME='/home/ana',CWD=HOME+'/orders-api',KEY='demo-not-a-real-key';
+var BASE=[['SHELL','/bin/bash'],['PWD',CWD],['LOGNAME','ana'],['HOME',HOME],['LANG','C.UTF-8'],['USER','ana'],['SHLVL','1'],['PATH','/usr/local/bin:/usr/bin:/bin']];
+var APP='# Orders service (practice version)\necho "log level: $LOG_LEVEL"\n';
+var PAY='# Payments job (practice version)\nif [ -z "$PAYMENTS_KEY" ]; then\n  echo "payments: PAYMENTS_KEY is not set"\n  exit 1\nfi\necho "payments: key loaded"\n';
+var CMDS=['echo','export','env','printenv','unset','source','cat','grep','ls','./app.sh','./payments.sh'];
+var FILES=['app.sh','payments.sh','.env','.env.example','.gitignore'];
+var NAMERE=/^[A-Za-z_][A-Za-z0-9_]*$/;
+function pick(w,list){var c=list.filter(function(x){return x.indexOf(w)===0;});if(!c.length){return null;}
+ var p=c[0];c.forEach(function(x){while(x.indexOf(p)!==0){p=p.slice(0,-1);}});
+ if(c.length===1){return p===w?null:p+' ';}return p.length>w.length?p:null;}
+function cloneSh(sh){var v={};Object.keys(sh.v).forEach(function(k){var r=sh.v[k];v[k]={v:r.v,x:r.x,b:r.b};});return {v:v,o:sh.o.slice(),a:sh.a,f:sh.f,st:sh.st};}
+function val(sh,n){var r=sh.v[n];return r&&r.v!==null&&r.v!==undefined?r.v:null;}
+function setVar(sh,n,v,x){var r=sh.v[n];if(r){r.v=v;if(x){r.x=true;}}else{sh.v[n]={v:v,x:!!x};sh.o.push(n);}}
+function childEnv(sh,temp){var e={},ks=[];sh.o.forEach(function(n){var r=sh.v[n];if(r&&r.x&&r.v!==null){e[n]=r.v;ks.push(n);}});
+ Object.keys(temp||{}).forEach(function(k){if(!(k in e)){ks.push(k);}e[k]=temp[k];});return {e:e,k:ks};}
+function lines(s){var a=String(s||'').split('\n');if(a.length&&a[a.length-1]===''){a.pop();}return a;}
+function norm(f){return f.replace(/^\.\/(?=.)/,'');}
 
-init:function(){return {vars:{API_KEY:{v:'demo-123',exp:false}},child:null,dec:{},checked:false};},
-predict:{correct:'a',why:{
- a:'this is what bash does: a plain NAME=value makes a shell variable, and programs you start do not receive it.',
- b:'the shell knows the value, but it was not exported, so ./app does not get a copy.',
- c:'setting a variable never closes the shell.',
- d:'the folder does not matter; what matters is whether the variable was exported.'}},
-apply:{A:{fs:'apply-a',correct:'d',okNote:'<p>The value moves out of git, and the leaked password is replaced.</p>',
-  why:{a:'the old commit still holds the password in history.',b:'the same password is still in the code and history.',c:'.gitignore does not affect a file git already tracks, and history keeps the password.',d:'moves the value out of git and replaces the leaked password.'},
-  miss:{a:'The old commit still holds the password; anyone with the history can read it.',b:'A renamed variable still holds the same password in the code and in history.',c:'.gitignore only stops untracked files from being added. db.sh is already tracked, and the password is in history.'},
-  hint:'There are two problems: where the value should live from now on, and the copy already in history.'},
- B:{fs:'apply-b',correct:'b',reveal:'Keep the value in an ignored <code>.env</code>, have <code>db.sh</code> read <code>$DB_PASSWORD</code>, and change any password that was already committed.',
-  why:{a:'committing .env puts the value back in git.',b:'the value stays in an ignored file and the script reads the environment.',c:'db.sh would no longer be shared, and the value is still in code.',d:'.env.example is committed, so the real value would be in git.'}}},
-run:function(line,term,S,api){var t=S.t,out=[],msg='',done=false;function o(c,s){out.push([c,s]);}
- o('c',line);var s=line.trim(),m;
- if(!s){o('h','(nothing to run)');}
- else if(/[|;&<>`*\\]/.test(s)){o('e','Pipes and other operators are not available in this practice terminal.');}
- else if((m=s.match(/^([A-Za-z_][A-Za-z0-9_]*)=(\S*)$/))){var old=t.vars[m[1]];t.vars[m[1]]={v:m[2].replace(/^["']|["']$/g,''),exp:old?old.exp:false};msg=m[1]+' is set in this shell'+(old&&old.exp?' and still exported.':', but not exported.');}
- else if((m=s.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+=/))){o('e','bash: '+m[1]+': command not found');msg='With spaces around =, bash treats '+m[1]+' as a command. Write NAME=value with no spaces.';}
- else if((m=s.match(/^export\s+([A-Za-z_][A-Za-z0-9_]*)(=(\S*))?$/))){var nv=m[2]?m[3].replace(/^["']|["']$/g,''):(t.vars[m[1]]?t.vars[m[1]].v:'');t.vars[m[1]]={v:nv,exp:true};msg=m[1]+' is exported: programs started from now on receive it.';}
- else if((m=s.match(/^echo\s+"?\$([A-Za-z_][A-Za-z0-9_]*)"?$/))){var x=t.vars[m[1]];o('o',x?x.v:'');if(!x){o('h','(empty: '+m[1]+' is not set)');}msg='echo shows the shell\'s own value, exported or not.';}
- else if(s==='env'){o('o','HOME=/home/ana');Object.keys(t.vars).forEach(function(k){if(t.vars[k].exp){o('o',k+'='+t.vars[k].v);}});msg='env lists only exported variables.';}
- else if((m=s.match(/^unset\s+([A-Za-z_][A-Za-z0-9_]*)$/))){delete t.vars[m[1]];msg=m[1]+' is removed from this shell.';}
- else if(s==='./app'){var k=t.vars.API_KEY;if(k&&k.exp&&k.v){o('o','app: using API_KEY='+k.v);t.child=k.v;if(k.v==='demo-123'){done=true;msg='./app received the exported value.';}else{msg='./app received '+k.v+'. The task value is demo-123.';}}
-  else{o('o','app: API_KEY is not set');t.child='';msg=k&&!k.exp?'API_KEY exists in the shell, but it is not exported, so ./app got nothing.':'API_KEY is not set for ./app.';}}
- else{o('e',s.split(/\s+/)[0]+': not available in this practice terminal');msg='Here you can use NAME=value, export, echo "$NAME", env, unset and ./app. No credit for that line.';}
- var log=api.$('log-'+term);out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
- api.say('<p>'+api.esc(msg||'Command run.')+'</p>'+(S.done.export?'<p>Goal already met. Continue when ready.</p>':(done?'<p><strong>Goal met.</strong> Continue when ready.</p>':'<p>Goal still open.</p>')));
- if(done&&!S.done.export){api.complete('export');}
- this.render(S,api);},
-act:function(a,b,S,api){var t=S.t;
- if(a==='dec'&&S.step===3){var f=b.getAttribute('data-f');t.dec[f]=t.dec[f]==='commit'?'out':'commit';t.checked=false;}
- if(a==='checkcommit'&&S.step===3){var want={'app.sh':'commit','.env':'out','.env.example':'commit','.gitignore':'commit'},why={
-   'app.sh':{commit:'app.sh only reads $API_KEY, so commit it.',out:'app.sh holds no secret, it only reads $API_KEY. Teammates need it: commit it.'},
-   '.env':{commit:'.env holds the real key. Committing it would leak it.',out:'.env holds the real key, so it stays out.'},
-   '.env.example':{commit:'.env.example holds only a placeholder name list.',out:'.env.example holds only a placeholder; commit it so teammates know which names to set.'},
-   '.gitignore':{commit:'committing .gitignore makes git ignore .env for everyone.',out:'Without committing .gitignore, teammates\' clones would not ignore .env.'}};
-  var miss=Object.keys(want).filter(function(f){return t.dec[f]!==want[f];});t.checked=true;t.miss=miss;
-  if(Object.keys(t.dec).length<4){api.say('<p>Decide all four files first: '+Object.keys(want).filter(function(f){return !t.dec[f];}).map(function(f){return '<code>'+f+'</code>';}).join(', ')+' still undecided.</p>');}
-  else{var html='<ul>'+Object.keys(want).map(function(f){return '<li>'+(t.dec[f]===want[f]?'<strong>Right:</strong> ':'<strong>Change:</strong> ')+why[f][t.dec[f]]+'</li>';}).join('')+'</ul>';
-   if(!miss.length){api.say('<p class="verdict ok">Safe commit: the code and placeholder go in, the real key stays out.</p>'+html+'<p>Continue when ready.</p>');if(!S.done.commit){api.complete('commit');}}
-   else{api.say('<p>Not safe yet. '+miss.length+' file'+(miss.length>1?'s need':' needs')+' a different decision.</p>'+html);}}}
- this.render(S,api);},
-render:function(S,api){var t=S.t,ul=api.$('vars');while(ul.firstChild){ul.removeChild(ul.firstChild);}
- var shown=S.step===1?{}:t.vars;if(S.step===1){shown={API_KEY:{v:'demo-123',exp:false}};}
- Object.keys(shown).forEach(function(k){var li=document.createElement('li');li.className=shown[k].exp?'exp':'';var c=document.createElement('span');c.textContent=k+'='+shown[k].v;var st=document.createElement('span');st.className='vs';st.textContent=shown[k].exp?'exported':'shell only';li.appendChild(c);li.appendChild(st);ul.appendChild(li);});
- if(!Object.keys(shown).length){var li=document.createElement('li');li.textContent='(no variables set)';ul.appendChild(li);}
- var ch=api.$('child');ch.className='child'+(t.child?' got':'');ch.textContent=S.step===1||t.child===null?'Not run yet.':(t.child?'received API_KEY='+t.child:'received no API_KEY');
- api.qa('.dec').forEach(function(b){var f=b.getAttribute('data-f'),d=t.dec[f];b.disabled=S.step!==3;b.setAttribute('aria-pressed',d==='commit'?'true':'false');
-  b.classList.toggle('kept',d==='out');b.textContent=d==='commit'?'Commit':(d==='out'?'Keep out':'Not decided');
-  var li=b.closest('li');li.classList.toggle('out',d==='out');li.classList.toggle('bad',!!t.checked&&(t.miss||[]).indexOf(f)>=0);});
+return {
+acts:['warmup','set','export','ignore','load'],
+prompt:function(){return '$';},
+complete:function(v){var m=v.match(/^(\s*)(\S*)$/);
+ if(m){var r=pick(m[2],CMDS);return r?m[1]+r:null;}
+ var w=v.match(/(\S*)$/)[1];if(!w){return null;}var q=w.replace(/^["']/,'').replace(/^\.\//,'');
+ var r2=pick(q,FILES);return r2?v.slice(0,v.length-q.length)+r2:null;},
+init:function(step){var v={},o=[];BASE.forEach(function(b){v[b[0]]={v:b[1],x:true,b:true};o.push(b[0]);});
+ var f={'app.sh':APP,'payments.sh':PAY,'.env':'PAYMENTS_KEY='+KEY+'\n','.env.example':'PAYMENTS_KEY=replace-me\n','.gitignore':step>=5?'*.log\n.env\n':'*.log\n'};
+ return {sh:{v:v,o:o,a:false,f:f,st:0},g:{}};},
+predict:{correct:'empty',answer:'Hi, with nothing after it.',
+ why:{
+ empty:'<code>FRIEND=Sam</code> set a shell variable only. <code>./hello.sh</code> runs as a separate program and receives only exported variables, so <code>$FRIEND</code> is empty inside it. Activity 3 shows how to pass it on.',
+ sam:'The shell knows <code>FRIEND</code>, but <code>./hello.sh</code> is a separate program, and it receives only exported variables. This topic shows how to export one.',
+ literal:'Inside double quotes, <code>$FRIEND</code> is still replaced by a value. Here the value inside the script is empty.',
+ err:'<code>FRIEND=Sam</code> has no spaces around <code>=</code>, so bash sets a variable instead of looking for a command.'}},
+run:function(line,term,S,api){
+ var t=S.t,g=t.g,sh=t.sh,step=+term;
+ var C=function(s){return '<code>'+api.esc(s)+'</code>';};
+ var E={out:[],warn:null,hint:null,syn:null,nf:[],exp:[],runs:[],src:[],child:null,cat:[],wrote:[],echo:[],printed:[],envOut:false,penv:[],decl:false,perm:null,asg:[],cmds:[],grepEmpty:null,lsHid:false,clear:false};
+ function NA(msg,hint){var x=new Error('na');x.na=msg;x.hint=hint;throw x;}
+ function err(s){E.out.push(['e',s]);}
+
+ /* Words are lists of parts: q 'n' unquoted, 'd' double-quoted, 's' literal (single quotes or a backslash escape). */
+ function lex(s){var toks=[],cur=null,i=0;
+  function push(){if(cur){toks.push(cur);cur=null;}}
+  function seg(q,x){if(!cur){cur={t:'w',p:[]};}var l=cur.p[cur.p.length-1];if(l&&l.q===q){l.s+=x;}else{cur.p.push({q:q,s:x});}}
+  while(i<s.length){var c=s.charAt(i);
+   if(c===' '||c==='\t'){push();i++;continue;}
+   if(c==="'"){var j=s.indexOf("'",i+1);if(j<0){return {open:"'"};}seg('s',s.slice(i+1,j));if(i+1===j){cur.p.push({q:'s',s:''});}i=j+1;continue;}
+   if(c==='"'){var k=i+1,b='';while(k<s.length&&s.charAt(k)!=='"'){var ch=s.charAt(k);if(ch==='\\'&&'"\\$`'.indexOf(s.charAt(k+1))>=0){b+=s.charAt(k+1)==='$'?'\u0000':s.charAt(k+1);k+=2;continue;}b+=ch;k++;}
+    if(k>=s.length){return {open:'"'};}
+    if(/\$\(|`/.test(b)){NA('Command substitution, $( ) or backquotes, is not available in this practice terminal.');}
+    seg('d',b);if(!b){cur.p.push({q:'d',s:''});}i=k+1;continue;}
+   if(c==='\\'){if(i+1<s.length){seg('s',s.charAt(i+1));}i+=2;continue;}
+   if(c==='|'){if(s.charAt(i+1)==='|'){NA('"||" is not available in this practice terminal.');}push();toks.push({t:'op',v:'|'});i++;continue;}
+   if(c==='&'){if(s.charAt(i+1)==='&'){push();toks.push({t:'op',v:'&&'});i+=2;continue;}NA('"&" is not available in this practice terminal.');}
+   if(c===';'){push();toks.push({t:'op',v:';'});i++;continue;}
+   if(c==='>'){push();if(s.charAt(i+1)==='>'){toks.push({t:'op',v:'>>'});i+=2;}else{toks.push({t:'op',v:'>'});i++;}continue;}
+   if(c==='$'&&s.charAt(i+1)==='('){NA('Command substitution, $( ), is not available in this practice terminal.');}
+   if('<`()'.indexOf(c)>=0){NA('"'+c+'" is not available in this practice terminal.');}
+   if(c==='#'&&!cur){break;}
+   seg('n',c);i++;}
+  push();return {toks:toks};}
+ function parse(toks){var list=[],pipe=[],stg={w:[],rd:null},conn=null;
+  for(var i=0;i<toks.length;i++){var k=toks[i];
+   if(k.t==='w'){stg.w.push(k);continue;}
+   if(k.v==='>'||k.v==='>>'){var nx=toks[i+1];if(!nx||nx.t!=='w'){return {syn:"bash: syntax error near unexpected token `"+(nx?nx.v:'newline')+"'"};}stg.rd={op:k.v,w:nx};i++;continue;}
+   if(!stg.w.length&&!stg.rd){return {syn:"bash: syntax error near unexpected token `"+k.v+"'"};}
+   pipe.push(stg);stg={w:[],rd:null};
+   if(k.v==='|'){continue;}
+   list.push({conn:conn,pipe:pipe});pipe=[];conn=k.v;}
+  if(stg.w.length||stg.rd){pipe.push(stg);list.push({conn:conn,pipe:pipe});}
+  else if(pipe.length){return {open:'|'};}
+  else if(conn==='&&'){return {open:'&&'};}
+  return {list:list};}
+ function xs(s,sh){
+  if(/\$\{(?![A-Za-z_][A-Za-z0-9_]*\})/.test(s)){NA('${…} forms other than ${NAME} are not available in this practice terminal.');}
+  if(/\$[0-9#@*!$-]/.test(s)){NA('Special parameters such as $1 or $$ are not available in this practice terminal.');}
+  return s.replace(/\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*)|(\?))/g,function(m,a,b,q){if(q){return String(sh.st);}var n=a||b,v=val(sh,n);E.exp.push({n:n,v:v});return v===null?'':v;}).replace(/\u0000/g,'$');}
+ function glob(p,sh){var rx=new RegExp('^'+p.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+  return Object.keys(sh.f).filter(function(f){return (p.charAt(0)==='.'||f.charAt(0)!=='.')&&rx.test(f);}).sort();}
+ function fieldsOf(w,sh){var fs=[{s:'',k:false,gl:false}],cur=fs[0];
+  function lit(x){if(/[*?]/.test(x)){cur.gl=true;}cur.s+=x;if(x){cur.k=true;}}
+  function spl(v){v.split(/[ \t\n]+/).forEach(function(x,i){if(i>0){cur={s:'',k:false,gl:false};fs.push(cur);}if(x){cur.s+=x;cur.k=true;}});}
+  w.p.forEach(function(p){
+   if(p.q==='s'){cur.s+=p.s;cur.k=true;return;}
+   if(p.q==='d'){cur.s+=xs(p.s,sh);cur.k=true;return;}
+   xs(p.s.replace(/\$(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*|\?)/g,''),sh);
+   var re=/\$(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*|\?)/g,last=0,m;
+   while((m=re.exec(p.s))){lit(p.s.slice(last,m.index));spl(xs(m[0],sh));last=re.lastIndex;}
+   lit(p.s.slice(last));});
+  var out=[];fs.forEach(function(f){if(!f.k){return;}if(f.gl){var mt=glob(f.s,sh);if(mt.length){out=out.concat(mt);return;}}out.push(f.s);});
+  return out;}
+ function raw(w){return w.p.map(function(p){return p.q==='s'?"'"+p.s+"'":(p.q==='d'?'"'+p.s+'"':p.s);}).join('');}
+ function isAsg(w){return w.p[0]&&w.p[0].q==='n'&&/^[A-Za-z_][A-Za-z0-9_]*=/.test(w.p[0].s);}
+ function asgOf(w,sh){var m=w.p[0].s.match(/^([A-Za-z_][A-Za-z0-9_]*)=/),v='';
+  w.p.forEach(function(p,i){var s=i===0?p.s.slice(m[0].length):p.s;v+=p.q==='s'?s:xs(s,sh);});return {n:m[1],v:v};}
+
+ function envList(sh,temp,us){var ce=childEnv(sh,temp);var o=ce.k.map(function(k){return k+'='+ce.e[k];});o.push('_='+us);return o;}
+ function runScript(name,sh,temp){var ce=childEnv(sh,temp),e=ce.e;E.runs.push({s:name,env:e,temp:Object.keys(temp||{})});
+  if(name==='app.sh'){return {out:['log level: '+(e.LOG_LEVEL||'')],st:0};}
+  if(!e.PAYMENTS_KEY){return {out:['payments: PAYMENTS_KEY is not set'],st:1};}
+  return {out:['payments: key loaded'],st:0};}
+ function source(name,sh,depth,inPipe,child){
+  if(/\.sh$/.test(name)&&sh.f[name]){NA('Loading a script with source is not available in this practice terminal; here it loads settings files such as .env.');}
+  if(!(name in sh.f)){err('bash: '+name+': No such file or directory');return {out:[],st:1};}
+  if(!child){E.src.push({f:name,top:!inPipe});}
+  var out=[];lines(sh.f[name]).forEach(function(l){var r=runLine(l,sh,depth+1,inPipe);out=out.concat(r);});
+  return {out:out,st:sh.st};}
+ function grep(a,input,sh){var ci=false,inv=false,cnt=false,num=false,pat=null,files=[];
+  a.forEach(function(v){if(pat===null&&v.charAt(0)==='-'&&v.length>1){var LONG={'--ignore-case':'i','--invert-match':'v','--count':'c','--line-number':'n'};
+    var fl=v.charAt(1)==='-'?(LONG[v]?[LONG[v]]:null):v.slice(1).split('');
+    if(!fl){NA('grep: option '+v+' is not available in this practice terminal (only -i, -v, -c and -n are).');}
+    fl.forEach(function(f){if(f==='i'){ci=true;}else if(f==='v'){inv=true;}else if(f==='c'){cnt=true;}else if(f==='n'){num=true;}else{NA('grep: option -'+f+' is not available in this practice terminal (only -i, -v, -c and -n are).');}});return;}
+   if(pat===null){pat=v;}else{files.push(norm(v));}});
+  if(pat===null){err('Usage: grep [OPTION]... PATTERNS [FILE]...');err("Try 'grep --help' for more information.");return {out:[],st:2};}
+  if(/[\\|*+?\[\]{}()$]/.test(pat)){NA('grep: patterns with special characters such as * | or [ are not available in this practice terminal.');}
+  var rx=new RegExp(pat.replace(/[\\^$*+?()[\]{}|\/]/g,function(c,o){return c==='^'&&o===0?c:'\\'+c;}),ci?'i':'');
+  var srcs=[],st=1,out=[];
+  if(!files.length){if(input===null){NA('grep with no file and nothing piped in would wait for you to type lines; that is not available in this practice terminal.');}srcs.push({n:null,l:input});}
+  files.forEach(function(f){if(f in sh.f){srcs.push({n:f,l:lines(sh.f[f])});}else{err('grep: '+f+': No such file or directory');st=2;}});
+  var multi=files.length>1;
+  srcs.forEach(function(s){var c=0;s.l.forEach(function(x,k){if(rx.test(x)!==inv){c++;if(!cnt){out.push((multi?s.n+':':'')+(num?(k+1)+':':'')+x);}}});if(cnt){out.push((multi?s.n+':':'')+c);}if(c&&st!==2){st=0;}});
+  return {out:out,st:st};}
+
+ function cmd(f,input,sh,temp,rest,depth,inPipe,tty){var c=f[0],a=f.slice(1);E.cmds.push(c);
+  if(c==='echo'){while(a.length&&/^-[neE]+$/.test(a[0])){a=a.slice(1);}var s=a.join(' ');E.echo.push({s:s,raw:rest.slice(1).map(raw)});return {out:[s],st:0};}
+  if(c==='export'){if(!a.length||(a.length===1&&a[0]==='-p')){E.decl=true;
+    return {out:sh.o.filter(function(n){return sh.v[n].x;}).slice().sort().map(function(n){var v=sh.v[n].v;return 'declare -x '+n+(v===null?'':'="'+v.replace(/(["\\$`])/g,'\\$1')+'"');}),st:0};}
+   var st=0;a.forEach(function(x){if(x.charAt(0)==='-'){NA('export '+x+' is not available in this practice terminal.');}
+    var m=x.match(/^([A-Za-z_][A-Za-z0-9_]*)(=([\s\S]*))?$/);
+    if(!m){err("bash: export: `"+x+"': not a valid identifier");E.badId=rest.slice(1).map(raw).join(' ');E.badArg=x;st=1;return;}
+    if(m[2]!==undefined){setVar(sh,m[1],m[3],true);E.asg.push({n:m[1],v:m[3],x:true});}else if(sh.v[m[1]]){sh.v[m[1]].x=true;}else{sh.v[m[1]]={v:null,x:true};sh.o.push(m[1]);}});
+   return {out:[],st:st};}
+  if(c==='unset'){a.forEach(function(n){if(n.charAt(0)==='-'){NA('unset '+n+' is not available in this practice terminal.');}if(sh.v[n]){delete sh.v[n];sh.o=sh.o.filter(function(x){return x!==n;});}});return {out:[],st:0};}
+  if(c==='set'){if(a.length===1&&a[0]==='-a'){sh.a=true;return {out:[],st:0};}if(a.length===1&&a[0]==='+a'){sh.a=false;return {out:[],st:0};}
+   NA('set is available in this practice terminal only as set -a and set +a.','Works in real bash; here use '+C('env')+' or '+C('echo')+'.');}
+  if(c==='env'||c==='printenv'){var tmp={};Object.keys(temp).forEach(function(k){tmp[k]=temp[k];});
+   if(c==='env'){while(a.length&&/^[A-Za-z_][A-Za-z0-9_]*=/.test(a[0])){var m2=a[0].match(/^([^=]+)=([\s\S]*)$/);tmp[m2[1]]=m2[2];a=a.slice(1);}
+    if(a.length&&a[0].charAt(0)==='-'){NA('env '+a[0]+' is not available in this practice terminal.');}
+    if(a.length){var sc=norm(a[0].replace(/^\.\//,''));if(a[0].indexOf('./')===0&&(sc==='app.sh'||sc==='payments.sh')){return runScript(sc,sh,tmp);}NA('env with a command other than ./app.sh or ./payments.sh is not available in this practice terminal.');}
+    E.envOut=true;return {out:envList(sh,tmp,'/usr/bin/env'),st:0};}
+   if(!a.length){E.envOut=true;return {out:envList(sh,tmp,'/usr/bin/printenv'),st:0};}
+   var ce=childEnv(sh,tmp).e,o=[],st2=0;a.forEach(function(n){if(n in ce){o.push(ce[n]);E.penv.push({n:n,v:ce[n]});}else{st2=1;E.penv.push({n:n,v:null});}});return {out:o,st:st2};}
+  if(c==='source'||c==='.'){if(!a.length){err('bash: '+c+': filename argument required');err(c+': usage: '+c+' filename [arguments]');return {out:[],st:2};}
+   return source(norm(a[0]),sh,depth,inPipe);}
+  if(c==='cat'){if(!a.length){NA('cat with no file would wait for you to type lines; that is not available in this practice terminal.');}
+   var out=[],st3=0;a.forEach(function(x){if(x.charAt(0)==='-'&&x.length>1){NA('cat: option '+x+' is not available in this practice terminal.');}var n=norm(x);
+    if(n in sh.f){E.cat.push(n);out=out.concat(lines(sh.f[n]));}else{err('cat: '+x+': No such file or directory');st3=1;}});return {out:out,st:st3};}
+  if(c==='grep'){return grep(a,input,sh);}
+  if(c==='ls'){var all=false,almost=false;a.forEach(function(x){if(x==='-a'||x==='--all'){all=true;}else if(x==='-A'||x==='--almost-all'){almost=true;}
+    else if(x.charAt(0)==='-'){NA('ls: option '+x+' is not available in this practice terminal (only -a and -A are).');}else{NA('ls with a path is not available in this practice terminal; plain ls lists this folder.');}});
+   var names=Object.keys(sh.f).filter(function(n){return all||almost||n.charAt(0)!=='.';}).sort();if(all){names=['.','..'].concat(names);}
+   if(!all&&!almost){E.lsHid=true;}
+   return {out:tty?(names.length?[names.join('  ')]:[]):names,st:0};}
+  if(c==='pwd'){return {out:[CWD],st:0};}
+  if(c==='clear'){E.clear=true;return {out:[],st:0};}
+  if(c==='bash'||c==='sh'){if(!a.length||a[0].charAt(0)==='-'){NA('Starting another interactive shell is not available in this practice terminal.');}
+   var fn=norm(a[0]);if(fn==='app.sh'||fn==='payments.sh'){return runScript(fn,sh,temp);}
+   if(fn==='.env'||fn==='.env.example'){E.child=fn;E.childCmd=c+' '+a[0];var cs=cloneSh(sh);Object.keys(cs.v).forEach(function(k){if(!cs.v[k].x){delete cs.v[k];}});cs.o=cs.o.filter(function(k){return cs.v[k];});
+    Object.keys(temp).forEach(function(k){setVar(cs,k,temp[k],true);});var co=[];lines(sh.f[fn]).forEach(function(l){co=co.concat(runLine(l,cs,depth+1,true));});return {out:co,st:0};}
+   if(fn in sh.f){NA('Running '+fn+' with '+c+' is not available in this practice terminal.');}
+   err(c+': '+a[0]+': No such file or directory');return {out:[],st:127};}
+  if(c.indexOf('/')>=0){var p=c.replace(/^\.\//,'');
+   if(c.indexOf('./')===0&&(p==='app.sh'||p==='payments.sh')){return runScript(p,sh,temp);}
+   if(c.indexOf('./')===0&&(p in sh.f)){E.perm=p;err('bash: '+c+': Permission denied');return {out:[],st:126};}
+   if(c.indexOf('./')===0){err('bash: '+c+': No such file or directory');return {out:[],st:127};}
+   NA(c+': paths outside this folder are not available in this practice terminal.');}
+  if(c==='git'){NA('git is not available in this practice terminal; you use it in the Git module.',step===4?'Here, make the change in '+C('.gitignore')+' itself.':'');}
+  if(['nano','vim','vi','code','emacs','gedit','touch'].indexOf(c)>=0){NA(c+': not available in this practice terminal (no editors here).','Add a line to a file with '+C('echo')+' and '+C('>>')+', as in the reading.');}
+  if(c==='cd'){NA('cd is not available in this practice terminal; it stays in ~/orders-api.');}
+  if(c==='declare'){NA('declare: not available in this practice terminal.',a.some(function(x){return /^-[A-Za-z]*x/.test(x);})?C('declare -x')+' works in real bash; here use '+C('export')+'.':a.some(function(x){return /^-[A-Za-z]*p/.test(x);})?C('declare -p')+' works in real bash; here read it with '+C('echo "$NAME"')+'.':C('declare')+' works in real bash; here set it with '+C('NAME=value')+'.');}
+  if(c==='printf'){NA('printf: not available in this practice terminal.','Works in real bash; here use '+C('echo')+'.');}
+  if(['history','set','declare','read','printf','xargs','dotenv'].indexOf(c)>=0){NA(c+': not available in this practice terminal.');}
+  var known=CMDS.concat(['pwd','set','bash','sh']);
+  if(c!==c.toLowerCase()&&known.indexOf(c.toLowerCase())>=0){NA(c+': not available in this practice terminal','Commands are case-sensitive: type '+C(c.toLowerCase())+' in lowercase.');}
+  if(c.indexOf('=')>=0||(NAMERE.test(c)&&/[A-Z]/.test(c)&&c===c.toUpperCase())||(c in sh.f)||c.charAt(0)==='.'){
+   err('bash: '+c+': command not found');E.nf.push({c:c,a:a,raw:raw(rest[0])});return {out:[],st:127};}
+  NA(c+': not available in this practice terminal','Only '+C('echo')+', '+C('export')+', '+C('env')+', '+C('printenv')+', '+C('unset')+', '+C('source')+', '+C('cat')+', '+C('grep')+', '+C('ls')+' and the scripts in this folder work here.');}
+
+ function simple(stg,input,sh,depth,inPipe,tty){var ws=stg.w,i=0;
+  while(i<ws.length&&isAsg(ws[i])){i++;}
+  var rest=ws.slice(i),f=[];rest.forEach(function(w){f=f.concat(fieldsOf(w,sh));});
+  var asg=ws.slice(0,i).map(function(w){return asgOf(w,sh);});
+  var rd=null;if(stg.rd){var tf=fieldsOf(stg.rd.w,sh);if(tf.length!==1){err('bash: '+raw(stg.rd.w)+': ambiguous redirect');sh.st=1;return {out:[],st:1};}
+   rd=norm(tf[0]);if(/\.sh$/.test(rd)){NA('Writing to a script is not available in this practice terminal.');}}
+  var r;
+  if(!f.length){asg.forEach(function(a){setVar(sh,a.n,a.v,sh.a);E.asg.push({n:a.n,v:a.v,x:sh.a});});r={out:[],st:0};}
+  else{var temp={};asg.forEach(function(a){temp[a.n]=a.v;});r=cmd(f,input,sh,temp,rest,depth,inPipe,tty&&!rd);}
+  if(rd){var txt=r.out.length?r.out.join('\n')+'\n':'';sh.f[rd]=stg.rd.op==='>'?txt:(sh.f[rd]||'')+txt;E.wrote.push({f:rd,op:stg.rd.op,txt:txt});r={out:[],st:r.st};}
+  return r;}
+ function runPipe(stages,sh,depth,inPipe){var input=null,r=null,multi=stages.length>1,gr=-1;
+  for(var k=0;k<stages.length;k++){var s=multi?cloneSh(sh):sh;r=simple(stages[k],input,s,depth,inPipe||multi,!inPipe&&k===stages.length-1);input=r.out;
+   if(stages[k].w.length&&stages[k].w[0].p.length&&stages[k].w[0].p[0].s==='grep'){gr=k;}}
+  if(multi&&gr===stages.length-1&&!r.out.length&&E.envOut){var gw=stages[gr].w.slice(1).map(raw).filter(function(x){return x.charAt(0)!=='-';});E.grepEmpty=gw[0]||'';}
+  sh.st=r.st;return r.out;}
+ function runLine(text,sh,depth,inPipe){if(depth>3){NA('Nested source is not available in this practice terminal.');}
+  var lx=lex(text);if(lx.open){if(depth){err('bash: unexpected EOF while looking for matching `'+lx.open+"'");return [];}return {open:lx.open};}
+  var ps=parse(lx.toks);if(ps.syn){err(ps.syn);E.syn=ps.syn;sh.st=2;return [];}
+  if(ps.open){if(depth){return [];}return {open:ps.open};}
+  var out=[];ps.list.forEach(function(it){if(it.conn==='&&'&&sh.st!==0){return;}out=out.concat(runPipe(it.pipe,sh,depth,inPipe));});
+  return out;}
+
+ /* Run the line. */
+ E.out.push(['c',line]);var res=[];
+ if(!line.trim()){api.say('<p>Nothing to run: type a command, then press <kbd>Enter</kbd>.</p>');return {done:false};}
+ try{res=runLine(line,sh,0,false);
+  if(res&&res.open){E.out.push(['w',res.open==='|'||res.open==='&&'?'A line that ends with '+res.open+' makes bash wait for the rest of the command (it shows a > prompt); that is not available in this practice terminal.':'An unclosed '+res.open+' makes bash wait for more lines (it shows a > prompt); that is not available in this practice terminal.']);
+   E.warn=1;E.hint=res.open==='|'||res.open==='&&'?'Nothing ran. Put the next command after the '+C(res.open)+', on the same line.':'Nothing ran. Add the matching '+C(res.open)+' and run it again.';res=[];}
+ }catch(x){if(!x.na){throw x;}E.out.push(['w',x.na]);E.warn=1;E.hint=x.hint;res=[];}
+ res.forEach(function(l){E.out.push(['o',l]);E.printed.push(l);});
+ var log=api.$('log-'+term);if(E.clear){while(log.firstChild){log.removeChild(log.firstChild);}}
+ E.out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+
+ /* Feedback: what the line did, then the step's goals. */
+ var ok=[],bad='',gen='';
+ function was(n,v){return E.printed.some(function(l){return l===n+'='+v;})&&E.envOut;}
+ var NEXT={2:'Here, read it with '+C('echo "$LOG_LEVEL"')+'.',3:'Here, use '+C('export')+' and check with '+C('env | grep')+'.',4:'Here, add the line with '+C('echo')+' and '+C('>>')+'.',5:'Here, load it with '+C('source .env')+'.'};
+ if(E.warn){gen=E.hint||(step===5&&/\$\(|`/.test(line)?'Nothing ran. Load the file into this shell with '+C('source')+' instead.':NEXT[step]||'That command was not run.');}
+ else if(E.syn){gen='Each '+C('|')+', '+C(';')+' or '+C('&&')+' needs a command on both sides, and '+C('>>')+' needs a file name after it.';}
+ else{
+  var nf=E.nf[0],ec=E.echo.filter(function(e){return e.raw.length===1&&NAMERE.test(e.raw[0])&&e.raw[0]===e.raw[0].toUpperCase()&&/[A-Z]/.test(e.raw[0]);})[0];
+  var miss=E.exp.filter(function(e){return e.v===null;})[0];
+  if(nf&&nf.a.length&&nf.a[0].charAt(0)==='='){gen='With spaces around '+C('=')+', bash looked for a command named '+C(nf.c)+'. Write it with no spaces: name, '+C('=')+', value.';}
+  else if(E.badId&&E.badArg==='='){gen='With spaces around '+C('=')+', '+C('export')+' read separate words, and '+C('=')+' alone is not a name. Write it with no spaces: '+C('export NAME=value')+'.';}
+  else if(E.badId&&E.badId.charAt(0)==='$'){gen=C('$')+' reads a value. To set a variable, write its plain name after '+C('export')+'.';}
+  else if(nf&&nf.raw.charAt(0)==='$'){gen=C('$')+' reads a value. To set a variable, start with its plain name.';}
+  else if(nf&&NAMERE.test(nf.c)){gen='bash looked for a command named '+C(nf.c)+'. To read a variable, put '+C('$')+' in front of its name.';}
+  else if(nf&&/\.sh$/.test(nf.c)){gen='To run a script in this folder, start its name with '+C('./')+'.';}
+  else if(nf){gen=C(nf.c)+' is not a command, so bash could not run it.';}
+  else if(E.perm){gen=C(E.perm)+' is a settings file, not a program, so it cannot be run.';}
+  else if(E.child){gen=C(E.childCmd)+' ran the file in a separate program that closed when it finished, so nothing changed in this shell.';}
+  else if(ec){gen='Without '+C('$')+', '+C('echo')+' prints the name itself. Put '+C('$')+' in front of the name to read its value.';}
+  else if(miss){var up=Object.keys(sh.v).filter(function(k){return k.toUpperCase()===miss.n.toUpperCase()&&k!==miss.n&&val(sh,k)!==null;})[0];
+   gen=up?'Names are case-sensitive: '+C(miss.n)+' is not '+C(up)+', so it was replaced by nothing.':'Nothing named '+C(miss.n)+' is set in this terminal, so '+C('$'+miss.n)+' was replaced by nothing.';}
+  else if(E.grepEmpty!==null){var gn=Object.keys(sh.v).filter(function(k){return !sh.v[k].b&&k.indexOf(E.grepEmpty)>=0&&val(sh,k)!==null;})[0];
+   gen=gn&&!sh.v[gn].x?'Nothing printed: '+C(gn)+' is set in this shell but not exported, so it is not in the environment.':'Nothing printed: no environment variable matches '+C(E.grepEmpty)+'.';}
+  else if(E.lsHid&&step===4){gen=C('ls')+' hides names that start with a dot; '+C('ls -a')+' shows them.';}
+  var lv=sh.v.LOG_LEVEL,lvv=val(sh,'LOG_LEVEL');
+  if(step===2){
+   if(lvv==='warn'&&!g.set){g.set=1;ok.push(C('LOG_LEVEL')+' now holds '+C('warn')+'. bash prints nothing when it sets a variable.');}
+   var rd=(E.exp.some(function(e){return e.n==='LOG_LEVEL'&&e.v==='warn';})&&E.printed.some(function(l){return l.indexOf('warn')>=0;}))||E.penv.some(function(p){return p.n==='LOG_LEVEL'&&p.v==='warn';});
+   if(rd){if(!g.read){g.read=1;}ok.push(E.exp.some(function(e){return e.n==='LOG_LEVEL';})?C('$LOG_LEVEL')+' was replaced by its value, '+C('warn')+'.':C('printenv')+' printed its value, '+C('warn')+'.');}
+   else if(lvv==='warn'&&E.echo.some(function(e){return e.s.indexOf('warn')>=0;})&&!E.exp.length){bad='That printed the text you typed. Read the value from the variable with '+C('$')+'.';}
+   var oa=E.asg.filter(function(a){return a.n==='LOG_LEVEL'&&a.v!=='warn';})[0],ln=E.asg.filter(function(a){return a.n!=='LOG_LEVEL'&&a.n.toUpperCase()==='LOG_LEVEL';})[0];
+   if(oa){bad=C('LOG_LEVEL')+' now holds '+C(oa.v)+'; the service wants '+C('warn')+', in lowercase.';}
+   else if(ln){bad='You set '+C(ln.n)+'. Names are case-sensitive, and the service reads '+C('LOG_LEVEL')+'.';}
+   else if(E.penv.some(function(p){return p.n==='LOG_LEVEL'&&p.v===null;})&&lvv!==null){bad=C('printenv')+' shows only exported variables, and '+C('LOG_LEVEL')+' is a shell variable. Read it with '+C('echo')+' and '+C('$')+'.';}}
+  if(step===3){
+   if(lv&&lv.x&&lvv==='debug'&&!g.exp){g.exp=1;ok.push(C('LOG_LEVEL')+' is now an environment variable: programs you start from this shell get a copy.');}
+   var seen=was('LOG_LEVEL','debug')||E.penv.some(function(p){return p.n==='LOG_LEVEL'&&p.v==='debug';});
+   if(seen&&lv&&lv.x){if(!g.env){g.env=1;}ok.push(C('LOG_LEVEL=debug')+' is in the environment.');}
+   else if(E.decl&&lv&&lv.x&&lvv==='debug'&&!g.env){bad='That list is right: '+C('export')+' on its own lists exported variables. This step practises '+C('env')+', the list programs receive.';}
+   if(lv&&!lv.x&&lvv==='debug'&&E.asg.some(function(a){return a.n==='LOG_LEVEL'&&!a.x;})){ok.push(C('LOG_LEVEL')+' now holds '+C('debug')+' as a shell variable.');}
+   var ar=E.runs.filter(function(r){return r.s==='app.sh';}).pop();
+   if(ar){var al=ar.env.LOG_LEVEL;
+    if(al==='debug'){g.app=1;ok.push(ar.temp.indexOf('LOG_LEVEL')>=0&&!(lv&&lv.x)?'That works for this one command: a '+C('NAME=value')+' in front passes it to that command only. Export it so every program you start from this shell gets it.':C('./app.sh')+' got '+C('LOG_LEVEL')+' in its copy of the environment.');}
+    else if(al){bad='The app got '+C('LOG_LEVEL')+', but it holds '+C(al)+'; the task wants '+C('debug')+'.';}
+    else if(lvv!==null&&!lv.x){bad=C('./app.sh')+' started with a copy of the environment, and '+C('LOG_LEVEL')+' is only a shell variable, so the app got nothing. Export it, then start the app again.';}
+    else{bad=C('LOG_LEVEL')+' is not set in this terminal: each activity opens a new one.';}}}
+  if(step===4){
+   var gl=lines(sh.f['.gitignore']).map(function(x){return x.trim();}).filter(Boolean);
+   var hasLog=gl.indexOf('*.log')>=0,hasEnv=gl.some(function(x){return x==='.env'||x==='/.env'||x==='*.env';});
+   var wide=gl.some(function(x){return ['.env*','.env.*','*.example','.env.example','*','.*','*.*'].indexOf(x)>=0;}),keyLine=gl.some(function(x){return x.indexOf(KEY)>=0;});
+   var wg=E.wrote.filter(function(w){return w.f==='.gitignore';}).length>0,wo=E.wrote.filter(function(w){return w.f!=='.gitignore';})[0];
+   if(E.cat.indexOf('.gitignore')>=0&&!E.wrote.length&&E.printed.length){if(!g.look){g.look=1;}
+    ok.push(hasEnv&&hasLog?C('.gitignore')+' lists '+C('*.log')+' and '+C('.env')+'.':(hasEnv?C('.gitignore')+' lists '+C('.env')+', but the '+C('*.log')+' line is gone.':(hasLog&&gl.length===1?C('.gitignore')+' lists only '+C('*.log')+' so far, so git would pick up '+C('.env')+'.':C('.gitignore')+' does not list '+C('.env')+' yet.')));}
+   if(keyLine){bad='That copied the key itself into '+C('.gitignore')+', a file that is committed. Restart activity, and add only the name '+C('.env')+'.';}
+   else if(hasEnv&&hasLog&&!wide){if(!g.ign){g.ign=1;ok.push(C('.gitignore')+' now lists '+C('.env')+', so git will leave it out.');}}
+   else if(wg&&!hasLog){bad=C('>')+' replaced the whole file, so the '+C('*.log')+' line is gone. Put it back as its own line with '+C('>>')+', which adds to the end.';}
+   else if(wg&&wide){bad='That pattern also matches '+C('.env.example')+', which teammates need in the project. Restart activity, and ignore '+C('.env')+' exactly.';}
+   else if(wg&&gl.indexOf('.env/')>=0){bad='A trailing '+C('/')+' matches folders only, and '+C('.env')+' is a file. Restart activity, and add '+C('.env')+' without it.';}
+   else if(wg){bad=C('.gitignore')+' does not list '+C('.env')+' yet.';}
+   else if(wo){bad='That wrote to '+C(wo.f)+', not '+C('.gitignore')+'. Name the file you want to change after '+C('>>')+'.';}
+   else if(E.echo.some(function(e){return /\.env/.test(e.s);})&&!E.wrote.length){bad=C('echo')+' printed the line on screen. Send it to the end of '+C('.gitignore')+' instead.';}
+   else if(E.cat.indexOf('.env')>=0&&!gen){bad=C('.env')+' holds the key itself, and git would commit it unless '+C('.gitignore')+' lists it.';}}
+  if(step===5){
+   if(E.child==='.env'){t.childTried=E.childCmd;}
+   if(E.src.some(function(s){return s.f==='.env'&&s.top;})){if(!g.load){g.load=1;}var pv=sh.v.PAYMENTS_KEY;ok.push(C('source')+' ran the lines of '+C('.env')+' in this shell, so '+C('PAYMENTS_KEY')+' is set here'+(pv&&pv.x?', and exported.':'.'));}
+   if(E.src.some(function(s){return s.f==='.env.example';})){bad='That loaded the placeholder '+C('replace-me')+' from '+C('.env.example')+'. The real key is in '+C('.env')+'.';}
+   var typed=E.asg.filter(function(a){return a.n==='PAYMENTS_KEY'&&a.v===KEY;}).length>0&&!E.src.length&&!E.child;
+   if(typed&&!g.load){bad='You typed the key, and bash usually saves what you type in a history file. Load it from '+C('.env')+' instead.';}
+   var pr=E.runs.filter(function(r){return r.s==='payments.sh';}).pop();
+   if(pr){var kv=pr.env.PAYMENTS_KEY,pk=val(sh,'PAYMENTS_KEY');
+    if(kv===KEY&&g.load){g.run=1;ok.push(C('./payments.sh')+' got the key in its environment, and you never typed it.');}
+    else if(kv===KEY){bad='The job ran, but you typed the key, and bash usually saves what you type in a history file. Load it from '+C('.env')+' instead.';}
+    else if(kv){bad='The job started with '+C(kv)+', not the real key from '+C('.env')+'; the payments service would reject it.';}
+    else if(pk!==null&&!sh.v.PAYMENTS_KEY.x){bad=C('PAYMENTS_KEY')+' is set in this shell but not exported, and '+C('./payments.sh')+' gets only exported variables. Export it, then run the job again.';}
+    else if(E.child||t.childTried){bad=C(E.childCmd||(typeof t.childTried==='string'?t.childTried:'bash .env'))+' ran in a separate program, so this shell still has no '+C('PAYMENTS_KEY')+'. Load '+C('.env')+' into this shell with '+C('source')+'.';}
+    else{bad='This is a new terminal, so nothing from '+C('.env')+' is set yet. Load the file into this shell first.';}}}
+ }
+ var need={2:['set','read'],3:['exp','env','app'],4:['look','ign'],5:['load','run']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
+ var msg=E.warn||E.syn?gen:ok.concat(bad?[bad]:(ok.length?[]:[gen])).filter(Boolean).join(' ');
+ api.say('<p>'+(msg||'Command run.')+'</p>'+(left?'':'<p><strong>All done.</strong></p>'));
+ return {done:need.length>0&&!left};
+},
+render:function(S,api){var t=S.t,n=S.step,sh=t.sh,vb=api.$('vars-box'),gb=api.$('gi-box');
+ if(!vb){return;}
+ vb.hidden=n===4;gb.hidden=n!==4;
+ function fill(id,items){var ul=api.$(id);while(ul.firstChild){ul.removeChild(ul.firstChild);}
+  if(!items.length){var e=document.createElement('li');e.className='plain';e.textContent='None yet.';ul.appendChild(e);return;}
+  items.forEach(function(s){var li=document.createElement('li');li.textContent=s;ul.appendChild(li);});}
+ var mine=n>1?sh.o.filter(function(k){var r=sh.v[k];return !r.b&&r.v!==null;}):[];
+ fill('vs',mine.filter(function(k){return !sh.v[k].x;}).map(function(k){return k+'='+sh.v[k].v;}));
+ fill('ve',mine.filter(function(k){return sh.v[k].x;}).map(function(k){return k+'='+sh.v[k].v;}));
+ fill('gi',lines(sh.f['.gitignore']));
+ var g=t.g;api.qa('#activity-'+n+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'Done':'To do';});
 }
 };
+})();
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
-d.documentElement.classList.add('is-enhanced');
 function $(id){return d.getElementById(id);}
 function qa(sel,root){return Array.prototype.slice.call((root||d).querySelectorAll(sel));}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function clone(o){return JSON.parse(JSON.stringify(o));}
-var sections=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=TOPIC.acts.length;
-var prevBtn=d.querySelector('[data-pep-previous]'),nextBtn=d.querySelector('[data-pep-next]');
-var model=$('live-model'),recap=$('pep-recap'),pos=$('pep-position'),segs=qa('.pep-progress > span');
-var minutes=main.getAttribute('data-pep-required-minutes');
-// Per-activity simulator state: an activity starts from the state the previous one left,
-// and Restart returns it to that starting point without touching any other activity.
-var S={step:1,done:{},settled:{},conf:null,tries:0,firstPick:null},T={},TSNAP={},CTL={},ATT={},HIST={},unlocked=1,lastFocused=null;
-Object.defineProperty(S,'t',{get:function(){return T[S.step];},set:function(v){T[S.step]=v;}});
-sections.forEach(function(s,i){var c=s.querySelector('[data-ctl]');CTL[i+1]=c?c.innerHTML:'';ATT[i+1]=0;});
-var api={$:$,qa:qa,esc:esc,say:say,complete:complete,get S(){return S;}};
-function act(n){return TOPIC.acts[n-1];}
-function fbFor(n){return $('fb-'+n);}
+var acts=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=acts.length,NAMES=TOPIC.acts;
+var prevBtn=$('previous-activity'),nextBtn=$('next-activity'),resetBtn=$('reset'),model=$('live-model');
+var MIN=main.getAttribute('data-pep-required-minutes');
+var pathHome=d.querySelector('[data-pep-path-home]'),rows=qa('[data-pep-path-row]'),navGroup=d.querySelector('[data-pep-activity-nav]');
+var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
+function free(n){var k=kindOf(n);return k==='context'||k==='guess';}
+function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:free(n),missed:false};}
+var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false;
+/* Each terminal activity has its own practice state, starting in /home/ana; Restart returns it to that start. */
+var T={},HIST={};
+var S={step:1,done:{},settled:{}};
+Object.defineProperty(S,'t',{get:function(){if(!T[S.step]){T[S.step]=TOPIC.init(S.step);}return T[S.step];}});
+var SNAP={};qa('[data-restore]').forEach(function(n){SNAP[n.getAttribute('data-restore')]=n.innerHTML;});
+function section(n){return acts[n-1];}
+function nameOf(n){return NAMES[n-1];}
+function numOf(name){return NAMES.indexOf(name)+1;}
+function fbFor(n){return section(n).querySelector('[data-pep-feedback]');}
 function say(html,step){var f=fbFor(step||S.step);if(f){f.innerHTML=html;}}
-function ensure(n){if(!T[n]){T[n]=(n>1&&T[n-1])?clone(T[n-1]):TOPIC.init();TSNAP[n]=clone(T[n]);}}
-function attempts(n){var a=act(n);if(a==='predict'){return S.done.predict?1:0;}return ATT[n];}
-function grade(n){var a=act(n);return (S.done[a]&&a!=='predict'&&!S.settled[a])?1:0;}
+var api={$:$,qa:qa,esc:esc,say:say,get S(){return S;}};
+
 function reflect(){
-  sections.forEach(function(s,i){var n=i+1,done=!!S.done[act(n)];
-    s.setAttribute('data-pep-attempts',String(attempts(n)));s.setAttribute('data-pep-settled',String(done));
-    s.setAttribute('data-pep-completed',String(done));s.setAttribute('data-pep-credit',done?'1':'0');
-    s.setAttribute('data-pep-grade',String(grade(n)));s.setAttribute('data-pep-continue',String(done));});
-  main.setAttribute('data-pep-current-activity',String(S.step));main.setAttribute('data-pep-unlocked-through',String(unlocked));
-}
-function progress(){
-  var n=0,set=0;
-  TOPIC.acts.forEach(function(a,i){var on=!!S.done[a];if(on){n++;}if(S.settled[a]){set++;}
-    var sg=segs[i];if(sg){sg.className=on?(S.settled[a]?'is-done is-settled':'is-done'):(i+1===S.step?'is-current':'');}});
-  $('prog-text').textContent='Activities done: '+n+' of '+N+(set?' ('+set+' answered, not marked correct)':'');
-  var all=n===N;main.setAttribute('data-pep-complete',String(all));if(recap){recap.hidden=!all;}
-  var c=$('complete-msg');if(c){c.textContent=all?'All '+N+' activities finished'+(set?'; '+set+' was answered without being marked correct. That is fine: review its explanation above before moving on.':'.'):'';}
-  reflect();
-}
-function linkState(){links.forEach(function(l,i){var k=i+1;
-  if(k===S.step){l.setAttribute('aria-current','step');}else{l.removeAttribute('aria-current');}
-  if(k>unlocked){l.setAttribute('aria-disabled','true');}else{l.removeAttribute('aria-disabled');}});
-  prevBtn.disabled=S.step===1;nextBtn.disabled=S.step>=N||S.step+1>unlocked;}
-function complete(a){S.done[a]=true;var n=TOPIC.acts.indexOf(a)+1;unlocked=Math.max(unlocked,Math.min(n+1,N));linkState();progress();}
+  main.setAttribute('data-pep-current-activity',String(S.step));
+  main.setAttribute('data-pep-unlocked-through',String(unlocked));
+  main.setAttribute('data-pep-complete',pageDone?'true':'false');
+  acts.forEach(function(sec,i){var s=A[i];
+    sec.setAttribute('data-pep-attempts',String(s.attempts));sec.setAttribute('data-pep-settled',String(s.settled));
+    sec.setAttribute('data-pep-completed',String(s.completed));sec.setAttribute('data-pep-credit',String(s.credit));
+    sec.setAttribute('data-pep-grade',String(s.grade));sec.setAttribute('data-pep-continue',String(s.canContinue));});}
+function progress(){var done=0,segs=qa('#progress .seg');
+  A.forEach(function(s,i){if(s.completed){done++;}
+    segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
+  $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
+  var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
+  nextBtn.hidden=pageDone&&S.step===N;}
+function render(){
+  acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
+  links.forEach(function(a,i){var n=i+1;
+    if(n===S.step){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
+    if(n>unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}});
+  placePath();if(typeof qrDock==='function'){qrDock();}
+  prevBtn.disabled=S.step===1;
+  /* Context and guess steps ask for nothing, so their Continue is always available; pressing it finishes the step. */
+  nextBtn.disabled=free(S.step)?false:(S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue);
+  syncNext();
+  var slot=section(S.step).querySelector('[data-model-slot]');if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
+  if(model){model.setAttribute('data-step',String(S.step));}
+  $('recap').classList.toggle('is-pending',!pageDone);
+  TOPIC.render(S,api);syncPrompt();
+  progress();reflect();}
+/* Lesson path: earlier rows and the current row sit in the current activity's before-slot, later rows in its
+   after-slot, each with a Done, Open or Locked status word; the activity checks show In progress or Done. */
+function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  function fill(list,want){if(!list){return;}var same=list.children.length===want.length&&want.every(function(r,k){return list.children[k]===r;});
+    if(!same){want.forEach(function(r){list.appendChild(r);});}}
+  fill(before,rows.slice(0,S.step));fill(after,rows.slice(S.step));
+  rows.forEach(function(r,i){var n=i+1,s=A[i],w=s.completed?'Done':(n>unlocked?'Locked':'Open'),st=r.querySelector('[data-pep-path-status]');
+    if(st.textContent!==w){st.textContent=w;}
+    r.classList.toggle('is-current',n===S.step);r.classList.toggle('is-done',s.completed);r.classList.toggle('is-locked',n>unlocked);});
+  if(pathHome&&before){pathHome.hidden=true;}
+  var slot=sec.querySelector('[data-pep-actions-slot]');if(navGroup&&slot&&navGroup.parentNode!==slot){slot.appendChild(navGroup);}
+  acts.forEach(function(x,i){var tag=x.querySelector('[data-pep-checks-status]');if(!tag){return;}var dn=A[i].completed;
+    if(tag.getAttribute('data-state')===String(dn)){return;}
+    tag.setAttribute('data-state',String(dn));tag.classList.toggle('is-done',dn);tag.innerHTML=dn?CHECK+'Done':'In progress';});}
 function go(n,mode,focus){
-  if(typeof n!=='number'||n!==n||n<1||n>N||n>unlocked){return false;}
-  S.step=n;ensure(n);
-  sections.forEach(function(s,i){s.hidden=i+1!==n;});
-  var slot=sections[n-1].querySelector('[data-model-slot]');
-  if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
-  if(model){model.setAttribute('data-step',String(n));}
-  linkState();
-  pos.textContent='Activity '+n+' of '+N+' · about '+minutes+' min';
-  TOPIC.render(S,api);syncPrompt();progress();
+  if(!(n>=1&&n<=N&&n<=unlocked)){return false;}
+  S.step=n;
   try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
-  catch(err){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
-  if(focus){var h=$('activity-'+n+'-title');if(h){h.focus();}}
-  return true;
-}
+  catch(e){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
+  render();
+  if(focus){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
+  return true;}
+function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]:0;}
+function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
+addEventListener('popstate',historyChanged);
+addEventListener('hashchange',historyChanged);
+function complete(n,grade,missed,unsettled){var s=A[n-1];
+  if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
+  S.done[nameOf(n)]=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));
+  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
+    $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' The last question did not come out right on either try: reread its explanation before you move on.':'');}
+  render();}
+function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
+
+/* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
 function optLabel(inp){return inp.closest('label');}
+function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
-function explainList(set,chosen,mark){
-  var html='<ul>';
-  Object.keys(set.why).forEach(function(k){
-    var txt=qa('input[value="'+k+'"]',$(set.fs))[0];var lab=txt?optLabel(txt).textContent.trim():k;
-    var tag=(k===set.correct)?'<strong>Correct: </strong>':'<strong>Not this: </strong>';
-    html+='<li>'+(mark?tag:'')+'<span class="on">'+esc(lab)+'</span>: '+set.why[k]+(k===chosen?' <em>(your choice)</em>':'')+'</li>';
-  });
-  return html+'</ul>';
-}
-function markOpts(set,chosen){qa('input',$(set.fs)).forEach(function(i){var l=optLabel(i);i.disabled=true;
-  if(i.value===set.correct&&(chosen===set.correct)){l.classList.add('right');}
-  if(i.value===chosen&&chosen!==set.correct){l.classList.add('wrong');}});}
-function firstDetails(){return '<details><summary>First question: every option explained</summary>'+explainList(TOPIC.apply.A,null,true)+'</details>';}
-function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>')+'</span>';}
-function annotate(set,chosen){qa('input',$(set.fs)).forEach(function(i){var sp=optLabel(i).querySelector('span');var w=d.createElement('span');w.className='why';
-  w.innerHTML=badges(i.value===set.correct,i.value===chosen,'Your answer')+set.why[i.value];sp.appendChild(w);});}
-function focusVerdict(){var v=qa('#fb-'+S.step+' .verdict')[0];if(v){v.setAttribute('tabindex','-1');v.focus();}}
-function confText(){return '<p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(S.conf)+' (reported to you, never graded).</p>';}
-function syncApply(){var pb=$('predict-check');if(pb&&!S.done.predict){pb.disabled=!(checked('predict')&&checked('pconf'));}
-  var b=$('apply-check');if(b&&S.tries===0){b.disabled=!(checked('apply-a')&&checked('conf'));}
-  var bb=$('apply-check-b');if(bb&&S.tries===1){bb.disabled=!checked('apply-b');}}
-function checkApply(which){
-  var A=TOPIC.apply.A,B=TOPIC.apply.B,sec=sections[S.step-1];
-  if(which==='a'){
-    var ch=checked('apply-a');S.conf=checked('conf');if(!ch||!S.conf){return;}
-    S.tries=1;ATT[S.step]=1;qa('input[name="conf"]').forEach(function(i){i.disabled=true;});$('apply-check').disabled=true;markOpts(A,ch);
-    if(ch===A.correct){S.tries=2;annotate(A,ch);$('apply-check').hidden=true;say('<p class="verdict ok">Correct.</p>'+A.okNote+'<p>Each option is explained in the list.</p>'+confText());complete('apply');TOPIC.render(S,api);focusVerdict();return;}
-    S.firstPick=optLabel(qa('input[name="apply-a"][value="'+ch+'"]')[0]).textContent.trim();
-    say('<p class="verdict no">Not yet. Try once more with the same goal shown a different way.</p><p>Your first answer, <span class="on">'+esc(S.firstPick)+'</span>: '+A.miss[ch]+'</p><p>'+A.hint+'</p>'+confText());
-    qa('[data-retry]',sec).forEach(function(n){n.hidden=false;});qa('[data-first]',sec).forEach(function(n){n.hidden=true;});TOPIC.render(S,api);progress();
-    var t=$('task-apply-b');if(t){t.focus();}
-  } else {
-    var c2=checked('apply-b');if(!c2){return;}
-    S.tries=2;ATT[S.step]=2;$('apply-check-b').hidden=true;markOpts(B,c2);annotate(B,c2);
-    if(c2===B.correct){say('<p class="verdict ok">Correct on the second try.</p><p>Each option is explained in the list.</p>'+firstDetails()+confText());}
-    else{S.settled.apply=true;qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      say('<p class="verdict set">Answered, not marked correct: settled, no penalty.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText());}
-    complete('apply');TOPIC.render(S,api);focusVerdict();
-  }
-}
+function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* Options carry only their verdict badges; the reasons for every option are listed in the feedback below them. */
+function annotate(fs,correct,why,chosen,who){qa('input',$(fs)).forEach(function(i){var l=optLabel(i);if(l.querySelector('.badges')||(i.value!==correct&&i.value!==chosen)){return;}
+  var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===correct,i.value===chosen,who);l.appendChild(w);});}
+function settledList(fs,correct,why,chosen,mine){var ins=qa('input',$(fs)),right=ins.filter(function(i){return i.value===correct;})[0];
+  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(chosen===correct?' ('+mine+'). ':'. ')+why[correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
+  return html+'</ul>';}
+/* Activity 1 has one primary button: Continue while no answer is picked (the question is optional), Check once one is
+   picked, then Continue again after the feedback shows. */
+function guessPending(){return nameOf(S.step)==='warmup'&&!S.guessed&&!!checked('predict');}
+function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
 function checkPredict(){
-  var P=TOPIC.predict,ch=checked('predict'),pc=checked('pconf');
-  if(!ch||!pc){return;}
-  qa('input[name="predict"],input[name="pconf"]').forEach(function(i){i.disabled=true;});$('predict-check').disabled=true;
-  qa('input[name="predict"]').forEach(function(i){var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
-    if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='badges';w.innerHTML=(i.value===ch?'<span class="badge me">Your prediction</span>':'')+(i.value===P.correct?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>');l.querySelector('span').appendChild(w);}});
-  var html='<p class="verdict">Practice prediction, not scored. '+(ch===P.correct?'Your prediction was correct.':'Your prediction was not correct; the correct answer is marked.')+' Each option, explained:</p><ul class="explain">';
-  Object.keys(P.why).forEach(function(k){var i=qa('input[name="predict"][value="'+k+'"]')[0];
-    html+='<li'+(k===ch?' class="mine"':'')+'><span class="on">'+(k===P.correct?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>')+esc(optLabel(i).querySelector('span').firstChild.textContent.trim())+(k===ch?' <em>(your prediction)</em>':'')+'</span><span class="ex">'+P.why[k]+'</span></li>';});
-  say(html+'</ul><p class="conf-report">Your confidence: '+esc(pc)+' (not graded).</p>'+(P.after||''),1);complete('predict');
-}
-function restart(){
-  var n=S.step,a=act(n),sec=sections[n-1],c=sec.querySelector('[data-ctl]');
-  if(c){c.innerHTML=CTL[n];}
-  qa('[data-retry]',sec).forEach(function(x){x.hidden=true;});qa('[data-first]',sec).forEach(function(x){x.hidden=false;});
-  say('',n);
-  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});
-  if(TSNAP[n]){T[n]=clone(TSNAP[n]);}
-  delete S.done[a];delete S.settled[a];ATT[n]=0;
-  if(a==='apply'){S.conf=null;S.tries=0;S.firstPick=null;}
-  go(n,null,false);var h=$('activity-'+n+'-title');if(h){h.focus();}
-}
-d.addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b){return;}
-  if(b.hasAttribute('data-pep-reset')){restart();return;}
-  if(b.hasAttribute('data-pep-previous')){go(S.step-1,'push',true);return;}
-  if(b.hasAttribute('data-pep-next')){go(S.step+1,'push',true);return;}
-  if(b.id==='predict-check'){checkPredict();return;}
-  if(b.id==='apply-check'){checkApply('a');return;}
-  if(b.id==='apply-check-b'){checkApply('b');return;}
-  if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var a=b.getAttribute('data-act');if(a&&TOPIC.act){ATT[S.step]++;TOPIC.act(a,b,S,api);progress();}
-});
-d.addEventListener('change',function(e){syncApply();if(TOPIC.change){TOPIC.change(e.target,S,api);}});
+  var n=numOf('warmup'),P=TOPIC.predict,ch=checked('predict');
+  if(!ch||S.guessed){return;}
+  S.guessed=true;A[n-1].attempts=1;complete(n,0,false);
+  qa('input[name="predict"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}});
+  
+  annotate('predict-fs',P.correct,P.why,ch,'Your answer');
+  say('<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p>'+settledList('predict-fs',P.correct,P.why,ch,'your answer'),n);
+  reflect();syncNext();}
+
+function focusVerdict(n){var v=fbFor(n).querySelector('.verdict');if(v){v.setAttribute('tabindex','-1');v.focus();}}
+function syncApply(){syncNext();}
+
+/* Attempt rule: after 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
+var FAIL={},GHI={};
+function goalsDone(n){return qa('.goals li.done',section(n)).length;}
+function freeAfterTwo(n,count){var s=A[n-1];
+  if(count<2||s.completed||s.canContinue||n>=N){return false;}
+  s.canContinue=true;unlocked=Math.max(unlocked,n+1);
+  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.</p>');}
+  render();return true;}
+/* The final activity passed while an earlier one is still open: name it, because the topic is not complete yet. */
+function openLeft(n){if(pageDone||n!==N){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
+  if(!open.length){return;}var f=fbFor(n);
+  if(f){f.insertAdjacentHTML('beforeend','<p data-pep-open-left>'+(open.length===1?'Activity '+open[0]+' is':'Activities '+open.join(' and ')+' are')+' still open. Go back to '+(open.length===1?'it':'them')+' to finish the topic.</p>');}}
+/* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
-function syncPrompt(){qa('.cmdline .pr').forEach(function(n){n.textContent=prompt();});}
+function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
-  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);ATT[S.step]++;}H.i=H.l.length;
-  var p=prompt();inp.value='';TOPIC.run(line,box.getAttribute('data-term'),S,api);
-  qa('.log .c:not([data-p])').forEach(function(n){n.setAttribute('data-p',p);});
-  // An unsupported command is a limit of the practice terminal, not a learner error: show it as a warning.
-  qa('.log .e').forEach(function(n){if(/available in this practice terminal/.test(n.textContent)){n.className='w';}});
-  syncPrompt();progress();inp.focus();}
+  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
+  var p=prompt();inp.value='';var n0=S.step;var r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
+  qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
+  var wasDone=pageDone;
+  if(r.done&&!A[n0-1].completed){complete(n0,1,false);openLeft(n0);}
+  else{render();if(line.trim()&&!A[n0-1].completed&&!section(n0).querySelector('[data-pep-check]')){var gd=goalsDone(n0);
+    if(gd>(GHI[n0]||0)){GHI[n0]=gd;}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
+  /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
+  if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
+  inp.focus();}
+
+/* Restart: only the current activity returns to its authored start. Navigation access, required time and every
+   other activity stay as they are; completion becomes stale until every required activity is complete again. */
+function restart(){var n=S.step,name=nameOf(n),sec=section(n);delete FAIL[n];delete GHI[n];
+  /* A context step asks for nothing: Restart clears only its optional guess; the step stays complete and Continue stays available. */
+  if(kindOf(n)==='context'){qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+    S.guessed=false;A[n-1].attempts=0;say('',n);render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
+  A[n-1]=blank(n);delete S.done[name];delete S.settled[name];pageDone=false;$('complete-msg').textContent='';
+  if(name==='warmup'){S.guessed=false;}
+  qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});
+  delete T[n];
+  say('',n);render();
+  var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
+
+d.addEventListener('click',function(e){
+  var link=e.target.closest('[data-pep-activity-link]');
+  if(link){e.preventDefault();var n=+(/activity-(\d+)$/.exec(link.getAttribute('href'))||[])[1];
+    if(link.getAttribute('aria-disabled')!=='true'){go(n,'push',true);}return;}
+  var b=e.target.closest('button');if(!b||b.disabled){return;}
+  if(b===resetBtn){restart();return;}
+  if(b===prevBtn){go(S.step-1,'push',true);return;}
+  if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0,false);}go(S.step+1,'push',true);return;}
+  if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}});
+d.addEventListener('change',function(){syncApply();});
 d.addEventListener('keydown',function(e){var t=e.target;if(!t.closest||!t.closest('.cmdline')||t.tagName!=='INPUT'){return;}
   var H=HIST[t.id]||(HIST[t.id]={l:[],i:0});
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runTerminal(t.closest('.cmdline'));}
   else if(e.key==='ArrowUp'){if(!H.l.length){return;}e.preventDefault();H.i=Math.max(0,H.i-1);t.value=H.l[H.i];}
   else if(e.key==='ArrowDown'){if(!H.l.length){return;}e.preventDefault();H.i=Math.min(H.l.length,H.i+1);t.value=H.l[H.i]||'';}
   else if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    // capture Tab only when a completion actually changes the line, so Tab never traps focus
+    /* capture Tab only when a completion actually changes the line, so Tab never traps focus */
     var v=t.value.trim()&&TOPIC.complete?TOPIC.complete(t.value,S):null;if(v&&v!==t.value){e.preventDefault();t.value=v;}}
-  else if(e.key==='Escape'){var tk=$('task-'+S.step);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}
-});
-d.addEventListener('focusin',function(e){lastFocused=e.target;});
-function hashNumber(h){var m=/^#activity-(\d+)$/.exec(h||'');return m?Number(m[1]):(h&&h!=='#'?NaN:1);}
-links.forEach(function(l,i){l.addEventListener('click',function(e){e.preventDefault();go(i+1,'push',true);});});
-qa('[data-pep-back-link]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();go(hashNumber(l.hash),'push',true);});});
-function fromHistory(){var keep=lastFocused,n=hashNumber(location.hash);
-  if(n!==n){return;}
-  if(!go(n,null,false)){go(Math.min(S.step,unlocked),'replace',false);}
-  if(keep&&keep.isConnected&&!keep.closest('[hidden]')){keep.focus({preventScroll:true});}}
-addEventListener('popstate',fromHistory);
-addEventListener('hashchange',fromHistory);
-var objectives=d.querySelector('[data-pep-objectives]');
-d.addEventListener('keydown',function(e){if(e.key==='Escape'&&objectives&&objectives.open){objectives.open=false;objectives.querySelector('summary').focus();}});
-d.addEventListener('click',function(e){if(objectives&&objectives.open&&!objectives.contains(e.target)){objectives.open=false;}});
-var printStates=[];
-addEventListener('beforeprint',function(){printStates=qa('details').map(function(x){return {d:x,open:x.open};});printStates.forEach(function(x){x.d.open=true;});});
-addEventListener('afterprint',function(){printStates.forEach(function(x){x.d.open=x.open;});printStates=[];});
-var requested=hashNumber(location.hash);
-go(requested<=unlocked?requested:1,'replace',false);
+  else if(e.key==='Escape'){var tk=$('task-'+S.step);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}});
+
+/* Objectives: a native disclosure; a fine pointer may also open it on hover. Escape and an outside click close it. */
+var obj=d.querySelector('[data-pep-objectives]'),objSum=obj.querySelector('summary'),hoverOpened=false;
+function fine(){return !!(window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches);}
+obj.addEventListener('mouseenter',function(){if(fine()&&!obj.open){obj.open=true;hoverOpened=true;}});
+obj.addEventListener('mouseleave',function(){if(hoverOpened){obj.open=false;hoverOpened=false;}});
+objSum.addEventListener('click',function(e){if(hoverOpened){e.preventDefault();hoverOpened=false;}});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open=false;hoverOpened=false;objSum.focus();}});
+d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
+
+/* Quick reference: the button docks the panel at the top of the current reading column; Esc or Close returns focus. */
+var qrOpen=d.querySelector('[data-pep-quickref-open]'),qr=$('pep-quickref');
+function qrDock(){}
+if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[data-pep-quickref-close]');
+  qrOpen.addEventListener('click',function(e){e.preventDefault();qr.showModal();qrClose.focus();});
+  qrClose.addEventListener('click',function(){qr.close();});
+  /* a click on the dimmed backdrop, outside the dialog box, closes it */
+  qr.addEventListener('click',function(e){var b=qr.getBoundingClientRect();if(e.target===qr&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)){qr.close();}});
+  qr.addEventListener('close',function(){qrOpen.focus();});}
+
+/* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
+var printOpened=[];
+addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
+addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+var start=fromHash();
+go(start>=1&&start<=unlocked?start:1,'replace',false);
 })();
 </script>
 </body>

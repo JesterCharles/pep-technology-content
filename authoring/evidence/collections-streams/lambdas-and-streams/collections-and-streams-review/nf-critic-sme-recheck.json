@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist E7, Sources/freshness (gate 11), Objectives, artifact.md",
+  "reviewedPath": "collections-streams/lambdas-and-streams/collections-and-streams-review/artifact.html",
+  "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521",
+  "artifactHashes": {
+    "artifact.html": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521",
+    "artifact.md": "8ab242a2553f9a201e82dc24ecdf77cd9962381f2244fb6fd8fe1529e996ee38"
+  },
+  "findings": [
+    {
+      "id": "nf2-sme-csr-01",
+      "severity": "critical",
+      "location": {
+        "file": "cs-las/authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/collections-and-streams-review.build.mjs",
+        "line": 5
+      },
+      "claim": "Activity 3 (pipeline to loop) passes a loop that drops the sorted() stage entirely. The inactive accounts already appear in alphabetical order in the source list (Ali, then Di), so an unsorted for-each gives [Ali, Di] and the checklist item '... fills loopNames with the inactive names, sorted' ticks Done. The reading's one non-obvious placement rule ('after the loop, sort like sorted()') is never tested. This fits the brief's critical definition: the check grades the activity's core translation error as correct, and the learner sees 'sorted' ticked. Evidence: probes/sme-b3-m2/review.txt 'CORE MISCONCEPTION no sort stage at all: PASS jdk=same' (msg 'The same names, from a loop.'). Built page (drive.txt): '#fb-3 The same names, from a loop. All done.', goal loop: Done, Continue enabled. JDK 25.0.5: unsorted loop prints [Ali, Di] (jdk/Facts.out). Reverse sort is caught, so the check works once the data is out of order. The author's E7 suite has no no-sort case.",
+      "evidence": [],
+      "recommendation": "Put the inactive names out of alphabetical order in the shared accounts list, e.g. move new Account(\"Di\", \"ops\", false) above Ali (A2 counts stay {web=2, data=1}), so a loop without the sort gives [Di, Ali] and fails. Optionally add a shape rule for a Collections.sort / loopNames.sort call after the loop. Update the A3 alt, nojsCompare and feedback, and add 'no sort' and 'sort inside the loop' to the E7 cases.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-02",
+      "severity": "high",
+      "location": {
+        "file": "cs-las/authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/collections-and-streams-review.topic.js",
+        "line": 28
+      },
+      "claim": "Activity 2's structure rule (kind 'decl' on streamTotals) only inspects the declaration's initializer. A learner who keeps the starter line 'Map<String, Long> streamTotals = Map.of();' and assigns the pipeline on the next line (streamTotals = accounts.stream().filter(Account::active).collect(...)) gets correct values but a near-miss with a false reason: 'The counts match, but build streamTotals as one pipeline from accounts.stream(): filter ... groupingBy with counting'. Evidence: probes/sme-b3-m2/review.txt 'CORRECT reassign after the starter declaration: partial: jdk=same' with that message. Workflow §2.3: correct code with a near-miss verdict or false reason is at least high.",
+      "evidence": [],
+      "recommendation": "Let the rule accept the last assignment to streamTotals as well as its declaration (or check the shape on any expression assigned to streamTotals). Add the reassignment variant to E7.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-03",
+      "severity": "low",
+      "location": {
+        "file": "cs-las/authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/collections-and-streams-review.topic.js",
+        "line": 46
+      },
+      "claim": "The Activity 5 task says the program must print exactly '[Rae, Ali, Cyan] / 3 / none', but the check reads only lines 2 and 3. Printing names instead of kept (a 4-name first line) passes, and so do literals (long count = 3; println(\"none\")). Both are wrong variants outside the core misconceptions (reused stream, unchecked get), which are caught. Evidence: probes/sme-b3-m2/review.txt 'WRONG FIRST LINE prints names, counts kept: PASS', 'HARDCODE count literal and none literal: PASS'.",
+      "evidence": [],
+      "recommendation": "Also require L[0]==='[Rae, Ali, Cyan]' and L.length===3. Optionally use a shape rule so count is not a literal.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-04",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/collections-and-streams-review/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p, #activity-4 .pep-table-wrap caption"
+      },
+      "claim": "The intro ('recognising the four classic collection and stream bugs'), the table caption and region label ('Four collection and stream bugs, their symptoms and repairs') promise four rows, but the table has three. The missing-hashCode row is held back for the question. A reader or screen-reader user is told a fourth row exists that is not there. Evidence: Built HTML lines 760-762; three tbody rows.",
+      "evidence": [],
+      "recommendation": "Caption and label: 'Three of the four classic bugs ...', and the intro: '... the classic collection and stream bugs; the table shows three, and the task asks about the fourth.'",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-05",
+      "severity": "low",
+      "location": {
+        "file": "cs-las/authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/collections-and-streams-review.topic.js",
+        "line": 21
+      },
+      "claim": "Stream-reuse wording is narrower than the spec. The table says 'IllegalStateException on a stream's second terminal call', but any second operation, intermediate or terminal, on a consumed stream is the bug (longNames.filter(...) after toList() also throws). Also two small precision slips: the guess explanation says 'contains on an ArrayList scans every element' (it scans until it finds a match, every element in the worst case), and the A4 static alternative says equal members 'land in different buckets' without the 'usually' the live feedback correctly has. Evidence: java.util.stream package summary (Java SE 25): 'A stream should be operated on (invoking an intermediate or terminal stream operation) only once.' package-summary.html sha256 8478f0fb...332e, retrieved 2026-12-02T09:22Z. Stream API: 'An implementation may throw IllegalStateException if it detects that the stream is being reused.'",
+      "evidence": [],
+      "recommendation": "Table: 'IllegalStateException when a used stream is used again'. Guess: 'contains on an ArrayList scans the list'. Static alt: 'usually land in different buckets'.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-06",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/collections-and-streams-review/artifact.html",
+        "selector": "#pep-objectives-body li:nth-child(2)"
+      },
+      "claim": "Page and md o2 ('Rewrite a loop that filters and groups data as a stream pipeline, and a pipeline as a loop') no longer match catalog o2 ('Rewrite a loop that filters, transforms and groups data as an equivalent stream pipeline, and rewrite a stream pipeline as a loop'). The catalog is unchanged; main matched it exactly. Evidence: topic.json o2; main f74decd9 artifact.md Objectives. Module-1 reconciliation accepted the same class.",
+      "evidence": [],
+      "recommendation": "Restore the catalog wording on the page and in md, or change the catalog deliberately with a note. A3's map stage covers 'transforms'.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-07",
+      "severity": "medium",
+      "location": {
+        "file": "cs-las/authoring/catalog/collections-streams/lambdas-and-streams/collections-and-streams-review/topic.json",
+        "line": 64
+      },
+      "claim": "As in timed-coding-screen-patterns: freshness keeps checkedAt 2026-11-04 and says Java behaviour was checked on 'a local JDK 17 ... not from a JDK 25 run' and that 'PostgreSQL 18 sources' are linked. The page claims every output was checked on JDK 25.0.5, and sources.json is unchanged from 2026-11-04 despite the re-author. Evidence: topic.json freshness; sources.json checkedAt 2026-11-04T17:35:12Z; page Sources paragraph. JDK 25.0.5 confirms the page's outputs ([Rae, Ali, Cyan]; 'stream has already been operated upon or closed'; 'No value present'; {data=1, web=2}; [Ali, Di]) in probes/sme-b3-m2/jdk/Facts.out.",
+      "evidence": [],
+      "recommendation": "Refresh sources.json and rewrite freshness to match the E7 JDK 25.0.5 evidence; drop the PostgreSQL line.",
+      "reviewedSha256": "698542615e030ec7d4f7963667a2cf7bfe832ea31c4b9f3a58493d6a88770521"
+    },
+    {
+      "id": "nf2-sme-csr-08",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/collections-and-streams-review/artifact.md",
+        "line": 54
+      },
+      "claim": "Same md generator defect as nf2-sme-tcsp-11: '## Cheat sheet' is the four hints plus a run-on, table-less Quick reference line including the 'Close' button text. The Activity 1 context paragraph and the On the job card are absent from the md. Evidence: artifact.md lines 44-54; contract §12.",
+      "evidence": [],
+      "recommendation": "Fix the generator once (see nf2-sme-tcsp-11) and regenerate.",
+      "reviewedSha256": "8ab242a2553f9a201e82dc24ecdf77cd9962381f2244fb6fd8fe1529e996ee38"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/collections-and-streams-review/critic-sme.json",
+    "items": []
+  }
+}

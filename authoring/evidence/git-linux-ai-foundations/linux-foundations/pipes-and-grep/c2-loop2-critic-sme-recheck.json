@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 2 recheck of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+  "artifactHashes": {
+    "artifact.html": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2S-PG-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run: var ka (line 843) and the step===5 branch else if(!msg&&ka&&ks!==NOTINFO&&ks!==NODB) (line 882)"
+      },
+      "claim": "False reason introduced by the loop 2 fix for C2S-PG-05 (E1/E3). ka is set whenever a -v stage without -i keeps every line it receives, and its text says \"No line contains <word> in that case\". Before loop 2 it was shown only when the whole log reached that stage (cs===ALL), so the claim was true. Now it is shown in activity 5 whenever the count is wrong, also when an earlier stage has already removed the lines with that word. Driven in Chromium on the r3 bytes: grep -i error app.log | grep -v INFO | wc -l, grep -i error app.log | grep -v WARN | wc -l, grep -i error app.log | grep -v INFO (no count), grep ERROR app.log | grep -v INFO | wc -l and grep -i error app.log | grep -v server | wc -l all get \"No line contains INFO (WARN, server) in that case, so -v kept every line. grep matches exact case: compare your pattern with the log, or add -i.\" The log shows three INFO lines, two WARN lines and a server line in exactly that case, so the statement is untrue, and it points the learner at case, which is not the problem. The r2 bytes gave these the true count messages (\"That counted all three error lines. One is about the database ...\"; \"That counted the two ERROR lines in capitals ...\"). A learner who mixes up the two counts (errors minus INFO) can type the first form. Rated medium as a false reason on a wrong-answer path, consistent with C2S-PG-05.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/grep/manual/grep.html#Matching-Control",
+          "section": "-v, --invert-match; -i, --ignore-case",
+          "retrievedAt": "2026-12-02T09:07:19Z"
+        },
+        {
+          "url": "local",
+          "section": "WSL Ubuntu 24.04: bash 5.2.21, GNU grep 3.11, coreutils 9.4, curl 8.5.0 (scratch-sme/wsl.sh, wsl-out.txt): grep -i error app.log | grep -v Database | wc -l prints 3; the log has INFO, WARN and server lines in that case",
+          "retrievedAt": "2026-12-02T09:04:22Z"
+        }
+      ],
+      "recommendation": "In the ka filter, also require that no log line contains the pattern in its exact case, so the message is shown only when its claim is true for the log: add &&!LOG.some(function(l){return re(y.pat,false).test(l);}) to the infos.filter predicate at line 843. This keeps every loop 2 case (Database, DATABASE, info, Info) and the step 3 behaviour, and sends the INFO/WARN/server forms back to the count messages. Add grep -i error app.log | grep -v INFO | wc -l to the E7 cases with \"That counted all three error lines\" expected.",
+      "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-PG-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Unchanged since r2 and still working on the r3 bytes: grep ERROR ./app.log, cat ./app.log, cat ./app.log | grep ERROR tick in activity 2; cat ./app.log | grep -v INFO | wc -l ticks faults in activity 5 (r2 case set rerun, 0 mismatches)."
+      },
+      {
+        "findingId": "C2S-PG-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Rerun: grep -v info app.log (activity 3) gets the exact-case kept-every-line message; grep -v error app.log gets the generic fallback with its next step; activity 5 fallbacks still end with a next step."
+      },
+      {
+        "findingId": "C2S-PG-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Activity 5 teaching text unchanged since r2 (\"So count last: once wc -l has run, the next stage receives only the number.\"); both filter orders still tick nodb."
+      },
+      {
+        "findingId": "C2S-PG-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Rerun of the r2 fidelity cases on r3: wc -l app.log app.log reported as not available with a next step; grep ERROR app.log nofile prints in file order with the missing-file message; grep \"-v\" INFO app.log prints the five non-INFO lines, as real grep does."
+      },
+      {
+        "findingId": "C2S-PG-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Loop 2 fix is in (line 882 moves the ka branch right after the two success branches; the old cs===ALL branch is gone). Headless: grep -i error app.log | grep -v Database | wc -l, ... | grep -v DATABASE | wc -l, grep -v DATABASE app.log | grep -i error | wc -l, grep -v Database app.log | grep -i error | wc -l and grep -i error app.log | grep -v Database all get \"No line contains Database in that case, so -v kept every line ...\" and no tick. Real grep prints 3 for these (WSL). Must-pass forms still tick nodb: grep -i error app.log | grep -v database | wc -l, the reversed order, grep -vi database and grep -vc database (WSL: 2). The move also over-reaches when the -v word is in the log but not in what that stage received: see C2S-PG-08."
+      },
+      {
+        "findingId": "C2S-PG-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "Line 797 again has the backslash in the class and in the message. Headless: grep \"\\w\" app.log, grep \"\\.\" app.log, grep \"x\\y\" app.log, grep \"ERR\\|WARN\" app.log and grep \"a*\" app.log all print \"grep: patterns with special characters such as \\ | * or [ are not available in this practice terminal.\" with the backslash shown. Real grep \"\\w\" app.log prints all 8 lines (WSL), so not available is the honest answer."
+      },
+      {
+        "findingId": "C2S-PG-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "parse() rejects an unquoted leading ~. Headless: grep ERROR ~/app.log and cat ~/app.log print \"\\\"~\\\" is not available in this practice terminal: only plain words, quotes and | work here.\"; quoted grep ERROR '~/app.log' prints \"grep: ~/app.log: No such file or directory\", identical to WSL; grep a~b app.log stays literal (no match, as in real grep)."
+      }
+    ]
+  }
+}

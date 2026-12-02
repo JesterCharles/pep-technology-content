@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic education-b3 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist A5, C1, D11, E1, E3, E7, F6, G10",
+  "reviewedPath": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+  "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8",
+  "artifactHashes": {
+    "artifact.html": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8",
+    "artifact.md": "1fcdd8c5f56ddcfc8c43b4cf9baf8e5872243dfa2e3651ace71e93701a6d97e8"
+  },
+  "findings": [
+    {
+      "id": "nf2-edu-tcsp-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/timed-coding-screen-patterns.topic.js",
+        "line": 10
+      },
+      "claim": "The Activity 4 'tests' goal recognises an edge-case test only when firstRepeat is called directly on a List.of(...) literal. Common correct tests fail it: a named variable (List<Integer> none = List.of(); firstRepeat(none)), new ArrayList<>(), Arrays.asList(3, 1, 4), Collections.emptyList(). The learner is then told to 'test the edge cases in main', which they already did. The topic is graded on this final activity, so a learner who tests this way never completes it. Evidence: Playwright on a fresh page (A2/A3 answered correctly), with the canonical HashSet solution plus 'List<Integer> none = List.of(); System.out.println(firstRepeat(none)); System.out.println(firstRepeat(List.of(3, 1, 4)));'. Output shows Optional[5] / Optional.empty / Optional.empty. Run 1: 'firstRepeat works. Now test the edge cases in main: call it on an empty list and on a list where nothing repeats (done).' completed=false. Run 2: the same plus 'This task stays to do until a run meets every item', settled=true, completed=false. Run 3: completed=false. The same at 390 px. new ArrayList<>() + Arrays.asList and Collections.emptyList() + List.of(9) also leave tests unticked. testedLists() reads only n.args[0].k==='Call'&&name==='of' with literal args. Contract §5 rules 1-2 say a common correct form passes, and an unrecognised one is reported as Not supported, never as a near-miss. The author's E7 set (e7-logs/timed-coding-screen-patterns.txt) has no variable-argument case.",
+      "evidence": [],
+      "recommendation": "Judge the tests by behaviour: record the argument lists firstRepeat actually receives during main's run (an empty list, and a non-empty list with no repeat), or at least resolve local variables initialised from List.of / new ArrayList<>() / Arrays.asList / Collections.emptyList / List.copyOf. If an argument still cannot be resolved, report it as not supported instead of the near-miss. Add E7 cases (named variable, new ArrayList<>(), Arrays.asList) as PASS and keep 'only the empty test' as partial.",
+      "reviewedSha256": "683028799392275024a8c468a0c3ee69d500753df22ecd1da92587c9658ca24c"
+    },
+    {
+      "id": "nf2-edu-tcsp-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/timed-coding-screen-patterns.topic.js",
+        "line": 50
+      },
+      "claim": "When firstRepeat returns null (or anything else wrong) for the empty list, the feedback says 'It should be the first value that appears a second time, reading left to right'. That is wrong advice for an empty list. The intended 'When nothing repeats, return Optional.empty()' line never shows for that case, because the regex /empty/ is tested against the label 'firstRepeat(List.of())', which does not contain 'empty'. Evidence: Driven: the 'return null' misconception gives 'firstRepeat(List.of()): it gives null. It should be the first value that appears a second time, reading left to right.' Code: (/empty/.test(w.c.label)||/3, 1, 4/.test(w.c.label)?' When nothing repeats, return Optional.empty().':' It should be the first value ...').",
+      "evidence": [],
+      "recommendation": "Branch on the expected value (w.c.expect==='Optional.empty()'), not on the label, so both no-repeat cases get 'When nothing repeats, return Optional.empty().'",
+      "reviewedSha256": "683028799392275024a8c468a0c3ee69d500753df22ecd1da92587c9658ca24c"
+    },
+    {
+      "id": "nf2-edu-tcsp-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#activity-2"
+      },
+      "claim": "Objective o1 (recognise which of four patterns fits) now gets one graded item, and that item is a lookup. 'Report how many times each word appears' is the table's own 'How often does each value appear?' row, and the hint then points to the 'A number for each key' row. Main had four prompts. Here the set and two-pointer patterns are never recognised in a graded step: the stack only appears in the optional guess, and two pointers only as a distractor. Evidence: Activity 2 table, Typical problem column: 'How often does each value appear?' next to HashMap of counts. Task lead: 'Given a list of words, report how many times each word appears.' Hint step: 'The answer is one number per word. Which row keeps something under each key?' CHECKS.md: 'main's four-prompt pattern set → one choice'.",
+      "evidence": [],
+      "recommendation": "Use a prompt whose wording does not mirror a table row and needs the 'what state must I remember' reasoning, for example 'flag any order ID that appears twice in today's export' (set) or 'two sorted price lists, find a pair that sums to the budget' (two pointers). Keep the map case for the editor-free table. Or put two or three short scenarios in the one choice step. Make the hint ask what must be remembered, not which row.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-04",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#task-4-lead"
+      },
+      "claim": "The task lead says 'test it on the edge cases you named', but the learner never names edge cases. The routine table's Edge cases row and the starter TODO supply them. Objective o2's 'restate the inputs and output, list edge cases' is shown, not practised. Evidence: Routine table row 'Edge cases: An empty list; a list where nothing repeats'; TODO 'test two edge cases: an empty list, and a list where nothing repeats'; lead 'the edge cases you named'. CHECKS.md: main's form-field plan was replaced by the tests checklist item.",
+      "evidence": [],
+      "recommendation": "Reword the lead to 'the edge cases in the routine'. Optionally leave the table's Edge cases cell as a question ('What inputs could break it?') and keep the TODO generic ('test the two edge cases from the routine'), so the learner retrieves them.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "[data-pep-sources]"
+      },
+      "claim": "The Sources part is headed 'Sources and review date' but gives no date. It says every program output was checked 'against a real JDK 25.0.5 run', while topic.json freshness still says sources were checked on 2026-11-06 and Java behaviour 'against a local JDK 17 ... not from a JDK 25 run'. The page badges as verified what the catalog lists as unverified. Evidence: Rendered: '<h3>Sources and review date</h3><p>Checked against these live sources for Java SE 25, and every program output on this page against a real JDK 25.0.5 run.</p>' with no date. authoring/catalog/.../timed-coding-screen-patterns/topic.json freshness.checkedAt 2026-11-06 and its unverifiedItems. Same issue as loop-1 CC10 in the sibling module.",
+      "evidence": [],
+      "recommendation": "Re-run the source receipts and set the date ('checked 2026-12-0x'). Update topic.json freshness and sources.json to the actual retrieval date and JDK 25.0.5 evidence, or drop the JDK 25 claim from the page.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-06",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "The page never links back to earlier work it retrieves. Two pointers come from java-foundations ('Two pointers: reversing and counting', a declared prerequisite), and the cost reasoning comes from big-o-basics and choosing-the-right-collection (checklist A5). Evidence: No mention of java-foundations, big-o-basics or choosing-the-right-collection anywhere in the page or artifact.md. module.json sourceCoverageNotes names the two-pointer prerequisite.",
+      "evidence": [],
+      "recommendation": "Add one clause under the table, e.g. 'Two pointers is the technique from Java Foundations' reversing and counting topic; the costs come from Big-O basics.'",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-07",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/timed-coding-screen-patterns.topic.js",
+        "line": 53
+      },
+      "claim": "The tests nudge starts with a bare identifier ('firstRepeat works.') not in code font. It also appends a single '(done)' at the end, which reads as if both edge cases were done. Evidence: Driven feedback: 'firstRepeat works. Now test the edge cases in main: call it on an empty list and on a list where nothing repeats (done).' (here only the no-repeat test was recognised). Contract §11 code font in feedback.",
+      "evidence": [],
+      "recommendation": "Wrap firstRepeat with C(). Name what is still missing instead of tagging done parts, e.g. 'Still to test: an empty list.'",
+      "reviewedSha256": "683028799392275024a8c468a0c3ee69d500753df22ecd1da92587c9658ca24c"
+    },
+    {
+      "id": "nf2-edu-tcsp-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/timed-coding-screen-patterns.build.mjs",
+        "line": 31
+      },
+      "claim": "Starter code lines exceed the ~36-character budget where they could be split, and the starter is 19 lines, beyond DESIGN's 3-12 (about 14 on phones). Evidence: '            firstRepeat(List.of(5, 2, 5, 2)));' is 46 chars; '    static Optional<Integer> firstRepeat(' is 41. At 390 px the editor scrolls sideways on lines 15-20.",
+      "evidence": [],
+      "recommendation": "Store the test list in a local (var some = List.of(5, 2, 5, 2);) and print firstRepeat(some) to stay near 36. Accept the class-file length as this module's convention, or trim blank lines.",
+      "reviewedSha256": "88eb2f2613ea68a96c4271b411175ae553ac8b7aaaa6f161e0d16588ea757fef"
+    },
+    {
+      "id": "nf2-edu-tcsp-09",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] strong"
+      },
+      "claim": "Running teaching text uses bold ('Time:', 'Extra space:'), which the context-first readability rule reserves for goal lines, headings, legends, labels and table headers. Evidence: DESIGN.md Context-first flow, Readability: 'Running text stays regular weight ... nothing else is emphasised by weight.'",
+      "evidence": [],
+      "recommendation": "Drop the strong tags, or present Time and Extra space as a two-row table.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-10",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#pep-objectives-body"
+      },
+      "claim": "The page objectives no longer match topic.json: o3 reads 'time and space cost ... with its assumption' against the catalog's 'time complexity in Big-O terms out loud', and o1 and o2 are reworded. Main showed the catalog text verbatim. Evidence: Page: 'State a solution's time and space cost in Big-O terms, with its assumption'. topic.json o3: 'State a solution's time complexity in Big-O terms out loud'. Main f74decd9 page matches topic.json.",
+      "evidence": [],
+      "recommendation": "Make one the source of truth: update the topic.json objectives in this PR to the new wording, or render the catalog text.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-11",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Before the editor, the reading shows no code shape for the task: neither a loop that returns Optional.of from inside it nor an edge-case call such as firstRepeat(List.of()). The cheat sheet shows only seen.add(\"x\"). Evidence: Checklist C1. Activity 3 describes the plan in prose; Activity 4 has the routine table and one sentence on Optional.of/empty.",
+      "evidence": [],
+      "recommendation": "Add a three-line sibling example that is not the answer, e.g. a boolean hasNegative(List<Integer> xs) loop that returns early, plus a println of hasNegative(List.of()) as the edge-case call.",
+      "reviewedSha256": "d8c062a74278fffa54ba3ce65d0a7d329d8f403313d101b133684df0d7579ba8"
+    },
+    {
+      "id": "nf2-edu-tcsp-12",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/engine.js",
+        "line": 147
+      },
+      "claim": "The time-box expiry message 'the task still counts when you finish' uses grading language on a page where the time box is optional practice. Evidence: engine.js tbStart: say('<p>The time box is over. Keep going: the task still counts when you finish.</p>'). B4 bans grader vocabulary such as credit and counted run.",
+      "evidence": [],
+      "recommendation": "'Time is up. Keep going and finish the task; the time box was practice only.'",
+      "reviewedSha256": "0fde6d0a0ca7396056e1305f42f62402f3803bc84b0bd281830d79006335f1b9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/timed-coding-screen-patterns/critic-education.json",
+    "items": []
+  }
+}

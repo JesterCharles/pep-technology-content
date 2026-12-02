@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic education-b3 (fresh agent, round nf-loop1), reviewed commit d75f867e; verdict changes-needed; checklist E3, E7",
+  "reviewedPath": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+  "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+  "artifactHashes": {
+    "artifact.html": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+    "artifact.md": "fe4d93078567f1df58ca7c849111548f660a36a587c8cdea1020b7c4cea65840"
+  },
+  "findings": [
+    {
+      "id": "nf2-l1-edu-tcsp-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/timed-coding-screen-patterns.topic.js",
+        "line": 25
+      },
+      "claim": "The new tests check reads each argument's value after main has finished, not when firstRepeat was called. A learner who reuses one test variable is graded on its final value. A correct test that reassigns or fills the variable between calls gets a false near-miss ('Still to test in main: an empty list') and cannot complete. The opposite also happens: an empty-list test is credited when none was run. Evidence: Driven at 1280 px, canonical HashSet firstRepeat in every case. (1) 'List<Integer> xs = List.of(); System.out.println(firstRepeat(xs)); xs = List.of(3, 1, 4); System.out.println(firstRepeat(xs));' prints Optional.empty twice and gets 'firstRepeat works. Still to test in main: an empty list.' Runs 1 and 2 never complete. (2) 'List<Integer> xs = new ArrayList<>(); println(firstRepeat(xs)); xs.add(3); xs.add(1); println(firstRepeat(xs));' gives the same message and stays partial. (3) False positive: 'List<Integer> xs = List.of(1, 1); println(firstRepeat(xs)); xs = List.of(); println(firstRepeat(List.of(3, 1, 4)));' tests no empty list, yet ticks tests and completes ('both edge cases tested'). tested() (topic.js lines 25-30) evaluates '(xs).isEmpty()' against main's variables after the run. Contract §5 rule 2: a form the check cannot read is reported as not supported, never as a near-miss. The E7 log (e7-logs/timed-coding-screen-patterns.m2l1.txt) has no reassigned or mutated case.",
+      "evidence": [],
+      "recommendation": "Judge each call when it happens: record the size and distinct count of firstRepeat's argument as the call enters (a hook on user-method entry in the interpreter run, or a wrapper the checker installs). If that is not possible, treat any argument variable that main assigns or mutates after the call (assignment, add, addAll, remove, clear, set) as unread, and report it with the not-supported sentence, not as a missing test. Add E7 cases for reassigned (PASS or not-supported), mutated (PASS or not-supported) and reassigned-to-empty-without-a-test (partial).",
+      "reviewedSha256": "d12cf7b42b8d607a7c7f3c508fdfdad2e0a7f9d3479fea7d525db861aa458aea"
+    },
+    {
+      "id": "nf2-l1-edu-tcsp-02",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] > p:last-child"
+      },
+      "claim": "The new link-back sentence runs a topic title into the sentence with nothing marking it off. The title's own colon then reads as a clause break: 'Two pointers come from Java Foundations' Two pointers: reversing and counting, and Big-O basics gives each pattern's cost.' Evidence: Rendered text of the paragraph under the Activity 2 table (driven at 1280 px).",
+      "evidence": [],
+      "recommendation": "Mark off the title, for example: 'Two pointers is the technique from the Java Foundations topic \"Two pointers: reversing and counting\"; Big-O basics gives each pattern's cost.'",
+      "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/timed-coding-screen-patterns/critic-education.json",
+    "items": [
+      {
+        "findingId": "nf2-edu-tcsp-01",
+        "status": "open",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "The common forms are fixed: driven at 1280 px, List<Integer> none = List.of(), new ArrayList<>() with Arrays.asList(3, 1, 4), and Collections.emptyList() with List.of(9) all complete on the first run, and only-empty or only-repeating tests stay partial with 'Still to test in main: ...'. One clause of the accepted fix is not met: 'An argument that cannot be evaluated is reported as not supported, never as a missing test.' A table-driven test (List<List<Integer>> tests = List.of(List.of(), List.of(3, 1, 4)); for (List<Integer> xs : tests) System.out.println(firstRepeat(xs));) prints Optional.empty twice but gets 'firstRepeat works. Still to test in main: an empty list and a list where nothing repeats. This page cannot read back firstRepeat(xs) after the run, so it is not counted: ...'. So it still says both cases are untested. The author's E7 case 'no-repeat list in a for-each' records the same message. Fix (topic.js line 76, the !g.tests branch): when t.unread is not empty, lead with the not-supported sentence and do not list the cases those unread arguments may cover. For example: 'This page cannot read back firstRepeat(xs) after the run, so it cannot tell which cases it tested: pass each test list in the call or declare it directly in main.' On its own this remainder is medium."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Driven: return null for the empty list now gives 'firstRepeat(List.of()): it gives null. When nothing repeats, return Optional.empty().'; the branch tests w.c.expect."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-03",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "The prompt is now 'Given a day's log of page visits, which page was visited most?'. It does not repeat a table row and needs a count per page plus a comparison. The hint asks what must be remembered about each page, and the settled feedback explains each option in those terms (driven)."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-04",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Lead now reads 'test it on the edge cases in the routine'; TODO reads 'test the routine's two edge cases'."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-05",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "The Sources sentence gives 2026-12-02. topic.json freshness (checkedAt 2026-12-02, the JDK 25.0.5 E7 log, career lines listed as unverified) and the sources.json retrievedAt values match. The status stays partially-verified."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-06",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "One sentence under the table now names Java Foundations' two-pointers topic and Big-O basics (wording nit in nf2-l1-edu-tcsp-02)."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-07",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Driven: 'firstRepeat works. Still to test in main: a list where nothing repeats.' firstRepeat and main are in code font, and only the missing case is named."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-08",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "The starter now uses var some = List.of(5, 2, 5, 2) and prints firstRepeat(some), and the blank line after the import is gone. The longest code line is the split signature line '    static Optional<Integer> firstRepeat(' at 41 chars, which is acceptable for a generic return type."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-09",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Time: and Extra space: are now regular weight in the Activity 3 paragraph."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-10",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Page o1 and o2 now render the catalog text, and topic.json o3 carries the page wording ('time and space cost ..., with its assumption')."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-11",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Activity 4's reading shows a 5-line firstNegative body that returns Optional.of(x) early, and says firstNegative(List.of()) prints Optional.empty. It is a sibling, not the answer."
+      },
+      {
+        "findingId": "nf2-edu-tcsp-12",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "4e7c6e5ddd1fe5a8821bd72a51a73952adbd9dc74a4d8d26d52daa1691559bb0",
+        "note": "Driven with page.clock: after 6 minutes the clock shows 'Time is up' and the feedback reads 'Time is up. Keep going and finish the task; the time box was practice only.'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 2 recheck of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+  "artifactHashes": {
+    "artifact.html": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2E-PG-05",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "TOPIC.run step===5: branch 'else if(!msg&&ka&&ks!==NOTINFO&&ks!==NODB){msg=ka;}' and the ka builder (anyCase tested over LOG)"
+      },
+      "claim": "Loop 2 regression; E1/E3 and 'a statement is untrue'. The fix for C2S-PG-05 shows the kept-every-line message for any -v stage that kept all the lines it received. The case test in ka still checks the whole log, not those lines. When the first stage already removed every line with the word, the learner gets a false exact-case reason that blames the wrong stage. (1) grep error app.log | grep -v database | wc -l is the topic's core misconception: lowercase error without -i, the exact slip the guess teaches. It prints 1. The feedback now says 'No line contains database in that case, so -v kept every line. grep matches exact case: compare your pattern with the log, or add -i.' But line 09:03 does contain database in that case. The real slip is in the first grep, and adding -i to the -v stage changes nothing. r2 said, correctly, 'That counted only the lowercase error line: grep matches exact case, and the line at 09:06 counts too.' (2) grep -i error app.log | grep -v INFO | wc -l, and likewise -v WARN and -v signed, now say 'No line contains INFO in that case ... or add -i', although three lines say INFO in capitals. r2 said 'That counted all three error lines ... drop it with another filter stage', which was right. The C2S-PG-05 inputs (grep -v Database, grep -v DATABASE) still get the correct message.",
+      "evidence": [
+        {
+          "section": "scratch-education/probe-l2-pipes-and-grep.json and probe-pipes-and-grep.json: r2 vs r3 feedback for a5 [grep error app.log | grep -v database | wc -l] and a5 [grep -i error app.log | grep -v INFO | wc -l]; artifact.html lines 843-845 (ka) and 882",
+          "retrievedAt": "2026-12-02T14:00:00Z"
+        }
+      ],
+      "recommendation": "In the ka builder, test the case only against the lines that stage received, which are all in x.kept because it kept every line. Also drop the message when the stage did not get the whole log and none of its lines has the word in any case. Replace 'var anyCase=LOG.some(function(l){return re(x.pat,true).test(l);});' with 'var anyCase=x.kept.some(function(i){return re(x.pat,true).test(LOG[i]);});if(!anyCase&&x.inN<LOG.length){return \"\";}'. The C2S-PG-05 inputs keep their message, and so do activity 3's grep -v info/Info/xyz app.log, because the full log is the input there. grep error app.log | grep -v database | wc -l returns to the r2 'counted only the lowercase error line' message, and grep -i error app.log | grep -v INFO | wc -l returns to 'counted all three error lines'. Add both to the E7 cases with those messages expected.",
+      "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-PG-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "r1 low; still fixed on the final bytes. The guess asks about grep error app.log (correct: only the lowercase line at 09:04). Task 2 still asks for the ERROR lines, so the learner builds grep ERROR app.log from the grep WARN worked example. Walked at 1280, 570 and 390 px: Continue, then Check, then Continue, and every option is explained."
+      },
+      {
+        "findingId": "C2E-PG-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "r1 medium; decided under C2S-PG-02. The activity 3 kept-every-line message and both generic fallbacks still give a next step. grep -v info app.log gets 'No line contains info in that case ... or add -i.' grep -v INFO app.log | grep -v database | wc -l gets '... Run the filters without | wc -l first ...'. The loop 2 change to the activity 5 ka branch is a separate new problem (C2E-PG-05)."
+      },
+      {
+        "findingId": "C2E-PG-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "r1 low. The Quick ref note still reads 'grep treats some characters, such as . and *, as special; plain words like the ones here match exactly.' The operator line still reads '... only plain words, quotes and | work here.' The new ~ line uses the same wording."
+      },
+      {
+        "findingId": "C2E-PG-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "acd293dee7c416d3e1350dfe6b27e3355c04d8a74d28c8a04d5951cbf0346ae6",
+        "note": "r2 low, fixed via C2S-PG-06. The log now reads 'grep: patterns with special characters such as \\ | * or [ are not available in this practice terminal.' for grep \"a*\" app.log, with one backslash and no double space. grep \"\\w\" app.log and grep \"\\.\" app.log are reported as not available again. The r2 run of grep \"\\.\" app.log gave a false exact-case reason; the r3 run gives the plain-words hint."
+      }
+    ]
+  }
+}
