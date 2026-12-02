@@ -116,11 +116,11 @@ var ED={};
 var PKG={ConcurrentModificationException:'java.util',NoSuchElementException:'java.util',UnsupportedOperationException:'java.lang',IllegalStateException:'java.lang',
   NullPointerException:'java.lang',IndexOutOfBoundsException:'java.lang',ArrayIndexOutOfBoundsException:'java.lang',ClassCastException:'java.lang',
   NumberFormatException:'java.lang',ArithmeticException:'java.lang',IllegalArgumentException:'java.lang',RuntimeException:'java.lang'};
-function problems(E,list){var box=$('prob-'+E.n);box.textContent='';
+function problems(E,list,ported){var box=$('prob-'+E.n);box.textContent='';
   if(!list||!list.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent=list?'No problems: it compiles.':'Not run yet.';box.appendChild(p);return;}
   var ul=d.createElement('ul');list.forEach(function(x){var li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
-    bt.innerHTML=(x.kind==='limit'?'<span class="kind-limit">Not supported here</span>, line '+x.line+': '+esc(x.message)+'. This is a limit of the practice compiler, not a mistake.':'<span class="kind-error">Error</span>, line '+x.line+': '+C(x.message));
-    bt.addEventListener('click',function(){goLine(E,x.line);});li.appendChild(bt);ul.appendChild(li);});
+    bt.innerHTML=(x.kind==='limit'?'<span class="kind-limit">Not supported here</span>, '+(x.file?esc(x.file)+' ':'')+'line '+x.line+': '+esc(x.message)+'. This practice editor cannot run this form; rewrite it the way the examples on the left do.':'<span class="kind-error">Error</span>, '+(x.file?esc(x.file)+' ':'')+'line '+x.line+': '+C(x.message));
+    bt.addEventListener('click',function(){if(!x.file||x.file===E.cfg.file){goLine(E,x.line);}else{E.ta.focus();}});li.appendChild(bt);ul.appendChild(li);});
   box.appendChild(ul);}
 function goLine(E,l){var ls=E.ta.value.split('\n'),pos=0;for(var k=0;k<l-1&&k<ls.length;k++){pos+=ls[k].length+1;}E.ta.focus();E.ta.setSelectionRange(pos,pos+(ls[l-1]||'').length);}
 function tab(E,which){[['prob','tabp-','prob-'],['out','tabo-','out-']].forEach(function(t){var on=t[0]===which,tb=$(t[1]+E.n),pn=$(t[2]+E.n);if(!tb){return;}tb.setAttribute('aria-selected',on?'true':'false');tb.tabIndex=on?0:-1;pn.hidden=!on;});}
@@ -130,7 +130,7 @@ function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return null;}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},tok:cfg.runner?null:PepJava.tokensOf(ta.defaultValue)};
   E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,Math.min(18,c));};
   E.reset=function(){ta.value=E.starter;E.g={};E.gutter();problems(E,null);$('out-'+n).textContent='';
-    var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='Press Run to compile and run '+cfg.file+'.';$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';
+    var p=d.createElement('p'),cf=d.createElement('code');p.className='pep-editor__empty';cf.textContent=cfg.file;p.appendChild(d.createTextNode('Press Run to compile and run '));p.appendChild(cf);p.appendChild(d.createTextNode('.'));$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';
     if(ta.pepCodeHighlight){ta.pepCodeHighlight.refresh();}};
   ta.addEventListener('input',E.gutter);
   ta.addEventListener('scroll',function(){$('gut-'+n).scrollTop=ta.scrollTop;});
@@ -140,10 +140,13 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
+  if(n===N&&todo.length){return '<p>This task is done. Activity '+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
+  return '<p><strong>All done.</strong></p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
-  if(done){say('<p>'+msg+'</p><p><strong>All done.</strong></p>',n);if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}}
+  if(done){if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
   else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
@@ -156,7 +159,7 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(shape(src)===shape(E.starter)){problems(E,[]);transcript(E,[['w','Not run: the starter is unchanged.']]);tab(E,'out');st.textContent='Not assessed: edit the starter first';
     say('<p>That is the starter code: edit it, then run again. This run did not use a try.</p>',n);render();return;}
   var r=cfg.runner(src);
-  problems(E,(r.problems||[]).map(function(p){return {kind:p.kind==='error'?'error':'limit',line:p.line,message:p.msg};}));
+  problems(E,(r.problems||[]).map(function(p){var m=String(p.msg).replace(/^(error|not supported in this practice editor): /,'');var ex=/^expected '([^']+)'/.exec(m);return {kind:p.kind==='error'||ex?'error':'limit',line:p.line,message:ex?'\''+ex[1]+'\' expected: add it on line '+p.line:m,file:p.file};}),true);
   if(r.output!=null){transcript(E,String(r.output).replace(/\n$/,'').split('\n').map(function(x){return ['o',x];}));if(!(r.problems||[]).length){tab(E,'out');}else{tab(E,'prob');}}
   else{transcript(E,[['w','No output: it did not run.']]);tab(E,'prob');}
   st.textContent=r.status||'';
@@ -164,24 +167,28 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   var html=(r.msg||[]).map(function(m){return '<p>'+md(m.s)+'</p>';}).join('');
   if(r.unsupported||r.unassessed){ticks();say(html+'<p>This run did not use a try.</p>',n);render();return;}
   if(!s.completed){s.attempts++;}
-  if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();say(html+'<p><strong>All done.</strong></p>',n);if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}
+  if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was the last counted run. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more counted run that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was your '+(cfg.limit===3?'third':'last')+' try. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
+  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
+  var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,false);return;}
   var r=PepJava.run(src,{prelude:cfg.prelude,maxSteps:cfg.maxSteps});
   var L=[['c','javac '+cfg.file]],probs=r.problems.slice();
   if(!probs.length&&r.classFile&&r.classFile.name!==cfg.cls){probs.push({kind:'error',line:1,message:'class '+r.classFile.name+' is public, should be declared in a file named '+r.classFile.name+'.java'});}
   if(!probs.length&&!r.classFile){probs.push({kind:'limit',line:1,message:'code outside a class'});}
   problems(E,probs);
   var errs=probs.filter(function(p){return p.kind!=='limit';}),lims=probs.filter(function(p){return p.kind==='limit';});
+  if(errs.length||lims.length){E.g={};}
   if(errs.length){errs.forEach(function(p){L.push(['e',cfg.file+':'+p.line+': error: '+p.message]);});L.push(['e',errs.length+' error'+(errs.length>1?'s':'')]);transcript(E,L);tab(E,'prob');
     st.textContent=errs.length+' error'+(errs.length>1?'s':'')+': it did not compile, so nothing ran';
     finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
+  if(lims.length&&cfg.boxedEqFails&&/^(==|!=) on two wrapper objects/.test(lims[0].message)){E.g={};problems(E,[]);L.push(['c','java '+cfg.cls]);r.output.forEach(function(x){L.push(['o',x]);});transcript(E,L);tab(E,'out');st.textContent='Compiled and ran';
+    finish(E,cfg.boxedEqFails,true);return;}
   if(lims.length){L.push(['w','Not run: the practice compiler cannot read line '+lims[0].line+'.']);transcript(E,L);tab(E,'prob');st.textContent='Not run: outside what this practice compiler reads';
-    finish(E,'The practice compiler cannot read line '+lims[0].line+' (see Problems). That is its limit, not your mistake: '+(cfg.limitTip||'write it the way the examples on the left do.'),false);return;}
+    finish(E,'Not run: the practice editor cannot run line '+lims[0].line+' (see Problems). '+(cfg.limitTip||'Rewrite it the way the examples on the left do.'),false);return;}
   if(!r.classFile.hasMain){L.push(['c','java '+cfg.cls]);L.push(['e','error: no main method found in class '+cfg.cls]);transcript(E,L);tab(E,'out');st.textContent='Compiled, but did not run';
     finish(E,'It compiled, but there is no '+C('main')+' method to start from.',false);return;}
   L.push(['c','java '+cfg.cls]);

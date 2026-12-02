@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D8, E1, F6",
+  "reviewedPath": "collections-streams/collections-in-depth/big-o-basics/artifact.html",
+  "reviewedSha256": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/big-o-basics/artifact.html": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52",
+    "collections-streams/collections-in-depth/big-o-basics/artifact.md": "16c3d1376ac65b7de15f0d548ea57322cf0de9442dfc38c809a47bee95f62533",
+    "collections-streams/collections-in-depth/big-o-basics/artifact.gift": "023f8a2cf8749772107a208fb9f006b5b0f5c1fae288e75e4f1666006ea89a61",
+    "collections-streams/collections-in-depth/big-o-basics/video-artifact.md": "a05dd465b4a3e9b5f686f4ee3e2316bf18ce9590146e09ca626843080905563e"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-bigo-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/big-o-basics.topic.js",
+        "line": 127
+      },
+      "claim": "The port does not behave as main did. Main's final editor had a \"Rewritten version complexity\" input (#cx) that the learner had to fill: bigCheck returned \"Not assessed: state the rewritten complexity\" when it was empty, and \"revisit the stated growth class\" when it was wrong. The new runner always passes 'O(n)', so the learner never states a growth class. The objective \"Rewrite a nested-loop lookup as a hash lookup, and say its growth before and after\" is no longer exercised anywhere on the page, and two of bigCheck's branches can no longer run. Evidence: Main f74decd9: edInit({... check:function(src){return bigCheck(src,$('#cx').value);}}) with <label for=\"cx\">Rewritten version complexity</label>. In a vm, main's bigCheck(src, \"\") returns unassessed, and \"O(n^2)\", \"O(1)\" and \"O(n log n)\" return the miss \"Ran: behavior is right; revisit the stated growth class\". The new runner always calls bigCheck(src, 'O(n)'). On every other variant the verdicts match main, 14 of 14 (drv/parity.mjs).",
+      "evidence": [],
+      "recommendation": "Either restore a stated-class control and assess it with the run (for example, a short choice of O(n²), O(n log n) or O(n) for the rewritten version), or reword the objective so it no longer promises that the learner says the growth before and after. Record the deviation from main in the port note in topic.js.",
+      "reviewedSha256": "5c7c1c39429208d3024aabccd8de42fcda9956652e3dbeee0ef2f843751c0dc1"
+    },
+    {
+      "id": "nf-sme-bigo-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/big-o-basics/artifact.html",
+        "selector": "#activity-3 .pep-table tr:nth-child(4), [data-pep-cheat-sheet] tr:nth-child(5), [data-pep-cheat-sheet] tr:nth-child(6), #activity-4 .pep-table"
+      },
+      "claim": "Some Big-O costs are shown as if documented, but the Java API does not state them and the page does not label them derived: list.sort(null) O(n log n) (the cheat sheet, and \"Sorting the list\" in the Activity 3 table); new HashSet<>(c) \"O(n) to build once\"; and O(n × m) / O(n + m) in Activity 4. The sources note labels only LinkedList.get(i) and the doubling behaviour as derived, and the List API page is not in sources.json. Evidence: List.sort (Java SE 25, fetched 2026-12-02) states no cost. It says only that the default implementation sorts an array copy (\"avoids the n2 log(n) performance ...\") and, in an Implementation Note, that it is \"a stable, adaptive, iterative mergesort that requires far fewer than n lg(n) comparisons when the input array is partially sorted, while offering the performance of a traditional mergesort\". HashSet(Collection) states no cost either (\"Constructs a new set containing the elements in the specified collection\"). topic.json unverifiedItems: \"any other cost on the page must be derived and labeled as such.\"",
+      "evidence": [],
+      "recommendation": "Mark these cells, and extend the sources note, so that list.sort O(n log n), new HashSet<>(c) O(n) and O(n × m) / O(n + m) are labelled as derived from the stated costs (a mergesort; n adds at expected O(1)). Alternatively, cite the List.sort implementation note and add the List page to sources.json.",
+      "reviewedSha256": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52"
+    },
+    {
+      "id": "nf-sme-bigo-03",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 122
+      },
+      "claim": "The new engine appends \"This is a limit of the practice compiler, not a mistake.\" to every Not supported problem. Main's checker also reports real compile errors as Not supported, so using an undeclared set now tells the learner that it is not a mistake. Main never added that sentence. Evidence: B-13 (hasRepeat calls seen.add(x) with no seen declared) gives \"Not supported here, line 3: ... this Java form is not supported in this practice editor. This is a limit of the practice compiler, not a mistake.\" javac 25.0.5 reports \"Repeats.java:5: error: cannot find symbol ... symbol: variable seen\" (jdk/e/Repeats.java). Main showed only the \"Not supported\" label and the message; \"not a mistake\" occurs 0 times in main's page.",
+      "evidence": [],
+      "recommendation": "For ported runners, drop the \"not a mistake\" sentence and keep main's wording, or show the sentence only for pepjava limits that are known to be valid Java.",
+      "reviewedSha256": "b479319ba8696f757c72ff548c183ca86fa5dcdd3ac6ca332c895fe2c4ab980e"
+    },
+    {
+      "id": "nf-sme-bigo-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/big-o-basics/artifact.html",
+        "selector": "#task-4, #activity-4 .pep-table"
+      },
+      "claim": "GIFT clash. The frozen quiz item \"o3 - finding a repeated value\" (add each value to a HashSet, stop when add returns false; what is the expected complexity? answer O(n)) is the Activity 4 task itself. Hint 2 describes the same algorithm, and the checklist states the answer: \"The work grows linearly: doubling nums doubles it\". The Activity 4 table also gives the answer to \"o3 - a hidden loop\" (contains on a list of m inside a loop over n is O(n × m); building a HashSet once makes it O(n + m)). Evidence: artifact.gift items \"o3 - finding a repeated value\" and \"o3 - a hidden loop\", against #task-4 li[data-goal=linear] and the Activity 4 table rows. Main had the same task and an even closer blocked/orders example, so this is not new, but the brief requires that the page not give GIFT answers in task wording.",
+      "evidence": [],
+      "recommendation": "Education critic to confirm. One option: keep the task, drop the growth class from the checklist wording (\"Each value is checked once against what you have seen\"), and change the table's worked example so it does not use the quiz's exact n/m shape.",
+      "reviewedSha256": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52"
+    },
+    {
+      "id": "nf-sme-bigo-05",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/big-o-basics/artifact.html",
+        "selector": "#activity-4 .pep-editor"
+      },
+      "claim": "The page teaches new HashSet<>(takenList) (in the Activity 4 table and the cheat sheet), but the editor reports any HashSet constructor with an argument as not supported. It also calls the capacity constructor new HashSet<>(nums.size()) a \"copy constructor\". Evidence: B-04, return new HashSet<>(nums).size() != nums.size();, a correct O(n) one-liner, gives \"collection copy constructors are legal Java but are not supported\". B-05, new HashSet<>(nums.size()), gives the same message, although that is the capacity constructor. Main behaves the same (the checker is verbatim).",
+      "evidence": [],
+      "recommendation": "In the editor scope line, say that constructors with an argument are not supported, or that the editor needs an empty set filled in a loop.",
+      "reviewedSha256": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52"
+    },
+    {
+      "id": "nf-sme-bigo-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/big-o-basics.topic.js",
+        "line": 96
+      },
+      "claim": "The ported checker's messages put identifiers in plain text, not code font: \"hasRepeat must return true exactly when some value appears twice\", \"contains on a list inside a loop\". Evidence: Page feedback for B-07 and B-10 (drv/bigo-results.json). runPorted renders backticks as <code>, but these strings contain none. Contract §11, checklist F6.",
+      "evidence": [],
+      "recommendation": "Wrap hasRepeat, true and contains in backticks in the ported strings. Only the wording changes, so the verdicts stay the same.",
+      "reviewedSha256": "5c7c1c39429208d3024aabccd8de42fcda9956652e3dbeee0ef2f843751c0dc1"
+    },
+    {
+      "id": "nf-sme-bigo-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/big-o-basics/artifact.html",
+        "selector": "#activity-2 .pep-table tbody tr:nth-child(4) td:last-child"
+      },
+      "claim": "\"Each step down the sorted tree halves the search\" (also in the TreeMap choice explanation) overstates it. TreeMap is a red-black tree: its height stays within about 2·log n, but a step does not halve the remaining entries. The documentation guarantees only \"log(n) time cost\". Evidence: TreeMap API (Java SE 25): \"A Red-Black tree based NavigableMap implementation ... guaranteed log(n) time cost for the containsKey, get, put and remove operations.\"",
+      "evidence": [],
+      "recommendation": "Write \"Each step goes one level down a balanced sorted tree, whose height grows with log n\".",
+      "reviewedSha256": "421778fa9d4cb9859f1132f4397334998d5102a39a9c74a9abbbd876e6584a52"
+    },
+    {
+      "id": "nf-sme-bigo-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/big-o-basics/sources.json",
+        "line": 1
+      },
+      "claim": "The page says \"Checked against these live sources on 2026-12-02\", but sources.json has retrievedAt 2026-11-08 and topic.json freshness is \"unverified\" with checkedAt null. Evidence: sources.json retrievedAt values and topic.json freshness. The cost claims match the live ArrayList, LinkedList, HashMap, HashSet and TreeMap pages fetched 2026-12-02.",
+      "evidence": [],
+      "recommendation": "Refresh retrievedAt in sources.json to the date actually checked, or change the page date.",
+      "reviewedSha256": "8ecc1b7cf27c201fb8380d9c5279c724638c2e4c67dd9a7326dfea196fdf369e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/big-o-basics/critic-sme.json",
+    "items": []
+  }
+}

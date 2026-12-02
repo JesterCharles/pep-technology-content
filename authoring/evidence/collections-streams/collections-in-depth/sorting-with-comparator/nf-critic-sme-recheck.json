@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist G4, D5, D8, E1, E7",
+  "reviewedPath": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+  "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4",
+    "collections-streams/collections-in-depth/sorting-with-comparator/artifact.md": "8f926aa8375e40e68567bb7ad82a855a63bb48d04d141ef865dea5c7af889984",
+    "collections-streams/collections-in-depth/sorting-with-comparator/artifact.gift": "edc8339cef28b9b647e3b5409ae07165254595a19c2228fb4600f4f4bb6fd86c",
+    "collections-streams/collections-in-depth/sorting-with-comparator/video-artifact.md": "71412361602c2fb128583353aac86bedee4e934c0d1e2a38dba027ab8e83a039"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-sort-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#ed-3"
+      },
+      "claim": "The Activity 3 editor compiles, runs and marks 'All done' for songs.sort(Comparator.comparing(s -> s.plays()).reversed()) and for comparingInt(s -> s.plays()).reversed(), which javac rejects (cannot find symbol: method plays(), location: variable s of type Object). The same page teaches in Activity 4 that 'an implicit lambda such as p -> p.score() cannot be followed directly by reversed()', and the Activity 4 editor rejects it, so the two editors contradict each other and Activity 3 shows a compile success the real tool would not. §5 lets a checker miss errors, so a strict reading caps this at low; I rate it medium because it is a pitfall this page itself teaches. Evidence: page-sort3.json c08 and page-sort3b.json c19 (Compiled and ran, top/title Done) vs java-sort.txt c08 and java-sort3b.txt c19 (javac: 1 error). Activity 4 probe p06 reports the error correctly.",
+      "evidence": [],
+      "recommendation": "Make PepJava type an unconstrained implicit lambda parameter of a Comparator.comparing/comparingInt receiver as Object (report 'cannot find symbol ... variable s of type Object'), or at least flag that shape in the Activity 3 check.",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    },
+    {
+      "id": "nf-sme-sort-02",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#predict-fs"
+      },
+      "claim": "The guess (pear, Fig, apple sorted with sort(null)) is the same question as GIFT 'o2 - natural ordering of strings' (banana, Cherry, apple with sort(null)) with the same four option types: case-insensitive alphabetic, capitalised word first, unchanged list, NullPointerException. Its feedback teaches the GIFT answer directly. Carried over from main, still a page/GIFT clash. Evidence: Guess options [apple, Fig, pear] / [Fig, apple, pear] / [pear, Fig, apple] / NullPointerException vs GIFT [apple, banana, Cherry] / [banana, Cherry, apple] / [Cherry, apple, banana] / NPE. c2-sweep-checklist D8.",
+      "evidence": [],
+      "recommendation": "Change the guess to a natural-ordering consequence the GIFT does not test (e.g. numbers as strings: \"10\", \"9\", \"100\" sorted with sort(null)), or change the GIFT item.",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    },
+    {
+      "id": "nf-sme-sort-03",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/sorting-with-comparator.topic.js",
+        "line": 120
+      },
+      "claim": "Activity 3 gives a false reason for a different mistake: songs.sort(Comparator.comparing(Song::plays).reversed().thenComparing(Song::title)) (or .thenComparing(s -> s.title())) puts Bloom before Kite, and the feedback says 'Reversing the whole list flips the tie too; reversed() on the comparator keeps tied songs in their order', but the learner reversed the comparator and added a title tie-break. The check keys the message only on b1[1]==='Bloom 120'. Evidence: page-sort3.json c09, page-sort3b.json c17 (same message as the real list-reversal case c02); JDK output for c09 is Dusk, Bloom, Kite, Arc.",
+      "evidence": [],
+      "recommendation": "Branch on the source: if the program calls thenComparing, say the chart should keep tied songs in their starting order, so no title tie-break here; keep the list-reversal message for Collections.reverse / reversed() view.",
+      "reviewedSha256": "b00ce3f189097053b99b4b529b30668b1ccd41ca854053260b88e5ebd9a01455"
+    },
+    {
+      "id": "nf-sme-sort-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#activity-4 [data-pep-fit-boundary]"
+      },
+      "claim": "'keep it in a TreeSet or TreeMap with that comparator instead of re-sorting a list' omits that a TreeSet treats elements its comparator calls equal as duplicates. On this page's own data, a leaderboard TreeSet ordered by score alone silently drops tied players. Evidence: JDK 25.0.5 SortFacts: new TreeSet<>(Comparator.comparing(Player::score).reversed()) after adding ben 80, dee 95, ana 80 prints [Player[name=dee, score=95], Player[name=ben, score=80]]. Comparator API (fetched 2026-12-02): 'Caution should be exercised when using a comparator capable of imposing an ordering inconsistent with equals to order a sorted set (or sorted map).'",
+      "evidence": [],
+      "recommendation": "Add a clause: 'with a comparator that breaks every tie, because a TreeSet keeps only one of the elements it compares as equal'.",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    },
+    {
+      "id": "nf-sme-sort-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#task-2 .pep-hint"
+      },
+      "claim": "The Activity 2 hint ('The first table on the left, and the sentence under it') and the 'name' nudge ('Look at the first table on the left: where does sort(null) get its order from?') point at the ready-made comparators table and 'Each is a static method of Comparator', which say nothing about sort(null), natural ordering or ClassCastException. The answer is in the two paragraphs above the table. Evidence: sorting-with-comparator.body.html activity-2 teaching order; topic.js line 110.",
+      "evidence": [],
+      "recommendation": "Point to 'the paragraphs above the table: who answers the comparison for sort(null), and what happens when the elements cannot'.",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    },
+    {
+      "id": "nf-sme-sort-06",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#pep-quickref [data-pep-cheat-sheet] tbody"
+      },
+      "claim": "Cheat-sheet examples tags.sort(reverseOrder()), comparing(Movie::year) and nullsFirst(byYear) compile only with import static java.util.Comparator.*, which the page never shows; the page itself says 'in code it reads Comparator.reverseOrder()'. Evidence: Cheat sheet rows 3, 6, 7.",
+      "evidence": [],
+      "recommendation": "Qualify the examples (Comparator.reverseOrder(), Comparator.comparing(Movie::year), Comparator.nullsFirst(byYear)).",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    },
+    {
+      "id": "nf-sme-sort-07",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "Same provenance mismatch: page says checked 2026-12-02 against JDK 25.0.5; sources.json retrievedAt 2026-11-06, topic.json freshness says 2026-10-13/14/16 and OpenJDK 25.0.4. Content still correct (Oracle sha256 values unchanged on 2026-12-02). Evidence: authoring/evidence/.../sorting-with-comparator/sources.json; authoring/catalog/.../sorting-with-comparator/topic.json freshness.",
+      "evidence": [],
+      "recommendation": "Refresh the evidence records or align the page line with them.",
+      "reviewedSha256": "c859cd0e2da7ade5d4f9a09b4e3756ad5dd0added7fc5abec21c19c12c8170c4"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/sorting-with-comparator/critic-sme.json",
+    "items": []
+  }
+}

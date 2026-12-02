@@ -14,7 +14,12 @@ const PepJava = (() => {
     Long: 'compare max min parseLong sum toString valueOf',
     List: 'copyOf of', Set: 'copyOf of', Map: 'copyOf entry of ofEntries',
     Comparator: 'comparing comparingDouble comparingInt comparingLong naturalOrder nullsFirst nullsLast reverseOrder',
+    Collectors: 'averagingDouble averagingInt averagingLong collectingAndThen counting filtering flatMapping groupingBy groupingByConcurrent joining mapping maxBy minBy partitioningBy reducing summarizingDouble summarizingInt summarizingLong summingDouble summingInt summingLong teeing toCollection toConcurrentMap toList toMap toSet toUnmodifiableList toUnmodifiableMap toUnmodifiableSet',
+    Stream: 'builder concat empty generate iterate of ofNullable', IntStream: 'concat empty generate iterate of range rangeClosed',
   };
+  let CURRENT_IMPORTS = [];
+  /* A capitalised name that a java./javax. import brings in: explicitly, or by a wildcard other than java.util. */
+  const jdkImported = (name) => CURRENT_IMPORTS.some((imp) => !imp.isStatic && /^javax?$/.test(imp.parts[0]) && (imp.star ? imp.parts.join('.') !== 'java.util' && imp.parts.join('.') !== 'java.util.function' && imp.parts.join('.') !== 'java.util.stream' : imp.parts.at(-1) === name));
   const JDK_CLASSES = new Set(['Stack', 'Vector', 'PriorityQueue', 'Hashtable', 'EnumMap', 'EnumSet', 'WeakHashMap', 'IdentityHashMap', 'ConcurrentHashMap', 'ConcurrentLinkedQueue', 'CopyOnWriteArrayList', 'LinkedBlockingQueue', 'ArrayBlockingQueue', 'BitSet', 'Scanner', 'Random', 'StringJoiner', 'Object', 'Thread', 'AtomicInteger', 'BigDecimal', 'BigInteger', 'LocalDate', 'Properties']);
   // A bounded, offline interpreter for the Java subset these practice editors teach, shared by the
   // collections-streams pages. It reads a whole source file holding one top-level class (its static methods,
@@ -307,6 +312,7 @@ const PepJava = (() => {
       }
       let dims = 0;
       while (this.isOp('[') && this.isOp(']', 1)) { this.next(); this.next(); dims++; }
+      if (/^javax?./.test(name)) throw limit('a fully qualified name such as ' + name, t.line);
       return { name, args, dims, prim: prim && dims === 0, line: t.line };
     }
     block() {
@@ -356,6 +362,7 @@ const PepJava = (() => {
       return { k: 'Local', type, decls, final: mods.includes('final'), line };
     }
     statement() {
+      if ((this.isId('java') || this.isId('javax')) && this.isOp('.', 1)) throw limit('a fully qualified name starting with ' + this.tok.v, this.tok.line);
       const t = this.tok;
       if (this.isOp('{')) return this.block();
       if (this.isOp(';')) { this.next(); return { k: 'Empty', line: t.line }; }
@@ -548,6 +555,12 @@ const PepJava = (() => {
         const type = this.next().v;
         this.next();
         return { k: 'Cast', type, e: this.unary(), line: t.line };
+      }
+      if (this.isOp('(') && this.isId(undefined, 1) && /^[A-Z]/.test(this.peek(1).v) && this.isOp('<', 2)) {
+        const save = this.i; this.next();
+        const ok = this.attempt(() => { this.type(); return this.isOp(')'); });
+        if (ok) throw limit('a cast to a generic type', t.line);
+        this.i = save;
       }
       if (this.isOp('(') && this.isId(undefined, 1) && /^[A-Z]/.test(this.peek(1).v) && this.isOp(')', 2)) {
         const after = this.peek(3);
@@ -949,6 +962,7 @@ const PepJava = (() => {
           const sym = scopeLookup(scope, e.name);
           if (sym) { if (sym.depth < scope.depth) captures.push({ sym, line: e.line }); return; }
           if (types.has(e.name)) return;
+          if (e.name === 'java' || e.name === 'javax') throw limit('a fully qualified name starting with ' + e.name, e.line);
           fail(`cannot find symbol: variable ${e.name}`, e.line);
           return;
         }
@@ -960,7 +974,7 @@ const PepJava = (() => {
           e.args.forEach((a) => expr(a, scope));
           return;
         case 'New':
-          if (!types.has(e.type.name) && JDK_CLASSES.has(e.type.name)) throw limit(`the class ${e.type.name}`, e.line);
+          if (!types.has(e.type.name) && (JDK_CLASSES.has(e.type.name) || jdkImported(e.type.name))) throw limit(`the class ${e.type.name}`, e.line);
           if (!types.has(e.type.name)) fail(`cannot find symbol: class ${e.type.name}`, e.line);
           e.args.forEach((a) => expr(a, scope));
           return;
@@ -1100,7 +1114,7 @@ const PepJava = (() => {
 
   function run(source, options = {}) {
     // options: { prelude, natives, checks, maxSteps }
-    const result = { problems: [], output: [], threw: null, checks: [], stopped: false, env: null, program: null };
+    const result = { problems: [], output: [], threw: null, checks: [], stopped: false, env: null, program: null, boxedEq: [] };
     let program;
     let preludeProgram = { imports: [], members: [], statements: [] };
     try {
@@ -1141,6 +1155,7 @@ const PepJava = (() => {
       if (seen.has(member.name) && member.k === seen.get(member.name)) result.problems.push(new Problem(`${member.k === 'Record' ? 'record' : 'method'} ${member.name} is already defined in class ${program.classFile ? program.classFile.name : 'Practice'}`, member.line));
       seen.set(member.name, member.k);
     }
+    CURRENT_IMPORTS = imports;
     const analysis = analyze(merged, { staticImports, givenNames });
     result.problems.push(...analysis.problems);
     if (result.problems.length) return result;
@@ -1167,7 +1182,18 @@ const PepJava = (() => {
       constructor(parent) { this.parent = parent; this.vars = new Map(); }
       lookup(name) { for (let e = this; e; e = e.parent) if (e.vars.has(name)) return e.vars.get(name); return null; }
       declare(name, value, declared) { this.vars.set(name, { v: value, t: declared }); }
+      markBoxed(name) { const x = this.vars.get(name); if (x) x.boxed = true; }
     }
+    const WRAPPERS = new Set(['Integer', 'Long', 'Short', 'Byte', 'Character', 'Double', 'Float', 'Boolean']);
+    const ELEMENT_READS = new Set(['get', 'getFirst', 'getLast', 'getOrDefault', 'next', 'peek', 'peekFirst', 'peekLast', 'poll', 'pollFirst', 'pollLast', 'pop', 'element', 'getKey', 'getValue', 'orElse', 'orElseThrow', 'first', 'last', 'floor', 'ceiling', 'higher', 'lower', 'firstKey', 'lastKey', 'removeFirst', 'removeLast']);
+    const boxedExpr = (n, env) => {
+      if (!n) return false;
+      if (n.k === 'Paren') return boxedExpr(n.e, env);
+      if (n.k === 'Cast') return WRAPPERS.has(typeof n.type === 'string' ? n.type : n.type && n.type.name);
+      if (n.k === 'Name') { const x = env.lookup(n.name); return !!x && ((x.t && WRAPPERS.has(x.t.name) && !x.t.dims) || x.boxed === true); }
+      if (n.k === 'Call') { if (n.obj && n.obj.k === 'Name' && WRAPPERS.has(n.obj.name) && n.name === 'valueOf') return true; return !!n.obj && ELEMENT_READS.has(n.name); }
+      return false;
+    };
     const callFn = (fn, args, line) => {
       if (!(fn instanceof JFn)) throw new Problem(`${typeName(fn)} is not a functional interface`, line);
       tick(line);
@@ -1375,10 +1401,11 @@ const PepJava = (() => {
     // ---- method dispatch ----
     const JDK_METHODS = {
       coll: 'add addAll addFirst addLast clear contains containsAll equals forEach get getFirst getLast hashCode indexOf isEmpty iterator lastIndexOf listIterator parallelStream remove removeAll removeFirst removeIf removeLast replaceAll retainAll reversed set size sort spliterator stream subList toArray toString ceiling descendingIterator descendingSet first floor headSet higher last lower pollFirst pollLast subSet tailSet comparator element offer offerFirst offerLast peek peekFirst peekLast poll pop push descendingIterator',
+      stream: 'allMatch anyMatch asDoubleStream asLongStream average boxed collect count distinct dropWhile filter findAny findFirst flatMap flatMapToInt forEach forEachOrdered iterator limit map mapMulti mapToDouble mapToInt mapToLong mapToObj max min noneMatch parallel peek reduce sequential skip sorted sum summaryStatistics takeWhile toArray toList unordered',
       map: 'clear compute computeIfAbsent computeIfPresent containsKey containsValue entrySet equals forEach get getOrDefault hashCode isEmpty keySet merge put putAll putIfAbsent remove replace replaceAll size values ceilingKey firstKey lastKey floorKey higherKey lowerKey headMap tailMap subMap firstEntry lastEntry pollFirstEntry pollLastEntry descendingMap navigableKeySet sequencedKeySet putFirst putLast reversed',
     };
     const noMethod = (v, name, args) => {
-      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : null;
+      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : v instanceof JStream ? 'stream' : null;
       if (group && JDK_METHODS[group].split(' ').includes(name)) return limit(`${typeName(v)}.${name}`, currentLine);
       return new Problem(`cannot find symbol: method ${name}(${args.map(typeName).join(',')}) in ${typeName(v)}`, currentLine);
     };
@@ -2030,7 +2057,12 @@ const PepJava = (() => {
           currentLine = e.line;
           if (e.op === '==' || e.op === '!=') {
             let same;
-            if (isNum(a) && isNum(b)) same = num(a) === num(b);
+            if (isNum(a) && isNum(b) && boxedExpr(e.l, env) && boxedExpr(e.r, env)) {
+              result.boxedEq.push(e.line);
+              if (num(a) !== num(b)) same = false;
+              else if (isInt(a) && isInt(b) && num(a) >= -128 && num(a) <= 127) same = true;
+              else throw new Problem(`${e.op} on two wrapper objects compares references; outside -128 to 127 the result depends on object identity, which this practice editor does not model; compare values with equals()`, e.line, 'limit');
+            } else if (isNum(a) && isNum(b)) same = num(a) === num(b);
             else if (typeof a === 'string' && typeof b === 'string') {
               throw new Problem('== compares String references in Java, and this practice editor cannot model String identity; compare text with equals()', e.line, 'limit');
             } else if (typeof a === 'string' || typeof b === 'string') same = a === b;
@@ -2080,6 +2112,7 @@ const PepJava = (() => {
               value = coerce(value, s.type.dims ? null : s.type, d.line);
             }
             env.declare(d.name, value, s.type.dims ? null : s.type);
+            if (s.type.name === 'var' && d.init && boxedExpr(d.init, env)) env.markBoxed(d.name);
           }
           return undefined;
         case 'Expr': evaluate(s.expr, env); return undefined;
@@ -2115,6 +2148,7 @@ const PepJava = (() => {
             tick(s.line);
             const local = new Env(env);
             local.declare(s.name, coerce(item, s.type.name === 'var' ? null : s.type, s.line), s.type.name === 'var' ? null : s.type);
+            if (s.type.name === 'var' && !(iterable instanceof JArray)) local.markBoxed(s.name);
             try { exec(s.body, local); } catch (signal) { if (signal instanceof BreakSignal) break; if (!(signal instanceof ContinueSignal)) throw signal; }
           }
           return undefined;

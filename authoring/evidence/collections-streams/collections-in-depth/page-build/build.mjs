@@ -72,6 +72,17 @@ let body = R(`src/${topicId}.body.html`)
   .replace("{{SOURCES}}", () => srcList)
   .replace(/\{\{CODER:(\d+)\}\}/g, (m, n) => coder(n));
 if (/\{\{/.test(body)) throw new Error("unfilled placeholder: " + /\{\{[^}]*\}\}/.exec(body)[0]);
+// Every table scrolls inside a focusable region named by its caption, so wide code never breaks inside a name.
+body = body.replace(/<div class="pep-table-wrap">(\s*<table class="pep-table">\s*<caption[^>]*>)([\s\S]*?)<\/caption>/g, (m, head, cap) =>
+  `<div class="pep-table-wrap" tabindex="0" role="region" aria-label="${escA(cap.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim())}">${head}${cap}</caption>`);
+if (/<div class="pep-table-wrap">/.test(body)) throw new Error("a table without a caption: every .pep-table-wrap needs one");
+// Lint: guess and choice explanations are inserted as HTML, so a raw generic type would vanish as a tag.
+{ const vm = await import("node:vm"); const ctx = vm.createContext({});
+  vm.runInContext(R(`src/${topicId}.topic.js`) + "\nthis.T=TOPIC;", ctx);
+  const texts = []; const T = ctx.T;
+  if (T.guess) texts.push(...Object.values(T.guess.why || {}));
+  for (const c of Object.values(T.choice || {})) texts.push(...Object.values(c.why || {}), ...Object.values(c.nudge || {}));
+  for (const s of texts) { const m = /<(?!\/?(code|var|em|strong|kbd|br|p|ul|li|pre)\b)[A-Za-z]/.exec(s); if (m) throw new Error("unescaped < in an explanation: " + s.slice(Math.max(0, m.index - 30), m.index + 30)); } }
 for (const n of Object.keys(B.editors)) if (!body.includes(`id="ed-${n}"`)) throw new Error(`editor ${n} has build data but no {{CODER:${n}}}`);
 
 const metas = [["pep:course", COURSE], ["pep:module", mod], ["pep:topic", topic.title], ["pep:topic-id", topic.id],
