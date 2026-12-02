@@ -48,7 +48,7 @@ switch (size) {
 
 An arrow case can list several values: `case 6, 7 ->`.
 
-A `switch` expression gives back a value, so it can sit on the right of `=`. Each arrow case gives a value, several values can share a case, and `default` covers every other value. The compiler insists on it: without `default` it stops with `the switch expression does not cover all possible input values`.
+A `switch` expression gives back a value, so it can sit on the right of `=`. Each arrow case gives a value, several values can share a case, and `default` covers every other value. On a number or on text the compiler insists on it: without `default` it stops with `the switch expression does not cover all possible input values`.
 
 ```
 String plan = "pro";
@@ -66,7 +66,7 @@ Here `seats` is 5. Note the `;` after the closing brace: the whole `switch` is o
 - An `if`, `else if`, `else` chain runs only the first branch whose condition is true, so the strictest test goes first.
 - Separate `if` statements are each tested; an `else` belongs to the `if` just before it.
 - A colon `switch` falls through into the next case unless `break` ends it; an arrow case runs only itself.
-- A `switch` expression gives a value, lists several values per case and needs a `default`.
+- A `switch` expression gives a value, lists several values per case and, on a number or text, needs a `default`.
 
 The Quick reference keeps this syntax handy.
 
@@ -78,7 +78,7 @@ Run it: Output shows every line from the matching case down to the end. Each cas
 
 Run it after you write the switch; the check also tries other country codes. Start from the `plan` example on the left: the values become country codes in quotes, and the results become region names.
 
-Quick reference Close Cheat sheet Java if, else and switch syntax from this topic, with generic examples Command or syntaxWhat it doesExample `if (cond) { … } else { … }`Runs the first block when the condition is true, otherwise the second`if (open) { … } else { … }` `else if (cond) { … }`Another test, tried only when the ones before it were false`else if (age >= 13) { … }` `switch (v) { case a: … break; }`Colon form: runs from the matching case until a `break``case 1: … break;` `case a, b -> …;`Arrow form: runs only this case; several values allowed`case 6, 7 -> System.out.println("weekend");` `x = switch (v) { … };`A `switch` expression: gives a value`int n = switch (s) { … };` `default -> value;`Covers every other value; a `switch` expression needs one`default -> 0;` `does not cover all possible input values`A `switch` expression has no `default`Add `default -> …;` The practice compiler on this page reads small programs that branch with `if` and `switch` on numbers and text, and print.
+Quick reference Close Cheat sheet Java if, else and switch syntax from this topic, with generic examples Command or syntaxWhat it doesExample `if (cond) { … } else { … }`Runs the first block when the condition is true, otherwise the second`if (open) { … } else { … }` `else if (cond) { … }`Another test, tried only when the ones before it were false`else if (age >= 13) { … }` `switch (v) { case a: … break; }`Colon form: runs from the matching case until a `break``case 1: … break;` `case a, b -> …;`Arrow form: runs only this case; several values allowed`case 6, 7 -> System.out.println("weekend");` `x = switch (v) { … };`A `switch` expression: gives a value`int n = switch (s) { … };` `default -> value;`Covers every other value; a `switch` expression on a number or text needs one`default -> 0;` `does not cover all possible input values`A `switch` expression has no `default`Add `default -> …;` The practice compiler on this page reads small programs that branch with `if` and `switch` on numbers and text, and print.
 
 ## Sources
 

@@ -82,11 +82,11 @@ Question: int big = Integer.MAX_VALUE; then System.out.println(big + 1); What do
 
 ### explore
 
-Practice editor. Starter, Booking.java: a main method with five TODO comments, one for each of seats (28), views (8100000000), price (19.99), paid (true) and row (the letter B), followed by five print statements, one per variable. The task is to declare each variable with the type that fits it best. Worked result: int seats = 28; long views = 8100000000L; double price = 19.99; boolean paid = true; char row = 'B'; Output: 28, 8100000000, 19.99, true and B, one per line. Without the L, javac reports integer number too large for 8100000000.
+Practice editor. Starter, Booking.java: a main method with five TODO comments, one for each of seats (28), views (8100000000), kilos (19.99), paid (true) and row (the letter B), followed by five print statements, one per variable. The task is to declare each variable with the type that fits it best. Worked result: int seats = 28; long views = 8100000000L; double kilos = 19.99; boolean paid = true; char row = 'B'; Output: 28, 8100000000, 19.99, true and B, one per line. Without the L, javac reports integer number too large for 8100000000.
 
 ### explore
 
-Practice editor. Starter, Stats.java: int total = 175; int count = 2; double avg = total / count; long yearly = 20000000 * 365; double price = 19.99; int euros = price; then it prints avg, yearly and euros. Each of the three lines has a TODO above it. javac first stops at int euros = price; with possible lossy conversion from double to int. The task is to make it print 87.5, 7300000000 and 19. Worked result: double avg = (double) total / count; long yearly = 20000000L * 365; int euros = (int) price;
+Practice editor. Starter, Stats.java: int total = 175; int count = 2; double avg = total / count; long yearly = 20000000 * 365; double km = 19.99; int wholeKm = km; then it prints avg, yearly and wholeKm. Each of the three lines has a TODO above it. javac first stops at int wholeKm = km; with possible lossy conversion from double to int. The task is to make it print 87.5, 7300000000 and 19. Worked result: double avg = (double) total / count; long yearly = 20000000L * 365; int wholeKm = (int) km;
 
 ### explore
 
