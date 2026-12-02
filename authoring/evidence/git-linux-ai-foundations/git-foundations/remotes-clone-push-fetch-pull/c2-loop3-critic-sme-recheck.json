@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of remotes-clone-push-fetch-pull",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+  "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+  "artifactHashes": {
+    "artifact.html": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+    "artifact.gift": "c087a8cdab6d74d94c0de39a17d4afbe31f06e2d72309c9508a1978dcd2b2f54",
+    "video-artifact.md": "556b6312c6d16fb9b97f07f0e017826d4624236863f1c942ff7e2683252753cf"
+  },
+  "findings": [
+    {
+      "id": "C2S-RM-14",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-4 terminal (kit attempt rule, [data-pep-unlocked])"
+      },
+      "claim": "R4 attempt rule: a correct route must never show the note. The clone and cd progress rule works: the solve route shows no note. Other needed steps still count as failed checks. Activity 4: the hint says \"Read the hint lines Git prints: they name what to do next\". The expected refused `git push` counts as failure 1. Following Git's hint with plain `git pull` counts as failure 2, because Git 2.56 stops on divergent branches. So \"You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.\" appears before `git pull --no-rebase ; git push` completes. `git push ; git fetch` (the author's own pass case) and `git status ; git push` do the same. Activity 3: the hint says \"If git status says you are up to date, ask yourself when origin/main last moved\". Following it, `git status ; git fetch` shows the note before `git status ; git pull` completes, because the needed fetch ticks nothing. Activity 2: `cd ~/.ssh ; ls`, or `ls -a ~ ; ls ~/.ssh` (the hint says \"List ~/.ssh first\"), shows the note before the key is printed. The note is true, but it tells a learner on a correct route that they have failed twice.",
+      "evidence": [],
+      "recommendation": "Shared attempt-rule cause: kit/attempt-rule.cjs counts every terminal run that ticks no new item as a failed check. Count a run as failed only when the command failed, was not available, or got a corrective reply from the page. Never count a successful read-only look (git status, git log, git diff, git branch, git stash list, ls, cat, cd) or a successful step the task needs (git add of the task file, git fetch, the push refusal the task expects). The kit already treats clone and cd this way. Then rerun these routes and add them to the E7 file as pass cases that must show no note before completion. At minimum, mark a successful fetch, and the push refusal that activity 4 expects, as progress in this page's run hook.",
+      "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456"
+    },
+    {
+      "id": "C2S-RM-15",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "GITSIM G.commit unk/quote branch (kit); #activity-5"
+      },
+      "claim": "★ E7 and contract §5 (no invented error for input the real tool accepts), on the K1 code path. Activity 5: `git clone git@github.com:ana-team/docs.git ; cd docs ; echo \"4. Run npm test.\" >> guide.md ; git commit -m \"Add the test step\" .` is correct in Git 2.56, which commits guide.md. The terminal prints \"error: pathspec '.' did not match any file(s) known to git\". Git 2.56 never prints that for \".\"; there, it commits the one changed tracked file. The reply then says \"Git took only the first word after -m as the message and read the rest as file names. Put the whole message in quotes: ...\". That reason is untrue: the message was quoted and Git used all of it. The advice also moves the dot into the message. K1 advises quoting only when some extra word is not a tracked file, and \".\" counts as such a word because it is not itself a file name. This is not a loop-3 regression: the r3 page gives the same output (k3-e and k3-f rerun on r3). It is still a correct form that gets a failure and a false reason.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "<pathspec>...: \"When <pathspec> is given on the command line, commit the contents of the files that match the pathspec without recording the changes already added to the index.\"",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/gitglossary",
+          "section": "pathspec: \"the pathspec up to the last slash represents a directory prefix. The scope of that pathspec is limited to that subtree.\"",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        },
+        {
+          "url": "oracle: Git 2.56.0 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r4/scratch-sme-A/oracle/dot.sh",
+          "section": "real runs, recorded in the scratch folder",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        }
+      ],
+      "recommendation": "Shared kit cause in kit/git-engine.js G.commit: the unk test from the C2S-CD-06 fix, kept by K1. Before printing pathspec errors, treat an extra word that matches tracked files as a pathspec, not as an unknown name. A \".\" (or a directory prefix or glob) that matches a file in the index or in HEAD goes with the tracked words. The run then takes the pathcommit branch: \"git commit with file names is not available in this practice terminal\" plus the kit's honest file-name reply. It never gets an invented \"error: pathspec '.'\" line or the quote advice. Add the inputs below to the E7 files. Same shared cause as C2S-CD-17.",
+      "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456"
+    },
+    {
+      "id": "C2S-RM-16",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 page G.clone override and the kit not-available fallback"
+      },
+      "claim": "E1: after `cd ~` (for example, after looking in ~/.ssh), `git clone git@github.com:ana-team/shop.git` prints \"Cloning outside /home/ana/projects is not available in this practice terminal.\" The reply is \"That form is not available in this practice terminal, so nothing changed. Use a form from the reading or the Quick reference.\" But the learner used the reading's own form; the missing step is `cd ~/projects`. `cd shop` and `git remote -v` then say there is no repository yet. Real Git would clone into ~/shop. The terminal line is honest, so this is low.",
+      "evidence": [],
+      "recommendation": "In check() step 2, before the fallback, answer a clone outside ~/projects that is not available: \"This laptop keeps projects in ~/projects: run cd ~/projects, then clone again.\" Add `cd ~ ; git clone git@github.com:ana-team/shop.git` to the E7 file.",
+      "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-RM-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git remote get-url origin` prints git@github.com:ana-team/shop.git and completes. `git remote show origin` is honestly unavailable, with a pointer to -v and get-url. `get-url upstream` prints Git's \"error: No such remote 'upstream'\"."
+      },
+      {
+        "findingId": "C2S-RM-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git fetch ; git log --oneline main..origin/main ; git pull` lists only 7991e8c and completes. The long `git log main..origin/main` lists the same commit."
+      },
+      {
+        "findingId": "C2S-RM-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git clone ... myshop ; cd myshop ; git remote -v` replies with myshop and ticks origin."
+      },
+      {
+        "findingId": "C2S-RM-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`ls -a ~` lists .ssh."
+      },
+      {
+        "findingId": "C2S-RM-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git diff main origin/main` and `git pull --no-ff` get honest lines and usable replies."
+      },
+      {
+        "findingId": "C2S-RM-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "The Sources list and sources.json are byte-identical to r3."
+      },
+      {
+        "findingId": "C2S-RM-07",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "Rejected with evidence in r1; the CSS is unchanged."
+      },
+      {
+        "findingId": "C2S-RM-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git fetch ; git log --oneline origin/main..main` prints nothing, as Git does, and says the range does not include Sam's commit. The compare item stays To do."
+      },
+      {
+        "findingId": "C2S-RM-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`ls -a ~` and `ls -A ~` print `.  ..  .ssh  projects` and `.ssh  projects`, the GNU byte order."
+      },
+      {
+        "findingId": "C2S-RM-10",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`git commit -am Add test step` prints `fatal: paths 'test ...' with -a does not make sense`. K1: `git commit -am \"Add the test step\" guide.md` prints `fatal: paths 'guide.md ...' ...`, identical to Git 2.56, and the true -a file-name reply. `git add guide.md ; git commit -m Add guide.md` gets the honest file-name reply and is no longer told to stage the file first."
+      },
+      {
+        "findingId": "C2S-RM-11",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "`ls -l ~/.ssh` and `ls -la` get the not-available reply."
+      },
+      {
+        "findingId": "C2S-RM-12",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "A bare `git remote get-url` prints Git's first usage line plus the options note."
+      },
+      {
+        "findingId": "C2S-RM-13",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "26581f230591ec977e871cd803858a06d7a9fef669db8bb194efab004bab3456",
+        "note": "The long log shows Sam's and Lee's own Author lines (E7 rerun, 0 mismatches)."
+      }
+    ]
+  }
+}

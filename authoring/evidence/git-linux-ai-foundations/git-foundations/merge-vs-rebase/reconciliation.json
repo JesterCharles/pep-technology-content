@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+  "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+  "decisions": [
+    {
+      "findingId": "C2E-MR-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: The activity 4 caption promises a merge (\"The docs branch is shared, so it gets a merge:\") but the example shows only git log --oneline --all, with docs drawn directly above main's tip, so it even reads as already containing main. The task then asks for exactly that merge with no worked example (C1, G3).",
+      "fix": "Rebuild activity 4's example from a real Git 2.56 run on the generic docs target, ids may stay simulated: (1) git log --oneline --all where main has one commit docs lacks and docs's commit carries origin/docs; (2) \"$ git merge main\" with its \"Merge made by the 'ort' strategy.\" line and diffstat; (3) git log --oneline showing the merge commit on top and docs's original commit keeping its id. Avoid the GIFT bank's branch and file names; trim elsewhere if the word budget needs it.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: The context names \"the fast-forward that needs no new commit\" right before a guess whose answer is that fast-forward. Weaker than merge-conflicts because the word is not yet defined, but the \"no new commit\" property is the answer. Low.",
+      "fix": "In the context, replace \"the fast-forward that needs no new commit\" with \"what happens when only one side has moved\".",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: \"Merge made by the 'ort' strategy.\" is quoted without saying what ort or strategy means, so a beginner may think it is a choice to make (B1). Low.",
+      "fix": "After the quoted line in activity 2, add: \"(ort is the name of Git's default way of combining the two sides; you do not choose it)\".",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-04",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: The task 3 lead repeats the frozen GIFT o3 stem's phrases (\"exist only on your laptop\", \"straight-line history\"), so the quiz item tests recognition of the task's words. It does not give away the keyed answer, so this stays low; the page, not the frozen bank, changes.",
+      "fix": "#task-3-lead: \"You have not pushed reviews yet: replay its commits on the latest main.\"",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-05",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: git switch sizes, a required step of the final activity, gets only \"Command run.\". Low.",
+      "fix": "In check() step 5, add \"if(ev.switched==='sizes'&&!ev.created){return 'You are on '+C('sizes')+'.';}\". Leave the shared-or-private judgement to the learner.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in kit G.rebase: names[1] is never read, so git rebase main sizes rebases the current branch (wishlist, whose commits are shared) and the learner is blamed for the core misconception, while Git 2.56 switches to the named branch first and rebases it (checked here: \"git rebase main rv\" run on main switched to rv and began replaying its commits). E7 starred item and contract §5.",
+      "fix": "Kit fix in kit/git-engine.js G.rebase, after the options check: \"if(names.length>1){var b2=names[1];if(!R.heads[b2]){o('w','git rebase with that branch name is not available in this practice terminal.');ev.failed=true;ev.kind='unsupported';return;}if(R.head.branch!==b2){if(R.dirtyTracked().length){o('e','error: cannot rebase: You have unstaged changes.');o('e','error: Please commit or stash them.');ev.failed=true;return;}R.applyTree(R.tree(R.headId()),R.tree(R.heads[b2]));R.head={branch:b2};ev.switched=b2;}names=[names[0]];}\" (Git prints nothing for that switch). Add \"git rebase main sizes\" (activity 5, must pass the sizes item) and, from main, \"git rebase main reviews\" (activity 3, must pass) to e7/merge-vs-rebase.json.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: a bare git rebase with no upstream prints only two of Git's lines and gets \"Command run.\"; on wishlist the bare form gets \"Naming your own branch as the base…\" though no branch was named; bare git merge gets \"wishlist already has every commit on merge.\", reading the word merge as a branch. Checked here, Git 2.56's no-upstream message continues \"See git-rebase(1) for details.\", a blank line, \"    git rebase '<branch>'\", a blank line, \"If you wish to set tracking information for this branch you can do so with:\", a blank line, \"    git branch --set-upstream-to=<remote>/<branch> <current branch>\" and a blank line. E1 starred item.",
+      "fix": "Kit fix in G.rebase's no-upstream branch: print the full message above (with the current branch name) and set ev.kind='noupstream'. In check(), before the other branches of steps 3 to 5: \"var bare=ev.argv.slice(2).filter(function(x){return x.charAt(0)!=='-';}).length===0;\" then for ev.sub==='rebase'&&ev.kind==='noupstream' return \"'With no branch named, Git does not know what to build on. Name the branch whose latest commit you want to build on after '+C('git rebase')+'.'\"; for a bare rebase or merge that used an upstream (ev.uptodate or \"Already up to date.\") return \"'With no branch named, Git used this branch\\'s upstream, '+C('origin/'+R.head.branch)+', which has nothing new. Name the branch to bring in.'\". Build every up-to-date merge reply from the branch the merge actually used, never from the last word of the line. Do not print \"git rebase main\" itself, which is activity 3's answer.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Same shared kit defect as C2S-RM-02: a valid range such as main..filters gets an invented \"fatal: ambiguous argument\". Low here because the page does not teach ranges, but the kit fix is shared.",
+      "fix": "Kit fix in kit/git-engine.js G.log, one change for every git page: before revisions are resolved, handle a word that contains \"..\". For \"A...B\" print \"Symmetric ranges such as A...B are not available in this practice terminal; git log --oneline --all shows every branch.\" (substitute the word), set ev.failed and return. For \"A..B\" resolve A and B (an empty side means HEAD); if either fails, keep the current ambiguous-argument fatal; otherwise use \"starts=[idB]\" and drop every listed commit c with \"R.ancestors(idA)[c.id]\", so \"git log --oneline main..origin/main\" lists exactly the commits on origin/main that main lacks, as Git does. Set ev.range=true so a page check can recognise it. In check() step 3, let an ev.range log tick the ids item as git log --oneline does.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-04",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: git-push(1) and git-fetch(1): remote-tracking branches are updated on fetch and also when a push succeeds, and activity 4's origin/filters was set by the learner's push, so \"the last time you fetched\" is untrue for the very ref the task uses.",
+      "fix": "Activity 4 teaching: \"…marks where that branch was on the shared remote, origin, the last time your Git talked to it (a fetch, pull or push)\". Cheat-sheet row origin/branch: \"Where branch was on the remote the last time you fetched, pulled or pushed; commits there are shared\".",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-06",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in the engine. When a branch's upstream has nothing new, the bare-form reply ends 'Name the branch to bring in.' for both merge and rebase. For rebase that is the wrong idea: a rebase builds your commits on top of a branch, as the page's own no-upstream rebase reply says. The fix is one word.",
+      "fix": "In check(), in the 'if(bare&&ev.uptodate)' reply, replace 'Name the branch to bring in.' with 'Name the branch to '+(ev.sub==='rebase'?'build on.':'bring in.')",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-07",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in kit topic() T.run. Whenever ev.editor is set, the editor note is appended to the reply, including wrong-path replies that end 'Press Restart activity to try again.'. The reply then ends on an aside instead of the step the learner must take. A guard on the same kit line fixes every page. This is a kit change (kit/git-engine.js). Every git page, and foundations-course-check, which builds on the same kit, must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix in kit/git-engine.js topic() T.run, the editor-note line: change 'if(ev.editor){' to 'if(ev.editor&&!/Press Restart activity/.test(msg)){'. Keep the --continue wording from the merge-conflicts reconciliation, C2S-MC-05, on the same line.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-05",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in kit G.rebase. With three names, it rebases the second branch and ticks the item, while Git 2.56 prints its usage and changes nothing. A second name that resolves to nothing (a typo) gets 'not available in this practice terminal' instead of Git's \"fatal: no such branch/commit '<name>'\". That is simulated success for input Git rejects, plus a false reason for a typo (contract §5). Two small kit lines fix it. This is a kit change (kit/git-engine.js). Every git page, and foundations-course-check, which builds on the same kit, must be rebuilt and its E7 file rerun after it.",
+      "fix": "Kit fix in kit/git-engine.js G.rebase. Before 'if(names.length>1)', add: if(names.length>2){o('e','usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]');o('w','Git then prints more usage lines and its options, which this practice terminal leaves out.');ev.failed=true;ev.kind='usage';return;}\nInside 'if(!R.heads[b2]){', add first: if(!R.resolve(b2)){o('e',\"fatal: no such branch/commit '\"+b2+\"'\");ev.failed=true;return;}\nKeep the not-available line for a name that resolves but is not a local branch, such as origin/wishlist. Add git rebase main reviews extra and git rebase main nosuch to e7/merge-vs-rebase.json.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-06",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed. A bare git merge on a branch with no upstream prints Git's 'fatal: No remote for the current branch.' and gets only the generic 'Git refused that command … fix the command'. The matching bare rebase gets a specific next step. One page line gives the merge the same help without printing the answer command.",
+      "fix": "In check(), after the 'if(bare&&ev.uptodate)' line, add: if(bare&&ev.sub==='merge'&&ev.failed&&!ev.kind){return 'With no branch named, Git does not know what to bring in. Name the branch to bring in after '+C('git merge')+'.';}\nAdd a bare git merge to the E7 file on main (activity 2), reviews (activity 3) and sizes (activity 5).",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-07",
+      "decision": "escalate",
+      "rationale": "Round r4 reconciliation: Confirmed. kit/git-engine.js G.rebase prints 'Current branch X is up to date.' whenever onto is an ancestor of HEAD. Git 2.56.0.windows.4 oracle (my own run): on a branch with two commits that has merged main, git rebase main prints 'Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/filters.', drops the merge and rewrites both commits. A plain repeat on a linear branch prints 'Current branch w is up to date.' Headless rerun on the pinned bytes: activity 4 'git merge main ; git rebase main ; git log --oneline --all' prints the up-to-date line and completes the activity with credit. That teaches the opposite of the topic's core misconception (never rewrite shared commits). In activity 5, wishlist gets the same pair with a false 'own branch' reply. Wrong simulated output and an uncaught core misconception make it high, escalated.",
+      "fix": "Follow-up kit change in G.rebase: print 'Current branch X is up to date.' only when onto is an ancestor of HEAD and every commit in onto..HEAD has one parent. Otherwise replay the non-merge commits of onto..HEAD in order onto onto, drop the merges, print 'Successfully rebased and updated refs/heads/X.' and set ev.rebased. Then activity 4 gets its existing 'gave both filter commits new ids' reply with no credit, and activity 5 wishlist gets the shared-commits reply. Add activity 4 and activity 5 'git merge main ; git rebase main' to e7/merge-vs-rebase.json as fail cases, then rebuild every kit page and rerun its E7 file.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-08",
+      "decision": "escalate",
+      "rationale": "Round r4 reconciliation: Confirmed in specs/merge-vs-rebase.engine.js lines 82 and 108. Any ev.uptodate rebase off main gets 'Naming your own branch as the base leaves nothing to replay...', whatever branch was named. Headless rerun on the pinned bytes: activity 3 'git rebase main ; git rebase main' gets that reply on the second run, though the learner named main. The terminal line itself matches Git 2.56. The activity 5 wishlist case also comes from C2S-MR-07. The reason is untrue, and its next step repeats what the learner did. CRITIC-BRIEF rates an untrue statement high, so this is raised from the SME's medium and escalated. Part of it is page-local: the activity 3 linear repeat is correct kit output with a wrong page reply.",
+      "fix": "In check() steps 3 and 5, use the 'own branch' reply only when the named upstream is the current branch. Otherwise reply C(on)+' already sits on the latest '+C('main')+', so there was nothing to replay.' On wishlist after a rewrite, add 'Its commits are shared, so press Restart activity and bring main in with a merge.' Add the activity 3 and activity 5 repeat cases to e7/merge-vs-rebase.json.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-08",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed in kit/attempt-rule.cjs: in an activity with no Check button, FAIL[n] rises on every non-empty run where goalsDone does not rise and TOPIC.run returns no {progress:true}. This page's run hook sets progress for no look and no needed step, so successful looks and needed steps count as failed checks. The note text is true where it appears (Continue enables, the task stays open with no credit, nothing is revealed), but the R4 checks 'a correct route never shows the note' and, where quoted, 'one failed check keeps Continue locked' fail. A learner notices this, but no statement is untrue and no wrong technique is taught, so it is medium, and per the no-further-loop rule it is a known issue. Rerun headless on the pinned bytes: activity 3 'git status ; git log --oneline --all' shows the note on 'These are your commits and their ids before any change. Rebase, then look again.', then git rebase main and git log --oneline complete. Duplicate of C2S-MR-09.",
+      "fix": "Follow-up, one kit change for all git pages: in kit/attempt-rule.cjs, count a terminal run as a failed check only when it is a real miss. That means the kit event failed, was refused or is not available (unknown command), or the page reply is corrective (add a TOPIC.run flag such as {fail:true} on mistake or Restart replies, or have runs default to progress unless the page flags them). Successful read-only looks never count: git status, log, diff, branch, stash list, remote -v, ls, cat, pwd and cd. Successful needed steps never count either: git add of the task file, git branch or git switch onto the task branch, git fetch. Rebuild every kit page. Add each quoted route to the topic's e7 file as a pass case that must show no [data-pep-unlocked] before completion. Extend ar-probe check (A) with the solve path plus an inserted git status, and with exactly one slip, where the note must not appear.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2S-MR-09",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed in kit/attempt-rule.cjs: in an activity with no Check button, FAIL[n] rises on every non-empty run where goalsDone does not rise and TOPIC.run returns no {progress:true}. This page's run hook sets progress for no look and no needed step, so successful looks and needed steps count as failed checks. The note text is true where it appears (Continue enables, the task stays open with no credit, nothing is revealed), but the R4 checks 'a correct route never shows the note' and, where quoted, 'one failed check keeps Continue locked' fail. A learner notices this, but no statement is untrue and no wrong technique is taught, so it is medium, and per the no-further-loop rule it is a known issue. Same cause and rerun as C2E-MR-08. Raised from low to medium so it matches the shared cause. Merged with C2E-MR-08.",
+      "fix": "See C2E-MR-08 (shared kit fix).",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    },
+    {
+      "findingId": "C2E-MR-09",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Same kit openLeft code as C2E-MC-11 ('Activities '+open.join(' and ')+' are still open'). Wording polish: low.",
+      "fix": "See C2E-MC-11: join with commas and a final 'and' in kit openLeft.",
+      "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html"
+    }
+  ]
+}

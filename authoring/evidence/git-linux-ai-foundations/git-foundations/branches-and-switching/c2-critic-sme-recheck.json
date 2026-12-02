@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of branches-and-switching",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+  "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede",
+  "artifactHashes": {
+    "artifact.html": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede",
+    "artifact.gift": "f8e89c45c80e360cb670d516cdd57051ecc7f068fb72f23f48b45b316a4026ef",
+    "video-artifact.md": "f6cc642cbc774eb8e74e1b1af07eae9ab2d7c4e93bdbb401129bf14967b7da80"
+  },
+  "findings": [
+    {
+      "id": "C2S-BS-01",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "GITSIM G.commit path handling; #activity-4, #activity-5"
+      },
+      "claim": "E1 and fidelity: a common beginner slip gets the wrong diagnosis. In activities 4 and 5, `git commit -m Add coupons` (or `git commit -m Fix tax`), a message without quotes, prints \"git commit with file names is not available in this practice terminal.\" The feedback then says \"Stage the file with git add first…\", although the learner has just staged it. Real Git 2.56 prints \"error: pathspec 'coupons' did not match any file(s) known to git\" (oracle cases s4-a and s5-a in scratch-sme/slips-bs-*.json). Nothing on screen names the actual problem, the missing quotes.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "OPTIONS -m <msg>; <pathspec>… arguments",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "In the shared engine, when `-m` is followed by bare words that are not known files, print Git's real pathspec error and say: \"Git read only the first word as the message. Put the whole message in quotes: `git commit -m \"Add coupons\"`.\"",
+      "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede"
+    },
+    {
+      "id": "C2S-BS-02",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "GITSIM G.switch option check; #activity-3"
+      },
+      "claim": "E7 known limit, reported honestly. In activity 3, `git switch -` is the documented way to go back to the previous branch (git-switch EXAMPLES: \"To switch back to the previous branch…\"). The terminal answers \"git switch: only -c is available in this practice terminal.\" and the \"back\" item stays open. The report is honest, so this is not a failure, but the form is common.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-switch",
+          "section": "OPTIONS <start-point>: 'You may also specify - which is synonymous to @{-1}'; EXAMPLES '$ git switch -'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Record the previous branch in the repository model and support `git switch -` and `git checkout -`. Real Git prints the same \"Switched to branch 'main'\" line.",
+      "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede"
+    },
+    {
+      "id": "C2S-BS-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "GITSIM G.branch start-point error; exec ls -a ordering"
+      },
+      "claim": "Contract §5 fidelity, two small differences from the named oracle. (1) `git branch gift cards`, where the second word is taken as a start point, prints \"fatal: not a valid object name: cards.\" Git 2.56 prints \"fatal: not a valid object name: 'cards'\", quoted and without the full stop. (2) `ls -a` on `dark-mode` lists \".  ..  checkout.html  .git  index.html …\". GNU coreutils in WSL Ubuntu (LANG=C.UTF-8) sorts `.git` before `checkout.html`.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-branch",
+          "section": "git branch <branchname> [<start-point>]",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Print `fatal: not a valid object name: '<name>'`. Sort `ls -a` names by byte order (C.UTF-8), as the WSL Ubuntu oracle does.",
+      "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede"
+    },
+    {
+      "id": "C2S-BS-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "#activity-2 .simnote; GITSIM exec notcmd message"
+      },
+      "claim": "F5: the simulator disclaimer and the status message disagree. The note says the terminal runs \"`ls` and `cat`\". Typing an unknown command says it runs \"`ls`, `cat`, `echo`, `pwd` and `cd`\", and `echo`, `pwd` and `cd` all work (case s2-a).",
+      "evidence": [],
+      "recommendation": "Make the note and the message list the same shell commands.",
+      "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede"
+    },
+    {
+      "id": "C2S-BS-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "T.run fallback 'Command run.'; #activity-5"
+      },
+      "claim": "E1 polish. When Git refuses a command, the feedback falls back to \"Command run.\" For example, in activity 5, after the learner edits `coupons.js`, `git switch main` prints Git's \"would be overwritten by checkout … commit your changes or stash them\" refusal (it matches Git 2.56, case bs5-h). The page gives no next step, and stash is not taught until a later topic. `git branch -d coupons` gets the same fallback after \"not fully merged\".",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-switch",
+          "section": "DESCRIPTION: 'The operation is aborted however if the operation leads to loss of local changes'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "For a refused switch, add: \"Git kept your edit and stayed on this branch. Commit the edit first, or press Restart activity.\"",
+      "reviewedSha256": "3296fcd267ece98da3efe1a286a5fd39dbc34e82e6a99882bcd5406bbee4eede"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope (SME checked only the technical truth of At work and In interviews: true)",
+    "A2": "n/a: education critic scope",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: the terminal header says \"Practice terminal (simulated Git and bash on Linux)\" and the model is captioned \"(simulated)\"",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope (GIFT checked for factual errors only: none found)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no editor",
+    "E1": "fail (C2S-BS-01, C2S-BS-05)",
+    "E2": "Pending captain decision: terminal commands do not use attempts",
+    "E3": "pass: near misses lead with nudges (branch created but HEAD still on main; -c on an existing branch; fix-tax started at coupons)",
+    "E4": "Pending captain decision: terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands; no line locations",
+    "E7": "pass: at least three common correct variants pass in every activity and every core misconception is caught; `git switch -` is reported as unsupported, not failed (low note C2S-BS-02)",
+    "E8": "n/a: education critic scope",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "fail (C2S-BS-04)",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: education critic scope",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no sort activity on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Driven in headless Chromium through the page's own terminals (scratch-sme/sim.mjs; bs-cases.json, slips-bs.json). Every case was replayed on the same authored setup in real Git 2.56.0 (scratch-sme/real.mjs, log.decorate=short). Decorations, `git branch -v`, switch and checkout output, the 'would be overwritten by checkout' refusal and the `-d` 'not fully merged' error all matched. The M<TAB>file line before 'Switched to' follows terminal (tty) order, which is correct. `Dark-mode` switching on Git for Windows is a case-insensitive filesystem artefact; the simulator's Linux behaviour is right. Activity 2: PASS `git branch gift-cards`+`git log --oneline --all`; +`git branch -v`; `git branch gift-cards main`+`git log --oneline`; `git switch -c gift-cards`+`git log --oneline --all`; `git checkout -b`+`git log --all --oneline --decorate`; +`git log --all`; +`git branch -vv`. Core misconception `git switch gift-cards` before creating it: caught ('invalid reference', with a create-first reason). Plain `git branch` correctly does not tick the check. Activity 3: PASS `git switch dark-mode`+`ls`+`git switch main`; the checkout forms; `cat theme.css`; `git status`/`git log` along the way. Core misconception `git switch -c dark-mode`: caught ('already exists, leave out -c'); `git checkout -b dark-mode` gets the same. `git switch -`: unsupported, honest (C2S-BS-02). Case typo `Dark-mode`: 'invalid reference', with a case-sensitivity hint. Activity 4: PASS `switch -c`+`add`+commit+`log --oneline --all`; `checkout -b`+`add .`+`branch -v`; `branch`+`switch`+`log --oneline`; staging before switching; `git log --oneline main`. Core misconception committing on main (also after `git branch coupons` without switching): caught. `commit -am` with untracked coupons.js gets an accurate '-a stages only tracked files' message. `git status`/`git branch` as the check correctly do not tick it (they do not show where main points). Activity 5: PASS `switch main`+`switch -c fix-tax`; `git switch -c fix-tax main`; `git checkout -b fix-tax main`+`commit -am`; `branch fix-tax main`+`switch`; the checkout forms; staging before switching. Core misconception `git switch -c fix-tax` from coupons: caught (the commit holds coupons.js). `commit -am` on coupons: caught. Common slip `git commit -m Add coupons`: wrong diagnosis (C2S-BS-01). No page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/branches-and-switching/critic-sme.json",
+    "items": []
+  }
+}

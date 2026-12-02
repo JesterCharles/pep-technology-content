@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of merge-vs-rebase",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+  "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+  "artifactHashes": {
+    "artifact.html": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+    "artifact.gift": "b9363197f7a8da846d4e29c721920ef7f6169cf6bbbcbb238efcef351dde03ed",
+    "video-artifact.md": "98f7755ab39e8ea29c5a1b0a9c89f345909f95be6313f26b0604be25f14350c9"
+  },
+  "findings": [
+    {
+      "id": "C2S-MR-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script GITSIM G.rebase (kit/git-engine.js line 585, the names.length>1 branch); reached from #cmd-3 and #cmd-5"
+      },
+      "claim": "Contract §5: the new two-name rebase path invents behaviour in two edge forms. (a) `git rebase main reviews extra` rebases reviews and ticks the activity 3 rebase item. Real git 2.56 rejects three names with its usage text (exit 129) and changes nothing. (b) A second name that is not a local branch, for example a typo such as `git rebase main nosuch`, prints \"git rebase with that branch name is not available in this practice terminal.\" with \"That form is not available…\". Real Git says \"fatal: no such branch/commit 'nosuch'\". A learner who mistypes sizes is told the two-name form is unsupported, rather than that the name is wrong. Both forms are rare.",
+      "evidence": [
+        {
+          "url": "local://git 2.56.0.windows.4 (Git Bash), throwaway repo (scratchpad mr2)",
+          "section": "`git rebase main reviews extra` prints the usage block and exits 129, and HEAD stays on main; `git rebase main nosuch` prints \"fatal: no such branch/commit 'nosuch'\" and exits 128",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-rebase",
+          "section": "SYNOPSIS: [<upstream> [<branch>]] takes at most two names",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        }
+      ],
+      "recommendation": "In G.rebase: when names.length>2, print \"usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]\" (the first usage line is enough, marked as shortened) with ev.failed and ev.kind='badopt'. When names[1] is neither a local branch nor any resolvable revision, print \"fatal: no such branch/commit '<name>'\" with ev.failed. Keep the \"not available\" line only for a resolvable non-branch such as origin/wishlist, which real Git rebases as a detached HEAD.",
+      "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e"
+    },
+    {
+      "id": "C2S-MR-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script TOPIC check() bare-form handling; #cmd-3 on reviews, #cmd-5 after git switch sizes, #cmd-2 on main"
+      },
+      "claim": "E1: a bare `git merge` on a branch with no upstream is the one bare form the C2S-MR-02 fix does not cover. This is reviews in activity 3, sizes in activity 5 and main in activity 2. The terminal prints Git's real \"fatal: No remote for the current branch.\". The reply is the generic \"Git refused that command… Read the error above, fix the command and run it again.\". That error does not tell a beginner that the fix is to name a branch. The bare `git rebase` in the same state gets the specific \"With no branch named, Git does not know what to build on…\".",
+      "evidence": [
+        {
+          "url": "local://git 2.56.0.windows.4 (Git Bash), throwaway repo",
+          "section": "`git merge` on a branch without upstream prints \"fatal: No remote for the current branch.\" (exit 128); the probe output scratch-sme/mr-out.json and mr-out-b.json record the generic reply",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        }
+      ],
+      "recommendation": "In check(), give a bare `git merge` that failed with no upstream the same reply as the no-upstream bare rebase, adapted: \"With no branch named, Git does not know what to bring in. Name the branch to bring in after \"+C('git merge')+\".\". Do not print the answer command.",
+      "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-vs-rebase/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-MR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+        "note": "Kit G.rebase now switches to a named second branch and rebases it. Headless probe on the r2 bytes: on wishlist `git rebase main sizes` and `git rebase origin/main sizes` print \"Successfully rebased and updated refs/heads/sizes.\" and tick only the sizes item; with a later `git switch wishlist` + `git merge main` the activity completes. From main in activity 3, `git rebase main reviews` prints the refs/heads/reviews line, `git status` then says \"On branch reviews\", and the rebase and ids items tick. `git rebase main sizes ; git rebase main wishlist` rebases wishlist and gets the shared-commits reply, which is right. This matches git 2.56.0 (Git Bash): from main, `git rebase main reviews` ends on reviews with \"Successfully rebased and updated refs/heads/reviews.\". Two edge forms are still off; they are reported separately as C2S-MR-05 (low)."
+      },
+      {
+        "findingId": "C2S-MR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+        "note": "All four reported forms are fixed. (1) A bare `git rebase` on reviews (a3) and on sizes (a5) now prints Git 2.56's full no-tracking message: See git-rebase(1), the `git rebase '<branch>'` example, the set-upstream-to line with the branch name, and the blank lines, which are present as empty divs and identical to real git 2.56.0. The reply is the true \"With no branch named, Git does not know what to build on…\". (2) A bare `git rebase` on wishlist and (4) on filters print the real \"Current branch X is up to date.\". The reply says Git used the upstream origin/X, which had nothing new. That is true: git-rebase uses the configured upstream. (3) A bare `git merge` on wishlist or filters prints \"Already up to date.\" with the same true reply; the word merge is no longer read as a branch. Up-to-date replies now name the branch. One bare form the fix did not cover is reported as C2S-MR-06 (low)."
+      },
+      {
+        "findingId": "C2S-MR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+        "note": "Kit G.log handles A..B. `git log --oneline main..reviews`, `main..HEAD` and `main..` after the rebase list exactly the two rebased reviews commits and tick the ids item. `main..origin/main` and `..main` list main's commit only, with the true \"does not show the reviews commits\" reply. In a4, `main..filters` and `origin/main..origin/filters` list both filter commits with (HEAD -> filters, origin/filters) and tick find. `filters..main` lists main's one commit. `main...reviews` prints the honest \"Symmetric ranges … are not available in this practice terminal\" line. All match git-log revision-range semantics."
+      },
+      {
+        "findingId": "C2S-MR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "7c9e3fa54b5356b867c524221bdf2d0d81ff50acf47669bd07e65d7acd2ae36e",
+        "note": "Activity 4 now says origin/main marks where the branch was \"the last time your Git talked to it (a fetch, pull or push)\". The cheat-sheet row reads \"Where branch was on the remote the last time you fetched, pulled or pushed; commits there are shared\". Pro Git Remote Branches supports both (\"whenever you do any network communication\")."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of the context-first re-authoring, reviewed commit 2fa2d353",
+  "reviewedPath": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+  "reviewedSha256": "2a436e215e161d9f9e31d802fe0c359be86b5a14a573093f6139a267fdabded9",
+  "artifactHashes": {
+    "artifact.html": "2a436e215e161d9f9e31d802fe0c359be86b5a14a573093f6139a267fdabded9",
+    "artifact.gift": "d662d8b47ba29699ad5a4e0b35a7306dc192ca2ae45c9b40048985a406679245",
+    "video-artifact.md": "e9b18b43203cb3d11f550c469dab03bae23cda097bd37ff620b6393ca184b0a3"
+  },
+  "findings": [
+    {
+      "id": "JBS-INS-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+        "selector": "#activity-2 #cmd-2 / #log-2 and #activity-4 #cmd-4 / #log-4 (practice terminal, PATH export with ~ inside double quotes)"
+      },
+      "claim": "E7 / contract §5 (no invented error for input the real tool accepts). The page teaches export PATH=\"dir:$PATH\" and gives Maven's folder as ~/tools/apache-maven-3.10.0, so a natural answer is export PATH=\"/opt/jdk-25/bin:~/tools/apache-maven-3.10.0/bin:$PATH\". The terminal then prints 'Note: ~/tools/apache-maven-3.10.0/bin holds no tools on this machine, so it adds nothing' and 'bash: mvn: command not found', and the task fails (A2 goals YY., A4 goals YY.). Both statements are false: the folder holds mvn, and real bash in its default mode (GNU bash 5.2.21 in WSL, local run) still finds and runs mvn through a literal ~ in PATH; mvn -v prints Maven and Java 25. This lookup behaviour is observed, not documented in the bash(1) page I could fetch (the GNU manual's POSIX-mode page could not be retrieved). What is really wrong is that ~ is not expanded inside double quotes (bash(1), Tilde Expansion), so PATH holds the text ~/..., which which(1) and bash --posix do not expand (both verified); zsh was not tested. The learner is told the wrong cause and cannot repair it from the page. Evidence: https://man7.org/linux/man-pages/man1/bash.1.html, bash(1), Tilde Expansion: only a word beginning with an unquoted tilde is expanded, so a ~ inside double quotes stays literal in PATH, retrieved 2026-12-02T09:10:15Z; https://manpages.debian.org/trixie/debianutils/which.debianutils.1.en.html, which(1): which returns the pathnames of the files which would be executed, as in a strictly POSIX-conformant shell, retrieved 2026-12-02T09:18:30Z; https://maven.apache.org/install.html, Installing Apache Maven: JDK via JAVA_HOME or java on PATH; add the bin directory to PATH; confirm with mvn -v (3.10.2 current; sample output includes the time zone) (read with a web fetch; retrieval time approximate to the minute), retrieved 2026-12-02T08:58:00Z; file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r1/scratch-sme/, Local differential run, not an official source: bash --norc -c 'export PATH=\"<jdk>/bin:~/tools/apache-maven-3.10.0/bin:/usr/bin:/bin\"; mvn -v' printed Apache Maven ... Java version: 25.0.5; which mvn printed nothing; bash --posix printed mvn: command not found (scratch-sme/bash2.sh), retrieved 2026-12-02T09:20:00Z",
+      "evidence": [],
+      "recommendation": "No added words. On the page, write the Maven folder in the activity 2 task (and the matching noscript task line) as $HOME/tools/apache-maven-3.10.0 instead of ~/tools/apache-maven-3.10.0, so the taught quoted form works everywhere. In the terminal, replace the false note for a quoted PATH element that starts with ~ with a true one of the same length, for example 'Inside quotes ~ stays ~, so this PATH entry is literal text: write $HOME/tools/... instead', and do not print 'command not found' as if bash failed (either run mvn as bash would, or mark the export not supported here). Keep the variant set: unquoted ~, $HOME and absolute paths must still pass.",
+      "reviewedSha256": "2a436e215e161d9f9e31d802fe0c359be86b5a14a573093f6139a267fdabded9"
+    },
+    {
+      "id": "JBS-INS-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.html",
+        "selector": "#activity-2 teaching table row 'which java'; Quick reference row 'which tool'"
+      },
+      "claim": "Technical wording: 'which java | Prints the folder the shell found java in' and Quick ref 'Shows the folder the shell found a tool in'. which prints the full path of the file (the page's own terminal shows /usr/lib/jvm/java-17/bin/java), not the folder. Low rather than high: the terminal right beside it shows the true output, so no learner action goes wrong. Evidence: https://manpages.debian.org/trixie/debianutils/which.debianutils.1.en.html, which(1): which returns the pathnames of the files which would be executed, as in a strictly POSIX-conformant shell, retrieved 2026-12-02T09:18:30Z",
+      "evidence": [],
+      "recommendation": "Cut words rather than add: 'Prints where the shell found java' and, in Quick ref, 'Shows where the shell found a tool'.",
+      "reviewedSha256": "2a436e215e161d9f9e31d802fe0c359be86b5a14a573093f6139a267fdabded9"
+    },
+    {
+      "id": "JBS-INS-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/java-basics/installing-java-and-the-ide/artifact.gift",
+        "selector": "::o1 Maven not found:: option 'Run mvn from inside the src folder'"
+      },
+      "claim": "Frozen GIFT, factual error: the feedback 'The current folder is not searched for commands; PATH is.' is false for Windows cmd.exe, which always searches the current directory before PATH. True for the bash and zsh shells the page uses. Evidence: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path, path (cmd.exe): The current directory is always searched before the directories specified in the command path, retrieved 2026-12-02T09:09:00Z",
+      "evidence": [],
+      "recommendation": "When the GIFT is next unfrozen: 'Not quite. mvn is not in src; the shell finds commands through PATH.'",
+      "reviewedSha256": "2a436e215e161d9f9e31d802fe0c359be86b5a14a573093f6139a267fdabded9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/java-basics/installing-java-and-the-ide/critic-sme.json",
+    "items": []
+  }
+}

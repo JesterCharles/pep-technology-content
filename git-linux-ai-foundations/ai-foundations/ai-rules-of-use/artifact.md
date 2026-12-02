@@ -1,4 +1,4 @@
-# Rules of use: what to share and what you own
+# Rules of use: what to share and redact
 
 ## Objectives
 
@@ -7,94 +7,68 @@
 
 ## Teaching
 
-Your script fails, and the error output includes your access token. You want an assistant's help.
+Before anything goes into a prompt, put it in one of three lanes.
 
-All files, values and messages here are synthetic and fake. Nothing calls a real AI model.
+| Lane | What goes in | Example |
+| --- | --- | --- |
+| Share | Material your program or employer allows for an approved tool, with nothing secret, personal or confidential in it | A question about public course code |
+| Redact first | Useful material with a secret or a personal detail inside | A log line that shows a user's email address |
+| Never share | Material that is secret or personal as a whole | Private keys (secret files that prove who you are), password files, customer records |
 
-Before anything goes into a prompt, put it in a lane. Share: material your program or employer permits for that approved tool and account, with no secrets, personal data or confidential business details. Redact first: useful material with a secret or personal detail inside. Never share: material that is secret or personal as a whole, such as private keys or customer records.
+Treat anything you paste as having left your control: deleting the chat afterwards does not take it back. Tools, and their free and paid plans, handle data differently, so use only the tools your program or employer approves.
 
-Treat anything you paste as having left your control.
+Redacting replaces each secret or personal value with a placeholder in angle brackets, such as `<TOKEN>` or `<EMAIL>`, and keeps what says what failed and where: error codes, file names and line numbers. Masking only part of a value, such as `FAKE-SESS-22**`, still gives away the rest.
 
-Redacting keeps what helps and replaces what harms with a placeholder such as `<TOKEN>`. Error codes and file and line numbers usually help; tokens, passwords and personal details do not.
-
-You also own the result. Submit code an assistant proposed, and you answer for it as if you wrote it. Use only tools your program or employer approves.
-
-A teammate drafts a prompt for help with a database connection. Same lanes, new material.
-
-## Model
-
-The prompt boundary
-
-Not sorted yet
-
-- start.sh
-- error output
-- ~/.ssh/id_ed25519
-- README.md
-- test log
-- customers.csv
-
-Share
-
-Redact first
-
-Never share
-
-What would be pasted
+Before and after redacting:
 
 ```
-401 Unauthorized user=ana.lee@example.test token=FAKE-DEMO-7f3a9c at start.sh line 6
+timeout for lee.park@example.test, session FAKE-SESS-2207, error 504 in cart.py line 12
+timeout for <EMAIL>, session <SESSION>, error 504 in cart.py line 12
 ```
+
+A teammate wants help with a failing nightly import and has drafted the message in the editor. It mixes what helps with what must not leave the team. For settings, keep the variable name and replace only its value, as in `API_KEY=<API_KEY>`.
+
+You also own the result: if you use the code an assistant suggests, you answer for it as if you wrote it.
 
 ## Recap
 
-- Sort before you paste: share, redact first, or never share.
-- Redact the secret, keep the useful part: replace values with placeholders such as `<TOKEN>`.
-- Treat anything you paste as out of your control.
-- You answer for AI-proposed code you submit, and you use only approved tools.
-
-Next topic: How Agile teams work: Scrum and user stories
+- Sort material before it reaches a prompt: share, redact first or never share.
+- Redact by replacing each whole secret or personal value with a placeholder such as `<TOKEN>`, and keep the error code, file and line.
+- Treat anything you paste as out of your control, use only approved tools, and answer for any suggested code you submit.
 
 ## Cheat sheet
 
-Where to act: the three lane buttons under the item's name, and the outlined item in the model.
+For each item, ask first whether any part of it would help with the bug. Then ask whether the secret or personal part is one value you could replace, or the whole item.
 
-Next step: ask whether the item is useful, and whether its secret or personal part is one piece you can remove or the whole item.
+Read the message part by part and ask of each: does it say what failed or where, or is it a secret or a person? Replace a whole value, not part of it, and leave everything else as it is.
 
-Where to act: the four part buttons under Parts of the error output.
+Go line by line: which lines help someone who has never seen the project, and which only leak something? A settings line can stay if its value becomes a placeholder; a name can become a placeholder too.
 
-Next step: for each part, ask: is it a token, a password or a personal detail, or does it say what failed or where?
-
-|  |  |
-| --- | --- |
-| Share | material your program or employer permits for the approved tool: no secrets, personal data or confidential business details |
-| Redact first | errors and logs with a token, password or email inside |
-| Never share | private keys, password files, customer or personal records |
-| Placeholder | `NAME=<NAME>`: keep the name, replace the value |
+Quick reference Close Cheat sheet Lanes and redaction syntax from this topic, with generic examples Command or syntaxWhat it doesExample ShareApproved material with nothing secret, personal or confidential in itA question about public sample code Redact firstUseful material with a secret or personal value insideA log line with a user's email Never shareMaterial that is secret or personal as a wholeA private key file `<`NAME`>` placeholderStands in for a removed value and keeps the sentence readable`user <EMAIL> got error 500` KEY`=<`KEY`>`Keeps a setting's name and hides its value`SMTP_PASSWORD=<SMTP_PASSWORD>` Tools, and their free and paid plans, keep and use pasted data differently; your program's or employer's approved-tool policy decides which assistant you may use.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 6 October 2026 (UTC). Links open outside this lesson.
+Partly checked against these live sources on 2026-12-02.
 
-- OWASP LLM02:2025 Sensitive Information Disclosure: User education: avoid inputting sensitive information. Vendor-neutral guidance.
-- Generating a new SSH key (GitHub Docs): ~/.ssh/id_ed25519 key files. The file without .pub is the private key.
+- OWASP Top 10 for LLM Applications 2025: LLM02 Sensitive Information Disclosure
+- GitHub Docs: generating a new SSH key (the file without .pub is the private key)
 
-Not tied to one source: the three-lane sort and placeholder style are this lesson's teaching model. Data handling and retention differ by provider and plan; follow your program or employer's approved-tool policy.
+Not tied to one source: the three lanes and the placeholder style are this topic's teaching model, not a standard; that deleting a chat does not take pasted data back, that tools and plans handle data differently, and that you answer for suggested code you use are program guidance, not checked against these sources.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). An error message you want help with contains an access token. Options: paste the whole error; paste it with the token replaced by a placeholder; describe it in one sentence with no error text; never ask about errors. Safest useful choice: paste the error with the token replaced by a placeholder. Pasting it whole sends the token out of your control; a one-sentence description is safe but leaves the assistant guessing; never asking is overcautious.
+Question: your script fails, and the error output includes your access token (a secret string a program uses like a password). What is the safest way to ask an assistant for help? Options: paste the whole error as it is; replace the token with a placeholder, then paste; describe the problem in one sentence and leave out the error text; never ask an assistant about errors. Answer: replace the token with a placeholder, then paste. The error text helps; the token must not leave your control, and deleting a chat later does not take it back.
 
 ### drag
 
-Sort six items into three lanes. Share: start.sh (your course practice script, which your program permits you to share with its approved tool, with no secrets) and README.md (its run instructions, same permission). Redact first: the error output (useful, but contains a token) and a test log (useful, but contains a teammate's email address). Never share: ~/.ssh/id_ed25519 (a private SSH key, secret as a whole) and customers.csv (real customer names and emails; write made-up sample rows instead).
+Sorting activity: five items go into Share, Redact first or Never share. A question about an error message from free, public code that anyone can download, in the assistant the team approved: Share. A settings snippet that shows the failing timeout, with the mail server's password on the next line: Redact first. The team's shared list of logins and passwords: Never share. The payroll spreadsheet with every employee's salary: Never share. An error message with your API token in it: Redact first.
 
-### explore
+### terminal
 
-Redact an error line made of four parts: 401 Unauthorized, user=ana.lee@example.test, token=FAKE-DEMO-7f3a9c and at start.sh line 6. Redact the email (user=<EMAIL>) and the token (token=<TOKEN>). Keep 401 Unauthorized, which says what failed, and at start.sh line 6, which says where.
+Editing activity: the message reads: upload failed for sam.okafor@example.test with token FAKE-TOKEN-5512: HTTP 403 in uploader.py line 88. A safe version replaces the email and the token with placeholders and keeps the rest: upload failed for <EMAIL> with token <TOKEN>: HTTP 403 in uploader.py line 88.
 
-### mcq
+### terminal
 
-Graded check with a confidence rating. A draft pastes DB_HOST=db.example.test and a real-looking DB_PASSWORD. The revision that follows the rules keeps DB_HOST and the error and replaces the password value with <DB_PASSWORD>. Sending it as written adds risk and no help, because the assistant proposes text and never connects. Removing everything leaves it guessing. Sending and then deleting the chat still exposes the secret. Retry, one line at a time: DB_PASSWORD=<DB_PASSWORD> is safe; a partly masked value still leaks most of the secret, the same value written as a sentence is not redacted, and the raw value is the secret itself.
+Editing activity: a teammate's draft prompt includes the .env settings with DB_HOST=db.internal.test and DB_PASSWORD=FAKEPW-830, a customer's name and email, the error 'duplicate key value violates unique constraint orders_pkey in import.py line 57', and the question. A safe version keeps the variable names and the error and replaces the values: DB_HOST=<DB_HOST>, DB_PASSWORD=<DB_PASSWORD>, 'the failing row is for customer <CUSTOMER>', then the error line and the question as they were.
