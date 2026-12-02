@@ -1,0 +1,215 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Stacks and queues</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Trace <code>push</code>, <code>pop</code> and <code>peek</code> on an <code>ArrayDeque</code> used as a last-in-first-out stack, and <code>offer</code>, <code>poll</code> and <code>peek</code> on one used as a first-in-first-out queue</li>
+        <li>Tell the methods that throw on an empty deque (<code>remove</code>, <code>element</code>, <code>pop</code>) from those that return <code>null</code> (<code>poll</code>, <code>peek</code>)</li>
+        <li>Explain why the Java API documentation recommends a <code>Deque</code> such as <code>ArrayDeque</code> over the legacy <code>Stack</code> class</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why order of arrival matters</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Print jobs in arrival order</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Serve from an empty queue safely</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Build an undo history</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why order of arrival matters</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Plenty of code handles work in an order: an undo button takes back your latest change first, while a print queue or a help desk serves whoever arrived first. The first is a stack, last in, first out; the second is a queue, first in, first out. In Java, one class does both jobs: <code>ArrayDeque</code>, which you can add to and take from at either end. Here you run a queue, handle an empty one without crashing, and build an undo history as a stack.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an ArrayDeque gets push(&quot;a&quot;), push(&quot;b&quot;), push(&quot;c&quot;); what does printing stack.pop() + stack.peek() show? Options: cb; ab; cc; ba. Answer: cb. c was pushed last, so pop removes it first, and peek then reads b without removing it. ab is first-in-first-out order; cc forgets that pop removed c; ba has pop return the oldest element instead of the newest.">
+          <legend class="pep-task-lead" id="guess-q">Three letters go onto a deque with <code>push</code>. What does the last line print?</legend>
+          <pre class="ex"><code>Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();
+stack.push("a");
+stack.push("b");
+stack.push("c");
+System.out.println(stack.pop() + stack.peek());</code></pre>
+          {{GUESS_OPTIONS}}
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Print jobs in arrival order</h2>
+      <div data-pep-teaching>
+        <p>Whether a deque acts as a stack or a queue depends only on which end you add to, so one wrong method name reverses the order your users see.</p>
+        <p>An <code>ArrayDeque</code> has a head (the front) and a tail (the back). Taking and looking always happen at the head:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Deque methods, where each one works, and whether it belongs to a stack or a queue</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">What it does</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>push(e)</code></th><td>Adds <var>e</var> at the head</td><td>A stack</td></tr>
+            <tr><th scope="row"><code>pop()</code></th><td>Removes and returns the head</td><td>A stack</td></tr>
+            <tr><th scope="row"><code>offer(e)</code></th><td>Adds <var>e</var> at the tail</td><td>A queue</td></tr>
+            <tr><th scope="row"><code>poll()</code></th><td>Removes and returns the head</td><td>A queue</td></tr>
+            <tr><th scope="row"><code>peek()</code></th><td>Returns the head without removing it</td><td>Both</td></tr>
+          </tbody>
+        </table></div>
+        <p>A stack adds at the head, so the newest element comes out first: last in, first out. A queue adds at the tail, so the oldest comes out first: first in, first out.</p>
+        <p class="ex-cap">A queue of orders, served oldest first:</p>
+        <pre class="ex"><code>Deque&lt;String&gt; orders = new ArrayDeque&lt;&gt;();
+orders.offer("o1");
+orders.offer("o2");
+System.out.println(orders.peek()); // o1
+System.out.println(orders.poll()); // o1
+System.out.println(orders.poll()); // o2</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The office printer prints the newest job first. Make it print jobs in the order they arrived, and show which job is next before printing starts.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="order"><span>Jobs print in arrival order: <code>inv1</code>, <code>inv2</code>, <code>inv3</code></span><span class="st"></span></li><li data-goal="next"><span>A first line, <code>Next: inv1</code>, shows the next job without removing it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The table on the left: which add method puts a job at the tail, so the oldest stays at the head?</span> <span data-pep-hint-step>Change the three add calls to it. For the first line, use the method that reads the head without taking it, after <code>"Next: " +</code>.</span></div></details>
+      </div>
+      {{CODER:2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Serve from an empty queue safely</h2>
+      <div data-pep-teaching>
+        <p>Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption>What each method does on an empty <code>ArrayDeque</code></caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">On an empty deque</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>pop()</code>, <code>remove()</code>, <code>element()</code></th><td>Throws <code>NoSuchElementException</code></td></tr>
+            <tr><th scope="row"><code>poll()</code></th><td>Returns <code>null</code></td></tr>
+            <tr><th scope="row"><code>peek()</code></th><td>Returns <code>null</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Use <code>poll</code> or <code>peek</code> when empty is normal, then check the result for <code>null</code>. Because <code>null</code> means "empty", <code>ArrayDeque</code> refuses to store it: adding <code>null</code> throws <code>NullPointerException</code>.</p>
+        <p class="ex-cap">Taking the next order, or saying there is none:</p>
+        <pre class="ex"><code>String o = orders.poll();
+if (o == null) {
+    System.out.println("Nothing to do");
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The help desk program crashes when no tickets are waiting. Make <code>serve</code> report that instead of crashing.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="safe"><span>Taking from an empty desk throws no exception</span><span class="st"></span></li><li data-goal="lines"><span>It prints <code>No tickets</code>, <code>Serving t7</code>, then <code>No tickets</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Run it first: which exception does the first <code>serve</code> call throw, and which row of the table matches it?</span> <span data-pep-hint-step>Take the head with a method from the table that removes it and gives <code>null</code> when empty, then return <code>"No tickets"</code> when <code>next</code> is <code>null</code>.</span></div></details>
+      </div>
+      {{CODER:3}}
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Build an undo history</h2>
+      <div data-pep-teaching>
+        <p>Undo, the browser's Back button and checking nested brackets all need the newest item first, so they are stacks, and you will meet older code that builds them the old way.</p>
+        <p><code>java.util.Stack</code> is a legacy class from Java 1.0 that extends <code>Vector</code>. Its own API documentation says the <code>Deque</code> interface and its implementations give a more complete and consistent set of stack operations and should be used in preference to it. The <code>ArrayDeque</code> documentation adds that it is likely to be faster than <code>Stack</code> when used as a stack.</p>
+        <p>So declare a stack as <code>Deque&lt;String&gt; s = new ArrayDeque&lt;&gt;();</code> and use only <code>push</code>, <code>pop</code> and <code>peek</code> on it, so every call works at the head.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> <code>ArrayDeque</code>, a <code>List</code>, or the old <code>Stack</code> class for work taken from one end?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Work is added and taken only at the ends, newest first (undo, back navigation) or oldest first (a job queue): <code>ArrayDeque</code> does both.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need items by position, such as the third one: use a <code>List</code>. Several threads share the queue: use one of the concurrent queues in <code>java.util.concurrent</code>.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Code reviews flag <code>new Stack&lt;&gt;()</code> in new code and ask for a <code>Deque</code>, and queue code that calls <code>pop</code> or <code>remove</code> without allowing for an empty queue.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "Implement a stack and a queue with one class" or "What is the difference between <code>poll</code> and <code>remove</code>?", and bracket-matching problems solved with a stack.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Use an <code>ArrayDeque</code> as a stack with <code>push</code>, <code>pop</code> and <code>peek</code>: the last element in is the first out.</li>
+        <li>Use it as a queue with <code>offer</code>, <code>poll</code> and <code>peek</code>: the first element in is the first out.</li>
+        <li>On an empty deque, <code>pop</code>, <code>remove</code> and <code>element</code> throw; <code>poll</code> and <code>peek</code> return <code>null</code>.</li>
+        <li>Prefer <code>Deque&lt;E&gt; s = new ArrayDeque&lt;&gt;()</code> over the legacy <code>Stack</code> class, as the API documentation recommends.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your text editor needs an undo history. Finish <code>Undo.java</code> so it prints exactly this:</p>
+        <pre class="ex pep-expected-out" aria-label="Expected output"><code>Undo link
+Undo italic
+Top: bold
+Left: 1</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="decl"><span><code>history</code> is an <code>ArrayDeque</code> used as a stack</span><span class="st"></span></li><li data-goal="push"><span>Each edit in <code>edits</code> goes onto <code>history</code></span><span class="st"></span></li><li data-goal="undo"><span>Two undos print <code>Undo link</code>, then <code>Undo italic</code></span><span class="st"></span></li><li data-goal="top"><span>The edit on top prints without being removed, then the count left</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last paragraph on the left has the declaration, and the table in Activity 2 has the three stack methods.</span> <span data-pep-hint-step>Add each edit at the head inside the loop. Take from the head twice, each time printing <code>"Undo " +</code> what came out. Then read the head without taking it, and print <code>history.size()</code>.</span></div></details>
+      </div>
+      {{CODER:4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You ran a queue in arrival order, served from an empty one safely, and built an undo history as a stack.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Deque syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>Deque&lt;<var>E</var>&gt; <var>d</var> = new ArrayDeque&lt;&gt;();</code></th><td>An empty deque, usable as a stack or a queue</td><td><code>new ArrayDeque&lt;&gt;()</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.push(<var>e</var>)</code></th><td>Stack: adds <var>e</var> at the head</td><td><code>tabs.push("home")</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.pop()</code></th><td>Stack: removes and returns the head; throws when empty</td><td><code>tabs.pop()</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.offer(<var>e</var>)</code></th><td>Queue: adds <var>e</var> at the tail</td><td><code>calls.offer("c1")</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.poll()</code></th><td>Removes and returns the head, or <code>null</code> when empty</td><td><code>calls.poll()</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.peek()</code></th><td>Returns the head without removing it, or <code>null</code> when empty</td><td><code>calls.peek()</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.remove()</code>, <code><var>d</var>.element()</code></th><td>Like <code>poll</code> and <code>peek</code>, but throw <code>NoSuchElementException</code> when empty</td><td><code>calls.element()</code></td></tr>
+        <tr><th scope="row"><code><var>d</var>.isEmpty()</code>, <code><var>d</var>.size()</code></th><td>Whether it is empty; how many elements it holds</td><td><code>calls.size()</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice compiler on this page reads small programs that use lists, sets, maps, deques and lambdas. Real <code>javac</code> checks much more.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

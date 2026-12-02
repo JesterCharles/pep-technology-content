@@ -2,88 +2,102 @@
 
 ## Objectives
 
-- Choose a collection implementation from stated needs for duplicates, ordering, lookup by key and access pattern, and justify the choice
-- Justify ArrayList over LinkedList for indexed access and iteration using the operation costs the Java API documentation states
-- Pick LinkedHashMap, TreeMap or a sorted list when a result must keep insertion order or sorted order
+- Choose a collection implementation from stated needs for duplicates, order, lookup by key and access pattern, and justify the choice
+- Justify ArrayList over LinkedList for reading by position and for loops, using the costs the Java API documentation states
+- Pick LinkedHashMap, TreeMap or a sorted collection when a result must keep insertion order or sorted order
 
 ## Teaching
 
-A report reads elements by position, `list.get(i)`, a million times from a list of 100,000 names. It never inserts in the middle.
+Name the need first, then the class: a code reviewer asks "why this collection?", and the need is the answer.
 
-1. Look up by key? Yes: a `Map`.
-2. Duplicates allowed? No: a `Set`. Yes, with positions: a `List`.
-3. Which order on output? None needed: `HashSet` or `HashMap`. Insertion order: `LinkedHashSet` or `LinkedHashMap`. Sorted: `TreeSet` or `TreeMap`.
-4. Which access pattern? By index or full scans: `ArrayList`. Only at the ends, as a stack or queue: `ArrayDeque`. Always the smallest next: `PriorityQueue`.
+| The need | Choose |
+| --- | --- |
+| A value by key | A map: `HashMap` |
+| Each item once | A set: `HashSet` |
+| Every item, by position | A list: `ArrayList` |
+| Only at the ends | A stack or queue: `ArrayDeque` |
+| Smallest next | `PriorityQueue` |
 
-State the need first, then name the class that meets it.
+When the output order matters, swap in the version of the set or map that keeps it:
 
-The ArrayList documentation states that `get` runs in constant time. A `LinkedList` reaches index i by walking node by node from the nearer end, so reading the middle is O(n).
+| Order you need | Set | Map |
+| --- | --- | --- |
+| None | `HashSet` | `HashMap` |
+| Insertion order | `LinkedHashSet` | `LinkedHashMap` |
+| Sorted | `TreeSet` | `TreeMap` |
 
-Iterating is O(n) for both, but Dev.java's comparison finds `LinkedList` slower in practice: each step follows a reference to another place in memory ("pointer chasing"). Its conclusion: `ArrayList` outperforms `LinkedList` in almost all the classical list operations. `LinkedList` only wins at the ends, where an `ArrayDeque` usually serves better.
+Declare the interface and name the class only after `new`, as in `Set<String> tags = new HashSet<>();`. Then a changed need means changing one word.
 
-If a result must keep insertion order, use `LinkedHashMap` or `LinkedHashSet`. If it must be sorted by key, use `TreeMap` or `TreeSet`. If the data is already a list, sort the list itself with `list.sort(...)`. A `HashMap` gives no order, and a `PriorityQueue`'s iterator visits elements in no particular order.
+Both classes are lists with the same methods, so the choice shows up only in how fast the program runs as the list grows.
 
-## Model
+| Operation | `ArrayList` | `LinkedList` |
+| --- | --- | --- |
+| `get(i)` | Constant time | Walks node by node from the nearer end to index i |
+| `add(x)` at the end | Amortized constant time | Links one new last node |
+| A loop over all | Visits n elements | Visits n elements, usually slower in practice |
 
-The model: a short decision path. Key lookup leads to a map; uniqueness to a set; positions and duplicates to a list. The required output order then picks the hash, linked-hash or tree version, and the access pattern picks between an array-backed list, a deque at the ends, or a priority queue for smallest-first.
+The `get` costs are stated in the Java API documentation. Dev.java explains the slower loop: each step of a `LinkedList` follows a reference to a node stored elsewhere in memory, called pointer chasing, and it concludes that `ArrayList` outperforms `LinkedList` in almost all the classical list operations.
+
+So a `get(i)` inside a loop over a `LinkedList` walks again on every pass. Where a list only grows and shrinks at its ends, an `ArrayDeque` usually serves better than either.
+
+Most features need a lookup by key and a report in a set order, so the map you pick has to serve both.
+
+| Map | Prints in | `get` and `put` cost |
+| --- | --- | --- |
+| `HashMap` | No promised order | Constant time when the hash codes spread well |
+| `LinkedHashMap` | Insertion order | Constant time, like `HashMap` |
+| `TreeMap` | Key order, sorted | `log(n)` time |
+
+A sorted map also loops in key order, so anything you collect while looping over it comes out sorted too. And a key that is not there gives `null` from `get`, but the default you choose from `getOrDefault`.
 
 ## Recap
 
-- Ask in order: lookup by key, duplicates, output order, access pattern; then pick the class.
-- `ArrayList` over `LinkedList` for indexed access (stated constant-time `get` against a node-by-node walk) and for iteration (no pointer chasing).
-- Insertion order: `LinkedHashMap`. Sorted by key: `TreeMap`. Already a list: sort it.
+- Name the need first, then the class: key lookup, uniqueness, position, the ends, or the smallest next.
+- Pick the order with the set or map version: none for `Hash`, insertion for `LinkedHash`, sorted for `Tree`.
+- Prefer `ArrayList` to `LinkedList`: its `get(i)` is constant time, and its loops avoid pointer chasing.
+- Use a `TreeMap` when a lookup table must also print sorted by key, at a `log(n)` cost per lookup.
 
-Next topic: Sorting with Comparator
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Optional challenge time: about 4 minutes, in addition to this topic's time.
+Read each TODO as a need, then find it in the tables on the left: repeats kept by position is one row, each once and sorted is another. Change only the class after `new` on each line. The loop and the prints stay as they are.
 
-For each need, name the interface and the implementation you would choose, and the one fact that decided it: a duplicate rule, an output order or an operation cost.
+The `get(i)` row of the table on the left: which list states constant time? Change the class after `new`; the list's contents stay the same. The middle position is the size divided by 2.
 
-1. A music app keeps recently played songs, adding at the front and dropping from the back; it never reads by position.
-2. A help desk always serves the ticket with the smallest priority number next.
-3. A spelling checker loads 50,000 words once, then answers "is this word known?" many times; output order never matters.
+The map table on the left: which map prints in key order? For the lookup, use the method that takes a default. For the low-stock list, loop over `stock`'s pairs and add each code whose count is under 5 to a new list, then print the list.
 
-Success criteria: each answer names one interface and one implementation from this page and cites the stated need that decided it, and no choice relies on a cost or an order this page does not state.
-
-|  |  |
-| --- | --- |
-| List, by position, duplicates | `ArrayList` |
-| Unique, fast `contains` | `HashSet` (no order), `LinkedHashSet` (insertion), `TreeSet` (sorted) |
-| Key to value | `HashMap` (no order), `LinkedHashMap` (insertion), `TreeMap` (sorted) |
-| Stack or queue | `ArrayDeque` |
-| Smallest first | `PriorityQueue` (use `poll`, not iteration) |
+Quick reference Close Cheat sheet Collection classes from this topic, with the need each meets and generic examples Command or syntaxWhat it doesExample `new ArrayList<>()`Every item by position, repeats kept; `get(i)` in constant time`new ArrayList<>(c)` `new LinkedList<>()`A list whose `get(i)` walks from the nearer end`new LinkedList<>(c)` `new HashSet<>()`Each item once, no promised order`new HashSet<>(c)` `new LinkedHashSet<>()`Each item once, insertion order`new LinkedHashSet<>(c)` `new TreeSet<>()`Each item once, sorted`new TreeSet<>(c)` `new HashMap<>()`Value by key, no promised order; constant-time lookups`m = new HashMap<>();` `new LinkedHashMap<>()`Value by key, insertion order`m = new LinkedHashMap<>();` `new TreeMap<>()`Value by key, sorted by key; `log(n)` lookups`m = new TreeMap<>();` `new ArrayDeque<>()`A stack or queue: work only at the ends`q.offer(x)`, `q.poll()` `new PriorityQueue<>()`Takes the smallest item next with `poll()`; printing it shows no particular order`pq.poll()` `map.getOrDefault(k, d)`The value under k, or d when there is none`m.getOrDefault("x", 0)` The practice compiler on this page reads small programs that use lists, sets, maps and lambdas. Real `javac` checks much more.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 14 October 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Checked against these live sources on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day. The costs in the tables are the ones these sources state; the `LinkedList` end-add and loop rows describe its linked design and are not stated as a cost there. Any `HashSet` or `HashMap` order you see when you run your code is what JDK 25 printed; Java promises no order for them.
 
-- Collections Framework Overview (Java SE 25): the general-purpose implementations.
-- ArrayList (Java SE 25 API): get in constant time.
-- LinkedList (Java SE 25 API): indexing traverses from the nearer end.
-- LinkedHashMap (Java SE 25 API): insertion order.
-- TreeMap (Java SE 25 API): sorted by natural ordering or a comparator.
-- PriorityQueue (Java SE 25 API): head is the least element; the iterator has no particular order.
-- Dev.java: Choosing Between ArrayList and LinkedList: pointer chasing; which implementation to choose.
-- Dev.java: Getting to Know the Collection Hierarchy; Dev.java: Sets; Dev.java: SortedMap and NavigableMap.
-
-Derived, not stated: the step counts in the practice model follow from the documented access methods; they are not timings.
+- Collections Framework Overview, Java SE 25
+- ArrayList, Java SE 25 API
+- LinkedList, Java SE 25 API
+- LinkedHashMap, Java SE 25 API
+- TreeMap, Java SE 25 API
+- PriorityQueue, Java SE 25 API
+- Dev.java, Collections Framework tutorial: choosing between ArrayList and LinkedList
+- Dev.java, Collections Framework tutorial: the collection hierarchy
+- Dev.java, Collections Framework tutorial: sets
+- Dev.java, Collections Framework tutorial: sorted maps
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): a report calls list.get(i) a million times on 100,000 names and never inserts in the middle. Options: ArrayList, because get by index runs in constant time (correct); LinkedList, because it is faster for big lists (wrong: LinkedList reaches an index by walking nodes); either, because both are lists (wrong: their get costs differ); a HashSet (wrong: a set has no positions).
-
-### drag
-
-Sorting activity, need and implementation: unique tags with fast contains and no order needed: HashSet. Look up a price by product code: HashMap. Cart items by position, duplicates allowed: ArrayList. Undo history, last action first: ArrayDeque. Word counts printed alphabetically: TreeMap. Settings printed in the order they were added: LinkedHashMap.
+Question: codes is a LinkedList holding 100,000 part codes; which call is clearly slower than the same call on an ArrayList? Options: codes.get(50_000); codes.add("z-1"); codes.getFirst(); none, because every List call costs the same. Answer: codes.get(50_000). A LinkedList reaches an index by walking node by node from the nearer end, while ArrayList's get runs in constant time. Adding at the end and reading the first element are quick on both, and the two lists share methods but not costs.
 
 ### explore
 
-Step bench, n = 10,000, steps derived from each class's access method: get(5000) costs 1 array read on ArrayList and about 5,000 node hops on LinkedList (walk from the nearer end). get(0) costs 1 step on both. A full for-each loop visits 10,000 elements on both (the same O(n), though Dev.java finds LinkedList slower in practice because of pointer chasing). add at the end costs about 1 step on both (amortized constant for ArrayList).
+Practice editor. Starter, CheckIn.java: scans = List.of("kim", "ola", "kim", "bo", "ola", "kim"); log is a HashSet and roster an ArrayList, each under a TODO naming its need; a loop adds every scan to both, then both print. The starter prints log with each name once in no promised order, and roster with all six scans. Worked result: Collection<String> log = new ArrayList<>(); prints [kim, ola, kim, bo, ola, kim], and Collection<String> roster = new TreeSet<>(); prints [bo, kim, ola].
 
-### mcq
+### explore
 
-Apply question: word counts printed in the order words first appeared: a LinkedHashMap, which keeps insertion order (and a repeated put does not move a key). Wrong: HashMap (no order guarantee); TreeMap (sorted, not first-appearance order); ArrayList of words (loses the counts and keeps duplicates). Retry form: printed alphabetically: a TreeMap, which sorts keys by natural ordering. Wrong: LinkedHashMap (insertion order); HashMap (no order); PriorityQueue of words (its iterator and printing follow no particular order).
+Practice editor. Starter, Readings.java: temps is a LinkedList of 18, 21, 19, 22, 24, 20 and 23, under a TODO asking for constant-time reads by position; a counting loop adds temps.get(i) to total and prints total 147; a second TODO asks for the middle reading. Worked result: List<Integer> temps = new ArrayList<>(List.of(18, 21, 19, 22, 24, 20, 23)); then System.out.println("middle " + temps.get(temps.size() / 2)); which prints middle 22 under total 147.
+
+### explore
+
+Practice editor. Starter, Parts.java: stock is a HashMap from part code to count, filled with m-12=4, b-07=9, s-30=2, b-01=6 and c-05=5, then printed; TODOs ask for sorted printing, a safe lookup of x-99 and a low-stock list. Worked result: Map<String, Integer> stock = new TreeMap<>(); prints {b-01=6, b-07=9, c-05=5, m-12=4, s-30=2}; System.out.println(stock.getOrDefault("x-99", 0)); prints 0; a loop over stock.entrySet() that adds each key whose value is under 5 to a new ArrayList, then prints it, gives [m-12, s-30]. get("x-99") alone prints null.
