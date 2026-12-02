@@ -7,8 +7,8 @@ predict:{correct:'both',
  warm:'The first <code>if</code> is tested on its own, and 30 is over 25, so <code>hot</code> prints first.',
  hotcold:'The <code>else</code> belongs to the second <code>if</code>, and it runs only when that test is false. 30 is over 15, so <code>cold</code> does not print.'}},
 plain:function(msg){
- if(/does not cover all possible input values/.test(msg))return 'A switch expression must give a value for every input. Add a default case.';
- if(/^'else' without 'if'/.test(msg))return 'This else has no if just before it. With more than one statement in a branch, wrap them in { }.';
+ if(/does not cover all possible input values/.test(msg))return 'A <code>switch</code> expression must give a value for every input. Add a <code>default</code> case.';
+ if(/^'else' without 'if'/.test(msg))return 'This <code>else</code> has no <code>if</code> just before it. With more than one statement in a branch, wrap them in <code>{ }</code>.';
  if(/might not have been initialized/.test(msg))return 'On some path through the branches this variable never gets a value.';
  return '';},
 code:{

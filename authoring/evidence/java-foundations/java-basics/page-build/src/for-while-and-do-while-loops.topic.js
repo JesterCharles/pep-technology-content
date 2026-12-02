@@ -7,8 +7,8 @@ predict:{correct:'b',
  c:'The start, <code>int i = 0</code>, means the first round prints 0.',
  d:'The loop starts at 0, not 1, and stops after 3, because 4 fails <code>i &lt;= 3</code>.'}},
 plain:function(msg){
- if(/^unreachable statement/.test(msg))return 'Nothing after break or continue in the same block can ever run. Move this line before it.';
- if(/cannot be converted to boolean/.test(msg))return 'A loop condition must be true or false. Compare with == or <, not assign with =.';
+ if(/^unreachable statement/.test(msg))return 'Nothing after <code>break</code> or <code>continue</code> in the same block can ever run. Move this line before it.';
+ if(/cannot be converted to boolean/.test(msg))return 'A loop condition must be true or false. Compare with <code>==</code> or <code>&lt;</code>, not assign with <code>=</code>.';
  return '';},
 code:{
  2:{file:'Reminders.java',cls:'Reminders',goals:['start','stop','step'],check:function(x){var C=x.C,g=x.g,got=x.got;
@@ -29,6 +29,10 @@ code:{
   var p0=x.probe({balance:0}),p60=x.probe({balance:60});
   g.repeat=got[0]==='4 months, -20 left'&&p60&&p60.got[0]==='2 months, 0 left'&&got.length===1?1:0;
   g.zero=g.repeat&&p0&&p0.got[0]==='0 months, 0 left'?1:0;
+  /* Right for 100 but not for the probes: report the probe run, not the default run. */
+  if(!g.repeat&&got[0]==='4 months, -20 left'&&got.length===1){var z=p0&&p0.got[0]!=='0 months, 0 left';
+   return z?'With '+C('balance')+' 0 it prints '+(p0.got[0]?C(p0.got[0]):'nothing')+'. A loan of 0 should take no payment: repeat only while '+C('balance')+' is above 0.':
+    'With '+C('balance')+' 60 it prints '+(p60&&p60.got[0]?C(p60.got[0]):'nothing')+'. It should print '+C('2 months, 0 left')+': repeat only while '+C('balance')+' is above 0.';}
   if(!g.repeat){return got[0]==='1 months, 70 left'?'Only one payment: '+C('if')+' runs its block once at most. The block needs to repeat while its test holds.':'Output reads '+(got[0]?C(got[0]):'nothing')+'. It should read '+C('4 months, -20 left')+'.';}
   if(!g.zero){return 'A loan of 0 prints '+(p0&&p0.got[0]?C(p0.got[0]):'nothing')+': the loop ran once before testing. Use the loop that checks its condition first, so a loan of 0 takes no payment.';}
   return 'It pays until nothing is owed, and a loan of 0 takes no payment.';}},

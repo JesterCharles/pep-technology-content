@@ -7,9 +7,9 @@ predict:{correct:'a',
  c:'<code>%</code> gives a whole-number remainder for <code>int</code> values, and <code>/</code> drops the fraction.',
  d:'Joining numbers with text using <code>+</code> is allowed, so it compiles.'}},
 plain:function(msg){
- if(/^bad operand types for binary operator '(&&|\|\|)'/.test(msg))return '&& and || join two boolean values. Each side needs to be a comparison or another true-or-false value.';
- if(/^bad operand type/.test(msg))return '! flips a boolean value; it does not work on a number.';
- if(/cannot be converted to boolean/.test(msg))return 'A condition must be true or false. Compare with == rather than assign with =.';
+ if(/^bad operand types for binary operator '(&&|\|\|)'/.test(msg))return '<code>&amp;&amp;</code> and <code>||</code> join two <code>boolean</code> values. Each side needs to be a comparison or another true-or-false value.';
+ if(/^bad operand type/.test(msg))return '<code>!</code> flips a <code>boolean</code> value; it does not work on a number.';
+ if(/cannot be converted to boolean/.test(msg))return 'A condition must be true or false. Compare with <code>==</code> rather than assign with <code>=</code>.';
  return '';},
 code:{
  2:{file:'Packing.java',cls:'Packing',goals:['total','boxes','left','points'],check:function(x){var C=x.C,g=x.g,got=x.got;
@@ -19,7 +19,12 @@ code:{
   var bl=/^(-?\d+) boxes, (-?\d+) left$/.exec(got[1]||''),pb=/^(-?\d+) boxes, (-?\d+) left$/.exec(pg[1]||'');
   g.boxes=bl&&bl[1]==='5'&&pb&&pb[1]==='2'?1:0;g.left=bl&&bl[2]==='3'&&pb&&pb[2]==='2'?1:0;
   g.points=/\bpoints\s*\+=/.test(noComments)&&got[2]==='176'&&pg[2]==='137'?1:0;
+  /* Right for the default run but not for the probe's 10 cups: say so instead of quoting the default value back. */
+  function fixed(name,v,from){return C(name)+' reads '+v+' here, but not when the number of cups changes. Work it out from '+from+'.';}
+  if(!g.total&&got[0]==='76'){return fixed('total','76',C('cups')+', '+C('price')+' and '+C('fee'));}
   if(!g.total){return got[0]==='44'?C('total')+' prints 44: '+C('price * fee')+' was worked out first, so the fee was multiplied. Write the total so the cups are multiplied by the price, and the fee is added once.':C('total')+' prints '+(got[0]?C(got[0]):'nothing')+'. It should print 76, worked out from the variables.';}
+  if(!g.boxes&&bl&&bl[1]==='5'){return fixed('boxes','5',C('cups')+' and '+C('perBox'));}
+  if(!g.left&&g.boxes&&bl&&bl[2]==='3'){return fixed('left','3',C('cups')+' and '+C('perBox'));}
   if(!g.boxes){return 'The boxes read '+(bl?C(bl[1]):'nothing')+'. 23 cups at 4 to a box fill 5 whole boxes: which operator gives the whole fours?';}
   if(!g.left){return 'The cups left read '+(bl?C(bl[2]):'nothing')+'. After 5 full boxes, 3 cups are left: which operator gives what is left over?';}
   if(!g.points){return /\bpoints\s*\+=/.test(noComments)?C('points')+' prints '+(got[2]?C(got[2]):'nothing')+'. Add '+C('total')+' to it, so it reads 176.':'Add '+C('total')+' to '+C('points')+' with a compound assignment, where the TODO is.';}
@@ -43,7 +48,7 @@ code:{
   aisleCases.forEach(function(c){if(val(x.probe(c[0]),0)!==c[1]){aOk=false;if(!aBad)aBad=c;}});
   allowCases.forEach(function(c){if(val(x.probe(c[0]),1)!==c[1]){lOk=false;if(!lBad)lBad=c;}});
   g.aisle=aOk?1:0;g.allowed=lOk?1:0;
-  if(!g.aisle){return aBad?'For seat '+aBad[0].seat+', '+C('aisle')+' should be '+aBad[1]+' ('+aBad[0].seat+' % 4 is '+(aBad[0].seat%4)+'). Test the remainder for both 0 and 1.':C('aisle')+' should be true for seat 17, which leaves 1.';}
+  if(!g.aisle){return aBad?'For seat '+aBad[0].seat+', '+C('aisle')+' should be '+aBad[1]+' ('+C(aBad[0].seat+' % 4')+' is '+(aBad[0].seat%4)+'). Test the remainder for both 0 and 1.':C('aisle')+' should be true for seat 17, which leaves 1.';}
   if(!g.allowed){return lBad?'For age '+lBad[0].age+(lBad[0].guardian?' with':' without')+' a guardian, '+C('allowed')+' should be '+lBad[1]+'. Either rule on its own is enough.':C('allowed')+' should be true for age 16 with a guardian.';}
   return 'Both rules hold for this seat and age, and for the other seats and ages the check tried.';}}}
 };

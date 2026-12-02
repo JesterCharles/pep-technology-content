@@ -39,6 +39,9 @@ function lex(src){var t=[],i=0,n=src.length;
       var m=ESC[x];if(m===undefined)throw limit('the escape \\'+x+' in a text block',s);v+=m;}
     return v;}
   function grp(g){return g===''||/^[0-9](?:[0-9_]*[0-9])?$/.test(g);}
+  /* javac reads tokens as its parser asks for them, so an error in a token (an unclosed literal or comment) comes
+     after any error the parser found earlier in the file: keep it as a token that the parser raises when it gets there. */
+  try{
   while(i<n){var c=src.charAt(i),s=i;
     if(/\s/.test(c)){i++;continue;}
     if(c==='/'&&src.charAt(i+1)==='/'){while(i<n&&src.charAt(i)!=='\n')i++;continue;}
@@ -53,9 +56,12 @@ function lex(src){var t=[],i=0,n=src.length;
         v+=d;i++;}
       push('str',v,s);continue;}
     if(c==="'"){var cv;i++;
+      if(i>=n||src.charAt(i)==="'")throw limit('that character literal',s);
       if(src.charAt(i)==='\\'){var y=src.charAt(i+1),mm=ESC[y];if(mm===undefined)throw limit('that character escape',i);cv=mm;i+=2;}
       else{cv=src.charAt(i);if(cv==='\n'||cv==='\r')throw limit('that character literal',s);i++;}
-      if(src.charAt(i)!=="'")throw limit('that character literal',s);i++;push('chr',cv,s);continue;}
+      /* javac: one character not followed by its closing quote, such as 'Name: Ana', is an unclosed character literal,
+         reported at the opening quote */
+      if(src.charAt(i)!=="'")throw err('unclosed character literal',s);i++;push('chr',cv,s);continue;}
     if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src.charAt(i+1)))){
       if(/^0[xXbB]/.test(src.substr(i,2))){while(i<n&&/[0-9A-Za-z_]/.test(src.charAt(i)))i++;throw limit('hexadecimal and binary numbers such as '+src.slice(s,i),s);}
       var q=i;while(q<n&&/[0-9_]/.test(src.charAt(q)))q++;
@@ -83,6 +89,7 @@ function lex(src){var t=[],i=0,n=src.length;
     var two=src.substr(i,2);if(['++','--','+=','-=','*=','/=','%=','&=','|=','^=','==','!=','<=','>=','&&','||','->','::','<<','>>'].indexOf(two)>=0){i+=2;push('op',two,s);continue;}
     if('{}()[];,.=+-*/%<>!?:&|^~@'.indexOf(c)>=0){i++;push('op',c,s);continue;}
     throw limit('the character '+c,i);}
+  }catch(d){if(!(d instanceof Diag)||d.kind!=='error')throw d;t.push({k:'lexerr',v:'',d:d,s:d.pos,e:d.pos});}
   t.push({k:'eof',v:'',s:n,e:n});return t;}
 
 /* javac's position for a tree: an operator, call or cast is reported at its operator, '(' or '.', a value at its start */
@@ -100,7 +107,7 @@ var PENDING=[];
 function parse(src){
   PENDING=[];var t=lex(src),p=0,SWX=0,NID=0;
   function semi(){if(is(';')){p++;return;}if(pk().k==='eof')throw err('reached end of file while parsing',prevEnd());PENDING.push(err("';' expected",prevEnd()));}
-  function pk(o){return t[p+(o||0)];}
+  function pk(o){var x=t[p+(o||0)];if(x&&x.k==='lexerr')throw x.d;return x;}
   function is(v,o){var x=pk(o);return x.v===v&&(x.k==='op'||x.k==='kw');}
   function prevEnd(){return p>0?t[p-1].e:0;}
   /* javac reports a missing token just after the previous token, on that token's line */
@@ -807,17 +814,20 @@ function ovValue(n,v,t){function bad(){throw new Error('override: '+n+' needs a 
 
 /* Formats diagnostics the way javac prints them: File.java:LINE: error: MSG, the source line, a caret, extras. */
 function lineCol(src,pos){var before=src.slice(0,pos),line=before.split('\n').length,col=pos-(before.lastIndexOf('\n')+1);return {line:line,col:col};}
-function format(file,src,diags){var lines=src.split('\n'),out=[];
+/* partial: the practice compiler stopped before the end of the file, so javac may report more errors after these.
+   It then prints no "N errors" line rather than a count it does not know. */
+function format(file,src,diags,partial){var lines=src.split('\n'),out=[];
   diags.forEach(function(d){var lc=lineCol(src,d.pos),text=lines[lc.line-1]||'';
     out.push(file+':'+lc.line+': error: '+d.msg);out.push(text.replace(/\r$/,''));out.push(text.slice(0,lc.col).replace(/[^\t]/g,' ')+'^');d.extra.forEach(function(x){out.push(x);});});
-  out.push(diags.length+' error'+(diags.length===1?'':'s'));return out;}
+  if(!partial)out.push(diags.length+' error'+(diags.length===1?'':'s'));return out;}
 
-/* compile(src, file): {ok, diags, limit, unit}. Parse errors stop javac before it checks names, as here. */
+/* compile(src, file): {ok, diags, partial, limit, unit}. Parse errors stop javac before it checks names, as here.
+   A lexer error, or a parse error thrown before the end of the file, stops this reader early: partial is set. */
 function compile(src,file){
   try{var unit=parse(src);}catch(d){if(!(d instanceof Diag))throw d;
     if(d.kind==='limit')return {ok:false,limit:d};
-    var all=PENDING.indexOf(d)===0?[d].concat(d.more||[]):PENDING.concat([d]).concat(d.more||[]);
-    return {ok:false,diags:all,parse:true};}
+    var whole=PENDING.indexOf(d)===0,all=whole?[d].concat(d.more||[]):PENDING.concat([d]).concat(d.more||[]);
+    return {ok:false,diags:all,parse:true,partial:!whole&&d.msg!=='reached end of file while parsing'};}
   var ds;try{ds=check(unit,file);}catch(d2){if(!(d2 instanceof Diag))throw d2;if(d2.kind==='limit')return {ok:false,limit:d2,unit:unit};ds=[d2];}
   if(ds.length)return {ok:false,diags:ds,unit:unit};
   return {ok:true,unit:unit};}
@@ -859,7 +869,7 @@ function shell(line,fs,opts){var L=[],f={};
     if(fs.files[fn]===undefined){o('e','error: file not found: '+fn);o('e','Usage: javac <options> <source files>');o('e','use --help for a list of possible options');return {lines:L,missing:true};}
     var src=fs.files[fn],r=compile(src,fn);
     if(r.limit){o('w','Not supported by this practice compiler: '+r.limit.msg+' (line '+lineCol(src,r.limit.pos).line+').');return {lines:L,limit:r.limit,compile:r};}
-    if(!r.ok){format(fn,src,r.diags).forEach(function(x){o('e',x);});return {lines:L,compile:r};}
+    if(!r.ok){format(fn,src,r.diags,r.partial).forEach(function(x){o('e',x);});return {lines:L,compile:r};}
     r.unit.file=fn;
     r.unit.classes.forEach(function(c){fs.classes[c.name]={unit:r.unit,src:src};});
     return {lines:L,compiled:true,compile:r};}
@@ -870,7 +880,7 @@ function shell(line,fs,opts){var L=[],f={};
       if(fs.files[a]===undefined){o('e','Error: Could not find or load main class '+a);o('e','Caused by: java.lang.ClassNotFoundException: '+a);return {lines:L,missing:true};}
       var s2=fs.files[a],r2=compile(s2,null);
       if(r2.limit){o('w','Not supported by this practice compiler: '+r2.limit.msg+' (line '+lineCol(s2,r2.limit.pos).line+').');return {lines:L,limit:r2.limit,compile:r2};}
-      if(!r2.ok){format(a,s2,r2.diags).forEach(function(x){o('e',x);});o('e','error: compilation failed');return {lines:L,compile:r2,sourceMode:true};}
+      if(!r2.ok){format(a,s2,r2.diags,r2.partial).forEach(function(x){o('e',x);});o('e','error: compilation failed');return {lines:L,compile:r2,sourceMode:true};}
       r2.unit.file=a;
       var l2=launch(r2.unit,null,true,opts);
       if(l2.limit){o('w','Not supported by this practice compiler: '+l2.limit.msg+'.');return {lines:L,limit:l2.limit};}

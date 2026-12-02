@@ -15,11 +15,14 @@ var MACHINES={
 var V25=['openjdk version "25.0.4.1" 2026-08-18 LTS','OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)','OpenJDK 64-Bit Server VM Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS, mixed mode, sharing)'];
 var V17=['openjdk version "17.0.12" 2024-07-16 LTS','OpenJDK Runtime Environment Corretto-17.0.12.7.1 (build 17.0.12+7-LTS)','OpenJDK 64-Bit Server VM Corretto-17.0.12.7.1 (build 17.0.12+7-LTS, mixed mode, sharing)'];
 function machineState(id){var M=MACHINES[id];return {m:id,path:M.path.slice(),jhome:null,look:null};}
-function findCmd(st,cmd){var M=MACHINES[st.m];for(var i=0;i<st.path.length;i++){var l=M.LOC[st.path[i]];if(l&&l.indexOf(cmd)>=0){return st.path[i];}}return null;}
+/* A PATH entry kept as typed, such as a quoted ~/tools/...: bash expands a leading ~ when it searches PATH, which(1) does not. */
+function home(st,p){return p.replace(/^~(?=\/|$)/,function(){return MACHINES[st.m].home;});}
+function findCmd(st,cmd,asWhich){var M=MACHINES[st.m];for(var i=0;i<st.path.length;i++){var l=M.LOC[asWhich?st.path[i]:home(st,st.path[i])];if(l&&l.indexOf(cmd)>=0){return st.path[i];}}return null;}
 /* Runs one command line on a simulated machine: returns {lines:[[cls,text]], msg}. Unsupported commands say so plainly. */
 function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=x.line.trim(),m;function o(c,t){out.push([c,t]);}
- function expand(v,quoted){var bad=null;var r=v.replace(/\$\{?([A-Za-z_]+)\}?/g,function(mm,n){if(n==='PATH'){return st.path.join(':');}if(n==='HOME'){return M.home;}if(n==='JAVA_HOME'){return st.jhome||'';}bad=n;return '';});
-  if(bad){return {err:'$'+bad+' is not available in this practice terminal (only $PATH, $HOME and $JAVA_HOME are).'};}return {v:quoted?r:r.replace(/(^|:)~(?=\/|:|$)/g,function(mm,p){return p+M.home;})};}
+ /* bash expands an unquoted ~ in the typed text (after = and :), never a ~ that arrives inside $PATH's value */
+ function expand(v,quoted){var bad=null;if(!quoted){v=v.replace(/(^|:)~(?=\/|:|$)/g,function(mm,p){return p+M.home;});}var r=v.replace(/\$\{?([A-Za-z_]+)\}?/g,function(mm,n){if(n==='PATH'){return st.path.join(':');}if(n==='HOME'){return M.home;}if(n==='JAVA_HOME'){return st.jhome||'';}bad=n;return '';});
+  if(bad){return {err:'$'+bad+' is not available in this practice terminal (only $PATH, $HOME and $JAVA_HOME are).'};}return {v:r};}
  if(!s){return {lines:[],msg:'Nothing to run: type a command, then press <kbd>Enter</kbd>.'};}
  if(/[;|&<>`]/.test(s)){o('e','Operators such as ; | & and redirection are not available in this practice terminal.');}
  else if((m=s.match(/^export\s+(PATH|JAVA_HOME)=(.*)$/))){var raw=m[2].trim(),single=false;
@@ -30,17 +33,18 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
     else if(m[1]==='PATH'){var parts=ex.v.split(':').filter(function(p){return p;}).map(function(p){return p.replace(/\/+$/,'');});
      if(parts.indexOf('/usr/bin')<0){o('e','That PATH would drop /usr/bin and /bin, the folders that hold ls and echo. Include $PATH to keep the old folders.');}
      else{st.path=parts;msg='PATH updated for this terminal session. The panel shows the new order.';
-      var unknown=parts.filter(function(p){return !M.LOC[p];});if(unknown.length){o('w','Note: '+unknown.join(', ')+' holds no tools on this machine, so it adds nothing.');}}}
+      if(parts.some(function(p){return /^~(\/|$)/.test(p);})){o('w','Note: inside quotes ~ stays as text; bash still searches it, but write $HOME.');}
+      var unknown=parts.filter(function(p){return !M.LOC[home(st,p)];});if(unknown.length){o('w','Note: '+unknown.join(', ')+' holds no tools on this machine, so it adds nothing.');}}}
     else{st.jhome=ex.v.replace(/\/+$/,'');msg=C('JAVA_HOME')+' set. Maven uses the Java in '+C('$JAVA_HOME/bin')+'.';if(!M.JDK[st.jhome]){o('w','Note: '+st.jhome+' is not a Java folder on this machine.');}}}}}
  else if(/^export\s+\S+/.test(s)){o('e','Only PATH and JAVA_HOME can be set in this practice terminal.');}
- else if((m=s.match(/^echo\s+(.+)$/))){var e2=expand(m[1].replace(/^"|"$/g,''));if(e2.err){o('e',e2.err);}else{o('o',e2.v);}}
- else if((m=s.match(/^which\s+(\S+)$/))){var w=findCmd(st,m[1]);st.look={cmd:m[1],dir:w};if(w){o('o',w+'/'+m[1]);}else{o('w','(which prints nothing: '+m[1]+' is not in any PATH folder)');}}
+ else if((m=s.match(/^echo\s+(.+)$/))){var e2=expand(m[1].replace(/^"|"$/g,''),/^".*"$/.test(m[1]));if(e2.err){o('e',e2.err);}else{o('o',e2.v);}}
+ else if((m=s.match(/^which\s+(\S+)$/))){var w=findCmd(st,m[1],true);st.look={cmd:m[1],dir:w};if(w){o('o',w+'/'+m[1]);}else{o('w','(which prints nothing: '+m[1]+' is not in any PATH folder)');}}
  else if(/^(java|javac|mvn|jshell)(\s|$)/.test(s)){var cmd=s.split(/\s+/)[0],arg=s.slice(cmd.length).trim(),dir=findCmd(st,cmd);st.look={cmd:cmd,dir:dir};
   if(!dir){o('e','bash: '+cmd+': command not found');msg=cmd==='mvn'?'No '+C('PATH')+' folder holds '+C('mvn')+'. Maven\'s '+C('bin')+' folder needs to be on '+C('PATH')+'.':'No '+C('PATH')+' folder holds '+C(cmd)+'.';}
-  else if(cmd==='java'&&arg==='-version'){var v=M.VER[dir];(v==='25'?V25:V17).forEach(function(l){o('o',l);});
+  else if(cmd==='java'&&arg==='-version'){var v=M.VER[home(st,dir)];(v==='25'?V25:V17).forEach(function(l){o('o',l);});
    if(v==='25'){g.java=1;msg='Java 25 runs: '+C(dir)+' is the first '+C('PATH')+' folder that holds '+C('java')+'.';}else{msg='That is Java 17: '+C(dir)+' comes before the JDK 25 folder in '+C('PATH')+'.';}}
-  else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[dir];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
-  else if(cmd==='mvn'&&(arg==='-v'||arg==='--version'||arg==='-version')){var jdir=st.jhome?st.jhome+'/bin':findCmd(st,'java'),jv=jdir?M.VER[jdir]:null,rt=jdir?M.runtime[jdir]:null;
+  else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[home(st,dir)];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
+  else if(cmd==='mvn'&&(arg==='-v'||arg==='--version'||arg==='-version')){var jdir=st.jhome?st.jhome+'/bin':findCmd(st,'java'),jv=jdir?M.VER[home(st,jdir)]:null,rt=jdir?M.runtime[home(st,jdir)]:null;
    if(!jv){o('e','The JAVA_HOME environment variable is not defined correctly,');o('e','this environment variable is needed to run this program.');msg=C('JAVA_HOME')+' points to a folder without Java. Point it at a JDK folder.';}
    else{o('o','Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)');o('o','Maven home: '+M.home+'/tools/apache-maven-3.10.0');o('o','Java version: '+(jv==='25'?'25.0.4.1, vendor: Eclipse Adoptium':'17.0.12, vendor: Amazon.com Inc.')+', runtime: '+rt);o('o','Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC');o('o','OS name: "linux", version: "6.8.0", arch: "amd64", family: "unix"');
     if(jv==='25'){g.mvn=1;msg='Maven runs, using Java 25 from '+C(rt)+'.';}else{msg='Maven runs, but with Java 17: it uses '+(st.jhome?C('JAVA_HOME'):'the first '+C('java')+' on '+C('PATH'))+'.';}}}
@@ -53,7 +57,7 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
 /* The panel: PATH folders in order, the tools each holds, the last lookup and JAVA_HOME. */
 function drawModel(x){var n=x.E.n,st=x.E.st,M=MACHINES[st.m],l=document.getElementById('pathlist-'+n);if(!l){return;}while(l.firstChild){l.removeChild(l.firstChild);}
  st.path.forEach(function(p){var li=document.createElement('li'),a=document.createElement('code'),h=document.createElement('span');a.textContent=p;h.className='has';
-  h.textContent=(M.LOC[p]||[]).filter(function(c){return /^(java|javac|jshell|mvn)$/.test(c);}).join(', ')||'other tools';
+  h.textContent=(M.LOC[home(st,p)]||[]).filter(function(c){return /^(java|javac|jshell|mvn)$/.test(c);}).join(', ')||'other tools';
   if(st.look&&st.look.dir===p){li.className='hit';h.textContent+=' (used for '+st.look.cmd+')';}li.appendChild(a);li.appendChild(document.createTextNode(' '));li.appendChild(h);l.appendChild(li);});
  document.getElementById('lookup-'+n).textContent=st.look?(st.look.dir?st.look.cmd+' found in '+st.look.dir:st.look.cmd+': not in any PATH folder'):'None yet.';
  document.getElementById('jhome-'+n).textContent=st.jhome||'(not set)';}

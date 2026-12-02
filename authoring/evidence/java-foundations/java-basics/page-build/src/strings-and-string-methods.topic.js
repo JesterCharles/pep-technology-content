@@ -7,8 +7,8 @@ predict:{correct:'a',
  v:'<code>v</code> is the third character, at position 2.',
  err:'Position 1 exists in a 4-letter word. Only a position of 4 or more, or a negative one, would stop the program.'}},
 plain:function(msg){
- if(/^unclosed text block/.test(msg))return 'A text block needs a closing """.';
- if(/cannot be converted to/.test(msg))return 'The value is a different kind from the variable\'s type: a String method may return a number or a character instead of text.';
+ if(/^unclosed text block/.test(msg))return 'A text block needs a closing <code>"""</code>.';
+ if(/cannot be converted to/.test(msg))return 'The value is a different kind from the variable\'s type: a <code>String</code> method may return a number or a character instead of text.';
  return '';},
 code:{
  2:{file:'Label.java',cls:'Label',goals:['label','notice'],check:function(x){var C=x.C,g=x.g,got=x.got;
@@ -20,6 +20,7 @@ code:{
    if(got[0]==='Hopper, Grace - seat '){return 'The seat number is missing at the end of the label.';}
    return 'The first line reads '+(got[0]?C(got[0]):'nothing')+'. It should read '+C(want0)+'.';}
   if(!g.notice){if(!/"""/.test(x.src.replace(/\/\/[^\n]*/g,''))){return 'The label is right. Now write '+C('notice')+' as a text block, between '+C('"""')+' marks.';}
+   if(got.length===3&&/^\s/.test(got[1])&&/^\s/.test(got[2])&&got[1].trim()==='Gate 7'&&got[2].trim()==='Boarding now'){return 'Each line starts with spaces: the closing '+C('"""')+' sits left of the text, and its position sets the indentation. Line it up with the text.';}
    return 'The notice prints '+(got.length>1?C(got.slice(1).join(' / ')):'nothing')+'. It should print '+C('Gate 7')+' on one line and '+C('Boarding now')+' on the next.';}
   return 'Both match: the label comes from the variables, and the notice is a text block.';}},
  3:{file:'Username.java',cls:'Username',goals:['name','initials'],check:function(x){var C=x.C,g=x.g,got=x.got;
@@ -35,7 +36,7 @@ code:{
    return 'The second line reads '+(got[1]?C(got[1]):'nothing')+'. It should read '+C('ADA')+'.';}
   return 'Both match: the cleanup is kept, and the initials come from '+C('name')+'.';}},
  4:{file:'Email.java',cls:'Email',goals:['at','user','domain'],check:function(x){var C=x.C,g=x.g,got=x.got;
-  if(x.stage==='norun'&&x.r2&&x.r2.thrown){return 'The program stopped with an exception (see Output): a position is past the end of the text, or negative. Check the numbers you give '+C('substring')+'.';}
+  if(x.stage==='norun'&&x.r2&&x.r2.thrown){return 'The program stopped with an exception, an error while it runs (see Output): a position is past the end of the text, or negative. Check the numbers you give '+C('substring')+'.';}
   if(x.stage!=='ran'){return null;}
   var p=x.probe({email:'Ada.King@uni.ac.uk'}),pg=p?p.got:[];
   g.at=got[0]==='12'&&pg[0]==='8'?1:0;

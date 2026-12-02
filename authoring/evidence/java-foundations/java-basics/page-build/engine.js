@@ -73,7 +73,7 @@ addEventListener('hashchange',historyChanged);
 function complete(n,grade){var s=A[n-1];
   if(!s.completed){s.completed=true;s.settled=true;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=false;}
   unlocked=Math.max(unlocked,Math.min(n+1,N));
-  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;$('complete-msg').textContent='All '+N+' activities finished.';}
+  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
@@ -96,16 +96,18 @@ function checkPredict(){var P=TOPIC.predict,ch=checked('predict');
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
 var ED={};
+/* A plain-language line for a javac message, as HTML: code tokens in C(), anything taken from the code escaped. */
 function plain(msg){
   var own=TOPIC.plain&&TOPIC.plain(msg);if(own)return own;
-  if(/^';' expected/.test(msg))return 'A statement is missing its ; at the end of this line.';
-  if(/^unclosed string literal/.test(msg))return 'Text starts with " here but has no closing ".';
-  if(/^package (\S+) does not exist/.test(msg)){var p=/^package (\S+)/.exec(msg)[1];return /^system$/i.test(p)?'System needs a capital S.':'Java does not know the name '+p+'. Check its spelling and capitals: System starts with a capital S.';}
-  if(/^cannot find symbol/.test(msg))return 'A name here is misspelled or has the wrong capitals. The symbol line says which.';
-  if(/^reached end of file/.test(msg))return 'A { has no matching }: add the missing } where its block ends.';
-  if(/is public, should be declared in a file named/.test(msg))return 'A public class needs the same name as its file.';
-  if(/<identifier> expected|illegal start of type/.test(msg))return 'A statement sits outside every method. Statements go inside the braces of main.';
-  if(/^not a statement/.test(msg))return 'This line does nothing on its own. A print statement looks like System.out.println(...);';
+  if(/^';' expected/.test(msg))return 'A statement is missing its '+C(';')+' at the end of this line.';
+  if(/^unclosed string literal/.test(msg))return 'Text starts with '+C('"')+' here but has no closing '+C('"')+'.';
+  if(/^unclosed character literal/.test(msg))return 'Text goes in double quotes; single quotes hold one character.';
+  if(/^package (\S+) does not exist/.test(msg)){var p=/^package (\S+)/.exec(msg)[1];return /^system$/i.test(p)?C('System')+' needs a capital S.':'Java does not know the name '+C(p)+'. Check its spelling and capitals: '+C('System')+' starts with a capital S.';}
+  if(/^cannot find symbol/.test(msg))return 'A name here is misspelled or has the wrong capitals. The '+C('symbol')+' line says which.';
+  if(/^reached end of file/.test(msg))return 'A '+C('{')+' has no matching '+C('}')+': add the missing '+C('}')+' where its block ends.';
+  if(/is public, should be declared in a file named/.test(msg))return 'A '+C('public')+' class needs the same name as its file.';
+  if(/<identifier> expected|illegal start of type/.test(msg))return 'A statement sits outside every method. Statements go inside the braces of '+C('main')+'.';
+  if(/^not a statement/.test(msg))return 'This line does nothing on its own. A print statement looks like '+C('System.out.println(...);');
   return '';}
 function problems(E,r){var box=$('prob-'+E.n);box.textContent='';
   var c=r&&r.compile,ds=c&&c.diags,lim=(r&&r.limit)||(c&&c.limit);
@@ -113,7 +115,7 @@ function problems(E,r){var box=$('prob-'+E.n);box.textContent='';
     b.innerHTML='<span class="kind-limit">Not supported here</span>, line '+ln+': '+esc(lim.msg)+'. This is a limit of the practice compiler, not a mistake.';b.addEventListener('click',function(){goLine(E,ln);});box.appendChild(b);return 1;}
   if(!ds||!ds.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent=r?'No problems: it compiles.':'Not run yet.';box.appendChild(p);return 0;}
   var ul=d.createElement('ul');ds.forEach(function(x){var ln=MJ.lineCol(E.ta.value,x.pos).line,li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
-    bt.innerHTML='<span class="kind-error">Error</span>, line '+ln+': '+C(x.msg)+(E.cfg.plain===false?'':' '+esc(plain(x.msg)));bt.addEventListener('click',function(){goLine(E,ln);});li.appendChild(bt);ul.appendChild(li);});
+    bt.innerHTML='<span class="kind-error">Error</span>, line '+ln+': '+C(x.msg)+(E.cfg.plain===false?'':' '+plain(x.msg));bt.addEventListener('click',function(){goLine(E,ln);});li.appendChild(bt);ul.appendChild(li);});
   box.appendChild(ul);return ds.length;}
 function goLine(E,l){var ls=E.ta.value.split('\n'),pos=0;for(var k=0;k<l-1&&k<ls.length;k++){pos+=ls[k].length+1;}E.ta.focus();E.ta.setSelectionRange(pos,pos+(ls[l-1]||'').length);}
 function tab(E,which){[['prob','tabp-','prob-'],['out','tabo-','out-']].forEach(function(t){var on=t[0]===which,tb=$(t[1]+E.n),pn=$(t[2]+E.n);if(!tb){return;}tb.setAttribute('aria-selected',on?'true':'false');tb.tabIndex=on?0:-1;pn.hidden=!on;});}
@@ -137,8 +139,9 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone;ticks();
-  say('<p>'+msg+'</p>'+(done?'<p><strong>All done.</strong></p>':''),E.n);
+  say('<p>'+msg+'</p>'+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
@@ -172,13 +175,14 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
   transcript(E,L);problems(E,r2&&r2.limit?r2:r1);tab(E,'out');
   var st=$('st-'+n),msg='',x=api(E,{r1:r1,r2:r2,stage:'',got:[],out:''});
   if(r1.limit||(r2&&r2.limit)){x.stage='limit';st.textContent='Not run: outside what this practice compiler reads';
-    msg=cfg.limitMsg||'The practice compiler cannot read part of this code (see Problems). That is its limit, not your mistake: write it the way the examples on the left do.';}
+    msg=cfg.limitMsg||'The practice compiler cannot read part of this code (see Problems). That is its limit, not your mistake: write it the way the examples do.';}
   else if(!r1.compiled){var ds=r1.compile.diags,first=ds[0];x.stage='error';x.diags=ds;x.first=first;x.parse=!!r1.compile.parse;
-    st.textContent=ds.length+' error'+(ds.length>1?'s':'')+': javac wrote no class file, so nothing ran';
+    /* When the practice compiler stopped before the end of the file it does not know javac's full count, so it gives none. */
+    st.textContent=(r1.compile.partial?'':ds.length+' error'+(ds.length>1?'s':'')+': ')+'javac wrote no class file, so nothing ran';
     msg=/is public, should be declared/.test(first.msg)?'It did not compile: a public class needs the same name as its file, '+C(cfg.file)+'.':
-      'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+esc(plain(first.msg))+(ds.length>1?' Fix that, then run again.':'');}
-  else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with an exception':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
-    msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but the program stopped with an exception (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
+      'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+plain(first.msg)+(ds.length>1?' Fix that, then run again.':'');}
+  else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with a run-time error':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
+    msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but stopped with an error while running (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
   else{x.stage='ran';st.textContent='Compiled and ran';x.out=r2.out;x.got=outLines(r2.out);}
   var own=null;
   try{own=cfg.check?cfg.check(x):null;}
@@ -191,7 +195,7 @@ function restart(){var n=S.step,sec=section(n);
   /* A context step asks for nothing: Restart clears only its optional guess; the step stays complete and Continue stays available. */
   if(kindOf(n)==='context'){qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
     S.guessed=false;A[n-1].attempts=0;say('',n);render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
-  A[n-1]=blank(n);pageDone=false;$('complete-msg').textContent='';
+  A[n-1]=blank(n);pageDone=false;
   if(ED[n]){ED[n].reset();}
   say('',n);render();
   var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
