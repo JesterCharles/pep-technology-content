@@ -1,17 +1,18 @@
-/* containers-cicd-review-services-and-pipelines has no editor or terminal: its three activities are choice checks (one retry, then every option's reason). */
+/* containers-cicd-review-services-and-pipelines has no editor or terminal: its activities are a context guess and three choice checks (one retry, then every option's reason). */
 var TOPIC={
-acts:["service","secret","predict"],
+acts:["warmup","service","secret","predict"],
 init:function(){return {g:{}};},
-goals:{1:['picked'],2:['picked'],3:['picked']},
+goals:{2:['picked'],3:['picked'],4:['picked']},
+predict:{"correct":"a","why":{"a":"GitHub reads workflow files only from the .github/workflows folder of the repository.","b":"A file in the root is never read as a workflow.","c":"That folder holds reusable actions, not workflows.","d":"The file extension does not matter; only the .github/workflows folder does."}},
 choice:{
- "1": {
+ "2": {
   "goal": [
    "picked"
   ],
   "retry": "Check whose database each URL reaches, then which address each <code>CMD</code> listens on.",
   "groups": [
    {
-    "name": "a1-choice",
+    "name": "a2-choice",
     "label": "Best setup",
     "want": "d",
     "why": {
@@ -23,14 +24,14 @@ choice:{
    }
   ]
  },
- "2": {
+ "3": {
   "goal": [
    "picked"
   ],
   "retry": "Check where each option stores the value and whether it prints it, then whether a <code>permissions</code> block limits the token.",
   "groups": [
    {
-    "name": "a2-choice",
+    "name": "a3-choice",
     "label": "Best change",
     "want": "b",
     "why": {
@@ -42,14 +43,14 @@ choice:{
    }
   ]
  },
- "3": {
+ "4": {
   "goal": [
    "picked"
   ],
   "retry": "Check what <code>needs: test</code> does when test fails, then evaluate the <code>push</code> expression for each event.",
   "groups": [
    {
-    "name": "a3-choice",
+    "name": "a4-choice",
     "label": "Right prediction",
     "want": "c",
     "why": {

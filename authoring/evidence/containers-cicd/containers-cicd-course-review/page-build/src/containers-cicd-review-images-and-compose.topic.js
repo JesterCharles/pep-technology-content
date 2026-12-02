@@ -1,17 +1,18 @@
-/* containers-cicd-review-images-and-compose has no editor or terminal: its three activities are choice checks (one retry, then every option's reason). */
+/* containers-cicd-review-images-and-compose has no editor or terminal: its activities are a context guess and three choice checks (one retry, then every option's reason). */
 var TOPIC={
-acts:["dockerfile","compose","predict"],
+acts:["warmup","dockerfile","compose","predict"],
 init:function(){return {g:{}};},
-goals:{1:['picked'],2:['picked'],3:['picked']},
+goals:{2:['picked'],3:['picked'],4:['picked']},
+predict:{"correct":"a","why":{"a":"The Dockerfile lists the steps that build the image; compose.yaml only points at it with build:.","b":"compose.yaml says which services run and can point at a Dockerfile, but it holds no build steps.","c":"pom.xml tells Maven how to build the jar, not how to build the image.","d":".env holds values Compose fills into compose.yaml; it builds nothing."}},
 choice:{
- "1": {
+ "2": {
   "goal": [
    "picked"
   ],
   "retry": "Look at what each option copies before the download, and what its last stage starts from and copies.",
   "groups": [
    {
-    "name": "a1-choice",
+    "name": "a2-choice",
     "label": "Best Dockerfile",
     "want": "b",
     "why": {
@@ -23,14 +24,14 @@ choice:{
    }
   ]
  },
- "2": {
+ "3": {
   "goal": [
    "picked"
   ],
   "retry": "Check the host and port in the URL as the api container sees them, then what the start order waits for.",
   "groups": [
    {
-    "name": "a2-choice",
+    "name": "a3-choice",
     "label": "Best change",
     "want": "c",
     "why": {
@@ -42,14 +43,14 @@ choice:{
    }
   ]
  },
- "3": {
+ "4": {
   "goal": [
    "picked"
   ],
   "retry": "Check which addresses <code>127.0.0.1</code> allows, then where the orders live and what each <code>down</code> removes.",
   "groups": [
    {
-    "name": "a3-choice",
+    "name": "a4-choice",
     "label": "Right prediction",
     "want": "a",
     "why": {
