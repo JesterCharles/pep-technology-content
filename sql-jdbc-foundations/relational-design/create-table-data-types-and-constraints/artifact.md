@@ -1,4 +1,4 @@
-# CREATE TABLE, data types and constraints
+# CREATE TABLE: data types and constraints
 
 ## Objectives
 
@@ -8,135 +8,155 @@
 
 ## Teaching
 
-### Start with a guess
-
-The library's design is ready. Now the database itself will enforce it. Guess what a rule written into a table does.
-
-### Every column has a type
-
-`CREATE TABLE name ( column type, ... );` lists each column with a data type. PostgreSQL rejects a value the type cannot hold.
-
-- `integer`: whole numbers, such as ids.
-- `numeric(6,2)`: exact decimals, up to 6 digits with 2 after the point; recommended for money.
-- `text`: strings of any length; `varchar(80)`: at most 80 characters.
-- `boolean`: true or false.
-- `date`: a calendar day; `timestamp`: a date with a time of day.
-
-### Constraints write the rules down
-
-- `PRIMARY KEY`: unique and not null.
-- `REFERENCES members (id)`: a foreign key.
-- `NOT NULL`: a value is required.
-- `UNIQUE`: no two rows share the value.
-- `CHECK (fine >= 0)`: the condition must not be false.
-- `DEFAULT false`: used when an insert leaves the column out. Without one, the default is null.
-
-### Read the error to find the rule
-
-A rejected insert stores nothing. The first error line names the kind of rule; the `DETAIL` line shows the value.
-
-If you do not name a constraint, PostgreSQL chooses a name. Here the names join the table, the column and the kind: `members_email_key` is the UNIQUE rule on email, `loans_fine_check` the CHECK on fine, `loans_member_id_fkey` the foreign key.
-
-### Apply it
-
-Predict a rejection, then read one.
-
-## Model
-
-The library's CREATE TABLE statements, filled in as you decide, and the rows stored so far
+`CREATE TABLE` names the table, then lists each column with a data type, separated by commas. PostgreSQL refuses a value its type cannot hold.
 
 ```
-CREATE TABLE members (
-  id        ?,
-  email     ?,
-  name      varchar(80),
-  joined_on ?
-);
-CREATE TABLE loans (
-  id        integer,
-  member_id integer,
-  due_on    date,
-  returned  ?,
-  fine      ?
+CREATE TABLE products (
+    sku      integer,
+    label    text
 );
 ```
 
-| id | email | name | joined_on |
-| --- | --- | --- | --- |
-| 1 | ana@example.com | Ana | 2026-09-01 |
+| Type | Holds |
+| --- | --- |
+| `integer` | Whole numbers, such as ids and counts |
+| `numeric(6,2)` | Exact decimals: up to 6 digits, 2 after the point. Use it for money |
+| `text` | Strings of any length |
+| `varchar(80)` | Strings of at most 80 characters |
+| `boolean` | `true` or `false` |
+| `date` | A calendar day, such as `'2026-09-01'` |
+| `timestamp` | A day plus a time of day |
 
-| id | member_id | due_on | returned | fine |
-| --- | --- | --- | --- | --- |
-| (no rows) |  |  |  |  |
+Constraints go after a column's type, and a column can have several. Each one turns a rule from the design into a rule PostgreSQL enforces.
+
+| Constraint | Enforces | Example |
+| --- | --- | --- |
+| `PRIMARY KEY` | The column identifies each row: unique and never null | `sku integer PRIMARY KEY` |
+| `REFERENCES` t `(`c`)` | A non-null value must match a row in another table | `REFERENCES teams (id)` |
+| `NOT NULL` | A value is required | `label text NOT NULL` |
+| `UNIQUE` | No two rows share the value; empty values are allowed | `code text UNIQUE` |
+| `CHECK (`…`)` | The condition must not be false | `CHECK (stock >= 0)` |
+| `DEFAULT` value | Fills in the value when an insert leaves the column out | `DEFAULT true` |
+
+`members` already exists, with Ana as member 1. A foreign key checks only a value that is there, so a link that must always be given needs `NOT NULL` as well.
+
+A refused insert stores nothing. The ERROR line names the rule that was broken, and the DETAIL line shows the value.
+
+PostgreSQL calls these rules constraints. If you do not name one, PostgreSQL chooses a name that joins the table, the column and the kind of rule:
+
+| Name ends in | Kind of rule | Example |
+| --- | --- | --- |
+| `_pkey` | Primary key | `loans_pkey` |
+| `_key` | `UNIQUE` | `members_email_key` |
+| `_check` | `CHECK` | `loans_fine_check` |
+| `_fkey` | Foreign key | `loans_member_id_fkey` |
+
+A NOT NULL refusal names the column instead, and a value the type cannot hold is refused by the type itself. In an error, “relation” means a table.
+
+A delivery app needs a table for parcels. Its depots already exist:
+
+Rows of `depots` (`id` is its primary key)
+
+| id | city |
+| --- | --- |
+| 1 | Leeds |
+| 2 | York |
+
+The design for `parcels`, column by column:
+
+| Column | Rule |
+| --- | --- |
+| `id` | A whole number that identifies each parcel |
+| `depot_id` | The depot the parcel is at; always given, and it must exist |
+| `tracking` | At most 12 characters, always given, and never shared by two parcels |
+| `weight_kg` | An exact weight with two decimal places, more than zero |
+| `delivered` | Yes or no, and no unless the insert says otherwise |
+
+When you run your file, the practice editor also tries a few test parcels against your table and tells you which rule let one through.
 
 ## Recap
 
-- Choose a type per column: integer, numeric for exact money, text or varchar(n), boolean, date or timestamp.
-- PRIMARY KEY, REFERENCES, NOT NULL, UNIQUE, CHECK and DEFAULT turn the design's rules into rules the database enforces.
-- A rejected insert stores nothing; the error names the rule and the DETAIL line shows the value.
+- Choose a type per column: `integer`, `numeric` for exact money, `text` or `varchar(n)`, `boolean`, `date` or `timestamp`.
+- `PRIMARY KEY`, `REFERENCES`, `NOT NULL`, `UNIQUE`, `CHECK` and `DEFAULT` turn a design's rules into rules the database enforces.
+- A refused insert stores nothing; the ERROR line names the rule and the DETAIL line shows the value.
 
-This is the last topic in Relational Design. Next, practise it for real in the module coding lab.
+The Quick reference keeps this syntax handy. Next, practise it for real in the module's coding lab.
 
 ## Cheat sheet
 
-```
-CREATE TABLE members (
-  id        integer PRIMARY KEY,
-  email     text NOT NULL UNIQUE,
-  name      varchar(80) NOT NULL,
-  joined_on date NOT NULL DEFAULT CURRENT_DATE
-);
-CREATE TABLE loans (
-  id        integer PRIMARY KEY,
-  member_id integer NOT NULL REFERENCES members (id),
-  due_on    date NOT NULL,
-  returned  boolean NOT NULL DEFAULT false,
-  fine      numeric(6,2) NOT NULL DEFAULT 0 CHECK (fine >= 0)
-);
-```
+Where to act: The line under each TODO, after the column's name.
 
-|  |  |
-| --- | --- |
-| `violates unique constraint "..._pkey"` | repeated primary key |
-| `violates unique constraint "..._key"` | repeated UNIQUE value |
-| `violates not-null constraint` | missing required value |
-| `violates check constraint` | CHECK condition false |
-| `violates foreign key constraint` | no matching parent row |
-| `invalid input syntax for type date` | value does not fit the type |
+Next step: Write the type between the name and the comma. Match each TODO to a row of the type table: whole number, any length, at most 80, a day.
 
-Real applications often let PostgreSQL number new rows with `GENERATED ALWAYS AS IDENTITY`. This page writes ids by hand so the keys stay visible.
+- Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
+- Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
+- Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Where to act: The end of the line under each TODO, before its comma.
+
+Next step: Match each TODO to a row of the constraint table: “identify” is one constraint, “must exist and always be given” is two, “unless the insert says otherwise” fills in a value, and “never below zero” is a condition.
+
+- Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
+- Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
+- Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Where to act: The statement buttons, then the log under them.
+
+Next step: Run each statement once and match the ending of the constraint name in its ERROR line to the table in the reading column.
+
+Where to act: The empty line under each TODO.
+
+Next step: Write one column per line: its name, its type, then its constraints, and a comma after every column but the last.
+
+Another hint Hint 2 of 2 for Activity 5
+
+Where to act: The `weight_kg` line.
+
+Next step: “More than zero” leaves out zero itself, unlike activity 3's “never below zero”.
+
+- Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
+- Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
+- Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Quick reference Close Cheat sheet CREATE TABLE syntax, types and constraints, with generic examples Command or syntaxWhat it doesExample `CREATE TABLE` t `(`column type, …`);`Creates a table; one column per line, commas between them`CREATE TABLE teams (id integer, label text);` `integer`, `numeric(p,s)`Whole numbers; exact decimals, s digits after the point`price numeric(8,2)` `text`, `varchar(n)`Strings of any length; strings of at most n characters`code varchar(4)` `boolean`, `date`, `timestamp`True or false; a day; a day and a time`opened_on date` `PRIMARY KEY`Identifies each row: unique and not null`id integer PRIMARY KEY` `REFERENCES` t `(`c`)`A non-null value must match a row in t`team_id integer REFERENCES teams (id)` `NOT NULL`, `UNIQUE`A value is required; no two rows share it`email text NOT NULL UNIQUE` `CHECK (`…`)`Refuses a row that makes the condition false`CHECK (stock >= 0)` `DEFAULT` valueUsed when an insert leaves the column out`active boolean DEFAULT true` Without a `DEFAULT`, a column left out of an insert is null.
 
 ## Sources
 
-Checked against these live PostgreSQL 18 pages on 2026-10-14. Error messages were copied from a real PostgreSQL 18 server. The constraint names follow what that server generated; the manual says only that the system chooses a name, so the naming pattern is listed as unverified in this topic's review record.
+Checked against current official PostgreSQL documentation on 2026-12-02. The statement buttons show error messages recorded from a real PostgreSQL 18 server; the practice editor uses PostgreSQL's wording and default constraint names for the same errors. The manual says only that the system chooses a constraint's name, so the naming pattern is listed as unverified in this topic's review record.
 
-- PostgreSQL 18 reference: CREATE TABLE
-- PostgreSQL 18: Chapter 8 Data Types
-- PostgreSQL 18: 8.1 Numeric Types
-- PostgreSQL 18: 8.3 Character Types
-- PostgreSQL 18: 8.5 Date/Time Types
-- PostgreSQL 18: 8.6 Boolean Type
-- PostgreSQL 18: 5.2 Default Values
-- PostgreSQL 18: 5.5 Constraints
+- PostgreSQL reference: CREATE TABLE
+- PostgreSQL: Data Types
+- PostgreSQL: Numeric Types
+- PostgreSQL: Character Types
+- PostgreSQL: Date/Time Types
+- PostgreSQL: Boolean Type
+- PostgreSQL: Default Values
+- PostgreSQL: Constraints
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): fine is numeric(6,2) with CHECK (fine >= 0), and you insert -2.50. Options: PostgreSQL rejects the row with a check constraint error; it stores 0.00 instead; it stores -2.50 and warns; it stores 2.50. Answer: it rejects the row, and nothing is stored. A constraint never changes a value to make it fit.
+Question: loans.fine is declared numeric(6,2) CHECK (fine >= 0). You insert a loan with a fine of -2.50. What happens? Options: PostgreSQL rejects the row with an error; it stores 0.00 instead; it stores -2.50 with a warning; it stores 2.50. Answer: it rejects the row. The CHECK is false for -2.50, so the whole row is refused and nothing is stored.
 
 ### explore
 
-Type activity with answers. members.id, a whole number: integer. members.email, a string of any length: text. members.joined_on, a calendar day: date. loans.returned, yes or no: boolean. loans.fine, an exact amount of money with cents: numeric(6,2). The moment a book was checked out, a date with a time of day: timestamp.
+Typed CREATE TABLE activity. members.sql starts as CREATE TABLE members with the columns id, email, name and joined_on, each under a TODO and with no type. Give id a whole-number type, email a type for strings of any length, name a type for at most 80 characters and joined_on a type for a calendar day. A correct run prints CREATE TABLE.
 
 ### explore
 
-Constraint activity with answers. Each member has an id that identifies them: PRIMARY KEY. Every member must have an email: NOT NULL. No two members share an email: UNIQUE. A fine is never negative: CHECK (fine >= 0). A new loan counts as not returned unless the insert says otherwise: DEFAULT false. Each loan's member must exist: REFERENCES members (id).
+Typed constraints activity. loans.sql starts as CREATE TABLE loans with id integer, member_id integer, due_on date NOT NULL, returned boolean NOT NULL and fine numeric(6,2) NOT NULL DEFAULT 0, with a TODO above id, member_id, returned and fine. Make id identify each loan, require a member who exists, make returned false unless stated, and keep fine from going below zero. The practice editor then tries test rows against your table.
 
 ### explore
 
-Insert activity against the finished tables (member 1, ana@example.com, already exists). INSERT INTO members (id, email, name) VALUES (2, 'ana@example.com', 'Ben'); is rejected: ERROR: duplicate key value violates unique constraint "members_email_key", DETAIL: Key (email)=(ana@example.com) already exists. INSERT INTO members (id, name) VALUES (3, 'Chen'); is rejected: ERROR: null value in column "email" of relation "members" violates not-null constraint. INSERT INTO loans (id, member_id, due_on, fine) VALUES (101, 1, '2026-11-01', -2.50); is rejected: ERROR: new row for relation "loans" violates check constraint "loans_fine_check". INSERT INTO loans (id, member_id, due_on) VALUES (102, 7, '2026-11-01'); is rejected: ERROR: insert or update on table "loans" violates foreign key constraint "loans_member_id_fkey", DETAIL: Key (member_id)=(7) is not present in table "members". INSERT INTO loans (id, member_id, due_on) VALUES (103, 1, 'soon'); is rejected by the date type: ERROR: invalid input syntax for type date: "soon". INSERT INTO loans (id, member_id, due_on) VALUES (100, 1, '2026-11-01'); is accepted, and the defaults fill in returned false and fine 0.00.
+Statement activity on members (member 1 is Ana, ana@example.com) and loans (empty). INSERT INTO members (id, email, name) VALUES (2, 'ana@example.com', 'Ben'); is refused by members_email_key, the UNIQUE rule. INSERT INTO members (id, name) VALUES (3, 'Chen'); is refused because email is NOT NULL. INSERT INTO loans (id, member_id, due_on, fine) VALUES (101, 1, '2026-11-01', -2.50); is refused by loans_fine_check. INSERT INTO loans (id, member_id, due_on) VALUES (102, 7, '2026-11-01'); is refused by loans_member_id_fkey. INSERT INTO loans (id, member_id, due_on) VALUES (103, 1, 'soon'); is refused by the date type. INSERT INTO loans (id, member_id, due_on) VALUES (100, 1, '2026-11-01'); is stored, with returned false and fine 0.00 from their defaults.
 
-### mcq
+### explore
 
-Apply question: member 1 has ana@example.com; members has id integer PRIMARY KEY, email text NOT NULL UNIQUE, name varchar(80) NOT NULL, joined_on date NOT NULL DEFAULT CURRENT_DATE. Which insert is rejected? (2, 'ben@example.com', 'Ben') is accepted. (3, 'ana@example.com', 'Chen') is rejected (answer): the UNIQUE rule on email. (4, 'dee@example.com', 'Dee', '2026-01-15') is accepted with joined_on given. (5, 'eve@example.com', 'Eve') is accepted: joined_on takes its default, today's date. Second try: duplicate key value violates unique constraint "members_email_key" comes from the UNIQUE constraint on email.
+Typed CREATE TABLE activity. parcels.sql starts as CREATE TABLE parcels with five TODO comments and an empty line under each. Under them, write the columns id, depot_id, tracking, weight_kg and delivered with the types and constraints the design in the reading column asks for. The practice editor then tries test parcels against your table: a missing depot, an unknown depot, a long, empty or shared tracking code, a zero or negative weight, and a parcel that leaves delivered out.

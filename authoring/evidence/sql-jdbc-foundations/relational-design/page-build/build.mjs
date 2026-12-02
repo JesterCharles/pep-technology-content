@@ -41,6 +41,7 @@ const css = await read("shell.css");
 const controller = await read("controller.js");
 const engine = await read("engine.js");
 const sqlchk = await read("sqlchk.js");
+const ddl = await read("ddl.js");
 const hlCss = lf(await readFile(path.join(root, "components/code-highlight/component.css"), "utf8")).trimEnd();
 const hlJs = lf(await readFile(path.join(root, "components/code-highlight/component.js"), "utf8")).trimEnd();
 const moduleJson = await json(`authoring/catalog/${course}/${moduleId}/module.json`);
@@ -48,7 +49,8 @@ const moduleJson = await json(`authoring/catalog/${course}/${moduleId}/module.js
 const LIMITS = `<details class="le-limits" data-section-skip><summary>What this practice editor can and cannot do</summary><ul><li>Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. It enforces their primary keys, foreign keys and NOT NULL columns with PostgreSQL's own error wording.</li><li>Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.</li><li>ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.</li><li>Anything else is marked <em>Not in this practice editor</em>. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands, transactions and CREATE TABLE are not available here.</li><li>Run is deterministic and bounded: no network, no files and no real database.</li></ul></details>`;
 
 const attrs = (s) => Object.fromEntries([...s.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
-function editor({ n, file, alt, task, expect }, starter) {
+const LIMITS_DDL = `<details class="le-limits" data-section-skip><summary>What this practice editor can and cannot do</summary><ul><li>Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.</li><li>Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.</li><li>Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.</li><li>Anything else is marked <em>Not in this practice editor</em>. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.</li><li>Run is deterministic and bounded: no network, no files and no real database.</li></ul></details>`;
+function editor({ n, file, alt, task, expect, limits }, starter) {
   if (!n || !file || !alt || !task || !expect) throw new Error("pep:editor needs n, file, alt, task and expect");
   const id = `ed${n}`;
   return `<div class="pep-js-only">
@@ -61,7 +63,7 @@ function editor({ n, file, alt, task, expect }, starter) {
       <div class="le-problems" role="tabpanel" id="${id}-p" aria-labelledby="${id}-tab-p" tabindex="0"><ul><li class="p-none">Loading the editor...</li></ul></div>
       <div class="le-output" role="tabpanel" id="${id}-o" aria-labelledby="${id}-tab-o" tabindex="0" hidden><pre>Loading the editor...</pre></div>
       <div class="le-status"><span class="le-pos">Ln 1, Col 1</span><span class="le-count"></span><span>Spaces: 4</span><span>SQL practice editor</span><span class="le-escnote">Tab now leaves the editor</span><span class="le-live" aria-live="polite"></span></div>
-      ${LIMITS}
+      ${limits === "ddl" ? LIMITS_DDL : LIMITS}
       </fieldset>
       </div>
       <noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. ${task}</p><pre class="code">${escText(starter.trimEnd())}
@@ -125,7 +127,7 @@ ${css}${hasSql ? `/* pep:component code-highlight@1 css */\n${hlCss}\n/* /pep:co
 </head>
 `;
   const scripts = `<script>
-${hasSql ? engine : ""}${data.trimEnd()}
+${hasSql ? engine : ""}${box.TOPIC.ddl ? ddl : ""}${data.trimEnd()}
 ${hasSql ? sqlchk : ""}${controller}</script>
 ${hasSql ? `<script>\n/* pep:component code-highlight@1 js */\n${hlJs}\n/* /pep:component code-highlight js */\n</script>\n` : ""}`;
   const html = `${head}${body.trimEnd()}\n${scripts}</body>\n</html>\n`;

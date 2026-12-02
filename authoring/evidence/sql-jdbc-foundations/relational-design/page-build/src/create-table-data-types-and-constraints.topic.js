@@ -1,0 +1,111 @@
+/* Page data for the DDL practice editor: tables as LESSON_EDITOR_DDL keeps them. */
+function DDL_T(name,cols,pk,rows){return {name:name,cols:cols.map(function(c){return {name:c[0],type:c[1],notnull:!!c[2]};}),pk:pk?{name:name+'_pkey',cols:pk}:null,uniques:[],checks:[],fks:[],rows:rows||[],seq:{}};}
+var DDL_INT={base:'int4',label:'integer'},DDL_TEXT={base:'text',label:'text'},DDL_DATE={base:'date',label:'date'};
+var SQL_TABLES={tables:[]};
+var MEMBERS_TABLES={tables:[(function(){var t=DDL_T('members',[['id',DDL_INT,1],['email',DDL_TEXT,1],['name',{base:'varchar',label:'character varying(80)',len:80},1],['joined_on',DDL_DATE,1]],['id'],[[1,'ana@example.com','Ana','2026-09-01']]);t.uniques=[{name:'members_email_key',cols:['email']}];return t;})()]};
+var DEPOTS_TABLES={tables:[DDL_T('depots',[['id',DDL_INT,1],['city',DDL_TEXT,1]],['id'],[[1,'Leeds'],[2,'York']])]};
+var TOPIC=(function(){
+var INTS=['int2','int4','int8'];
+function today(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function created(rep,name){return (rep.outcomes||[]).some(function(o){return o.type==='create'&&o.table===name&&!o.error;});}
+function createErr(rep,name){return (rep.outcomes||[]).filter(function(o){return o.type==='create'&&o.table===name&&o.error;})[0];}
+function col(d,n){return d?d.cols.filter(function(c){return c.name===n;})[0]:null;}
+var D=function(){return LESSON_EDITOR_DDL;};
+function base(row,over){var r={};Object.keys(row).forEach(function(k){r[k]=row[k];});Object.keys(over||{}).forEach(function(k){if(over[k]===undefined){delete r[k];}else{r[k]=over[k];}});return r;}
+/* Library runner (activity 4): outputs recorded from a real PostgreSQL 18 server (simulator-transcripts.md). */
+function hasL(t,id){return t.loans.some(function(r){return r[0]===id;});}
+function dupL(id){return {ok:false,out:[['e','ERROR:  duplicate key value violates unique constraint "loans_pkey"'],['e','DETAIL:  Key (id)=('+id+') already exists.']],note:'Loan '+id+' already exists, so the primary key refuses a second one.'};}
+function libTables(t,esc){
+  function tbl(name,head,rows){return '<table class="dtab"><caption>'+name+'</caption><tr>'+head.map(function(h){return '<th scope="col">'+esc(h)+'</th>';}).join('')+'</tr>'+(rows.length?rows.map(function(r){return '<tr'+(r[0]===t.fresh?' class="new"':'')+'>'+r.map(function(x){return '<td>'+esc(x)+'</td>';}).join('')+'</tr>';}).join(''):'<tr><td colspan="'+head.length+'">(no rows)</td></tr>')+'</table>';}
+  return tbl('members',['id','email','name','joined_on'],t.members)+tbl('loans',['id','member_id','due_on','returned','fine'],t.loans);}
+return {
+ddl:true,
+predict:{correct:'a',why:{
+  a:'<code>CHECK (fine &gt;= 0)</code> is false for -2.50, so PostgreSQL refuses the whole row and stores nothing.',
+  b:'PostgreSQL never changes your value to make a rule pass; it refuses the row.',
+  c:'Breaking a constraint is an error, not a warning, so nothing is stored.',
+  d:'PostgreSQL does not drop the minus sign; the value is checked exactly as given.'}},
+tasks:{
+ 4:{prompt:'library=>',
+  init:function(){return {members:[[1,'ana@example.com','Ana','2026-09-01']],loans:[],seen:{},fresh:null};},
+  render:libTables,
+  stmts:{
+   uq:{sql:"INSERT INTO members (id, email, name) VALUES (2, 'ana@example.com', 'Ben');",run:function(t){t.seen.uq=1;return {ok:false,out:[['e','ERROR:  duplicate key value violates unique constraint "members_email_key"'],['e','DETAIL:  Key (email)=(ana@example.com) already exists.']],note:'<code>members_email_key</code> is the UNIQUE rule on <code>email</code>: Ana already has that address.'};}},
+   nn:{sql:"INSERT INTO members (id, name) VALUES (3, 'Chen');",run:function(t){t.seen.nn=1;return {ok:false,out:[['e','ERROR:  null value in column "email" of relation "members" violates not-null constraint'],['e','DETAIL:  Failing row contains (3, null, Chen, '+today()+').']],note:'<code>email</code> was left out and has no default, so it would be null, and NOT NULL refuses that. <code>joined_on</code> got its default, today.'};}},
+   ck:{sql:"INSERT INTO loans (id, member_id, due_on, fine) VALUES (101, 1, '2026-11-01', -2.50);",run:function(t){if(hasL(t,101)){return dupL(101);}t.seen.ck=1;return {ok:false,out:[['e','ERROR:  new row for relation "loans" violates check constraint "loans_fine_check"'],['e','DETAIL:  Failing row contains (101, 1, 2026-11-01, f, -2.50).']],note:'<code>loans_fine_check</code> is <code>CHECK (fine &gt;= 0)</code>, and -2.50 makes it false.'};}},
+   fk:{sql:"INSERT INTO loans (id, member_id, due_on) VALUES (102, 7, '2026-11-01');",run:function(t){if(hasL(t,102)){return dupL(102);}t.seen.fk=1;return {ok:false,out:[['e','ERROR:  insert or update on table "loans" violates foreign key constraint "loans_member_id_fkey"'],['e','DETAIL:  Key (member_id)=(7) is not present in table "members".']],note:'<code>loans_member_id_fkey</code> is the foreign key: there is no member 7.'};}},
+   ty:{sql:"INSERT INTO loans (id, member_id, due_on) VALUES (103, 1, 'soon');",run:function(t){return {ok:false,out:[['e','ERROR:  invalid input syntax for type date: "soon"'],['e',"LINE 1: ... INTO loans (id, member_id, due_on) VALUES (103, 1, 'soon');"],['e','                                                               ^']],note:'No constraint was needed here: the <code>date</code> type itself cannot hold “soon”.'};}},
+   ok:{sql:"INSERT INTO loans (id, member_id, due_on) VALUES (100, 1, '2026-11-01');",run:function(t){if(hasL(t,100)){return dupL(100);}t.loans.push([100,1,'2026-11-01','f','0.00']);t.fresh=100;return {ok:true,out:[['o','INSERT 0 1']],note:'<code>returned</code> and <code>fine</code> were left out, so their defaults filled in: false (shown f) and 0.00.'};}}},
+  goals:function(t){return {uq:!!t.seen.uq,nn:!!t.seen.nn,ck:!!t.seen.ck,fk:!!t.seen.fk,ok:t.loans.some(function(r){return r[0]===100;})};}}},
+sql:{
+ 2:{file:'members.sql',goals:['id','email','name','joined'],explain:false,tables:SQL_TABLES,
+  starter:'CREATE TABLE members (\n    -- TODO: a type for a whole-number id\n    id,\n    -- TODO: a type for an email of any length\n    email,\n    -- TODO: a type for a name of at most 80 characters\n    name,\n    -- TODO: a type for the day the member joined\n    joined_on\n);\n',
+  fallback:'Give each column of members a type: a whole-number id, an email of any length, a name of at most 80 characters and the day the member joined.',
+  check:function(rep){var done={},notes=[],ce=createErr(rep,'members');
+    if(!created(rep,'members')){notes.push(ce?'The CREATE TABLE on line '+ce.line+' was refused, so there is no table yet. Fix what the ERROR names, then run again.':'Keep the CREATE TABLE members statement and give each column a type.');return {done:done,notes:notes};}
+    var d=D().describe(rep.db,'members'),c;
+    c=col(d,'id');if(c&&INTS.indexOf(c.base)>=0){done.id=true;}else if(c){notes.push('<code>id</code> is '+c.label+'. Ids are whole numbers, so use <code>integer</code>.');}
+    c=col(d,'email');if(c&&(c.base==='text'||(c.base==='varchar'&&!c.len))){done.email=true;}else if(c&&c.len){notes.push('<code>email</code> is '+c.label+', which caps it at '+c.len+' characters. For a string of any length, use <code>text</code>.');}else if(c){notes.push('<code>email</code> is '+c.label+'. An email is a string, so use <code>text</code>.');}
+    c=col(d,'name');if(c&&c.base==='varchar'&&c.len===80){done.name=true;}else if(c&&c.base==='varchar'){notes.push('<code>name</code> is '+c.label+'. “At most 80 characters” is <code>varchar(80)</code>.');}else if(c&&c.base==='text'){notes.push('<code>name</code> is text, which has no limit. To cap it at 80 characters, use <code>varchar(80)</code>.');}else if(c){notes.push('<code>name</code> is '+c.label+'. A name is a string of at most 80 characters: <code>varchar(80)</code>.');}
+    c=col(d,'joined_on');if(c&&c.base==='date'){done.joined=true;}else if(c&&c.base==='timestamp'){notes.push('<code>joined_on</code> is a timestamp, which also stores a time of day. The day alone is a <code>date</code>.');}else if(c){notes.push('<code>joined_on</code> is '+c.label+'. A calendar day is a <code>date</code>.');}
+    return {done:done,notes:notes,near:Object.keys(done).length===3};}},
+ 3:{file:'loans.sql',goals:['pk','member','returned','fine'],explain:false,tables:MEMBERS_TABLES,
+  starter:'CREATE TABLE loans (\n    -- TODO: make id identify each loan\n    id        integer,\n    -- TODO: require a member who exists\n    member_id integer,\n    due_on    date NOT NULL,\n    -- TODO: count a loan as not returned unless the insert says otherwise\n    returned  boolean NOT NULL,\n    -- TODO: never let the fine go below zero\n    fine      numeric(6,2) NOT NULL DEFAULT 0\n);\n',
+  fallback:'Add the rules to loans: id identifies each loan, member_id must name a member who exists, returned is false unless stated, and fine is never below zero.',
+  check:function(rep){var done={},notes=[],ce=createErr(rep,'loans');
+    if(!created(rep,'loans')){notes.push(ce?'The CREATE TABLE on line '+ce.line+' was refused, so there is no table yet. Fix what the ERROR names, then run again.':'Keep the CREATE TABLE loans statement and add the rules to its columns.');return {done:done,notes:notes};}
+    var d=D().describe(rep.db,'loans'),row={id:'500',member_id:'1',due_on:"'2026-11-01'",returned:'false',fine:'1.00'},P=function(rows,before){return D().probe(rep.db,'loans',rows,before);};
+    if(d.pk&&d.pk.length===1&&d.pk[0]==='id'){done.pk=true;}else if(d.pk){notes.push('The primary key is ('+d.pk.join(', ')+'). Only <code>id</code> identifies a loan.');}
+    else if(d.uniques.some(function(u){return u.length===1&&u[0]==='id';})){notes.push('<code>id</code> is UNIQUE, which still allows an empty id. A row\'s identity is its <code>PRIMARY KEY</code>: unique and never null.');}
+    else{notes.push('Nothing makes <code>id</code> identify a loan yet: two loans could share an id, or have none.');}
+    var m=P([base(row,{member_id:'7'}),base(row,{member_id:'NULL'}),base(row,{})]);
+    if(!m[0].ok&&!m[1].ok&&m[2].ok){done.member=true;}
+    else if(m[0].ok){notes.push('A test loan for member 7 was stored, but there is no member 7. <code>REFERENCES members (id)</code> makes each <code>member_id</code> name a real member.');}
+    else if(m[1].ok){notes.push('A test loan with no member was stored. A foreign key does not check an empty value, so the column also needs <code>NOT NULL</code>.');}
+    else if(!m[2].ok){notes.push('A test loan for member 1, who exists, was refused: '+m[2].error+'.');}
+    var r=P([base(row,{returned:undefined})]);if(r[0].ok&&r[0].stored.returned==='f'){done.returned=true;}
+    else if(r[0].ok){notes.push('A test loan that left <code>returned</code> out was stored with '+(r[0].stored.returned===null?'nothing':r[0].stored.returned)+'. A <code>DEFAULT false</code> fills it in.');}
+    else if(/returned/.test(r[0].error)){notes.push('A test loan that left <code>returned</code> out was refused, because nothing fills it in: '+r[0].error+'. A <code>DEFAULT</code> supplies the value when the insert says nothing.');}
+    var f=P([base(row,{fine:'-2.50'}),base(row,{fine:'0'}),base(row,{fine:'2.50'})]);
+    if(!f[0].ok&&f[1].ok&&f[2].ok){done.fine=true;}
+    else if(f[0].ok){notes.push('A test loan with a fine of -2.50 was stored. A <code>CHECK</code> on <code>fine</code> can refuse values below zero.');}
+    else if(!f[1].ok){notes.push('A test loan with a fine of exactly 0 was refused. “Never below zero” still allows 0: use <code>&gt;=</code>, not <code>&gt;</code>.');}
+    return {done:done,notes:notes,near:Object.keys(done).length===3};}},
+ 5:{file:'parcels.sql',goals:['id','depot','tracking','weight','delivered'],explain:false,tables:DEPOTS_TABLES,
+  starter:'CREATE TABLE parcels (\n    -- TODO: an id that identifies each parcel\n\n    -- TODO: the depot it is at, which must exist\n\n    -- TODO: a tracking code of at most 12 characters,\n    --       always given, never shared by two parcels\n\n    -- TODO: an exact weight in kilograms, more than zero\n\n    -- TODO: whether it was delivered, false unless stated\n\n);\n',
+  fallback:'Create parcels with an identifying id, a depot_id that must name a depot, a tracking code of at most 12 characters that is always given and unique, an exact weight_kg above zero, and delivered, false unless stated.',
+  check:function(rep){var done={},notes=[],ce=createErr(rep,'parcels');
+    if(!created(rep,'parcels')){notes.push(ce?'The CREATE TABLE on line '+ce.line+' was refused, so there is no table yet. Fix what the ERROR names, then run again.':'Create the table <code>parcels</code>, with one column under each TODO.');return {done:done,notes:notes};}
+    var d=D().describe(rep.db,'parcels'),need=['id','depot_id','tracking','weight_kg','delivered'],miss=need.filter(function(n){return !col(d,n);});
+    if(miss.length){notes.push('The table has no column named '+miss.map(function(n){return '<code>'+n+'</code>';}).join(', ')+'. Use the column names from the reading column.');}
+    var row={id:'7',depot_id:'1',tracking:"'TRK000000007'",weight_kg:'2.5',delivered:'false'},P=function(rows,before){return D().probe(rep.db,'parcels',rows,before);};
+    var c=col(d,'id');
+    if(c&&INTS.indexOf(c.base)>=0&&d.pk&&d.pk.length===1&&d.pk[0]==='id'){done.id=true;}
+    else if(c&&INTS.indexOf(c.base)<0){notes.push('<code>id</code> is '+c.label+'. An id is a whole number: <code>integer</code>.');}
+    else if(c){notes.push('Nothing makes <code>id</code> identify a parcel: it needs <code>PRIMARY KEY</code>.');}
+    if(col(d,'depot_id')){var dp=P([base(row,{depot_id:'9'}),base(row,{depot_id:'NULL'}),base(row,{depot_id:'2'})]);
+      if(!dp[0].ok&&!dp[1].ok&&dp[2].ok){done.depot=true;}
+      else if(dp[0].ok){notes.push('A test parcel at depot 9 was stored, but there is no depot 9. <code>REFERENCES depots (id)</code> makes each <code>depot_id</code> name a real depot.');}
+      else if(dp[1].ok){notes.push('A test parcel with no depot was stored. A foreign key does not check an empty value, so <code>depot_id</code> also needs <code>NOT NULL</code>.');}
+      else if(!dp[2].ok){notes.push('A test parcel at depot 2, which exists, was refused: '+dp[2].error+'.');}}
+    if(col(d,'tracking')){var tr=P([base(row,{tracking:"'TRK0000000071'"}),base(row,{tracking:'NULL'}),base(row,{tracking:"'TRK000000007'"}),base(row,{})],[base(row,{id:'8',tracking:"'TRK000000007'"})]);
+      var ok12=P([base(row,{})])[0].ok;
+      if(!tr[0].ok&&!tr[1].ok&&!tr[2].ok&&ok12){done.tracking=true;}
+      else if(!ok12){notes.push('A test parcel with a 12-character tracking code was refused: '+P([base(row,{})])[0].error+'. “At most 12” allows exactly 12.');}
+      else if(tr[0].ok){notes.push('A test parcel with a 13-character tracking code was stored. <code>varchar(12)</code> caps it at 12 characters.');}
+      else if(tr[1].ok){notes.push('A test parcel with no tracking code was stored. “Always given” is <code>NOT NULL</code>.');}
+      else if(tr[2].ok){notes.push('Two test parcels with the same tracking code were both stored. “Never shared” is <code>UNIQUE</code>.');}}
+    if(col(d,'weight_kg')){var w=col(d,'weight_kg'),wt=P([base(row,{weight_kg:'0'}),base(row,{weight_kg:'-1'}),base(row,{weight_kg:'0.25'}),base(row,{weight_kg:'NULL'})]);
+      if(w.base==='float4'||w.base==='float8'){notes.push('<code>weight_kg</code> is '+w.label+', which stores an approximation. For an exact weight, use <code>numeric</code>, such as <code>numeric(6,2)</code>.');}
+      else if(w.base!=='numeric'){notes.push('<code>weight_kg</code> is '+w.label+'. A weight with decimals stored exactly is <code>numeric</code>.');}
+      else if(!wt[2].ok){notes.push('A test parcel weighing 0.25 kg was refused: '+wt[2].error+'.');}
+      else if(wt[0].ok){notes.push('A test parcel weighing 0 kg was stored. “More than zero” needs a <code>CHECK</code> with <code>&gt;</code>; <code>&gt;=</code> still allows 0.');}
+      else if(wt[1].ok){notes.push('A test parcel weighing -1 kg was stored. A <code>CHECK</code> on <code>weight_kg</code> can refuse it.');}
+      else{done.weight=true;}}
+    if(col(d,'delivered')){var dv=col(d,'delivered'),dl=P([base(row,{delivered:undefined})]);
+      if(dv.base!=='bool'){notes.push('<code>delivered</code> is '+dv.label+'. Yes or no is <code>boolean</code>.');}
+      else if(dl[0].ok&&dl[0].stored.delivered==='f'){done.delivered=true;}
+      else if(dl[0].ok){notes.push('A test parcel that left <code>delivered</code> out was stored with nothing in it. <code>DEFAULT false</code> fills it in.');}
+      else if(/delivered/.test(dl[0].error)){notes.push('A test parcel that left <code>delivered</code> out was refused, because nothing fills it in. A <code>DEFAULT</code> supplies the value.');}}
+    return {done:done,notes:notes,near:Object.keys(done).length===4};}}}
+};})();
