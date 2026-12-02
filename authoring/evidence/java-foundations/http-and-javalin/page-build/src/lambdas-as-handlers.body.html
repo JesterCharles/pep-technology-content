@@ -1,0 +1,233 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Lambdas as handlers: shorthand for functional interfaces</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Rewrite an anonymous class handler as a lambda</li>
+        <li>Explain that a lambda implements the single abstract method of a functional interface</li>
+        <li>Replace a simple lambda with a method reference</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why Javalin handlers are often lambdas</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">From anonymous class to lambda</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">What a lambda can implement</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Method references</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why Javalin handlers are often lambdas</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every Javalin route needs a handler, the code that answers its requests. You can write one as an anonymous class, but most Javalin code writes it as a lambda, so you will read and write both. A lambda works because Javalin's <code>Handler</code> is an interface with exactly one abstract method, <code>handle(Context ctx)</code>: the lambda supplies only that method's parameter and body. Here you rewrite anonymous handlers as lambdas, sort out which types a lambda can implement, and shorten simple lambdas into method references.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: A registers GET /ping with an anonymous class that implements Handler and answers pong; B registers it with the lambda ctx -&gt; ctx.result(&quot;pong&quot;). What is true about A and B? Options: both compile, and both answer pong; B does not compile, because Handler is an interface; B compiles, but Javalin cannot call it, because it has no handle method; only A works, because @Override is required. Answer: both compile, and both answer pong. The lambda supplies the body of Handler's one abstract method, handle; a lambda may implement an interface with one abstract method, and @Override is an optional check.">
+          <legend class="pep-task-lead" id="guess-q">Two ways to register <code>GET /ping</code>. What is true about A and B?</legend>
+          <pre class="ex pep-guess__code"><code>// A: an anonymous class
+config.routes.get("/ping",
+    new Handler() {
+        @Override
+        public void handle(Context ctx) {
+            ctx.result("pong");
+        }
+    });
+// B: a lambda
+config.routes.get("/ping",
+    ctx -&gt; ctx.result("pong"));</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="same"><span class="ot">Both compile, and both answer <code>pong</code>.</span></label><label class="opt"><input type="radio" name="predict" value="iface"><span class="ot">B does not compile, because <code>Handler</code> is an interface.</span></label><label class="opt"><input type="radio" name="predict" value="nohandle"><span class="ot">B compiles, but Javalin cannot call it, because it has no <code>handle</code> method.</span></label><label class="opt"><input type="radio" name="predict" value="override"><span class="ot">Only A works, because <code>@Override</code> is required.</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">From anonymous class to lambda</h2>
+      <div data-pep-teaching>
+        <p><code>Handler</code> is a contract with exactly one empty slot, <code>handle(Context ctx)</code>. An anonymous class fills the slot with a lot of ceremony; a lambda fills the same slot with only the parameter and the body.</p>
+        <p>To rewrite an anonymous class as a lambda, keep only the parameter name and the body of the one method. The compiler already knows the rest from the interface: <code>new Handler()</code>, <code>@Override</code>, <code>public void handle</code> and the parameter's type.</p>
+        <pre class="ex"><code>// anonymous class:
+// new Runnable() { public void run() { tick(); } }
+Runnable r = () -&gt; tick();  // no parameters: ()
+Comparator&lt;String&gt; c =
+    (a, b) -&gt; a.length() - b.length();
+Consumer&lt;String&gt; p =
+    s -&gt; { log(s); save(s); };  // several: { }</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-2" data-pep-answer-sensitive="java" data-pep-answer-targets="addGreetingRoutes" data-pep-answer-starter="addGreetingRoutes">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">In <code>HelloApp.java</code>, rewrite both anonymous <code>Handler</code> classes as lambdas, keeping their responses.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="hello"><span>The <code>GET /hello</code> handler is a lambda and still answers <code>200</code> with <code>Hello, Javalin</code></span><span class="st"></span></li><li data-goal="bye"><span>The <code>GET /bye</code> handler is a lambda and still answers <code>200</code> with <code>Bye, Javalin</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the second argument of each <code>config.routes.get</code> call, from <code>new Handler()</code> to its closing <code>}</code>.</span> <span data-pep-hint-step>Find the two parts a lambda keeps: the parameter name of <code>handle</code>, and the single statement inside it.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The same second argument, after you delete the class lines.</span> <span data-pep-hint-step>Join the parameter name and the statement with an arrow. With one statement, drop its semicolon and braces; the route call still needs its own closing <code>);</code>.</span></div></details></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice editor for a Javalin 7 app. Starter, HelloApp.java: an addGreetingRoutes(JavalinConfig config) method, called inside Javalin.create, that registers GET /hello and GET /bye, each with an anonymous Handler class whose handle method calls ctx.result with Hello, Javalin or Bye, Javalin, and a TODO above each route to make its handler a lambda. Send requests runs the method on a practice Javalin server and sends GET /hello and GET /bye. Success: both handlers are lambdas, and the requests still answer 200 with Hello, Javalin and Bye, Javalin.">
+          <legend class="vh">Rewrite the handlers in HelloApp.java</legend>
+          {{EDITOR:2:HelloApp.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Task:</strong> inside the <code>addGreetingRoutes</code> method, rewrite each of the two anonymous <code>Handler</code> classes as a lambda, keeping the same responses.</p><p><strong>Starter, HelloApp.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> <code>GET /hello</code> still answers <code>200</code> with <code>Hello, Javalin</code>, <code>GET /bye</code> with <code>Bye, Javalin</code>, and the words <code>new Handler()</code> are gone.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">What a lambda can implement</h2>
+      <div data-pep-teaching>
+        <p>A lambda can only stand where Java expects a <strong>functional interface</strong>: an interface with exactly <strong>one abstract method</strong>. The lambda <em>is</em> that method's implementation; its parameters match the method's parameters and its body becomes the method's body.</p>
+        <p>Default and static methods do not count, because they already have bodies. Neither does an abstract method that matches a public method of <code>Object</code>, such as <code>equals</code>, because every object already has one. <code>@FunctionalInterface</code> is an optional annotation that makes the compiler check the rule. Javalin's <code>Handler</code> (one method, <code>handle(Context)</code>) and <code>ExceptionHandler</code> (one method, <code>handle(exception, ctx)</code>) are functional interfaces, which is why you register lambdas.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">For each type, choose whether a lambda can implement it, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All five types are sorted correctly</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at one type at a time.</span> <span data-pep-hint-step>Check that it is an interface, then count only the methods with no body that are not also methods every <code>Object</code> has. A lambda target ends with a count of exactly one.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <div class="pep-sorts" role="group" aria-labelledby="task-3-lead" data-interaction="explore" data-static-alt="Five types to sort into A lambda can implement it or Not a lambda target: interface Handler with one method handle(Context ctx); interface Shape with area() and perimeter(); interface Greeter with greet(String name) and a default method hello(); abstract class Task with one abstract method run(); interface Checker with test(String s) and equals(Object o).">
+          <fieldset class="pep-sort"><legend>Type 1</legend><pre class="ex"><code>interface Handler {
+    void handle(Context ctx);
+}</code></pre><div class="opts"><label class="opt"><input type="radio" name="fi1" value="yes"><span class="ot">A lambda can implement it</span></label><label class="opt"><input type="radio" name="fi1" value="no"><span class="ot">Not a lambda target</span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Type 2</legend><pre class="ex"><code>interface Shape {
+    double area();
+    double perimeter();
+}</code></pre><div class="opts"><label class="opt"><input type="radio" name="fi2" value="yes"><span class="ot">A lambda can implement it</span></label><label class="opt"><input type="radio" name="fi2" value="no"><span class="ot">Not a lambda target</span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Type 3</legend><pre class="ex"><code>interface Greeter {
+    String greet(String name);
+    default String hello() {
+        return greet("you");
+    }
+}</code></pre><div class="opts"><label class="opt"><input type="radio" name="fi3" value="yes"><span class="ot">A lambda can implement it</span></label><label class="opt"><input type="radio" name="fi3" value="no"><span class="ot">Not a lambda target</span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Type 4</legend><pre class="ex"><code>abstract class Task {
+    abstract void run();
+}</code></pre><div class="opts"><label class="opt"><input type="radio" name="fi4" value="yes"><span class="ot">A lambda can implement it</span></label><label class="opt"><input type="radio" name="fi4" value="no"><span class="ot">Not a lambda target</span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Type 5</legend><pre class="ex"><code>interface Checker {
+    boolean test(String s);
+    boolean equals(Object o);
+}</code></pre><div class="opts"><label class="opt"><input type="radio" name="fi5" value="yes"><span class="ot">A lambda can implement it</span></label><label class="opt"><input type="radio" name="fi5" value="no"><span class="ot">Not a lambda target</span></label></div></fieldset>
+          <div class="pep-sort__actions"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Reading version.</strong> A lambda can implement <code>Handler</code> (one abstract method), <code>Greeter</code> (the default method has a body) and <code>Checker</code> (<code>equals(Object)</code> is a public <code>Object</code> method, so only <code>test</code> counts). <code>Shape</code> has two abstract methods, and <code>Task</code> is a class, so neither is a lambda target.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Method references</h2>
+      <div data-pep-teaching>
+        <p>When a lambda does nothing but call one existing method with its own parameters, you can write a <strong>method reference</strong> instead: the class (or object), <code>::</code>, and the method name, with no parentheses and no arguments. It refers to the method without calling it; Javalin calls it later, once per request.</p>
+        <pre class="ex"><code>Consumer&lt;String&gt; p =
+    s -&gt; Logbook.write(s);
+Consumer&lt;String&gt; q =
+    Logbook::write;  // same behaviour</code></pre>
+        <p>A method reference passes along every parameter of the functional interface's method, in the same order. An exception handler lambda has two parameters because <code>ExceptionHandler</code>'s one abstract method takes two, the exception and the Context; a method that takes those two in that order fits it as a method reference too.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A market stall has a sign for refunds. One stall copies the whole refund procedure onto the sign, step by step. Another sign just says "Ask Sam about refunds", because Sam already knows the procedure. Both get the customer the same refund; the second sign is shorter and stays right if Sam's procedure changes.</p>
+          <p data-pep-anecdote-map>Pointing to Sam is a method reference; copying the steps onto the sign is writing the work inline.</p>
+        </div>
+      </details>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Write the handler inline as a lambda, or point to a named method with a method reference?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A method reference fits when the work already lives in a named method, such as a controller's <code>listBooks</code>; the route table then reads like a list of actions. A lambda suits one or two lines that belong only to this route.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The handler keeps its own state or needs several helper methods: write a named class that implements <code>Handler</code>.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A functional interface has exactly one abstract method; default methods, static methods and public <code>Object</code> methods such as <code>equals</code> do not count.</li>
+        <li>A lambda implements that one method: its parameters are the method's parameters and its body is the method's body.</li>
+        <li>Anonymous class to lambda: keep the parameter names and the body.</li>
+        <li>A lambda that only calls one existing method with its own parameters can become a method reference, <code>ClassName::method</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-4" data-pep-answer-sensitive="java" data-pep-answer-targets="addBookRoutes" data-pep-answer-starter="addBookRoutes">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">In <code>BookRoutes.java</code>, replace each lambda with a method reference to the same <code>BookController</code> method.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="list"><span><code>GET /books</code> uses a method reference and still answers <code>200</code> with the list</span><span class="st"></span></li><li data-goal="get"><span><code>GET /books/2</code> uses a method reference and still answers <code>200</code> with Small Gods</span><span class="st"></span></li><li data-goal="del"><span><code>DELETE /books/1</code> uses a method reference and still answers <code>204 No Content</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the second argument of each route call, from <code>ctx</code> up to the closing parenthesis of the inner call.</span> <span data-pep-hint-step>Keep the class name and the method name; between them, the dot becomes <code>::</code>, and the lambda parameter, the arrow and the argument list all disappear.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor for a Javalin 7 app. Starter, BookRoutes.java: comments say BookController has static methods listBooks, getBook and deleteBook, each taking a Context, and the store holds 1 Good Omens and 2 Small Gods; an addBookRoutes(JavalinConfig config) method registers GET /books, GET /books/{id} and DELETE /books/{id}, each with a lambda that calls the matching BookController method with ctx, and a TODO above each route to make it a method reference. Send requests sends GET /books, GET /books/2 and DELETE /books/1. Success: every route uses a method reference, and the answers stay 200 with the list, 200 with Small Gods and 204 No Content.">
+          <legend class="vh">Rewrite the routes in BookRoutes.java</legend>
+          {{EDITOR:4:BookRoutes.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Task:</strong> inside the <code>addBookRoutes</code> method, replace each of the three lambdas with a method reference to the same <code>BookController</code> method.</p><p><strong>Starter, BookRoutes.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> <code>GET /books</code> and <code>GET /books/2</code> still answer <code>200</code> with the list and with Small Gods, <code>DELETE /books/1</code> answers <code>204 No Content</code>, and no route uses a lambda.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You rewrote anonymous handlers as lambdas, sorted out which types a lambda can implement, and replaced simple lambdas with method references.</p>
+        <p><strong>Next:</strong> take the topic quiz, then the project: repository, wiring and errors.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Lambda and method reference forms from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Form</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">No parameters</th><td><code>() -&gt; tick()</code></td></tr>
+        <tr><th scope="row">One parameter</th><td><code>ctx -&gt; ctx.result("Hi")</code></td></tr>
+        <tr><th scope="row">Two parameters</th><td><code>(e, ctx) -&gt; ctx.status(404)</code></td></tr>
+        <tr><th scope="row">Several statements</th><td><code>ctx -&gt; { ...; ...; }</code></td></tr>
+        <tr><th scope="row">Method reference</th><td><code>Logbook::write</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page simulate a Javalin 7 server: they run the routes, handlers and <code>ctx</code> calls shown on this page against simulated requests. They do not run Javalin itself.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25 and Javalin 7.2.3. The practice editors simulate Javalin; they do not run it.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

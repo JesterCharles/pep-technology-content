@@ -1,0 +1,243 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Routes and handlers in Javalin</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Trace which registered route and handler a request reaches, and select the Context call that reads a path parameter, a query parameter or a JSON body</li>
+        <li>Write and register a GET or POST handler that sets the status and returns JSON, and pass its public check in the required guided local run</li>
+        <li>Map an exception to a status code and JSON body with an exception handler, and pass its public check in the required guided local run</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">How a Javalin app answers requests</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find the route, read the request</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write and register a POST handler</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Map an exception to a response</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">How a Javalin app answers requests</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A Javalin app is a table of routes: each row is an HTTP method, a path pattern and a handler. When a request arrives, the first matching row runs, and its handler reads the request and answers through <code>ctx</code>, the Context. A wrong path pattern sends a request to the wrong handler or to a 404, and a wrong Context call reads the wrong value. Here you read values out of requests, write a POST handler that answers with JSON, and turn a thrown exception into a clean 404.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an app registers GET /books, answering All books, and GET /books/{id}, answering Book followed by ctx.pathParam(&quot;id&quot;). A browser sends GET /books/7?format=short. What is the response body? Options: All books; Book 7; Book {id}; Book 7?format=short. Answer: Book 7. /books/7 has two segments, so it matches /books/{id}, and pathParam(&quot;id&quot;) returns 7; the query is not part of the path.">
+          <legend class="pep-task-lead" id="guess-q">A browser sends <code>GET /books/7?format=short</code>. What is the response body?</legend>
+          <pre class="ex pep-guess__code"><code>var app = Javalin.create(config -&gt; {
+    config.routes.get("/books",
+        ctx -&gt; ctx.result("All books"));
+    config.routes.get("/books/{id}",
+        ctx -&gt; ctx.result("Book "
+            + ctx.pathParam("id")));
+}).start(7070);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="all"><span class="ot"><code>All books</code></span></label><label class="opt"><input type="radio" name="predict" value="book7"><span class="ot"><code>Book 7</code></span></label><label class="opt"><input type="radio" name="predict" value="brace"><span class="ot"><code>Book {id}</code></span></label><label class="opt"><input type="radio" name="predict" value="query"><span class="ot"><code>Book 7?format=short</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Find the route, read the request</h2>
+      <div data-pep-teaching>
+        <p>Think of the routes as a table, each row a method, a path pattern and a handler. A request runs the first matching row; its handler reads and answers through <code>ctx</code>, the Context.</p>
+        <p>Javalin 7 registers routes inside <code>Javalin.create(config -&gt; { ... })</code> with <code>config.routes.get</code>, <code>post</code>, <code>put</code> or <code>delete</code>. A <code>{name}</code> path segment matches one request segment.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Context calls that read a request, and what each gives</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">Gives</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ctx.pathParam("id")</code></th><td>The value of <code>{id}</code>, as a <code>String</code></td></tr>
+            <tr><th scope="row"><code>ctx.queryParam("sort")</code></th><td>The value after <code>sort=</code> in the query, or <code>null</code> if it is missing</td></tr>
+            <tr><th scope="row"><code>ctx.bodyAsClass(Book.class)</code></th><td>The JSON request body turned into a <code>Book</code> by Javalin's JSON mapper</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Each need names a route, a request and a wanted value. Choose the Context call that reads it, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All four needs have the right Context call</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the request inside each need.</span> <span data-pep-hint-step>Find where the wanted value sits in that request: in a path segment matched by <code>{...}</code>, after <code>?</code>, or in the body sent with the request.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <div class="pep-sorts" role="group" aria-labelledby="task-2-lead" data-interaction="explore" data-static-alt="Four needs, each answered with ctx.pathParam, ctx.queryParam or ctx.bodyAsClass(Book.class): route /books/{id}, request GET /books/7, the 7; route /books, request GET /books?sort=year, the year; route /books, request POST /books with a JSON book as its body, the new book; route /authors/{name}/books, request GET /authors/ana/books, the ana.">
+          <fieldset class="pep-sort"><legend>Need 1: route <code>/books/{id}</code>, request <code>GET /books/7</code>, the 7</legend><div class="opts"><label class="opt"><input type="radio" name="cc1" value="path"><span class="ot"><code>ctx.pathParam(...)</code></span></label><label class="opt"><input type="radio" name="cc1" value="query"><span class="ot"><code>ctx.queryParam(...)</code></span></label><label class="opt"><input type="radio" name="cc1" value="body"><span class="ot"><code>ctx.bodyAsClass(Book.class)</code></span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Need 2: route <code>/books</code>, request <code>GET /books?sort=year</code>, the year</legend><div class="opts"><label class="opt"><input type="radio" name="cc2" value="path"><span class="ot"><code>ctx.pathParam(...)</code></span></label><label class="opt"><input type="radio" name="cc2" value="query"><span class="ot"><code>ctx.queryParam(...)</code></span></label><label class="opt"><input type="radio" name="cc2" value="body"><span class="ot"><code>ctx.bodyAsClass(Book.class)</code></span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Need 3: route <code>/books</code>, request <code>POST /books</code> with a JSON book as its body, the new book</legend><div class="opts"><label class="opt"><input type="radio" name="cc3" value="path"><span class="ot"><code>ctx.pathParam(...)</code></span></label><label class="opt"><input type="radio" name="cc3" value="query"><span class="ot"><code>ctx.queryParam(...)</code></span></label><label class="opt"><input type="radio" name="cc3" value="body"><span class="ot"><code>ctx.bodyAsClass(Book.class)</code></span></label></div></fieldset>
+          <fieldset class="pep-sort"><legend>Need 4: route <code>/authors/{name}/books</code>, request <code>GET /authors/ana/books</code>, the ana</legend><div class="opts"><label class="opt"><input type="radio" name="cc4" value="path"><span class="ot"><code>ctx.pathParam(...)</code></span></label><label class="opt"><input type="radio" name="cc4" value="query"><span class="ot"><code>ctx.queryParam(...)</code></span></label><label class="opt"><input type="radio" name="cc4" value="body"><span class="ot"><code>ctx.bodyAsClass(Book.class)</code></span></label></div></fieldset>
+          <div class="pep-sort__actions"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Reading version.</strong> The 7 and the ana fill <code>{...}</code> segments, so <code>ctx.pathParam</code> reads them; the year comes after <code>sort=</code>, so <code>ctx.queryParam("sort")</code>; the new book is JSON in the body, so <code>ctx.bodyAsClass(Book.class)</code>.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Write and register a POST handler</h2>
+      <div data-pep-teaching>
+        <p>A handler answers through <code>ctx</code>. <code>ctx.status(201)</code> sets the status code; unset, it is 200. <code>ctx.json(value)</code> turns a record, list or <code>Map</code> into JSON and sets a JSON content type. Use a block <code>ctx -&gt; { ... }</code> for several statements.</p>
+        <pre class="ex"><code>config.routes.get("/books/{id}", ctx -&gt; {
+    Book book =
+        books.find(ctx.pathParam("id"));
+    ctx.status(200);
+    ctx.json(book);
+});</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-3" data-pep-answer-sensitive="java" data-pep-answer-targets="addPostRoute">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">In <code>BookApp.java</code>, inside <code>addPostRoute</code>, register a <code>POST /books</code> route whose handler reads the book from the request body, saves it with <code>books.save</code>, sets status 201 and answers with the <em>saved</em> book as JSON. Send requests sends <code>POST /books</code> with <code>{"title":"Dune","year":1965}</code>, then with <code>{"title":"Emma","year":1815}</code>, then <code>GET /books</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="saved"><span>Each <code>POST /books</code> saves the book from its body, so <code>GET /books</code> then lists Dune and Emma</span><span class="st"></span></li><li data-goal="answer"><span>Each <code>POST /books</code> answers <code>201 Created</code> with JSON for the book it saved, ids 3 and 4</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start on the first TODO inside <code>addPostRoute</code>; the comment above the method shows the existing <code>get</code> route.</span> <span data-pep-hint-step>Copy the shape of the <code>get</code> line, but change the method; the handler needs several steps, so give it a block body like the example on the left.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The first statement inside your block.</span> <span data-pep-hint-step>The new book arrives as JSON in the request body; store the Context call from Activity 2 that turns the body into a <code>Book</code> in a variable.</span>
+            <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="3" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 3 of 3 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The statements after that variable.</span> <span data-pep-hint-step>The book from the body has id 0; <code>books.save</code> returns a copy with the new id. Keep that returned book in a second variable, and use it, not the first, in the JSON answer after setting the status.</span></div></details></div></details></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice editor for a Javalin 7 app. The app already registers GET /books, which answers with books.all() as JSON; the store holds 1 Good Omens and 2 Small Gods. The starter, BookApp.java, is an addPostRoute(JavalinConfig config, BookStore books) method with two TODOs and no code: register POST /books, whose handler saves the book from the request body, and answer 201 with the saved book as JSON. Send requests sends POST /books with Dune, POST /books with Emma, then GET /books. Success: each POST answers 201 Created with JSON for the book it saved, Dune with id 3 and Emma with id 4, and GET lists both.">
+          <legend class="vh">Write the POST route in BookApp.java</legend>
+          {{EDITOR:3:BookApp.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Starter, BookApp.java:</strong></p><pre><code>{{STARTER:3}}</code></pre><p><strong>How to compare:</strong> each <code>POST /books</code> answers <code>201 Created</code> with JSON for the book it saved (Dune with id 3, then Emma with id 4), and <code>GET /books</code> then lists both.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Map an exception to a response</h2>
+      <div data-pep-teaching>
+        <p>When a handler throws, Javalin runs the most specific <strong>exception handler</strong> registered for that exception's class or a superclass. It receives the exception and the Context, so it can set the status and body. If none matches, Javalin answers 500 with the text <code>Server Error</code>.</p>
+        <pre class="ex"><code>config.routes.exception(
+    IllegalStateException.class,
+    (e, ctx) -&gt; {
+        ctx.status(409);
+        ctx.result("Conflict: "
+            + e.getMessage());
+    });</code></pre>
+        <p><code>ctx.json(Map.of("count", 2))</code> sends the JSON object <code>{"count":2}</code>.</p>
+        <p>A request first needs a matching route. Only a matched handler runs, and only a thrown exception reaches an exception handler.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A shop assistant who cannot find an item on the shelf does not walk off silently. They call the help desk, and the help desk knows what to tell the customer for each kind of problem: out of stock, wrong aisle, damaged box. A problem nobody planned for still gets an apology, just a vague one.</p>
+          <p data-pep-anecdote-map>The help desk plays the exception handler; the vague apology is the server-error answer for problems with no handler.</p>
+        </div>
+      </details>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Answer with <code>ctx.json(...)</code> or with <code>ctx.result(...)</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> <code>ctx.json</code> fits when another program, such as a web page's script or a test, reads fields from the answer.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The answer is a single human-readable message: <code>ctx.result</code> sends plain text, and <code>ctx.html</code> sends a web page.</p>
+      </section>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>On paper, or in any Javalin 7 project you already use, write a <code>GET /search</code> route that reads a <code>title</code> query parameter and answers with a JSON object holding that title, such as <code>{"title":"Dune"}</code> for <code>GET /search?title=Dune</code>. Then answer one question: what does your handler send when the request has no <code>title</code> parameter at all?</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> your route uses the Context call for query parameters, and you can say what value that call gives for a missing parameter and why the response then needs care.</p>
+        </div>
+      </details>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Routes live in <code>config.routes</code>; the first route whose method and path match runs.</li>
+        <li>Read with <code>ctx.pathParam</code>, <code>ctx.queryParam</code>, <code>ctx.bodyAsClass</code>; answer with <code>ctx.status</code> (200 if unset) and <code>ctx.json</code>.</li>
+        <li>An exception handler turns a thrown exception into a status and body; the most specific wins, and none means 500.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-4" data-pep-answer-sensitive="java" data-pep-answer-targets="addNotFoundHandler">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">In <code>BookApp.java</code>, inside <code>addNotFoundHandler</code>, add an exception handler for <code>BookNotFoundException</code> that sets status 404 and answers with a JSON object whose <code>error</code> field holds the exception's message. <code>GET /books/1</code> must still answer <code>200 OK</code> with Good Omens. Send requests also sends <code>GET /authors/3</code>, which no route matches.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="status"><span><code>GET /books/99</code> and <code>GET /books/42</code> answer <code>404 Not Found</code></span><span class="st"></span></li><li data-goal="error"><span>Each 404 body is a JSON <code>{"error": ...}</code> holding that exception's message</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start on the first TODO inside <code>addNotFoundHandler</code>.</span> <span data-pep-hint-step>Start from the shape of the example on the left: change the exception class to the one <code>books.find</code> throws, and the status to the code for a missing resource.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The line that sets the body in your exception handler.</span> <span data-pep-hint-step>The body must be JSON, not text: build a map with one entry, key <code>"error"</code> and the exception's message as the value, and send it with the Context method that writes JSON.</span></div></details></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor for a Javalin 7 app. The app already registers GET /books/{id}, which answers with books.find(id) as JSON; books.find throws BookNotFoundException with the message No book with id followed by the id when the book is missing. The starter, BookApp.java, is an addNotFoundHandler(JavalinConfig config) method with two TODOs and no code: map BookNotFoundException to status 404, and answer with a JSON object whose error field holds the exception's message. Send requests sends GET /books/1, GET /books/99, GET /books/42 and GET /authors/3. Success: GET /books/1 answers 200 with Good Omens as JSON, and GET /books/99 and GET /books/42 answer 404 with a JSON object whose error field holds No book with id 99 and No book with id 42. Without a matching exception handler, Javalin answers 500 Internal Server Error; GET /authors/3 matches no route, so Javalin answers with its default 404.">
+          <legend class="vh">Write the exception handler in BookApp.java</legend>
+          {{EDITOR:4:BookApp.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Starter, BookApp.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> <code>GET /books/1</code> answers <code>200 OK</code> with Good Omens as JSON; <code>GET /books/99</code> and <code>GET /books/42</code> answer <code>404 Not Found</code> with a JSON object whose <code>error</code> field holds <code>No book with id 99</code> and <code>No book with id 42</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="teach" id="local-run" data-pep-local-run aria-labelledby="local-run-h">
+        <h3 id="local-run-h">Guided local run (required)</h3>
+        <p>The editors on this page simulate Javalin. Now do both tasks with the real JDK 25 and Javalin, in this topic's coding lab.</p>
+        <ol>
+          <li>In the lab's <code>starter</code> folder, run <code>mvn -q dependency:go-offline</code> once, online.</li>
+          <li>Do Tasks 1 and 2 of its <code>README.md</code>.</li>
+          <li>Run <code>mvn -q -o test</code>. You pass the public checks when it prints nothing and exits 0.</li>
+        </ol>
+      </section>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read values out of requests, wrote a POST handler that answers with JSON, and mapped a thrown exception to a 404.</p>
+        <p>This page cannot see the guided local run: objectives 2 and 3 are met only when its public checks pass on your computer.</p>
+        <p><strong>Next:</strong> take the topic quiz, then Lambdas as handlers.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Javalin route and Context syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Task</th><th scope="col">Syntax</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Register</th><td><code>config.routes.put("/books/{id}", ctx -&gt; { ... });</code></td></tr>
+        <tr><th scope="row">Path / query</th><td><code>ctx.pathParam("id")</code>, <code>ctx.queryParam("sort")</code></td></tr>
+        <tr><th scope="row">JSON body in</th><td><code>ctx.bodyAsClass(Book.class)</code></td></tr>
+        <tr><th scope="row">Answer</th><td><code>ctx.status(201)</code>, <code>ctx.json(value)</code></td></tr>
+        <tr><th scope="row">Exceptions</th><td><code>config.routes.exception(X.class, (e, ctx) -&gt; { ... });</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page simulate a Javalin 7 server: they run the routes, handlers, exception handlers and <code>ctx</code> calls shown on this page against simulated requests. They do not run Javalin itself.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Javalin 7.2.3 on Java 25. The practice editors simulate Javalin; they do not run it.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
