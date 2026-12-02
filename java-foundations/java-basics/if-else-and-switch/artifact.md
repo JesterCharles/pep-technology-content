@@ -12,14 +12,14 @@ An `if`, `else if`, `else` chain tests its conditions in order and runs only the
 
 ```
 int hours = 30;
-        String priority;
-        if (hours >= 48) {
-            priority = "urgent";
-        } else if (hours >= 24) {
-            priority = "high";
-        } else {
-            priority = "normal";
-        }
+String priority;
+if (hours >= 48) {
+    priority = "urgent";
+} else if (hours >= 24) {
+    priority = "high";
+} else {
+    priority = "normal";
+}
 ```
 
 Here `priority` is `"high"`. The strictest test comes first: if `hours >= 24` came first, a ticket waiting 50 hours would stop there and get `"high"`, never `"urgent"`.
@@ -35,15 +35,15 @@ Running on into the next case is called fall-through. In this colon `switch`, `s
 
 ```
 int size = 1;
-        switch (size) {
-            case 1:
-                System.out.println("small");
-            case 2:
-                System.out.println("medium");
-                break;
-            default:
-                System.out.println("other");
-        }
+switch (size) {
+    case 1:
+        System.out.println("small");
+    case 2:
+        System.out.println("medium");
+        break;
+    default:
+        System.out.println("other");
+}
 ```
 
 An arrow case can list several values: `case 6, 7 ->`.
@@ -52,11 +52,11 @@ A `switch` expression gives back a value, so it can sit on the right of `=`. Eac
 
 ```
 String plan = "pro";
-        int seats = switch (plan) {
-            case "free", "trial" -> 1;
-            case "pro" -> 5;
-            default -> 0;
-        };
+int seats = switch (plan) {
+    case "free", "trial" -> 1;
+    case "pro" -> 5;
+    default -> 0;
+};
 ```
 
 Here `seats` is 5. Note the `;` after the closing brace: the whole `switch` is one value in one statement.

@@ -36,9 +36,9 @@ Rules often mix `%` with a condition. Seats with an even number are on the left 
 
 ```
 int seat = 14;
-        int row = 2;
-        boolean left = seat % 2 == 0;
-        boolean badge = row >= 1 && row <= 3;
+int row = 2;
+boolean left = seat % 2 == 0;
+boolean badge = row >= 1 && row <= 3;
 ```
 
 Both are `true` here. `%` is worked out before `==`, so `seat % 2 == 0` needs no brackets.

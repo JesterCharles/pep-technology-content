@@ -20,22 +20,22 @@ A text block holds several lines between `"""` marks. The opening `"""` ends its
 
 ```
 String note = """
-            Gate 4
-            Boarding 09:40
-            """;
-        System.out.print(note);
+    Gate 4
+    Boarding 09:40
+    """;
+System.out.print(note);
 ```
 
 ```
 Gate 4
-        Boarding 09:40
+Boarding 09:40
 ```
 
 Each character has a position, counted from 0. For `String s = "Lovelace";`:
 
 ```
 L o v e l a c e
-        0 1 2 3 4 5 6 7
+0 1 2 3 4 5 6 7
 ```
 
 | Call | Gives |
@@ -54,9 +54,9 @@ Real cleanup combines these methods. To split `"order-1234"` at its dash, find t
 
 ```
 String code = "order-1234";
-        int dash = code.indexOf("-");
-        String kind = code.substring(0, dash);
-        String id = code.substring(dash + 1);
+int dash = code.indexOf("-");
+String kind = code.substring(0, dash);
+String id = code.substring(dash + 1);
 ```
 
 That gives `dash` 5, `kind` `"order"` and `id` `"1234"`. The `+ 1` skips the dash itself.

@@ -18,8 +18,8 @@ A `for` loop keeps its three parts on one line:
 
 ```
 for (int i = 1; i <= 5; i++) {
-            System.out.println("Round " + i);
-        }
+    System.out.println("Round " + i);
+}
 ```
 
 That prints `Round 1` to `Round 5`. With `i < 5` it would stop at 4: an off-by-one error, the most common loop bug. `i += 2` steps by 2.
@@ -33,11 +33,11 @@ When you cannot say in advance how many rounds a task needs, repeat while a cond
 
 ```
 int stock = 50;
-        int days = 0;
-        while (stock > 0) {
-            stock -= 20;
-            days++;
-        }
+int days = 0;
+while (stock > 0) {
+    stock -= 20;
+    days++;
+}
 ```
 
 That runs 3 times: `stock` goes 30, 10, then -10, and `days` ends at 3. With `stock` 0 it would not run at all. An `if` in place of `while` runs its block once at most.
@@ -51,14 +51,14 @@ Two statements change how a loop goes on:
 
 ```
 for (int n = 1; n <= 6; n++) {
-            if (n == 2) {
-                continue;
-            }
-            if (n == 5) {
-                break;
-            }
-            System.out.println(n);
-        }
+    if (n == 2) {
+        continue;
+    }
+    if (n == 5) {
+        break;
+    }
+    System.out.println(n);
+}
 ```
 
 That prints 1, 3 and 4: round 2 is skipped, and the loop ends when `n` reaches 5. The order of the tests matters: a test placed after the print cannot stop that round's print.
