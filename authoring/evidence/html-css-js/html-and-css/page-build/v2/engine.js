@@ -199,7 +199,7 @@ function Editor(n,ws,cfg){
       var v=cfg.grade(last,sr);goals(n,v.goals||{});
       if(s.completed){say(v.ok?'<p class="verdict ok">Still correct.</p><p>'+v.msg+'</p>':'<p class="verdict no">Not met now.</p><p>'+v.msg+' This activity is already finished, so you can keep practising.</p>',n);if(status){status.textContent=v.ok?'Checks passed.':'Checks not met.';}return;}
       if(unchanged&&!v.ok){say('<p class="verdict">Starter.</p><p>That is the starter code as written, so it did not use a try. '+v.msg+'</p>',n);if(status){status.textContent='Checked the unchanged starter.';}return;}
-      if(now===lastFailed&&!v.ok){say('<p class="verdict no">Not yet.</p><p>'+v.msg+' Nothing changed since the last check, so this did not use a try.</p>',n);return;}
+      if(now===lastFailed&&!v.ok){say('<p class="verdict no">Not yet.</p><p>'+v.msg+' Nothing changed since the last check, so this did not use a try.</p>',n);if(status){status.textContent='Checks not met yet.';}return;}
       s.attempts++;
       if(v.ok){say('<p class="verdict ok">Correct.</p><p>'+v.msg+'</p>',n);if(status){status.textContent='Checks passed.';}complete(n,1,false);return;}
       lastFailed=now;var opened=s.attempts>=2&&openContinue(n);
