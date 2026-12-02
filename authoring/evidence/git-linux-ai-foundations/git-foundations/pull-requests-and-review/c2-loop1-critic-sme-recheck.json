@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of pull-requests-and-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+  "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+  "artifactHashes": {
+    "artifact.html": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+    "artifact.gift": "27ff9d65711e35ec54f1e0d2cf1f54df168aacc600361d32d5a382f9a679d593",
+    "video-artifact.md": "e6c244946b8b36eeea92f9fd52d0a1730417c532f9439827a899090c9ef48354"
+  },
+  "findings": [
+    {
+      "id": "C2S-PR-05",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "kit/git-engine.js line 649 (push --force sets ev.kind='force') and line 164 (generic reply); #cmd-3 and #cmd-4"
+      },
+      "claim": "E1/F5: after `git commit -am fix` the learner may run `git push --force`, which real Git performs here as an ordinary fast-forward push. The page's own --amend reply mentions force-pushing, which makes this more likely. The terminal honestly prints \"git push --force is not available in this practice terminal.\", but the feedback reads \"Git refused that command, so nothing changed. Read the error above, fix the command and run it again.\". Git did not refuse anything, so the two lines contradict each other and the reason is untrue. The cause is that the kit sets ev.kind='force', which the generic reply's regex (badopt|unsupported|notallowed) does not include.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-push",
+          "section": "--force: \"Usually, git push refuses to update a branch that is not an ancestor of the commit being pushed. This flag disables that check\"; for a fast-forward the push succeeds as normal",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        },
+        {
+          "url": "local://headless probe of r2 bytes",
+          "section": "scratch-sme/pr-out.json case a3 [git commit -am fix ; git push --force]",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        }
+      ],
+      "recommendation": "In the kit's generic reply, treat ev.kind==='force' like unsupported. Or, in this page's check() steps 3 and 4, return for ev.force: \"Force-pushing is not available in this practice terminal. Your new commit adds to the branch, so a plain \"+C('git push')+\" is enough.\". Add the case to e7/pull-requests-and-review.json.",
+      "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278"
+    },
+    {
+      "id": "C2S-PR-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p after the merge-conditions table (\"A protected branch, usually main, has rules on the hosting site that enforce all three\")"
+      },
+      "claim": "Overstated: a protected branch does not by definition enforce all three. On GitHub, required approving reviews, required status checks and required conversation resolution are separate, optional settings of a branch protection rule or ruleset. A protected branch may require only some of them, or none of them (for example, it may only block force pushes). A learner may assume that any branch marked protected blocks unreviewed merges.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+          "section": "About branch protection settings: \"Require pull request reviews before merging\", \"Require status checks before merging\", \"Require conversation resolution before merging\" are listed as individual settings; \"By default, each branch protection rule disables force pushes… and prevents the matching branches from being deleted\"",
+          "retrievedAt": "2026-12-02T10:11:48Z"
+        }
+      ],
+      "recommendation": "Write \"A protected branch, usually main, can have rules on the hosting site that enforce all three; without such rules, anyone with write access can press Merge, so the team's habit is what keeps them.\"",
+      "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/pull-requests-and-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-PR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+        "note": "In activity 2, these two routes now get no push tick: add + commit on main, then `git switch -c discount-code` + `git push -u origin discount-code`, and the same with `git branch` + `git switch`. The reply is \"discount-code is on the hosting site with your commit, so a pull request could be opened. The commit is also on your own main, though: press Restart activity…\". That is true, because the site's main lacks the commit, and the panel agrees (\"discount-code is on the hosting site with 1 new commit…\"). Pushing a fresh branch with no commit still gets \"holds no commit that main lacks\", which is true against the site's main."
+      },
+      {
+        "findingId": "C2S-PR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+        "note": "Activity 4 now reads \"On a team, a pull request is merged… only when three things are true\", the caption reads \"What a team requires before a pull request is merged\", and the recap begins \"Teams merge a pull request only with…\". The page now says that without rules anyone with write access can press Merge. GitHub Docs (repository roles: Write is the lowest role that can merge a pull request; about protected branches: approvals, required status checks and conversation resolution are protection settings) support this. One wording point in the new sentence is reported as C2S-PR-06 (low)."
+      },
+      {
+        "findingId": "C2S-PR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+        "note": "Panel captured headless (scratch-sme/pr-panel.mjs). Right after the push in activity 3 the Check row reads \"tests (required): running on 5afca76\" and Merge reads \"Not yet: tests still running; Lee has to resolve the comment and approve\". On the next command (git status) the Check row reads \"passed on 5afca76\" and the tests clause leaves Merge. Activity 4 shows the same on 65326c4. GitHub Docs, events that trigger workflows, confirm the default: \"By default, a workflow only runs when a pull_request event's activity type is opened, synchronize, or reopened\" (synchronize = head branch updated). That source is now cited in Sources and sources.json, and the not-confirmed sentence no longer mentions checks."
+      },
+      {
+        "findingId": "C2S-PR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "reviewedSha256": "803a85bc48c773634779b52c78b49323024ef145dd0e59b3f997798b4bec3278",
+        "note": "The activity 2 terminal note now says \"Git's progress lines, and the remote: lines GitHub adds (including a link to open a pull request), are left out.\" The push output lines that are shown (To github.com:ana-team/shop.git, * [new branch], the branch set-up line, old..new) match git 2.56."
+      }
+    ]
+  }
+}

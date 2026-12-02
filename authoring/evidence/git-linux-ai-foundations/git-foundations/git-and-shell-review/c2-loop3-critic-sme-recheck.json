@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of git-and-shell-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+  "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+  "artifactHashes": {
+    "artifact.html": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b"
+  },
+  "findings": [
+    {
+      "id": "C2S-GR-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "page gsrShell(): cat error line and the ls branch for a file (o('o',ps[0]))"
+      },
+      "claim": "Contract §5, the rest of C2S-GR-07's tilde defect. cat ~/notes/nope prints \"cat: ~/notes/nope: No such file or directory\" (bash 5.2.21: \"cat: /home/ana/notes/nope: No such file or directory\", because bash expands ~ before cat runs) and gets \"Command run.\"; ls ~/notes/ideas.txt prints \"~/notes/ideas.txt\" (bash: \"/home/ana/notes/ideas.txt\") and gets \"Listed /home/ana/notes.\", though a file was listed, not that folder. The page teaches that ~ is /home/ana, and these lines show it unexpanded. Rare inputs.",
+      "evidence": [
+        {
+          "url": "local oracle: WSL Ubuntu bash 5.2.21, HOME=/tmp/tl, ls ~/f ; cat ~/nope",
+          "section": "output \"/tmp/tl/f\" and \"cat: /tmp/tl/nope: No such file or directory\"",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/bash.html#Tilde-Expansion",
+          "section": "Tilde Expansion (already cited by the page)",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "In gsrShell, use gsrTilde(f) in the cat error line and gsrTilde(ps[0]) in the ls file line; give ls of a file the reply \"That is a file; ls lists it by name.\" instead of \"Listed <folder>\".",
+      "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b"
+    },
+    {
+      "id": "C2S-GR-09",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "script GITSIM G.commit (kit/git-engine.js): tracked/unk filter treats \".\" as an unknown word; reached from #cmd-3"
+      },
+      "claim": "E1 and contract §5, the K1 gap the author listed (\".\" is not a tracked file name). a3 git commit -m \"Fix tax\" . prints \"error: pathspec '.' did not match any file(s) known to git\" and replies \"Git took only the first word after -m as the message and read the rest as file names. Put the whole message in quotes: git commit -m \\\"Fix tax .\\\"\". Git 2.56 prints no error: \".\" matches tax.js and the staged debug.txt, and it commits both (\"2 files changed ... create mode 100644 debug.txt\"). The error line is invented and the reason is false (the message was quoted). a3 git commit -am \"Fix tax\" . prints Git's real \"fatal: paths '. ...' with -a does not make sense\" but gets the same quote advice, git commit -am \"Fix tax .\". Following either advice commits debug.txt with tax.js, the activity's core misconception, and the page then says \"That commit holds debug.txt and tax.js. Press Restart activity\". This is the C2S-GR-06 pattern for the \".\" pathspec, which a learner who means \"this folder\" may type.",
+      "evidence": [
+        {
+          "url": "local oracle: git 2.56.0.windows.4, scratch-sme-B/oracle/r5 and r2",
+          "section": "git commit -m \"Fix tax\" . with tax.js modified and debug.txt staged: exit 0, 2 files changed; git commit -am \"Fix tax\" .: fatal: paths '. ...' with -a does not make sense (exit 128)",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "<pathspec>... \"the contents of these files are also staged for the next commit on top of what have been staged before\"; --only",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "In kit G.commit, count a word as tracked when it is \".\" or a folder prefix that matches a tracked or staged path (or any path in R.index/H0 under it). Then the -a and merge forms take the pathcommit reply, and the plain -m form prints the honest \"git commit with file names is not available in this practice terminal.\" with the plain file-name reply instead of the invented pathspec error. Add git commit -m \"Fix tax\" . and git commit -am \"Fix tax\" . (a3) to e7/git-and-shell-review.json with the page's pathcommit reply expected. Kit change: rebuild the kit pages and rerun their E7 files.",
+      "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b"
+    },
+    {
+      "id": "C2S-GR-10",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#activity-2 and #activity-3 .term (kit attempt rule)"
+      },
+      "claim": "Attempt rule, R4 check \"a correct route never shows the note\": the look-around commands this page recommends count as failed checks. a2: pwd (the hint points to pwd) then ls ~ (the cd-fail reply says \"list it with ls\") gives \"Listed /home/ana. \"You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.\"\" before cd /home/ana/projects/shop and git status complete the task. a3: git status (the hint: \"Read git status\") ; git restore --staged debug.txt ; git status (to confirm) shows the note before git commit -m completes. The note is true, but it lands on a correct route after the learner did what the page asked.",
+      "evidence": [
+        {
+          "url": "local: scratch-sme-B/gr.txt, routes \"a2 correct variants abs + pwd\" and \"a3 status, restore --staged, status, commit\"",
+          "section": "headless run on the pinned bytes",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "Return {progress:true} from the page run hook for successful pwd, ls, cat and git status runs, so only wrong or refused commands count toward the two failed checks.",
+      "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/git-and-shell-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-GR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "r1 high. The ../notes row still reads \"Any folder directly inside /home/ana, such as projects\"; cd ~/projects ; cd ../notes ; pwd prints /home/ana/notes and cd ../projects/shop ; git status completes a2."
+      },
+      {
+        "findingId": "C2S-GR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "\"Anywhere else, commands that work on the project, such as git status, stop with an error.\" unchanged; git status in notes prints the real fatal line and gets the pwd/cd next step."
+      },
+      {
+        "findingId": "C2S-GR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "a3 git commit -m \"Fix tax\" tax.js prints the honest not-available line and gets \"Committing named files is not available here. Take debug.txt back out of the staging area instead...\"; git status, git restore --staged debug.txt, git commit -m \"Fix tax\" then completes."
+      },
+      {
+        "findingId": "C2S-GR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "Sources text and sources.json unchanged from r3 (byte-identical), still honest."
+      },
+      {
+        "findingId": "C2S-GR-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "a3 cd .git prints \"Moving into .git is not available in this practice terminal; it holds Git's own records.\" with the true reply; ls .git prints the matching line (its generic reply is the known C2E-GR-09)."
+      },
+      {
+        "findingId": "C2S-GR-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "Via K1. a3 git commit -am \"Fix tax\" tax.js prints Git 2.56's \"fatal: paths 'tax.js ...' with -a does not make sense\" and now gets the page reply \"Git refuses file names together with -a, so nothing changed. Take debug.txt back out of the staging area instead...\"; after git restore --staged debug.txt the same command gets \"Only tax.js is staged now, so leave the file names out: commit with git commit -m and your message.\", and git commit -m \"Fix tax\" completes with only tax.js (Git 2.56 identical: 1 file changed). With both files unstaged it says to stage tax.js first (true). a4 git commit -am \"Fix free shipping\" shipping.js gets the kit reply; leaving the name out commits only shipping.js (trace.txt is untracked) and git push -u completes. The folded \"Fix tax tax.js\" advice is gone for real file names; the \".\" form is reported as C2S-GR-09."
+      },
+      {
+        "findingId": "C2S-GR-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "07dc0a79e3ca26d76b7564e568512555e828d5dfb0bf51729f03c082df8d352b",
+        "note": "cd ~/projets/shop prints \"bash: cd: /home/ana/projets/shop: No such file or directory\", ls ~/projets prints \"ls: cannot access '/home/ana/projets': No such file or directory\", cd ~/notes/ideas.txt prints \"...: Not a directory\", and cd ~/notes/../nope keeps the unnormalised /home/ana/notes/../nope; all identical to bash 5.2.21 in WSL. Two other shell lines still show the tilde unexpanded; reported as C2S-GR-08."
+      }
+    ]
+  }
+}

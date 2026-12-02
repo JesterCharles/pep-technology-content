@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 2 recheck of git-and-shell-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+  "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+  "artifactHashes": {
+    "artifact.html": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+  },
+  "findings": [
+    {
+      "id": "C2E-GR-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#fb-2, #fb-4 (cd to a missing folder with a ~ or absolute path)"
+      },
+      "claim": "E1/E3: a likely typo gets the wrong reason and a step the learner has already taken. In activities 2 and 4, every failed cd gets one reply: 'There is no folder by that name where you are. A relative path starts from the current folder: list it with <code>ls</code>, or start the path from <code>~</code>.' I tried 'cd ~/project/shop' (missing s) in activities 2 and 4 and 'cd /home/ana/project/shop' in activity 2. For these, the learner did start from ~ or from /, so 'where you are' and 'relative path' are not the problem, and 'start the path from ~' repeats what they typed. In activity 2 the shell is in /home/ana/notes, so the suggested 'ls' lists only ideas.txt and does not reveal the spelling. A second, smaller issue: the terminal echoes the unexpanded path ('bash: cd: ~/project/shop: No such file or directory' and \"ls: cannot access '~/nowhere'\"). Real bash expands ~ first. In WSL bash 5.2, 'cd ~/nope_xyz' printed 'bash: line 1: cd: /home/charles/nope_xyz: No such file or directory', and ls printed the expanded path too. That is for the SME to confirm against contract §5. The reply has been in the page since r1, and no loop changed it.",
+      "evidence": [],
+      "recommendation": "In GSR_CHECK's cd-fail reply, branch on the typed path. If it starts with '~' or '/', reply 'There is no folder at that path. Check the spelling of each folder name: <code>ls ~</code> lists the folders in your home folder.' Keep the current relative-path reply for paths that start with neither. Optionally print the ~-expanded path in the simulated bash and ls errors, as bash does.",
+      "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+    },
+    {
+      "id": "C2E-GR-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#fb-2, #fb-3 (ls of .git or of a folder outside /home/ana)"
+      },
+      "claim": "E1: the loop 2 fix rewrote the ls refusal lines, but the feedback under them has no next step. 'ls .git', 'ls ~/projects/shop/.git' and 'ls /etc' (activities 2 and 3) print a correct refusal, such as 'Listing .git is not available in this practice terminal; it holds Git's own records.' The feedback is then only 'That line was not run, so nothing changed.', while the matching cd refusals get a specific reply. A learner who runs 'ls -a', sees .git and looks inside hits this. It is low because the terminal line already explains the refusal and this is an exploratory edge.",
+      "evidence": [],
+      "recommendation": "In the run wrapper, give ls refusals a reply like the cd ones. For .git: 'Git keeps its own records in <code>.git</code>; <code>git status</code> and <code>git log</code> show what is in them.' For other folders: 'That folder is outside this practice terminal, which models <code>/home/ana</code> and the folders under it. List a folder under <code>~</code> instead.'",
+      "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/git-and-shell-review/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-GR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "The ../notes row reads 'Any folder directly inside <code>/home/ana</code>…'. In the browser, 'cd ../projects/shop' from /home/ana/notes passes the into item."
+      },
+      {
+        "findingId": "C2E-GR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "Activity 3 still runs on fix-tax: the commit prints '[fix-tax ba263b0] Fix tax rate'. The worked example still reads '[sort-menu 3c4d5e6] Sort the menu'."
+      },
+      {
+        "findingId": "C2E-GR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "The hint still reads 'The panel beside the terminal shows where your shell is; the worked example's <code>pwd</code> shows the project's full path.' 'The model' appears nowhere in the page."
+      },
+      {
+        "findingId": "C2E-GR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "In the browser, 'cd /etc' prints 'Moving into /etc is not available in this practice terminal; it models /home/ana and the folders under it.' and replies 'That folder is outside this practice terminal, which models <code>/home/ana</code> and the folders under it. Start the path from <code>~</code>.'"
+      },
+      {
+        "findingId": "C2E-GR-05",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "Rejected with evidence in the r1 reconciliation (decision 18). The context is unchanged, as expected."
+      },
+      {
+        "findingId": "C2E-GR-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "The page says 'Ana's laptop' in the learner text, and the word 'computer' appears nowhere in artifact.html."
+      },
+      {
+        "findingId": "C2E-GR-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "The fix was made under C2S-GR-05. In the browser, 'cd ~/projects/shop/.git' (activity 2) and 'cd .git' (activities 2 and 3) now print 'Moving into .git is not available in this practice terminal; it holds Git's own records.' The fbdiff-loop2 NEW feedback line is true: 'Git keeps its own records in <code>.git</code>; you work in the project folder that holds it, <code>/home/ana/projects/shop</code>.' 'ls .git' prints 'Listing .git is not available…; it holds Git's own records.' Paths outside /home/ana keep the '/home/ana and the folders under it' clause. The ls feedback line is generic; see C2E-GR-09."
+      }
+    ]
+  }
+}
