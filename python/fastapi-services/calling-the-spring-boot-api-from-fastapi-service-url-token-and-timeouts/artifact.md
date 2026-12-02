@@ -8,17 +8,14 @@
 
 ## Teaching
 
-### Configure the call, then plan for failure
-
 Keep the service URL and token out of your code. A settings class reads them from environment variables. Send the token as `Authorization: Bearer ...`, and set timeouts on purpose.
 
-Each failure surfaces differently. A slow upstream raises `httpx.TimeoutException`, and a refused connection raises `httpx.ConnectError`. A non-2xx response raises nothing until you call `raise_for_status()`, which raises `httpx.HTTPStatusError`. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502.
+Each failure surfaces differently. A slow upstream raises `httpx.TimeoutException`, and a refused connection raises `httpx.ConnectError`; both are kinds of `httpx.TransportError`, and `TimeoutException` is the more specific one. A non-2xx response raises nothing until you call `raise_for_status()`, which raises `httpx.HTTPStatusError`. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502.
 
 ```
 class Settings(BaseSettings):
     spring_base_url: str
     spring_token: str
-
 settings = Settings()
 client = httpx.Client(
     base_url=settings.spring_base_url,
@@ -27,29 +24,12 @@ client = httpx.Client(
 )
 ```
 
-### Catch specific failures, most specific first
-
-`httpx.TimeoutException` is a kind of `httpx.TransportError`, so catch it first; the first matching `except` wins. `httpx.TransportError` covers connection failures. `httpx.HTTPStatusError` covers the non-2xx responses that `raise_for_status()` reports.
-
-Raise `HTTPException` with a clear message, and do not echo the upstream body or your token to your own client.
-
-```
-try:
-    response = client.get(f"/orders/{order_id}")
-    response.raise_for_status()
-except httpx.TimeoutException:
-    raise HTTPException(status_code=504, detail="Order service timed out")
-```
-
-### MockTransport needs no Spring Boot
-
 `httpx.MockTransport(handler)` routes requests to your Python function instead of the network. The handler receives the request, so a test can check the URL and token, then return a fixed `httpx.Response` or raise a timeout.
 
 ```
 def handler(request):
     assert request.headers["Authorization"] == "Bearer test"
     raise httpx.ReadTimeout("slow", request=request)
-
 client = httpx.Client(
     transport=httpx.MockTransport(handler),
     base_url="http://spring.test",
@@ -57,46 +37,51 @@ client = httpx.Client(
 )
 ```
 
+When a call can fail in several ways, give each failure you decided on its own handler. Python runs the first `except` whose class matches, and a class also matches its subclasses, so a more specific handler has to come before a broader one.
+
+Raise `HTTPException` with a clear message, and do not echo the upstream body or your token to your own client.
+
+```
+try:
+    stock = lookup(sku)
+except KeyError:
+    raise HTTPException(status_code=404, detail="Unknown SKU")
+```
+
 ## Recap
 
 - Read the base URL and token from settings loaded from environment variables, and send `Authorization: Bearer token`.
 - Set timeouts on purpose. httpx defaults to 5 seconds, and an uncaught timeout becomes a plain 500.
-- Catch `TimeoutException` before `TransportError`, and call `raise_for_status()` to surface a non-2xx response. Return clear 504 or 502 errors, without echoing upstream details.
+- Handle each failure you decided on, most specific first, and return clear errors without echoing upstream details.
 - `httpx.MockTransport` tests the call with no running service.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
-
-A waiter asks the kitchen about a dish. If the kitchen goes quiet, the waiter does not stand there all night: after a few minutes they return and tell the guest honestly that the dish is delayed, instead of leaving the table waiting with no word.
-
-Set a waiting limit, then give the caller a clear answer.
 
 Where to act: The two timing lists in the simulator.
 
 Next step: Set the upstream slower than the timeout and press Call, then reverse them.
 
-Where to act: The ___ line in the try block.
+Where to act: The `___` under the first TODO, inside the `try`.
 
 Next step: Assign the response, then call the method that raises on a non-2xx status.
 
-Another hint Hint 2 of 2 for Activity 3
+Another hint Hint 2 of 2 for Activity 4
 
-Where to act: The order of your except clauses.
+Where to act: The order of your `except` clauses.
 
 Next step: Decide which of the transport exceptions is the more specific one and make sure it comes first.
 
-Optional time: about 3 minutes
+- This practice editor reads the client call, the status check and the order and content of your except clauses; it is not a Python interpreter.
+- A passing file is traced over four recorded upstream outcomes made with httpx.MockTransport.
+- It reads shape, not meaning: code in another valid form may still be flagged.
 
-Success criteria: Write on paper a handler that returns `httpx.Response(404, json={})`, and state which `except` in your function runs, and which status your API returns.
-
-| Failure | httpx raises | Common response |
-| --- | --- | --- |
-| Slow upstream | `TimeoutException` | 504 |
-| Refused connection | `ConnectError` | 502 |
-| Non-2xx status | `HTTPStatusError`, after `raise_for_status()` | 502 |
+Quick reference Close Cheat sheet httpx and FastAPI syntax from this topic, with generic examples Command or syntaxWhat it doesExample `httpx.Timeout(`total`, connect=`c`)`Sets explicit timeouts on a client`httpx.Client(timeout=httpx.Timeout(10.0, connect=3.0))` `Authorization: Bearer`tokenSends a bearer credential`headers={"Authorization": f"Bearer {token}"}` `HTTPException(status_code=`n`, detail=`msg`)`Answers your own client with a clear error`raise HTTPException(status_code=404, detail="Not found")` `httpx.MockTransport(`handler`)`Routes requests to a function, with no network`httpx.Client(transport=httpx.MockTransport(handler))`
 
 ## Sources
 
-Sources checked on 2026-11-04 against these official pages.
+Sources checked on 2026-11-04. This page was checked against these official pages.
 
 - httpx: Timeouts
 - httpx: Exceptions
@@ -110,7 +95,7 @@ Sources checked on 2026-11-04 against these official pages.
 
 ### predict
 
-Prediction: a route calls a slow upstream with no explicit timeout or error handling. Decide what the client gets.
+Question: a route calls httpx.get with no timeout set, and the upstream takes 12 seconds. What does the client of your API get? Options: a 422; the real data after 12 seconds; a 504 from FastAPI; a 500 because the 5-second default timeout fires uncaught. Answer: a 500. httpx has a default timeout of 5 seconds and raises ReadTimeout; uncaught, FastAPI answers with a plain 500.
 
 ### explore
 
@@ -118,12 +103,12 @@ Model: if the upstream is slower than the read timeout, httpx raises ReadTimeout
 
 ### mcq
 
-Question: decide what httpx does with a 401 response when raise_for_status is not called.
-
-### terminal
-
-Coding task: call the upstream with httpx, check the status, and map a timeout, a transport failure and a non-2xx response to clear errors.
+Question: the upstream returns 401 and your code does not call raise_for_status(). What happens in client.get(...)? Options: a normal 401 Response and nothing is raised; it raises HTTPStatusError immediately; it raises TimeoutException; FastAPI turns it into a 401 for your client. Answer: a normal 401 Response. httpx raises nothing for a status code until raise_for_status() is called.
 
 ### mcq
 
-Question: decide what a test using httpx.MockTransport proves.
+Question: a test calls fetch_customer with a client that uses httpx.MockTransport and expects a 504. What does a pass prove? Options: the real Spring Boot API responds within 5 seconds; your code maps a timeout to 504; the real token is valid; the network between the services is healthy. Answer: your code maps a timeout to 504. The handler raises the timeout, so no real service, token or network is involved.
+
+### explore
+
+Coding activity: finish client_call.py. Keep the fetch_customer function and its return. Replace the placeholder inside the try with the customer request and the status check, then add three except clauses where the TODO comments are, each raising HTTPException with the status from the task. Run checks the shape of these parts; it never runs Python.
