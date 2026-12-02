@@ -6,7 +6,10 @@
    data-pep-act inside a widget activity call the topic's cfg.act(x) (x.act, x.btn, x.st), as main's explorers did;
    (5) main's multiple-choice checks (TOPIC.mcq[n] = {A, B}, main's question and its "same idea, new form" retry, no
    confidence step): a right answer completes (grade 1 first time, 0 on the retry); a second miss reveals the answer,
-   locks the activity and settles it with no credit (settled, not completed, Continue open); Restart reopens it. */
+   locks the activity and settles it with no credit; Restart reopens it.
+   (6) Review r1 (ALE-ARL-01 and its twins): a revealed answer counts as done, as in methods-and-recursion e1d8426c:
+   settle(n) marks the activity settled, completed and missed (credit 0, grade 0, Continue open, its checklist line stays
+   To do) and recomputes the page's completion, so the topic can still reach Topic complete. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -111,7 +114,7 @@ function checkPredict(){var P=TOPIC.predict,ch=checked('predict');
   say(html+'</ul>',1);reflect();syncNext();}
 
 /* Multiple-choice checks (main's): one retry as a second question on the same idea, then the answer shows and locks.
-   A settled miss gets no credit and leaves the activity incomplete, with Continue open, until Restart and a right answer. */
+   A settled miss counts as done with no credit (completed, missed, Continue open); Restart and a right answer earn credit. */
 var MQ={};
 function mqState(n){if(!MQ[n]){MQ[n]={tries:0,done:false};}return MQ[n];}
 function mqLines(name,P,ch){var html='',ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
@@ -121,7 +124,8 @@ function mqLines(name,P,ch){var html='',ins=qa('input[name="'+name+'"]'),right=i
 function mqMark(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);
   if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
   if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
-function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));
+  if(A.every(function(x){return x.completed;})){pageDone=true;}ticks();render();}
 function checkMcq(n){var Q=TOPIC.mcq[n],st=mqState(n),sec=section(n),q=st.tries?Q.B:Q.A,name='mcq-'+n+(st.tries?'b':'a'),ch=checked(name),b=$('check-'+n);
   if(st.done){return;}
   if(!ch){say('<p>Pick an option first.</p>',n);return;}
@@ -136,7 +140,7 @@ function checkMcq(n){var Q=TOPIC.mcq[n],st=mqState(n),sec=section(n),q=st.tries?
   st.done=true;mqMark(name,q,ch);b.disabled=true;
   var first='<details><summary>First question: every option explained</summary>'+mqLines('mcq-'+n+'a',Q.A,null)+'</details>';
   if(ch===q.correct){say('<p class="verdict ok">Right on the second try.</p>'+mqLines(name,q,ch)+first,n);complete(n,0);return;}
-  say('<p class="verdict">Not this time.</p>'+mqLines(name,q,ch)+first+'<p>'+(n<N?'The next activity is open. ':'')+'Restart activity to try this one again.</p>',n);settle(n);}
+  say('<p class="verdict">Not this time.</p>'+mqLines(name,q,ch)+first+'<p>The answer is shown, so this activity is done without credit.'+(n<N?' Continue is open.':'')+' Restart activity to try this one again.</p>',n);settle(n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
 var ED={};
@@ -181,7 +185,7 @@ function makeOther(n,cfg){var E={n:n,cfg:cfg,g:{},st:null,hist:{l:[],i:0},ta:{va
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(TOPIC.mcq||{}).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=A[k-1].completed;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
+function ticks(){Object.keys(TOPIC.mcq||{}).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=A[k-1].completed&&!A[k-1].missed;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */

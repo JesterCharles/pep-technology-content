@@ -67,8 +67,18 @@ var MJ = (function () {
   function hasMain(prog) { return (prog.methods || []).some(function (m) { return m.name === 'main' && m.ret.base === 'void' && m.params.length === 1 && J.tyName(m.params[0].type) === 'String[]'; }); }
   function entryArgs() { return [J.newArray({ base: 'String' }, 0)]; }
   /* Parse the file in its shape; returns { prog, entry, cls } or { problem } (a JMINI Problem, or a limit/error record). */
+  /* A fully qualified name outside an import line (java.util.Arrays.sort(a)) is valid Java that JMINI cannot read: a limit,
+     not "cannot find symbol: variable java" (contract §5; review r1 ALS-ARR-01). */
+  function qualified(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, blank).replace(/"(?:[^"\\\n]|\\.)*"/g, blank).replace(/^[ \t]*import[^\n]*$/gm, blank);
+    var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
+    if (!x) { return null; }
+    var lc = lineCol(src, x.index);
+    return { kind: 'limit', line: lc.line, col: lc.col, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' };
+  }
   function build(file, src, fs) {
-    var mode = fs.mode || 'class', p;
+    var mode = fs.mode || 'class', p, fq = qualified(src);
+    if (fq) { return { problem: fq }; }
     if (mode === 'statements') { p = J.parse(src, 'statements'); return p.problems.length ? { problem: p.problems[0] } : { prog: p.prog, entry: null, cls: stem(file), mode: mode }; }
     if (mode === 'methods') {
       p = J.parse(src, 'methods'); if (p.problems.length) { return { problem: p.problems[0] }; }
