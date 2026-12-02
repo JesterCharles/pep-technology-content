@@ -8,73 +8,42 @@
 
 ## Teaching
 
-### Start with a guess
+A script is a `.py` file that runs from top to bottom. The words you type after its name reach it as arguments, and it ends with a status the shell can read.
 
-Practice prediction, not scored. A Java program needs a class with `main`. Guess what a one-line Python file does, and what the shell's `echo $?` reports afterwards.
+| Write | What it does |
+| --- | --- |
+| `python3 file.py words…` | Runs the file top to bottom; the words after the name are its arguments Example: `python3 summary.py general` |
+| `sys.argv` | A list of strings: the script name, then each argument Example: `sys.argv[1]` is the first argument |
+| `echo $?`, `$LASTEXITCODE` | The last exit status (bash, PowerShell): 0 worked, non-zero failed Example: `echo $?` right after a failed run |
 
-### Run a script, pass arguments, read the status
+Reading an argument that is not there raises `IndexError`, so a script counts what arrived first. On Windows, `py summary.py general` runs it.
 
-A script is a `.py` file run top to bottom: `python3 summary.py general` (Windows: `py summary.py general`).
+Every module has a `__name__`. A file run directly gets `"__main__"`; a file another file imports gets its own module name, such as `"greet"`. So `if __name__ == "__main__":` marks code that runs only when the file is the program, not when a test or another module imports it.
 
-Words after the file name arrive in `sys.argv`, a list of strings: `sys.argv[0]` is the script name and `sys.argv[1]` the first argument. Check its length before reading an argument.
+| How the file starts | `__name__` | Guarded code |
+| --- | --- | --- |
+| `python3 greet.py` | `"__main__"` | Runs |
+| `import greet` | `"greet"` | Skipped |
 
-`sys.exit(2)` ends the script with exit status 2; finishing normally means 0. Non-zero tells the shell or a CI job that something failed. Read it with `echo $?` in bash, or `$LASTEXITCODE` in PowerShell.
+Without the guard, importing the file runs its top-level call too.
 
-### The __name__ guard
+A script that cannot do its job should say why on the error stream and end with a non-zero status, and importing it should run nothing.
 
-Every module has a `__name__`. When you run a file directly it is `"__main__"`; when another file imports it, it is the module's own name, such as `"greet"`.
-
-So `if __name__ == "__main__":` marks code that should run only when the file is the program, not when it is imported, for example by a test. Without the guard, importing the file runs that code too.
-
-### Put it together
-
-Wrap the work in `main(argv)` and return a status: `0` when it worked, or a non-zero number such as `2` when an argument is missing. Print that usage message to the error stream: `print("usage: ...", file=sys.stderr)`.
-
-At top level, the guard runs `main` and hands its status to the shell: `if __name__ == "__main__":` followed by the indented `sys.exit(main(sys.argv))`. Importing the file then only defines `main`.
-
-### Arguments are a list of strings
-
-`sys.argv` holds every word the shell passed, starting with the script name, and every item is a string: `python3 add.py 2 3` gives `['add.py', '2', '3']`, so convert with `int(sys.argv[1])` when you need a number.
-
-The interpreter name, `python3`, is not included.
+| Part | What it does |
+| --- | --- |
+| `print(text, file=sys.stderr)` | Writes to the error stream, not normal output Example: `print("no input", file=sys.stderr)` |
+| `return n` from `main` | Hands back a status: 0 worked, non-zero failed Example: `return 1` |
+| `if __name__ == "__main__":` | True only when this file is the program; the run-only call goes indented under it |
+| `sys.exit(code)` | Ends the process with that status Example: `sys.exit(run(sys.argv))` |
 
 ## Model
 
-Sam's script files. The terminal is a simulation; outputs and exit statuses match real Python 3.
+Sam's project folder, `/home/sam/shop`
 
-hello.py
-
-```
-print("hi")
-```
-
-```
-$ python3 hello.py
-$ echo $?
-```
-
-summary.py
-
-```
-import sys
-
-
-def main(argv):
-    if len(argv) < 2:
-        print("usage: python summary.py SESSION", file=sys.stderr)
-        return 2
-    print("Summary for session:", argv[1])
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-```
-
-- **sys.argv on the last run**: no run yet
+- **`sys.argv` on the last run**: no run yet
 - **Last exit status**: none yet
 
-greet.py
+`greet.py`, the version you picked
 
 ```
 print("__name__ is", __name__)
@@ -82,64 +51,35 @@ print("__name__ is", __name__)
 def main():
     print("running main")
 
-# choose a version
-```
-
-| How the file starts | `__name__` | What happens |
-| --- | --- | --- |
-| python3 summary.py general | "__main__" | main runs; status 0 |
-| python3 summary.py | "__main__" | usage message on stderr; status 2 |
-| import summary | "summary" | main is defined, not called |
-
-```
-$ python3 summary.py general extra
-```
-
-```
-import sys
-
-
-def main(argv):
-    if len(argv) < 2:
-        print("usage: python summary.py SESSION", file=sys.stderr)
-        return 2
-    print("Summary for session:", argv[1])
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+# choose a version above
 ```
 
 ## Recap
 
 - Run a script with `python3 file.py` (Windows: `py file.py`); it runs top to bottom.
 - `sys.argv` is a list of strings: the script name, then each argument.
-- `sys.exit(main(sys.argv))` turns `main`'s return value into the exit status; 0 means success, read with `echo $?`.
+- `sys.exit(n)` hands a status to the shell: 0 means success, and `echo $?` reads it.
 - `if __name__ == "__main__":` keeps run-only code from running on import.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-A recipe card ends with the line: now cook it. When you pick up the card to make dinner, that last line is exactly what you want. When a friend borrows the card only to copy the ingredients onto a shopping list, nobody wants dinner cooked as a side effect, so the card adds one condition: do the last step only if you are the person cooking from this card.
+Where to act: The placeholder inside `main`.
 
-The main guard is that last condition: the file runs its main step only when it is run directly, not when another file loads it.
+Next step: Count what `argv` holds, remembering the script name always comes first. When the session name is missing, write the usage line to the error stream, then return a status that is not 0.
 
-Optional time: about 5 minutes, in addition to the time above
+Another hint Hint 2 of 2 for Activity 4
 
-Write `add.py`. Its `main(argv)` prints the sum of two whole-number arguments and returns `0`; when there are not exactly two arguments it prints a usage message to the error stream and returns `2`. The file ends with the `__name__` guard and `sys.exit(main(sys.argv))`.
+Where to act: The last placeholder.
 
-Try it in any Python 3.10 or later interpreter, or trace it on paper. No answer is shown here; the success criteria tell you when you are done.
+Next step: The guard line ends in a colon. Under it, indented, goes the call that runs `main` and hands its status to the shell.
 
-Success criteria: `python3 add.py 2 3` prints `5` and `echo $?` then prints `0`; `python3 add.py 2` prints your usage message and `echo $?` prints `2`; importing `add` from another file prints nothing.
+- Checks only the marked parts of this starter; it is not a full Python interpreter, and it never runs your code.
+- A missing required part shows as Still needed; it is not a claim that other Python is invalid.
+- It reads indentation in steps of four spaces, and the usage line and the status as two separate lines.
 
-|  |  |
-| --- | --- |
-| `python3 summary.py general` | run with one argument |
-| `sys.argv[1]` | first argument (a string) |
-| `print("...", file=sys.stderr)` | error message on stderr |
-| `sys.exit(2)` | exit with status 2 |
-| `echo $?` / `$LASTEXITCODE` | last exit status (bash / PowerShell) |
-| `if __name__ == "__main__":` | run only as a script |
+Quick reference Close Cheat sheet Script commands and syntax from this topic, with generic examples Command or syntaxWhat it doesExample `python3` file`.py` argsRuns a script with arguments (`py` on Windows)`python3 resize.py big` `sys.argv`The script name, then each argument, all strings`name = sys.argv[1]` `print(`text`, file=sys.stderr)`Writes an error message to stderr`print("disk full", file=sys.stderr)` `sys.exit(`n`)`Ends the script with status n`sys.exit(3)` `echo $?`, `$LASTEXITCODE`Shows the last exit status (bash, PowerShell)`echo $?` `if __name__ == "__main__":`Runs the indented block only when the file is the program`if __name__ == "__main__":` `run()`
 
 ## Sources
 
@@ -155,20 +95,16 @@ Checked against these live official Python 3 documentation pages on 2026-10-13. 
 
 ### predict
 
-Prediction (practice, not scored): hello.py contains print("hi"). python3 hello.py then echo $?. Options: hi then 0; hi then 1; nothing because there is no main method; hi then hello.py. Answer: hi, then 0. Python runs a script's top-level statements from top to bottom, no main method needed, and a script that finishes normally exits with status 0, which echo $? prints in bash.
+Question: hello.py holds one line, print("hi"). What do python3 hello.py and then echo $? print? Options: hi then 0; hi then 1; nothing, because there is no main method; hi then hello.py. Answer: hi, then 0. Python runs a script's top-level statements from top to bottom with no main method, and a script that finishes normally exits with status 0, which echo $? prints in bash.
 
 ### terminal
 
-Terminal activity in /home/sam/shop with summary.py, which prints a usage message to stderr and returns 2 when sys.argv has fewer than 2 items, and otherwise prints Summary for session: followed by the first argument and returns 0; sys.exit(main(sys.argv)) turns the return value into the exit status. Worked example: python3 summary.py general prints Summary for session: general, and echo $? then prints 0. python3 summary.py with no argument prints usage: python summary.py SESSION, and echo $? then prints 2. On Windows, py summary.py general runs it and $LASTEXITCODE shows the status in PowerShell.
+Terminal activity in /home/sam/shop with Sam's summary.py, simulated bash with real Python 3 results. python3 summary.py general prints Summary for session: general, and echo $? then prints 0. python3 summary.py general extra runs with sys.argv equal to ['summary.py', 'general', 'extra']. python3 summary.py with no session name prints usage: python3 summary.py SESSION to stderr, and echo $? then prints 2. Any other command run in between replaces that status.
 
 ### explore
 
-Guard activity. greet.py prints __name__ is followed by its __name__, defines main() that prints running main, then either calls main() inside if __name__ == "__main__": (with guard) or calls main() at top level (without guard). Real Python 3 output: python3 greet.py with the guard prints __name__ is __main__ then running main. python3 -c "import greet" with the guard prints only __name__ is greet: main() does not run on import. Without the guard, the import prints __name__ is greet then running main, because the top-level call runs on import.
+Guard activity. greet.py prints __name__ is followed by its __name__, defines main() that prints running main, then either calls main() inside if __name__ == "__main__": (with the guard) or calls main() at top level (without it). Real Python 3 output: python3 greet.py prints __name__ is __main__ then running main. python3 -c "import greet" with the guard prints only __name__ is greet; without the guard it also prints running main.
 
 ### explore
 
-Coding activity: complete summary.py with an argument-count guard that prints the usage line Usage: python summary.py SESSION to stderr (any clear usage message is accepted) and returns a non-zero result when SESSION is missing, an if __name__ == "__main__" guard and sys.exit(main(sys.argv)). Run checks only the structure of these parts. Expected result: missing input produces a non-zero status, direct execution calls main, and import does not.
-
-### mcq
-
-Apply question: python3 summary.py general extra. What is sys.argv inside summary.py? Options: ['general', 'extra'] (the script name is missing); ['summary.py', 'general', 'extra'] (correct: the script name first, then each word as a string); ['python3', 'summary.py', 'general', 'extra'] (the interpreter name is not included); 'general extra' (sys.argv is a list, not one string). Retry: sys.argv[1] is the first word after the script name; sys.argv[0] and sys.argv[-0] are both the script name, and sys.argv is the whole list.
+Coding activity: complete summary.py so that a missing session name prints a usage line to stderr and returns a non-zero status, and so that main runs only when the file is run as the program, with its status handed to the shell. Importing the file runs nothing.

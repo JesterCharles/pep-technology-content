@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic education-b2-l4 (fresh agent, round nf-loop3), reviewed commit 4ad74df8; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "7f561e86862d89ab57d62d7d39855dd4f792820e422541f3912ffab0d6f731d1",
+  "artifactHashes": {
+    "artifact.html": "7f561e86862d89ab57d62d7d39855dd4f792820e422541f3912ffab0d6f731d1",
+    "artifact.md": "e8e825e44377b226797b091100c43df85a0103c318269feee9e5d5902f4caa27",
+    "artifact.gift": "4f6f1478e5e9ae8f44a7a2614464d0d8f520fc92f33b0197cf565d21465d2f94",
+    "artifact.pdf": "2362111a8a70c13acd5ee4ecd358f0a78b75832405cf7ada53e0de63f8eb2209",
+    "video-artifact.md": "0b4d584c80b14c686adc6576ae783f1e8eebf287804c15273649d7c2631afdf3"
+  },
+  "findings": [
+    {
+      "id": "nf-l4-edu-wrap-01",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 55
+      },
+      "claim": "The rewritten sumOfCounts comment says 'A typed number on either side never counts', but the + path still credits a hard-coded total when the first + adds two map-derived operands. 'System.out.println(\"total=\" + (tape + tape + 40));' never reads ink and types its 40. It completes A2 with credit and the success text 'the two Integer counts from the map unbox to int for the sum'. The same program with the operands reordered, (40 + tape + tape), gets the typed-number near-miss. The += path checks for two different keys; the + path does not. Pre-existing in the + rule (6462e6ed credited it too), but the loop-3 rewrite states a rule that the code does not meet. Low: the shape is contrived, and the common hard-coded forms (40 + tape, total=40) are caught. Evidence: Driven at 1280 on 4ad74df8 with tape = stock.getOrDefault(\"tape\", 0): '(tape + tape + 40)' gave goals Done,Done, completed true, credit 1. '(40 + tape + tape)' gave Done,To do and 'The total prints 40, but one side of the + is a number you typed...'.",
+      "evidence": [],
+      "recommendation": "In a follow-up, reuse the += path's two-different-keys test on the + path (keysOf over the whole sum expression must name both ink and tape). Also fail when typedOperand finds a non-zero literal anywhere in the summed expression. Add 'tape + tape + 40' as a MISCONCEPTION row in the E7 cases.",
+      "reviewedSha256": "e0a45de72639a73e8ffc1ec924896edd5dd660485b084e7edc0dc15cdfdc97e9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/critic-education.json",
+    "items": [
+      {
+        "findingId": "nf-l2-edu-wrap-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "7f561e86862d89ab57d62d7d39855dd4f792820e422541f3912ffab0d6f731d1",
+        "note": "The containsKey ternary (tape local plus a map read), the 'Integer t ...; int tape = t == null ? 0 : t;' local and the += running total all complete A2 on their first run. The literal shapes (40 + tape, int total = 40 + tape) get the new, accurate near-miss: 'one side of the + is a number you typed, not a count read from stock'. A hard-coded println(\"total=40\") gets 'it is not a sum of the two counts read from stock'. The false 'already an int' reason is gone."
+      },
+      {
+        "findingId": "nf-l2-edu-wrap-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "7f561e86862d89ab57d62d7d39855dd4f792820e422541f3912ffab0d6f731d1",
+        "note": "The int-locals and total-local shapes now show the shape-neutral 'tape reads 0 with no exception, and the two Integer counts from the map unbox to int for the sum: total=40.' The item now reads 'The total adds the two counts read from the map...'; the TODO matches it, and no 'The last line adds' text remains in artifact.html or artifact.md. The editor-2 == note names Long, Double or Integer correctly, and gives the -128 to 127 range only for Integer and Long."
+      }
+    ]
+  }
+}

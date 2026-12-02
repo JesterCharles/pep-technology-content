@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D8, E5, E8, F6",
+  "reviewedPath": "collections-streams/collections-in-depth/generics/artifact.html",
+  "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/generics/artifact.html": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270",
+    "collections-streams/collections-in-depth/generics/artifact.md": "52b4afbf42526fdd5b66cf1df216b79e42d3d7707ac20873c5daebbe8286e68a",
+    "collections-streams/collections-in-depth/generics/artifact.gift": "11807a7b09a887aedb5bd26047e7201e553fc7a6aec4d696101ce0d8d30f923f",
+    "collections-streams/collections-in-depth/generics/video-artifact.md": "9a1afb6f50cd1bbabead42ed719967a60be7b8260bf50a3852d4372445e7f52c"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-gen-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/generics.topic.js",
+        "line": 119
+      },
+      "claim": "The Activity 3 retry nudge for List<Object> is inserted as HTML, so the browser swallows '<String>' and '<Object>' as tags and the learner reads 'Can a List be passed where a List is expected?' That garbled question invites 'yes' and so reinforces the wrong pick (List<Object>), which is exactly the misconception the activity tests. The other nudges also name Integer and String outside <code>. Evidence: Headless run: choice-3 'object' + Check -> #fb-3 text 'Not this one.Can a List be passed where a List is expected?', innerHTML '<p>Can a List<string> be passed where a List<object> is expected?<p></p></object></string></p>'. engine.js checkChoice: say('<p class=\"verdict\">Not this one.</p><p>'+P.nudge[ch]+'</p>'). Real Java: passing a List<String> to a List<Object> parameter fails (javac: 'incompatible types: List<Integer> cannot be converted to List<Number>' for the analogous call in my probe).",
+      "evidence": [],
+      "recommendation": "Write the nudges as HTML with escaped, coded types: 'Can a <code>List&lt;String&gt;</code> be passed where a <code>List&lt;Object&gt;</code> is expected?', and wrap Integer/String in the choice-2 nudges in <code>.",
+      "reviewedSha256": "ab6fe874211044d243d9b17bbf3f241e1d53b3eec95faa968280c022c7d0f2b3"
+    },
+    {
+      "id": "nf-sme-gen-02",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#predict-fs, #activity-2 .task pre.ex, #activity-3 [data-pep-teaching] table, #pep-quickref [data-pep-cheat-sheet] tbody tr:nth-child(4), #pep-quickref [data-pep-cheat-sheet] tbody tr:nth-child(5)"
+      },
+      "claim": "The page re-uses the frozen GIFT's scenarios and gives its answers in teaching and cheat-sheet wording: (a) the guess (add an int to a List<String>; options compile error / CCE at run time / converted to text) is GIFT 'o2 - compile time, not run time' with 42 for 7, and its feedback quotes the GIFT's correct option text 'incompatible types: int cannot be converted to String'; (b) Activity 2 (raw List alias, add an Integer, read element 0 into a String -> CCE at the read) is GIFT 'o2 - unchecked code fails later'; (c) the wildcard table and the Quick reference rows 'List<? extends T> ... only reads ... List<? extends Number>' and 'List<? super T> ... only writes ... List<? super Integer>' with 'A list of Integer, Number or Object' are the exact answers, with the exact types, of GIFT 'o3 - parameter that only reads' (Integer/Double/Number -> ? extends Number) and 'o3 - parameter that only writes' (Integer/Number/Object -> ? super Integer). All of this was already on main f74decd9 and was carried into the re-authored page. Evidence: collections-streams/collections-in-depth/generics/artifact.gift lines 15-50; CRITIC-BRIEF: 'the page must not reuse its examples or give its answers in task/cheat-sheet wording'.",
+      "evidence": [],
+      "recommendation": "Keep the concepts but change the page's types and data: e.g. guess adds a boolean or a LocalDate; Activity 2 reads the bad element through a method or uses a Double; teach and cheat-sheet the wildcards with CharSequence/String or Long/Number (e.g. '? extends CharSequence', '? super Long'), so the GIFT stems are not answered verbatim.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#prob-4"
+      },
+      "claim": "The ported checker reports Main.java diagnostics at main's old 4-line excerpt numbering (Crate<String> line 1, Crate<Integer> line 2, both middle calls line 3), but the re-authored page shows Main.java as a 9-line excerpt (take() calls on lines 3 and 6, middle calls on lines 7 and 8). Problems therefore points at the wrong lines, prints them as 'Error, line 3: Main.java: ...' so the line reads as Crate.java's, and clicking the problem selects line 3 of Crate.java (engine goLine ignores the file; main's edGo only focused for another file). The page also claims compiler messages were confirmed with real javac, but for a non-generic return javac says 'no instance(s) of type variable(s) T,E exist so that Object conforms to Integer', not the shown 'Object cannot be converted to Integer'. Evidence: Variant g6 (middle left Object): page 'Error, line 3: Main.java: error: incompatible types: Object cannot be converted to Integer' twice; JDK: errors at the two middle(...) statements. Variant g8 (take returns Object): page lines 1 and 2, the excerpt's take() lines are 3 and 6. g9 javac text differs as quoted. Main's page showed the 4-line excerpt, so the numbers matched there.",
+      "evidence": [],
+      "recommendation": "Map the ported line numbers to the new excerpt (1->3, 2->6, 3->7/8) or show Main.java in main's 4-line layout; render file before line ('Main.java line 7: ...') and make goLine do nothing (or focus only) for a problem in another file. Soften the sources sentence to 'program output was confirmed' or use javac's wording.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "'Checked against these live sources on 2026-12-02 ... confirmed with a real JDK 25 javac and java' is not backed by the topic's evidence: topic.json freshness 'unverified', checkedAt null, retrieved 2026-10-13/14 on OpenJDK 25.0.4; sources.json checkedAt 2026-11-07. Evidence: authoring/catalog/.../generics/topic.json freshness; authoring/evidence/.../generics/sources.json checkedAt 2026-11-07T15:39:07Z, unchanged in aa28e80c.",
+      "evidence": [],
+      "recommendation": "Refresh evidence to the stated check or state the recorded date.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-05",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table tbody tr:nth-child(2) td:nth-of-type(1), #fb-2"
+      },
+      "claim": "'Compiles, with an \"unchecked\" warning' / 'only warns about an unchecked call': with default options javac prints no warning line, only 'Note: Raw.java uses unchecked or unsafe operations. Note: Recompile with -Xlint:unchecked for details.' A learner checking their build output may not find a 'warning'. Evidence: JDK 25.0.5 javac on the Activity 2 code: two Note lines; with -Xlint:unchecked: 'warning: [unchecked] unchecked call to add(E) as a member of the raw type List'. Run: ClassCastException at the String first = tags.get(0) line, as the page says.",
+      "evidence": [],
+      "recommendation": "Add once: 'javac reports it as a Note unless you compile with -Xlint:unchecked'.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/generics.topic.js",
+        "line": 34
+      },
+      "claim": "Known limit carried over from main: the ported checker passes a final field (private final T item;) although javac rejects it ('cannot assign a value to final variable item'). A wrong variant outside the core misconception, so low. Evidence: Variant g12: new page and main both 'Compiled and ran: output matches the target', completed; JDK: compile error.",
+      "evidence": [],
+      "recommendation": "Record as a known limit, or report 'final' on item as a compiler diagnostic.",
+      "reviewedSha256": "ab6fe874211044d243d9b17bbf3f241e1d53b3eec95faa968280c022c7d0f2b3"
+    },
+    {
+      "id": "nf-sme-gen-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#activity-1 [data-pep-context] p"
+      },
+      "claim": "'That lets javac catch a wrong element while you type' says javac checks during typing; javac checks when the code compiles (an IDE's background compiler is what flags it while typing). Evidence: Guess feedback on the same page: 'javac rejects add(42) ... before anything runs'; dev.java generics intro: stronger type checks at compile time.",
+      "evidence": [],
+      "recommendation": "'catch a wrong element when the code compiles (your IDE shows it as you type)'.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-08",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#activity-4 [data-pep-fit-boundary]"
+      },
+      "claim": "The boundary 'or depends on that type's own methods: a plain type is simpler' is misleading as a rule: code that needs a type's methods across several types is the use case for a bounded type parameter (<T extends Comparable<T>>), which the module's sources cover. Evidence: dev.java generics tutorial (intro page, Bounded Type Parameters / generic methods), fetched 2026-12-02.",
+      "evidence": [],
+      "recommendation": "'The code only ever handles one specific type: a plain type is simpler to read.'",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    },
+    {
+      "id": "nf-sme-gen-09",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/generics/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p:last-of-type, #task-4-lead"
+      },
+      "claim": "The two-file framing is not compilable Java as described: Crate.java holds a top-level static method, and Main.java calls it unqualified as middle(...). Neither a normal compilation unit nor two separate files allow that (it works only when everything sits in one compact source file, which is how I verified the output). Carried over from main. Evidence: JDK 25.0.5: my harness compiles only as one compact source file (JEP 512) holding Crate, middle and void main(); a top-level method in a normal Crate.java is a compile error.",
+      "evidence": [],
+      "recommendation": "Call the excerpt 'the fixed code in main' or say 'Crate and middle sit in the same file as main', and drop 'Main.java' / 'Crate.java' as separate files, or make middle a static method of a named class.",
+      "reviewedSha256": "e85fa125db791f15a456350fe8e8d5dc143dacc0ddd357a09702daf238005270"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/generics/critic-sme.json",
+    "items": []
+  }
+}

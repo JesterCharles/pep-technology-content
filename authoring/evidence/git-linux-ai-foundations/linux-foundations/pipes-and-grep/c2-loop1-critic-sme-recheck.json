@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+  "artifactHashes": {
+    "artifact.html": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2S-PG-05",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run, step===5 branch for a count of all three error lines ('That counted all three error lines. One is about the database: drop it with another filter stage before you count.'), evaluated before the new kept-every-line (ka) message"
+      },
+      "claim": "E3 / false reason on the topic's core misconception (exact case) in the second filter. In activity 5, grep -i error app.log | grep -v Database | wc -l and grep -i error app.log | grep -v DATABASE | wc -l (and the reversed order grep -v Database app.log | grep -i error | wc -l) print 3, as real grep does, but the feedback says 'drop it with another filter stage before you count'. The learner already added that stage; the real cause is that no line contains Database in that case, so -v dropped nothing. The loop 1 kept-every-line message (which would say exactly that) is only reached when the count equals the whole log (cs===ALL), so it never fires here. A learner who follows the advice adds the same filter again and stays stuck. The same pipeline without | wc -l gets 'That printed lines. Your lead wants a number', which also misses the case slip.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz",
+          "section": "grep-3.12/doc/grep.texi, node 'Matching Control': -v selects non-matching lines; -i ignores case distinctions. Without -i, 'Database' matches none of the lowercase 'database' lines, so -v keeps all three.",
+          "retrievedAt": "2026-12-02T08:22:30Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4, LANG=C.UTF-8)",
+          "retrievedAt": "2026-12-02T08:50:00Z",
+          "section": "grep -i error app.log | grep -v Database | wc -l and … | grep -v DATABASE | wc -l both print 3; … | grep -v database | wc -l prints 2. Headless probe (scratch-sme/pg-extra-out.json): both get 'That counted all three error lines. One is about the database: drop it with another filter stage before you count.'"
+        }
+      ],
+      "recommendation": "Check the kept-every-line condition before the specific count branches, not only when the count equals the whole log: in step 5 (and step 3), if any -v stage without -i kept every line it received (ka is non-empty), show ka first. With the current ka text that gives: 'No line contains Database in that case, so -v kept every line. grep matches exact case: compare your pattern with the log, or add -i.' Add grep -i error app.log | grep -v Database | wc -l and grep -v DATABASE app.log | grep -i error | wc -l to the E7 cases as must-not-tick with that message.",
+      "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb"
+    },
+    {
+      "id": "C2S-PG-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run > stage(), grep branch: special-character test /[\\|*+?\\[\\]{}()$]/ and its message 'patterns with special characters such as \\ | * or ['"
+      },
+      "claim": "Regression from loop 1 (contract §5, invented output with a false reason). In r1 the test was /[\\\\|*+?…]/ and a backslash pattern was reported as not available. In r2 the escaped backslash was lost: the class now matches only |, so a backslash no longer counts as special, and the message string '\\ ' renders as a space ('such as  | * or ['). Result: grep \"\\w\" app.log prints nothing with 'No line matched … grep matches exact case: compare your pattern with the log.', while real GNU grep treats \\w as a word character and prints all eight lines. grep \"ERR\\|WARN\" is still caught by the |, but its message has lost the backslash. Off every task path.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz",
+          "section": "grep-3.12/doc/grep.texi, node 'Special Backslash Expressions': '\\w' matches a word constituent ([_[:alnum:]]); node 'Fundamental Structure': backslash is a special character",
+          "retrievedAt": "2026-12-02T08:22:30Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4, LANG=C.UTF-8)",
+          "retrievedAt": "2026-12-02T08:50:00Z",
+          "section": "grep \"\\w\" app.log prints all 8 lines, exit 0. Headless: r2 page prints nothing with the exact-case reason; the r1 page (same case) printed the 'plain words only' not-available hint."
+        }
+      ],
+      "recommendation": "Restore the r1 bytes for that line: test /[\\\\|*+?\\[\\]{}()$]/ and message 'grep: patterns with special characters such as \\\\ | * or [ are not available in this practice terminal.' (so the rendered text shows a backslash). Add grep \"\\w\" app.log to the E7 cases with the not-available line expected.",
+      "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb"
+    },
+    {
+      "id": "C2S-PG-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run > parse()/stage(): file arguments starting with ~"
+      },
+      "claim": "Contract §5 fidelity on a rare input, pre-existing and not caught in r1: grep ERROR ~/app.log prints 'grep: ~/app.log: No such file or directory' with 'There is no file named ~/app.log in this folder.' Real bash expands an unquoted leading ~ before grep runs, so grep never sees or prints '~/'. The page names no home folder, so the simulator cannot know the expanded path or whether the file is there. The sibling file-permissions page now expands ~ (C2S-FP-02).",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bash-5.3/doc/bashref.texi, node 'Tilde Expansion': an unquoted tilde-prefix is replaced with the value of HOME",
+          "retrievedAt": "2026-12-02T08:22:31Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4, LANG=C.UTF-8)",
+          "retrievedAt": "2026-12-02T08:50:00Z",
+          "section": "grep ERROR ~/app.log: grep receives the expanded path (it printed the matches from the home-folder copy); no error message ever shows a literal ~/"
+        }
+      ],
+      "recommendation": "In parse() or stage(), report an unquoted word starting with ~ as '\"~\" is not available in this practice terminal: only plain words, quotes and | work here.' (the existing operator line), instead of passing it to noFile().",
+      "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-PG-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "stage() now uses isLog() (/^(\\.\\/+)*app\\.log$/) for cat, grep and wc, and output keeps the name as typed. Headless: grep ERROR ./app.log and grep ERROR .//app.log tick err; cat ./app.log ticks cat; cat ./app.log | grep ERROR ticks err; grep -v INFO ./app.log and grep -i error ./app.log tick in activity 3; grep signed ./app.log | wc -l and cat ./app.log | grep signed | wc -l tick both items in activity 4; the two reconciled must-pass cases (grep ERROR ./app.log; cat ./app.log | grep -v INFO | wc -l) pass. wc -l ./app.log prints '8 ./app.log', as real wc does (WSL). Tab now completes ./ap and .//a to the log name."
+      },
+      {
+        "findingId": "C2S-PG-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "Activity 3: grep -v info app.log and cat app.log | grep -v info get 'No line contains info in that case, so -v kept every line. grep matches exact case: compare your pattern with the log, or add -i.'; grep -v Info/Error get the same; grep -v xyz gets the variant without the case claim. grep -v error and grep -v WARN reach the generic fallback, which now ends 'Decide whether the view keeps or drops the matching lines, and check the case of your pattern against the log.' Activity 5: grep -v database app.log | wc -l ends with 'Run the filters without | wc -l first and check …'; grep -v info app.log | wc -l, grep -vc info app.log and cat app.log | grep -v info | wc -l get the kept-every-line message instead of the old false 'filter first'. A second-stage case slip still gets a false reason; that path was not part of this finding and is reported as C2S-PG-05."
+      },
+      {
+        "findingId": "C2S-PG-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "#activity-5 teaching now reads '… every stage sees only what the stage before it printed. So count last: once wc -l has run, the next stage receives only the number.' The false 'order decides the answer' claim is gone; both filter orders still tick nodb, consistent with the text. artifact.md matches."
+      },
+      {
+        "findingId": "C2S-PG-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "(a) wc -l app.log app.log and wc -l nofile app.log print 'wc with more than one file is not available in this practice terminal.' with a next step (honest under §5). (b) grep ERROR app.log nofile, grep ERROR nofile app.log and grep -c ERROR app.log nofile print matches and errors in file order, identical to WSL. (c) grep \"-v\" INFO app.log prints the five non-INFO lines and wc \"-l\" app.log prints '8 app.log', as in WSL; cat \"-n\" is reported as not available; grep \"--\" ERROR app.log works as end-of-options, as in WSL. (d) grep ERROR app.log nofile now gets the missing-file message; grep user ana app.log gets the space-split message with real-tool output (error, then app.log: lines); grep ERROR app.log app.log gets 'With more than one file, grep puts the file name before each line. Name the log once.'"
+      }
+    ]
+  }
+}

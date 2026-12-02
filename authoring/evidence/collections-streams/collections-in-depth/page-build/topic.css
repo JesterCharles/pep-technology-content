@@ -1,0 +1,81 @@
+/* Code editor (DESIGN.md standalone Monaco-style shell), shared by Activities 2 to 5 */
+.pep-coder { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pep-editor { border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-sunken); overflow: hidden; min-width: 0; }
+.pep-editor__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--pep-card); border-bottom: 1px solid var(--pep-line-strong); }
+.pep-editor__file { min-width: 0; overflow-wrap: anywhere; font: 400 13px/20px var(--pep-font-mono); color: var(--pep-text-strong); padding: 4px 8px; border-bottom: 2px solid var(--pep-accent); margin-inline-end: auto; }
+.pep-editor__code { display: grid; grid-template-columns: auto minmax(0, 1fr); max-height: 400px; overflow: auto; overscroll-behavior: contain auto; font: 400 14px/20px var(--pep-font-mono); }
+.pep-editor__gutter { padding: 12px 8px 12px 12px; text-align: right; color: var(--pep-text-muted); user-select: none; font-variant-numeric: tabular-nums; white-space: pre; max-height: 400px; overflow: hidden; }
+.pep-editor__input { margin: 0; padding: 12px; border: 0; resize: vertical; min-width: 0; width: 100%; min-height: 140px; max-height: 400px; scroll-margin-block: 16px; background: transparent; color: var(--pep-text-strong); font: inherit; caret-color: var(--pep-accent-text); white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; }
+.pep-editor__input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: -2px; }
+.pep-editor__scope { margin: 0; padding: 8px 12px; font: 400 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); background: var(--pep-card); border-top: 1px solid var(--pep-line-strong); max-width: none; }
+.pep-editor__tabs { display: flex; gap: 4px; padding: 0 12px; background: var(--pep-card); border-top: 1px solid var(--pep-line-strong); }
+.pep-editor__tabs [role="tab"] { min-height: 44px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
+.pep-editor__tabs [role="tab"][aria-selected="true"] { color: var(--pep-text-strong); border-bottom-color: var(--pep-accent); }
+.pep-editor__panel { max-height: 240px; overflow: auto; overscroll-behavior: contain auto; padding: 12px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); background: var(--pep-sunken); }
+.pep-editor__panel ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.pep-editor__empty { margin: 0; color: var(--pep-text-muted); }
+.pep-editor__problem { display: block; width: 100%; min-height: 44px; text-align: left; padding: 8px; border: 0; border-radius: var(--pep-radius-sm); background: none; color: var(--pep-text); font: 400 14px/20px var(--pep-font-sans); }
+.pep-editor__problem:hover { background: var(--pep-control); }
+.kind-error { color: var(--pep-danger); font-weight: 600; }
+.kind-limit { color: var(--pep-warning); font-weight: 600; }
+.pep-editor__status { margin: 0; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); max-width: none; }
+.pep-editor__status:empty { display: none; }
+/* The Output panel is a terminal transcript: commands, then what javac and java print. */
+.tx { margin: 0; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--pep-text-strong); }
+.tx .c { font-weight: 600; }
+.tx .c::before { content: "$ "; color: var(--pep-accent-text); }
+.tx .e { color: var(--pep-danger); }
+.tx .w { color: var(--pep-warning); font-family: var(--pep-font-sans); }
+.log .w { font-family: var(--pep-font-sans); }
+.pep-expected { padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); display: flex; flex-direction: column; gap: 8px; }
+.pep-expected p { margin: 0; }
+.pep-expected pre { margin: 0; padding: 8px 12px; border-radius: var(--pep-radius-sm); background: var(--pep-sunken); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; }
+.pep-expected-out { margin: 0; }
+.pep-coder .term { border-radius: var(--pep-radius-md); }
+.pep-coder .log:empty::before { content: "Type a command below, such as ls."; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-coder .simnote { margin-top: -4px; }
+@media (max-width: 480px) {
+  .pep-editor__bar { align-items: stretch; }
+  .pep-editor__file { flex: 1 1 100%; margin-inline-end: 0; }
+  .pep-editor__bar button { flex: 1 1 calc(50% - 4px); }
+  .pep-editor__code, .pep-editor__input, .pep-editor__gutter { max-height: 240px; }
+  .pep-editor__code { font-size: 16px; line-height: 24px; }
+  .pep-editor__input { min-height: 140px; font-size: 16px; line-height: 24px; }
+  .pep-editor__tabs { flex-wrap: wrap; }
+  .pep-editor__tabs [role="tab"] { flex: 1 1 120px; }
+  .pep-editor__panel { max-height: 180px; }
+}
+@media print {
+  .pep-editor__code, .pep-editor__input, .pep-editor__gutter, .pep-editor__panel { max-height: none; overflow: visible; }
+}
+@media (forced-colors: active) {
+  .pep-editor__tabs [role="tab"][aria-selected="true"] { border-bottom-color: Highlight; }
+}
+/* Java and compiler output keep their line breaks: a caret only lines up when nothing wraps, so wide lines scroll inside. */
+.ex { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.tx { white-space: pre; overflow-wrap: normal; }
+.log { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+/* Quick reference: each syntax stays one unbroken code run; the first column gets the room it needs. */
+.pep-quickref .pep-table th[scope="row"] { width: 40%; }
+.pep-quickref .pep-table code { overflow-wrap: normal; }
+.pep-quickref .pep-table code var { font-size: 1em; }
+@media (max-width: 480px) {
+  /* On phones each cheat-sheet row stacks: syntax, what it does, then the example, so nothing hides off the side. */
+  .pep-quickref .pep-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pep-quickref .pep-table, .pep-quickref .pep-table tbody, .pep-quickref .pep-table tr { display: block; width: 100%; }
+  .pep-quickref .pep-table tr { padding: 8px 0; border-top: 1px solid var(--pep-line); }
+  .pep-quickref .pep-table tr:first-child { border-top: 0; }
+  .pep-quickref .pep-table th[scope="row"], .pep-quickref .pep-table td { display: block; width: auto; padding: 2px 12px; border: 0; }
+  .pep-quickref .pep-table td:last-child { color: var(--pep-text-muted); }
+  .pep-quickref .pep-table td:last-child::before { content: "Example: "; }
+  .pep-quickref .pep-table code { overflow-wrap: anywhere; }
+}
+/* Comparison tables in the reading column: row headers and code wrap at spaces, so code-heavy rows fit a phone. */
+.pep-region--reading .pep-table tbody th { white-space: normal; min-width: 8ch; }
+/* Loop 1: Output keeps every line inside the panel (wraps instead of running past the frame), the editor frame no
+   longer hides overflow, and code in tables wraps only at spaces, never inside a name. */
+.pep-editor { overflow: visible; }
+.pep-editor__bar { border-radius: var(--pep-radius-md) var(--pep-radius-md) 0 0; }
+.tx { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pep-table code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.pep-table-wrap:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }

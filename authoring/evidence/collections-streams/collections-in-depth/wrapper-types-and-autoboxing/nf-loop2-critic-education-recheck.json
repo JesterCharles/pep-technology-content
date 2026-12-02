@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic education-b2-l2 (fresh agent, round nf-loop2), reviewed commit 212eb78f; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+  "artifactHashes": {
+    "artifact.html": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+    "artifact.md": "e8e825e44377b226797b091100c43df85a0103c318269feee9e5d5902f4caa27",
+    "artifact.gift": "4f6f1478e5e9ae8f44a7a2614464d0d8f520fc92f33b0197cf565d21465d2f94",
+    "artifact.pdf": "2362111a8a70c13acd5ee4ecd358f0a78b75832405cf7ada53e0de63f8eb2209",
+    "video-artifact.md": "0b4d584c80b14c686adc6576ae783f1e8eebf287804c15273649d7c2631afdf3"
+  },
+  "findings": [
+    {
+      "id": "nf-l2-edu-wrap-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 43
+      },
+      "claim": "The new map-derived test (sumOfCounts) counts a local only when its initializer is the map call itself. Two correct ways to read 0 for tape are therefore counted misses with a reason the page now contradicts: int tape = stock.containsKey(\"tape\") ? stock.get(\"tape\") : 0; and Integer t = stock.get(\"tape\"); int tape = t == null ? 0 : t;. Each prints tape=0 and total=40 and leaves total To do with 'The total prints 40, but it adds a value that is already an int. Add the two map reads themselves'. Since loop 2, int tape = stock.getOrDefault(\"tape\", 0) is also 'a value that is already an int' and passes, so the stated reason does not tell the learner what is different. This is not a regression: the old sumOfReads also failed these shapes. The page teaches only getOrDefault (reading table, hint and recap), so these shapes are less common for this learner. Evidence: Built page at 212eb78f, Activity 2, one run each: ternary -> attempts 1, zero Done, total To do, feedback as quoted; nullcheck -> same. Control: readPlusTape (int tape = getOrDefault, then stock.get(\"ink\") + tape) -> total Done. Contract §5 rule 2: an uncommon correct form is not failed with a false reason.",
+      "evidence": [],
+      "recommendation": "When the run prints tape=0 and total=40 with parentheses, accept a local whose initializer contains a get/getOrDefault call on the map anywhere, for example in a ternary branch or through a local that holds one. If that is out of scope, reword the literal nudge so it names what is actually wrong ('one side of the + is a number you typed, not a count read from stock') and show it only when an operand is a literal or a local with no map read in its initializer. Add both shapes to the Activity 2 E7 cases.",
+      "reviewedSha256": "1668ce6ef1db9b1e2ec297f4e79a09f668ba88f67d822e69cac3816d0e24e24e"
+    },
+    {
+      "id": "nf-l2-edu-wrap-02",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 72
+      },
+      "claim": "Since loop 2 accepts int locals, the success message ('the total unboxes the two Integer reads and adds them as int values') is false for the newly accepted shapes. In int ink = stock.get(\"ink\"); int tape = stock.getOrDefault(...); ... (ink + tape), the unboxing happens on the two assignments and the + adds two ints. This activity teaches where unboxing happens, so the confirmation should not misplace it. The checklist item 'The last line adds the two counts' also ticks for int total = ... + ...; println(\"total=\" + total), where the last line adds nothing. Evidence: Built page, Activity 2: intLocals and totalLocal variants -> 'tape reads 0 with no exception, and the total unboxes the two Integer reads and adds them as int values. All done.'",
+      "evidence": [],
+      "recommendation": "Use a shape-neutral success line, e.g. 'tape reads 0 with no exception, and the two Integer counts from the map unbox to int for the sum: total=40.' Optionally say 'The total adds ...' rather than 'The last line adds ...' in the item and its TODO.",
+      "reviewedSha256": "1668ce6ef1db9b1e2ec297f4e79a09f668ba88f67d822e69cac3816d0e24e24e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/critic-education.json",
+    "items": [
+      {
+        "findingId": "nf-l1-edu-wrap-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+        "note": "Driven on the built page: stock.get(\"ink\") + tape after int tape = stock.getOrDefault(\"tape\", 0), int ink = stock.get(\"ink\") then (ink + tape), int total = stock.get(\"ink\") + tape, and the canonical two-read sum all tick total with 1 attempt; 40 + tape still gets the literal nudge and the no-parentheses form still gets the total=400 nudge, as L1-CC2 specified."
+      }
+    ]
+  }
+}

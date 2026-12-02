@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5",
+  "artifactHashes": {
+    "artifact.html": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2S-PG-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run > stage(): the cat, grep and wc branches test f==='app.log'; affects #cmd-2 to #cmd-5"
+      },
+      "claim": "E7 and contract §5 (no invented error): every practice terminal treats any spelling of the log's path other than the bare name as a missing file. `grep ERROR ./app.log` prints `grep: ./app.log: No such file or directory` and `cat ./app.log` prints `cat: ./app.log: No such file or directory`, with the feedback 'There is no file named ./app.log in this folder.' Real bash with GNU grep and cat reads the same file and prints the two ERROR lines or the whole log. The previous topic teaches `.` as 'this folder' and relative paths, so a learner who writes `./app.log` gets an invented error and a false reason, and does not get the tick. The sibling file-permissions page resolves `./name` correctly.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
+          "section": "coreutils-9.12/doc/coreutils.texi, node 'cat invocation': cat copies each file to standard output (sha256 a4801985…e210, matches the author's)",
+          "retrievedAt": "2026-12-02T08:22:31Z"
+        },
+        {
+          "url": "https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz",
+          "section": "grep-3.12/doc/grep.texi, node 'Introduction': grep searches input files for matches",
+          "retrievedAt": "2026-12-02T08:22:30Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4)",
+          "section": "Probe with app.log in the current directory: `grep ERROR ./app.log` prints the 09:03 and 09:06 ERROR lines, exit 0. Headless probe of the page (scratch-sme/pg-out.json): 'grep: ./app.log: No such file or directory', no tick on err/cat.",
+          "retrievedAt": "2026-12-02T08:19:00Z"
+        }
+      ],
+      "recommendation": "Add one path resolver to stage() and use it for cat, grep and wc: accept `app.log` and `./app.log`, plus the absolute path and `~/...` form if the page names its folder. The printed name must stay as typed, as real tools print (for example, a multi-file grep prefix `./app.log:`). Add `grep ERROR ./app.log` and `cat ./app.log | grep -v INFO | wc -l` to the E7 cases as must-pass.",
+      "reviewedSha256": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5"
+    },
+    {
+      "id": "C2S-PG-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run, step===3 fallback ('That printed N lines, not one of the two views.') and step===5 fallback ('That counted N lines, which is not one of the two numbers.')"
+      },
+      "claim": "E1 (★): the two fallback messages state the miss but never say what to do next. The topic's core misconception, exact case, reaches the activity 3 fallback through a common slip. `grep -v info app.log` prints all eight lines, because no line contains lowercase `info`, and the learner is told only 'That printed 8 lines, not one of the two views.', with no pointer to case. `grep -v error app.log` gets 'That printed 7 lines, …' in the same way. In activity 5, `grep -v database app.log | wc -l` gets 'That counted 7 lines, which is not one of the two numbers.' with no next step.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz",
+          "section": "grep-3.12/doc/grep.texi, node 'Matching Control': -i ignores case distinctions; -v selects non-matching lines. So `-v info` without -i drops nothing from this log.",
+          "retrievedAt": "2026-12-02T08:22:30Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU grep 3.11)",
+          "section": "Headless probe of the page (scratch-sme/pg-out.json), activity 3 `grep -v info app.log`: feedback 'That printed 8 lines, not one of the two views.'",
+          "retrievedAt": "2026-12-02T08:19:00Z"
+        }
+      ],
+      "recommendation": "Step 3: before the generic fallback, add a branch for `inv && !ci` when every line was kept: 'No line contains `info` in that case, so `-v` kept every line. `grep` matches exact case: compare your pattern with the log.' Then end both generic fallbacks with a next step. For example, activity 3: 'Decide whether the view keeps or drops the matching lines, and check the case of your pattern against the log.' Activity 5: 'Run the filters without `| wc -l` first and check that the printed lines are the ones your lead means.'",
+      "reviewedSha256": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5"
+    },
+    {
+      "id": "C2S-PG-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "#activity-5 [data-pep-teaching] p:first-child"
+      },
+      "claim": "Untrue as a generalisation: 'every stage sees only what the stage before it printed, so the order of the stages decides the answer.' For the filter stages this activity teaches, order does not change the result: `grep -i error app.log | grep -v database` and `grep -v database app.log | grep -i error` keep the same lines. The page's own checker credits both orders, so the sentence contradicts what the learner sees. Order decides the answer only around the counting stage (the `wc -l app.log | grep -v INFO` trap in the static alternative). A learner may come away believing that swapping two `grep -v`/`grep -i` filters changes the result.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bash-5.3/doc/bashref.texi, node 'Pipelines': the output of each command is connected via a pipe to the input of the next (each stage reads only the previous stage's output; nothing about filter order changing a selection)",
+          "retrievedAt": "2026-12-02T08:22:31Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11)",
+          "section": "Both filter orders print 2 through `| wc -l`; headless probe: both orders tick nodb",
+          "retrievedAt": "2026-12-02T08:19:00Z"
+        }
+      ],
+      "recommendation": "Rewrite as: 'Each `grep` keeps or drops lines from what it receives, and every stage sees only what the stage before it printed. So count last: once `wc -l` has run, the next stage receives only the number.' Optionally add that two filters give the same lines in either order.",
+      "reviewedSha256": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5"
+    },
+    {
+      "id": "C2S-PG-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "script TOPIC.run: parse() quote flag, wc file branch, error/output ordering, usedMulti message"
+      },
+      "claim": "Contract §5 fidelity on rare inputs. (a) `wc -l app.log app.log` prints '8 app.log' twice; real GNU wc right-aligns the counts and adds a total line, '  8 app.log', '  8 app.log', ' 16 total'. `wc -l nofile app.log` likewise lacks the padding and the total. (b) `grep ERROR app.log nofile` prints the missing-file error before the matches; real grep prints the matches first and the error after them, in file order. (c) `grep \"-v\" INFO app.log` treats the quoted `-v` as a pattern and prints 'grep: INFO: No such file or directory'. Real bash removes the quotes, so grep sees the `-v` option and prints the five non-INFO lines. (d) For (b) and (c), the feedback says 'The space split the pattern…', which is a false reason. None of these is on a task path.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
+          "section": "coreutils.texi, node 'wc invocation': 'if more than one file is given, wc prints a final line containing the cumulative counts, with the file name total'; counts right-justified",
+          "retrievedAt": "2026-12-02T08:22:31Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4)",
+          "section": "Real outputs recorded in scratch-sme/pg.sh run: wc total line, grep error after matches, quoted -v acts as an option",
+          "retrievedAt": "2026-12-02T08:19:00Z"
+        }
+      ],
+      "recommendation": "Either emulate these forms or report them honestly. For wc with more than one file, pad the counts and add the total line, or print 'wc with more than one file is not available in this practice terminal'. Emit each source's error in file order. In grep's option scan, treat a quoted word that starts with `-` as an option, since the shell strips the quotes. Show the 'space split the pattern' message only when the first extra file name is a word from the log.",
+      "reviewedSha256": "e4ed0cf7ba219a8415e5b6959f5832b8db09c71e728a2a70a6a455842e08c6d5"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope; technical truth of the At work / In interviews rows and topic.json career checked: accurate",
+    "A2": "n/a: education critic scope; On the job boundary (editor search for context) is technically sound",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: every terminal is labelled 'Practice terminal (simulated bash on Linux)' and the Sources line names GNU bash, coreutils and grep",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope; GIFT bank checked for factual errors: none found",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor starters",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no code editor",
+    "E1": "fail (C2S-PG-02)",
+    "E2": "Pending captain decision: terminal commands do not use up attempts or settle; parse errors print 'not run' and change nothing",
+    "E3": "pass: grep -c in activity 4 gets 'That count is right … send the lines into wc -l instead'; ERROR vs error and missing-count cases get specific nudges",
+    "E4": "Pending captain decision: practice terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands, no multi-line code location",
+    "E7": "fail (C2S-PG-01): 61 of 63 graded variants behaved as expected (7 more were informational); ./app.log is rejected with an invented 'No such file' error",
+    "E8": "n/a: education critic scope (guess feedback checked for technical truth: accurate)",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "pass: 'simulated bash' label and 'not available in this practice terminal' lines agree; no message claims a real tool ran",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: no file trees",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no scenario cards on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope; Sources section in the Quick reference verified: every cited source supports the claims it backs, and the not-confirmed items (message wording, macOS wc padding) are labelled",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Probe: kit/probe.mjs, headless Chromium, case file scratch-sme/pg-cases.json, results in scratch-sme/pg-out.json (70 cases, 0 page errors). Real-tool comparisons were run in WSL Ubuntu (bash 5.2.21, GNU grep 3.11, coreutils 9.4) on the same 8-line app.log. Activity 2: PASS cat app.log (cat); grep ERROR app.log, cat app.log | grep ERROR, grep 'ERROR' app.log, grep \"ERROR\" app.log, grep -w ERROR app.log, grep -n ERROR app.log (err). FAIL, the bug: grep ERROR ./app.log and cat ./app.log, with the invented 'No such file' error (C2S-PG-01). Core misconception grep error app.log: correctly not ticked, with an exact-case nudge. Also correctly not ticked: grep -i error app.log (all three lines, nudge to capitals); grep app.log ERROR (swap explained); grep ERROR with no file (honest 'would wait'); Grep (case nudge). Fidelity only: grep ERROR app.log nofile (error order and false reason), grep \"-v\" INFO app.log (quoted option) and wc -l app.log app.log (no total), all C2S-PG-04. Activity 3: PASS grep -i error, grep -i ERROR, grep --ignore-case error, grep error -i app.log (GNU permutation), cat app.log | grep -i error, grep -iw error (anycase); grep -v INFO, grep -vi info, grep --invert-match INFO, cat app.log | grep -v INFO, grep -v -i info (notinfo). Misconception grep error app.log: correctly not ticked, with a case nudge. grep INFO app.log gets 'flip the match'. grep -v info app.log and grep -v error app.log are correctly not ticked, but the generic fallback has no next step (C2S-PG-02). grep -c -i error gets 'wants the lines'. Activity 4: PASS (both items) grep signed | wc -l, grep user | wc -l, grep 'signed in' | wc -l, grep \"signed in\" | wc -l, cat app.log | grep signed | wc -l, grep -i SIGNED | wc -l, the two-step lines then count, and wc --lines. Misconception wc -l app.log: correctly not ticked ('counted all eight… filter first'). wc -l app.log | grep signed gets 'count came before the last stage'. grep -c signed is acknowledged as correct but asked to use the pipe (the checklist names wc -l). Also correctly not ticked: grep INFO | wc -l; a trailing | (honest 'not available'); || (honest); grep signed app.log wc -l (honest: -l not available). grep signed in app.log | wc -l: not ticked, with the space-split explanation (real output: an error plus 2). Activity 5: PASS faults with grep -v INFO | wc -l, grep -vc INFO, cat | grep -v INFO | wc -l, grep -vi info | wc -l, grep -v INFO | grep -c ''. PASS nodb with grep -i error | grep -v database | wc -l, the reversed filter order, grep -i error | grep -vc database, cat | grep -i error | grep -v database | wc -l, grep -vi database. Unsupported, reported honestly as 'not available': grep -i -e warn -e error and grep -iE 'warn|error'. Core misconception wc -l app.log | grep -v INFO: correctly not ticked ('count came before the last stage'). grep -i error | wc -l | grep -v database: same. Also correctly not ticked: grep error | grep -v database | wc -l (case nudge); grep -i error | wc -l ('drop it with another filter'); grep -v INFO without a count ('count them in a last stage'); grep -i warn | wc -l and grep WARN | wc -l ('only one kind'). grep -v database | wc -l gets the generic fallback with no next step (C2S-PG-02).",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-sme.json",
+    "items": []
+  }
+}

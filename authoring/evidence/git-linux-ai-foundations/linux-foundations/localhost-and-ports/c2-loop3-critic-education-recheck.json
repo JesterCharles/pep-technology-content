@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 3 recheck of localhost-and-ports",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+  "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+  "artifactHashes": {
+    "artifact.html": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+    "artifact.gift": "335e7726d579db8ad16c87856959fa351682c8da07c14192339d8fb568c3f1ea",
+    "video-artifact.md": "30566be252b4daff671b8a55f79487608686f3918cd7452d72dbe14e4f285c85"
+  },
+  "findings": [
+    {
+      "id": "C2E-LP-07",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#activity-5 [data-pep-feedback] p[data-pep-open-left]; #done-panel; kit openLeft()/complete()"
+      },
+      "claim": "Loop 3 attempt rule, return flow: a statement is untrue, and ★ G12 fails. Input: in activity 2 type xyzzy twice, press Continue, solve activities 3, 4 and 5 (the author's E7 solve path), so activity 5 says 'Activity 2 is still open. Go back to it to finish the topic.'; click the activity 2 path row and solve it. (1) The topic is now complete (topic bar 'Topic complete · 5 of 5 done', every pill filled), but returning to activity 5 shows that same paragraph, still saying 'Activity 2 is still open. Go back to it to finish the topic.', directly above the Topic complete panel. openLeft() appends it once and nothing removes it. With two skipped activities the stale line names both, even after one or both are finished. (2) When the topic completes on activity 2, nothing tells the learner: the Topic complete panel stays hidden (render shows it only when S.step===N), focus stays in #cmd-2, #complete-msg ('All 5 activities finished.') is filled in activity 5's recap, out of view and not live, and Continue is still offered, so the learner walks through finished activities 3 and 4 to find 'Next: take the topic quiz'.",
+      "evidence": [
+        {
+          "input": "xyzzy, xyzzy, Continue; solve 3-5; #step-link-2; solve 2; #step-link-5",
+          "observed": "#fb-5 innerText: '<activity 5 success line> All done. Activity 2 is still open. Go back to it to finish the topic.' with #done-panel visible below it",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12b.mjs"
+        },
+        {
+          "input": "same flow, state read right after activity 2 passes",
+          "observed": "prog 'Topic complete · 5 of 5 done', done-panel hidden, Continue enabled, focus #cmd-2, complete-msg not visible",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12.mjs"
+        },
+        {
+          "screenshot": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/pipes-and-grep-a5-after-return-570.png",
+          "note": "pipes-and-grep at 570 px; the other three pages give the same DOM state (g12b.mjs output)"
+        }
+      ],
+      "recommendation": "Fix once in the shared kit (kit/attempt-rule.cjs) and rebuild every page: in complete(), when pageDone turns true, remove every [data-pep-open-left] paragraph; and when it turns true while S.step!==N, append to that activity's feedback '<p>Topic complete: every activity is done. <a href=\"#activity-N\">Go to the last activity</a> for what comes next.</p>' (or call go(N) so the panel shows and done-h takes focus). Add both checks to ar-probe (C): after passing activity 2 last, activity 5 has no data-pep-open-left and the current activity tells the learner the topic is complete.",
+      "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518"
+    },
+    {
+      "id": "C2E-LP-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#activity-4 (kit attempt rule; TOPIC.run returns no progress)"
+      },
+      "claim": "Loop 3 attempt rule: two correct reads before serving show the unlock note. The lead says 'You are in the help folder' and the hint says 'Before you pick a port, recall which ports are already taken here'. ls (to see the pages), then ss -ltn (the command activity 3 taught for taken ports) -> 'Each LISTEN line is ... You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.', before the learner has made any mistake; python3 -m http.server 8001 and curl then complete it. Low because the hint says recall rather than run.",
+      "evidence": [
+        {
+          "input": "a4: ls; ss -ltn; python3 -m http.server 8001; curl http://localhost:8001/faq.txt",
+          "observed": "note after ss -ltn; completes on the fourth",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/lp1.json"
+        }
+      ],
+      "recommendation": "Rebuild with the current kit patch (honours r.progress) and return {progress:true} for ls, pwd and ss -ltn in activities 3-4, or for any successful read that the page does not diagnose as wrong.",
+      "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518"
+    },
+    {
+      "id": "C2E-LP-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "[data-pep-feedback] p[data-pep-unlocked]"
+      },
+      "claim": "B4: the loop 3 unlock note shows the grader word 'credit' to learners: 'It stays open, with no credit, until it passes.' The note sits in the aria-live feedback, and practice-feedback-policy.md lists 'credit' among the words learner-visible text never uses (it names aria-live announcements as covered). The note is shared kit text on every page, and the user's rule wording says 'no credit', so this needs one decision, not four fixes.",
+      "evidence": [
+        {
+          "input": "any task activity 2-4: two failed runs (e.g. xyzzy twice)",
+          "observed": "note text as quoted",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/narrow.mjs"
+        }
+      ],
+      "recommendation": "Kit NOTE: 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Or close by decision if the user's wording is meant to stand.",
+      "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/localhost-and-ports/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-LP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r1 high. API, README and mock are still defined where first used ('a program that other programs send requests to', 'its instructions file', 'a stand-in for the real payments service')."
+      },
+      {
+        "findingId": "C2E-LP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r1 high. Port numbers and literal messages stay in code; the In interviews row codes localhost. The only prose change in loop 3 codes the URL it adds."
+      },
+      {
+        "findingId": "C2E-LP-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r1 low. The activity 4 lead says 'You are in the help folder', and pwd prints the step's folder."
+      },
+      {
+        "findingId": "C2E-LP-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r1 low. Path title and h2 read 'Start a server on a free port'."
+      },
+      {
+        "findingId": "C2E-LP-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r2 medium. The sentence is now scoped to one URL, so it is no longer a general claim."
+      },
+      {
+        "findingId": "C2E-LP-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+        "note": "r3 low (loop 3 fix). Activity 2 reads 'The URL <code>http://localhost:8000/about.txt</code> has four parts:', matching the table caption; exactly true. artifact.md line 11 and artifact.pdf (pdftotext) carry the same sentence and the new 'curl source: the connect failure line from 7.86' item. No behaviour changed; the feedback diff is empty."
+      }
+    ]
+  }
+}

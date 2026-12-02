@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of undoing-revert-and-reset",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+  "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b",
+  "artifactHashes": {
+    "artifact.html": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b",
+    "artifact.gift": "abbeb22a19e45525151a6dfacf65203460e906dd31dbbcf34aaa1c98548360df",
+    "video-artifact.md": "2591732e1072cb28b7828012d7888cf3799368b2ef6f2a1b866a0f64ad538de9"
+  },
+  "findings": [
+    {
+      "id": "C2S-UR-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "#activity-4 TOPIC.check step 4, ev.sub==='status' branch"
+      },
+      "claim": "Untrue feedback. Whenever the branch is not yet back at `origin/main`, the `git status` feedback in activity 4 is the fixed line \"Both experiment commits sit above origin/main, and cart.html has an uncommitted tweak.\" The teaching tells the learner to run `git status` first. After the near miss `git reset --hard HEAD~1`, the terminal shows \"Your branch is ahead of 'origin/main' by 1 commit … nothing to commit, working tree clean\", but the feedback still says both commits and the tweak are there (case ur4-i). The same line is untrue after `git restore cart.html`, where the tweak is gone, and after `git reset HEAD~1`, where only one commit is left.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-reset",
+          "section": "--hard: 'Overwrite all files and directories with the version from <commit>… Update the index to match the new HEAD'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Build the status feedback from state: the count of commits above `origin/main` (`tracking('main').ahead`), and whether `cart.html` differs from the index or HEAD. For example: \"One experiment commit still sits above `origin/main`; your files are clean.\"",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "GITSIM G.revert message; G.log full format; #activity-2"
+      },
+      "claim": "Contract §5 fidelity. The simulated revert commit has only a subject. Real Git 2.56 writes the message `Revert \"Round prices up\"`, a blank line, and `This reverts commit <full id>.`. So in activity 2, plain `git log`, a natural way to \"check in the log that the original commit is still there\", prints a shorter entry than the real tool (oracle case ur2-b: the real log shows the 'This reverts commit …' body line; the simulator does not). That line is also the one that ties the undo commit to the original.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-revert",
+          "section": "DISCUSSION: 'git creates a basic commit message automatically'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Store a body on revert commits (`This reverts commit <full id>.`) and print it in `git log`'s full format, indented four spaces after the subject, as Git does. `--oneline` is unchanged.",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "#task-5-lead; TOPIC.check step 5 (revert of U.local)"
+      },
+      "claim": "E7: a correct and safe variant is rejected against the stated goal. The task says \"Undo each one in the way that is safe for your team\". Reverting the local-only `Log every request` (`git revert --no-edit HEAD`, then a revert of `Bump the tax rate`) rewrites nothing and is safe for the team, yet it is refused (\"take it off main instead\"). The criterion the checker actually applies is unstated: a commit that exists only locally must leave no trace, which means a reset. The page's own objective says only \"reset only for commits that exist only in your own local history\". It does not say that a local commit must be reset.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-revert",
+          "section": "DESCRIPTION: revert records new commits that reverse earlier ones (no history rewrite)",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-reset",
+          "section": "DESCRIPTION: resets the current branch head to <commit>",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "State the goal the checker applies, for example: \"Undo both without rewriting anything the team has, and keep your local-only mistake out of the shared history.\" Alternatively, accept the double revert and add a note that a reset would have kept the local mistake out of history.",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] pre.ex"
+      },
+      "claim": "The worked example's revert summary leaves out the ` Date: <author date>` line that Git 2.56 prints after `[main …] Revert \"…\"`. Real runs with and without `--no-edit` print it (oracle cases ur2-c, ur5-e and slips s2-a). The practice terminal right beside the example does print it, so the example and the terminal disagree.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-revert",
+          "section": "--no-edit",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Add ` Date: Tue Dec 1 09:20:00 2026 +0000` (any fixed date) as the second output line of the example, matching the terminal.",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "GITSIM G.revert conflict branch"
+      },
+      "claim": "The not-available line \"This revert would conflict with later changes\" also appears when the revert would not conflict. In activity 4, after `git revert --no-edit HEAD`, the command `git revert --no-edit HEAD~1` reverts a change that is already undone. Git 2.56 reports no conflict: it prints the status and \"no changes added to commit\" (oracle case ur4-mis3). Reverting the root commit gives a modify/delete conflict, which the line describes correctly.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-revert",
+          "section": "DESCRIPTION",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Use a neutral line: \"Git cannot apply this revert cleanly here; that case is not available in this practice terminal.\" Or detect the empty revert, where the commit's change is already undone, and print Git's status output.",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "#activity-2 .simnote; GITSIM exec notcmd message; T.run fallback"
+      },
+      "claim": "F5 and E1 polish. The note says the terminal runs \"`ls` and `cat`\", while the unknown-command message says \"`ls`, `cat`, `echo`, `pwd` and `cd`\", and those commands work. A common slip, `git reset --hard HEAD~ 1` (with a space), prints Git's \"fatal: Cannot do hard reset with paths.\" (matches Git 2.56), and the feedback is \"Command run.\" with no hint that `1` was read as a file name.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitrevisions",
+          "section": "<rev>~[<n>]",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Make the note match the message. When reset gets a path-mode error after `HEAD~`, say: \"Write the number with no space: `HEAD~1`.\"",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    },
+    {
+      "id": "C2S-UR-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "## Model; ## Sources"
+      },
+      "claim": "Companion and sources. The derived `artifact.md` Model section says \"No files.\" and \"No commits yet.\", which is untrue for every activity's repository; the activity 1 setup is empty. The page explains `git status` and `git log --oneline` output (the activity 3 and 4 examples, the cheat-sheet row with `origin/main` labels) without citing git-status or git-log.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-log",
+          "section": "OPTIONS --oneline, --decorate",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "OUTPUT",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Derive the Model snapshot from the activity 2 setup, or leave the empty model out of `artifact.md`. Add git-log and git-status to the Sources list.",
+      "reviewedSha256": "11cf7bcfb2cd357d7f1911b1ec8cea40702dccb9bd27bc6d50e40c33cfd39a0b"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope (SME checked only the technical truth of At work and In interviews: true)",
+    "A2": "n/a: education critic scope",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: the terminal header says \"Practice terminal (simulated Git and bash on Linux)\" and the model is captioned \"(simulated)\"; the editor step is marked as what a real terminal would do",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope (GIFT checked for factual errors only: none found)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no editor",
+    "E1": "fail (C2S-UR-06)",
+    "E2": "Pending captain decision: terminal commands do not use attempts",
+    "E3": "pass: near misses lead with nudges (mixed reset: stage it again; --soft in activity 4: throw the changes away too; wrong order in activity 5: start with the newest commit)",
+    "E4": "Pending captain decision: terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands; no line locations",
+    "E7": "fail (C2S-UR-01, C2S-UR-03)",
+    "E8": "n/a: education critic scope",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "fail (C2S-UR-06)",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: education critic scope",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no sort activity on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Driven in headless Chromium through the page's own terminals (scratch-sme/sim.mjs; ur-cases.json, slips-ur.json; commit ids were read from the page's own commit list). Every case was replayed on the same authored setup, with a bare `origin`, in real Git 2.56.0 (scratch-sme/real.mjs, log.decorate=short). `HEAD is now at`, 'Unstaged changes after reset:', the ahead/behind/up-to-date status lines, `(HEAD -> main, origin/main)` decorations, revert summaries with ` Date:`, and the staged-changes revert refusal all matched. Differences: the missing revert body in full `git log` (C2S-UR-02); the editor line, which is a labelled note; a multi-commit revert and a root-commit revert, both labelled not available; and the wrongly worded conflict line (C2S-UR-05). Activity 2: PASS `git log --oneline`+`git revert --no-edit HEAD~1`+`git log --oneline`; `HEAD^`+`git log`; `git revert HEAD~1` without --no-edit (labelled editor note); by id; `<id> --no-edit` (option after the commit)+`git log -n 3 --oneline`. Core misconception reset of shared commits (`--hard HEAD~2`, `--hard HEAD~1`): caught ('moved main back below origin/main'). Reverting the wrong commit (`HEAD`): caught. Unknown id: 'Git found no commit called …'. Activity 3: PASS `--soft HEAD~1`, `--soft HEAD~`, `--soft HEAD^`, `--soft origin/main`, `--soft <id>`, mixed `HEAD~1`+`git add banner.txt`, `--mixed HEAD~1`+`git add .`. Core misconceptions `--hard` (change lost), revert of a local commit and `--soft HEAD~2` past origin/main: caught. Bare `git reset --soft`: no-op explained. Activity 4: PASS `--hard origin/main`, `--hard HEAD~2`, `--hard <id>`, `--hard HEAD^^`, mixed `HEAD~2`+`git restore .`, mixed+`git restore style.css cart.html`, `git restore cart.html`+`--hard HEAD~2`, `--soft HEAD~2`+`git reset --hard`. Core misconceptions `--soft` (changes kept), `--hard HEAD~3` past origin/main and revert: caught. Near miss `--hard HEAD~1`: correct nudge, but the follow-up `git status` feedback is untrue (C2S-UR-01). Activity 5: PASS `--hard HEAD~1`+`revert --no-edit HEAD`; `--hard origin/main`+revert; reset+revert by id; mixed `HEAD~1`+`git restore server.js`+revert; `--hard HEAD^`+`git revert HEAD`; `--soft`+`restore --staged`+`restore`+revert; mixed+revert+`restore` afterwards. Core misconceptions `--hard HEAD~2` past origin/main, revert of the shared commit first, and revert of the local commit: caught. The last is a safe variant rejected without its criterion being stated (C2S-UR-03). `--soft HEAD~1`+revert: Git's real refusal, with a correct next step. No page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/critic-sme.json",
+    "items": []
+  }
+}

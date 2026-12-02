@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of localhost-and-ports",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+  "reviewedSha256": "d7f4b28c543219df8fa7398605876a335298aa4c994d4feedbcd0b9195d63e89",
+  "artifactHashes": {
+    "artifact.html": "d7f4b28c543219df8fa7398605876a335298aa4c994d4feedbcd0b9195d63e89",
+    "artifact.gift": "335e7726d579db8ad16c87856959fa351682c8da07c14192339d8fb568c3f1ea",
+    "video-artifact.md": "30566be252b4daff671b8a55f79487608686f3918cd7452d72dbe14e4f285c85"
+  },
+  "findings": [
+    {
+      "id": "C2S-LP-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#activity-3 reading (\"recent curl versions report it as Failed to connect … Couldn't connect to server\"), #activity-5 recap, Quick reference cheat-sheet row \"Couldn't connect to server\""
+      },
+      "claim": "Untrue statement: the page says recent curl versions report a refused connection as \"Failed to connect … Couldn't connect to server\". That wording is curl 8.0–8.8 (Ubuntu 24.04 ships 8.5.0, checked in WSL). From curl 8.9.0 (July 2024) onward, lib/strerror.c returns \"Could not connect to server\" for CURLE_COULDNT_CONNECT, so the most recent curl versions (current Git for Windows, Homebrew, newer distributions) print \"Failed to connect to localhost port N after 0 ms: Could not connect to server\". The recap and cheat sheet teach the older text as the thing to recognise for o3.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-8_8_0/lib/strerror.c",
+          "section": "case CURLE_COULDNT_CONNECT: return \"Couldn't connect to server\"",
+          "retrievedAt": "2026-12-02T08:17:34Z"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-8_9_0/lib/strerror.c",
+          "section": "case CURLE_COULDNT_CONNECT: return \"Could not connect to server\" (same in 8.10–8.14 and master)",
+          "retrievedAt": "2026-12-02T08:17:34Z"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/master/lib/strerror.c",
+          "section": "case CURLE_COULDNT_CONNECT: \"Could not connect to server\"",
+          "retrievedAt": "2026-12-02T08:17:34Z"
+        }
+      ],
+      "recommendation": "Reword activity 3 to \"curl 8 reports it as Failed to connect … Couldn't connect to server (Could not connect to server from curl 8.9), and curl 7 ends the line with Connection refused\". In the recap and cheat sheet write \"Couldn't (or Could not) connect to server\". The practice terminal may keep curl 8.5.0's exact line, which the notConfirmed sentence already scopes.",
+      "reviewedSha256": "d7f4b28c543219df8fa7398605876a335298aa4c994d4feedbcd0b9195d63e89"
+    },
+    {
+      "id": "C2S-LP-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "TOPIC.run: ss(), serve() and curl() NA branches that return {kind:'na'} without a hint, then api.say(msg||'Command run.'); reached from #cmd-3, #cmd-4, #cmd-5"
+      },
+      "claim": "★ E1, ★ E7 and F5: when a command is not available and its branch sets no hint, the log prints \"... is not available in this practice terminal\" but the feedback panel says \"Command run.\" Driven in a headless browser: `ss -tulpn` (the most common real-world form for listing listening ports), `ss -tulnp | grep LISTEN`, `ss -ltn sport = :9000` and `python3 -m http.server -b localhost 8100` (valid in real Python 3.12) all show \"Command run.\" The same happens for `python3 -m http.server --directory help`, `curl ftp://…`, `ls -la` and an out-of-range port. The status contradicts the log, wrongly says the command ran, and gives no next step; a correct-but-unsupported form must be reported as unsupported.",
+      "evidence": [
+        {
+          "url": "https://man7.org/linux/man-pages/man8/ss.8.html",
+          "section": "OPTIONS: -u/--udp displays UDP sockets, -p/--processes; combining -t -u -l -p -n is valid",
+          "retrievedAt": "2026-12-02T08:21:13Z"
+        },
+        {
+          "url": "https://docs.python.org/3.12/library/http.server.html",
+          "section": "Command-line interface: -b/--bind accepts an address; localhost is a valid bind host",
+          "retrievedAt": "2026-12-02T08:21:13Z"
+        }
+      ],
+      "recommendation": "In run(), when ev.kind==='na' and ev.hint is empty, set msg to a not-run line with a next step instead of falling through to \"Command run.\": for ss options, \"That form works in real ss; here use `ss -ltn` (add `-p` to see the program)\"; for -b localhost, \"Here use `-b 127.0.0.1`\"; for -d, \"Leave out `-d`: the server serves the folder you are in\"; for ls, \"Here use plain `ls`\". Consider accepting -u in ss (no UDP listeners to show), so `ss -tulpn` works.",
+      "reviewedSha256": "d7f4b28c543219df8fa7398605876a335298aa4c994d4feedbcd0b9195d63e89"
+    },
+    {
+      "id": "C2S-LP-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#activity-3 reading ss -ltn example (\"With one server running, on port 8800\") and the simulated ss output"
+      },
+      "claim": "Simulator fidelity: the example and the practice terminal list only the app servers. On a real Ubuntu or WSL machine `ss -ltn` also lists system listeners, for example 127.0.0.53%lo:53 and 127.0.0.54:53 (systemd-resolved) and [::] lines (checked in WSL Ubuntu 24.04). A learner who runs it for real sees extra lines the page never mentions, and may read port 53 as their app.",
+      "evidence": [
+        {
+          "url": "https://man7.org/linux/man-pages/man8/ss.8.html",
+          "section": "-l lists all listening sockets on the machine, not only user programs",
+          "retrievedAt": "2026-12-02T08:21:13Z"
+        }
+      ],
+      "recommendation": "Add one clause under the example: \"On a real machine you will also see system lines, such as port 53 for name lookups; look for the port your app should use.\"",
+      "reviewedSha256": "d7f4b28c543219df8fa7398605876a335298aa4c994d4feedbcd0b9195d63e89"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope (not assessed by the SME critic)",
+    "A2": "n/a: education critic scope (not assessed by the SME critic)",
+    "A3": "n/a: education critic scope (not assessed by the SME critic)",
+    "A4": "n/a: education critic scope (not assessed by the SME critic)",
+    "A5": "n/a: education critic scope (not assessed by the SME critic)",
+    "A6": "n/a: education critic scope (not assessed by the SME critic)",
+    "B1": "n/a: education critic scope (not assessed by the SME critic)",
+    "B2": "n/a: education critic scope (not assessed by the SME critic)",
+    "B3": "n/a: education critic scope (not assessed by the SME critic)",
+    "B4": "n/a: education critic scope (not assessed by the SME critic)",
+    "B5": "n/a: education critic scope (not assessed by the SME critic)",
+    "C1": "n/a: education critic scope (not assessed by the SME critic)",
+    "C2": "n/a: education critic scope (not assessed by the SME critic)",
+    "C3": "n/a: education critic scope (not assessed by the SME critic)",
+    "C4": "n/a: education critic scope (not assessed by the SME critic)",
+    "C5": "n/a: education critic scope (not assessed by the SME critic)",
+    "C6": "n/a: education critic scope (not assessed by the SME critic)",
+    "D1": "n/a: education critic scope (not assessed by the SME critic)",
+    "D2": "n/a: education critic scope (not assessed by the SME critic)",
+    "D3": "n/a: education critic scope (not assessed by the SME critic)",
+    "D4": "pass: \"Practice terminal (simulated bash on Linux)\" and \"(simulated)\" labels; unsupported tools print \"not available in this practice terminal\"",
+    "D5": "n/a: education critic scope (not assessed by the SME critic)",
+    "D6": "n/a: education critic scope (not assessed by the SME critic)",
+    "D7": "n/a: education critic scope (not assessed by the SME critic)",
+    "D8": "n/a: education critic scope (not assessed by the SME critic)",
+    "D9": "n/a: education critic scope (not assessed by the SME critic)",
+    "D10": "n/a: education critic scope (not assessed by the SME critic)",
+    "D11": "n/a: education critic scope (not assessed by the SME critic)",
+    "D12": "n/a: education critic scope (not assessed by the SME critic)",
+    "D13": "n/a: education critic scope (not assessed by the SME critic)",
+    "E1": "fail (C2S-LP-02)",
+    "E2": "n/a: pending captain decision",
+    "E3": "pass: near-misses lead with specific nudges (no port → port 80, wrong port → which program answered, https on an http server, default 8000 already in use, unchanged link after starting the server)",
+    "E4": "n/a: pending captain decision",
+    "E5": "n/a: single-line terminal commands; no line-numbered errors",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-LP-02): 3+ correct variants pass in every activity and each core misconception fails, but unsupported correct forms such as ss -tulpn and -b localhost get the false status \"Command run.\"",
+    "E8": "n/a: education critic scope (not assessed by the SME critic)",
+    "F1": "n/a: education critic scope (not assessed by the SME critic)",
+    "F2": "n/a: education critic scope (not assessed by the SME critic)",
+    "F3": "n/a: education critic scope (not assessed by the SME critic)",
+    "F4": "n/a: education critic scope (not assessed by the SME critic)",
+    "F5": "fail (C2S-LP-02): log says \"not available in this practice terminal\" while the status says \"Command run.\"",
+    "F6": "n/a: education critic scope (not assessed by the SME critic)",
+    "F7": "n/a: education critic scope (not assessed by the SME critic)",
+    "G1": "n/a: education critic scope (not assessed by the SME critic)",
+    "G2": "n/a: education critic scope (not assessed by the SME critic)",
+    "G3": "n/a: education critic scope (not assessed by the SME critic)",
+    "G4": "n/a: education critic scope (not assessed by the SME critic)",
+    "G5": "n/a: education critic scope (not assessed by the SME critic)",
+    "G6": "n/a: pending captain decision",
+    "G7": "n/a: education critic scope (not assessed by the SME critic)",
+    "G8": "n/a: education critic scope (not assessed by the SME critic)",
+    "G9": "n/a: education critic scope (not assessed by the SME critic)",
+    "G10": "n/a: education critic scope (not assessed by the SME critic)",
+    "G11": "n/a: education critic scope (not assessed by the SME critic)",
+    "G12": "n/a: education critic scope (not assessed by the SME critic)"
+  },
+  "e7": "A2: [curl http://localhost:8000/version.txt ; curl http://127.0.0.1:8000/version.txt] expect pass -> name,addr (complete) | [curl localhost:8000/version.txt ; curl 127.0.0.1:8000/version.txt] expect pass -> name,addr (complete) | [curl -s \"http://localhost:8000/version.txt\" ; curl -sS 'http://127.0.0.1:8000/version.txt'] expect pass -> name,addr (complete) | [curl -f http://LOCALHOST:8000/version.txt ; curl --silent http://127.0.0.1:8000/version.txt] expect pass -> name,addr (complete) | [curl -i http://localhost:8000/version.txt] expect any -> none :: Leave that option out: curl and the URL are enough here. | [curl -v http://localhost:8000/version.txt] expect any -> none :: Leave that option out: curl and the URL are enough here. | [wget http://localhost:8000/version.txt] expect any -> none :: Use curl to send a request here. | [curl http://localhost/version.txt] expect fail -> none | [curl http://localhost:9000/version.txt] expect fail -> none | [curl http://[::1]:8000/version.txt] expect fail -> none | [curl https://localhost:8000/version.txt] expect fail -> none | [curl http://0.0.0.0:8000/version.txt] expect any -> none :: That is this machine too (Linux treats 0.0.0.0 as this machine here), but this step practises localhost and 12 || A3: [curl localhost:8100/orders.json ; ss -ltn ; curl localhost:9000/orders.json] expect pass -> repro,list,api (complete) | [curl http://127.0.0.1:8100 ; ss -tln ; curl -s http://127.0.0.1:9000/orders.json] expect pass -> repro,list,api (complete) | [curl -sS localhost:8100/orders.json ; ss -lntp ; curl localhost:9000/orders.json] expect pass -> repro,list,api (complete) | [curl localhost:8100/orders.json ; ss --listening --tcp --numeric ; curl localhost:9000/orders.json] expect pass -> repro,list,api (complete) | [ss -ltn | grep LISTEN] expect pass -> list | [ss -tulpn] expect any -> none :: Command run. | [ss -tulnp | grep LISTEN] expect any -> none :: Command run. | [sudo ss -ltnp] expect any -> none :: Nothing on this page needs administrator rights. | [netstat -tlnp] expect any -> none :: Use ss -ltn to list listening ports here. | [lsof -i :8100] expect any -> none :: Use ss -ltn to list listening ports here. | [ss -ltn sport = :9000] expect any -> none :: Command run. | [curl localhost:8000/orders.json] expect fail -> none | [ss] expect any -> none :: ss -ltn lists the listening TCP ports. || A4: [python3 -m http.server 8100 ; curl localhost:8100/faq.txt] expect pass -> serve,fetch (complete) | [python3 -m http.server 8080 ; curl http://127.0.0.1:8080/faq.txt] expect pass -> serve,fetch (complete) | [python3 -m http.server --bind 127.0.0.1 8200 ; curl localhost:8200/faq.txt] expect pass -> serve,fetch (complete) | [python3 -m http.server 8001 -d . ; curl -s http://localhost:8001/faq.txt] expect pass -> serve,fetch (complete) | [python3 -m http.server -b localhost 8100] expect any -> none :: Command run. | [python3 -m http.server 8100 &] expect any -> none :: Nothing ran. Leave out the &: here a server you start keeps running without it. | [python -m http.server 8100] expect any -> none :: Type python3 here. | [python3 -m http.server 3000 ; curl localhost:3000/faq.txt] expect pass -> serve,fetch (complete) | [python3 -m http.server] expect fail -> none | [python3 -m http.server 9000] expect fail -> none | [python3 -m http.server 80] expect fail -> none | [python3 -m http.server 8100 ; curl localhost:8000/faq.txt] expect fail -> serve || A5: [curl http://localhost:9000/charge.json ; python3 -m http.server 9100 ; curl http://localhost:9100/charge.json] expect pass -> probe,serve,fetch (complete) | [curl localhost:9000/charge.json ; python3 -m http.server 8080 ; curl -s 127.0.0.1:8080/charge.json] expect pass -> probe,serve,fetch (complete) | [python3 -m http.server 9000 ; curl localhost:9000/charge.json ; python3 -m http.server 9001 ; curl localhost:9001/charge.json] expect pass -> probe,serve,fetch (complete) | [python3 -m http.server 9100 ; curl localhost:9000/charge.json ; curl localhost:9100/charge.json] expect pass -> probe,serve,fetch (complete) | [ss -ltn ; python3 -m http.server 9100 ; curl localhost:9100/charge.json] expect any -> serve,fetch :: charge.json came from your server on port 9100: Ben's link works for you with the port changed to 9100. | [curl localhost:9000 ; python3 -m http.server 9100 ; curl localhost:9100/charge.json] expect any -> serve,fetch :: charge.json came from your server on port 9100: Ben's link works for you with the port changed to 9100. | [python3 -m http.server 9000] expect fail -> none | [python3 -m http.server 9100 ; curl http://localhost:9000/charge.json] expect fail -> probe,serve || Real-tool checks in WSL Ubuntu 24.04 (curl 8.5.0, Python 3.12.3, iproute2 6.1.0): refused line, ::1 refused on a 0.0.0.0 server, 404 page HTML, directory listing HTML, -f error 22, https wrong version number (35), no-URL usage line, port out of range (3), full Errno 98 traceback with line numbers, PermissionError below 1024, argparse usage errors, ss header (Peer Address:PortProcess) and users:((\"python3\",pid=…,fd=3)), /etc/services has only 8080 (http-alt) among the ports used: all match the simulator. Differences: curl 8.9+ wording (C2S-LP-01); real ss also lists system listeners (C2S-LP-03). Probe: 45 cases, 0 mismatches, no page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/localhost-and-ports/critic-sme.json",
+    "items": []
+  }
+}

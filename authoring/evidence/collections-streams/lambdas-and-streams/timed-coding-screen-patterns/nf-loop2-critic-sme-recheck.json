@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf-loop2), reviewed commit c9a924a4; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+  "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+  "artifactHashes": {
+    "artifact.html": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+    "artifact.md": "35cabc425d4a607b84469b4c224afbe8e10bd2e3c1d5b50a21d5c8095ece3d44"
+  },
+  "findings": [
+    {
+      "id": "nf2-l2-sme-tcsp-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "line": 54
+      },
+      "claim": "The new analyse() records a local only when a type comes right before its name (typeEnd(k, i-1)), so in a multi-declarator only the first name is recorded. This causes two errors. (1) A correct, stable test is rejected: List<Integer> empty = List.of(), distinct = List.of(3, 1, 4); with firstRepeat(empty) and firstRepeat(distinct) gets 'This page cannot read back firstRepeat(distinct) ... pass each test list written in the call, or in a variable declared once in main and not changed', and tests stays To do. The learner already did exactly what the advice says. (2) localsStable() treats any name that is not in decls as stable, so a later declarator that changes after the call is never checked. That gives false completions: int a = 0, x = 3; firstRepeat(List.of(x, 3)); x = 4; firstRepeat(List.of()); runs no no-repeat test but completes, and so does List<Integer> e = List.of(), xs = new ArrayList<>(List.of(1, 1)); firstRepeat(new ArrayList<>(xs)); xs.clear(); firstRepeat(List.of(3, 1, 4)) with no empty-list test. With one declaration per line, both programs are correctly left unread. Evidence: probes/sme-b3-m2l2/timed-extra.txt: 'LOCAL multi-declarator' -> partial:works+pass, msg 'cannot read back firstRepeat(distinct)' (jdk=same: Optional[5] / Optional.empty / Optional.empty); 'MULTI false positive: second int declarator changed after the call' -> PASS 'both edge cases tested' (jdk=same, output Optional[5] / Optional[3] / Optional.empty); 'MULTI false positive: second list declarator cleared' -> PASS (jdk=same, output Optional[5] / Optional[1] / Optional.empty); the one-per-line control -> unread lead, not complete. Built page at 1280 px (drive-1280.txt): multi-declarator gives the same message, tests:To do, Output shows three lines. Cause: topic.js decl loop condition '!typeEnd(k,i-1)' skips a name preceded by ','; localsStable skips names with no decls entry.",
+      "evidence": [],
+      "recommendation": "In the main-declaration scan, also record a name that follows a ',' at the declaration's own bracket depth inside a typed declaration statement (track 'in a declaration' from a recorded declarator until its ';'), giving it the same top flag and its own initializer span. Keep localsStable conservative for any other name: a name that is not a field, class or method and has no decls entry is not stable. Add three E7 cases: the multi-declarator test (complete) and the two changed-declarator programs above (unread lead, not complete).",
+      "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b"
+    },
+    {
+      "id": "nf2-l2-sme-tcsp-02",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "line": 60
+      },
+      "claim": "valueUseOk() counts a list name passed into a list built in place as a safe copy. That is true for new ArrayList<>(xs), but List.of(xs) and Arrays.asList(xs) store a reference to xs, so xs can still change through the container. Example: List<Integer> xs = new ArrayList<>(List.of(1, 1)); List<List<Integer>> all = List.of(xs); firstRepeat(xs); all.get(0).clear(); firstRepeat(List.of(3, 1, 4)). This completes with 'both edge cases tested', but no empty list was ever tested. The example is contrived, and the CHECKS.md m2l2 rule text describes this use as safe. Evidence: probes/sme-b3-m2l2/timed.txt 'ALIAS via List.of(xs) then mutate through get(0)' -> PASS (jdk=same, output Optional[5] / Optional[1] / Optional.empty). Built page (drive-1280.txt 'alias in container then cleared'): tests Done, lesson complete, Output 'Optional[5] Optional[1] Optional.empty'.",
+      "evidence": [],
+      "recommendation": "Treat only new ArrayList<>(name) (a copy) as a safe use of a bare list name; inside List.of(...) or Arrays.asList(...), a bare name whose declared type is a List makes it unread. Or record this case beside the unreachable-call limit in CHECKS.md as a known limit of the static rule.",
+      "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b"
+    },
+    {
+      "id": "nf2-l2-sme-tcsp-03",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "line": 139
+      },
+      "claim": "When the unread call is outside main, the new message gives advice the learner has already followed. A learner who puts literal tests in a helper (static void runTests() { System.out.println(firstRepeat(List.of())); ... }) and calls it from main is told: 'This page cannot read back firstRepeat(List.of()) after the run ... pass each test list written in the call, or in a variable declared once in main and not changed.' The list is already written in the call. The real requirement is that the call must be in main, and the message does not say so. Evidence: probes/sme-b3-m2l2/timed.txt 'HELPER with literal tests, called' -> partial:works+pass with the message above (jdk=same: Optional[5] / Optional.empty / Optional.empty). The show(xs) helper on the built page gets the same advice (drive-1280.txt).",
+      "evidence": [],
+      "recommendation": "When the first unread entry comes from analyse().unread (a call or ::firstRepeat outside main), say: 'This page reads only the firstRepeat calls written in main: call firstRepeat from main with each test list.' Keep the current text for unread arguments inside main.",
+      "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/timed-coding-screen-patterns/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf2-sme-tcsp-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Same mechanism as the loop-1 open high nf2-edu-tcsp-01, now resolved on c9a924a4: every E7 case in the accepted fix behaves as decided (common forms complete; reassigned, mutated, loop, block and helper arguments lead with 'This page cannot read back firstRepeat(X)...' and never say 'Still to test'; the reassignment false pass is gone). A residual multi-declarator gap is filed as nf2-l2-sme-tcsp-01 (medium)."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "new LinkedHashSet<>() still passes the pass goal; TreeSet and ArrayList still get the HashSet advice."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-03",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Optional.of(-1) and null for none still get 'When nothing repeats, return Optional.empty()'."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-04",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "The boundary now names sorting in place and says it no longer finds the first repeat; no false trade-off remains."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-05",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "The page still says 'printing one in current JDKs shows Optional[5] or Optional.empty'."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-06",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "The career lines stay advice ('may give', 'often fit', 'Expect to be asked') and topic.json lists them as unsourced guidance."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-07",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Collections.frequency in the loop still fails the pass goal; values.lastIndexOf stays Not supported."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-08",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Messages start with firstRepeat in code font and name only what is missing."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-09",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Page objectives equal catalog o1-o3 word for word."
+      },
+      {
+        "findingId": "nf2-sme-tcsp-10",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "Receipts refreshed to the loop-2 page sha (d330ea11...) on 2026-12-02; freshness cites the JDK 25.0.5 E7 run."
+      },
+      {
+        "findingId": "nf2-l1-sme-tcsp-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "The grown list (xs.add after the empty test) and the reassigned variable now get the 'cannot read back firstRepeat(xs)' lead with no 'Still to test', and the for-each and block-scoped cases no longer say 'Still to test' (checker and built page at 1280 px)."
+      },
+      {
+        "findingId": "nf2-l1-sme-tcsp-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "d330ea1195440a6ec8184e5504e40d654fcf93befdef8310b1639c0e01c5783b",
+        "note": "The example is now sorting the values in place, which needs no set, with no 'no extra memory' claim for the sort."
+      }
+    ]
+  }
+}
