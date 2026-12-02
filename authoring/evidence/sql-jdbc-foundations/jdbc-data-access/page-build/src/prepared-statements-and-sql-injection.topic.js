@@ -63,8 +63,9 @@ function psSim(u,H,vars,db){var r={lines:[],err:null,binds:{},n:0,text:'',res:nu
   return r;}
 function psLimits(u,H){var out=[],pcs=H.calls(u,'prepareStatement');if(!pcs.length){return out;}
   var inf=H.info(H.value(u,pcs[0].args[0][0],pcs[0].args[0][1]));
-  if(inf.unk.length){out.push({line:pcs[0].line,msg:'This practice editor follows SQL text built from text in quotes, text blocks, +, local String variables, String.format and formatted. It cannot follow '+inf.unk[0]+' here, though it can be correct in your project.'});}
+  if(inf.unk.length){out.push({line:inf.condLine||pcs[0].line,msg:'This practice editor follows SQL text built from text in quotes, text blocks, +, +=, local String variables, String.format and formatted. It cannot follow '+inf.unk[0]+' here, though it can be correct in your project.'});}
   var ps=H.roles(u,'prepareStatement')[0];
+  u.calls.forEach(function(c){if(c.recv===ps&&PS_SET.test(c.name)&&c.args[1]){var bi=H.info(H.value(u,c.args[1][0],c.args[1][1]));if(bi.condLine){out.push({line:bi.condLine,msg:'This practice editor cannot follow '+bi.unk[0]+', which this setter binds, though it can be correct in your project.'});}}});
   u.calls.forEach(function(c){if(c.recv===ps&&PS_SET.test(c.name)&&H.argInt(u,c.args[0])===null){out.push({line:c.line,msg:'This practice editor reads a parameter number written as a whole number, such as 1. It cannot follow '+H.argText(u,c.args[0])+' here.'});}});
   return out;}
 var PS_UNREAD='this practice editor reads SELECT ... FROM customers WHERE ... and UPDATE customers SET ... WHERE ... with = comparisons joined by AND or OR. It cannot evaluate this SQL text, though it can be correct in your project.';

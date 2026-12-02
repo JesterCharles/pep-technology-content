@@ -7,7 +7,7 @@
 <meta name="pep:module" content="jdbc-data-access">
 <meta name="pep:topic" content="Transactions and ACID">
 <meta name="pep:topic-id" content="transactions-and-acid">
-<meta name="pep:budget-minutes" content="12">
+<meta name="pep:budget-minutes" content="10">
 <meta name="pep:source" content="authoring/evidence/sql-jdbc-foundations/jdbc-data-access/transactions-and-acid/sources.json">
 <title>Transactions and ACID · JDBC Data Access</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -356,6 +356,7 @@ html.pep-js .recap.is-pending { display: none; }
   [data-pep-path], .pep-path-home, .pep-actions-slot, .pep-activity-actions { display: none !important; }
   .pep-path-rail { border-inline-start: 0; padding-left: 0; }
   .pep-activity, .pep-activity[hidden], html.pep-js .recap.is-pending { display: block !important; }
+  fieldset[data-mcq-retry][hidden] { display: block !important; }
   .pep-objectives > div { display: block !important; position: static; width: auto; }
   .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
   .model, .term, .recap details, .ex { break-inside: avoid; }
@@ -669,10 +670,10 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
 </head>
 <body>
 <noscript><div class="nojs"><p>This topic needs JavaScript for its two-session timeline and Java practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="10">
 <header class="pep-topicbar">
   <h1 id="page-title">Transactions and ACID</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 12 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 10 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
@@ -1025,6 +1026,8 @@ return {id:'lesson-editor',version:'1',mount:mount};
 var JDBCHK=(function(){
 'use strict';
 function Limit(line,msg){this.line=line;this.msg=msg;}
+/* Compound assignments: kept in u.cdefs, apart from u.defs (plain =), which topic checks read directly. */
+var CMP={'+=':1,'-=':1,'*=':1,'/=':1,'%=':1,'&=':1,'|=':1,'^=':1,'<<=':1,'>>=':1,'>>>=':1};
 var KW={'if':1,'while':1,'for':1,'switch':1,'catch':1,'synchronized':1,'return':1,'new':1,'throw':1,'do':1,'else':1,'try':1,'finally':1,'case':1};
 var OPS=['>>>=','<<=','>>=','>>>','...','->','::','==','!=','<=','>=','&&','||','++','--','+=','-=','*=','/=','%=','&=','|=','^=','<<'];
 /* ---------- Lexer: tokens {t:'id'|'num'|'str'|'chr'|'op', v, s, e, line, col} ---------- */
@@ -1057,7 +1060,7 @@ function pairs(toks){var st=[],m={},open={'(':')','[':']','{':'}'},close={')':'(
   if(st.length){var u=toks[st[st.length-1]];throw new Limit(u.line,'This '+u.v+' is never closed. Check that every opening bracket has its closing one.');}
   return m;}
 /* ---------- Reader ---------- */
-function read(src,cfg){cfg=cfg||{};var toks=lex(src),m=pairs(toks),u={src:String(src),toks:toks,m:m,calls:[],defs:[],tries:[],ctl:[],rets:[],throws_:[],params:[],method:null};
+function read(src,cfg){cfg=cfg||{};var toks=lex(src),m=pairs(toks),u={src:String(src),toks:toks,m:m,calls:[],defs:[],cdefs:[],tries:[],ctl:[],rets:[],throws_:[],params:[],method:null};
   var a=0,b=toks.length;
   if(cfg.method){var found=-1;
     for(var k=0;k<toks.length-1;k++){if(toks[k].t==='id'&&toks[k].v===cfg.method&&toks[k+1].v==='('&&(k===0||toks[k-1].v!=='.')){var z=m[k+1]+1;
@@ -1071,9 +1074,9 @@ function read(src,cfg){cfg=cfg||{};var toks=lex(src),m=pairs(toks),u={src:String
     if(t.t==='id'&&nx&&nx.v==='('&&!KW[t.v]){var ctor=pv&&pv.v==='new',recv=null,rs=i;
       if(pv&&pv.v==='.'&&!ctor){var q=i-2;if(toks[q]&&toks[q].v===')'){recv='('+')';rs=m[q];}else if(toks[q]&&toks[q].t==='id'){recv=toks[q].v;rs=q;while(toks[rs-1]&&toks[rs-1].v==='.'&&toks[rs-2]&&toks[rs-2].t==='id'){rs-=2;}}}
       u.calls.push({name:t.v,recv:recv,ctor:ctor,i:i,start:rs,open:i+1,close:m[i+1],args:split(toks,i+2,m[i+1]),line:t.line});}
-    if(t.t==='id'&&nx&&nx.v==='='&&!(pv&&pv.v==='.')){var decl=!!pv&&(pv.t==='id'||pv.v==='>'||pv.v===']')&&!KW[pv.v],end=i+2,dep=0;
+    if(t.t==='id'&&nx&&nx.t==='op'&&(nx.v==='='||CMP[nx.v])&&!(pv&&pv.v==='.')){var decl=nx.v==='='&&!!pv&&(pv.t==='id'||pv.v==='>'||pv.v===']')&&!KW[pv.v],end=i+2,dep=0;
       while(end<b){var w=toks[end].v;if(toks[end].t==='op'){if(w==='('||w==='['||w==='{'){dep++;}else if(w===')'||w===']'||w==='}'){if(dep===0){break;}dep--;}else if((w===';'||w===',')&&dep===0){break;}}end++;}
-      u.defs.push({name:t.v,i:i,a:i+2,b:end,decl:decl,type:decl?pv.v:null,line:t.line});}
+      if(nx.v==='='){u.defs.push({name:t.v,i:i,a:i+2,b:end,decl:decl,type:decl?pv.v:null,line:t.line});}else{u.cdefs.push({name:t.v,i:i,a:i+2,b:end,op:nx.v,line:t.line});}}
     if(t.v==='try'&&t.t==='id'){var T={i:i,line:t.line,res:null,body:null,catches:[],fin:null},j=i+1;
       if(toks[j]&&toks[j].v==='('){T.res=[j,m[j]];j=m[j]+1;}
       if(toks[j]&&toks[j].v==='{'){T.body=[j,m[j]];j=m[j]+1;}
@@ -1098,10 +1101,65 @@ function S(parts){return {k:'s',parts:parts};}
 function U(text){return {k:'u',text:text};}
 function text(u,a,b){if(b<=a){return '';}return u.src.slice(u.toks[a].s,u.toks[b-1].e);}
 function lastDef(u,name,at){var d=null;u.defs.forEach(function(x){if(x.name===name&&x.i<at){d=x;}});return d;}
+/* The value a local has at token at. Follows plain =, += and a reference to the variable inside its own right-hand side
+   (sql = sql + ...). An assignment that runs only on some paths (in an if, else, loop, switch or catch the use is not
+   in) is followed only for a null default, if (x == null) x = D; anything else is unknown, naming its line. */
+function defAt(u,name,at){var d=null;u.defs.concat(u.cdefs).forEach(function(x){
+    if(x.name!==name||x.i>=at||(at>=x.a&&at<x.b)){return;}
+    if(x.decl&&!blockHas(u,x.i,at)){return;}
+    if(!d||x.i>d.i){d=x;}});return d;}
+/* Innermost { } around token i, as [open, close], or null. */
+function block(u,i){for(var k=i-1;k>=0;k--){var v=u.toks[k];if(v.t!=='op'){continue;}if(v.v==='}'){k=u.m[k];continue;}if(v.v==='{'){return [k,u.m[k]];}}return null;}
+function blockHas(u,i,at){var bl=block(u,i);return !bl||(at>bl[0]&&at<bl[1]);}
+/* True when the statement that starts at token s is a branch or loop body without braces. */
+function bare(u,s){var pv=u.toks[s-1];return !!pv&&(pv.v===')'||pv.v==='else'||pv.v==='->'||pv.v===':'||pv.v==='do');}
+function resolve(u,name,at,dp){if(dp>12){return U(name);}
+  var d=defAt(u,name,at);if(!d){return S([{v:name}]);}
+  var r;
+  if(!d.op){r=value(u,d.a,d.b,dp+1);}
+  else if(d.op==='+='){var prev=resolve(u,name,d.i,dp+1),rhs=value(u,d.a,d.b,dp+1);r=prev.k==='n'&&rhs.k==='n'?U('number arithmetic'):S(asStr(prev).parts.concat(asStr(rhs).parts));}
+  else{return U(text(u,d.i,d.b));}
+  if(d.decl||(blockHas(u,d.i,at)&&!bare(u,d.i))){return r;}
+  var f=nullDefault(u,d,name,r,at,dp);if(f){return f;}
+  var unk=U(name+' as set on line '+d.line+' only on some paths (in an if, else, loop or catch)');unk.cond=true;unk.line=d.line;return unk;}
+/* The single env part of a value, or null. */
+function envOf(v){return v&&v.k==='s'&&v.parts.length===1&&'env' in v.parts[0]&&!v.parts[0].fx&&!v.parts[0].dflt?v.parts[0].env:null;}
+/* Reads a condition X == null or X != null (either order, optional outer parens) in tokens [a, b): {x:[a,b], eq}. */
+function nullCond(u,a,b){while(b-a>2&&u.toks[a].v==='('&&u.m[a]===b-1){a++;b--;}
+  var d=0,op=-1;for(var k=a;k<b;k++){var v=u.toks[k].v;if(u.toks[k].t!=='op'){continue;}if(v==='('||v==='['||v==='{'){d++;}else if(v===')'||v===']'||v==='}'){d--;}else if(d===0&&(v==='=='||v==='!=')){if(op>=0){return null;}op=k;}else if(d===0&&(v==='&&'||v==='||'||v==='?'||v===':')){return null;}}
+  if(op<0){return null;}var eq=u.toks[op].v==='==';
+  if(op===b-2&&u.toks[b-1].v==='null'){return {x:[a,op],eq:eq};}
+  if(op===a+1&&u.toks[a].v==='null'){return {x:[op+1,b],eq:eq};}
+  return null;}
+/* if (X == null) name = D;  or  if (X != null) name = X;  with no else, where X is one environment variable. */
+function nullDefault(u,d,name,r,at,dp){var s=d.i,ifk=-1,body=null;
+  if(bare(u,s)){var cp=u.toks[s-1];if(cp.v!==')'){return null;}var op=u.m[s-1];ifk=op-1;var e=s;while(e<u.toks.length&&u.toks[e].v!==';'){e++;}if(e!==d.b){return null;}body=[s,e];}
+  else{var bl=block(u,s);if(!bl||!u.toks[bl[0]-1]||u.toks[bl[0]-1].v!==')'){return null;}ifk=u.m[bl[0]-1]-1;body=bl;}
+  if(ifk<0||u.toks[ifk].v!=='if'||(u.toks[ifk-1]&&u.toks[ifk-1].v==='else')){return null;}
+  if(u.toks[body[1]+1]&&u.toks[body[1]+1].v==='else'){return null;}
+  if(!blockHas(u,ifk,at)||bare(u,ifk)){return null;}
+  var c=nullCond(u,ifk+2,u.m[ifk+1]);if(!c){return null;}
+  var x=envOf(value(u,c.x[0],c.x[1],dp+1));if(!x){return null;}
+  var prev=resolve(u,name,ifk,dp+1);
+  if(c.eq&&envOf(prev)===x){return S([{env:x,dflt:r}]);}
+  if(!c.eq&&envOf(r)===x){return S([{env:x,dflt:prev}]);}
+  return null;}
+/* X != null ? X : D  and  X == null ? D : X, where X is one environment variable; any other ?: is unknown. */
+function ternary(u,a,b,dp){var d=0,q=-1,c=-1,nest=0;
+  for(var k=a;k<b;k++){var v=u.toks[k].v;if(u.toks[k].t!=='op'){continue;}
+    if(v==='('||v==='['||v==='{'){d++;}else if(v===')'||v===']'||v==='}'){d--;}
+    else if(d===0&&v==='?'){if(q<0){q=k;}else{nest++;}}else if(d===0&&v===':'&&q>=0){if(nest){nest--;}else{c=k;break;}}}
+  if(q<0){return null;}if(c<0){return U(text(u,a,b));}
+  var nc=nullCond(u,a,q);if(!nc){return U(text(u,a,b));}
+  var x=envOf(value(u,nc.x[0],nc.x[1],dp+1)),tv=value(u,q+1,c,dp+1),fv=value(u,c+1,b,dp+1);
+  if(x&&nc.eq&&envOf(fv)===x){return S([{env:x,dflt:tv}]);}
+  if(x&&!nc.eq&&envOf(tv)===x){return S([{env:x,dflt:fv}]);}
+  return U(text(u,a,b));}
 function value(u,a,b,depth){depth=depth||0;if(depth>12||b<=a){return U(text(u,a,b));}
+  var tn=ternary(u,a,b,depth);if(tn){return tn;}
   var p={k:a},r;try{r=expr(u,p,b,depth);}catch(e){return U(text(u,a,b));}
   return p.k===b?r:U(text(u,a,b));}
-function asStr(x){if(x.k==='s'){return x;}if(x.k==='n'){return S([{lit:x.v}]);}if(x.k==='null'){return S([{lit:'null'}]);}return S([{unk:x.text||'?'}]);}
+function asStr(x){if(x.k==='s'){return x;}if(x.k==='n'){return S([{lit:x.v}]);}if(x.k==='null'){return S([{lit:'null'}]);}var q={unk:x.text||'?'};if(x.cond){q.cond=true;q.line=x.line;}return S([q]);}
 function expr(u,p,b,dp){var left=post(u,p,b,dp);
   while(p.k<b&&u.toks[p.k].v==='+'){p.k++;var right=post(u,p,b,dp);
     if(left.k==='n'&&right.k==='n'){left=U('number arithmetic');continue;}
@@ -1121,11 +1179,15 @@ function post(u,p,b,dp){var base=prim(u,p,b,dp);
 function method(base,name,vals){
   if(base.k==='cls'){var c=base.name.replace(/^java\.lang\.|^java\.util\./,'');
     if(c==='System'&&name==='getenv'){if(!vals.length){return {k:'envmap'};}var e=vals[0];if(e.k==='s'&&e.parts.length===1&&'lit' in e.parts[0]){return S([{env:e.parts[0].lit}]);}return U('getenv');}
+    if(c==='Objects'&&name==='requireNonNullElse'&&vals.length===2&&envOf(vals[0])){return S([{env:envOf(vals[0]),dflt:vals[1]}]);}
     if(c==='Objects'&&(name==='requireNonNull'||name==='requireNonNullElse')&&vals.length){return vals[0];}
+    if(c==='Optional'&&name==='ofNullable'&&vals.length===1){return {k:'opt',v:vals[0]};}
     if((c==='Integer'||c==='Long'||c==='Short')&&/^(parseInt|parseLong|parseShort|valueOf|toString)$/.test(name)&&vals.length){return vals[0].k==='s'||vals[0].k==='n'?vals[0]:U('number');}
     if(c==='String'&&name==='valueOf'&&vals.length){return vals[0];}
+    if(c==='String'&&name==='join'&&vals.length>1&&vals.every(function(x){return x.k==='s';})){var jp=[];vals.slice(1).forEach(function(x,k){if(k){jp=jp.concat(vals[0].parts);}jp=jp.concat(x.parts);});return S(jp);}
     if(c==='String'&&name==='format'&&vals.length){return fmt(vals[0],vals.slice(1));}
     return U(c+'.'+name);}
+  if(base.k==='opt'&&name==='orElse'&&vals.length===1){return envOf(base.v)?S([{env:envOf(base.v),dflt:vals[0]}]):(base.v.k==='s'?base.v:U('Optional'));}
   if(base.k==='envmap'&&(name==='get'||name==='getOrDefault')&&vals.length){var e2=vals[0];if(e2.k==='s'&&e2.parts.length===1&&'lit' in e2.parts[0]){return S([{env:e2.parts[0].lit,dflt:vals[1]}]);}return U('getenv');}
   if(base.k==='s'){if(name==='formatted'){return fmt(base,vals);}
     if(name==='trim'||name==='strip'||name==='toString'||name==='intern'){return base;}
@@ -1155,9 +1217,7 @@ function prim(u,p,b,dp){var t=u.toks[p.k];if(!t){throw 0;}
     if(/^[a-z]/.test(t.v)&&u.toks[p.k+1]&&u.toks[p.k+1].v==='.'&&u.toks[p.k+2]&&u.toks[p.k+2].t==='id'&&/^(java|javax)$/.test(t.v)){
       var q2=p.k,nm3='';while(u.toks[q2]&&u.toks[q2].t==='id'&&u.toks[q2+1]&&u.toks[q2+1].v==='.'&&/^[a-z]/.test(u.toks[q2].v)){q2+=2;}
       nm3=u.toks[q2].v;p.k=q2+1;return {k:'cls',name:nm3};}
-    var d=lastDef(u,t.v,p.k);p.k++;
-    if(d){return value(u,d.a,d.b,dp+1);}
-    return S([{v:t.v}]);}
+    var at=p.k;p.k++;return resolve(u,t.v,at,dp);}
   throw 0;}
 /* Render a string value: env maps environment names to values; vars maps parameter names to values. */
 function render(x,env,vars){x=asStr(x);env=env||{};vars=vars||{};
@@ -1167,8 +1227,8 @@ function render(x,env,vars){x=asStr(x);env=env||{};vars=vars||{};
     else if('v' in q){s=Object.prototype.hasOwnProperty.call(vars,q.v)?vars[q.v]:'«'+q.v+'»';}
     else{return '«?»';}
     (q.fx||[]).forEach(function(f){s=String(s).split(f[0]).join(f[1]);});return String(s);}).join('');}
-function info(x){x=asStr(x);var r={vars:[],envs:[],unk:[],escaped:false,lit:true};
-  x.parts.forEach(function(q){if('v' in q){r.vars.push(q.v);r.lit=false;if(q.fx&&q.fx.length){r.escaped=true;}}else if('env' in q){r.envs.push(q.env);r.lit=false;}else if('unk' in q){r.unk.push(q.unk);r.lit=false;}});return r;}
+function info(x){x=asStr(x);var r={vars:[],envs:[],unk:[],condLine:0,escaped:false,lit:true};
+  x.parts.forEach(function(q){if('v' in q){r.vars.push(q.v);r.lit=false;if(q.fx&&q.fx.length){r.escaped=true;}}else if('env' in q){r.envs.push(q.env);r.lit=false;}else if('unk' in q){r.unk.push(q.unk);r.lit=false;if(q.cond&&!r.condLine){r.condLine=q.line;}}});return r;}
 /* ---------- Unit helpers ---------- */
 function calls(u,name,recv){return u.calls.filter(function(c){return c.name===name&&(recv===undefined||c.recv===recv);});}
 /* The variable that holds the result of a call named fn, e.g. role(u,'prepareStatement') is the statement variable. */

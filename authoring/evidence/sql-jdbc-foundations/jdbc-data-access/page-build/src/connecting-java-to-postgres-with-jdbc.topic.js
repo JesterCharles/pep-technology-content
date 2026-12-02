@@ -55,7 +55,7 @@ code:{
   limits:function(u,H){var gc=H.calls(u,'getConnection'),out=[];if(!gc.length){return out;}var c=gc[gc.length-1];
    if(c.args.length===2){out.push({line:c.line,msg:'This practice editor reads getConnection(url) or getConnection(url, user, password). Settings passed in a Properties object are beyond it, though they can be correct in your project.'});return out;}
    c.args.forEach(function(r){var inf=H.info(H.value(u,r[0],r[1]));
-    if(inf.unk.length){out.push({line:H.line(u,r[0]),msg:'This practice editor follows a value built from text in quotes, +, local String variables, System.getenv, Objects.requireNonNull, Integer.parseInt, String.format or formatted. It cannot follow '+inf.unk[0]+' here, though it can be correct in your project.'});}
+    if(inf.unk.length){out.push({line:inf.condLine||H.line(u,r[0]),msg:'This practice editor follows a value built from text in quotes, +, +=, local String variables, System.getenv (also with a default for when it is null), Objects.requireNonNull, Integer.parseInt, String.format or formatted. It cannot follow '+inf.unk[0]+' here, though it can be correct in your project.'});}
     else if(inf.vars.length){out.push({line:H.line(u,r[0]),msg:'This practice editor reads only connect() itself, and '+inf.vars[0]+' is defined outside it. Read the setting inside connect().'});}});
    return out;},
   check:function(u,H){var gc=H.calls(u,'getConnection');
