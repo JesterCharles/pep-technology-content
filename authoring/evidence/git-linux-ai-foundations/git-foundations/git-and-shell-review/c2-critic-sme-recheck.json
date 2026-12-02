@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of git-and-shell-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+  "reviewedSha256": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2",
+  "artifactHashes": {
+    "artifact.html": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2"
+  },
+  "findings": [
+    {
+      "id": "C2S-GR-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table \"Three ways to write the path to Ana's notes folder\", row ../notes, column Works from (\"/home/ana/projects only\")"
+      },
+      "claim": "Untrue statement: the table says `../notes` reaches Ana's notes folder from \"/home/ana/projects only\". `..` is the folder above the current one, so `../notes` reaches /home/ana/notes from any folder directly inside /home/ana: /home/ana/projects, /home/ana/notes itself, or any other. The page's own terminal agrees: in activity 2, from /home/ana/notes, `cd ../notes` then `pwd` prints /home/ana/notes. A learner may take \"only\" as a rule and conclude that a relative path works from a single folder.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bash-5.3/doc/bashref.texi, node \"Bourne Shell Builtins\", cd: \"..\" is processed \"by removing the immediately preceding pathname component\" (tarball sha256 0d5cd869…31ba)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21)",
+          "section": "From a notes folder, `cd ../notes && pwd` prints the same notes folder; headless probe (scratch-sme/gr-out.json) shows the page does the same",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Change the cell to \"Any folder directly inside /home/ana, such as /home/ana/projects\" (or \"/home/ana/projects, or any folder beside notes\").",
+      "reviewedSha256": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2"
+    },
+    {
+      "id": "C2S-GR-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p:first-of-type (\"Anywhere else, a Git command stops with an error.\")"
+      },
+      "claim": "Overgeneralised: not every Git command stops outside a repository. `git clone`, which the learner used in remotes-clone-push-fetch-pull, and `git init` both run outside one, and so do `git --version` and `git help`. This page's own feedback for `git init` says it \"would make a new, empty repository in this folder\". The rule the page needs is that commands that work on a repository, such as `git status`, `git add` and `git commit`, stop with \"fatal: not a git repository\".",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git",
+          "section": "GIT_DISCOVERY_ACROSS_FILESYSTEM: \"When run in a directory that does not have '.git' repository directory, Git tries to find such a directory in the parent directories to find the top of the working tree\"",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "local://git 2.56.0 (Git Bash)",
+          "section": "`git status` outside any repository prints \"fatal: not a git repository (or any of the parent directories): .git\"; `git init` and `git clone` are designed to run there",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Write \"Anywhere else, commands that work on the project, such as git status, stop with an error.\"",
+      "reviewedSha256": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2"
+    },
+    {
+      "id": "C2S-GR-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "script GITSIM G.commit pathcommit ev.msg, reached from #cmd-3 (check() step 3 returns nothing for it)"
+      },
+      "claim": "E1: in activity 3, `git commit -m \"Fix tax\" tax.js` is reported honestly as \"git commit with file names is not available in this practice terminal\", but the next step is \"Stage the file with git add first, then commit…\". tax.js is already staged, so that step does not help. Real Git would commit only tax.js and leave debug.txt staged, so the useful next step here is to unstage debug.txt.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "--only: \"Make a commit by taking the updated working tree contents of the paths specified on the command line, disregarding any contents that have been staged for other paths.\"",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "In check() step 3, before the default, return for ev.kind==='pathcommit': \"Committing named files is not available here. Take debug.txt out of the staging area with git restore --staged debug.txt, then run git commit -m with your message.\"",
+      "reviewedSha256": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2"
+    },
+    {
+      "id": "C2S-GR-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "#pep-quickref Sources: \"Not confirmed by these sources: bash's cd and pwd behaviour and error messages (the GNU manual did not respond)…\""
+      },
+      "claim": "The Sources entry is honest but out of date. The GNU Bash 5.3 manual, read from the release tarball, confirms the behaviour the page relies on. cd changes to the named directory (to $HOME when none is given) and processes \"..\" by removing the previous component, `cd -` uses $OLDPWD, pwd prints the absolute pathname, and ~ expands to $HOME. Only the wording of bash's error messages is not in the manual, and real bash 5.2.21 prints the same messages as the terminal (\"bash: cd: shop: No such file or directory\", \"bash: cd: too many arguments\").",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bash-5.3/doc/bashref.texi, nodes \"Bourne Shell Builtins\" (cd, pwd) and \"Tilde Expansion\"",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21)",
+          "section": "cd error messages as quoted",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Change the sentence to \"Not confirmed by these sources: the exact wording of bash's cd error messages (checked against bash 5.2 instead) and of Git's hint lines, which changes between versions.\" Record the tarball section in sources.json as checked.",
+      "reviewedSha256": "f966fd467d88c75e37e800576907fc70b9fafdd7bd2e167562bf0138045b1fd2"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope; At work / In interviews rows and topic.json career checked for technical truth: accurate (-u sets the upstream for later plain pushes, per git-push)",
+    "A2": "n/a: education critic scope; the On the job boundary (commit on main in a repository nobody else uses) is technically sound",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: every terminal is labelled \"Practice terminal (simulated Git and bash on Linux)\", the model is captioned as simulated, and the simnote says progress lines are left out",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: review topic with no GIFT quiz and no video (topic.json records both as absent)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor starters",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no code editor",
+    "E1": "pass, with one low note (C2S-GR-03): \"not a git repository\" is translated into \"check where you are with pwd, then cd\"; a failed cd, a missing upstream, a commit on main and a staged trace.txt each get a next step",
+    "E2": "Pending captain decision: terminal commands do not use up attempts; refused lines print \"not run\" and change nothing",
+    "E3": "pass: git restore without --staged gets a specific explanation; committing both staged files gets \"take debug.txt out of the staging area first\"; push without upstream gets \"name the remote and the branch, and add -u\"",
+    "E4": "Pending captain decision: practice terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands",
+    "E7": "pass: 24 of 24 graded variants behaved as expected (3 more informational); the core misconceptions (git status outside the repository, cd shop from the wrong folder, committing everything staged, committing trace.txt or on main) are caught",
+    "E8": "n/a: education critic scope (guess feedback checked for technical truth: accurate)",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "pass: the simulated labels, \"Progress lines that real Git prints are left out\" and the \"not available in this practice terminal\" lines agree",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: no file trees (the path table is a comparison table)",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no scenario cards on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope; Sources verified: git (repository discovery), git-status, git-restore, git-commit, git-switch and git-push support the claims they back; the GNU Bash manual, read from the bash-5.3 release tarball, supports cd, pwd and ~, which the page still lists as not confirmed (C2S-GR-04)",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Probe: kit/probe.mjs, headless Chromium, case file scratch-sme/gr-cases.json, results in gr-out.json (27 cases, 0 page errors); the activity 3 and 4 terminal logs were compared with git 2.56.0 (status with a staged new file and a staged change, restore --staged, commit, switch -c, push -u to a local bare remote), and cd and ls with bash 5.2.21 / coreutils in WSL Ubuntu. Activity 2 PASS (both items): cd ~/projects/shop; cd ../projects/shop; cd /home/ana/projects/shop/ + status -s; cd + cd projects + cd shop + pwd; cd ~ + ls + cd projects/shop + status --short; cd ../notes + pwd + cd ../projects/shop. Core misconceptions correctly not ticked: git status in notes (translated \"not a git repository\"); cd shop and cd projects/shop from notes (\"A relative path starts from the current folder\"). Informational: cd … && git status is refused honestly (\"&\" not available); ls -a ~ lists the home folder in en_US order (. .. .bash_logout .bashrc notes .profile projects), while WSL's C.UTF-8 locale puts dot files first; this is locale-dependent and not raised. Activity 3 PASS (both items): restore --staged debug.txt; reset debug.txt; reset -- debug.txt; rm --cached debug.txt; restore --staged both + add tax.js. Core misconception commit with both staged: correctly not ticked. restore without --staged: correctly not ticked with the right explanation. commit -m fix tax.js: honest not available, unhelpful next step (C2S-GR-03). Activity 4 PASS (all three items): cd projects/shop + switch -c + add + commit + push -u; cd ~/projects/shop + checkout -b + commit -am (trace.txt untracked, so left out, as in Git) + push --set-upstream; add . + restore --staged trace.txt + switch -c + push -u origin HEAD; cd projects + cd shop + branch + switch + push origin fix-shipping. Correctly not ticked: add . committing trace.txt (core misconception); commit and push on main; switch -c outside the repository; plain git push without upstream (Git's real refusal, then a next step).",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/git-and-shell-review/critic-sme.json",
+    "items": []
+  }
+}

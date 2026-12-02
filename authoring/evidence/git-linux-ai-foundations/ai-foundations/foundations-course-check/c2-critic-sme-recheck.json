@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of foundations-course-check",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+  "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853",
+  "artifactHashes": {
+    "artifact.html": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+  },
+  "findings": [
+    {
+      "id": "C2S-FC-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 #ed-4, TOPIC.grade (uNeg / uPos patterns)"
+      },
+      "claim": "★ E7: correct script lines are rejected with a false reason. Each of these was checked after both terminal checks had run:\n- `./scripts/seed.sh runs: Yes, no errors; it printed Seeded 20 demo products` is rejected, because uNeg matches the bare word `no` in “no errors”.\n- `./scripts/seed.sh runs: it does; it printed Seeded 20 demo products` is rejected, because uPos has no word for “it does”.\n- `./scripts/seed.sh runs: Yes, it ran and printed Seeded 20 demo products with no permission error` is rejected, because of `no`.\nAll three get “Not yet: the script line does not match what your run printed: compare them again”. That is untrue: they match the run exactly. Each uses one of the two attempts, so a learner can be revealed and settled as missed for a correct review.",
+      "evidence": [
+        {
+          "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
+          "section": "EACCES (execute permission denied); a script with x runs. Checked in WSL bash 5.2: ./scripts/seed.sh with 755 prints its echo line",
+          "retrievedAt": "2026-12-02T10:01:00Z"
+        }
+      ],
+      "recommendation": "In uNeg, drop the bare `no`/`wrong`/`incorrect`, or anchor them to the verdict at the start of the line (after the optional `… runs:` prefix). Treat `no (errors?|problems?|permission error)` and `without error` as neutral. Add `it does|does run|did run|success(fully)?` to uPos. If the evidence words are present but the polarity is unclear, ask “Say yes or no first” without using an attempt.",
+      "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+    },
+    {
+      "id": "C2S-FC-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 terminal (kit echo, via FCC_BASE.run)"
+      },
+      "claim": "Simulator fidelity (contract §5), with a false verdict. `echo -e \".env\" >> .gitignore` writes the line `-e .env` into .gitignore. The terminal then says “No pattern in .gitignore matches .env yet.” Bash's builtin echo treats `-e` as an option, so real bash appends `.env` and the file is ignored (checked in WSL bash 5.2: `echo -e \".env\"` prints `.env`). Learners often copy `echo -e` from snippets that add a newline first.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
+          "section": "echo: options -n, -e, -E are interpreted. Checked with GNU bash 5.2.21 in WSL Ubuntu, since www.gnu.org did not respond from this machine on 2026-12-02",
+          "retrievedAt": "2026-12-02T10:05:00Z"
+        }
+      ],
+      "recommendation": "In the shared echo, treat leading `-n`, `-e` and `-E` as options: drop them, apply `-n` and `-e` escape handling (at least `\\n`), and never write them into the file. Or refuse echo options honestly with a not-available line.",
+      "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+    },
+    {
+      "id": "C2S-FC-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-2 terminal, fccShell chmod and bash branches"
+      },
+      "claim": "Simulator fidelity (contract §5), compared with real GNU coreutils 9.4 and bash 5.2 in WSL:\n- `chmod scripts/resize.sh` (mode left out) prints `chmod: invalid mode: ‘scripts/resize.sh’`. Real chmod prints `chmod: missing operand after ‘scripts/resize.sh’` and then `Try 'chmod --help' for more information.`\n- `bash scripts` (a folder) prints `bash: scripts: Is a directory`. Real bash prints `scripts: scripts: Is a directory`.\n- The feedback after that error is only “Command run.”, with no next step (E1).",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html",
+          "section": "chmod [option]… mode file…; real output checked in WSL Ubuntu 24.04 (scratch-sme/fc-shell.sh)",
+          "retrievedAt": "2026-12-02T10:05:00Z"
+        }
+      ],
+      "recommendation": "With one operand, print `chmod: missing operand after ‘<arg>’` plus the Try line. Print `<arg>: <arg>: Is a directory` for `bash <folder>`, with feedback such as “That is a folder; name the script inside it, such as `scripts/resize.sh`.”",
+      "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+    },
+    {
+      "id": "C2S-FC-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 terminal, fccParse operator refusal"
+      },
+      "claim": "F5: a disclaimer contradicts what the page teaches. `printf \".env\\n\" >> .gitignore` (or any non-echo command with `>`/`>>`) is refused with `\">\" is not available in this practice terminal (no pipes, wildcards, variables, redirection or other operators here).` But the same terminal runs `echo \".env\" >> .gitignore`, and the reading teaches `>>`. The learner is told redirection does not exist here.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Redirections.html",
+          "section": ">> appends; > truncates (also in the local bash(1) REDIRECTION section)",
+          "retrievedAt": "2026-12-02T10:05:00Z"
+        }
+      ],
+      "recommendation": "Make the refusal accurate, for example: “Redirection works here only with `echo`, such as `echo \".env\" >> .gitignore`.”",
+      "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+    },
+    {
+      "id": "C2S-FC-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-1 guess (answer `bash: build.sh: command not found`); Quick reference Not confirmed sentence"
+      },
+      "claim": "Sources honesty. On Ubuntu, including WSL Ubuntu 24.04, interactive bash defines `command_not_found_handle`. A bare `build.sh` then prints `build.sh: command not found`, without the `bash: ` prefix, and a near-miss like `Chmod` prints a multi-line `Command 'Chmod' not found, did you mean:` block. The page's note says only “Some systems print a longer suggestion instead of command not found”. That does not tell a learner on Ubuntu why their message has no `bash:`. The rule itself is correct: with no slash, bash searches PATH and reports not found.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html",
+          "section": "if the PATH search fails, bash runs command_not_found_handle if defined, else prints an error and returns 127 (same text verified in the local bash 5.2 bash(1) COMMAND EXECUTION section; www.gnu.org unreachable from this machine)",
+          "retrievedAt": "2026-12-02T10:05:00Z"
+        }
+      ],
+      "recommendation": "Reword the note to: “Ubuntu prints `build.sh: command not found` without `bash:`, or a suggestion to install a package.”",
+      "reviewedSha256": "16acbc37b882a347950cef74cf364efacd75c736929f8ac3637397bf80c76853"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "A6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "B5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "C6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D4": "pass: each terminal is labelled 'Practice terminal (simulated bash and Git on Linux)', and the Sources line says commands and messages follow Git 2.56 and bash on Linux",
+    "D5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D9": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D10": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D11": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D12": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "D13": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "E1": "pass with one gap: wrong paths, bare names, missing x, wrong modes, staging .env, committing it and fixing before checking all say what to do next; `bash scripts` (a folder) only gets 'Command run.' (folded into C2S-FC-03)",
+    "E2": "Pending captain decision: a review checked before both terminal checks are run uses no attempt; terminal lines count as runs but never settle",
+    "E3": "pass: chmod near-misses (777, 775) name the set that has w; the review editor names which line is missing evidence ('add what your git status run showed…')",
+    "E4": "Pending captain decision: the review editor allows one retry, then reveals and settles",
+    "E5": "pass: review feedback names the line to change (the seed.env line or the script line)",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-FC-01, C2S-FC-02)",
+    "E8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F5": "fail (C2S-FC-04): the redirection refusal says 'no … redirection here' while `echo … >> .gitignore` works and is taught",
+    "F6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "F7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G1": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G2": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G3": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G4": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G5": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G6": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G7": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G8": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G9": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G10": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G11": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)",
+    "G12": "n/a: education critic's item (the SME role applies D4, E1, E3, E5, E7 and F5)"
+  },
+  "e7": "Headless Chromium, the page's own controls, scratch-sme/fc-cases.json (61 cases, probe output scratch-sme/fc-e7.out.json, no page errors); full logs from scratch-sme/dump.mjs with fc-dump1..3.json.\n\nActivity 2. These pass:\n- chmod 744, 755, 700, 750, 0755, u+x, +x, a+x, ug+x, u=rwx,go=rx and u+rwx, each followed by `./scripts/resize.sh`;\n- `scripts/resize.sh`; `cd scripts` then `./resize.sh`; the absolute path; the `~/projects/shop/...` path; chmod run from inside scripts/.\n\nActivity 2. These fail, each with a correct next step:\n- bare `resize.sh` (core misconception; real bash prints the same, except Ubuntu drops the `bash:` prefix, C2S-FC-05);\n- 777 and 775 (the group or others set has w);\n- `bash scripts/resize.sh` (r was enough);\n- `./resize.sh` from the project folder;\n- mode and file swapped.\n\nActivity 2, real bash 5.2 and coreutils 9.4 in WSL agree byte for byte on:\n- `./scripts/resize.sh` without x: `bash: …: Permission denied`;\n- x without r (311): `/bin/bash: ./scripts/resize.sh: Permission denied`, and `bash: scripts/resize.sh: Permission denied` through bash;\n- `chmod 9` (invalid mode), `chmod` (missing operand), `chmod 755` (missing operand after), and `chmod u+x nothere.sh`;\n- `cat scripts`, `./scripts`, cd errors;\n- chmod +w, -w, a=r, +x, =x and -x results under umask 022;\n- ls -l sizes, totals and alignment.\n\nActivity 2, differences: `chmod scripts/resize.sh` and `bash scripts` (C2S-FC-03).\n\nActivity 3. These pass:\n- `echo \".env\"`, `echo .env`, `echo '.env'`, `\"*.env\"`, `\"/.env\"`, `echo .env>>.gitignore`, `echo \".env\" >>.gitignore`;\n- with `git add .gitignore src/map.js`, `git add .`, `git add -A`, `git commit -am`, or two commits;\n- unstaging a staged .env with `git restore --staged`, `git rm --cached` or `git reset`.\n\nActivity 3, these fail as they should:\n- `git add .` then commit with .env inside (core misconception);\n- `>` replacing the file.\n\nActivity 3, other results:\n- `git add .env` after ignoring prints Git 2.56's exact four-line refusal and hint.\n- `printf … >> .gitignore` is refused (honest, but see C2S-FC-04).\n- `echo -e \".env\" >> .gitignore` writes `-e .env` (C2S-FC-02).\n- `nano` prints not available.\n\nActivity 3, Git output checked against Git 2.56.0 (Git Bash scratch repository with the page's files): git status before and after the rule, the ignored-path refusal, and the commit summary (2 files changed, 2 insertions(+), 1 deletion(-)) are identical. The kit's diff index blob ids (9f357e1..235ed79) are simulated; real ids are 713d500..8e66fbd, which I count as the known simulated-id limit.\n\nActivity 4. These pass:\n- the checks `git status`, `git status -s` and `git status --short`;\n- the runs `./scripts/seed.sh`, `scripts/seed.sh`, and `cd scripts` then `./seed.sh`;\n- 7 review phrasings, including swapped line order, a `Claim 1 (…): false` form, `NOT ignored`, and `Confirmed. Output was …`.\n\nActivity 4, unsupported but honest. These print not-available lines with a pointer to plain `git status`: `git status seed.env`, `git add -n/--dry-run seed.env`, `git check-ignore -v seed.env`, `git status --ignored`.\n\nActivity 4, these fail as they should:\n- `cat .gitignore` and `ls -l scripts` (reading, not checking);\n- echoing the claims ('yes'/'yes': core misconception);\n- 'yes, .gitignore has the rule';\n- verdicts with no evidence.\n\nActivity 4, false failures: 3 correct reviews (C2S-FC-01).\n\nActivity 4, real Git 2.56: `git status`, `git status -s` and `git add seed.env` output match the simulator.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/foundations-course-check/critic-sme.json",
+    "items": []
+  }
+}

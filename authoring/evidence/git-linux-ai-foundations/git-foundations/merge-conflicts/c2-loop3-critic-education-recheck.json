@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 3 recheck of merge-conflicts",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+  "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+  "artifactHashes": {
+    "artifact.html": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+    "artifact.gift": "8c437bbdf14c974bcba3784dfcbd2edd1e78814776778f54b9b68ac3782ae9c3",
+    "video-artifact.md": "b9135f69b6efb57f4f919d844ee7cec9b56a28e2b87338a7c4962c897f216cca"
+  },
+  "findings": [
+    {
+      "id": "C2E-MC-10",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-3, #activity-4 practice terminal (kit attempt rule)"
+      },
+      "claim": "The new unlock note appears on a correct route, after inspection steps the page itself tells the learner to take. The kit counts every terminal run that ticks no checklist item as a failed check, so reading the conflict counts as failing. In activity 4, 'git status' replies 'Command run.', and 'cat menu.html' then replies 'Command run. You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.' The page's own reply to 'git diff' is 'Read the conflicted file with cat menu.html', so following that advice uses up an attempt. In activity 3, 'git status' then 'git diff' shows the note ('Read the conflicted file with cat index.html. You can go on with Continue now…') before the learner has edited, staged or committed anything. A learner who looks before acting is told, in effect, that they are failing, and Continue unlocks without a single mistake. This breaks the recheck rules that a correct route never shows the note and that one failed check keeps Continue locked. ar-probe did not catch it, because it tests only the exact solve path and the input 'xyzzy'.",
+      "evidence": [
+        {
+          "input": "activity 4: git status ; cat menu.html",
+          "observed": "'Command run. You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.' Continue enabled, no checklist item done"
+        },
+        {
+          "input": "activity 4: git diff",
+          "observed": "'Read the conflicted file with cat menu.html.'"
+        },
+        {
+          "input": "activity 3: git status ; git diff ; (save Sam's line) ; git add index.html ; git status ; git commit -m \"Merge the sale banner\"",
+          "observed": "The note appears on the second run (git diff). The route then completes."
+        },
+        {
+          "source": "kit/attempt-rule.cjs",
+          "observed": "FAIL[n] is incremented for any run where goalsDone does not rise and r.progress is not set; merge-conflicts' TOPIC.run never sets progress."
+        }
+      ],
+      "recommendation": "Count a run as a failed check only when it is a mistake. Either (a) in each page's TOPIC.run, return {progress:true} for a run that succeeds and is not a correction: read-only inspection (git status, git log, git diff, git branch, cat, ls, pwd) and a correct step that ticks no checklist item yet (git add of the task's file, git switch onto the task's branch); or (b) once in kit/attempt-rule.cjs, increment FAIL only when the kit event is an error, a refusal or an unsupported command, or the page reply is a mistake reply (a page flag such as r.fail). Then add ar-probe cases that run the solve path with git status (or pwd and ls) inserted and with one slip, and assert that the note does not appear.",
+      "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4"
+    },
+    {
+      "id": "C2E-MC-11",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-5 [data-pep-open-left] (kit openLeft)"
+      },
+      "claim": "If three earlier activities are still open when the final one passes, the new open-activity line reads 'Activities 2 and 3 and 4 are still open. Go back to them to finish the topic.' The list joins every number with 'and'. This page has five activities, so three can be open.",
+      "evidence": [
+        {
+          "input": "Skip activities 2-4 (each unlocked after two failed runs), then pass activity 5",
+          "observed": "'Merged: … All done. Activities 2 and 3 and 4 are still open. Go back to them to finish the topic.'"
+        }
+      ],
+      "recommendation": "In kit openLeft, join with commas and a final 'and': open.slice(0,-1).join(', ')+' and '+open[open.length-1].",
+      "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-conflicts/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-MC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "The markup is byte-identical to r3 (only the script changed). The context still says 'Sometimes Git cannot finish a merge on its own.' and does not state the guess answer."
+      },
+      {
+        "findingId": "C2E-MC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "Markup unchanged from r3: activity 2 still teaches that git merge branch brings that branch into the branch you are on, before the example."
+      },
+      {
+        "findingId": "C2E-MC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "In the browser, 'git merge --abort' with no merge in activity 2 replies 'There is no merge to back out of yet: start it with git merge sale-banner.'"
+      },
+      {
+        "findingId": "C2E-MC-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "Markup and CSS unchanged from r3. At 390 and 570 px the page has no sideways scroll (scrollWidth equals clientWidth) after the new K1 reply in activity 2."
+      },
+      {
+        "findingId": "C2E-MC-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "'git rebase main' in activity 2 replies 'That is real Git, but this practice terminal runs only git merge, git status, git add, git commit, git diff, git log and git branch here.'"
+      },
+      {
+        "findingId": "C2E-MC-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "Markup unchanged from r3: the activity 2 rows still read 'Only one branch changed a file', 'Both changed different parts' and 'Both changed nearby lines'."
+      },
+      {
+        "findingId": "C2E-MC-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "In activity 3, 'git merge --abort' then saving replies 'Saved, but no merge is in progress, so this edit would block one. Press Restart activity to bring the conflict back.'"
+      },
+      {
+        "findingId": "C2E-MC-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "In activity 5, committing the HEAD-only line replies 'The merge commit holds the wrong text. That is the HEAD line... Press Restart activity, merge again, and write one line with both updates before you stage it.'"
+      },
+      {
+        "findingId": "C2E-MC-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "f639f311a842d42172f2259fd7699b1d95e997bd019f1513712dc5250e0e0be4",
+        "note": "Saving 'Open 18-8, call 555-0199' in activity 5 replies 'Keep the <h2> line, plus one <p> line with the new hours from HEAD, 8-18, and the new number from new-phone, 555-0199.'"
+      }
+    ]
+  }
+}

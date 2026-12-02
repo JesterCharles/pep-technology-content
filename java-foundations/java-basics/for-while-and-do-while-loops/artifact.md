@@ -8,58 +8,83 @@
 
 ## Teaching
 
-### Start with a guess
+A `for` loop keeps its three parts on one line:
 
-Practice prediction, not scored.
+| Part | In the example | When it runs |
+| --- | --- | --- |
+| Start | `int i = 1` | Once, before the first round |
+| Condition | `i <= 5` | Before every round; the loop stops when it is false |
+| Update | `i++` | After every round |
 
-### Three parts of a for loop
+```
+for (int i = 1; i <= 5; i++) {
+    System.out.println("Round " + i);
+}
+```
 
-`for (int i = 1; i <= 5; i++)` has a start, a condition and an update. Java runs the start once, then checks the condition before every pass; while it is `true` the body runs, then the update.
+That prints `Round 1` to `Round 5`. With `i < 5` it would stop at 4: an off-by-one error, the most common loop bug. `i += 2` steps by 2.
 
-Off-by-one errors live at the edges. `i < 5` stops before 5, and `i <= 5` includes it. Trace the first and the last pass to check.
+When you cannot say in advance how many rounds a task needs, repeat while a condition holds:
 
-### while, do-while, break and continue
+| Loop | Checks its condition | Use it when |
+| --- | --- | --- |
+| `while (cond) { … }` | Before each round, so it may run 0 times | The work may not be needed at all |
+| `do { … } while (cond);` | After each round, so it runs at least once | The body must run once before you can test, such as showing a menu |
 
-When you do not know the number of passes in advance, use `while (condition) { ... }`: it checks first, so it may run zero times. `do { ... } while (condition);` checks after the body, so it always runs at least once, as when you ask for input before you can test it.
+```
+int stock = 50;
+int days = 0;
+while (stock > 0) {
+    stock -= 20;
+    days++;
+}
+```
 
-Inside any loop, `continue` skips the rest of this pass and goes on to the next; `break` leaves the loop at once.
+That runs 3 times: `stock` goes 30, 10, then -10, and `days` ends at 3. With `stock` 0 it would not run at all. An `if` in place of `while` runs its block once at most.
 
-### Apply it: choose the loop
+Two statements change how a loop goes on:
 
-Ask whether the body must run at least once.
+| Statement | What it does |
+| --- | --- |
+| `continue;` | Skips the rest of this round and goes on with the next one |
+| `break;` | Leaves the loop at once; the code after the loop runs next |
 
-## Model
+```
+for (int n = 1; n <= 6; n++) {
+    if (n == 2) {
+        continue;
+    }
+    if (n == 5) {
+        break;
+    }
+    System.out.println(n);
+}
+```
 
-Loop trace: each pass checks the condition first, then runs the body.
-
-for (…; …; …)
-
-1. The loop activities trace each pass here.
-
-Output
+That prints 1, 3 and 4: round 2 is skipped, and the loop ends when `n` reaches 5. The order of the tests matters: a test placed after the print cannot stop that round's print.
 
 ## Recap
 
-- A counted task uses `for`: start, condition, update; check the first and last pass for off-by-one errors.
-- An unknown count uses `while`, or `do-while` when the body must run at least once.
-- `continue` skips to the next pass; `break` leaves the loop.
+- A `for` loop's start runs once, its condition before each round, and its update after each round.
+- Trace the first and last rounds to catch an off-by-one error: `<` or `<=`, 0 or 1.
+- `while` checks first and may run 0 times; `do`-`while` checks after and runs at least once.
+- `continue` skips to the next round, and `break` leaves the loop.
 
-Module complete. Next: the Java Basics coding lab, in its README.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-```
-for (int i = 1; i <= 5; i++) { ... }   // 1, 2, 3, 4, 5
-for (int i = 0; i < 5; i++) { ... }    // 0, 1, 2, 3, 4
-while (balance < goal) { ... }        // may run 0 times
-do { ... } while (!valid);            // runs at least once
-```
+Run it first: Output shows every day the loop visits now. Change one part of the `for` line for each TODO. To include day 28, check what the condition says when `day` is 28.
 
-A condition that never becomes false loops forever; make sure each pass moves toward the end. An enhanced for loop over arrays and lists comes in a later module.
+Run it: Output shows how many payments happened. The block should repeat for as long as its test holds, and a loan of 0 must not run it even once. Which loop from the table checks before the first round?
+
+Run it after each step; the check also tries other values of `skip` and `jam`. Inside the loop, put both tests before the print, as in the example. Which statement goes on with the next ticket, and which leaves the loop?
+
+Quick reference Close Cheat sheet Java loop syntax from this topic, with generic examples Command or syntaxWhat it doesExample `for (start; cond; update) { … }`A counted loop`for (int i = 0; i < 3; i++) { … }` `i++`, `i += n`Steps a counter by 1, or by n`i += 10` `while (cond) { … }`Repeats while the condition holds; may run 0 times`while (left > 0) { … }` `do { … } while (cond);`Runs once, then repeats while the condition holds`do { … } while (again);` `continue;`Skips to the next round`if (empty) { continue; }` `break;`Leaves the loop`if (found) { break; }` The practice compiler on this page reads small programs that loop and print. It stops a loop that runs too long and says so, where real Java would keep running.
 
 ## Sources
 
-Checked against these live official sources on 2026-10-13. The loop examples were compiled and run with a real JDK 25.0.4.1.
+Checked against these live sources on 2026-12-02, and every printed value on this page against a real JDK 25.0.5 run on the same day.
 
 - JLS SE 25, chapter 14: the for, while, do, break and continue statements
 - Dev.java: Control flow statements
@@ -68,16 +93,16 @@ Checked against these live official sources on 2026-10-13. The loop examples wer
 
 ### predict
 
-Prediction (practice, not scored): for (int i = 0; i < 3; i++) System.out.print(i); Options: 012; 123; 0123; nothing. Answer: 012. i starts at 0, and the condition i < 3 is checked before each pass, so the body runs for 0, 1 and 2 and stops when i reaches 3.
+Question: for (int i = 0; i <= 3; i++) prints i each round with print. What does it print? Options: 012; 0123; 123; 1234. Answer: 0123. i starts at 0, and the condition i <= 3 is still true when i is 3, so the loop runs for 0, 1, 2 and 3 before i reaches 4 and it stops.
 
 ### explore
 
-Loop-building activity, worked example. for (int i = 1; i <= 5; i++) prints 1 2 3 4 5: it checks 1 to 5, and stops when i is 6. With i < 5 it prints only 1 2 3 4, an off-by-one error; starting at 0 adds a 0. for (int i = 2; i <= 10; i += 2) prints 2 4 6 8 10.
+Practice editor. Starter, Reminders.java: three TODOs (start at day 7; stop after day 28, including it; step 7 days at a time) above for (int day = 0; day < 28; day++), whose body prints Reminder on day followed by day. Run as given, it prints days 0 to 27. Expected output: Reminder on day 7, 14, 21 and 28, one per line. Worked result: for (int day = 7; day <= 28; day += 7).
 
 ### explore
 
-break and continue activity, worked example. for (int i = 1; i <= 5; i++) { if (i == 3) continue; if (i == 5) break; System.out.println(i); } prints 1 2 4: continue skips printing 3 and moves on to 4, and break leaves the loop when i is 5, before printing it. With break in the first blank the loop would stop at 3 and print only 1 2.
+Practice editor. Starter, Loan.java: int balance = 100; int months = 0; then two TODOs (repeat payments while balance is above 0; a loan of 0 must take no payment) above if (balance > 0) { balance -= 30; months++; } and a print of months and balance. Run as given, it prints 1 months, 70 left, because if runs its block once. Expected: 4 months, -20 left. The check also runs it with balances of 0 and 60. Worked result: change if to while. A do-while would wrongly make one payment on a loan of 0.
 
-### mcq
+### explore
 
-Apply question: ask for a PIN until it is correct; the prompt must appear at least once. Options: do-while (correct: the body runs once before the condition is checked); while, which checks before the first prompt; for with a fixed count, which cannot know how many tries; no loop. Retry: reading lines from a file that may be empty fits while, which checks first and can run zero times.
+Practice editor. Starter, Queue.java: int last = 20; int skip = 5; int jam = 14; then three TODOs where the loop goes (print each ticket from 1 to last; in the loop, skip tickets divisible by skip; in the loop, stop before printing ticket jam), then a print of Done. Expected output: 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, one per line, then Done. The check also runs it with other values of skip and jam. Worked result: for (int t = 1; t <= last; t++) { if (t == jam) break; if (t % skip == 0) continue; System.out.println(t); }

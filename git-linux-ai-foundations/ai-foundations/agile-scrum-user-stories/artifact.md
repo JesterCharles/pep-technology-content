@@ -8,104 +8,98 @@
 
 ## Teaching
 
-A team works in two-week sprints. On the first day, the team meets to decide what to work on.
+A sprint is a fixed period of one month or less; the next starts as soon as it ends.
 
-Scrum works in sprints: fixed periods of one month or less. Sprint Planning starts each sprint by choosing work from the ordered product backlog. During the sprint, Developers meet for a 15-minute Daily Scrum to adjust their plan. At the end, the Sprint Review inspects the result with stakeholders, then the Sprint Retrospective improves how the team works.
+| Event | When | What it is for |
+| --- | --- | --- |
+| Sprint Planning | Starts the sprint | The team picks work from the Product Backlog, the ordered list of work that the Product Owner keeps, and sets a Sprint Goal. |
+| Daily Scrum | Every working day, 15 minutes | The Developers, who build the work, check progress and adjust their plan. |
+| Sprint Review | Second to last | The team and stakeholders, the people the product matters to, inspect the result and suggest changes. |
+| Sprint Retrospective | Last: it ends the sprint | The team plans how to improve quality and the way it works. |
 
-Three accountabilities: the Product Owner orders the backlog, the Scrum Master helps the team use Scrum, and Developers build the work.
+Refinement, splitting and clarifying backlog items, happens whenever needed; it is not an event.
 
-Many Scrum teams write backlog items as user stories, a common practice the Scrum Guide does not require. Form: As a user role, I want something they can do, so that a benefit. Leave out how it will be built.
+User stories are a common way to write backlog items, though not part of the Scrum Guide. A story says what someone needs, never how to build it.
 
-Each story gets acceptance criteria: checks with a clear yes or no. A testable criterion names a situation, an action and an observable result, often as Given, When, Then. “Works well” or “fast” cannot be checked.
+| Part | What it names | Example |
+| --- | --- | --- |
+| As a … | The person who uses it | As a library member |
+| I want … | Something they can do | I want to renew a borrowed book online |
+| so that … | The benefit to them | so that I avoid a late fee |
 
-Testable criteria are also what you will check AI-made changes against in the next topic.
+The whole story:
 
-## Model
+```
+As a library member, I want to renew a borrowed book online, so that I avoid a late fee.
+```
 
-One sprint
+“Save each renewal in the library's records” is how to build it; the Developers decide that.
 
-1. 1 ?
-2. 2 ? every day
-3. 3 ?
-4. 4 ?
+Acceptance criteria are yes-or-no checks of what a story must do. A testable one names a situation, an action and a result someone can see, often written as Given, When, Then, a format some test tools can also run as automated checks.
 
-Then the next sprint starts with planning again.
+| Verdict | Criterion | Why |
+| --- | --- | --- |
+| Testable | Given a book is due tomorrow, when I press Renew, then its due date moves 14 days later | Situation, action, a date you can read |
+| Vague | Renewing is user-friendly | No yes-or-no answer |
+| Vague | Given I renew a book, when it finishes, then the result looks right | Right shape, but looks right is an opinion, not something visible |
+| How it is built | Each renewal is saved in the library's records | A Developers' choice the member never sees |
 
-- Product Owner orders the backlog
-- Scrum Master helps the team use Scrum
-- Developers build the work
+One complete backlog item, for a different request:
 
-As a Drop a card here Hint
+```
+As a library member, I want to reserve a book that is on loan, so that I get it soon after it is returned.
+Given the book is on loan, when I press Reserve, then My account lists the reservation.
+Given I reserved a book, when it is returned, then I receive an email saying it is ready to collect.
+```
 
-I want Drop a card here Hint
-
-so that Drop a card here Hint
-
-Acceptance criterion Drop a card here Hint
-
-Story card
-
-As a …
-
-I want …
-
-so that …
-
-Acceptance criterion …
+Put each criterion on its own line; a plain sentence with a visible result works too.
 
 ## Recap
 
-- A sprint runs Sprint Planning, Daily Scrums, the Sprint Review, then the Sprint Retrospective.
-- The Product Owner orders the backlog, the Scrum Master helps the team use Scrum, Developers build.
-- A user story: As a role, I want a capability, so that a benefit.
-- Acceptance criteria are yes-or-no checks: a situation, an action, an observable result.
-
-Next topic: Checking AI-made changes before merging
+- A sprint runs Sprint Planning, a Daily Scrum each working day, the Sprint Review, then the Sprint Retrospective.
+- A user story says who, what and why: As a …, I want …, so that …
+- A testable criterion names a situation, an action and a visible result; fast or easy cannot be checked.
 
 ## Cheat sheet
 
-Where to act: the four event buttons under Next event in the loop, and the empty step outlined in the loop.
+For each moment, ask what is being looked at: the plan, the finished product, or how the team works. Then ask whether it happens at one fixed point in the sprint or whenever it is needed.
 
-Next step: use the order in the teaching: which event starts the sprint, which happens every day, and which two end it?
+Reread the request: who has the problem, and what do they want to do for themselves? The benefit is what changes for that person once they can do it.
 
-Where to act: the card bank, then the four lines of the story card in the model.
+For each one, imagine you are the tester: what would you look at to answer yes or no? If there is nothing to look at, ask whether it is an opinion or a decision about how to build it.
 
-Next step: for each line, look for a person who uses the product, something they can do, a benefit to them, and a check with a yes-or-no answer.
+Start with who has the problem in the request and what they want to happen. For each criterion, picture one booked class being cancelled: what does the member see or receive, and where?
 
-|  |  |
-| --- | --- |
-| Sprint | fixed period, one month or less |
-| Sprint Planning | choose work from the ordered product backlog |
-| Daily Scrum | 15 minutes, Developers adjust the plan |
-| Sprint Review | inspect the result with stakeholders |
-| Sprint Retrospective | improve how the team works |
-| Acceptance criterion | Given a situation, When an action, Then an observable result |
-
-Accountabilities and events follow the 2020 Scrum Guide; user stories and Given, When, Then are common team practices, not Scrum requirements.
+Quick reference Close Cheat sheet Scrum terms and story syntax from this topic, with generic examples Command or syntaxWhat it doesExample SprintA fixed period of one month or less that holds the Scrum eventsA two-week sprint Backlog refinementOngoing work to split and clarify backlog items; not an eventSplitting one large item into two smaller ones As a role, I want action, so that benefitUser story: who, what they can do, and whyAs a cyclist, I want to save a route, so that I can ride it again Given situation, when action, then resultOne way to write an acceptance criterionGiven I saved a route, when I open Routes, then it is listed Vague wordsWords with no yes-or-no answer; replace them with a result someone can see“loads fast” becomes “loads within 2 seconds” User stories and Given, When, Then are common team practices, not part of the Scrum Guide.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 6 October 2026 (UTC). Links open outside this lesson.
+Partly checked against these live sources on 2026-12-02.
 
-- The 2020 Scrum Guide: The Sprint; Sprint Planning; Daily Scrum; Sprint Review; Sprint Retrospective; Product Owner; Scrum Master. November 2020 edition, the current official guide as published on scrumguides.org; it does not mention user stories.
-- Gherkin Reference (Cucumber): Given and Then steps. Given, When, Then is a common way to write acceptance criteria, not a Scrum requirement.
+- The Scrum Guide (November 2020 edition): The Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective, Product Backlog
+- Cucumber: Gherkin Reference (Given, When, Then steps)
+- Cucumber: History of BDD (where Given, When, Then came from)
 
-Not tied to one source: how widely teams use user stories is not measured here.
+Not tied to one source: how widely teams use Scrum and user stories, and the Testable, Vague and How it is built lanes, which are this topic's teaching model.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). What happens at the end of a sprint? The team shows what it built, then reflects on how it worked: the Sprint Review inspects the result, then the Sprint Retrospective improves how the team works. Releasing to customers is a separate decision; the next sprint does not just start; and no manager assigns the work, because the Developers plan it in Sprint Planning with the Product Owner.
+Question: your new team's calendar shows four recurring sessions. Which one is not a Scrum event? Options: Sprint Planning; Backlog refinement; Daily Scrum; Sprint Retrospective. Answer: Backlog refinement. The Scrum Guide calls refinement an ongoing activity; Sprint Planning, the Daily Scrum and the Sprint Retrospective are events.
 
 ### drag
 
-Fill the sprint loop in order: Sprint Planning (starts the sprint by choosing work from the product backlog), Daily Scrum (every day, so Developers can adjust their plan), Sprint Review (at the end, to inspect the result with stakeholders), Sprint Retrospective (closes the sprint by improving how the team works).
+Sorting activity: five moments go into First, Every day, Second to last, Last or Not an event. Agreeing on one change to make the next sprint run better: Last (Sprint Retrospective). Splitting a large backlog item: Not an event (refinement). Taking the top backlog items and setting a goal: First (Sprint Planning). Fifteen minutes on progress: Every day (Daily Scrum). Stakeholders trying the finished work: Second to last (Sprint Review).
+
+### terminal
+
+Editing activity: write a user story for the help desk's request that customers can see their order's delivery status on the website. One complete story: As a customer, I want to see my order's delivery status on the website, so that I don't have to phone the help desk.
 
 ### drag
 
-Build a user story from cards, with a confidence rating. The verified story reads: As a learner, I want to see which topics I have finished, so that I know what to study next. Acceptance criterion: Given I finished topic 1, when I open the course page, then topic 1 shows as finished. Rejected cards: the database or the progress bar as the user (neither is a person using the product); a four-column table or fast code as the want (build decisions, not user goals); closing the ticket or using a new framework as the benefit (team process and build choices); works well or saved with localStorage as the criterion (nothing observable, or how it is built).
+Sorting activity: five draft criteria go into Testable, Vague or How it is built. The status page is clear and simple to read: Vague. Given my order has shipped, when I open My orders, then it shows Shipped and the expected delivery date: Testable. The status is copied from the courier's system once a night: How it is built. Given I open My orders, when the page loads, then the status seems up to date: Vague. When the courier marks a parcel delivered, the order shows Delivered within one hour: Testable.
 
-### mcq
+### terminal
 
-Graded check with a confidence rating. Story: as a learner, I want to start a practice topic over, so that I can try it again. The testable criterion: after I press Start over, every answer is cleared and progress shows 0 of 4. Works well and a clean, modern look cannot be checked yes or no; built with a single JavaScript function describes how it is built. Retry as Given, When, Then: Given I have answered two activities, when I press Start over, then progress shows 0 of 4. Feels smooth is an opinion, reviewers being happy is about the code, and fast has no threshold.
+Editing activity: write a user story and two acceptance criteria for the gym front desk's request that members are told when a class they booked is cancelled. One complete item: As a gym member, I want to be told when a class I booked is cancelled, so that I don't make a wasted trip. Given I booked the 6 pm class, when the gym cancels it, then I receive a message naming the class. Given a class I booked is cancelled, when I open My bookings, then it shows Cancelled.
