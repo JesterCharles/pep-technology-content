@@ -1,0 +1,161 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks and its SQL practice editor. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Review: Joins, grouping and window functions</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Retrieve which join keeps unmatched rows and where NULLs appear</li>
+        <li>Choose between WHERE, GROUP BY with HAVING, and a window function for a described report</li>
+        <li>Predict the rows a query that combines a join, grouping and a window function returns</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Recall the joins</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">WHERE, HAVING or a window</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">A join, a group and a window</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Recall the joins</h2>
+      <div class="pep-context" data-pep-context>
+        <p>This review puts joins, grouping and window functions back together on one small company database. Start with the join, and watch the rows that have no match. <code>departments(id, name)</code> holds 1 sales, 2 support and 3 legal. <code>employees(name, dept_id, salary)</code> holds ana (1, 50), ben (1, 40), cy (2, 45) and dee, who has no department yet (<code>NULL</code>, 30). Answer from memory first.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: departments holds 1 sales, 2 support and 3 legal; employees holds ana (1, 50), ben (1, 40), cy (2, 45) and dee (NULL, 30). Which rows does SELECT d.name AS department, e.name AS employee FROM departments d LEFT JOIN employees e ON e.dept_id = d.id; return? Options: 4 rows, legal appears with NULL as employee; 3 rows, legal does not appear; 4 rows, dee appears with NULL as department; 5 rows, both legal and dee appear. Answer: 4 rows, legal appears with NULL as employee. A LEFT JOIN keeps every row of departments, and the join never reaches dee.">
+          <legend class="pep-task-lead" id="guess-q">Which rows does this query return?</legend>
+          <pre class="code">SELECT d.name AS department, e.name AS employee
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id;</pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">4 rows; legal appears with <code>NULL</code> as employee</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">3 rows; legal does not appear</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">4 rows; dee appears with <code>NULL</code> as department</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">5 rows; both legal and dee appear</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">WHERE, HAVING or a window</h2>
+      <div data-pep-teaching>
+        <p>The model: a query works in stages. <code>FROM</code> and joins build the rows, <code>WHERE</code> removes single rows, <code>GROUP BY</code> folds rows into groups and <code>HAVING</code> removes groups; window functions then add a value to each surviving row without folding anything.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Which tool a report needs</caption>
+          <thead><tr><th scope="col">Tool</th><th scope="col">Use it for</th><th scope="col">Rows in the result</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>WHERE</code></th><td>A condition on one row</td><td>The rows that pass</td></tr>
+            <tr><th scope="row"><code>GROUP BY</code> with <code>HAVING</code></th><td>A condition on a group's total or count</td><td>One row per group that passes</td></tr>
+            <tr><th scope="row">Window function</th><td>A group value, rank or running total beside each row</td><td>Every row stays</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">For each report, choose the tool that does its main work.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>The reports that test one row at a time are matched correctly</span><span class="st"></span></li><li data-goal="groups"><span>The reports that test a whole group are matched correctly</span><span class="st"></span></li><li data-goal="every"><span>The reports that keep every row and add a value are matched correctly</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The report at the top of each card.</p><p data-pep-hint-step><strong>Next step:</strong> Ask two questions: does the result have one row per employee or one row per department, and is the condition about one row or about a whole group?</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="2" data-interaction="explore" data-static-alt="Sorting activity with answers. Employees earning more than 40: WHERE, a condition on single rows. Departments whose salaries add up to more than 80: GROUP BY with HAVING, a condition on a group total. Every employee with their department's average salary beside them: a window function, because every row stays. Only the employees of the sales department: WHERE. Departments with at least two employees: GROUP BY with HAVING. Each employee's salary rank within their department: a window function.">
+        <fieldset class="sitem" data-item="gt40"><legend><span class="vh">Report 1 of 6: </span>Employees earning more than 40</legend><div class="chips"><label><input type="radio" name="2-gt40" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-gt40" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-gt40" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="sum80"><legend><span class="vh">Report 2 of 6: </span>Departments whose salaries add up to more than 80</legend><div class="chips"><label><input type="radio" name="2-sum80" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-sum80" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-sum80" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="avg"><legend><span class="vh">Report 3 of 6: </span>Every employee with their department's average salary beside them</legend><div class="chips"><label><input type="radio" name="2-avg" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-avg" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-avg" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="sales"><legend><span class="vh">Report 4 of 6: </span>Only the employees of the sales department</legend><div class="chips"><label><input type="radio" name="2-sales" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-sales" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-sales" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="two"><legend><span class="vh">Report 5 of 6: </span>Departments with at least two employees</legend><div class="chips"><label><input type="radio" name="2-two" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-two" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-two" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="rank"><legend><span class="vh">Report 6 of 6: </span>Each employee's salary rank within their department</legend><div class="chips"><label><input type="radio" name="2-rank" value="where"> <span class="ot"><code>WHERE</code></span></label><label><input type="radio" name="2-rank" value="having"> <span class="ot"><code>GROUP BY</code> and <code>HAVING</code></span></label><label><input type="radio" name="2-rank" value="window"> <span class="ot">A window function</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-2-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="staff_report">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">A join, a group and a window</h2>
+      <div data-pep-teaching>
+        <p>Follow the stages for the same two tables. <code>COUNT(e.name)</code> counts only non-null values; <code>COUNT(*)</code> counts rows. The window function ranks the groups after grouping.</p>
+        <p>The report in the editor joins the tables, groups by department and ranks the groups. Run as it is, it counts legal's unmatched row from the <code>LEFT JOIN</code>, so legal shows one employee and ties with support.</p>
+        <figure class="datafig" aria-labelledby="a3-dept"><figcaption id="a3-dept">Rows of <code>departments</code> in the practice editor</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-dept"><table class="mtable data"><thead><tr><th scope="col">id</th><th scope="col">name</th></tr></thead><tbody><tr><td>1</td><td>sales</td></tr><tr><td>2</td><td>support</td></tr><tr><td>3</td><td>legal</td></tr></tbody></table></div></figure>
+        <figure class="datafig" aria-labelledby="a3-emp"><figcaption id="a3-emp">Rows of <code>employees</code> in the practice editor</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-emp"><table class="mtable data"><thead><tr><th scope="col">name</th><th scope="col">dept_id</th><th scope="col">salary</th></tr></thead><tbody><tr><td>ana</td><td>1</td><td>50</td></tr><tr><td>ben</td><td>1</td><td>40</td></tr><tr><td>cy</td><td>2</td><td>45</td></tr><tr><td>dee</td><td>NULL</td><td>30</td></tr></tbody></table></div></figure>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>An inner <code>JOIN</code> keeps matched rows only; a <code>LEFT JOIN</code> keeps every left row and puts <code>NULL</code> in the right side's columns when nothing matches.</li>
+        <li><code>WHERE</code> filters rows, <code>HAVING</code> filters groups after <code>GROUP BY</code>, and a window function adds a group value or rank to every row.</li>
+        <li><code>COUNT(column)</code> skips <code>NULL</code>; <code>COUNT(*)</code> counts rows, including a <code>LEFT JOIN</code>'s unmatched row.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Fix the staff report so that it counts employees, not joined rows, and ranks the departments by that count.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="staff"><span><code>staff</code> counts each department's employees, so legal shows 0</span><span class="st"></span></li><li data-goal="place"><span><code>place</code> ranks the departments by that same count, most first, with a window function</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>COUNT</code> in the <code>staff</code> line and the one inside <code>OVER</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Write down the joined rows first, including legal's row from the <code>LEFT JOIN</code>; then decide what each <code>COUNT</code> should count in each department before ranking.</p></div></details>
+      </div>
+      <!--pep:editor n="3" file="staff-report.sql" alt="Typed final activity. staff-report.sql starts with comments listing departments 1 sales, 2 support, 3 legal and employees ana (1, 50), ben (1, 40), cy (2, 45), dee (NULL, 30). Then the report: SELECT d.name AS department, COUNT(*) AS staff, RANK() OVER (ORDER BY COUNT(*) DESC) AS place FROM departments d LEFT JOIN employees e ON e.dept_id = d.id GROUP BY d.name ORDER BY place, department;. A TODO comment sits above the staff line: make staff count employees, so that legal shows 0. Another sits above the place line: make place rank the departments by that same count. A correct run lists sales 2 1, support 1 2 and legal 0 3 (department, staff, place)." task="Following the two TODO comments in this starter, change the staff and place lines so that legal shows 0 employees and comes third:" expect="you should see three rows: sales 2 1, support 1 2 and legal 0 3 (department, staff, place)."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>On your own PostgreSQL database, create the two tables from this page. Write one query that lists every employee, including dee, with their department name and the highest salary in that department beside them.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> the result has 4 rows; ana and ben show sales and 50, cy shows support and 45, and dee shows <code>NULL</code> for the department and 30 as the highest salary in that group.</p>
+        </div>
+      </details>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You recalled which rows a <code>LEFT JOIN</code> keeps, matched reports to <code>WHERE</code>, <code>HAVING</code> or a window function, and fixed a report that combines a join, a group and a rank.</p>
+        <p><strong>Next:</strong> Review: JDBC.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Join, grouping and window syntax reviewed on this page</caption>
+      <thead><tr><th scope="col">Task</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Keep unmatched left rows</th><td>Keeps every left row; <code>NULL</code> where nothing matches</td><td><code>FROM a LEFT JOIN b ON …</code></td></tr>
+        <tr><th scope="row">Filter rows</th><td>Tests one row at a time</td><td><code>WHERE salary &gt; 40</code></td></tr>
+        <tr><th scope="row">Filter groups</th><td>Tests a group's total or count</td><td><code>GROUP BY dept_id HAVING COUNT(*) &gt;= 2</code></td></tr>
+        <tr><th scope="row">Group value on every row</th><td>Adds a group value and keeps every row</td><td><code>AVG(salary) OVER (PARTITION BY dept_id)</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against the live official PostgreSQL 18 documentation below on 7 November 2026 (UTC). Every query result was confirmed on PostgreSQL 17.5. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/tutorial-join.html" rel="noopener">2.6 Joins Between Tables</a>: inner and left outer joins.</li><li><a href="https://www.postgresql.org/docs/current/queries-table-expressions.html" rel="noopener">7.2 Table Expressions</a>: joined tables, <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>, and window function processing.</li><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html" rel="noopener">3.5 Window Functions</a>.</li><li><a href="https://www.postgresql.org/docs/current/functions-aggregate.html" rel="noopener">9.21 Aggregate Functions</a>: <code>count(*)</code> and <code>count(value)</code> for non-null inputs.</li></ul>
+  </section>
+</dialog>
+</main>
