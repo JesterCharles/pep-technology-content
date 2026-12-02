@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "author": "collections-streams new-flow author (Claude Opus 5.5)",
+  "decidedBy": "non-author reconciler rec-l2 (fresh agent)",
+  "reviewedPath": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html",
+  "reviewedSha256": "b104997bb2eadf145159b31ee558fbff093403c48bb32b12766ae5f94a01235e",
+  "decisions": [
+    {
+      "findingId": "nf-l2-sme-snq-01",
+      "decision": "accept",
+      "rationale": "Reproduced (probe1.json). c82 ('Stack<String> history = new Stack<>();' plus 'int n = \"three\";') and c83 (Stack plus 'histry.push(e)') get 'Not run: Stack is the legacy class...', Output 'Not run.', Problems 'No problems: it compiles.' and attempts 1. javac rejects both (JDK 25.0.5, jdk/out.txt: 'Undo.java:8: error: incompatible types: String cannot be converted to int'; 'Undo.java:9: error: cannot find symbol ... variable histry'). PepJava reports only the Stack limit for these sources, so the L1-CC1 precheck never sees the semantic error. The 6caf7908 page behaves the same, so this is pre-existing; loop 2 fixed the syntax case (c81 is now an Error on line 7 with no try). The critic's fix needs one correction. If precheck returns '', the engine re-runs the original source, and PepJava reports only the Stack limit again (probe2.cjs, 'asIs'). The learner would then get Not supported for Stack, not the javac error. That is still honest: no try is used and the Problems text is true. probe2.cjs confirms the detection works: on the copy with Stack replaced by ArrayDeque, PepJava reports c82's and c83's errors on javac's lines, and nothing for a correct Stack program. Low, because the learner who replaces Stack as told then sees the real error. Fix: Topic-level, stacks-and-queues.topic.js code[4].precheck. Also run P.run on src.replace(/\\bStack\\b/g, 'ArrayDeque'), and return '' when either run reports a problem with kind !== 'limit'. The engine's normal path then reports a true Problems line and uses no try. Showing javac's own message on that path, rather than the Stack limit, needs engine support: append it to the deferred L1-CC4 (d) engine item, for example letting a precheck return problems for the compile-error path. E7: c81 (Error line 7, no try), c82 and c83 (no counted try, Problems not 'No problems: it compiles.'), Stack alone (counted Stack miss), and the three ArrayDeque forms still pass.",
+      "file": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html"
+    }
+  ]
+}
