@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 1 recheck of commits-diffs-and-gitignore",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+  "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+  "artifactHashes": {
+    "artifact.html": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+    "artifact.gift": "9dd470cbfd76bde35aa6a1b75ab63d7dae3297b002d7017d1073c820520e0c80",
+    "video-artifact.md": "944a6f447ad92655b97a64d960113f8f250f59bda6e457bf91abdc5be7266b56"
+  },
+  "findings": [
+    {
+      "id": "C2E-CD-08",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "check() step 5, commit branch: final 'The reviewed config.js is committed, but the log rule is not in the same commit' return"
+      },
+      "claim": "E1/E3: the reply gives a false reason. In activity 5 a learner makes the > slip that the page warns about: echo \"*.log\" > .gitignore; git add .gitignore; git commit -m ship. The commit then holds the reviewed config.js and a .gitignore containing *.log. The page replies 'The reviewed config.js is committed, but the log rule is not in the same commit. Press Restart activity to commit them together.' That is untrue: the log rule is in that commit. The real problem, that > also dropped the .env and node_modules/ rules, goes unnamed, so the learner is told to fix something they did right. This return is the fallthrough for every commit of the reviewed config.js that misses the success test, which also requires the .env rule, so any committed .gitignore that holds *.log but has lost .env gets this false reason.",
+      "evidence": [
+        {
+          "section": "scratch-education/order.mjs, activity 5: echo \"*.log\" > .gitignore -> '> replaced the whole file and dropped the .env rule. Put it back with >>.'; git add .gitignore; git commit -m ship -> output '[main …] ship' and feedback 'The reviewed config.js is committed, but the log rule is not in the same commit. Press Restart activity to commit them together.' [logs- ship-]",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Before the final return in the step 5 commit branch, add a branch for a committed .gitignore that holds *.log but has lost .env: \"if(T['config.js']==='timeout = 30\\n'&&/\\*/.test(T['.gitignore']||'')&&!/\\.env/.test(T['.gitignore']||'')){return 'The commit holds the log rule, but '+C('>')+' replaced the whole '+C('.gitignore')+', so the '+C('.env')+' rule is gone from it. Press Restart activity and add the pattern with '+C('>>')+'.';}\". Keep 'not in the same commit' only for a commit whose tree has no log rule at all.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2E-CD-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "check() step 5, write branch: '> replaced the whole file and dropped the .env rule'"
+      },
+      "claim": "E1 consistency: activity 5 starts with a .gitignore of node_modules/ and .env. After echo \"*.log\" > .gitignore the reply names only the dropped .env rule. If the learner follows it with echo \".env\" >> .gitignore and commits, the page says 'Shipped … All done.', although the node_modules/ rule is still gone. Activity 4 rejects exactly that loss ('That commit holds a .gitignore without the node_modules/ rule'), so the two activities judge the same slip differently.",
+      "evidence": [
+        {
+          "section": "order.mjs, activity 5: cat .gitignore -> 'node_modules/ | .env'; echo \"*.log\" > .gitignore; echo \".env\" >> .gitignore; git add .gitignore; git commit -m ship -> 'Shipped: … All done.' [logs+ ship+]",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Make the reply say 'and dropped the node_modules/ and .env rules. Press Restart activity and add the pattern with >>.' Or require node_modules/ in the step 5 success test, as activity 4 does.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2E-CD-10",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-2 simulator note; kit exec 'cd' branch (shared by every git page)"
+      },
+      "claim": "F5 and contract §5. In loop 1 the simulator note gained 'pwd and cd', so the page now invites cd, but the kit's cd prints untrue errors inside the repository. Bare cd prints 'bash: cd: undefined: No such file or directory', an engine bug the learner can see. cd .. and cd . print 'No such file or directory', yet /home/ana/projects exists (pwd shows /home/ana/projects/shop). Each gets 'Command run.' A learner who learnt cd .. and cd in navigating-the-shell is told that folders they know exist are missing. The same kit code runs on branches-and-switching, undoing-revert-and-reset and stash. Their notes list cd too, except stash, which lists only ls, cat and echo.",
+      "evidence": [
+        {
+          "section": "scratch-education/order.mjs (cdt.json), activity 2: cd . -> 'bash: cd: .: No such file or directory'; cd .. -> 'bash: cd: ..: No such file or directory'; cd -> 'bash: cd: undefined: No such file or directory'; pwd -> '/home/ana/projects/shop'. Same on stash activity 2. Kit line: o('e','bash: cd: '+to+': No such file or directory') when dest is neither R.dir nor in R.extraDirs.",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Kit fix, one change for every git page. Treat '.' as the current folder and accept the repository's parent folders and /home/ana as real places to go (cd .. then cd shop returns). Or, if leaving the repository is out of scope, print 'Leaving the project folder is not available in this practice terminal.' (kind 'unsupported') for any cd outside it. Never print the variable name: bare cd must go to /home/ana or print the same not-available line.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-CD-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Activity 3, in the browser: git add price.js; git commit -m \"Fix total\" now says 'Committed, and only the price fix went in, but you skipped the check. Press Restart activity, and before you commit look at what the staging area holds with git diff --staged.' (stage and commit tick). git add .; git restore --staged scratch.txt; git status; git commit finishes the task, and git status -s ticks the check as well."
+      },
+      {
+        "findingId": "C2E-CD-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Activity 4 now says 'Git tracks a file once it has been staged or committed; a new file it has never been told about is untracked.' This comes before the first 'track', 'untracked' and 'untrack', and the later feedback uses the words in the same sense."
+      },
+      {
+        "findingId": "C2E-CD-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Activity 2: git add .; git commit -m wip now replies 'That committed the changes, so there is nothing left to look at. Press Restart activity to get them back, then look without committing.' The commands after it still say 'Command run.', which is fine because the learner already has the way out."
+      },
+      {
+        "findingId": "C2E-CD-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Activity 4: echo \".env\" > .gitignore; git add .gitignore; git commit now names the lost node_modules/ rule and gives the repair. The repair (echo \"node_modules/\" >> .gitignore, then add and commit) finishes the task with both items ticked."
+      },
+      {
+        "findingId": "C2E-CD-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Activity 4 teaching now links back: 'You kept a secrets file out of Git in the environment variables topic; here you also commit the rule so the whole team shares it. As there, >> adds a line … >' It names no .env command. It is true against linux-foundations r3 environment-variables-and-secrets, which ignores .env but never commits the rule."
+      },
+      {
+        "findingId": "C2E-CD-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "The activity 4 success line now says 'everyone who gets the project'. 'pull' no longer appears in learner text."
+      },
+      {
+        "findingId": "C2E-CD-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "#task-3-lead, #task-4-lead and #task-5-lead are one sentence each, worded as the reconciler gave them."
+      }
+    ]
+  }
+}

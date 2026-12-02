@@ -8,53 +8,53 @@
 
 ## Teaching
 
-### Start with a guess
-
-Practice prediction, not scored. Java matches arguments by position only; Python can also match them by name.
-
-### Positional, default and keyword arguments
-
 `def` starts a function; no return or parameter types are required.
 
-A parameter with `=` has a default: `nights=1` is used when the call leaves it out. In a def like `book`'s, required parameters come before the ones with defaults.
+| Kind | In the `def` | In a call |
+| --- | --- | --- |
+| Required | `room` | Must be passed: `book("A12")` |
+| Default | `nights=1` | Left out, it is `1` |
+| Keyword | Any parameter | `book(breakfast=True, room="A12")`, in any order |
 
-A call can pass arguments by position, `book("A12", 3)`, or by name, `book(nights=3, room="A12")`. Named (keyword) arguments may come in any order. In calls like these, put positional arguments before named ones, and never give one parameter two values.
+In a `def` like `book`'s, required parameters come before the ones with defaults. In a call, put positional arguments before named ones, and never give one parameter two values.
 
-### *args, **kwargs and unpacking
+| Where | `*` | `**` |
+| --- | --- | --- |
+| In a `def` | Collects extra positional arguments into a tuple | Collects extra keyword arguments into a dict |
+| In a call | Spreads a list into positional arguments | Spreads a dict into keyword arguments |
 
-In a `def`, `*parts` collects any extra positional arguments into a tuple, and `**fields` collects extra keyword arguments into a dict. The names are up to you; `*args` and `**kwargs` are the common ones.
+Without a star, the whole list arrives as one argument. The names are up to you; `*args` and `**kwargs` are the common ones.
 
-In a call, the stars work the other way round: `*values` spreads a list into separate positional arguments, and `**opts` spreads a dict into keyword arguments. Without the star, the whole list arrives as one argument.
-
-### Write the hints into a signature
-
-You can annotate parameters and the return value: `def seats_left(capacity: int, taken: int) -> int:`. A default goes after the hint: `nights: int = 1`.
-
-Starred parameters keep their stars and can sit after the defaulted ones: `def log(level: str = "info", *parts, **fields):`. The return hint comes last, before the colon.
-
-### Type hints are not enforced
+| Hint | Write | Example |
+| --- | --- | --- |
+| Parameter | `name: type` | `capacity: int` |
+| Default | `name: type = value` | `tries: int = 3` |
+| Return | `-> type` before the colon | `-> int` |
 
 Unlike Java types, these hints are not checked when the code runs. Python stores them in `__annotations__` and runs the body with whatever arguments arrive. Their value is for readers and for tools such as type checkers and editors, which can flag a mismatch before you run anything.
 
+All of it fits in one signature. Here `*parts` goes after `nights=1`, and `**fields` always comes last; the return hint comes last, before the colon. A generic example:
+
+```
+def note(text: str = "", *words, **tags) -> list:
+```
+
+A call can spread a list and a dict at once, and a keyword call can name its arguments in any order.
+
 ## Model
 
-The function being called. Results are the real Python 3 results for these exact calls.
-
-```
-def greet(name, greeting="Hello"):
-    return greeting + ", " + name + "!"
-
-print(greet(greeting="Hi", name="Ana"))
-```
+What the last call bound
 
 ```
 def book(room, nights=1, breakfast=False):
     return (room, nights, breakfast)
 ```
 
-- **room**: not bound (last call failed or none yet)
-- **nights**: not bound
-- **breakfast**: not bound
+- **room**: not bound yet
+- **nights**: not bound yet
+- **breakfast**: not bound yet
+
+What the last call received
 
 ```
 def log(*parts, **fields):
@@ -67,68 +67,32 @@ opts = {"sep": "-", "end": "!"}
 - **parts**: not bound yet
 - **fields**: not bound yet
 
-Taught forms to reuse
-
-```
-def book(room: str, nights: int = 1) -> tuple:
-    return (room, nights)
-
-def log(*parts, **fields):
-    print(parts, fields)
-
-log(*values, **opts)
-```
-
-```
-def double(x: int) -> int:
-    return x * 2
-
-double.__annotations__
-# {'x': <class 'int'>, 'return': <class 'int'>}
-```
-
-| In the def | Receives |
-| --- | --- |
-| room | a required argument |
-| nights=1 | an argument, or the default |
-| *parts | extra positional arguments, as a tuple |
-| **fields | extra keyword arguments, as a dict |
-
 ## Recap
 
-- Defaults fill parameters the call leaves out; keyword arguments match by name in any order, after any positional ones.
-- `*args` gathers extra positional arguments into a tuple; `**kwargs` gathers extra keyword arguments into a dict.
-- In a call, `*list` and `**dict` spread values out.
+- Defaults fill parameters a call leaves out, and keyword arguments match by name in any order, after any positional ones.
+- In a `def`, `*args` gathers extras into a tuple and `**kwargs` into a dict; in a call, `*` and `**` spread a list and a dict.
 - Type hints document intent; Python does not enforce them at run time.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-A courier office has two windows. At the first, you hand over any number of loose parcels and the clerk bundles them all into one crate, so the crate holds however many arrived. At the second, you hand over a crate you already packed and the clerk unpacks it onto separate shelves, one parcel per shelf. Hand that second clerk a crate without asking for it to be unpacked, and the whole crate lands on a single shelf as one item.
+Where to act: The `def` line.
 
-A starred parameter is the bundling window; a star in a call is the unpacking window; no star passes the crate as one item.
+Next step: The return line names `parts` and `fields`: give each the star that collects its kind, then add a hint after `room`, after `nights` (before its default) and after the `)`.
 
-Optional time: about 4 minutes, in addition to the time above
+Another hint Hint 2 of 2 for Activity 5
 
-Use the signature from this topic:
+Where to act: The `result` line.
 
-```
-def log(level: str = "info", *parts, **fields):
-    return level, parts, fields
-```
+Next step: Activity 3's last call spread a list and a dict at once; do the same with `values` and `options`.
 
-Predict what each call returns: `log("warn", "disk", "full", host="db1")`, `log(*["error", "x"], **{"code": 7})` and `log()`. Then write a call that keeps `level` at its default but passes one keyword field.
+- Checks only the marked parts of this starter; it is not a full Python interpreter.
+- A missing required pattern shows as Still needed; it is not a claim that other Python is invalid.
+- While any `___` remains, Problems asks only for the placeholders.
+- Run reads your file's structure only; it never runs your code.
 
-Try it in any Python 3.10 or later interpreter, or trace it on paper. No answer is shown here; the success criteria tell you when you are done.
-
-Success criteria: for every call you can say the value of `level`, `parts` and `fields` and whether each is a `str`, `tuple` or `dict`; your own call returns `'info'` as the level, an empty tuple and a dict with one entry.
-
-|  |  |
-| --- | --- |
-| `def f(a, b=2):` | a required, b defaulted |
-| `f(b=5, a=1)` | keyword arguments, any order |
-| `def f(*args, **kwargs):` | tuple and dict of extras |
-| `f(*items, **options)` | spread a list and a dict |
-| `def f(n: int) -> str:` | type hints, not enforced |
+Quick reference Close Cheat sheet Python function syntax from this topic, with generic examples Command or syntaxWhat it doesExample `def f(a, b=2):``a` is required, `b` has a default`def ping(host, tries=3):` `f(b=5, a=1)`Keyword arguments, in any order`ping(tries=1, host="db")` `def f(*args):`Collects extra positional arguments as a tuple`def note(*words):` `def f(**kwargs):`Collects extra keyword arguments as a dict`def tag(**labels):` `f(*a_list)`Spreads a list into positional arguments`box = make_box(*size)` `f(**a_dict)`Spreads a dict into keyword arguments`ping(**settings)` `def f(n: int) -> str:`Type hints, not enforced`def label(n: int) -> str:`
 
 ## Sources
 
@@ -142,20 +106,24 @@ Checked against these live official Python 3 documentation pages on 2026-10-13. 
 
 ### predict
 
-Prediction (practice, not scored): def greet(name, greeting="Hello") returns greeting + ", " + name + "!". The call is greet(greeting="Hi", name="Ana"). Options: Hi, Ana!; Hello, Ana!; Ana, Hi!; an error because the arguments are in the wrong order. Answer: Hi, Ana!. Keyword arguments are matched by parameter name, so their order in the call does not matter, and the passed greeting replaces the default "Hello".
+Question: def greet(name, greeting="Hello") returns greeting + ", " + name + "!". What does print(greet(greeting="Hi", name="Ana")) print? Options: Hi, Ana!; Hello, Ana!; Ana, Hi!; an error because the arguments are in the wrong order. Answer: Hi, Ana!. Keyword arguments are matched by parameter name, so their order in the call does not matter, and the passed greeting replaces the default "Hello".
 
 ### explore
 
-Call activity for def book(room, nights=1, breakfast=False): return (room, nights, breakfast). Real Python 3 results: book("A12") gives ('A12', 1, False), defaults fill nights and breakfast. book("A12", 3) gives ('A12', 3, False). book(nights=2, room="A12") gives ('A12', 2, False): keyword order does not matter. book("A12", breakfast=True) gives ('A12', 1, True). book() raises TypeError: book() missing 1 required positional argument: 'room'. book("A12", 2, nights=3) raises TypeError: book() got multiple values for argument 'nights'. book(room="A12", 2) is rejected before running: SyntaxError: positional argument follows keyword argument.
+Call activity for def book(room, nights=1, breakfast=False): return (room, nights, breakfast). Real Python 3 results: book("A12") gives ('A12', 1, False): defaults fill nights and breakfast. book("A12", 3) gives ('A12', 3, False). book(breakfast=True, nights=2, room="A12") gives ('A12', 2, True): keyword order does not matter. book("A12", breakfast=True) gives ('A12', 1, True). book() raises TypeError: book() missing 1 required positional argument: 'room'. book("A12", 2, nights=3) raises TypeError: book() got multiple values for argument 'nights'. book(room="A12", 2) is rejected before running: SyntaxError: positional argument follows keyword argument.
 
 ### explore
 
 Call activity for def log(*parts, **fields): print(parts, fields), with values = [3, 4] and opts = {"sep": "-", "end": "!"}. Real Python 3 output: log(1, 2) prints (1, 2) {}. log(values) prints ([3, 4],) {}: the list arrives as one argument. log(*values) prints (3, 4) {}: the star spreads the list. log(level="info") prints () {'level': 'info'}. log(**opts) prints () {'sep': '-', 'end': '!'}. log(*values, **opts) prints (3, 4) {'sep': '-', 'end': '!'}.
 
-### explore
+### mcq
 
-Coding activity: complete functions.py so describe has an annotated positional parameter, an annotated default parameter, a parameter that collects extra positional arguments, one that collects extra keyword arguments and a return annotation; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments, and call it again by keyword with nights named before room. Run checks only the structure of these parts. Expected result: Run reports the signature, annotations, both unpackings and the keyword call found.
+Question: def double(x: int) -> int: return x * 2. What does double("ab") return? Options: 'abab'; TypeError: x must be int; 0; SyntaxError when the def runs. Answer: 'abab'. The hint is not enforced, and a string times 2 repeats the string; Python never checks the hint, never converts the argument, and the hint syntax is valid.
 
 ### mcq
 
-Apply question: def double(x: int) -> int: return x * 2. What does double("ab") return? Options: 'abab' (correct: the hint is not enforced, and str * 2 repeats the string); TypeError: x must be int (Python never checks the hint); 0; SyntaxError when the def runs (the hint syntax is valid). Retry: which statement about def seats_left(capacity: int, taken: int) -> int: is true? Correct: the hints document intent for readers and tools such as type checkers; Python does not enforce them at run time. Python does not check types on each call, does not convert "10" to 10, and -> int does not change what is returned.
+Second form: which statement about def seats_left(capacity: int, taken: int) -> int: is true? Answer: the hints document intent for readers and tools; Python does not enforce them at run time. Python does not check argument types on each call, does not convert "10" to 10, and -> int does not change what is returned.
+
+### explore
+
+Coding activity: complete functions.py so describe has a type hint on room, on nights before its default and on the return, plus one parameter that collects extra positional arguments and one that collects extra keyword arguments, as the return line names them; then call it so the items of values arrive as positional arguments and the entries of options as keyword arguments, and call it again by keyword with nights named before room. Run checks only the structure of these parts.

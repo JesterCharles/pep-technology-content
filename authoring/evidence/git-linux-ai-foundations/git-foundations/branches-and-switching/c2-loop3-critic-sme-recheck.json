@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of branches-and-switching",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+  "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+  "artifactHashes": {
+    "artifact.html": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+    "artifact.gift": "f8e89c45c80e360cb670d516cdd57051ecc7f068fb72f23f48b45b316a4026ef",
+    "video-artifact.md": "f6cc642cbc774eb8e74e1b1af07eae9ab2d7c4e93bdbb401129bf14967b7da80"
+  },
+  "findings": [
+    {
+      "id": "C2S-BS-10",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "#activity-5 TOPIC.check step 5: the fix-tax-at-main reply in the ev.created branch (\"...and your tax.js edit came with you.\") and the kind 'nothing' reply"
+      },
+      "claim": "E1 untrue statement on the same recovery path as C2S-BS-08, in a sibling reply the BS-08 fix did not touch. The step 5 reply to creating fix-tax at main is fixed text: \"fix-tax starts at main's newest commit, and your tax.js edit came with you.\" Case b5-y1: `git commit -am \"Fix tax\"` (on coupons), then `git switch main` (the page now truly says the fix is in a commit on coupons), then `git switch -c fix-tax`. Git 2.56 prints only \"Switched to a new branch 'fix-tax'\", with no M line; the tree is clean and tax.js is 0.25. The page still says the edit came with you. Case b5-y2: `git commit -am \"Fix tax\" ; git switch -c fix-tax main` gets the same false sentence. The start item ticks. The next commit, `git commit -am \"Fix tax\"`, prints Git's \"nothing to commit, working tree clean\", and the page replies \"Nothing is staged. Stage tax.js first.\" `git add tax.js` then changes nothing, and the same reply repeats. The learner is told twice that the edit is there to commit, with a next step that cannot work.",
+      "evidence": [
+        {
+          "url": "oracle: Git 2.56.0 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r4/scratch-sme-A/oracle/bs.sh",
+          "section": "real runs, recorded in the scratch folder",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        }
+      ],
+      "recommendation": "In check() step 5, make the fix-tax-at-main reply depend on state, as the BS-08 fix does. Say \"your tax.js edit came with you\" only when R.dirtyTracked() lists tax.js. Otherwise say that fix-tax starts at main's newest commit and tax.js is main's version, name the branch holding the fix with the existing held lookup, and end \"Press Restart activity to get the edit back.\" Make the kind 'nothing' reply say \"Nothing is staged. Stage tax.js first.\" only when tax.js is modified. When the tree is clean, say the edit is no longer in the working copy and to press Restart activity. Add b5-y1 and b5-y2 to e7/branches-and-switching.json.",
+      "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e"
+    },
+    {
+      "id": "C2S-BS-11",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "#activity-3, #activity-4 terminal (kit attempt rule, [data-pep-unlocked])"
+      },
+      "claim": "R4 attempt rule: a correct route must never show the note. Activity 4: the hint says \"Ask which branch HEAD is on before you commit\" and that git status shows it. Following it, `git switch -c coupons ; git status ; git add coupons.js` shows the unlock note before `git commit -m \"Add coupon codes\" ; git log --oneline --all` completes, because `git status` and the needed `git add coupons.js` each count as a failed check. The two-step form `git branch coupons ; git switch coupons ; git add coupons.js ; ...` is the author's own pass case, and it shows the note after `git add coupons.js`. Activity 3: `git branch ; git switch dark-mode` shows the note after the needed switch. The note is true, but it tells a learner on a correct route that they have failed twice.",
+      "evidence": [],
+      "recommendation": "Shared attempt-rule cause: kit/attempt-rule.cjs counts every terminal run that ticks no new item as a failed check. Count a run as failed only when the command failed, was not available, or got a corrective reply from the page. Never count a successful read-only look (git status, git log, git diff, git branch, git stash list, ls, cat, cd) or a successful step the task needs (git add of the task file, git fetch, the push refusal the task expects). The kit already treats clone and cd this way. Then rerun these routes and add them to the E7 file as pass cases that must show no note before completion.",
+      "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e"
+    },
+    {
+      "id": "C2S-BS-12",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "selector": "GITSIM G.commit unk/quote branch (kit); #activity-4, #activity-5"
+      },
+      "claim": "★ E7 and contract §5 (no invented error for input the real tool accepts), on the K1 code path. Two routes are correct in Git 2.56. Activity 5: `git switch -c fix-tax main ; git commit -m \"Fix tax\" .` commits tax.js on fix-tax. Activity 4: `git switch -c coupons ; git add coupons.js ; git commit -m \"Add coupons\" .` commits coupons.js on coupons. The terminal prints \"error: pathspec '.' did not match any file(s) known to git\". Git 2.56 never prints that for \".\"; it commits the matching tracked files. The reply then says \"Git took only the first word after -m as the message and read the rest as file names. Put the whole message in quotes: ...\". That reason is untrue: the message was quoted and Git used all of it. The advice also moves the dot into the message. K1 advises quoting only when some extra word is not a tracked file, and \".\" counts as such a word because it is not itself a file name. This is not a loop-3 regression: the r3 page gives the same output (k3-e and k3-f rerun on r3). It is still a correct form that gets a failure and a false reason.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "<pathspec>...: \"When <pathspec> is given on the command line, commit the contents of the files that match the pathspec without recording the changes already added to the index.\"",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/gitglossary",
+          "section": "pathspec: \"the pathspec up to the last slash represents a directory prefix. The scope of that pathspec is limited to that subtree.\"",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        },
+        {
+          "url": "oracle: Git 2.56.0 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r4/scratch-sme-A/oracle/dot.sh",
+          "section": "real runs, recorded in the scratch folder",
+          "retrievedAt": "2026-12-02T14:19:00Z"
+        }
+      ],
+      "recommendation": "Shared kit cause in kit/git-engine.js G.commit: the unk test from the C2S-CD-06 fix, kept by K1. Before printing pathspec errors, treat an extra word that matches tracked files as a pathspec, not as an unknown name. A \".\" (or a directory prefix or glob) that matches a file in the index or in HEAD goes with the tracked words. The run then takes the pathcommit branch: \"git commit with file names is not available in this practice terminal\" plus the kit's honest file-name reply. It never gets an invented \"error: pathspec '.'\" line or the quote advice. Add the inputs below to the E7 files. Same shared cause as C2S-CD-17.",
+      "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/branches-and-switching/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-BS-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "`git switch -c coupons ; git add coupons.js ; git commit -m Add coupon codes` prints the two pathspec lines Git 2.56 prints and the quote advice. The quoted retry completes."
+      },
+      {
+        "findingId": "C2S-BS-02",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "Rejected in r1. `git switch -` stays honestly unavailable, with the not-available reply."
+      },
+      {
+        "findingId": "C2S-BS-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "`ls -a` on dark-mode lists `.  ..  .git  checkout.html  index.html  tax.js  theme.css` in byte order. The `git branch gift cards` fatal line is unchanged from r3."
+      },
+      {
+        "findingId": "C2S-BS-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "The terminal note lists ls, cat, echo, pwd and cd."
+      },
+      {
+        "findingId": "C2S-BS-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "A dirty `git switch main` in activity 5 still gets Git's refusal and the safe reply (E7 rerun, 0 mismatches)."
+      },
+      {
+        "findingId": "C2S-BS-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "`git switch -c fix-tax main ; git commit -am Fix tax rate` prints `fatal: paths 'tax ...' with -a does not make sense`, identical to Git 2.56, and the advice keeps -am."
+      },
+      {
+        "findingId": "C2S-BS-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "`git switch main ; git branch -d coupons` prints Git's not-fully-merged refusal. The page says to leave coupons in place and no longer points to -D."
+      },
+      {
+        "findingId": "C2S-BS-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "Quoted inputs rerun against Git 2.56 (oracle/bs.sh). (1) `git commit -am \"Fix tax\" ; git switch main` now says \"HEAD is on main, and tax.js is main's version. Your fix is in a commit on coupons, not in your working copy. Press Restart activity to get the edit back.\" True: the tree is clean and tax.js is 0.25 on main. (2) j5-x names fix-tax, which is true. (3) A commit on main followed by `git switch main` prints \"Already on 'main'\", as Git does, and says the fix is committed on main itself, which is true. (4) The passing route followed by `git switch main` drops Restart and names fix-tax, which is true. The sibling `git switch -c fix-tax` reply still claims the edit came along on the same recovery path: new finding C2S-BS-10."
+      },
+      {
+        "findingId": "C2S-BS-09",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/branches-and-switching/artifact.html",
+        "reviewedSha256": "62422b8e4bd74a807225ed0cea383ddb657ed8a979fefe0abeb0933afb2c3f9e",
+        "note": "Accepted as a known issue in r3, so no change was expected. It still reproduces: after `git switch -c fix-tax ; git commit -am \"Fix tax\" ; git switch main ; git branch -d coupons`, the reply says coupons' commits \"are on no other branch\", although fix-tax holds them."
+      }
+    ]
+  }
+}

@@ -8,89 +8,135 @@
 
 ## Teaching
 
-### Start with a guess
+A branch is a name that points at one commit. Creating one copies no files; Git only writes the name. `HEAD` marks the branch you are on.
 
-A branch lets you build something without disturbing `main`. The model shows history as commits, newest at the top, with labels for branch names.
+| Command | What it does |
+| --- | --- |
+| `git branch` | Lists the branches; `*` marks the one you are on |
+| `git branch` name | Creates a branch at the commit you are on; you stay where you are |
+| `git log --oneline --all` | Lists every commit with the branch names that point at it |
 
-### A branch is a movable name
+Creating `hotfix` while on `main`:
 
-A branch is a name that points at one commit. HEAD marks the branch you are on.
+```
+$ git branch hotfix
+$ git log --oneline --all
+4e1d2c7 (HEAD -> main, hotfix) Add cart page
+9a03b5e Add product list
+```
 
-When you commit, the new commit's parent is the commit you were on, and only the branch HEAD is on moves forward. Other branch names stay put.
+`HEAD -> main` says you are on `main`; `hotfix` points at the same commit.
 
-- `git branch login` creates `login` here but leaves you where you are.
-- `git switch login` moves HEAD to an existing branch.
-- `git switch -c login` creates it and switches in one step.
+| Command | Creates a branch | Moves `HEAD` to it |
+| --- | --- | --- |
+| `git branch` name | Yes | No |
+| `git switch` name | No; the branch must exist | Yes |
+| `git switch -c` name | Yes | Yes |
 
-Switching also swaps your working-copy files to match that branch.
+When `HEAD` moves, Git makes your working-copy files match that branch's newest commit, so files can appear or disappear.
 
-### Apply it to a new branch
+Visiting `hotfix` and coming back:
 
-Same rule, new names: a commit moves only the branch HEAD is on.
+```
+$ git switch hotfix
+Switched to branch 'hotfix'
+$ git switch main
+Switched to branch 'main'
+```
+
+A new commit's parent is the commit you were on. Git then moves only the branch `HEAD` is on to the new commit; every other branch name stays where it was.
+
+One commit on `hotfix`:
+
+```
+$ git add cart.html
+$ git commit -m "Fix cart total"
+[hotfix 7c3e9f1] Fix cart total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline --all
+7c3e9f1 (HEAD -> hotfix) Fix cart total
+4e1d2c7 (main) Add cart page
+9a03b5e Add product list
+```
+
+Ana is on `coupons`, whose work is not ready to ship, and she has already fixed a tax bug in `tax.js` without committing it. The fix should ship from `main` on its own.
+
+A new branch starts at the commit `HEAD` is on. Uncommitted edits come with you when you switch, as long as the file is the same on both branches. If it differs, Git refuses rather than overwrite your edit:
+
+```
+$ git switch docs
+error: Your local changes to the following files would be overwritten by checkout:
+	README.md
+Please commit your changes or stash them before you switch branches.
+Aborting
+```
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository (simulated)
 
-1. C2 Add cart HEAD → main
-2. C1 Start shop
+On branch `main`
 
-HEAD is on main. Working copy files: app.js, cart.js
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `checkout.html` | same as commit | same as commit |
+| `index.html` | same as commit | same as commit |
+| `tax.js` | same as commit | same as commit |
 
-Practice repository Simulation: no real Git runs
+Commits, newest first
 
-1. C2 Add cart HEAD → main
-2. C1 Start shop
-
-HEAD is on main. Working copy files: app.js, cart.js
-
-New situation: before git switch -c fix Simulation: no real Git runs
-
-1. C4 Add tax HEAD → main
-2. C3 Add prices
-
-HEAD is on main. Working copy files: app.js, tax.js
+1. `9f23e99` HEAD -> main Add checkout page
+2. `a4da524` Add product page
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- A branch is a movable name that points at one commit; HEAD marks the branch you are on.
-- A commit moves only the branch HEAD is on. Other branches stay where they were.
-- `git branch name` creates; `git switch name` moves HEAD; `git switch -c name` does both.
-- Switching changes your working-copy files to match the branch you switch to.
+- A branch is a name that points at one commit; `HEAD` marks the branch you are on.
+- `git switch` name moves `HEAD` to an existing branch and makes your files match it; `git switch -c` name creates the branch and switches in one step.
+- A commit moves only the branch `HEAD` is on, and a new branch starts at the commit `HEAD` is on.
+- `git log --oneline --all` shows which commit each name points at.
 
 ## Cheat sheet
 
-Where to act: In the practice terminal, while HEAD is still on `main` at C2.
+Creating the name and looking at it are two separate commands. Plain `git branch` lists names but no commits; you need the command that prints commits with their names.
 
-Next step: A commit moves only the branch HEAD is on, so be on a new `login` branch before you commit; one command can create a branch and switch to it.
+Moving onto a branch that already exists needs no option. After each switch, compare the files table: the files follow the branch `HEAD` is on.
 
-|  |  |
-| --- | --- |
-| `git branch` | list branches; * marks the one you are on |
-| `git branch <name>` | create a branch here, stay where you are |
-| `git switch <name>` | move HEAD to an existing branch |
-| `git switch -c <name>` | create a branch and switch to it |
+Ask which branch `HEAD` is on before you commit: that is the name that will move. The files table and `git status` both say which branch you are on.
+
+Right now `HEAD` is on `coupons`, so a branch made here would carry the coupon work. `tax.js` is the same on `coupons` and `main`, so your edit survives a switch.
+
+Quick reference Close Cheat sheet Git branch commands from this topic, with generic examples Command or syntaxWhat it doesExample `git branch`Lists branches; `*` marks the one you are on`git branch` `git branch` nameCreates a branch at the commit you are on, without switching`git branch docs-update` `git switch` nameMoves `HEAD` to an existing branch and updates your files`git switch docs-update` `git switch -c` nameCreates a branch and switches to it`git switch -c new-header` `git checkout -b` nameOlder command with the same effect as `git switch -c``git checkout -b new-header` `git log --oneline --all`Lists every commit with the names that point at it`git log --oneline --all` Commit ids differ in every repository; the names and their moves do not.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-branch: description
-- git-switch: description
-- git-commit: description
+- Git reference: git-branch
+- Git reference: git-switch
+- Git reference: git-commit
+- Git reference: git-log
+- Git reference: git-checkout
+
+Not confirmed by these sources: the exact wording and order of the messages Git prints when you switch, such as the list of files with uncommitted edits, which can change between Git versions.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). You are on main at commit C2. You run git branch login. Which branch are you on now? Options: Still main; login; Both main and login; No branch at all. Answer: Still main. Still main: git branch login only creates the name login at C2. It does not move you; HEAD stays on main. login: Attractive, but creating a branch and switching to it are separate steps. git switch login would move you. Both main and login: HEAD points at one branch at a time. No branch at all: Creating a branch never detaches you; you stay on main.
+Question: Ana is on main. She runs git switch -c promo, then commits a change. Which branch names point at her new commit? Options: main only; promo only; both main and promo; neither name points at it. Answer: promo only. git switch -c created promo and put HEAD on it, and a commit moves only the branch HEAD is on, so main stays where it was.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: Build the login form on its own branch, keeping main where it is. Goals: Create branch login at C2 and be on it; Commit on login while main stays at C2; Switch back to main. One sequence that meets every goal: git switch -c login, then git commit -m "Add login form", then git switch main.
+Terminal activity: create the branch with git branch gift-cards, then run git log --oneline --all, which shows (HEAD -> main, gift-cards) on the newest commit: both names point at it and HEAD is still on main.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You are on main at C4. You run git switch -c fix, then git commit -m "Fix tax", making C5. Which names point at C5? Options: fix only; main only; Both main and fix; Neither; the commit has no branch. Answer: fix only. fix only: Right: git switch -c fix put HEAD on fix, so the commit moved only fix to C5. main stays at C4. main only: main would move only if HEAD were on main. After git switch -c fix, it is on fix. Both main and fix: A commit moves one branch name: the one HEAD is on. Neither; the commit has no branch: HEAD is on fix, so the new commit is on fix. Retry question: In the model, HEAD is on feature at C7 and main is at C6. You run git commit, making C8. What moves? Options: feature moves to C8; main stays at C6; main moves to C8; Both move to C8; HEAD leaves feature and points at C8 alone. Answer: feature moves to C8; main stays at C6. feature moves to C8; main stays at C6: Right: HEAD is on feature, so only feature moves. main moves to C8: main is not the branch HEAD is on, so it does not move. Both move to C8: Only the current branch moves when you commit. HEAD leaves feature and points at C8 alone: HEAD stays attached to feature, and feature itself moves to C8.
+Terminal activity: git switch dark-mode, then ls, which lists checkout.html, index.html, tax.js and theme.css, then git switch main, after which theme.css is no longer in the working copy. git switch -c dark-mode is refused because the branch already exists.
+
+### terminal
+
+Terminal activity: git switch -c coupons, git add coupons.js, git commit -m and a message such as "Add coupon codes", then git log --oneline --all, which shows HEAD -> coupons on the new commit and main one commit behind. Committing before switching would move main instead.
+
+### terminal
+
+Terminal activity: git switch main (the tax.js edit comes along), git switch -c fix-tax, git add tax.js, then git commit -m and a message such as "Fix tax rate". Only fix-tax moves; main and coupons stay where they were. Running git switch -c fix-tax while still on coupons would start the branch at the coupon commit.
