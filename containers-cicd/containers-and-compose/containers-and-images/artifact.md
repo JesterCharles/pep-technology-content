@@ -8,37 +8,110 @@
 
 ## Teaching
 
-### Start with a guess
+### Guess what repeated run commands create
 
-Practice prediction, not scored.
+This has not been taught yet, so guess; Activity 2 explains.
 
-### Image: template. Container: instance.
+Docker packages an app with everything it needs and runs it apart from the rest of the computer. `docker run nginx:alpine` starts the nginx web server package; `-d` runs it in the background.
 
-An image is a read-only, layered template: files, settings and a start command. It never changes once built.
+### Activity checks
 
-A container is one instance of an image, with its own thin writable layer. Running or stopped, it exists until you remove it.
+In progress
 
-`docker run IMAGE` creates a new container every time; `docker ps` lists running ones.
+You commit to one guess and say how sure you are.
 
-### Three run flags
+### Start named containers from one image
 
-- `--name web` names it; otherwise Docker invents a name. Names are unique.
-- `-d` (detached) runs it in the background and prints its ID.
-- `--rm` removes the container when its main process exits. Without it, the container stays as `Exited`.
+An image is a read-only template, stored as stacked layers of files: the app's files, settings and a start command.
 
-`docker ps` shows running containers; `docker ps -a` adds stopped ones. Removing a container never removes its image.
+A container is one instance of an image, with its own thin writable layer on top. Running or stopped, it exists until you remove it.
 
-### Podman runs the same images
+`docker` is a shell command with options, like those in Linux foundations. `docker run IMAGE` creates a new container every time. `-d` (detached) runs it in the background and prints its ID. `--name demo` names it; otherwise Docker invents a name. Names are unique. `docker ps` lists running containers.
 
-Docker and Podman follow the open OCI standards, so they run the same images. On Linux, Podman is daemonless: no background service.
+Worked example (shortened):
 
-On macOS and Windows, Podman runs containers inside a Linux virtual machine: `podman machine init` creates it, `podman machine start` starts it.
+```
+$ docker run -d --name demo nginx:alpine
+3f9c2a…  (container ID)
+$ docker ps
+IMAGE          STATUS         NAMES
+nginx:alpine   Up 5 seconds   demo
+```
 
-Core commands match: `podman build`, `run`, `ps`, `images`. A full image name such as `docker.io/library/nginx:alpine` avoids a registry prompt.
+### Activity checks
 
-### Apply it to a new command
+In progress
 
-Read each flag, then decide.
+- Two running containers from `nginx:alpine`, each with its own name
+- `docker ps` lists both
+
+### Keep or clean up containers that exit
+
+When a container's main process exits, the container stays behind with status `Exited`. `docker ps` shows only running containers; `docker ps -a` (all) adds stopped ones. `docker rm NAME` removes a stopped container.
+
+`--rm` removes the container automatically when it exits. Removing a container never removes its image.
+
+Worked example: `hello-world` prints a greeting and exits.
+
+```
+$ docker run hello-world
+Hello from Docker! (shortened)
+$ docker ps -a
+IMAGE         STATUS                     NAMES
+hello-world   Exited (0) 9 seconds ago   eager_hopper
+```
+
+### On the job
+
+Decision: Should this container be removed when it exits, or kept?
+
+Use it when: It is a one-off job, such as a quick test, and you need nothing from it afterwards; add `--rm`.
+
+→ Choose something else when: You may need to inspect it after a crash; leave out `--rm` and remove it later with `docker rm`.
+
+At work: You clean up dozens of Exited containers left by test runs, and decide which commands in the team's scripts get `--rm`.
+
+In interviews: “How does an image differ from a container?”, then what `--rm` deletes; Activity 5 asks the second.
+
+### Activity checks
+
+In progress
+
+- Without `--rm`: see the container left as Exited
+- With `--rm`: see that no container is left
+
+### Run the same image with Podman on a Mac
+
+Docker and Podman follow the open OCI (Open Container Initiative) standards, so they run the same images and share the core commands: `build`, `run`, `ps`, `images`. On Linux, Podman is daemonless: it needs no background service.
+
+Containers rely on Linux, so on macOS and Windows Podman runs them inside a Linux virtual machine, a small simulated Linux computer. `podman machine init` creates it once; `podman machine start` starts it.
+
+A full image name starts with its registry, the online store it comes from, as in `docker.io/library/nginx:alpine`, so Podman never asks which registry to search.
+
+Worked example, machine already running:
+
+```
+mac$ podman run -d --name cache docker.io/library/redis:7
+mac$ podman ps
+```
+
+### Activity checks
+
+In progress
+
+- The Podman machine is running
+- `web` runs inside it in the background
+- `podman ps` lists `web`
+
+### Say what a crashed container leaves behind
+
+Interviewers often ask this exact question. Read the command one flag at a time before you choose.
+
+### Activity checks
+
+In progress
+
+You choose what is left and say how sure you are.
 
 ## Model
 
@@ -63,6 +136,22 @@ Both images are already downloaded, so nothing is pulled in this practice.
 
 ## Cheat sheet
 
+Where to look: The worked example's `docker run` line in the reading column, and any Conflict error in the terminal.
+
+Next step: Use that shape twice, changing only the name, then ask Docker for the list of running containers.
+
+Where to look: The STATUS column of `docker ps -a` after each run.
+
+Next step: Plain `docker ps` hides containers that have exited, so add `-a` after each run and compare whether a new hello-world row appears.
+
+A traveller’s hair dryer only works on the electricity supply back home. In a country with a different supply, they plug a small converter box into the wall and plug the dryer into the converter. The dryer is unchanged; it simply runs on the supply the converter provides.
+
+Containers need a Linux kernel, so macOS and Windows provide one inside a small Linux virtual machine, and the same images run there unchanged.
+
+Where to look: The error message after your first `podman run` or `podman ps`.
+
+Next step: On a Mac the Linux virtual machine must exist and be running before `run` works, so deal with the machine first, one subcommand at a time.
+
 |  |  |
 | --- | --- |
 | `docker run -d --name web nginx:alpine` | new background container named web |
@@ -72,13 +161,9 @@ Both images are already downloaded, so nothing is pulled in this practice.
 | `podman machine init`, `podman machine start` | create and start the Linux VM (macOS, Windows) |
 | `podman run`, `ps`, `images`, `build` | same core commands as Docker |
 
-A traveller’s hair dryer only works on the electricity supply back home. In a country with a different supply, they plug a small converter box into the wall and plug the dryer into the converter. The dryer is unchanged; it simply runs on the supply the converter provides.
-
-Containers need a Linux kernel, so macOS and Windows provide one inside a small Linux virtual machine, and the same images run there unchanged.
-
 ## Sources
 
-Checked against these live official sources on 2026-10-13. Versions shown: Docker Engine 29 and Podman 6 (the course compatibility baseline). Terminal output is simulated and shortened where marked; IDs, times and some message wording differ on a real machine.
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 and Podman 6 (the course compatibility baseline). Terminal output is simulated and shortened where marked; IDs, times and some message wording differ on a real machine.
 
 - Docker Docs: What is a container?
 - Docker Docs: What is an image?

@@ -4,7 +4,7 @@ channel: "Sergei Usynin — Dev Notes"
 url: https://www.youtube.com/watch?v=n9skN9Y2m2E
 runtimeMinutes: 5.05
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - "An image as a blueprint and a container as a running instance of it (o1)"
   - "docker run -d --name with nginx:alpine, then docker ps, stop and rm (o2)"
@@ -34,7 +34,7 @@ rejected: []
 # Video: Docker Explained - Core concepts in 5 minutes
 
 Sergei Usynin — Dev Notes, 5:03 (303 s), https://www.youtube.com/watch?v=n9skN9Y2m2E.
-Live, public and embeddable when checked on 2026-10-14 (oEmbed HTTP 200; receipt in video.json).
+Live, public and embeddable when checked on 2026-12-01 (oEmbed HTTP 200; receipt in video.json).
 
 ## What it covers
 

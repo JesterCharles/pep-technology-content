@@ -3,30 +3,67 @@
 ## Objectives
 
 - Explain why localhost inside a container refers to that container itself, not to the host or to another service
-- Write a connection URL that reaches another Compose service by its service name and container port
+- Choose the connection URL that reaches another Compose service by its service name and container port
 - Tell the published host port used from a browser on the host apart from the container port one service uses to reach another
 
 ## Teaching
 
-### Start with a guess
+### Guess what `localhost` reaches in a container
 
-Practice prediction, not scored.
+You met `localhost` in Linux foundations and in the last Compose topic; commit to a guess before you check. Your stack runs `api`, the Spring Boot API, and `db`, PostgreSQL on port 5432 in its container. The API's datasource URL is `jdbc:postgresql://localhost:5432/shop`.
 
-### Every container has its own localhost
+### Activity checks
+
+In progress
+
+You commit to one guess and say how sure you are.
+
+### Test connections from inside the API container
 
 Each container gets its own network stack. Inside the `api` container, `localhost` means `api` itself, not your laptop and not the database container.
 
 Compose puts every service on one network, `shop_default`, and registers each service name there. So `api` reaches the database as `db`, the service name in `compose.yaml`. Container IP addresses change; names do not.
 
-### Two ports, two audiences
+### Activity checks
 
-In `"127.0.0.1:15432:5432"`, 15432 is the host port: your browser and tools on the laptop use `localhost:15432`.
+In progress
+
+- See what `localhost:5432` reaches from `api`
+- Reach PostgreSQL by service name
+
+### Pick the address for each caller
+
+`db` publishes `"127.0.0.1:15432:5432"` and `api` publishes `"127.0.0.1:8080:8080"`. In the first, 15432 is the host port: your browser and tools on the laptop use `localhost:15432`.
 
 5432 is the container port: other services use it with the service name, `db:5432`. Service-to-service traffic never goes through the published host port.
 
-### Apply it: a new port mapping
+### On the job
 
-Ask who is calling first.
+Decision: Service name or `localhost` for this caller?
+
+Use it when: The caller is another service in the stack: use its service name and container port, such as `db:5432`.
+
+→ Choose something else when: The caller runs on your laptop, such as a browser or a database tool; use `localhost` and the published host port instead.
+
+At work: A teammate asks why the API reaches the database from their IDE but logs `Connection refused` inside Compose.
+
+In interviews: You may be asked why `localhost` inside a container does not reach another container.
+
+### Activity checks
+
+In progress
+
+- All three addresses pass the check
+
+### Review a database port change
+
+The pull request changes the `db` mapping to `"127.0.0.1:6543:5432"`, because another project already uses 15432. Reviewers see changes like this often.
+
+### Activity checks
+
+In progress
+
+You choose the URL and say how sure you are.
 
 ## Model
 
@@ -53,6 +90,22 @@ No connection tried yet.
 
 ## Cheat sheet
 
+Where to look: the result line after each test: which container did the connection reach?
+
+Next step: Only `db` runs PostgreSQL. Pick the address that names that service, with the port PostgreSQL listens on inside its container.
+
+Optional time: about 3 minutes, in addition to the topic time
+
+Success criteria: For a new service you write both addresses and can say which half of the port mapping each one uses.
+
+The team adds a Redis service named `cache` to the same `compose.yaml`. Redis listens on port 6379 in its container, and the service publishes `"127.0.0.1:16379:6379"`. Write the address the `api` container uses to reach Redis, and the address a Redis tool on your laptop uses. Nothing here is checked.
+
+Your two addresses (optional) api uses: laptop tool uses:
+
+Where to look: the mapping `HOST:CONTAINER`: the left number belongs to the laptop, the right one to the container.
+
+Next step: For each caller, first ask whether it runs on the laptop or inside the Compose network, then use the half of the mapping that side sees.
+
 |  |  |
 | --- | --- |
 | Who calls | Address |
@@ -62,17 +115,9 @@ No connection tried yet.
 
 `SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shop`
 
-Optional time: about 3 minutes, in addition to the topic time
-
-Success criteria: For a new service you write both addresses and can say which half of the port mapping each one uses.
-
-The team adds a Redis service named `cache` to the same `compose.yaml`. Redis listens on port 6379 in its container, and the service publishes `"127.0.0.1:16379:6379"`. Write the address the `api` container uses to reach Redis, and the address a Redis tool on your laptop uses. Nothing here is checked or counted.
-
-Your two addresses (optional) api uses: laptop tool uses:
-
 ## Sources
 
-Checked against these live official sources on 2026-10-14. Versions shown: Docker Compose 5.6 and Docker Engine 29 on the default bridge network. Connection results are simulated; real error text depends on the client (here the PostgreSQL JDBC driver).
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6 and Docker Engine 29 on the project's default network. Connection results are simulated; real error text depends on the client (here the PostgreSQL JDBC driver).
 
 - Docker Docs: Networking in Compose (default network, service discovery, HOST_PORT and CONTAINER_PORT)
 - Docker Docs: Networking overview (each container has its own network stack)

@@ -4,7 +4,7 @@ channel: Tech With Tim
 url: https://www.youtube.com/watch?v=Y21OR1OPC9A
 runtimeMinutes: 9.1
 embeddable: true
-checkedAt: 2026-10-14
+checkedAt: 2026-12-01
 covers:
   - Why each project needs its own isolated set of packages (0:00 to 0:40)
   - Creating a venv with python -m venv on Windows and python3 -m venv on macOS and Linux (0:40 to 2:03)
@@ -45,7 +45,7 @@ rejected:
 # Video: Python Virtual Environments - Full Tutorial for Beginners
 
 Tech With Tim, 9:05 (545 s), https://www.youtube.com/watch?v=Y21OR1OPC9A.
-Live, public and embeddable on 2026-10-14 (playability OK, playableInEmbed true, not unlisted).
+Live, public and embeddable on 2026-12-01 (playability OK, playableInEmbed true, not unlisted).
 
 ## What it covers
 

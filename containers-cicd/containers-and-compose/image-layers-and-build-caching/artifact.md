@@ -8,11 +8,19 @@
 
 ## Teaching
 
-### Start with a guess
+### Guess what a one-file change rebuilds
 
-Practice, not scored.
+This has not been taught yet, so guess; Activity 2 explains.
 
-### Layers and the build cache
+A Dockerfile lists the steps that build an image; `docker build` runs them top to bottom. `FROM` picks a starting image, `WORKDIR` a folder; `COPY` copies project files in; `RUN` runs a command, such as `npm ci` to install packages.
+
+### Activity checks
+
+In progress
+
+You commit to one guess and say how sure you are.
+
+### Read which build steps Docker reused
 
 `RUN`, `COPY` and `ADD` change files, so each adds a layer to the image. Settings such as `ENV` or `CMD` add no files.
 
@@ -20,21 +28,70 @@ Practice, not scored.
 
 When one step changes, its cache is invalidated and every later step runs again.
 
-### Slow, stable steps first
+Worked example: the output line `=> CACHED [2/5] WORKDIR /app` means step 2 of 5 reused its layer; `=> [3/5] COPY . .` ran again.
 
-Source changes often; dependency lists rarely. So copy only the dependency files, install, then copy the source.
+### Activity checks
 
-A source-only change then invalidates only the source copy and later steps; the slow install stays `CACHED`.
+In progress
 
-### Keep the build context small
+- A rebuild with nothing changed
+- A rebuild after changing `src/App.jsx`
 
-`docker build .` sends the folder, the build context, to the builder; `COPY . .` copies it all.
+### Reorder a Dockerfile so installs stay cached
 
-A `.dockerignore` file there lists what to leave out, like `.gitignore`: build output (`dist`), installed `node_modules`, `.git` and secret files such as `.env`. Ignored files never reach the image.
+Source files change often; the dependency list rarely does. So copy only the dependency files, install, then copy the source. A source-only change then reruns only the source copy and later steps; the slow install stays `CACHED`.
 
-### Apply it: a dependency change
+Worked example: a Python service, whose install reads only `requirements.txt`.
 
-Find the first changed step.
+```
+FROM python:3.13-slim
+WORKDIR /srv
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+COPY . .
+```
+
+Here, `npm ci` (HTML, CSS and JS course) reads only `package.json` and `package-lock.json`.
+
+### On the job
+
+Decision: Copy the whole project at once, or the dependency files first?
+
+Use it when: Packages install from a lock file such as `package-lock.json`.
+
+→ Choose something else when: Nothing is installed, as when nginx only serves ready-made files; one `COPY . .` is simpler.
+
+At work: When CI builds get slow, reviewers check the Dockerfile's copy order first.
+
+In interviews: “Why does my build reinstall everything after a one-line change?”; Activity 5 asks a variant.
+
+### Activity checks
+
+In progress
+
+- After a source-only change, `npm ci` stays `CACHED`
+
+### Keep secrets and old output out of the build
+
+`docker build .` sends the folder, the build context, to the builder; `COPY . .` copies all of it. A `.dockerignore` file there lists what to leave out, one name per line, like a `.gitignore` (Git foundations). Ignored files never reach the image.
+
+Worked example for the Python service: `.venv` (installed packages), `__pycache__`, `.git` and `.env` (secrets), each on its own line.
+
+### Activity checks
+
+In progress
+
+- `.dockerignore` leaves out what the build does not need and keeps what it does
+
+### Predict what a dependency bump rebuilds
+
+Interviewers often ask how to speed up a slow build. Steps count from 1 at `FROM`, as in the build output.
+
+### Activity checks
+
+In progress
+
+You choose the steps that run again and say how sure you are.
 
 ## Model
 
@@ -58,6 +115,18 @@ Nothing built yet.
 
 ## Cheat sheet
 
+Where to look: The build output lines that start with `CACHED`.
+
+Next step: Find the first step that ran after your change, then check whether any step below it stayed cached.
+
+Where to look: The first item in the Problems tab, then the Output tab.
+
+Next step: Find the first line that copies `src/App.jsx`: it and every line below it run again. Is `npm ci` above or below that line?
+
+Where to look: The folder listing in the panel above the editor.
+
+Next step: For each entry ask: does `npm ci` or `npm run build` read it? If not, or if it holds secrets, it belongs in the file.
+
 ```
 FROM node:24-alpine
 WORKDIR /app
@@ -75,19 +144,9 @@ dist
 .env
 ```
 
-Optional time: about 4 minutes, in addition to the topic time
-
-Success criteria: You write the cache-friendly order for a different project and can explain which steps a source-only change reruns.
-
-A Python service has `requirements.txt` and an `app/` folder, and its Dockerfile today is `FROM python:3.13-slim`, `WORKDIR /srv`, `COPY . .`, `RUN pip install -r requirements.txt`, `CMD ["python", "-m", "app"]`. Write the reordered version below, then list which steps run again when only a file in `app/` changes. Nothing here is checked or counted.
-
-Your reordered Dockerfile (optional) FROM python:3.13-slim WORKDIR /srv
-
-Reset optional starter
-
 ## Sources
 
-Checked against these live official sources on 2026-10-13. Versions shown: Docker Engine 29 with BuildKit and the node:24-alpine image. Build output is simulated and shortened: timings and some lines are left out.
+Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 with BuildKit and the node:24-alpine image. Build output is simulated and shortened: timings and some lines are left out.
 
 - Docker Docs: Understanding the image layers
 - Docker Docs: Docker build cache

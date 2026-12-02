@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Merlin (independent sme critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/ports-volumes-and-environment-variables/artifact.html",
+  "reviewedSha256": "9c1f8dec4d4eb29e7e9c4ac0844d3b46296ce87087ec69f36c4cd1ee7cf7e73c",
+  "artifactHashes": {
+    "artifact.html": "9c1f8dec4d4eb29e7e9c4ac0844d3b46296ce87087ec69f36c4cd1ee7cf7e73c",
+    "artifact.gift": "023b6f3fc9d2c75dffac6a0a8ba6f8532f31aa71e40120e10ff7466ded710383",
+    "video-artifact.md": "22d00f34688b988b407b47a654fc3eaa0fbf69baf1bb8c2f9e138bdfaab95481"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-ports-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/ports-volumes-and-environment-variables/artifact.html",
+        "line": 639
+      },
+      "claim": "E7 / html-artifact-contract §5 (no invented error for code the real tool accepts): in Activity 4 `docker run --rm -e APP_MODE=dev alpine printenv APP_MODE` prints \"env: unrecognized option APP_MODE. Everything after the image name goes to the command inside the container, not to Docker: put -e or --env-file before alpine.\" The command is correct: Docker runs `printenv APP_MODE` inside alpine and it prints dev. The simulator invents an error from a program the learner did not run and blames option order that is already right. Bare `printenv` passes, and the later debugging topic teaches printing one named variable with printenv NAME, so this form is likely. The same happens with --env-file. The core misconception (options after the image) still fails correctly. Cases: round1/cases/ports-volumes-and-environment-variables.json, round1/probe-ports-detail.txt.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/reference/cli/docker/container/run/",
+          "section": "docker container run, Usage: 'Usage docker container run [OPTIONS] IMAGE [COMMAND] [ARG...]' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:22:00Z",
+          "textSha256": "8e59dfa37451286f2c05be0e9eedade8ae54774d08d303b323da02d96d1cb8e5"
+        }
+      ],
+      "recommendation": "In TOPIC.run step 4, accept `printenv NAME...` (and `env`) as the command: print the matching NAME's value (or nothing) and count the goal when a passed name is shown; keep the \"put -e before alpine\" message only when an argument after the image starts with -e/--env/--env-file. Code-only change.",
+      "reviewedSha256": "9c1f8dec4d4eb29e7e9c4ac0844d3b46296ce87087ec69f36c4cd1ee7cf7e73c"
+    },
+    {
+      "id": "C2-SME-ports-02",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/ports-volumes-and-environment-variables/artifact.html",
+        "line": 633
+      },
+      "claim": "E7: the practice terminal does no shell quote removal, so quoted arguments that a real shell passes to Docker unquoted get wrong verdicts with false reasons. `docker run -d --name web -p \"127.0.0.1:8080:80\" nginx:alpine` gets \"In this practice terminal, publish container port 80 as HOST:80 or 127.0.0.1:HOST:80.\" although it does exactly that; `docker run --rm -e \"APP_MODE=dev\" alpine env` gets \"-e needs NAME=value\" although it is NAME=value; and `-e APP_MODE='dev'` is echoed back as APP_MODE='dev' with the quotes. Medium rather than high: the page's own examples are unquoted, so a learner following the teaching meets this only when they add quotes from habit (the Compose topics quote port strings). Separately, combined short flags such as `-dp 127.0.0.1:8080:80` (Docker's getting-started style) get an honest \"option -dp is not available in this practice terminal\" notice; that is an accepted known limit and is noted only.",
+      "evidence": [
+        {
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+          "section": "POSIX Shell Command Language, 2.6.7 Quote Removal: 'The quote character sequence <dollar-sign> single-quote and the single-character quote characters (<backslash>, single-quote, and double-quote) that were present in the original word shall be removed unless they have themselves been quoted.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed; see round1/fetch/q.py)",
+          "retrievedAt": "2026-12-01T16:22:00Z",
+          "textSha256": "68d7d2074a0171d5df726b8fa1dff0c5df78f09e9ab1c3aca337fc4988c19824"
+        }
+      ],
+      "recommendation": "Before splitting a line into words, remove matching single or double quotes around each word (as the shell does), in this page's run function. Optionally expand -dp/-dit style clusters of single-letter flags. Code-only change.",
+      "reviewedSha256": "9c1f8dec4d4eb29e7e9c4ac0844d3b46296ce87087ec69f36c4cd1ee7cf7e73c"
+    },
+    {
+      "id": "C2-SME-ports-03",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/ports-volumes-and-environment-variables/artifact.html",
+        "line": 581
+      },
+      "claim": "Source freshness (workflow.md §2.3; authoring/AGENTS.md Sources: never badge an unverified claim as verified): the Sources note now says \"Re-checked against these live official sources on 1 December 2026\" (main said \"Checked against these live official sources on 2026-10-1x\"). The topic evidence authoring/evidence/containers-cicd/containers-and-compose/ports-volumes-and-environment-variables/sources.json is unchanged on this branch and still records checkedAt and every retrievedAt as 2026-11-09, so no committed record backs a 1 December re-check. The same sentence appears on all eight pages of this module; it is one defect, filed on each topic so each reconciliation sees it. The technical claims this SME critic re-fetched on 2026-12-01 still hold, so this is a provenance gap, not a false claim.",
+      "evidence": [],
+      "recommendation": "Either refresh sources.json for each topic (re-fetch, new retrievedAt, sha256 and checkedAt of 2026-12-01) in this PR, or keep the page sentence at the date the evidence records. No learner text is added either way.",
+      "reviewedSha256": "9c1f8dec4d4eb29e7e9c4ac0844d3b46296ce87087ec69f36c4cd1ee7cf7e73c"
+    }
+  ]
+}

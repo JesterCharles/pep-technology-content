@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "Dunlin (independent education critic subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+  "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5",
+  "artifactHashes": {
+    "artifact.html": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5",
+    "artifact.gift": "5b5d03a6f494b8f3a448ec67ecb7aaa04ad01d07d326eb9b70be04579b2bd1ff",
+    "video-artifact.md": "95e4e1e07bb2f6787133673b7a1b9e3ae221a59847d1ce34f5ea3f4ce76c2779"
+  },
+  "findings": [
+    {
+      "id": "C2-EDU-msb-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "#activity-3 [data-pep-workspace=\"code\"]"
+      },
+      "claim": "E7: `t3Check3` rejects a correct nginx stage. `FROM docker.io/library/nginx:alpine` followed by `COPY --from=build /app/dist /usr/share/nginx/html` gets \"✗ Not yet\" and \"Problem line 8: Serve the site from an nginx image, such as nginx:alpine. Node is only needed to build.\" It is an nginx image; the check only matches names starting with `nginx`. Topic 1 (containers-and-images, Activity 4) taught exactly this full image name, so a learner may write it. Variants that pass: the cheat-sheet form, trailing slashes plus `EXPOSE 80` and `CMD [\"nginx\", \"-g\", \"daemon off;\"]`, `WORKDIR /usr/share/nginx/html` with `COPY --from=build /app/dist .`, `FROM nginx:1.27-alpine`. Misconceptions fail: copying `/app`, a Node final stage. Activity 2 (`t3Check2`) passes every variant tried (cheat-sheet form; no WORKDIR with `/app.jar` and CMD; named jar, shell-form ENTRYPOINT, `EXPOSE`, `25-jre-alpine AS runtime`; a JVM option before `-jar`) and fails copying `/app`, a plain COPY and a JDK final stage. (`COPY --from=build /app/dist/* ...` was also tried and is rejected; it is not counted as a correct variant here, and whether it is correct is left to the SME critic.)",
+      "evidence": [],
+      "recommendation": "In `t3Check3`, strip an optional registry and namespace before matching, for example test `/(^|\\/)nginx(:|$)/` on the image name, so `docker.io/library/nginx:alpine` passes. Rerun the variant set above.",
+      "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5"
+    },
+    {
+      "id": "C2-EDU-msb-02",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "#activity-1 #live-model"
+      },
+      "claim": "C2/G3: the panel shown beside the Activity 1 question depicts the wrong scenario. The task asks what ends up in a one-stage image (\"A one-stage back-end image starts FROM eclipse-temurin:25-jdk ... What ends up in that image?\"), but the rendered panel (checked at Activity 1 in a 570 px frame) reads \"Two stages; only the last ships\", the heading \"Final stage: the image\" over \"Only what you copy in\", and \"Left behind: whatever is not copied.\" A learner who reads the panel is steered towards \"Only the jar\" or \"A Java runtime and the jar\", the wrong options, and the panel contradicts the question it sits under.",
+      "evidence": [],
+      "recommendation": "In `TOPIC.render`, give step 1 its own panel text with no extra words: caption \"Your back-end image (simulated)\", hide both stage lists, and set the note to \"What ends up here is the question in your task.\" (the wording other pages in this module already use).",
+      "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5"
+    },
+    {
+      "id": "C2-EDU-msb-03",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching]"
+      },
+      "claim": "A5: the page does not link back to the earlier courses it builds on, although `spring-boot` and `react` are declared prerequisites. The learner already ran the Maven wrapper to package a jar (spring-boot/spring-boot-basics/generating-a-spring-boot-project-and-its-structure) and met `npm run build` writing `dist` (react/components-and-state/project-structure), but the page only says \"runs the Maven wrapper to package the jar\" and \"`npm run build` (Vite) writes ...\".",
+      "evidence": [],
+      "recommendation": "Net zero on a page at 15.00 minutes: in Activity 3 change \"`npm run build` (Vite)\" to \"`npm run build` (Vite, React course)\" and pay with \"For example, a `docs` stage ends with\" to \"A `docs` stage ends with\". Put the Spring Boot link in Activity 2's hint, which the timing estimate excludes (`data-section-skip`): \"The build stage's `WORKDIR` and its `package` line, the same `./mvnw package` you ran in the Spring Boot course.\" Keep \"stage `builder`\" in the worked example; its `--from=builder` depends on it.",
+      "reviewedSha256": "e878fa4c56896d6ff4f27eda4988202e8d2cf2e231343f1b21a60283bc33bbd5"
+    }
+  ]
+}

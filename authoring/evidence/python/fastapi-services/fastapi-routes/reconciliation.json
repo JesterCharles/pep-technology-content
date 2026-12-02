@@ -40,6 +40,36 @@
       "decision": "accept",
       "rationale": "[C2 loop-1 recheck, decided at bb3d485a] Verified in headless Chromium (Playwright from the worktree node_modules, file:// URL, 570 px and 1280 px, no page errors, no horizontal overflow) against the bb3d485a bytes through PEP_SPEC.activities[i].run and the UI, and by reading the 91a369c5..bb3d485a diff. Real, in scope, low (E5/E7): at 91a369c5 limitShape() returned 'unknown' for a recognised type with a plain-literal default, so limit: int | None = None got the \"Not supported ... cannot read this form\" line instead of the true reason, contrary to the C2-SME-RTE-01 decision that a recognised shape with a different default keeps the existing error. Fixed at bb3d485a: YES. limitShape() now returns 'wrong' when the value is None, True, False, a number or a quoted string, and 'unknown' only otherwise. Probed through PEP_SPEC.activities[2].run: limit: int | None = None and limit: Optional[int] = None now give \"Error line 11: Declare limit: int = 10, which makes it optional with a default of 10.\", the same as limit: int = 20, limit: int = \"10\" and limit: int with no default; a non-literal default (limit: int = DEFAULT_LIMIT) still gets the honest \"This practice editor cannot read this form of the limit parameter\" line (contract section 5 rule 2). In the UI at 570 px, = None shows that Problems line and \"Try again. The routes do not match the checks yet; see Problems.\" The sentence that follows it (\"This editor recognises only the forms it lists, so valid code written another way may not be recognised here; that does not make it wrong.\") is the engine's shared failure-verdict wording on every branch, not the \"Not supported\" Problems line this finding was about; no follow-up. Guardrail (a), must still pass and do pass (each with the 201 POST route): limit: int = 10; limit: int | None = 10; limit: Optional[int] = 10; limit: int = Query(10, ge=1); limit: Annotated[int, Query(ge=1)] = 10; and the item_id forms widened in the same commit, item_id: Annotated[int, Path(ge=1)] (also clicked through at 1280 px: \"No problems found.\" / \"Correct.\") and item_id: int = Path(..., ge=1). Core misconception still fails: item_id: str gives \"Declare item_id: int so non-integers get a 422.\" No further work.",
       "file": "python/fastapi-services/fastapi-routes/artifact.html"
+    },
+    {
+      "findingId": "video-edu-rts-01",
+      "decision": "accept",
+      "rationale": "[Video companion decision by pep-video-reconciler-py (non-author reconciler, claude-opus-5-5) on 2026-12-01 for author video-sweep-python (video curation author).] Verified: the excerpts show uvicorn.run under __main__ (5:40 to 6:17) and uvicorn main:app --reload (8:28 to 9:18), while the course page (artifact.md lines 17 and 67) says to run with fastapi dev main.py. o1 includes running the app locally, so a one-line reconciliation helps a beginner. The caution's claim is verified at https://fastapi.tiangolo.com/fastapi-cli/ (retrieved 2026-12-01): \"Internally, FastAPI CLI uses Uvicorn\" and for fastapi dev \"By default, auto-reload is enabled\". Fix: Front matter, after line 21, add the caution: `  - \"The video starts the server with uvicorn; the course page uses fastapi dev main.py, which also runs Uvicorn with auto-reload. Either works for this topic\"`.",
+      "file": "python/fastapi-services/fastapi-routes/video-artifact.md"
+    },
+    {
+      "findingId": "video-edu-rts-02",
+      "decision": "accept",
+      "rationale": "[Video companion decision by pep-video-reconciler-py (non-author reconciler, claude-opus-5-5) on 2026-12-01 for author video-sweep-python (video curation author).] Verified: the excerpts show GET / returning a dict (3:04 to 3:39) and 404 HTTPExceptions only for /joke (3:48 to 4:31) and /joke/{joke_id} (4:38 to 5:02); the excerpt at 1:09 to 2:36 shows imports, not installation. Paired with video-sme-routes-01 on the 404 wording; one shared fix. Fix: Front matter line 9, replace \"Installing FastAPI, Uvicorn and Pydantic, creating the app and a Pydantic model for a joke (1:09 to 2:41)\" with \"Importing FastAPI, Uvicorn and Pydantic, creating the app and a Pydantic model for a joke (1:09 to 2:41)\". Front matter line 10, replace with `  - \"GET routes: one at /, one at /joke with an optional tag query parameter, and one with a typed joke_id path parameter; the last two raise HTTPException with 404 when nothing matches (2:41 to 5:08)\"`. Body line 49, replace \"Each raises `HTTPException` with status 404 when nothing matches (2:41).\" with \"The last two raise `HTTPException` with status 404 when nothing matches (2:41).\"",
+      "file": "python/fastapi-services/fastapi-routes/video-artifact.md"
+    },
+    {
+      "findingId": "video-edu-rts-03",
+      "decision": "accept",
+      "rationale": "[Video companion decision by pep-video-reconciler-py (non-author reconciler, claude-opus-5-5) on 2026-12-01 for author video-sweep-python (video curation author).] Verified: no excerpt, chapter marker or description text records the video saying FastAPI is fast thanks to async support, so the attribution is unsupported. The advice itself is verified at https://fastapi.tiangolo.com/async/ (retrieved 2026-12-01): a path operation declared with normal def \"is run in an external threadpool that is then awaited\", so it stays. Fix: Front matter line 21, replace with `  - The course's routes are plain def functions, which FastAPI runs in a thread pool; you do not need async def for this topic`.",
+      "file": "python/fastapi-services/fastapi-routes/video-artifact.md"
+    },
+    {
+      "findingId": "video-edu-rts-04",
+      "decision": "accept",
+      "rationale": "[Video companion decision by pep-video-reconciler-py (non-author reconciler, claude-opus-5-5) on 2026-12-01 for author video-sweep-python (video curation author).] Verified at https://developers.google.com/youtube/player_parameters (retrieved 2026-12-01): start \"causes the player to begin playing the video at the given number of seconds from the start of the video\" and end \"specifies the time ... when the player should stop playing the video\", so a segment can be linked; the real exclusion is the full-runtime budget check (T17). The sibling modules' video-artifact.md pages use the T17 wording. Fix: Front matter line 36, replace the reason with \"The workbook's pick (segment 12:51 to 20:40). The whole video runs 24:22 (1462 s), over the 13-minute budget that T17 applies to the full runtime\". The body Rejected line already gives only the runtime and budget and stays as it is.",
+      "file": "python/fastapi-services/fastapi-routes/video-artifact.md"
+    },
+    {
+      "findingId": "video-sme-routes-01",
+      "decision": "accept",
+      "rationale": "[Video companion decision by pep-video-reconciler-py (non-author reconciler, claude-opus-5-5) on 2026-12-01 for author video-sweep-python (video curation author).] Same evidence as video-edu-rts-02: only /joke and /joke/{joke_id} raise 404 per the excerpts at 3:48 and 4:38; / returns a dict at 3:04. Fix: Same as video-edu-rts-02 (front matter line 10 and body line 49).",
+      "file": "python/fastapi-services/fastapi-routes/video-artifact.md"
     }
   ]
 }

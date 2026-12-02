@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "Merlin (independent sme critic subagent, recheck after loop final on bef60821)",
+  "reviewedPath": "containers-cicd/containers-and-compose/depends-on-with-health-checks/artifact.html",
+  "reviewedSha256": "ee0056cf0c35cbf174044a8eec92821a267268eb5b26257cc36e64ae4440f7b3",
+  "artifactHashes": {
+    "artifact.html": "ee0056cf0c35cbf174044a8eec92821a267268eb5b26257cc36e64ae4440f7b3",
+    "artifact.gift": "7b3567c8f48898ee0e99570d24fa459b4fc4cd25d408a05163ee1e09201b4e92",
+    "video-artifact.md": "6e662a5df2925e093fd6b96f4f02a17af0cbd4f2e01e5ef9bd7af902bf86f18b"
+  },
+  "findings": [
+    {
+      "id": "C2-SME-depends-final-01",
+      "severity": "high",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/depends-on-with-health-checks/artifact.html",
+        "line": 505
+      },
+      "claim": "Technical error a learner would act on (pre-existing: present on main and in the round-1 bytes, which I missed; surfaced by this diff, which touches the line). The Activity 3 editor's data-static-alt, which prints in the page's print view ([data-static-alt]::after) and is exported to artifact.md line 170, gives the completed healthcheck as test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}\"] with a single $, and the next sentence says 'A single $ lets Compose fill the variable from your machine'. That is the topic's core misconception: Compose interpolates ${POSTGRES_USER} from the host, where it is unset, and substitutes an empty string. The page's own teaching, cheat sheet, editor check and GIFT all require $${...}; a learner copying the printed or Markdown solution gets the wrong form.",
+      "evidence": [
+        {
+          "url": "https://docs.docker.com/reference/compose-file/interpolation/",
+          "section": "Compose file reference, Interpolation: 'You can use a $$ (double-dollar sign) when your configuration needs a literal dollar sign. This also prevents Compose from interpolating a value, so a $$ allows you to refer to environment variables that you don't want processed by Compose.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed)",
+          "retrievedAt": "2026-12-01T17:52:51Z",
+          "textSha256": "ad69e9e72458e381ee396ec4f4ebc22d86d5d429453efbb007fb743efcb45a6a"
+        },
+        {
+          "url": "https://docs.docker.com/reference/compose-file/interpolation/",
+          "section": "Compose file reference, Interpolation: 'If Compose can't resolve a substituted variable and no default value is defined, it displays a warning and substitutes the variable with an empty string.' (text extracted from the fetched HTML with tags stripped and whitespace collapsed)",
+          "retrievedAt": "2026-12-01T17:52:51Z",
+          "textSha256": "49ceef8a4174058f90c1828140c4f209fd161ddeaee3c042c01c15dce8a652a5"
+        }
+      ],
+      "recommendation": "In the Activity 3 data-static-alt, write \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\" and regenerate artifact.md. Same length; no timing change.",
+      "reviewedSha256": "ee0056cf0c35cbf174044a8eec92821a267268eb5b26257cc36e64ae4440f7b3"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/containers-cicd/containers-and-compose/depends-on-with-health-checks/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-depends-01",
+        "status": "resolved",
+        "file": "authoring/evidence/containers-cicd/containers-and-compose/depends-on-with-health-checks/sources.json",
+        "reviewedSha256": "f395981fe9dfafa5b0fc77acc5f81c57d3172bca480aec123fa5c33bf012b299",
+        "note": "Resolved for freshness: sources.json keeps checkedAt and every retrievedAt on 2026-12-01 with HTTP 200, backing the page's re-check sentence. Caveat for the coordinator: its reviewedSha256 still names the 75bdbe14 artifact.html bytes, not bef60821, so T15 ('receipt does not bind current artifact bytes') will fail until the receipt is rebound; module.lock.json likewise still lists the 75bdbe14 hash. Rebinding is bookkeeping only; no source text changed."
+      }
+    ]
+  }
+}

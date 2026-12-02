@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "author": "C2 page author (Claude session, containers-cicd sweep)",
+  "decidedBy": "Curlew (independent non-author reconciler, Claude subagent, fresh context, read-only)",
+  "reviewedPath": "containers-cicd/containers-and-compose/debugging-with-logs-and-exec/artifact.html",
+  "reviewedSha256": "f4a1a26f18c74b57fc66f4812fe0670a30f4e2ec0c83e1387802aabbf9124020",
+  "decisions": [
+    {
+      "findingId": "C2-SME-debug-01",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Reproduced (scratchpad/curlew/dle.json, dle2.json): 'docker compose exec db printenv POSTGRES_USER POSTGRES_DB' and also 'docker compose exec db printenv POSTGRES_PASSWORD' both get 'exec runs printenv NAME only; printenv is not available in this practice terminal', which is false (printenv is the supported command). Treated as high under the caller's note (false reason for valid input); the fix is string-level. Fix: in the db branch of the exec handler, before the generic else: if rest is printenv followed by two or more names, print each known value in order (POSTGRES_USER -> app, POSTGRES_DB -> shop), credit goal 'user' exactly as the single-name case does when POSTGRES_USER is among them, and keep the stop message if POSTGRES_PASSWORD is among them; if rest is printenv with a single other name, print for POSTGRES_PASSWORD 'The practice terminal stops here: it does not print the password. Print POSTGRES_USER or POSTGRES_DB.' and for any other name 'In this practice terminal, db can print POSTGRES_USER or POSTGRES_DB.' Keep the generic message only for commands other than printenv (where it is true). Must pass: docker compose exec db printenv POSTGRES_USER; docker compose exec -T db printenv POSTGRES_USER; docker exec shop-db-1 printenv POSTGRES_USER; docker compose exec db printenv POSTGRES_USER POSTGRES_DB (prints app and shop, credits the goal). Misconception that must still fail: exec into the exited api (docker compose exec api printenv SPRING_DATASOURCE_USERNAME gets 'service \"api\" is not running'). Whole environment (printenv or env) keeps its password stop message.",
+      "file": "containers-cicd/containers-and-compose/debugging-with-logs-and-exec/artifact.html"
+    },
+    {
+      "findingId": "C2-SME-debug-02",
+      "decision": "accept",
+      "rationale": "[C2 round 1, 701c4ad4] Verified: the Sources note says 'Re-checked against these live official sources on 1 December 2026' while this topic's sources.json still records checkedAt and every retrievedAt as 2026-11-09. Same defect on all eight pages, decided once. Fix (caller-directed): at evidence time run finalize --sources to re-fetch every receipt in authoring/evidence/containers-cicd/containers-and-compose/<topic>/sources.json, giving new retrievedAt, textSha256 and checkedAt of 2026-12-01, so the page sentence is backed. If any re-fetch fails or a quoted text changed, change the page sentence back to the date the evidence records instead. No learner text is added.",
+      "file": "authoring/evidence/containers-cicd/containers-and-compose/debugging-with-logs-and-exec/sources.json"
+    }
+  ]
+}
