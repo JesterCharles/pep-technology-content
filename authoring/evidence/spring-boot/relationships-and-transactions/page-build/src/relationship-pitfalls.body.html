@@ -1,0 +1,214 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Relationship pitfalls</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Predict the effect of cascade types and <code>orphanRemoval</code> when a parent is saved or deleted or a child is removed from a collection</li>
+        <li>Avoid infinite recursion when serializing bidirectional relationships by returning DTOs</li>
+        <li>Explain why <code>toString</code>, <code>equals</code> and <code>hashCode</code> must not traverse lazy associations</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What cascade and orphan removal do</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Choose the cascade settings</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Fix an endpoint that loops while writing JSON</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep entity methods off associations</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What cascade and orphan removal do</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A workshop has many sessions, and mapping that relationship is the easy part. The trouble starts when you save, delete or print one: cascade and orphan removal decide what happens to the children, and a pair of entities that point at each other can loop when it is serialized or logged. These bugs hide in small tests and show up in production, so reviewers look for them. Here you pick mapping settings, fix an endpoint that loops, and repair a <code>toString</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Workshop has a @OneToMany list of Session with mappedBy = &quot;workshop&quot;, cascade = CascadeType.ALL and orphanRemoval = true; Session.workshop holds the workshop_id foreign key. Inside a transaction, code runs workshop.getSessions().remove(session) and never calls delete. What happens to that session row? Options: nothing, because no delete was called; its workshop_id is set to NULL and the row stays; it is deleted, because orphanRemoval deletes a child removed from the collection; the whole workshop is deleted. Answer: it is deleted. Removing it from the collection makes it an orphan. With mappedBy the workshop_id is never set to NULL, and removing one child does not delete the parent.">
+          <legend class="pep-task-lead" id="guess-q">Code removes a session from a workshop's list and never calls delete. What happens to that session row?</legend>
+          <pre class="ex" aria-label="The mapping and the removal"><code>// Session.workshop holds the workshop_id foreign key (the owning side)
+@OneToMany(mappedBy = "workshop",
+           cascade = CascadeType.ALL,
+           orphanRemoval = true)
+private List&lt;Session&gt; sessions = new ArrayList&lt;&gt;();
+
+// inside a transaction:
+workshop.getSessions().remove(session);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="nothing"><span class="ot">Nothing, because no delete was called</span></label><label class="opt"><input type="radio" name="predict" value="nulled"><span class="ot">Its <code>workshop_id</code> is set to NULL, and the session row stays in the table</span></label><label class="opt"><input type="radio" name="predict" value="deleted"><span class="ot">Deleted: <code>orphanRemoval</code> deletes a child removed from the collection</span></label><label class="opt"><input type="radio" name="predict" value="workshop"><span class="ot">The whole workshop is deleted</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Choose the cascade settings</h2>
+      <div data-pep-teaching>
+        <p>Cascade passes an operation from a parent to its children, and orphan removal reacts when a child leaves the collection:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each relationship setting does</caption>
+          <thead><tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>cascade = CascadeType.PERSIST</code></th><td>A new child is saved along with its parent.</td></tr>
+            <tr><th scope="row"><code>cascade = CascadeType.REMOVE</code></th><td>Deleting the parent deletes its children.</td></tr>
+            <tr><th scope="row"><code>cascade = CascadeType.ALL</code></th><td>Every operation passes down, including <code>PERSIST</code> and <code>REMOVE</code>.</td></tr>
+            <tr><th scope="row"><code>orphanRemoval = true</code></th><td>A child removed from the collection is deleted.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Use these only for children that truly belong to one parent, such as an order and its lines. Cascading <code>REMOVE</code> from a child to a shared parent, such as <code>Session</code> to <code>Workshop</code>, can delete far more than you meant.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Pick the settings that tie a session's saving and deleting to its workshop.</p>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Match each part of the goal to a row of the table.</span> <span data-pep-hint-step>One setting is about saving a new child; the other is about a child leaving the list.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: which mapping on the @OneToMany list of sessions saves a new session with its workshop, with no separate save, and deletes a session removed from the list? Options: cascade = CascadeType.PERSIST only; orphanRemoval = true only; cascade = CascadeType.PERSIST and orphanRemoval = true; neither, the defaults already do both. Answer: PERSIST and orphanRemoval together. PERSIST alone leaves a removed session in the table, orphanRemoval alone does not save a new session with its workshop, and by default you save and delete the children yourself.">
+          <legend class="pep-task-lead">Which mapping saves a new session with its workshop and deletes a session removed from the list?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="persist"><span class="ot"><code>cascade = CascadeType.PERSIST</code> only</span></label><label class="opt"><input type="radio" name="choice-2" value="orphan"><span class="ot"><code>orphanRemoval = true</code> only</span></label><label class="opt"><input type="radio" name="choice-2" value="both"><span class="ot"><code>cascade = CascadeType.PERSIST</code> and <code>orphanRemoval = true</code></span></label><label class="opt"><input type="radio" name="choice-2" value="neither"><span class="ot">Neither: the defaults already do both</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Fix an endpoint that loops while writing JSON</h2>
+      <div data-pep-teaching>
+        <p>Bidirectional entities point at each other: a workshop holds its sessions, and each session points back at its workshop. Serializing one directly loops: workshop, sessions, workshop, until a <code>StackOverflowError</code> or a JSON failure.</p>
+        <p>Return DTOs instead (plain records holding only the fields the response needs; DTOs and mapping covers them). A DTO has no field that points back, so the cycle never reaches JSON.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Pick the most direct fix for an endpoint that fails with a JSON nesting-depth error.</p>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read what the endpoint returns.</span> <span data-pep-hint-step>Which choice removes the cycle instead of tolerating it or making it bigger?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: an API returns a Workshop entity directly. It works in a small test, but in production the endpoint fails while writing JSON with: Document nesting depth (501) exceeds the maximum allowed (500, ...); older Jackson versions threw StackOverflowError. What is the most direct fix? Options: raise the JSON nesting-depth limit; return a response DTO, so the cycle never reaches JSON; make every association EAGER before writing; remove @Id from the child. Answer: return a response DTO. A cycle exceeds any limit, EAGER leaves the cycle and loads more data, and an entity needs an id.">
+          <legend class="pep-task-lead">An endpoint that returns a workshop entity fails while writing JSON. What is the most direct fix?</legend>
+          <pre class="ex" aria-label="The failure in production"><code>// Works in a small test, but in production:
+Document nesting depth (501) exceeds the maximum allowed (500, ...)
+// older Jackson versions threw StackOverflowError</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="limit"><span class="ot">Raise the JSON nesting-depth limit</span></label><label class="opt"><input type="radio" name="choice-3" value="dto"><span class="ot">Return a response DTO, so the cycle never reaches JSON</span></label><label class="opt"><input type="radio" name="choice-3" value="eager"><span class="ot">Make every association <code>EAGER</code> (loaded at once with its owner) before writing</span></label><label class="opt"><input type="radio" name="choice-3" value="id"><span class="ot">Remove <code>@Id</code> from the child</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep entity methods off associations</h2>
+      <div data-pep-teaching>
+        <p>The same trap hides in <code>toString</code>, <code>equals</code> and <code>hashCode</code>. A lazy collection is one Hibernate loads only when it is first read, so a method that touches it runs SQL, and an entity that is detached (no longer tracked by Hibernate) can throw instead. What goes wrong for a <code>Workshop</code> that reads its sessions:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What goes wrong when each method reads a lazy collection</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">What goes wrong</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>toString</code></th><td>A log line runs SQL, or throws once the entity is detached; a logging line can load half the database.</td></tr>
+            <tr><th scope="row"><code>equals</code></th><td>Each comparison may load the collection, and the answer changes as sessions are added.</td></tr>
+            <tr><th scope="row"><code>hashCode</code></th><td>It changes when the sessions change, so a <code>HashSet</code> can lose the entity.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Keep these methods to simple fields, and never include associations.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should deleting a parent delete its children?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The children have no meaning outside one parent, such as an order and its lines.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The child is shared or outlives the parent, such as a student on many courses; handle deletes explicitly.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers question <code>CascadeType.ALL</code> on any relationship, because a cascaded remove can delete shared data.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the difference between cascade remove and orphan removal?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Cascade passes parent operations down to children; orphan removal deletes a child removed from the collection.</li>
+        <li>Bidirectional entities loop when serialized directly, so return DTOs.</li>
+        <li><code>toString</code>, <code>equals</code> and <code>hashCode</code> must not traverse lazy associations.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: logging a workshop runs extra SQL, so fix its <code>toString</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="safe"><span><code>toString</code> does not read the <code>sessions</code> association</span><span class="st"></span></li><li data-goal="keep"><span>It still includes the <code>id</code> and the <code>title</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The two TODOs sit above the <code>return</code> line.</span> <span data-pep-hint-step>Which part of that line can trigger a query or a loop?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="toString" data-static-alt="Practice editor. Starter, Workshop.java: an @Override public String toString() method whose return line joins the workshop's id, title and sessions into one string. Two TODOs above the return line ask to stop the log line from reading the sessions and to keep the id and title in the text. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Fix toString in Workshop.java</legend>
+          {{EDITOR:4:Workshop}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change the <code>return</code> line of <code>toString</code> so it no longer reads the sessions but still includes the id and the title.</p><p><strong>Starter, Workshop.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table: the text may use simple fields only, never an association.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You chose cascade settings, fixed an endpoint that loops while writing JSON and made <code>toString</code> safe to log.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Relationship settings and entity-method rules from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>cascade = CascadeType.PERSIST</code></th><td>Saves a new child along with its parent</td><td><code>@OneToMany(mappedBy = "team", cascade = CascadeType.PERSIST)</code></td></tr>
+        <tr><th scope="row"><code>cascade = CascadeType.REMOVE</code></th><td>Deleting the parent deletes its children; avoid it from a child to a shared parent</td><td>A team's own notes, not its shared members</td></tr>
+        <tr><th scope="row"><code>orphanRemoval = true</code></th><td>Deletes a child removed from the collection</td><td><code>team.getNotes().remove(note)</code></td></tr>
+        <tr><th scope="row">A response DTO</th><td>A record with only the fields a response needs, and no field that points back</td><td><code>record TeamView(long id, String name) {}</code></td></tr>
+        <tr><th scope="row"><code>toString</code>, <code>equals</code>, <code>hashCode</code></th><td>Use simple fields only; never an association</td><td>Leave a <code>List</code> field out of the text</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

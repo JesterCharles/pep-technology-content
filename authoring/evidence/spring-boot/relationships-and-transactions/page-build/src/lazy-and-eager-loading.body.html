@@ -1,0 +1,209 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Lazy and eager loading</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>State the default fetch type for <code>@ManyToOne</code> and <code>@OneToMany</code> and predict when Hibernate loads the associated data</li>
+        <li>Explain a <code>LazyInitializationException</code> from a stack trace and where the session closed</li>
+        <li>Choose lazy loading with an explicit fetch for the use case instead of switching an association to eager</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What lazy loading changes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Watch a lazy collection load</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Read a LazyInitializationException</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Review a switch to EAGER</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What lazy loading changes</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When you load a workshop, Hibernate has to decide whether to fetch its sessions in the same breath or only when your code asks for them. That choice is the fetch type, and it decides how many queries a request runs and when they run. Get it wrong and you either load data nobody uses or hit a <code>LazyInitializationException</code> when you finally read it. Here you predict what loads, read the failure, and choose the right fix.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Workshop has @OneToMany(mappedBy = &quot;workshop&quot;) List sessions, and you call workshops.findById(1L) with SQL logging on without touching sessions. Which SQL runs? Options: a select on workshops and a select on sessions; one select with a join to sessions; no statement; a select on workshops only. Answer: a select on workshops only, because a @OneToMany collection defaults to LAZY and loads when first read.">
+          <legend class="pep-task-lead" id="guess-q">You load one workshop and never touch its sessions. Which SQL runs?</legend>
+          <pre class="ex" aria-label="The mapping and the call"><code>// Workshop
+@OneToMany(mappedBy = "workshop")
+List&lt;Session&gt; sessions;
+
+workshops.findById(1L);   // sessions is never read</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">A select on <code>workshops</code> and a select on <code>sessions</code></span></label><label class="opt"><input type="radio" name="predict" value="join"><span class="ot">One select with a join to <code>sessions</code></span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">No statement, because loading is deferred until a getter runs</span></label><label class="opt"><input type="radio" name="predict" value="workshops"><span class="ot">A select on <code>workshops</code> only</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Watch a lazy collection load</h2>
+      <div data-pep-teaching>
+        <p>JPA has two fetch types. <strong>LAZY</strong> loads an association when it is first read; <strong>EAGER</strong> loads it before the owner is returned, by a join or an immediate second select. The defaults depend on the annotation:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The default fetch type of each association annotation</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">Default</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@ManyToOne</code></th><td>EAGER</td></tr>
+            <tr><th scope="row"><code>@OneToOne</code></th><td>EAGER</td></tr>
+            <tr><th scope="row"><code>@OneToMany</code></th><td>LAZY</td></tr>
+            <tr><th scope="row"><code>@ManyToMany</code></th><td>LAZY</td></tr>
+          </tbody>
+        </table></div>
+        <p>A lazy read needs an open <strong>persistence context</strong>: the set of entities Hibernate tracks during a transaction, with its database connection. Hibernate's own name for it is the <code>Session</code>, not to be confused with the workshop sessions here. Many teams set <code>@ManyToOne(fetch = FetchType.LAZY)</code> too, so loading stays explicit and predictable.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The sessions of a workshop keep their default fetch type; <code>findById</code> loads the workshop and the code then calls <code>getSessions().size()</code>, so which statements run?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find the row of the table that matches the mapping.</span> <span data-pep-hint-step>When does a lazy association run its own query?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: with the default fetch type on Workshop.sessions, findById loads a workshop and the code then calls getSessions().size(). Which statements run? Options: a select on workshops, then a select on sessions when the code reads them; one select that joins workshops to sessions before the read; only a select on workshops; a select on sessions then workshops. Answer: a select on workshops, then a select on sessions when the code reads them. A lazy collection runs its own query on first read.">
+          <legend class="vh">The sessions of a workshop keep their default fetch type; findById loads the workshop and the code then calls getSessions().size(), so which statements run?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="lazy"><span class="ot">A select on <code>workshops</code> first, then a select on <code>sessions</code> when the code reads them</span></label><label class="opt"><input type="radio" name="choice-2" value="join"><span class="ot">One select that joins <code>workshops</code> to <code>sessions</code>, before the code reads them</span></label><label class="opt"><input type="radio" name="choice-2" value="none"><span class="ot">Only a select on <code>workshops</code>, because the read uses rows that are already loaded</span></label><label class="opt"><input type="radio" name="choice-2" value="order"><span class="ot">A select on <code>sessions</code> first, then a select on <code>workshops</code></span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> The sessions of a workshop keep their default fetch type; <code>findById</code> loads the workshop and the code then calls <code>getSessions().size()</code>, so which statements run?</p><ul><li>A select on <code>workshops</code> first, then a select on <code>sessions</code> when the code reads them</li><li>One select that joins <code>workshops</code> to <code>sessions</code>, before the code reads them</li><li>Only a select on <code>workshops</code>, because the read uses rows that are already loaded</li><li>A select on <code>sessions</code> first, then a select on <code>workshops</code></li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Read a LazyInitializationException</h2>
+      <div data-pep-teaching>
+        <p>If a lazy association is read after the persistence context has closed, Hibernate cannot query, so it throws:</p>
+        <pre class="ex"><code>org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role
+  'com.example.Workshop.sessions' with key '1' (no session)</code></pre>
+        <p>Boot enables <strong>Open EntityManager in View</strong> by default for web apps, which keeps the context open during rendering (while the JSON response is written) and hides many of these. With <code>spring.jpa.open-in-view=false</code>, the failure appears at the code that reads after the transaction.</p>
+        <p>The fix is to fetch what the use case needs inside the service, and map to a DTO before returning, as in DTOs and mapping. Switching to EAGER only moves the cost everywhere.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A teammate's endpoint fails after its transaction ends, with <code>open-in-view</code> off; which line of the log and stack trace is the late read?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the lines top to bottom, as they happened in time.</span> <span data-pep-hint-step>A lazy read fails only after the persistence context has closed. Which line still needs it afterwards?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: with open-in-view off, a request logs four lines in order: 1 a transaction is created for WorkshopService.get; 2 the JPA transaction is committed; 3 the stack trace line at WorkshopController.one reading w.getSessions().size(); 4 Tomcat started on port 8080. Which line is the late read? Answer: line 3, the controller reads the lazy collection after the service has returned and the commit has closed the context.">
+          <legend class="vh">A teammate's endpoint fails after its transaction ends, with open-in-view off; which line of the log and stack trace is the late read?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="start"><span class="ot">Line 1: <code>Creating new transaction with name [com.example.WorkshopService.get]</code></span></label><label class="opt"><input type="radio" name="choice-3" value="commit"><span class="ot">Line 2: <code>Committing JPA transaction on EntityManager</code></span></label><label class="opt"><input type="radio" name="choice-3" value="read"><span class="ot">Line 3: <code>at WorkshopController.one(WorkshopController.java:27): w.getSessions().size()</code></span></label><label class="opt"><input type="radio" name="choice-3" value="boot"><span class="ot">Line 4: <code>Tomcat started on port 8080</code></span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A teammate's endpoint fails after its transaction ends, with <code>open-in-view</code> off; which line of the log and stack trace is the late read?</p><ul><li>Line 1: <code>Creating new transaction with name [com.example.WorkshopService.get]</code></li><li>Line 2: <code>Committing JPA transaction on EntityManager</code></li><li>Line 3: <code>at WorkshopController.one(WorkshopController.java:27): w.getSessions().size()</code></li><li>Line 4: <code>Tomcat started on port 8080</code></li></ul></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Review a switch to EAGER</h2>
+      <div data-pep-teaching>
+        <p>An endpoint throws <code>LazyInitializationException</code> when it reads <code>workshop.getSessions()</code> in a controller. A teammate suggests adding <code>fetch = FetchType.EAGER</code> to the mapping to make the error go away.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should you turn <code>open-in-view</code> off?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> New code, or a service layer that already fetches what each use case needs; data access becomes explicit and SQL stays in the service layer.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A large app depends on it today; keep it on until its endpoints fetch inside the service, then turn it off.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Teams often turn <code>open-in-view</code> off, and lazy-loading failures then appear in endpoints that used to work.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what causes a <code>LazyInitializationException</code>?”; Activity 3 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@ManyToOne</code> defaults to EAGER, and <code>@OneToMany</code> to LAZY.</li>
+        <li>A lazy read after the session closes throws <code>LazyInitializationException</code>, and Open EntityManager in View hides many of them.</li>
+        <li>Prefer lazy mappings plus an explicit fetch for each use case, instead of switching the mapping to EAGER.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate proposes EAGER to fix the exception; which fix do you suggest instead?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Think about who pays for the data once the mapping is EAGER.</span> <span data-pep-hint-step>Which fix keeps the data access where the use case can see it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset data-interaction="mcq" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Question: an endpoint throws LazyInitializationException when it reads workshop.getSessions() in a controller, and a teammate suggests fetch = FetchType.EAGER. Which fix do you suggest instead? Options: fetch the sessions for this use case inside the service and return a DTO; accept EAGER as always safe; catch the exception and return an empty list; add @Transactional to the controller class. Answer: fetch inside the service and return a DTO, so only this use case pays and the mapping stays lazy for every other caller.">
+          <legend class="vh">A teammate proposes EAGER to fix the exception; which fix do you suggest instead?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="service"><span class="ot">Fetch the sessions for this use case inside the service, and return a DTO</span></label><label class="opt"><input type="radio" name="choice-4" value="eager"><span class="ot">Accept EAGER: it is simpler, and always safe whatever each use case needs</span></label><label class="opt"><input type="radio" name="choice-4" value="catch"><span class="ot">Catch the exception and return an empty list</span></label><label class="opt"><input type="radio" name="choice-4" value="tx"><span class="ot">Add <code>@Transactional</code> to the controller class</span></label></div>
+          <button type="button" class="primary" id="check-4">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A teammate proposes EAGER to fix the exception; which fix do you suggest instead?</p><ul><li>Fetch the sessions for this use case inside the service, and return a DTO</li><li>Accept EAGER: it is simpler, and always safe whatever each use case needs</li><li>Catch the exception and return an empty list</li><li>Add <code>@Transactional</code> to the controller class</li></ul></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Topic complete</h3>
+        <p>You predicted what loads, read a lazy-loading failure and chose a fix that keeps the mapping lazy.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Fetch types and lazy-loading terms from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@ManyToOne</code>, <code>@OneToOne</code></th><td>Default fetch type is EAGER</td><td><code>@ManyToOne</code> on <code>OrderLine.order</code></td></tr>
+        <tr><th scope="row"><code>@OneToMany</code>, <code>@ManyToMany</code></th><td>Default fetch type is LAZY</td><td><code>@OneToMany</code> on <code>Order.lines</code></td></tr>
+        <tr><th scope="row"><code>fetch = FetchType.LAZY</code></th><td>Loads the association when it is first read</td><td><code>@ManyToOne(fetch = FetchType.LAZY)</code></td></tr>
+        <tr><th scope="row"><code>LazyInitializationException</code></th><td>A lazy association was read after the persistence context closed</td><td>A controller reading a collection after the service returned</td></tr>
+        <tr><th scope="row"><code>spring.jpa.open-in-view</code></th><td>Keeps the context open while the web response is written, hiding many late reads</td><td><code>spring.jpa.open-in-view=false</code></td></tr>
+        <tr><th scope="row">DTO</th><td>A plain object built inside the transaction, so nothing lazy is read later</td><td><code>OrderDto</code> built in the service</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The questions on this page are graded: a wrong first pick gets one retry, then every option is explained.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

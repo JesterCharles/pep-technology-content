@@ -1,0 +1,203 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>The N+1 query problem: spotting it in SQL logs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Recognize the N+1 pattern in a SQL log: one query for the parents followed by one query per parent for its children</li>
+        <li>Count the queries a listing endpoint issues for a given number of rows from the log or Hibernate statistics</li>
+        <li>Explain why N+1 stays hidden with small test data and grows with real data</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Count the selects of a listing</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Spot the repeating query in a log</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">See why small test data hides it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Explain a timeout on real-sized data</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Count the selects of a listing</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A listing endpoint can look fine in the code and still send the database hundreds of tiny queries. It happens when you load a list of parents and then read a lazy collection on each one, so every parent triggers its own extra select. Nothing in the Java shows it, but the SQL log repeats the same statement again and again. In Seeing the generated SQL you traced one extra select; here you count them for a whole list and learn to spot the pattern.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a listing endpoint loads 3 workshops with findAll, then reads each one&#x27;s lazy sessions while mapping to DTOs. How many selects run? Options: 2; 4; 1; 3. Answer: 4, one for the workshops and one per workshop, which is the N+1 pattern with N equal to 3.">
+          <legend class="pep-task-lead" id="guess-q">A listing of 3 workshops also shows each one's session count. How many selects run?</legend>
+          <pre class="ex" aria-label="The listing code"><code>for (Workshop w : workshopRepository.findAll()) {
+  dtos.add(new WorkshopDto(w.getTitle(), w.getSessions().size()));
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="two"><span class="ot">2: one for the workshops and one for all the sessions</span></label><label class="opt"><input type="radio" name="predict" value="four"><span class="ot">4: one for the workshops, then one per workshop</span></label><label class="opt"><input type="radio" name="predict" value="one"><span class="ot">1: one join that loads everything</span></label><label class="opt"><input type="radio" name="predict" value="three"><span class="ot">3: one per workshop</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Spot the repeating query in a log</h2>
+      <div data-pep-teaching>
+        <p>N+1 means 1 query for the parents, followed by N queries for children, one per parent. In the log it shows as a repeating statement with a different bound value each time:</p>
+        <pre class="ex"><code>select w1_0.id,w1_0.title from workshops w1_0
+select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?
+select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?
+select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?</code></pre>
+        <p>The statement is identical each time. Only the bound value changes.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A teammate shares the SQL log from one <code>GET /workshops</code> call; which lines are the repeated N part?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare the lines for one that repeats.</span> <span data-pep-hint-step>The first query returned the parents. Which statement repeats once per parent?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a SQL log from one GET /workshops call has five lines: 1 a select on workshops; 2, 3 and 4 the same select on sessions with bound values 1, 2 and 3; 5 an update on audit. Which lines are the repeated N part? Options: lines 2 to 4; lines 1 to 4; line 1 only; lines 2 to 5. Answer: lines 2 to 4, the same statement once per workshop.">
+          <legend class="vh">A teammate shares the SQL log from one GET /workshops call; which lines are the repeated N part?</legend>
+          <pre class="ex" aria-label="The SQL log of one GET /workshops call"><code>1  select w1_0.id,w1_0.title from workshops w1_0
+2  select s1_0.workshop_id,s1_0.id,s1_0.title,s1_0.starts_at from sessions s1_0 where s1_0.workshop_id=? [1]
+3  select s1_0.workshop_id,s1_0.id,s1_0.title,s1_0.starts_at from sessions s1_0 where s1_0.workshop_id=? [2]
+4  select s1_0.workshop_id,s1_0.id,s1_0.title,s1_0.starts_at from sessions s1_0 where s1_0.workshop_id=? [3]
+5  update audit set last_read=? where id=?</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="2to4"><span class="ot">Lines 2 to 4: the same sessions select, once for each workshop</span></label><label class="opt"><input type="radio" name="choice-2" value="1to4"><span class="ot">Lines 1 to 4: every select in the log</span></label><label class="opt"><input type="radio" name="choice-2" value="1"><span class="ot">Line 1 only: the first statement</span></label><label class="opt"><input type="radio" name="choice-2" value="2to5"><span class="ot">Lines 2 to 5: everything after the first select</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A teammate shares the SQL log from one <code>GET /workshops</code> call; which lines are the repeated N part?</p><ul><li>Lines 2 to 4: the same sessions select, once for each workshop</li><li>Lines 1 to 4: every select in the log</li><li>Line 1 only: the first statement</li><li>Lines 2 to 5: everything after the first select</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">See why small test data hides it</h2>
+      <div data-pep-teaching>
+        <p>With 3 rows, N+1 costs four quick queries, and tests pass. With 1,000 rows, it costs 1,001 round trips (a request to the database and its reply) per request, so the time grows with the data.</p>
+        <p>Count queries rather than guess: read the SQL log you turned on in Seeing the generated SQL, or turn on Hibernate statistics and their per-session log:</p>
+        <pre class="ex"><code>spring.jpa.properties.hibernate.generate_statistics=true
+logging.level.org.hibernate.session.metrics=debug</code></pre>
+        <p>Statistics report JDBC statements per unit of database work, which makes a clear before-and-after number.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The listing from the last activity now runs against 450 workshops; how many queries does one request issue?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work out what changes when the row count grows.</span> <span data-pep-hint-step>How many statements did 3 workshops cost, and what did each extra workshop add?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: the same listing now runs against 450 workshops, each with a lazy session collection read once. How many queries does one request issue? Options: 451; 450; 2; 4. Answer: 451, one for the workshops and one per workshop.">
+          <legend class="vh">The listing from the last activity now runs against 450 workshops; how many queries does one request issue?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="451"><span class="ot">451: one for the workshops and one per workshop</span></label><label class="opt"><input type="radio" name="choice-3" value="450"><span class="ot">450: one per workshop</span></label><label class="opt"><input type="radio" name="choice-3" value="2"><span class="ot">2: one for the workshops and one for all the sessions</span></label><label class="opt"><input type="radio" name="choice-3" value="4"><span class="ot">4: the same as with 3 workshops</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> The listing from the last activity now runs against 450 workshops; how many queries does one request issue?</p><ul><li>451: one for the workshops and one per workshop</li><li>450: one per workshop</li><li>2: one for the workshops and one for all the sessions</li><li>4: the same as with 3 workshops</li></ul></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Explain a timeout on real-sized data</h2>
+      <div data-pep-teaching>
+        <p>An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging (the shared test server that runs the app with real-sized data), with 8,000 rows, the same endpoint times out.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> When is N+1 worth fixing?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A listing whose row count grows with real data; each extra query adds latency to every request.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A fixed, tiny list that is read rarely; record the query count in the ticket and fix it when the list can grow.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Performance tickets often trace a slow listing back to a query count that grows with the data.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the N+1 problem, and how do you spot it?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>N+1 is one parent query followed by one child query per parent.</li>
+        <li>Identical statements with changing bound values are the signature in the log.</li>
+        <li>Small test data hides it, so count queries with the SQL log or Hibernate statistics.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A listing passes its tests but times out in staging; what is the likely cause?</p>
+        
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare what grows with the row count in each option.</span> <span data-pep-hint-step>Which cause explains why the endpoint was fast with 2 rows?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset data-interaction="mcq" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Question: an integration test with 2 rows shows 3 queries and passes in 40 ms, but in staging with 8,000 rows the same endpoint times out. What is the likely cause? Options: the staging network is slow; tests should have used more threads; N+1 that small data hid; JSON writing is the only cost that grows. Answer: N+1 that small data hid, 2 rows gave 3 queries and 8,000 give 8,001.">
+          <legend class="vh">A listing passes its tests but times out in staging; what is the likely cause?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="staging"><span class="ot">The staging network is always slow</span></label><label class="opt"><input type="radio" name="choice-4" value="threads"><span class="ot">The tests should have used more threads</span></label><label class="opt"><input type="radio" name="choice-4" value="npo"><span class="ot">N+1 that small data hid: 2 rows gave 3 queries, and 8,000 give 8,001</span></label><label class="opt"><input type="radio" name="choice-4" value="json"><span class="ot">JSON writing is the only cost that grows with the number of rows returned</span></label></div>
+          <button type="button" class="primary" id="check-4">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A listing passes its tests but times out in staging; what is the likely cause?</p><ul><li>The staging network is always slow</li><li>The tests should have used more threads</li><li>N+1 that small data hid: 2 rows gave 3 queries, and 8,000 give 8,001</li><li>JSON writing is the only cost that grows with the number of rows returned</li></ul></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Topic complete</h3>
+        <p>You counted the selects of a listing, spotted the repeating query in a log and explained a timeout that small data hid.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Statistics settings and the log pattern from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>spring.jpa.properties.hibernate.generate_statistics=true</code></th><td>Makes Hibernate count the JDBC statements of each session</td><td>In <code>application.properties</code></td></tr>
+        <tr><th scope="row"><code>logging.level.org.hibernate.session.metrics=debug</code></th><td>Prints that count to the log after each session</td><td>In <code>application.properties</code></td></tr>
+        <tr><th scope="row">Repeated select</th><td>The same statement with a different bound value is the log signature of N+1</td><td><code>where s1_0.workshop_id=?</code> on every line</td></tr>
+        <tr><th scope="row">Test data size</th><td>A few rows hide the extra queries; count them instead of guessing</td><td>A 2-row test and an 8,000-row staging database</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The questions on this page are graded: a wrong first pick gets one retry, then every option is explained.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
