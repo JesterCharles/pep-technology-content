@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist E1, E7, sources, md",
+  "reviewedPath": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+  "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b",
+  "artifactHashes": {
+    "artifact.html": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b",
+    "artifact.md": "79bc701f3d2e4837f0a98e1f8a9cb9bbaed143c1d73202dcf889816ce2a36023",
+    "artifact.gift": "61ae794ab4183a4199464fe2a3786f7221eb739e33c99ab3e1745b1b8406f7d6",
+    "video-artifact.md": "084962017629ed632299195e848ab7aa28219dbf7dfd1663c6ea10473ad7dab4"
+  },
+  "findings": [
+    {
+      "id": "nf2-sme-lfi-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#ed-2 / #prob-2 (interpreter authoring/evidence/collections-streams/lambdas-and-streams/page-build/pepjava.js)"
+      },
+      "claim": "The practice interpreter invents compile errors for valid Java in Rules.java, contrary to contract §5 (\"no invented error ... for code the real tool accepts\"; rule 2: what it cannot judge is reported as unsupported). (a) Any new String(\"...\") gives \"error: for-each not applicable to expression type String\" (pepjava.js line 1248 is reached through the String constructor). (b) String.stripLeading() and stripTrailing() give \"cannot find symbol: method stripTrailing() in String\", telling the learner that real Java 11+ methods do not exist; strip() is supported, so the clean task invites the strip family. Evidence: Page: guest = () -> new String(\"guest\") -> \"1 error: it did not compile ... Line 10: for-each not applicable to expression type String\"; a plain local String g = new String(\"guest\") -> same error on that line; clean = name -> name.stripTrailing().stripLeading() -> \"Line 8: cannot find symbol: method stripTrailing() in String\". JDK 25.0.5: all three compile and print true false / [ana] / [ana] guest with every check value correct. results2.txt c0-c2, results.txt c1/c7.",
+      "evidence": [],
+      "recommendation": "Report these as Not supported (the String(String) constructor, stripLeading, stripTrailing) or implement them (stripLeading/stripTrailing are one-liners beside strip). Add both as E7 cases.",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-sme-lfi-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": 32
+      },
+      "claim": "The log check reads only the last entry of audit, so a correct log that adds the name at another position (audit.add(0, name)) fails with a false reason: \"Calling log should add the name to audit.\" The goal and TODO say only \"add the name to audit\", and the program output is identical. Contract §5 rule 1/2: a correct answer never gets a failure verdict or a false reason. Evidence: Page: log = name -> audit.add(0, name) -> \"log.accept(\\\"bo\\\") then the last entry in audit: it gives ana. Calling log should add the name to audit.\"; output true false / [ana] / [ana] guest. JDK: same output; after log.accept(\"bo\") audit is [bo, ana] (it was added). results.txt c2.",
+      "evidence": [],
+      "recommendation": "Check that audit grew by one and contains \"bo\" (audit.size() before/after and audit.contains(\"bo\")) instead of audit.get(audit.size() - 1).",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-sme-lfi-03",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": 60
+      },
+      "claim": "Activity 5 accepts the one-element-array holder work-around as \"over uses the threshold 10 from a variable that never changes\" and completes the topic, although the threshold the lambda sees still changes after capture (5, then 10). This is the core misconception (a lambda reading a value that changes later) dodged through an effectively final reference; JLS 15.27.2 states the restriction exists to prohibit access to dynamically-changing local variables. Learners who find this trick online leave with it endorsed. Real Java compiles it, so the simulator is truthful; the check is what passes it. Evidence: Page: int[] limit = {5}; Predicate<Integer> over = n -> n > limit[0]; limit[0] = 10; + loop -> both goals Done, data-pep-completed=true, \"It compiles, and the totals over the limit print.\" JDK: prints 12, 30; over.test(11)=true, over.test(10)=false. results.txt c24. https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html 15.27.2 (retrieved 2026-12-02, sha256 829701f2...).",
+      "evidence": [],
+      "recommendation": "In the once goal, refuse an array (or other holder) limit: reject an array access on limit inside over or any later assignment to an element of it, with a note such as \"the array never changes, but the value inside it does, so the lambda still sees a changing threshold; set the value once\". Add this as an E7 misconception case.",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-sme-lfi-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The sources line says \"Checked against these live sources on 2026-12-02 ... and every program output and compiler message on this page against a real JDK 25.0.5 run on the same day\", but the topic evidence does not record a 2026-12-02 check: sources.json (unchanged from main) has checkedAt/retrievedAt 2026-11-06, and topic.json freshness (checkedAt 2026-11-06) still says outputs were \"checked against a local JDK 17 ... Java SE 25 behavior is asserted from the official sources, not from a JDK 25 run\" and cites \"PostgreSQL 18 sources\" this topic does not have. Main's page said \"Official sources checked live on 2026-11-06\". The page badges a check that the evidence does not record (AGENTS.md: never badge an unverified claim as verified). Evidence: authoring/evidence/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/sources.json checkedAt 2026-11-06T06:44:56Z; authoring/catalog/.../lambdas-and-functional-interfaces-in-depth/topic.json freshness.notes lines 67-68; git diff f74decd9..4fb612de leaves both untouched. I re-fetched all 6 URLs on 2026-12-02: HTTP 200, sha256 unchanged for the 4 saved, and they support the page claims.",
+      "evidence": [],
+      "recommendation": "Either refresh sources.json receipts and topic.json freshness (date 2026-12-02, JDK 25.0.5 E7 runs, drop the PostgreSQL and JDK 17 sentences) in this module branch, or put the page date back to the recorded 2026-11-06.",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-sme-lfi-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.md",
+        "line": 76
+      },
+      "claim": "The Markdown companion's \"Cheat sheet\" section holds the four activity hints (which point to \"the table on the left\", meaningless in Markdown) and then the real cheat sheet flattened into one run-on paragraph: \"Quick reference Close Cheat sheet ... Command or syntaxWhat it doesExample `(params) -> expr`A lambda; ...\". The syntax table is unreadable there. The same generator output appears in all six module-2 companions and in collections-in-depth. Evidence: artifact.md \"## Cheat sheet\" section; compare main f74decd9 artifact.md, whose Cheat sheet section was prose.",
+      "evidence": [],
+      "recommendation": "Fix the companion generator: emit the cheat-sheet table as a Markdown table under \"Cheat sheet\", move hints to their own \"Hints\" section without \"on the left\" wording, and drop the dialog chrome (\"Quick reference Close\"). Regenerate all affected companions.",
+      "reviewedSha256": "79bc701f3d2e4837f0a98e1f8a9cb9bbaed143c1d73202dcf889816ce2a36023"
+    },
+    {
+      "id": "nf2-sme-lfi-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": 45
+      },
+      "claim": "A correct De Morgan form built only from the existing rules, isBlocked.or(hasText.negate()).negate(), is rejected with a false reason: \"write it by combining hasText and isBlocked with Predicate's methods, not as a new lambda\". It contains no lambda; the check simply requires an and call. Evidence: Page results.txt c12; JDK prints true false false / 3 and allowed is true, false, false for ana, \"  \", root.",
+      "evidence": [],
+      "recommendation": "When there is no lambda in allowed's initializer, either accept any combination of hasText and isBlocked through and/or/negate/not, or say \"join the two rules with and so both must hold\".",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-sme-lfi-07",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": 19
+      },
+      "claim": "The guess explanation for the bare isBlank option says \"A method name on its own is not an expression.\" Java parses a bare isBlank as an expression name (a variable), and javac reports a missing variable. Evidence: javac 25.0.5 on names.removeIf(isBlank): \"error: cannot find symbol ... symbol: variable isBlank\". JLS 6.5.6 expression names.",
+      "evidence": [],
+      "recommendation": "Say: \"Java reads a bare isBlank as a variable name, and there is no such variable. To name a method you write a method reference, String::isBlank, which the next topic covers.\" Same fix in the guess data-static-alt and artifact.md.",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-sme-lfi-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.body.html",
+        "line": 229
+      },
+      "claim": "Three precision slips in the cheat sheet and recap: (1) \"one parameter needs no parentheses\" holds only for an inferred-type parameter; (String s) -> ... and (var s) -> ... need them (the A2 editor accepts typed parameters). (2) \"Effectively final ... only these can be captured\" omits explicitly final locals; JLS 4.12.4 defines effectively final as a variable not declared final, and 15.27.2 allows final or effectively final (the teaching paragraph says this correctly). (3) The recap says to leave out \"default, static and Object methods\"; only public Object methods are excluded (FunctionalInterface javadoc), as the reading table says. Evidence: JLS 15.27.1 (LambdaParameters), JLS 4.12.4, JLS 15.27.2; FunctionalInterface javadoc \"overriding one of the public methods of java.lang.Object\" (retrieved 2026-12-02, sha256 99523994...). body.html lines 229, 237 and 188 (recap).",
+      "evidence": [],
+      "recommendation": "(1) \"one inferred-type parameter needs no parentheses\"; (2) \"A local assigned once and never changed; only final or effectively final locals can be captured\"; (3) \"leaving out default, static and public Object methods\".",
+      "reviewedSha256": "d8574dc393bf3d3eef35f8f23bb3f69681e59051e32c75afe5aa222b253d5af0"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/critic-sme.json",
+    "items": []
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-b2-m2l3 (fresh agent, round nf-loop3), reviewed commit 31dbd114; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/artifact.html",
+  "reviewedSha256": "9d11619d8b186d202dcec246fa27f0f8eb19280f763b84dfb8bcbb0a9855f2d5",
+  "artifactHashes": {
+    "artifact.html": "9d11619d8b186d202dcec246fa27f0f8eb19280f763b84dfb8bcbb0a9855f2d5",
+    "artifact.md": "452a71ae99f0bf75d7a309ca47b7aa5ad7db1bb7965ea1fc7d65db9c7da5afc1",
+    "artifact.gift": "f5232d09be2ae29c6eb3ff963e66c10fafb2f7ea010e911e0a8788996c34f4bd",
+    "video-artifact.md": "8d43e000a9bde5921c64d065c616340e0cc8b2308df9be4ba7243ae3ba02da14"
+  },
+  "findings": [
+    {
+      "id": "nf2-l3-edu-sodb-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/engine.js",
+        "line": "155-169 (doneLine / finish)"
+      },
+      "claim": "On the back-fill path the new attempt rule makes common, the final activity's feedback goes stale and contradicts the Topic complete panel under it. The learner passes the final editor while an earlier editor is open and reads 'Activity 2 is still to do...'. They go back and pass Activity 2, which now says 'open Activity 4 from the lesson path for the Topic complete panel'. Activity 4 still shows 'This task is done. Activity 2 is still to do: open it from the lesson path, edit the code and run it again.' directly above the green Topic complete panel, while the path shows every row Done and the progress bar shows 'Topic complete · 4 of 4 done'. This is shared engine behaviour, so it affects all six pages. Evidence: Playwright at 1280 px on the built page: guess None, A2 two misses (sorted (a,b)->0; then by id), A3 'page', A4 pass, A2 pass, then the Activity 4 path link. The #activity-4 feedback still reads the Activity 2 to-do line while #done-panel is visible (screenshot sodb-final-stale-1280.png in the session scratchpad). grouping-with-streams-and-optional does the same with Activity 3 (A3 open, A4 pass, A3 pass, back to A4). Not a regression: the c9a924a4 build leaves the same stale line ('...press Restart activity to answer again'). But loop 3 rewrote doneLine for exactly this path and added the pointer that sends the learner to this view.",
+      "evidence": [],
+      "recommendation": "When pageDone becomes true, refresh or trim the closing line in the final activity's feedback. For example, in complete(), when the page finishes, replace any '.pep-done-line' paragraph in fbFor(N) with '<p><strong>All done.</strong></p>' (wrap doneLine's output in a classed <p> so it can be found). Alternatively, rebuild it with doneLine(N) when the learner navigates to N.",
+      "reviewedSha256": "f20e45080988aa9fd889f483a4c89ec12c98fd6c9e1a50c08568e0ee96cf9e57"
+    },
+    {
+      "id": "nf2-l3-edu-sodb-02",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/engine.js",
+        "line": "108-112 (checkChoice)"
+      },
+      "claim": "The new closing-line pointer ('All done. Every activity is finished: open Activity N from the lesson path for the Topic complete panel') is added only when an editor finishes the page. When the last open item is a revealed choice that the learner restarts and answers right (the path the new 'press Restart activity to answer again' line prescribes), the page completes with only the option explanation. Nothing tells the learner where the Topic complete panel is. Evidence: Playwright at 1280 px: A3 two wrong picks, A4 pass, back to A3, Restart, pick 'page'. data-pep-complete=true and the progress bar shows 'Topic complete · 4 of 4 done', but the #activity-3 feedback is only 'Right. Correct answer: ...' with no pointer to Activity 4.",
+      "evidence": [],
+      "recommendation": "In checkChoice's correct branch, append the same pointer that doneLine gives (when pageDone && n<N) after explain(...).",
+      "reviewedSha256": "f20e45080988aa9fd889f483a4c89ec12c98fd6c9e1a50c08568e0ee96cf9e57"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/critic-education.json",
+    "items": []
+  }
+}

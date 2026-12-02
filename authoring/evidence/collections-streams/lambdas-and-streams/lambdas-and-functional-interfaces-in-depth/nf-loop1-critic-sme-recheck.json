@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf-loop1), reviewed commit d75f867e; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+  "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+  "artifactHashes": {
+    "artifact.html": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+    "artifact.md": "cee6fd5192dba57910d57e509a979e59a9857deb0c555e32664a2750e24c4a02",
+    "artifact.gift": "61ae794ab4183a4199464fe2a3786f7221eb739e33c99ab3e1745b1b8406f7d6",
+    "video-artifact.md": "084962017629ed632299195e848ab7aa28219dbf7dfd1663c6ea10473ad7dab4"
+  },
+  "findings": [
+    {
+      "id": "nf2-l1-sme-lfi-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/pepjava.js",
+        "line": 1619
+      },
+      "claim": "The lfi-01 fix added only the two String methods named in round 1. The interpreter's fallback still reports any unmodelled real String method as a compile error that does not exist. In Rules.java, clean = name -> name.replaceAll(\"^\\\\s+|\\\\s+$\", \"\") gets \"cannot find symbol: method replaceAll(String,String) in String\". isBlocked = name -> name.matches(\"root\") and name.contentEquals(\"root\") get the same kind of error, and so does \"guest\".getBytes(). Each one tells the learner a real Java method does not exist. Contract §5 says code the real tool accepts gets no invented error; what the editor cannot judge is reported as Not supported. noMethod already gives that limit for collection, stream, map and Optional methods, but it has no String group. This is not a regression: the behaviour predates this loop. It is the same defect class as nf2-sme-lfi-01, left partly fixed. Evidence: Page: results2.txt c0-c2 and results.txt c11 (status \"1 error: it did not compile\"). JDK 25.0.5: all four compile and print true false / [ana] / [ana] guest, with every check value correct (seenHasBo=true, clean [ana][ana lee]). pepjava.js lines 1610-1619: JDK_METHODS has coll/optional/stream/map groups and no string group.",
+      "evidence": [],
+      "recommendation": "Add a String group to JDK_METHODS (for example replaceAll replaceFirst matches contentEquals regionMatches getBytes chars codePoints codePointAt lines indent formatted intern transform describeConstable translateEscapes stripIndent) and give its 'string' case in noMethod the existing limit (Not supported). Add replaceAll and matches as E7 cases.",
+      "reviewedSha256": "b17368d0d96724340f5974e3b117ecd88cec449cad16c36f0eb1810949f1116c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf2-sme-lfi-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "guest = () -> new String(\"guest\") and clean = name -> name.stripTrailing().stripLeading() both compile, run and complete A2 with JDK-identical values (results.txt c2, c3); new String(char[]) also works (c10). The remaining class of invented errors is reported separately as nf2-l1-sme-lfi-01."
+      },
+      {
+        "findingId": "nf2-sme-lfi-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "The probe is now seen.contains(\"bo\"): remember = name -> seen.add(0, name) passes (c4; JDK seen=[bo, ana]), and a println remember fails with \"seen does not contain bo ... not print it\" (c6)."
+      },
+      {
+        "findingId": "nf2-sme-lfi-03",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "int[] limit = {5}; over = n -> n > limit[0]; limit[0] = 10; now leaves both goals To do with \"The array never changes, but the value inside it does ...\" (c26). The ++ and List.set variants are refused too (c27, c28), and the never-changed copy still passes (c23, c25)."
+      },
+      {
+        "findingId": "nf2-sme-lfi-04",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "sources.json retrievedAt and topic.json freshness are dated 2026-12-02 and cite the JDK 25.0.5 E7 log; the JDK 17 and PostgreSQL lines are gone; the page sentence matches."
+      },
+      {
+        "findingId": "nf2-sme-lfi-06",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "isBlocked.or(hasText.negate()).negate() completes A3 with no false reason (c14); the checklist and TODO now name and/negate/or/Predicate.not."
+      },
+      {
+        "findingId": "nf2-sme-lfi-07",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "The guess explanation, data-static-alt and artifact.md say Java reads a bare isBlank as a variable name, which matches javac's \"cannot find symbol ... symbol: variable isBlank\" (fact f3)."
+      },
+      {
+        "findingId": "nf2-sme-lfi-08",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "31b4a67e6ff0edfa9c9b91ac53fe83aa0cf10bf927d7fea2d7c02b9d668d17de",
+        "note": "All three fixes are in the built page: \"one inferred-type parameter\", \"only final or effectively final locals can be captured\" and \"default, static and public Object methods\"."
+      }
+    ]
+  }
+}
