@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/artifact.html",
+  "reviewedSha256": "b72218eeec6c8698b782ac22b0ccae795e3b7fc1eac0655785bea9798f827092",
+  "artifactHashes": {
+    "artifact.html": "b72218eeec6c8698b782ac22b0ccae795e3b7fc1eac0655785bea9798f827092",
+    "artifact.md": "60d72745c34c00a89c79f767bae573ddd35ee872ec1528c01da09b4b2179d439",
+    "artifact.gift": "f5232d09be2ae29c6eb3ff963e66c10fafb2f7ea010e911e0a8788996c34f4bd",
+    "video-artifact.md": "4e6c1ae0202197a90c358ed239dc6f1b6cb9a012e5fb3ffd4ff8c9b9d7755a91"
+  },
+  "findings": [
+    {
+      "id": "nf2-sme-sdb-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/streams-over-data-loaded-from-the-database.topic.js",
+        "line": 41
+      },
+      "claim": "The single-use rule is taught and fed back as 'after its terminal operation', but the API rule is that a stream object may be operated on (intermediate or terminal) only once. When a learner links urgent with an intermediate step and then calls a second operation on urgent before any terminal step, the page says 'the stream there had already run its terminal operation on an earlier line', which is false for that program. The teaching paragraph (body.html line 149) and the Quick ref row (line 218, 'used after its terminal step') carry the same incomplete rule. Evidence: Variant S4-07 (jdk/streams-over-data-loaded-from-the-database/4-07/Badge.java): Stream<String> ids = urgent.map(Ticket::id); then System.out.println(urgent.count()); java 25.0.5: IllegalStateException: stream has already been operated upon or closed at Badge.java:24, before any terminal operation ran. Page fb-4: 'It stopped with IllegalStateException at line 24: the stream there had already run its terminal operation on an earlier line, and a stream runs only once.' Stream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html, interface description, fetched 2026-12-02T09:24Z, sha256 f6feb4be...): 'A stream should be operated on (invoking an intermediate or terminal stream operation) only once.'",
+      "evidence": [],
+      "recommendation": "Word the rule as the API does: each stream object takes one operation; calling map, filter or a terminal step on it gives you a new stream or a result, and the old object cannot be used again. In topic.js line 41 say 'urgent (or the stream on line N) was already used by an earlier call', not 'had already run its terminal operation'. Update the Quick ref row to 'Thrown when a stream object is used a second time'.",
+      "reviewedSha256": "47a352f72a6a70493139ed29ba6332805bc7bcaeb419aa45bbd1d5c7e3b279b8"
+    },
+    {
+      "id": "nf2-sme-sdb-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The page badges itself 'Checked against these live sources on 2026-12-02 ... and every program output on this page against a real JDK 25.0.5 run on the same day', but the recorded evidence does not support it: sources.json retrievedAt is 2026-11-06 and its reviewedSha256 (a32fb0e3...) is main's old page, not the current bytes (b72218ee...); topic.json freshness (checkedAt 2026-11-06) says behavior was checked on a local JDK 17 and 'not from a JDK 25 run', and names JLS and dev.java sources the page does not link. Evidence: authoring/evidence/collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/sources.json (checkedAt 2026-11-06T07:56:42Z); authoring/catalog/.../streams-over-data-loaded-from-the-database/topic.json freshness.unverifiedItems. My 2026-12-02T09:24Z fetch: the three Oracle pages hash as recorded; the PostgreSQL 18 page now hashes b58e1b51... (was 58a07470...), content of 7.2.2/7.2.3 unchanged in substance. Every output on the page matches my JDK 25.0.5 runs (jdk/starters/out.txt). AGENTS.md: 'Never badge an unverified claim as verified'.",
+      "evidence": [],
+      "recommendation": "Rerun check-links for this topic after the last content change so sources.json carries the real retrieval date and current reviewedSha256, record the JDK 25.0.5 run (E7 log) in topic.json freshness and drop the stale JDK 17 / JLS / dev.java lines; keep the page sentence only as the receipts support it (same fix as the module-1 reconciliation's provenance item).",
+      "reviewedSha256": "b72218eeec6c8698b782ac22b0ccae795e3b7fc1eac0655785bea9798f827092"
+    },
+    {
+      "id": "nf2-sme-sdb-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/artifact.md",
+        "line": 82
+      },
+      "claim": "The Markdown companion's Cheat sheet is broken: under '## Cheat sheet' it prints the three hint texts (which point to 'the table on the left', meaningless in Markdown), then the Quick reference table flattened into one paragraph ('Quick reference Close Cheat sheet ... Command or syntaxWhat it doesExample `rs.next()`Moves the `ResultSet` to its following row...'), with button text and caption run together. Evidence: artifact.md lines 82-90. The HTML cheat sheet is a three-column table (#pep-quickref [data-pep-cheat-sheet] table). The same flattening is in every lambdas-and-streams artifact.md (grep 'Quick reference Close').",
+      "evidence": [],
+      "recommendation": "Fix the Markdown export in the page-build so the cheat sheet renders as a Markdown table (Command or syntax | What it does | Example), drop the dialog's Close button text and the hidden caption, and put hints under their own heading (or omit them) with the 'on the left' pointers rewritten. Rebuild all module pages.",
+      "reviewedSha256": "60d72745c34c00a89c79f767bae573ddd35ee872ec1528c01da09b4b2179d439"
+    },
+    {
+      "id": "nf2-sme-sdb-04",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/video-artifact.md",
+        "line": 20
+      },
+      "claim": "The video caution says count may skip the intermediate steps entirely 'as the page shows', but the re-authored page no longer shows or mentions count skipping the pipeline. Evidence: grep of artifact.html finds no count-skip teaching; the claim itself is true per the Stream.count() API note, but the cross-reference is now false.",
+      "evidence": [],
+      "recommendation": "Drop 'as the page shows' (or say 'per the Stream.count() API note').",
+      "reviewedSha256": "4e6c1ae0202197a90c358ed239dc6f1b6cb9a012e5fb3ffd4ff8c9b9d7755a91"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database/critic-sme.json",
+    "items": []
+  }
+}

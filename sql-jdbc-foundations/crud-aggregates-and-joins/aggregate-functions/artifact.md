@@ -7,50 +7,24 @@
 
 ## Teaching
 
-### Guess what two counts return
-
-This is a guess before the counting rules. `COUNT` counts things and returns one number. The query below counts the courses twice: once with `*` inside COUNT, and once with the `instructor_id` column inside. Web Basics has no instructor yet.
-
-`courses` (other columns not shown)
-
-| course_id | title | instructor_id |
-| --- | --- | --- |
-| 101 | SQL Basics | 2 |
-| 102 | Java Foundations | 3 |
-| 103 | Data Modeling | 3 |
-| 104 | Web Basics | NULL |
-| 105 | Intro to Testing | 4 |
-
-### Activity checks
-
-In progress
-
-You made a guess, chose a confidence and read why each option is right or wrong.
-
-### Your task
-
-Guess: what do `all_courses` and `staffed_courses` show?
-
-1. Read the query and the table in the reading column.
-2. Under Prediction, choose one answer.
-3. Choose your confidence, then press Check my prediction.
-
-### Count all rows and known values
-
-An aggregate function reads many rows and returns one value. Used without anything else in the SELECT list, it turns the whole table into one summary row. `COUNT(*)` counts rows. `COUNT(column)` counts only the rows where that column is not NULL.
+An aggregate function reads many rows and returns one value. Used without anything else in the `SELECT` list, it turns the whole table into one summary row.
 
 ```
 SELECT COUNT(grade) AS graded
 FROM enrollments;
 ```
 
-Its result
+This returns one row with `graded` 6: `enrollments` has 9 rows, and 3 of them have no grade yet. `COUNT(column)`, `SUM`, `AVG`, `MIN` and `MAX` skip NULLs; `COUNT(*)` counts every row.
 
-| graded |
-| --- |
-| 6 |
+| Function | Returns, and what happens to NULLs | On `grade` |
+| --- | --- | --- |
+| `COUNT(*)` | How many rows there are; rows with NULLs count too | 9 |
+| `COUNT(grade)` | How many rows have a grade; NULLs are skipped | 6 |
+| `SUM(grade)` | The total of the known grades; NULL, not 0, if every grade is NULL | 417 |
+| `AVG(grade)` | The average of the known grades: 417 divided by 6, not 9 | 69.5000000000000000 |
+| `MIN(grade)`, `MAX(grade)` | The smallest and the largest known grade | 45 and 91 |
 
-There are 9 enrollment rows, so `COUNT(*)` on the same table returns 9; `COUNT(grade)` skips the 3 rows whose grade is still NULL. One SELECT list can hold several aggregates, separated by commas.
+One `SELECT` list can hold several aggregates, separated by commas, each named with `AS`.
 
 Starting rows of `students` (email not shown)
 
@@ -63,36 +37,7 @@ Starting rows of `students` (email not shown)
 | 5 | Eli | Bristol |
 | 6 | Femi | NULL |
 
-### On the job
-
-Decision: Return one summary number, or the detail rows behind it?
-
-Use it when: A dashboard tile or a data check needs one number from many rows, such as how many customers have no city on record.
-
-→ Choose something else when: Someone must look at the individual records, such as which customers have no city; return those rows with `WHERE city IS NULL`, as in the NULL topic, instead of a count.
-
-At work: A colleague may ask how many customer records are missing an email; two counts side by side in one query answer it.
-
-In interviews: You may be asked how `COUNT(*)` differs from `COUNT(column)`, or how aggregate functions treat NULL values; Activities 1 to 3 practise both.
-
-### Activity checks
-
-In progress
-
-- One row shows 6 for all students and 4 for students with a city recorded
-- The columns are named `student_count` and `known_city_count`
-
-### Your task
-
-Ticket: before a mailing, the team asks how many students there are and how many have a city recorded.
-
-1. In student-counts.sql, write one SELECT over `students` on the empty line under the comment.
-2. Return `student_count` for all students and `known_city_count` for students whose city is present.
-3. Press Run and compare Output with the activity checks.
-
-### Summarize course fees in one row
-
-`SUM` adds values, `AVG` averages them, and `MIN` and `MAX` find the smallest and largest. All four skip NULL values: a missing value is not treated as zero.
+Several aggregates in one `SELECT` list give one summary row, with one column for each aggregate.
 
 ```
 SELECT AVG(grade) AS average, MAX(grade) AS highest
@@ -105,7 +50,7 @@ Its result, from the 6 grades that are not NULL
 | --- | --- |
 | 69.5000000000000000 | 91 |
 
-SUM and MIN work the same way: the known grades add up to 417, and the lowest is 45. The average is 417 divided by 6, not by 9. PostgreSQL shows an average with many decimal places. If a column has no values that are not NULL, these four return NULL, while COUNT returns 0.
+PostgreSQL shows an average with many decimal places; `ROUND(AVG(grade), 2)` shows 69.50. A missing value is not a zero: if the NULL grades were replaced with 0, the average would drop, because 417 would be divided by 9.
 
 Starting rows of `courses` (other columns not shown)
 
@@ -117,128 +62,117 @@ Starting rows of `courses` (other columns not shown)
 | 104 | Web Basics | 80.00 |
 | 105 | Intro to Testing | 90.00 |
 
-### Activity checks
+`COUNT` returns a whole number, and in PostgreSQL a whole number divided by a whole number drops the fraction: `4 / 6` is 0. A decimal such as `100.0` in the calculation keeps it. A real PostgreSQL server also accepts a type cast for this, but this practice editor does not run casts, so use a decimal such as `100.0` instead. Here are three ways to turn the 4 known cities out of 6 students into a percentage:
 
-In progress
+| Expression | Returns | Why |
+| --- | --- | --- |
+| `100 * COUNT(city) / COUNT(*)` | 66 | `400 / 6` is whole-number division, so the fraction is dropped |
+| `COUNT(city) / COUNT(*) * 100` | 0 | `4 / 6` runs first and is already 0, so the multiply has nothing left |
+| `100.0 * COUNT(city) / COUNT(*)` | 66.6666666666666667 | The decimal `100.0` makes the division keep its fraction |
 
-- One row shows the total, average, lowest and highest of the four known fees, named `total_fee`, `average_fee`, `lowest_fee` and `highest_fee`
-- Each value is computed from the `fee` column of `courses`
+`ROUND(x, 1)` rounds a decimal to one place: the last expression wrapped in it gives 66.7.
 
-### Your task
+Starting rows of `enrollments`
 
-Ticket: the finance dashboard needs one row summarizing course fees: total, average, lowest and highest.
-
-1. In fee-summary.sql, write one SELECT over `courses` on the empty line under the comment.
-2. Name the four results `total_fee`, `average_fee`, `lowest_fee` and `highest_fee`.
-3. Press Run and compare Output with the activity checks.
-
-### Choose the count a question needs
-
-What you put inside COUNT decides what it counts: `*` counts rows, and a column counts the rows where that column is not NULL.
-
-COUNT returns a whole number, and dividing one whole number by another in PostgreSQL drops the fraction: `4 / 6` is 0. To get a percentage, bring a decimal number such as `100.0` into the calculation before the division: `100.0 * 4 / 6` is about 66.7.
-
-### Activity checks
-
-In progress
-
-You chose the expression that answers the question and read why the others do not.
-
-### Your task
-
-Which expression returns the percentage of students who have a city recorded?
-
-Same idea, new form: a table has three rows and every amount is NULL. Which result is correct?
-
-1. Under Choose the expression, pick one option.
-2. Choose your confidence, then press Check answer.
-3. If your first answer misses, a second question appears: answer it and press Check second try.
-
-## Model
-
-The query
-
-```
-SELECT COUNT(*) AS all_courses,
-       COUNT(instructor_id) AS staffed_courses
-FROM courses;
-```
+| student_id | course_id | grade |
+| --- | --- | --- |
+| 1 | 101 | 82 |
+| 1 | 102 | NULL |
+| 2 | 101 | 67 |
+| 2 | 103 | 74 |
+| 3 | 101 | NULL |
+| 3 | 102 | 58 |
+| 4 | 102 | 91 |
+| 4 | 103 | NULL |
+| 5 | 101 | 45 |
 
 ## Recap
 
-- COUNT(*) counts rows; COUNT(column) counts the rows where that column is not NULL.
-- SUM, AVG, MIN and MAX skip NULL values rather than treating them as zero.
-- Used on their own, aggregates turn all the rows they read into one summary row. For a percentage, put a decimal such as 100.0 before the division.
+- `COUNT(*)` counts every row; `COUNT(column)` counts only the rows where that column is not NULL.
+- `SUM`, `AVG`, `MIN` and `MAX` skip NULLs rather than treating them as zero, and several aggregates in one `SELECT` list give one summary row.
+- For a percentage, bring a decimal such as `100.0` into the calculation before the division, and `ROUND` the result for display.
 
-Next topic: GROUP BY and HAVING
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: The first value in your SELECT list.
+Where to act: The empty line under the first TODO, where your `SELECT` starts.
 
-Next step: You need two counts: one of every row, and one that skips students whose city is NULL. Decide which form of COUNT gives each.
+Next step: The first count must include the students with no city. In the table in the reading column, find the form of `COUNT` that counts NULLs too.
 
-Another hint Another hint, 2 of 2 for Activity 2
+Another hint Hint 2 of 2 for Activity 2
 
-Where to act: The second value in your SELECT list.
+Where to act: The empty line under the second TODO.
 
-Next step: Name each count with AS, using the two names from the task, in the order the task gives them.
-
-- Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
-- Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
-- ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `\copy`, transactions and CREATE TABLE are not available here.
-- Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
-- Run is deterministic and bounded: no network, no files and no real database.
-
-Where to act: The SELECT list of your query.
-
-Next step: The grade example uses two of the four functions; the task needs one function for each of its four results, and each reads fee from courses.
-
-Another hint Another hint, 2 of 2 for Activity 3
-
-Where to act: After each function in your SELECT list.
-
-Next step: Use AS after each function to give the four exact names from the task.
+Next step: After a comma, add a second count that skips the NULL cities, name it with `AS`, then end the statement with the table it reads.
 
 - Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
 - Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
 - ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `\copy`, transactions and CREATE TABLE are not available here.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
 - Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
 - Run is deterministic and bounded: no network, no files and no real database.
 
-|  |  |
-| --- | --- |
-| `COUNT(*)` | all rows |
-| `COUNT(column)` | rows where column is not NULL |
-| `SUM(column), AVG(column)` | total and average of known values |
-| `MIN(column), MAX(column)` | smallest and largest known values |
+Where to act: The empty line under the first TODO, where your `SELECT` starts.
+
+Next step: The grade example uses two functions; this task needs one function for each of its four results, each reading `fee`. Leave the NULL fee as it is: the functions already skip it.
+
+Another hint Hint 2 of 2 for Activity 3
+
+Where to act: The empty line under the second TODO.
+
+Next step: After a comma, add the lowest and the highest fee, each named with `AS` as the checklist names it, then end the statement with the table it reads.
+
+- Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
+- Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
+- Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Where to act: The empty line under the first TODO, where your `SELECT` starts.
+
+Next step: Count the enrollment rows as you counted students in Activity 2, then count the grades as you counted known cities. Keep every row: the second count already skips the missing grades.
+
+Another hint Hint 2 of 2 for Activity 4
+
+Where to act: The empty line under the second TODO.
+
+Next step: For `graded_pct`, divide the graded count by the row count. Check the table in the reading column for where the decimal goes so the fraction survives the division.
+
+- Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
+- Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
+- Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Quick reference Close Cheat sheet Aggregate function syntax from this topic, with generic examples Command or syntaxWhat it doesExample `COUNT(*)`Counts every row, NULLs included`SELECT COUNT(*) FROM orders;` `COUNT(`column`)`Counts the rows where the column is not NULL`SELECT COUNT(phone) FROM customers;` `SUM`, `AVG`Total and average of the values that are not NULL; NULL when there are none`SELECT SUM(price), AVG(price) FROM items;` `MIN`, `MAX`Smallest and largest value that is not NULL`SELECT MIN(price), MAX(price) FROM items;` aggregate `AS` nameNames the result column`SELECT COUNT(*) AS item_count FROM items;` Whole-number divisionDrops the fraction; a decimal on either side keeps it`7 / 2` is 3; `7.0 / 2` is 3.5000000000000000 `ROUND(`x`,`n`)`Rounds a decimal to n places`ROUND(7.0 / 3, 2)` is 2.33
 
 ## Sources
 
-Checked against current official PostgreSQL documentation on 2026-11-25. The practice editor runs only the subset listed under it. Anything else is marked as not available in this practice editor, and so is a statement it cannot read: a typo or a missing comma there is a mistake to fix.
+Checked against current official PostgreSQL documentation on 2026-12-02. The practice editor runs only the subset listed under it.
 
-- Aggregate Functions
-- Aggregate Expressions
-- Aggregate tutorial
-- Mathematical operators
-- NULLIF
+- PostgreSQL: Aggregate Functions
+- PostgreSQL: Value Expressions (aggregate expressions)
+- PostgreSQL: Aggregate Functions tutorial
+- PostgreSQL: Mathematical Functions and Operators
+- PostgreSQL: Conditional Expressions
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): courses has 5 rows and Web Basics has a NULL instructor_id. What do COUNT(*) AS all_courses and COUNT(instructor_id) AS staffed_courses show? Options: 5 courses, 5 staffed; 5 courses, 4 staffed; 4 courses, 4 staffed; 4 courses, 5 staffed. Answer: 5 courses, 4 staffed, because COUNT(*) counts rows and COUNT(column) skips NULL values.
+Question: the courses table has 5 rows, and one course, Web Basics, has a NULL instructor_id. What does SELECT COUNT(*) AS all_courses, COUNT(instructor_id) AS staffed_courses FROM courses; return? Options: all_courses 5, staffed_courses 5; all_courses 4, staffed_courses 4; all_courses 5, staffed_courses 4; all_courses 4, staffed_courses 5. Answer: all_courses 5, staffed_courses 4. COUNT(*) counts every row; COUNT(instructor_id) counts only the rows whose instructor_id is not NULL.
 
 ### explore
 
-Typed COUNT activity. student-counts.sql starts with a comment line. Write one SELECT over students that returns student_count, counting all rows, and known_city_count, counting rows whose city is not NULL. A correct run shows one row: 6 and 4.
+Typed COUNT activity. student-counts.sql starts with two TODO comments. Write one SELECT over students that returns student_count, counting every student, and known_city_count, counting only the students whose city is not NULL. A correct run shows one row: 6 and 4.
 
 ### explore
 
-Typed aggregate activity. fee-summary.sql starts with a comment line. Write one SELECT over courses that returns total_fee, average_fee, lowest_fee and highest_fee using SUM, AVG, MIN and MAX of fee. A correct run shows one row computed from the four known fees.
+Typed aggregate activity. fee-summary.sql starts with two TODO comments. Write one SELECT over courses that returns total_fee and average_fee, the total and average of the known fees, and lowest_fee and highest_fee, the lowest and highest known fee. A correct run shows one row computed from the four known fees; the course with no fee is skipped.
 
-### mcq
+### explore
 
-Apply question: Which expression returns the percentage of students who have a city recorded? Options: 100.0 * COUNT(*) / COUNT(*) (always 100 when rows exist; it never looks at city); 100.0 * COUNT(city) / COUNT(*) (the answer: known cities over all students, about 66.7); COUNT(city) / COUNT(*) * 100 (4 / 6 drops the fraction to 0 before the multiply, so the result is 0); 100.0 * COUNT(*) / COUNT(city) (the ratio is upside down, about 150). Retry: a table has three rows and every amount is NULL; COUNT(*) is 3 and SUM(amount) is NULL.
+Typed final activity. grade-coverage.sql starts with two TODO comments. enrollments has 9 rows, and 3 of them have a NULL grade. Write one SELECT over enrollments that returns enrollment_count, counting every row, graded_count, counting the rows with a grade, and graded_pct, the graded share as a percentage that keeps its decimals. A correct run shows one row: 9, 6 and about 66.7.

@@ -8,89 +8,113 @@
 
 ## Teaching
 
-A method needs a rule that receives a name and answers true or false. Predict which standard functional interface fits.
+These four from `java.util.function` cover most behaviour you pass around, so you rarely write your own.
 
-A lambda supplies the body of a functional interface's one abstract method. `Predicate<T>` tests a T; `Function<T, R>` turns a T into an R; `Consumer<T>` uses a T and returns nothing; `Supplier<T>` produces a T. Default methods combine lambdas: `p.and(q)` needs both tests, `p.negate()` reverses one, and `f.andThen(g)` applies g to f's result.
+| Interface | Takes, returns | Example |
+| --- | --- | --- |
+| `Predicate<T>` | A `T`, returns `boolean`: `test` | `s -> s.isEmpty()` |
+| `Function<T, R>` | A `T`, returns an `R`: `apply` | `s -> s.length()` |
+| `Consumer<T>` | A `T`, returns nothing: `accept` | `s -> System.out.println(s)` |
+| `Supplier<T>` | Nothing, returns a `T`: `get` | `() -> "n/a"` |
 
-An interface is functional when it has exactly one abstract method. Default and static methods do not count, nor does an abstract method matching a public `Object` method such as `equals(Object)`. The optional `@FunctionalInterface` annotation makes the compiler report an error when the rule fails.
+A lambda is its parameters, `->`, then a body: one expression, or a block in braces. The declared type says which method it implements, and you call it through that method: `rule.test("x")`.
 
-A lambda may use an outside local variable only if it is final or effectively final: never reassigned. A changing variable would make the lambda's view unpredictable, especially if it runs later or on another thread, so the compiler rejects it. Set the value once, before the lambda.
+Building a new rule from existing ones keeps each rule in one place, so a fix to one reaches every rule built from it.
+
+| Call | Gives |
+| --- | --- |
+| `p.and(q)` | True when both tests are true |
+| `p.or(q)` | True when either test is true |
+| `p.negate()` | The opposite of `p`; `Predicate.not(p)` does the same |
+| `f.andThen(g)` | Applies `f`, then `g` to its result |
+
+A rule built from two others, and a function chained to another:
+
+```
+Predicate<String> isDraft =
+    s -> s.startsWith("d-");
+Predicate<String> isSigned =
+    s -> s.endsWith("-ok");
+Predicate<String> needsReview =
+    isDraft.or(isSigned.negate());
+
+Function<String, String> upper =
+    s -> s.toUpperCase();
+Function<String, String> shout =
+    upper.andThen(s -> s + "!");
+```
+
+Before you write your own, know the rule a lambda's target type must meet.
+
+An interface is functional when it has exactly one abstract method. These do not count toward that one:
+
+| Method | Why it does not count |
+| --- | --- |
+| A `default` method | It has a body |
+| A `static` method | It has a body |
+| An abstract method that matches a public `Object` method, such as `equals(Object)` | Every class already has it from `Object` |
+
+The `@FunctionalInterface` annotation is optional. When it is present, the compiler reports an error if the interface does not have exactly one abstract method.
+
+Lambdas often cause this compile error, and it points at the lambda while the cause is elsewhere.
+
+A lambda may use a local variable from the method around it only if that variable is `final` or effectively final: assigned once and never changed. A lambda may run later, so a changing variable would give it no single value; the compiler rejects it:
+
+```
+error: local variables referenced from a lambda
+expression must be final or effectively final
+```
+
+Two fixes work: set the variable once and delete the later change, or copy the value into a new local that never changes and capture the copy. Fields are not limited this way, only locals.
 
 ## Recap
 
-- Lambdas target one-abstract-method interfaces; @FunctionalInterface checks that.
-- and, negate and andThen combine lambdas.
-- Captured locals must be effectively final.
+- Pick the interface by shape: `Predicate` tests, `Function` turns a value into another, `Consumer` uses one, `Supplier` makes one.
+- Combine rules with `and`, `or` and `negate`, and functions with `andThen`, instead of rewriting them.
+- Tell whether an interface is functional by counting its abstract methods, leaving out default, static and public `Object` methods.
+- Fix "must be final or effectively final" by setting the captured local once, or by capturing a copy that never changes.
 
 ## Cheat sheet
 
-A workshop wall has labeled sockets: one tests a part, one reshapes it, one uses it up and one hands out a fresh part. Any plug fits a socket when its prongs match the label, and two plugs can be chained into one longer route without changing either socket.
+The Example column of the table in the reading, one row per lambda. Keep each declared type and name; change only what comes after `->`. A `String` compares with `equals`, and `trim` removes outer spaces.
 
-Each socket label is a functional interface, and each plug is a lambda shaped to fit it.
+The table in the reading, and the `needsReview` example under it. `allowed` needs one rule as it is and the other reversed, joined so both must hold. For `cleanLength`, call one method on `clean` and pass it a function from a `String` to its length.
 
-Where to act: under each numbered comment in the editor; keep the given names unchanged.
+Each listing, one method at a time. Cross out every method the table in the reading says does not count, then count what is left in each.
 
-Next step: write isBlocked and clean as lambdas first, then build allowed and cleanLength from them instead of rewriting their tests.
+Problems names the lambda's line, but the cause is the later line that changes `limit`. Give `over` a variable that is set once to `10`, then loop over `totals` and print each one `over` accepts.
 
-Another hint Another hint, 2 of 2 for Activity 2
-
-Where to act: in the allowed and cleanLength lines.
-
-Next step: negate the rule that must be reversed, then join the two predicates with and. Pass andThen a function from a String to its length.
-
-Where to act: in each interface listing above its choices.
-
-Next step: count only abstract methods: no body, not default, not static.
-
-Another hint Another hint, 2 of 2 for Activity 3
-
-Where to act: in the Area listing.
-
-Next step: skip an abstract method that matches a public Object method, such as equals(Object). Exactly one left compiles.
-
-Where to act: in Problems, then on the editor line it names.
-
-Next step: the error points at the lambda, but the cause is the later line that changes limit.
-
-Another hint Another hint, 2 of 2 for Activity 4
-
-Where to act: on the line that declares limit.
-
-Next step: initialize limit with the value the predicate needs and delete the later assignment.
+Quick reference Close Cheat sheet Lambda and functional-interface syntax from this topic, with generic examples Command or syntaxWhat it doesExample `(params) -> expr`A lambda; one inferred-type parameter needs no parentheses`s -> s.isEmpty()` `Predicate<T>`, `test`Takes a `T`, returns `boolean``p.test("x")` `Function<T, R>`, `apply`Takes a `T`, returns an `R``f.apply("x")` `Consumer<T>`, `accept`Takes a `T`, returns nothing`c.accept("x")` `Supplier<T>`, `get`Takes nothing, returns a `T``s.get()` `p.and(q)`, `or`, `negate()`Combine or reverse predicates`p.or(q)` `f.andThen(g)`Apply `f`, then `g``trim.andThen(upper)` `@FunctionalInterface`Compiler checks there is exactly one abstract methodAbove `interface Rule` Effectively finalA local assigned once and never changed; only final or effectively final locals can be captured`int max = 3;` The practice compiler on this page reads small programs with collections, lambdas and streams. Real `javac` checks much more.
 
 ## Sources
 
-Official sources checked live on 2026-11-06 for Java SE 25.
+Checked against these live sources for Java SE 25 on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.
 
-- FunctionalInterface annotation
-- java.util.function package
-- Predicate (and, negate)
-- Function (andThen)
-- JLS 15.27 lambda expressions
-- JLS 4.12.4 effectively final variables
+- FunctionalInterface, Java SE 25 API
+- java.util.function package, Java SE 25 API
+- Predicate (and, negate, not), Java SE 25 API
+- Function (andThen), Java SE 25 API
+- Java Language Specification, Java SE 25: 15.27 Lambda Expressions
+- Java Language Specification, Java SE 25: 4.12.4 final Variables (effectively final)
 
 ## Static interaction alternatives
 
 ### predict
 
-Choose one interface for a rule that receives a name and answers true or false, then read the explanation printed under every option.
+Question: which argument makes names.removeIf(...) remove the blank names? Options: name.isBlank(); name -> name.isBlank(); boolean test(String name) { return name.isBlank(); }; isBlank. Answer: the lambda name -> name.isBlank(), which removeIf calls for each element. name.isBlank() calls the method at once on a variable that does not exist; a method declaration cannot be an argument; Java reads a bare isBlank as a variable name, and there is no such variable (the method reference String::isBlank names the method).
 
 ### terminal
 
-Starter: a hasText lambda and an empty audit list. Write isBlocked (a Predicate lambda, true for "root"), clean (a Function lambda that trims), allowed (hasText and not isBlocked, using and and negate), cleanLength (clean, then length, using andThen), log (a Consumer that adds to audit) and guest (a Supplier of "guest"). Check each against the success list.
-
-### mcq
-
-Pair: two abstract methods. Compiles or compile error?
-
-### mcq
-
-Area: abstract area, an abstract equals(Object) and a default isEmpty. Compiles or compile error?
+Practice editor. Starter, Rules.java: inside main, a seen list, then four declarations with placeholder lambdas, each under a TODO: Predicate<String> isBlocked = name -> false (true only for root); Function<String, String> clean = name -> name (remove outer spaces); Consumer<String> remember = name -> { } (add the name to seen); Supplier<String> guest = () -> "" (supply guest). After remember.accept("ana"), three print lines show isBlocked on root and ana, clean on "  ana ", and seen with guest. Worked result: name -> name.equals("root"), name -> name.trim(), name -> seen.add(name), () -> "guest", which prints true false, [ana], then [ana] guest.
 
 ### terminal
 
-Starter: limit is 5, the predicate over captures limit, then limit is set to 10, which Java rejects. Rewrite it so the threshold is 10, over.test(11) is true and over.test(10) is false.
+Practice editor. Starter, Access.java: hasText, isBlocked and clean are given; allowed = name -> true and cleanLength = name -> 0 are placeholders under TODOs asking to build allowed (has text and is not blocked) only from hasText and isBlocked with Predicate's and, negate, or or Predicate.not, with no new lambda, and to chain clean with a function giving the length. Worked result: allowed = hasText.and(isBlocked.negate()) and cleanLength = clean.andThen(String::length), which print true false false and 3.
 
 ### mcq
 
-Choose why Java rejects the starter, record confidence, then compare the explanation printed under every option.
+Question: three interfaces carry @FunctionalInterface; which compiles? Options: Fee with abstract fee(int days) and its overload fee(int days, int rate); Score with abstract of(String s) and toString(); Same with only equals(Object o). Answer: Score. toString() matches a public Object method, so of(String) is its one abstract method. Fee's overload is a second abstract method, and Same's equals(Object) does not count, leaving none, so the annotation makes both compile errors.
+
+### terminal
+
+Practice editor. Starter, Over.java: totals = List.of(4, 12, 10, 30); int limit = 5; Predicate<Integer> over = n -> n > limit; then limit = 10;, which does not compile: a lambda may capture only an effectively final local. A TODO asks to set limit once to 10, another to print each total over the limit. Worked result: int limit = 10; with the later assignment removed, then for (int t : totals) if (over.test(t)) System.out.println(t); which prints 12 and 30.

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 2 recheck of localhost-and-ports",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+  "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+  "artifactHashes": {
+    "artifact.html": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+    "artifact.gift": "335e7726d579db8ad16c87856959fa351682c8da07c14192339d8fb568c3f1ea",
+    "video-artifact.md": "30566be252b4daff671b8a55f79487608686f3918cd7452d72dbe14e4f285c85"
+  },
+  "findings": [
+    {
+      "id": "C2S-LP-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#quickref [data-pep-sources] ul"
+      },
+      "claim": "Sources honesty (contract: every claim checked against a cited source). Loop 2 added the claims \"curl 7.86 and later\" and \"older versions end the line with Connection refused\" to activity 3. sources.json records the curl-7_86_0 and curl-7_81_0 connect.c sources, but the page's Sources list links only curl-8_9_0 lib/strerror.c, and the notConfirmed sentence does not cover the version boundary. A reader of the page cannot see what backs the 7.86 claim.",
+      "evidence": [
+        {
+          "url": "https://github.com/curl/curl/blob/curl-7_86_0/lib/connect.c",
+          "section": "lines 1064-1068, failf ... curl_easy_strerror(result)",
+          "retrievedAt": "2026-12-02T09:04:22Z"
+        },
+        {
+          "url": "https://github.com/curl/curl/blob/curl-7_85_0/lib/connect.c",
+          "section": "lines 1072-1080, failf ... Curl_strerror(error, ...)",
+          "retrievedAt": "2026-12-02T09:04:22Z"
+        }
+      ],
+      "recommendation": "Add one item to the Sources list (and the matching artifact.md/PDF list if it has one): <li><a href=\"https://github.com/curl/curl/blob/curl-7_86_0/lib/connect.c\" rel=\"noopener\">curl source: the connect failure line from 7.86</a></li>.",
+      "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/localhost-and-ports/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-LP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+        "note": "Activity 3 keeps the 8.9 change (Could not connect to server); recap and cheat sheet say \"Couldn't (or Could not) connect to server\". Re-fetched strerror.c: curl-8_8_0 \"Couldn't connect to server\", curl-8_9_0 \"Could not connect to server\"."
+      },
+      {
+        "findingId": "C2S-LP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+        "note": "Rerun: ss -tulpn, ss -tulnp | grep LISTEN, -b localhost, -d help, out-of-range port, ls -la and curl ftp:// all report not available with a next step; none ends with \"Command run.\"."
+      },
+      {
+        "findingId": "C2S-LP-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+        "note": "The system-ports clause under the ss example is unchanged and still present in artifact.md and the PDF."
+      },
+      {
+        "findingId": "C2S-LP-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "df1160166444d6a86ad05f42f434dfd189c2223fa00d611ab0ff6327c86127d6",
+        "note": "Activity 3 (line 553), artifact.md line 29 and the regenerated artifact.pdf (pdftotext) now read \"curl 7.86 and later report it as Failed to connect ... Couldn't connect to server (Could not connect to server from curl 8.9); older versions end the line with Connection refused.\" Confirmed against curl's source, fetched from raw.githubusercontent.com at 2026-12-02T09:04:22Z: curl-7_85_0 lib/connect.c lines 1072-1080 end the \"Failed to connect to %s port %u after ... ms: %s\" line with Curl_strerror(error, ...), the OS text (Connection refused on Linux); curl-7_86_0 lib/connect.c lines 1064-1068 and curl-7_88_1 lines 710-714 end it with curl_easy_strerror(result), and result there is CURLE_COULDNT_CONNECT, which strerror.c maps to \"Couldn't connect to server\" at 7.85.0, 7.86.0, 7.88.1 and 8.8.0, and to \"Could not connect to server\" at 8.9.0. So the 7.86 boundary and the 8.9 change are both correct. curl 8.5.0 in WSL prints curl: (7) Failed to connect to localhost port 8100 after 0 ms: Couldn't connect to server, identical to the practice terminal. sources.json now says 7.86 to 8.8 and adds curl-7_86_0 lib/connect.c. The visible Sources list does not link that source: see C2S-LP-05."
+      }
+    ]
+  }
+}

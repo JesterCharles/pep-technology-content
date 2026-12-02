@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of commits-diffs-and-gitignore",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+  "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+  "artifactHashes": {
+    "artifact.html": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+    "artifact.gift": "9dd470cbfd76bde35aa6a1b75ab63d7dae3297b002d7017d1073c820520e0c80",
+    "video-artifact.md": "944a6f447ad92655b97a64d960113f8f250f59bda6e457bf91abdc5be7266b56"
+  },
+  "findings": [
+    {
+      "id": "C2S-CD-10",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-2; TOPIC.check step 2 (commit and status branches)"
+      },
+      "claim": "E1 untrue statements on the route the C2E-CD-03 fix added. In activity 2, the new commit reply and the existing status reply are fixed text. (1) `git add price.js` then `git commit -m \"Fix\"` (case n2-b) commits only `price.js`, but the reply says \"That committed the changes, so there is nothing left to look at\", although `scratch.txt` is still changed. (2) The next `git status` reply says \"git status lists price.js and scratch.txt as changed in the working copy, not staged yet\", while the terminal lists only `scratch.txt`. (3) After `git commit -am \"Save\"` (case n2-c), `git status` prints \"nothing to commit, working tree clean\", yet the reply still says both files are listed as changed, and the status item ticks. Real Git 2.56 output matches the simulator on every line; only the feedback is false.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "DESCRIPTION: paths that differ between the working tree and the index are shown; a clean tree reports nothing to commit",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "DESCRIPTION: records the contents of the index; -a stages modified tracked files first",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "Build both replies from state. Commit reply: if any tracked file still differs from HEAD, say \"That committed \"+the committed files+\", and \"+the rest+\" is still changed. Press Restart activity to get the changes back, then look without committing.\" Otherwise keep the current text. Status reply: list the files that `R.status()` reports. When nothing is changed, say \"Nothing is changed now, because the changes were committed. Press Restart activity.\" and do not tick status.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2S-CD-11",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-5; TOPIC.check step 5 (commit success branch and plain git diff branch)"
+      },
+      "claim": "E1 untrue success message, and the task's own condition is not checked. In activity 5, `git restore config.js` copies the staged reviewed version over the working copy, so the newer `retries = 3` edit is discarded (Git 2.56 behaves the same). The learner then adds `*.log`, stages `.gitignore` and commits, and the page says \"Shipped: the reviewed config.js and the log rule are committed, and your newer edit is still in the working copy for later. All done.\" The newer edit is gone, against the task (\"leaving your newer edit for its own review\"). A following `git diff` prints nothing, and the reply says \"your newer edit is staged too\", which is also false: it was discarded (case n5-c).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-restore",
+          "section": "DESCRIPTION: restore specified paths in the working tree with some contents from a restore source; by default the working tree is restored from the index",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "Before the ship reply, require `R.work['config.js']==='timeout = 30\\nretries = 3\\n'`. If the newer edit is gone, say: \"The reviewed config.js and the log rule are committed, but git restore threw away your newer edit, retries = 3. Press Restart activity, and leave the working copy alone.\" Do not complete the activity. In the plain `git diff` branch, when the working copy equals the index and lacks `retries = 3`, say the newer edit was discarded rather than staged. Also reply to `git restore config.js` itself: it discards the newer edit.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2S-CD-12",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM G.commit pathspec branch (kit); #activity-4 commit -am route"
+      },
+      "claim": "Contract §5 fidelity and E1, introduced by the C2S-CD-06 kit fix. With `-a`, an unquoted message makes Git 2.56 print one line, `fatal: paths 'env ...' with -a does not make sense`. The simulator prints per-word pathspec errors instead (case p4-a: `echo \".env\" >> .gitignore`, then `git commit -am Ignore env file`). The suggested fix, `git commit -m \"Ignore env file\"`, also drops `-a`. Followed as given, it commits nothing, because `.gitignore` is not staged. `git commit -am` is an accepted route in activity 4 (cd4-f).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "OPTIONS: -a / --all automatically stages modified and deleted tracked files; paths given with -a are rejected",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "In kit G.commit, when `-a`/`--all` is present and extra words follow, print `fatal: paths '<first word> ...' with -a does not make sense`, as Git 2.56 does, and keep the options in the advice: rebuild the suggestion from the learner's own flags, for example `git commit -am \"Ignore env file\"`.",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2S-CD-13",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-5; TOPIC.check step 5 commit branch (/\\*\\.log/ text test)"
+      },
+      "claim": "E7 false reason. Activity 5 checks the rule two ways. The write branch tests the rule's effect (`R.ignored`), and the commit branch tests the text `*.log`. `echo \"*log\" >> .gitignore` ignores both logs in Git 2.56 (status matches), and the write reply says \"One pattern now covers every .log file\". The commit reply then says \"The reviewed config.js is committed, but the log rule is not in the same commit\", which is false: the rule is in that commit (case n5-e). The form is uncommon, so this is medium.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "PATTERN FORMAT: An asterisk \"*\" matches anything except a slash",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "In the commit branch, test the committed `.gitignore` by effect, not text. Build a temporary matcher from `T['.gitignore']` and require it to ignore `server.log`, `debug.log` and an unseen name such as `next.log`. Or keep the text test and make the fallback true: \"The commit's rule does not cover every .log file.\"",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    },
+    {
+      "id": "C2S-CD-14",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM topic() T.run failed-command fallback; #activity-4, #activity-5"
+      },
+      "claim": "E1: the new shared fallback can point the wrong way. After the rule is in place, `git add .env` (case n4-g) or `git add server.log` (case n5-i) makes Git print \"The following paths are ignored… hint: Use -f if you really want to add them.\" The page then says \"Git refused that command, so nothing changed. Read the error above, fix the command and run it again.\" Taken together, they steer the learner towards `git add -f`, which stages the secret or the log. The page catches a staged `.env` afterwards, but the next step it gave was wrong.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-add",
+          "section": "DESCRIPTION: ignored files are not added unless -f is given",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "In steps 4 and 5, before the fallback, reply to an ignored-path refusal: \"Git will not stage \"+file+\" because your rule ignores it, which is what you want. Stage and commit .gitignore instead.\"",
+      "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CD-01",
+        "status": "open",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "The accepted fix is in, and the add path now tells the truth. After `git add config.js`, `git diff --staged` says the staging area now holds `retries = 3`, and plain `git diff` (empty) says nothing is unstaged (cases y5-a, y5-b, n5-a; real Git 2.56 output matches). But the `--staged` else-branch still states \"The staging area holds the reviewed change, timeout = 30.\" without checking the index. After `git restore --staged config.js` (cases n5-b and p5-a), `git diff --staged` prints nothing and the reviewed change is no longer staged, yet the feedback says it is. The plain `git diff` reply then says \"Your working copy also has a newer line, retries = 3, which is not staged\", although the reviewed `timeout = 30` is now unstaged as well. After the ship commit (n5-h), `git diff --staged` is empty but the same 'holds the reviewed change' line appears. Fix: return the 'holds the reviewed change' line only when `R.index['config.js']==='timeout = 30\\n'`. When the index equals HEAD, say \"Nothing in config.js is staged now: the reviewed version went back to the working copy. Press Restart activity to get it staged again.\" When nothing at all is staged after the ship commit, say the commit holds it. The `git restore --staged config.js` step itself gets \"Command run.\" and should get the same message."
+      },
+      {
+        "findingId": "C2S-CD-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Staged `.env` plus rule: the write reply is true (\"The rule matches .env, but .env is already staged…\"). `git status` and `git status -s` say it is still listed as a new file to be committed, and `git restore --staged .env` then the commit completes (cases n4-a, n4-b, n4-c, cd4-g, cd4-h). Status output matches Git 2.56. `git rm --cached .env` and `git reset .env` are reported honestly as not available here."
+      },
+      {
+        "findingId": "C2S-CD-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "`**/*.log` now ignores both logs. `git status` and `git status -s` match Git 2.56, and the activity completes (n5-d, cd5-c). `**/.env` (n4-h), `.env*` (n4-k) and `logs/**` with `*.log` (n5-k) also pass. The kit `gpat` helper is in the page."
+      },
+      {
+        "findingId": "C2S-CD-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "`git status`, `git status -s` and `git status --short` with only `price.js` staged tick the check (n3-a, n3-b, n3-c, n3-e). `git add .` then `git status` does not tick it (n3-f). A commit with no check ticks stage and commit and says to press Restart activity and use `git diff --staged` (n3-d, n3-j, cd3-e). That is true and gives a next step."
+      },
+      {
+        "findingId": "C2S-CD-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "After `server.log` only, the reply says \"debug.log still shows as untracked\", which is true (`git status -s` lists only `?? debug.log`). With both by name, the write reply and the commit reply say the logs are ignored by name and one `*` pattern would also cover the next log (cd5-f, n5-f)."
+      },
+      {
+        "findingId": "C2S-CD-06",
+        "status": "open",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Fixed for words that name no file: `git commit -m Fix total` and `-m Fix the total price` print one `error: pathspec '<word>' did not match any file(s) known to git` line per word, exactly as Git 2.56 does, with correct quoting advice (n3-g, n3-h, n5-j). Not fixed when a word names an untracked file. The new `unk` test treats any word in the working copy as a known file, but Git matches only tracked files. In activity 4, the natural slip `git commit -m Ignore .env` (case n4-j, after `.gitignore` is staged) still prints \"git commit with file names is not available in this practice terminal.\" and \"Stage the file with git add first…\", the wrong diagnosis the finding reported. Git 2.56 prints `error: pathspec '.env' did not match any file(s) known to git`. Fix in kit G.commit: a word is known only if it is in `R.index` or in the HEAD tree, so drop the `R.work` test."
+      },
+      {
+        "findingId": "C2S-CD-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "The note now lists `ls`, `cat`, `echo`, `pwd` and `cd`, the same as the unknown-command message."
+      },
+      {
+        "findingId": "C2S-CD-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "Git reference: git-log is in the Sources list and sources.json. Checked live: --oneline is shorthand for --pretty=oneline --abbrev-commit, and the default order is reverse chronological. The teaching now says \"`*` matches any characters in a name\", which agrees with gitignore(5): \"An asterisk matches anything except a slash\". The new definition, that a file is tracked once staged or committed, agrees with git-ls-files (\"--cached: all tracked files\", the files in the index) and gitignore NOTES."
+      },
+      {
+        "findingId": "C2S-CD-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "4399d3651e191859502c85adbb19d53054fc9717ebd9d2a0ac965343fcfecee3",
+        "note": "`git add price` and `git add` (no path) now get \"Git refused that command…\", and `git diff HEAD` and `git diff --stat` get \"That form is not available…\" (n2-d, n3-j). The `git diff HEAD` line now reads \"git diff with a commit is not available\". Writing to `gitignore` without the dot gets the leading-dot reply in activities 4 and 5 (n4-f, n5-g). A side effect of the shared fallback is reported as C2S-CD-14."
+      }
+    ]
+  }
+}

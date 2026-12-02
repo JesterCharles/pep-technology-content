@@ -8,126 +8,127 @@
 
 ## Teaching
 
-### Warm up: recall first
+Git looks for the project's `.git` folder in the folder your shell is in, then in each folder above it. Anywhere else, commands that work on the project, such as `git status`, stop with an error. The path you give `cd` can start from three places.
 
-This topic is review: nothing new. You practise one change from the shell to GitHub; the recap lists the module's other ideas for reference. Recall before you look anything up.
+| Path | Starts from | Works from |
+| --- | --- | --- |
+| `/home/ana/notes` | The top folder, `/` | Any folder |
+| `~/notes` | Your home folder, `/home/ana` | Any folder |
+| `../notes` | The folder you are in; `..` is the one above | Any folder directly inside `/home/ana`, such as `projects` |
 
-### One change, start to finish
+Leaving a repository for the notes folder:
 
-The steps: A typical change: go to the repository folder, branch, stage, commit, push. Then you would open a pull request.
+```
+$ pwd
+/home/ana/projects/shop
+$ cd ~/notes
+$ git status
+fatal: not a git repository (or any of the parent directories): .git
+```
 
-Reminders:
+`git status` shows where each change lives: in the working copy, in the staging area, or already in a commit. Each command below moves a change one place on.
 
-- Git commands work only inside a folder that contains `.git`; `ls -a` shows it.
-- `git switch -c name` carries your uncommitted changes onto the new branch.
-- The first push of a new branch needs `-u origin name` to create it on GitHub and link it.
+| Command | What it moves, and where |
+| --- | --- |
+| `git add` file | The working copy's version into the staging area |
+| `git restore --staged` file | Out of the staging area; your edit stays in the working copy |
+| `git commit -m "`message`"` | The staging area into a new commit on the branch you are on |
+| `git switch -c` branch | Moves you onto a new branch; uncommitted changes come along |
+| `git push -u origin` branch | Your branch's commits to GitHub; `-u` links the branches, so later a plain `git push` is enough |
 
-### Apply it: shell meets Git
+Unstaging a log file, then committing the rest:
 
-Review check: where you are in the shell decides which repository Git sees.
+```
+$ git restore --staged build.log
+$ git commit -m "Sort the menu"
+[sort-menu 3c4d5e6] Sort the menu
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+```
+
+Lee shipped a typo fix in the `docs` project this way (Git's progress lines left out):
+
+```
+$ cd ~/projects/docs
+$ git switch -c fix-typo
+Switched to a new branch 'fix-typo'
+$ git add faq.md
+$ git commit -m "Fix typo in FAQ"
+[fix-typo 4d5e6f7] Fix typo in FAQ
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -u origin fix-typo
+To github.com:ana-team/docs.git
+ * [new branch]      fix-typo -> fix-typo
+branch 'fix-typo' set up to track 'origin/fix-typo'.
+```
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+Ana's laptop and the `shop` repository (simulated)
 
-Shell location: /home/ana/projects/shop
+Shell is in `/home/ana/projects/shop`
 
-### Working copy shop
+On branch `main`
 
-- clean
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `shipping.js` | same as commit | same as commit |
+| `shop.css` | same as commit | same as commit |
+| `tax.js` | same as commit | same as commit |
 
-### Staging area next commit
+Commits, newest first
 
-- receipt.js staged
+1. `3573782` HEAD -> main, origin/main Add shipping and tax
 
-### Commits HEAD on main
+Remote `origin`
 
-- C7 Add receipt (main)
-
-### GitHub branches
-
-- main C7
-
-Practice repository Simulation: no real Git runs
-
-Shell location: /home/ana
-
-### Working copy shop
-
-- receipt.js modified
-
-### Staging area next commit
-
-- nothing staged
-
-### Commits HEAD on main
-
-- C7 Add receipt (main)
-
-### GitHub branches
-
-- main C7
-
-New situation: git status in /home/ana Simulation: no real Git runs
-
-Shell location: /home/ana
-
-### Working copy shop
-
-- receipt.js modified
-
-### Staging area next commit
-
-- nothing staged
-
-### Commits HEAD on main
-
-- C7 Add receipt (main)
-
-### GitHub branches
-
-- main C7
+1. `main` at `3573782` Add shipping and tax
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- Changes move working copy → staging (`git add`) → commit; `.gitignore` keeps secrets out.
-- Branches are movable names; commit moves the one HEAD is on. Stash sets work aside.
-- Revert what is pushed; reset only local commits. Fetch looks, pull merges, push shares.
-- Resolve conflicts by editing out markers; merge shared work; land changes through reviewed pull requests.
+- Git works only inside a repository's folder: check where you are with `pwd` and move with `cd`.
+- A change moves from the working copy to the staging area with `git add` and into a commit with `git commit`; `git restore --staged` takes it back out of the staging area.
+- `git switch -c` starts a branch and brings your uncommitted changes along.
+- A commit stays on your laptop until you push; the first push of a new branch is `git push -u origin` branch.
 
 ## Cheat sheet
 
-Where to act: Start in `/home/ana`, before any Git command.
+The panel beside the terminal shows where your shell is; the worked example's `pwd` shows the project's full path. A relative path starts from the folder you are in, and `shop` is not inside `notes`.
 
-Next step: Git works only inside a folder that contains `.git`, so move into the shop repository first; a new branch's first push also has to create it on GitHub.
+Read `git status`: both files are under Changes to be committed. Git's own hint under that heading names the command that moves a file back out.
 
-|  |  |
-| --- | --- |
-| `cd ~/projects/shop` | go to the repository folder |
-| `git switch -c <name>` | new branch, changes come along |
-| `git add / git commit` | stage, then save |
-| `git push -u origin <name>` | first push of a new branch |
+Run `git status` once you are in the project: one changed file is the fix, the other is left over from debugging. A brand-new branch is not on GitHub yet, so its first push names the remote and the branch.
+
+Quick reference Close Cheat sheet Shell and Git commands reviewed in this topic, with generic examples Command or syntaxWhat it doesExample `pwd`Prints the folder the shell is in`pwd` `cd` pathMoves the shell to another folder`cd ~/Documents` `ls -a`Lists a folder, hidden names such as `.git` included`ls -a` `git status`Shows where each change lives`git status` `git add` fileStages a file`git add index.html` `git restore --staged` fileUnstages a file and keeps the edit`git restore --staged index.html` `git commit -m "`message`"`Saves the staging area as a commit`git commit -m "Update header"` `git switch -c` branchCreates a branch and moves onto it`git switch -c new-header` `git push -u origin` branchFirst push of a new branch, linking it for later pushes`git push -u origin new-header` Git's hint lines differ slightly between versions; the order of the steps does not.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings. Shell error wording follows GNU Bash and could not be checked: the GNU manual site did not respond.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-switch: description
-- git-add: description
-- git-push: options (--set-upstream)
+- Git reference: git (finding the repository)
+- Git reference: git-status
+- Git reference: git-restore
+- Git reference: git-commit
+- Git reference: git-switch
+- Git reference: git-push
+- GNU Bash 5.3 Reference Manual: cd and pwd
+- GNU Bash 5.3 Reference Manual: tilde expansion
+
+Not confirmed by these sources: the exact wording of bash's `cd` error messages (checked against bash 5.2 instead) and of Git's hint lines, which changes between versions.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). Which command shows exactly what your next commit will contain? Options: git diff --staged; git diff; git status; git log. Answer: git diff --staged. git diff --staged: It compares the staging area with the last commit, which is precisely the next commit. git diff: Plain git diff shows changes you have not staged, so they are not in the next commit. git status: Status names the staged files but does not show their content. git log: Log lists commits already made, not the next one.
+Question: Ana committed a fix on a new branch on her laptop and has run nothing else. What does her teammate see on GitHub? Options: the new branch with the fix; nothing new yet; the fix on main; the fix, once the teammate runs git pull. Answer: nothing new yet. A commit is saved in Ana's own repository; GitHub gets it only when she runs git push. git pull cannot download a commit that was never pushed.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: You are in /home/ana and already edited receipt.js in the shop repository. Ship the fix on its own branch. Goals: Move into the repository folder; Commit the fix on a new branch fix/receipt; Publish the branch with the fix to GitHub. One sequence that meets every goal: cd projects/shop, then git switch -c fix/receipt, then git add receipt.js, then git commit -m "Fix receipt", then git push -u origin fix/receipt.
+Terminal activity: the shell starts in /home/ana/notes, where git status fails with fatal: not a git repository. Move into the repository with cd ~/projects/shop, cd ../projects/shop or cd /home/ana/projects/shop, then run git status, which shows shipping.js modified and not staged. cd shop fails from notes because shop is not inside it.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You are in /home/ana and run git status. Git prints fatal: not a git repository. What is wrong? Options: You are not inside the repository folder; cd into it first; Git is not installed; The repository is broken; Run git init in /home/ana. Answer: You are not inside the repository folder; cd into it first. You are not inside the repository folder; cd into it first: Right: Git looks for .git in the current folder and its parents. /home/ana has none. Git is not installed: An uninstalled Git would print "command not found", not a Git error. The repository is broken: The repository is fine; Git simply cannot see it from here. Run git init in /home/ana: That would create a new, empty repository in your home folder, not fix anything. Retry question: The model shows you are in /home/ana/notes and the shop repository is /home/ana/projects/shop. Which command puts you where Git commands work for the shop? Options: cd ~/projects/shop; cd shop; git init; ls -a. Answer: cd ~/projects/shop. cd ~/projects/shop: Right: ~ is /home/ana, so this reaches the folder that holds .git from anywhere. cd shop: From /home/ana/notes there is no shop folder, so cd fails and you stay put. git init: It would make a new repository in notes, not open the shop. ls -a: It lists the current folder but does not move you.
+Terminal activity: tax.js and debug.txt are both staged. Take debug.txt out with git restore --staged debug.txt, then commit with git commit -m and a message such as "Fix tax rate". The commit holds only tax.js, and debug.txt stays in the working copy, untracked. Committing first would put debug.txt into the commit.
+
+### terminal
+
+Terminal activity: the shell starts in /home/ana. Move in with cd projects/shop or cd ~/projects/shop, create the branch with git switch -c fix-shipping, stage only the fix with git add shipping.js, commit with git commit -m and a message such as "Fix free shipping at 50", then push with git push -u origin fix-shipping. trace.txt stays out of the commit. A plain git push fails because the new branch has no upstream yet.

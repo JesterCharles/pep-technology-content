@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r1",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+  "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274",
+  "artifactHashes": {
+    "artifact.html": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274",
+    "artifact.gift": "61dcbb8888e787259f51223cd3a632e4d3d03ef431a666dc20f4e129fdb5230c",
+    "video-artifact.md": "382d16705c3b0ed6ab4941a3620c1fe0e33fe799b5050a7c5f58802cadef60a9"
+  },
+  "findings": [
+    {
+      "id": "RDS-1",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-3 .term, #activity-4 .term (TOPIC term().run, branch cmd==='d' with an argument)"
+      },
+      "claim": "E7 / contract §5: a correct command gets invented output and a false reason. Real psql strips unquoted trailing semicolons from the \\d pattern, so `\\d orders;` and `\\d courses;` describe the table. The simulator looks up the literal name `orders;` and prints `Did not find any relation named \"orders;\".` followed by the note `There is no table by that name in shop.` (driven in the browser on activity 3 and on the final activity 4; the d goal does not tick). The page has just taught that SQL runs at the semicolon, so adding one is a likely beginner habit. The learner is told the table does not exist, which is false, on the topic's final task.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/command.c",
+          "section": "exec_command_d: the pattern is read with psql_scan_slash_option(scan_state, OT_NORMAL, NULL, true)",
+          "retrievedAt": "2026-12-02T08:14:38Z",
+          "textSha256": "d6021f75585d91ab9a217d28e76b52143c96af13c0cb2854fb176be07012cd90"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/psqlscanslash.l",
+          "section": "psql_scan_slash_option header comment",
+          "retrievedAt": "2026-12-02T08:14:38Z",
+          "textSha256": "6b7193ef6749d080c2992ba55950267489880d906466097c669a1b9645bb5010"
+        }
+      ],
+      "recommendation": "In the \\d branch, strip unquoted trailing semicolons from the argument before the lookup (for example `arg=arg.replace(/;+\\s*$/,'')`), so `\\d orders;` prints the same table and ticks the d goal. Add `\\d orders;` and `\\d courses;` to the probe set as must-pass variants.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-2",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-3 .term, #activity-4 .term (TOPIC term().run, psql-mode SQL buffer branch)"
+      },
+      "claim": "E1/E7: a correct way to leave psql gets a false reason. Since PostgreSQL 11, psql quits when `exit` or `quit` is typed alone at an empty prompt. The simulator buffers `exit` as SQL, shows the continuation prompt and says `No semicolon yet, so psql waits for more of the statement. Type ; to finish it.`. If the learner follows that advice, it prints `ERROR:  syntax error at or near \"exit\"` and says `PostgreSQL did not recognise “exit”. Check the spelling.` (driven in the browser on activity 3; `quit` behaves the same, and so does `help`, which real psql answers with its help text). The checklist item `psql is closed` cannot be met this way, and both messages are false for psql 18. A learner who has used a terminal is likely to type `exit`.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/release/11.0/",
+          "section": "E.x Release 11, psql changes",
+          "retrievedAt": "2026-12-02T08:14:23Z",
+          "textSha256": "85d46293414ce92f57abfadc9e029183e42088396dc7ae9a089957b2bbe61e21"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/mainloop.c",
+          "section": "MainLoop: assistance words",
+          "retrievedAt": "2026-12-02T08:14:56Z",
+          "textSha256": "16e48ad63c6eebab2e9685c59bc99376b94faad9ef67ebf9b6e12423a0aed9c4"
+        }
+      ],
+      "recommendation": "In psql mode, when the buffer is empty and the line matches /^(exit|quit)\\s*;?\\s*$/i, run the same code as \\q, including the quitAfter rule. When the buffer is not empty, print psql's own line, `Use \\q to quit.`, and keep the buffer. For `help` on an empty buffer, print a one-line \"help is a real psql command, but it is not available in this practice terminal\" instead of buffering it.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-5",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-3 .term, #activity-4 .term (TOPIC term().run, meta-command branches)"
+      },
+      "claim": "Contract §5 (no invented error for input the real tool accepts): valid meta-command forms get invented errors. `\\dt courses` and `\\l practice` print `invalid command \\dt` or `invalid command \\l` and `Try \\? for help.`. Both take an optional pattern in psql 18, so they would list the matching table or database. `\\d COURSES` prints `Did not find any relation named \"COURSES\".` and the note `There is no table by that name in practice.`. Real psql folds an unquoted pattern to lower case and describes courses. All three were driven in the browser. They are less common than the taught forms, so they could be reported as unsupported, but the page now says the opposite of what psql does.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/app-psql.html",
+          "section": "Meta-Commands: \\l[x+] or \\list[x+] [ pattern ]",
+          "retrievedAt": "2026-12-02T08:13:47Z",
+          "textSha256": "3ec22e7192b7a991cfbaad94a8062ab406fd7cd441313c494411745688e5dd23"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/app-psql.html",
+          "section": "Patterns",
+          "retrievedAt": "2026-12-02T08:13:47Z",
+          "textSha256": "dbbfd3f5299a702f9761e3f52d910e5fef70f122568adceb769f8d45f5c7c9ae"
+        }
+      ],
+      "recommendation": "Lower-case unquoted \\d, \\dt and \\l arguments (and strip surrounding double quotes) before the lookup. For \\dt and \\l with a pattern, either filter the existing output to matching rows, or print `\\dt with a name is a real psql command, but it is not available in this practice terminal.` instead of `invalid command`.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-6",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-2 .term (TOPIC term().run, shell branch for SQL words)"
+      },
+      "claim": "Contract §5 simulator fidelity: the output for the topic's core terminal misconception is not what the real shell prints. At the `ana@laptop:~$` prompt, `SELECT version();` prints `bash: SELECT: command not found`, and lowercase `select version();` prints `bash: select: command not found`. Bash stops at the unquoted `(`, and `select` is a bash reserved word. Both lines print `bash: syntax error near unexpected token `('` (reproduced locally with GNU bash 5.3.15). The teaching note is right, but a learner who makes this mistake on a real machine will see a different message from the one the page trained them to recognise.",
+      "evidence": [],
+      "recommendation": "When a shell line starts with an SQL word and contains `(` or `)`, print `bash: syntax error near unexpected token `('`. Keep `bash: <WORD>: command not found` only for SQL lines without parentheses whose first word is not a bash reserved word (`SELECT * FROM orders;` does print `bash: SELECT: command not found`). Keep the current teaching note.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-7",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-4 .real-setup (Linux and Windows routes, and the check paragraph `psql (PostgreSQL) 18.x … a row starting PostgreSQL 18`)"
+      },
+      "claim": "Technical truth of the install steps a learner acts on. The Linux route runs `sudo apt install postgresql`, which installs the version that the distribution snapshots, not PostgreSQL 18 (Ubuntu 24.04 LTS ships 16). The next paragraph then tells the learner to expect `psql (PostgreSQL) 18.x` and \"a row starting PostgreSQL 18\". A learner on such a system sees 16.x and has no troubleshooting row for it. Also, PostgreSQL 19.0 was released on 2026-11-19 and is now the current release, so the hard-coded Windows path `C:\\Program Files\\PostgreSQL\\18\\bin` and the \"18\" expectations go stale for anyone who installs the newest version.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/download/linux/ubuntu/",
+          "section": "PostgreSQL packages for Ubuntu",
+          "retrievedAt": "2026-12-02T08:13:49Z",
+          "textSha256": "685f31b22ef42515454f18ff1cc758be6e3526f9323b588a394d6305e08a8967"
+        },
+        {
+          "url": "https://www.postgresql.org/download/linux/ubuntu/",
+          "section": "PostgreSQL Apt Repository",
+          "retrievedAt": "2026-12-02T08:13:49Z",
+          "textSha256": "a18126f7c1866da60a410d37e435c93ce5b512cbcb123134c8b33d7c6d02df87"
+        },
+        {
+          "url": "https://www.postgresql.org/support/versioning/",
+          "section": "Supported versions table",
+          "retrievedAt": "2026-12-02T08:13:49Z",
+          "textSha256": "a7a11f60d948a312e4d037852f82e800dc086b4c56cbea9344b10060d8c85e1d"
+        }
+      ],
+      "recommendation": "If the course needs 18: on Linux, use the download page's PostgreSQL Apt Repository steps and `sudo apt install postgresql-18`, and tell Windows and macOS learners to pick 18 explicitly. Otherwise, say \"PostgreSQL 16 or later\", change the expectation to \"a row starting `PostgreSQL` and your version number\", and write the Windows path as `C:\\Program Files\\PostgreSQL\\<version>\\bin`. Either way, add a troubleshooting row: \"If you see a different major version, that is your package's version.\"",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-8",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-2 .term, #activity-3 .term (TOPIC term().run and OUT.dt.postgres)"
+      },
+      "claim": "Contract §5, smaller fidelity slips in the psql simulator. (a) `psql -d` prints `psql: error: option requires an argument -- 'd'`. psql adds no `error:` prefix here: getopt prints the complaint, then psql prints the hint `Try \"psql --help\" for more information.`. (b) `psql -h 127.0.0.1 -p 5433 practice` prints `connection to server at \"localhost\" (127.0.0.1)`, but libpq names the host as given, \"127.0.0.1\". (c) `\\dt` in the postgres database prints `Did not find any relations.`, while psql 18 prints `Did not find any tables.` for `\\dt`. (d) Any statement that starts with an SQL keyword gets `That SQL is valid PostgreSQL, but …`, even when it is not valid (for example `SELECT FROM WHERE;`). The simulator has not checked it.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/startup.c",
+          "section": "parse_psql_options: unknown_option",
+          "retrievedAt": "2026-12-02T08:14:56Z",
+          "textSha256": "23d05a92b6fd9215aa5258780ce6c8edf9125aed6b33ec2690137b35387a6ca0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/describe.c",
+          "section": "listTables: empty result",
+          "retrievedAt": "2026-12-02T08:17:58Z",
+          "textSha256": "151c9fa6c3e818f9814b617a20a97a471ce269435948f07d7bd91164d585e335"
+        }
+      ],
+      "recommendation": "Print `psql: option requires an argument -- 'd'` then `psql: hint: Try \"psql --help\" for more information.`. Echo the host as typed in the connection error. Use `Did not find any tables.` for `\\dt` in an empty database. Reword (d) to `This practice terminal only runs SELECT version(); among SQL statements.` without claiming the statement is valid.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-9",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources]"
+      },
+      "claim": "Source freshness and honesty. The Sources say they were `Checked against these live PostgreSQL pages on 2026-12-02` and that the terminal's version text `copies the PostgreSQL tutorial's example`. Since 2026-11-19, the linked /docs/current/ pages are the PostgreSQL 19 manual. The live tutorial example now reads `PostgreSQL 19.0 on …`, not the simulator's `PostgreSQL 18.6 on …`, and the current 18 minor release is 18.7. The topic's sources.json records retrieval on 2026-11-09, not 2026-12-02. The other three pages also link /docs/current/ while teaching PostgreSQL 18 behaviour (lower impact, because their claims are unchanged in 19).",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/tutorial-accessdb.html",
+          "section": "1.4 Accessing a Database (page title: Documentation: 19)",
+          "retrievedAt": "2026-12-02T08:13:47Z",
+          "textSha256": "12eef27e7f97c9db693f8885b088467312519041ddfe92097dc83d519bb4d2cf"
+        },
+        {
+          "url": "https://www.postgresql.org/support/versioning/",
+          "section": "Supported versions table",
+          "retrievedAt": "2026-12-02T08:13:49Z",
+          "textSha256": "68686d585f87848d211dbf614b4d2e04dc35e0ed12f47cd2761d316b32ea7a73"
+        }
+      ],
+      "recommendation": "Link the version-pinned manual (https://www.postgresql.org/docs/18/…) for every PostgreSQL 18 claim on all four pages. Say the version text is \"adapted from the PostgreSQL 18 tutorial's example\". Re-retrieve the sources, and set the review date to the date they were actually retrieved.",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    },
+    {
+      "id": "RDS-12",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "::o2 missing semicolon:: stem"
+      },
+      "claim": "Factual error in the frozen GIFT bank: the stem says the prompt `ended in an equals sign before, now ends in a minus sign`. The psql prompts are `shop=>` and `shop->`. Both end in `>`; only the character before it changes, from `=` to `-`.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/app-psql.html",
+          "section": "Prompting: %R",
+          "retrievedAt": "2026-12-02T08:13:47Z",
+          "textSha256": "4936b760d238e3bb9c05050190d816b2afc846487c093ceaf78ad2979e8aa894"
+        }
+      ],
+      "recommendation": "Reword at the next GIFT revision: `The prompt changes from shop=> to shop->.`",
+      "reviewedSha256": "1f68d1de0f86c4109267e1fdf5e0c9823c1713c64fec4d9dfb07e86cb2199274"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/critic-sme.json",
+    "items": []
+  }
+}

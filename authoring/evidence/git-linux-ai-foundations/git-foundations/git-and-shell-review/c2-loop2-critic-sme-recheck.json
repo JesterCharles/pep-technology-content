@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 2 recheck of git-and-shell-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+  "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+  "artifactHashes": {
+    "artifact.html": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+  },
+  "findings": [
+    {
+      "id": "C2S-GR-06",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "script GITSIM G.commit (kit/git-engine.js), quote helper on the 'paths.length&&all' branch; #cmd-3 and #cmd-4"
+      },
+      "claim": "E1. This is a loop-2 regression from the shared kit change (C2S-CD-12). In activity 3, a learner who wants to commit only tax.js may type `git commit -am \"Fix tax\" tax.js`. On the r2 bytes this reached the page's pathcommit reply: \"…Take debug.txt back out of the staging area instead…\". On r3 the terminal correctly prints Git's \"fatal: paths 'tax.js ...' with -a does not make sense\". The reply is now \"Put the whole message in quotes: git commit -am \\\"Fix tax tax.js\\\"\", although the message was already quoted. Following it commits debug.txt with tax.js, which is the activity's core misconception, and the page then says \"That commit holds debug.txt and tax.js. Press Restart activity\". Activity 4 behaves the same: `git commit -am \"Fix free shipping\" shipping.js` is told to fold shipping.js into the message. The fbdiff has no case for this form, so the regression is not visible there.",
+      "evidence": [
+        {
+          "url": "local://git 2.56.0.windows.4 (Git Bash), throwaway repo",
+          "section": "`git commit -am \"Fix tax\" README.md` with a tracked, changed README.md: \"fatal: paths 'README.md ...' with -a does not make sense\" (exit 128)",
+          "retrievedAt": "2026-12-02T11:12:05Z"
+        },
+        {
+          "url": "local://headless probe of r3 bytes",
+          "section": "scratch-sme/gr3-new2.out.json (a3, a4) and gr3-new3.out.json: following the advice gives \"[fix-tax 750d6f4] Fix tax tax.js / 2 files changed … create mode 100644 debug.txt\"",
+          "retrievedAt": "2026-12-02T11:12:05Z"
+        }
+      ],
+      "recommendation": "In kit G.commit, on the -a branch, use the quote helper only when some extra word is not a tracked file (not in the index and not in HEAD). When every extra word is a tracked file, keep the fatal line and set ev.kind='pathcommit' with no kit ev.msg. This page's check() step 3 then gives its existing pathcommit reply. Elsewhere the generic reply would be: \"With -a, Git commits every changed tracked file itself, so it refuses file names too. Leave out the file names, or leave out -a and stage only the files you want first.\" Add `git commit -am \"Fix tax\" tax.js` (a3) and `git commit -am \"Fix free shipping\" shipping.js` (a4) to e7/git-and-shell-review.json.",
+      "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+    },
+    {
+      "id": "C2S-GR-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "selector": "page gsrShell() cd and ls error branches; #cmd-2 and #cmd-3"
+      },
+      "claim": "Contract §5 and E1. This page teaches that ~ is /home/ana, but its cd and ls error lines show the ~ unexpanded. A mistyped path is the common slip here. `cd ~/projets/shop` prints \"bash: cd: ~/projets/shop: No such file or directory\". `ls ~/projets` prints \"ls: cannot access '~/projets': No such file or directory\". Real bash expands the tilde first and prints \"bash: cd: /home/ana/projets/shop: …\" and \"ls: cannot access '/home/ana/projets': …\". The unexpanded line also suggests the tilde was not understood. The cd reply says \"There is no folder by that name where you are. A relative path starts from the current folder… or start the path from ~\", which does not fit a path that already starts with ~ or /. The ls error, and the ls refusal for .git, get \"Command run.\" or \"That line was not run, so nothing changed.\", with no next step.",
+      "evidence": [
+        {
+          "url": "local://bash 5.2.21 (WSL Ubuntu, interactive)",
+          "section": "`cd ~/projets/shop` prints \"bash: cd: /home/<user>/projets/shop: No such file or directory\"; `ls ~/nope` prints \"ls: cannot access '/home/<user>/nope': No such file or directory\"",
+          "retrievedAt": "2026-12-02T11:12:05Z"
+        },
+        {
+          "url": "https://www.gnu.org/software/bash/manual/bash.html#Tilde-Expansion",
+          "section": "Tilde Expansion: a word starting with ~ is replaced by $HOME before the command runs (confirmed from the bash-5.3 tarball in r1)",
+          "retrievedAt": "2026-12-02 (read by the r1 SME critic from the bash-5.3 release tarball; not refetched in r3)"
+        }
+      ],
+      "recommendation": "In gsrShell(), print the expanded path in the cd and ls error lines (bash: cd: /home/ana/projets/shop: No such file or directory; ls: cannot access '/home/ana/projets': No such file or directory). For a cd or ls path that starts with ~ or /, reply: \"There is no folder at <expanded path>. Check the spelling; ls ~ lists the folders in your home folder.\". Give the ls refusal for .git the same next step as cd .git.",
+      "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/git-and-shell-review/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-GR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "r1 high. Not affected by this loop. The ../notes row still reads \"Any folder directly inside /home/ana, such as projects\". Two probe routes still pass: cd ~/projects + cd ../notes + cd ../projects/shop, and cd ../notes from notes."
+      },
+      {
+        "findingId": "C2S-GR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "r1 medium. Not affected by this loop. The page still reads \"Anywhere else, commands that work on the project, such as git status, stop with an error.\". `git status` in notes still prints the real fatal line and gets the pwd/cd next step."
+      },
+      {
+        "findingId": "C2S-GR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "r1 low. `git commit -m \"Fix tax\" tax.js` in a3 still gets the honest not-available line and the reply \"…Take debug.txt back out of the staging area instead…\". The -am form of the same intent now goes to a different kit branch; see C2S-GR-06."
+      },
+      {
+        "findingId": "C2S-GR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "r1 low. Not affected by this loop. The Sources not-confirmed sentence and the GNU Bash 5.3 entries are unchanged and still honest."
+      },
+      {
+        "findingId": "C2S-GR-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/git-and-shell-review/artifact.html",
+        "reviewedSha256": "c0a7cdf16d0136436b7435880bd3c70a7704d7a6ace69c38effc12ba1074408e",
+        "note": "r2 low. `cd .git` (a3, from shop) and `cd ~/projects/shop/.git` (a2) now print \"Moving into .git is not available in this practice terminal; it holds Git's own records.\". The reply is \"Git keeps its own records in .git; you work in the project folder that holds it, /home/ana/projects/shop.\", which is true. `ls ~/projects/shop/.git` prints \"Listing .git is not available…; it holds Git's own records.\". `cd /etc` keeps the \"models /home/ana\" clause, which is true for a path outside /home/ana. The ls reply has no next step, which is noted under C2S-GR-07."
+      }
+    ]
+  }
+}

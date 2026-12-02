@@ -2,116 +2,127 @@
 
 ## Objectives
 
-- Trace how a HashMap uses a key's hashCode to choose a bucket and equals to find the matching entry in that bucket
-- Explain how capacity, load factor and resizing keep get and put close to constant time, and why HashMap gives no iteration-order guarantee
+- Trace how a HashMap uses a key's hashCode to choose a bucket and equals to find the matching entry in it
+- Explain how capacity, load factor and resizing keep get and put close to constant time, and why HashMap promises no iteration order
 - Use getOrDefault, merge and computeIfAbsent to count and group values in a map
 
 ## Teaching
 
-The strings `"Aa"` and `"BB"` are different, yet both have the hash code 2112.
+Every lookup follows these steps, which explain why a key is found or missed:
+
+| Step | What happens |
+| --- | --- |
+| 1. Pick a bucket | The key's `hashCode()` chooses one bucket |
+| 2. Compare | `equals` compares it with each key in that bucket |
+| 3a. A match | `put` replaces that entry's value; `get` returns it |
+| 3b. No match | `put` adds a new entry; `get` returns `null` |
+
+Two different keys can share a bucket, a collision: `"Aa"` and `"BB"` both have hash code 2112. `equals` keeps them apart.
+
+So a key needs the `equals` and `hashCode` contract from the previous topic. A `record` gets both from its components, so two `new` records with the same values are the same key:
 
 ```
-Map<String, Integer> m = new HashMap<>();
-m.put("Aa", 1);
-m.put("BB", 2);
-System.out.println(m.size() + " " + m.get("Aa"));
+record Room(String floor, int num) { }
+
+Map<Room, String> held = new HashMap<>();
+held.put(new Room("2", 7), "ivo");
+held.get(new Room("2", 7));  // "ivo"
 ```
 
-A `HashMap` keeps an array of buckets. For `put(key, value)`:
+Buckets stay short because the map grows as you add entries.
 
-1. The key's `hashCode()` chooses a bucket.
-2. Inside that bucket, `equals` compares the key with each stored key.
-3. A match replaces that entry's value; no match adds a new entry to the bucket.
+| Term | Meaning | Default |
+| --- | --- | --- |
+| Capacity | The number of buckets | 16 |
+| Load factor | How full the map may get before it grows | 0.75 |
+| Threshold | Capacity × load factor | 12 entries |
 
-`get(key)` follows the same path and returns `null` if no key in the bucket is equal. Two different keys may share a bucket, a collision; `equals` keeps them apart.
+When the number of entries exceeds the threshold, the map rehashes into about twice as many buckets. `new HashMap<>(n)` starts with at least n buckets (OpenJDK rounds up to a power of two, so 32 stays 32); the threshold is still capacity × 0.75.
 
-The exact bucket formula is an OpenJDK implementation detail: it mixes the hash code's high bits into its low bits, then keeps the low bits.
+Short buckets keep `get` and `put` close to constant time, and because rehashing moves entries, `HashMap` promises no order when you print or loop.
 
-A new `HashMap()` starts with capacity 16 (buckets) and load factor 0.75. When the number of entries exceeds capacity × load factor, here 16 × 0.75 = 12, the map rehashes into about twice as many buckets.
+Counting, summing and grouping by key are among the most common map jobs, and three `Map` methods do each in one line, with no `null` check for a new key. You met `getOrDefault` in HashMap basics.
 
-Two OpenJDK 25 details refine that rule. The bucket table is created on the first `put`, not by the constructor. And when many keys collide in one bucket while the table has fewer than 64 buckets, OpenJDK resizes early instead of building a tree, so "rehash at the 13th entry" holds for well-spread keys like the ones below, not for every key.
+| Method | For a new key | For a key already there |
+| --- | --- | --- |
+| `getOrDefault` | Returns the default d | Returns the stored value |
+| `merge` | Stores v | Stores f(old, v) |
+| `computeIfAbsent` | Stores and returns f(k) | Returns the stored value |
 
-Short buckets mean `get` and `put` check only a few keys, so they stay close to constant time, provided the hash codes spread well.
-
-Rehashing moves entries to new buckets, so iteration order can change. That is why `HashMap` "makes no guarantees as to the order of the map".
+Each one on words, as a count and as a group by length:
 
 ```
-Map<String, Integer> counts = new HashMap<>();
-for (String w : words) {
-    counts.merge(w, 1, (a, b) -> a + b);          // absent: put 1; present: add 1
-}
-// same count: counts.put(w, counts.getOrDefault(w, 0) + 1);
-
-Map<Integer, List<String>> byLength = new HashMap<>();
-for (String w : words) {
-    byLength.computeIfAbsent(w.length(), k -> new ArrayList<>()).add(w);
-}
+hits.put(w, hits.getOrDefault(w, 0) + 1);
+hits.merge(w, 1, Integer::sum);
+byLength
+    .computeIfAbsent(w.length(),
+        k -> new ArrayList<>())
+    .add(w);
 ```
 
-`merge` stores the given value for a new key, or combines it with the old one. `computeIfAbsent` creates the list only the first time a key appears, then returns the stored list.
+The fixed part of `Visits.java` calls your `add` once for each visit, then prints the three maps:
+
+```
+record Visit(String name, int minutes) { }
+static Map<String, Integer> count =
+    new HashMap<>();
+static Map<String, Integer> total =
+    new HashMap<>();
+static Map<String, List<Integer>> times =
+    new HashMap<>();
+// visits: ana 30, ben 15, ana 45,
+//         cy 20, ben 25, ana 10
+for (Visit v : visits) add(v);
+```
 
 ## Recap
 
-- `hashCode` picks the bucket; `equals` finds the matching key inside it. Colliding keys share a bucket and stay separate.
-- Default capacity 16 and load factor 0.75: past 12 well-spread entries the map rehashes into about twice the buckets (heavy collisions can make OpenJDK resize earlier), keeping buckets short and `get` and `put` near constant time.
-- Rehashing can reorder entries, so `HashMap` gives no iteration-order guarantee.
-- Count with `merge(k, 1, (a, b) -> a + b)` or `getOrDefault`; group with `computeIfAbsent(k, x -> new ArrayList<>()).add(v)`.
+- Trace a lookup: the hash code picks the bucket, then `equals` finds the key in it, even among colliding keys.
+- Say when a map rehashes: once its entries exceed capacity × load factor, which keeps buckets short and `get` and `put` near constant time.
+- Expect no iteration order from `HashMap`: rehashing can reorder it.
+- Count with `getOrDefault` or `merge`, and group with `computeIfAbsent`.
 
-Next topic: Choosing the right collection
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-At a coat check, the number on your ticket tells the attendant which rail to walk to. At that rail they read the tickets pinned there until one matches yours, and they never search the other rails.
+The table of steps on the left. Does the new key's hash code pick the same bucket? Then, which `equals` does `Seat` use to compare it with the stored key?
 
-The hash code picks the bucket; equals confirms the match inside it.
+The table on the left and the sentence under it. Which row of the table tells you how many entries fit before the map grows, and does reaching that number already trigger it?
 
-Hint 1 (Activity 4)
+The three TODO comments inside `add`, from `count` to `total` to `times`. For `count`, read the old number with a default of `0`, add one, and `put` the result back under the same name.
 
-Where to act: The three comment lines inside `add`, from count to total to times.
+Another hint Hint 2 of 2 for Activity 4
 
-Next step: For `count`, read the old number with a zero default, add one, then put the result back under the same name.
+The function you give `merge`, and the one you give `computeIfAbsent`. For `total`, combine the old and new minutes. For `times`, create a list only when the name is new, then add the current minutes to the list you get back.
 
-Another hint Another hint, 2 of 2 for Activity 4
-
-Hint 2 (Activity 4)
-
-Where to act: The update function for `total` and the missing-list supplier for `times`.
-
-Next step: Combine old and new minutes for the total; for the list map, create a list only when absent, then append the current minutes.
-
-|  |  |
-| --- | --- |
-| Count | `m.merge(k, 1, (a, b) -> a + b);` |
-| Count, longhand | `m.put(k, m.getOrDefault(k, 0) + 1);` |
-| Group | `g.computeIfAbsent(key, x -> new ArrayList<>()).add(item);` |
-| Defaults | capacity 16 (table created on first put in OpenJDK), load factor 0.75, rehash past 12 well-spread entries |
-| Order | none promised; use `LinkedHashMap` or `TreeMap` when order matters |
+Quick reference Close Cheat sheet HashMap facts and Map methods from this topic, with generic examples Command or syntaxWhat it doesExample `new HashMap<>()`Capacity 16, load factor 0.75; rehashes once entries exceed capacity × load factor`new HashMap<>()` `new HashMap<>(n)`Starts with at least n buckets; rehashes past capacity × 0.75`new HashMap<>(64)` `record Key(…) { }`A key whose `equals` and `hashCode` come from its components`record Room(String floor, int num) { }` `m.getOrDefault(k, d)`The value under k, or d`m.getOrDefault("x", 0)` `m.merge(k, v, f)`Stores v for a new key, or f(old, v)`m.merge("x", 1, Integer::sum)` `m.computeIfAbsent(k, f)`Stores f(k) for a new key; returns the stored value`g.computeIfAbsent(3, k -> new ArrayList<>())` OrderNone promised for `HashMap`; use `LinkedHashMap` or `TreeMap` when it matters`new LinkedHashMap<>()` OpenJDK 25 details: the bucket table is created on the first insertion (`put`, `merge`, `computeIfAbsent` and similar), and many collisions in a small table may make it resize earlier. Activity 4 prints maps in OpenJDK 25's order for these names, which Java does not promise.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 14 October 2026 (UTC), for Java SE 25. Program output was confirmed on OpenJDK 25.0.4. Links open outside this lesson.
+Checked against these live sources on 2026-12-02, for Java SE 25, and every program output on this page against a real JDK 25.0.5 run on the same day. The bucket table created on the first insertion, earlier resizing under heavy collisions, and the printed orders are OpenJDK 25 implementation details, not part of the Java SE specification.
 
-- HashMap (Java SE 25 API): buckets, constant-time get and put, capacity, load factor and rehashing, default capacity 16 and load factor 0.75, no order guarantee.
-- Map (Java SE 25 API): getOrDefault, merge, computeIfAbsent.
-- Dev.java: Choosing Immutable Types for Your Key: buckets and hash codes.
-- Dev.java: Working with Keys and Values; Dev.java: Using Lambda Expressions to Process the Values of a Map.
-
-Implementation details, not Java SE specification: the bucket numbers in the practice model use OpenJDK 25's formula (hash code XOR its upper 16 bits, then the low bits), and printed orders are what OpenJDK 25 produced. OpenJDK 25 also creates the bucket table on the first put, turns a bucket holding more than 8 colliding keys into a tree once the table has at least 64 buckets, and resizes instead while it is smaller; the practice model omits tree bins. Source: OpenJDK 25u HashMap.java.
+- HashMap, Java SE 25 API
+- Map, Java SE 25 API
+- Dev.java, Collections Framework tutorial: choosing keys
+- Dev.java, Collections Framework tutorial: working with keys and values
+- Dev.java, Collections Framework tutorial: maps and lambdas
+- OpenJDK 25u source: HashMap.java
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): "Aa" and "BB" have the same hash code 2112; a HashMap gets put("Aa", 1) and put("BB", 2); what does size() and get("Aa") print? Options: 1 2 (wrong: equal hash codes do not make keys equal, so BB does not replace Aa); 2 1 (correct: both keys share a bucket and equals keeps them apart); 2 2 (wrong: get finds the key equal to Aa, whose value is 1); an exception (wrong: collisions are normal).
+Question: a HashMap m gets m.put(new String("ana"), 1) and then m.put(new String("ana"), 2), two separate String objects with the same text; what does printing m.size() + " " + m.get("ana") show? Options: 1 2; 2 1; 2 2; 1 1. Answer: 1 2. The two keys are different objects but equals says they are equal and their hash codes match, so the second put finds the first key and replaces its value: one entry, mapped to 2. A HashMap compares keys with equals, not by identity, and put replaces the value of a key already there.
+
+### mcq
+
+Question: a HashMap booked is keyed by a class Seat with fields row and num that overrides hashCode (Objects.hash(row, num)) but not equals; after booked.put(new Seat("B", 4), "lena"), what does booked.get(new Seat("B", 4)) return? Options: lena; null; it throws an exception; the stored Seat key. Answer: null. The new Seat has the same hash code, so get looks in the right bucket, but Seat keeps Object's equals, which is true only for the same object, so no stored key matches. Lena would need equals to match the stored key; a lookup that finds no equal key returns null instead of throwing; and get returns a value, never the key.
+
+### mcq
+
+Question: a cache made with new HashMap<>(32), holding keys whose hash codes spread well, has just taken its 25th entry; about how many buckets does it have now? Options: 32; 48; 64; 128. Answer: 64. Capacity 32 times load factor 0.75 is 24, and 25 entries exceed that threshold, so the map has rehashed into about twice as many buckets. It does not wait for one entry per bucket, so it is no longer 32; a rehash about doubles the buckets rather than adding half again, so not 48; and only one rehash has happened, so not 128.
 
 ### explore
 
-Bucket trace on a HashMap with 16 buckets (OpenJDK 25 bucket formula): "ana" has hash code 96724 and goes to bucket 5. "Aa" and "BB" both have hash code 2112 and go to bucket 0; equals finds Aa not equal to BB, so BB is added to the same bucket. A second put("Aa", 9) reaches bucket 0, equals matches Aa, and its value is replaced with 9. get("BB") goes to bucket 0, skips Aa because equals is false, matches BB and returns 3. get("zed") goes to bucket 8, finds no equal key and returns null.
-
-### explore
-
-Resize run on OpenJDK 25 with well-spread keys: the empty map has no bucket table yet, and the first put creates 16 buckets. Putting oak, elm, ash, fir, yew, bay, box, fig, gum, ivy, lime and pine (values 1 to 12) keeps 16 buckets; the map prints {pine=12, fig=8, elm=2, ash=3, lime=11, oak=1, yew=5, box=7, bay=6, ivy=10, fir=4, gum=9}. The 13th put, teak, exceeds 12 = 16 × 0.75, so the map rehashes to 32 buckets and prints {pine=12, fig=8, elm=2, lime=11, yew=5, box=7, ivy=10, teak=13, fir=4, ash=3, oak=1, bay=6, gum=9}: ash, oak and bay moved to new buckets and now print later.
-
-### explore
-
-Java editor for Visits.java. Starter excerpt: static void add(Visit v) contains three comments asking for count with getOrDefault, total with merge and times with computeIfAbsent. Fixed excerpt declares record Visit(String name, int minutes), maps count and total from String to Integer, times from String to List<Integer>, then calls add for ana 30, ben 15, ana 45, cy 20, ben 25 and ana 10. Targets: count {ana=3, cy=1, ben=2}; total {ana=85, cy=20, ben=40}; times {ana=[30, 45, 10], cy=[20], ben=[15, 25]} in the OpenJDK 25 HashMap iteration order shown. Hint 1 (Activity 4): update count first by reading a zero default and adding one. Hint 2 (Activity 4): combine old and new minutes for total, and create a list only when absent before appending to times.
+Practice editor for one method. Starter, Visits.java: static void add(Visit v) with three TODOs: count one more visit for v.name() using getOrDefault; add v.minutes() to v.name()'s total using merge; append v.minutes() to v.name()'s list using computeIfAbsent. Run replays the six visits (ana 30, ben 15, ana 45, cy 20, ben 25, ana 10) and prints count, total and times; the targets are count ana 3, ben 2, cy 1; total ana 85, ben 40, cy 20; times ana [30, 45, 10], ben [15, 25], cy [20].

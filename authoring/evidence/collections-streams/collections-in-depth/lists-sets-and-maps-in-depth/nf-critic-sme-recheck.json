@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist F6",
+  "reviewedPath": "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.html",
+  "reviewedSha256": "5fdbd1cc408003f4ccf06e867a8f634ea1f6a824d8a522324837b058003c1de3",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.html": "5fdbd1cc408003f4ccf06e867a8f634ea1f6a824d8a522324837b058003c1de3",
+    "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.md": "49764aaaf6cb3b936575046a18aef98e0ac81468eff0f86959384af54066e2e6",
+    "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.gift": "7a8076f534e446d99b852407cad1ff3b77bb62a55d859be41f7c7649e7008e0f",
+    "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/video-artifact.md": "898bb8558a058fbe4179de7723ddfbc54a52e8ed3e9eecb63b7d4b93a2c9d77f"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-lsm-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table:nth-of-type(2) tbody tr:nth-child(4) td"
+      },
+      "claim": "The order table says TreeSet/TreeMap sort 'strings alphabetically'. String natural ordering is by UTF-16 character value, so uppercase sorts before lowercase and digits by character, not alphabetically or numerically. Evidence: JDK 25.0.5: new TreeSet<>(List.of(\"bob\", \"Alice\", \"ana\", \"Zoe\", \"10\", \"9\")) prints [10, 9, Alice, Zoe, ana, bob] (page interpreter prints the same). String API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html, compareTo, fetched 2026-12-02T08:24Z): 'The comparison is based on the Unicode value of each character in the strings.' TreeMap.html: 'sorted according to the natural ordering of its keys'.",
+      "evidence": [],
+      "recommendation": "Say 'Sorted by natural order: strings by character code (uppercase before lowercase), numbers smallest first', or keep 'alphabetically' only with 'for all-lowercase words'. The recap's 'sorted for the Tree ones' can stay.",
+      "reviewedSha256": "5fdbd1cc408003f4ccf06e867a8f634ea1f6a824d8a522324837b058003c1de3"
+    },
+    {
+      "id": "nf-sme-lsm-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The page badges itself 'Checked against these live sources on 2026-12-02, and every program output ... against a real JDK 25.0.5 run on the same day', but the topic's recorded evidence does not support that date: topic.json freshness is status 'unverified', checkedAt null, unverifiedItems say sources retrieved 2026-10-13/14 and outputs confirmed on OpenJDK 25.0.4; sources.json checkedAt is 2026-11-06 with the old reviewedSha256. Evidence: authoring/catalog/collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/topic.json freshness; authoring/evidence/.../lists-sets-and-maps-in-depth/sources.json checkedAt 2026-11-06T15:51:40Z (unchanged in aa28e80c). AGENTS.md: 'Never badge an unverified claim as verified'. (My own 2026-12-02 fetch and JDK 25.0.5 runs do confirm the claims and outputs, but that is critic evidence, not the page's record.)",
+      "evidence": [],
+      "recommendation": "Either refresh sources.json (retrievedAt/sha256) and topic.json freshness to the 2026-12-02 check the page states, or change the page sentence to the recorded date and JDK version.",
+      "reviewedSha256": "5fdbd1cc408003f4ccf06e867a8f634ea1f6a824d8a522324837b058003c1de3"
+    },
+    {
+      "id": "nf-sme-lsm-03",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/artifact.html",
+        "selector": "#ed-2"
+      },
+      "claim": "The practice interpreter prints Set.of/Map.of in insertion order every time; the real JDK randomizes their iteration order per JVM run. A learner experimenting in an editor can conclude that Set.of keeps insertion order. Outside the graded tasks, so low. Evidence: System.out.println(Set.of(\"a\", \"b\", \"c\", \"d\")): page prints [a, b, c, d]; five JDK 25.0.5 runs printed [a, b, c, d] x3 and [d, c, b, a] x2; Set.of(\"ana\",\"ben\",\"cy\") printed [ben, ana, cy] and [cy, ana, ben] on different runs. Set.html 'Unmodifiable Sets': 'The iteration order of set elements is unspecified and is subject to change.'",
+      "evidence": [],
+      "recommendation": "In pepjava, print Set.of/Map.of in a non-insertion order (or add a Problems/Output note 'Java promises no order for Set.of'), as the page already does for HashSet/HashMap in the sources note.",
+      "reviewedSha256": "5fdbd1cc408003f4ccf06e867a8f634ea1f6a824d8a522324837b058003c1de3"
+    },
+    {
+      "id": "nf-sme-lsm-04",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 133
+      },
+      "claim": "The Output placeholder 'Press Run to compile and run SignUps.java.' (also Tags.java, TagTally.java) puts a file name in a sentence without <code> (F6, contract §11). Evidence: Rendered #out-2/#out-3/#out-4 text node outside code; engine.js E.reset uses p.textContent='Press Run to compile and run '+cfg.file+'.'",
+      "evidence": [],
+      "recommendation": "Build the placeholder with a <code> element for cfg.file (shared engine fix covers all topics).",
+      "reviewedSha256": "b479319ba8696f757c72ff548c183ca86fa5dcdd3ac6ca332c895fe2c4ab980e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/lists-sets-and-maps-in-depth/critic-sme.json",
+    "items": []
+  }
+}

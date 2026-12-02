@@ -8,113 +8,130 @@
 
 ## Teaching
 
-### Start with a guess
+`curl` sends a request to a URL and prints the reply. The URL `http://localhost:8000/about.txt` has four parts:
 
-Look at the programs on your laptop, then guess. Practice prediction, not scored.
+| Part | Picks |
+| --- | --- |
+| Scheme `http://` | How to talk to the server |
+| Host `localhost` | The computer: this one, also called `127.0.0.1` |
+| Port `8000` | One program on that computer |
+| Path `/about.txt` | What to ask that program for |
 
-### localhost and ports
+With no port in the URL, `http` uses port `80` and `https` port `443`.
 
-- localhost is a name for this same computer: IPv4 `127.0.0.1`, IPv6 `::1`. A request to it never leaves your machine.
-- Ports: one computer runs many programs that answer requests; each listens on its own port, a number up to 65535.
-- Reading a URL: `http://localhost:8080/health` has host `localhost`, port `8080`, path `/health`.
-- No port: http uses 80. Nothing listening: `connection refused`.
+Ana reads the site's about page:
 
-### One port, one listener
+```
+$ curl http://localhost:8000/about.txt
+Plant shop: house plants, delivered.
+```
 
-Normally only one program at a time can listen on a port. Starting another on a busy port fails with an error such as `address already in use`; the exact wording depends on the tool.
+When no program listens on a port, the machine refuses the connection at once. Linux calls this connection refused (`ECONNREFUSED`); `curl` 7.86 and later report it as `Failed to connect` … `Couldn't connect to server` (`Could not connect to server` from `curl` 8.9); older versions end the line with `Connection refused`.
 
-Fix it by stopping the old program or by choosing a free port.
+To see which ports programs do listen on, run `ss -ltn`:
 
-### Apply it to a new case
+| Option | Shows |
+| --- | --- |
+| `-l` | Only listening sockets: programs waiting for connections |
+| `-t` | Only TCP, which web traffic uses |
+| `-n` | Port numbers instead of service names |
 
-Two laptops this time. Ask which computer localhost names.
+The port is the number after the colon under `Local Address:Port`. `0.0.0.0` there means every address of this machine, `localhost` included.
+
+With one server running, on port `8800`:
+
+```
+$ ss -ltn
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      5            0.0.0.0:8800      0.0.0.0:*
+```
+
+A real machine also lists system ports, such as `53` for name lookups; look for your app's port.
+
+`python3 -m http.server` starts Python's built-in web server. It serves the folder you are in, on the port you name, or on `8000` if you name none.
+
+Ana starts a server on `8800`:
+
+```
+$ python3 -m http.server 8800
+Serving HTTP on 0.0.0.0 port 8800 (http://0.0.0.0:8800/) ...
+```
+
+Normally only one program at a time can listen on a port. Run the same command in a second terminal tab, and the new server stops with an error ending `OSError: [Errno 98] Address already in use`. Fix it with a free port, or stop the program holding this one.
+
+A `localhost` link names the machine that opens it. On your machine, a teammate's link reaches whatever listens on that port here, or nothing.
+
+Lee shares `http://localhost:8700/prices.txt`. Nothing listens on `8700` on Ana's machine, so she serves Lee's files there:
+
+```
+$ python3 -m http.server 8700
+Serving HTTP on 0.0.0.0 port 8700 (http://0.0.0.0:8700/) ...
+$ curl http://localhost:8700/prices.txt
+fern 12.00
+```
 
 ## Model
 
-Programs and ports. A simulation: no real network requests are made.
+What your last command reached on this machine (simulated)
 
-Your laptop localhost = 127.0.0.1
-
-- ```
-  3000
-  ```
-  web app, listening
-- ```
-  5000
-  ```
-  nothing listening
-- ```
-  8080
-  ```
-  api, listening
-
-Ben's laptop another computer
-
-- ```
-  8080
-  ```
-  api, listening
-
-A request to localhost never reaches this machine.
-
-No request sent yet.
+1. Nothing yet.
 
 ## Recap
 
-- `localhost` (`127.0.0.1`) always means the computer you are on.
-- The port picks which program gets the request: `http://localhost:8080` means port 8080.
-- `connection refused`: nothing listens there. `address already in use`: something already does.
-- localhost never reaches another computer, such as a teammate's laptop.
+- `localhost` and `127.0.0.1` name the machine you are on; the port in a URL picks one program on it.
+- Connection refused (`curl`: `Couldn't` or `Could not connect to server`) means nothing listens on that port; `ss -ltn` lists the ports that are in use.
+- Address already in use means another program already listens on that port: choose a free port or stop that program.
 
 ## Cheat sheet
 
-Where to act: The Host and Port choices, then Send request.
+Build the URL in order: scheme, host, a colon and the port, then the path. If `curl` cannot connect, check the port; if it replies with an error page, check the path.
 
-Next step: Compare the port you choose with the ports listed on your laptop: one request needs a program listening there, the other needs a port where nothing listens.
+You already know which program holds one listed port. The API must be on the other: build the URL as before.
 
-Where to act: The Port for the second API choices, then Start second API.
+Before you pick a port, recall which ports are already taken here. If the server stops with an error, read its last line.
 
-Next step: Check which ports on your laptop already have a listener; only one program at a time can listen on a port.
+Ask which program holds the link's port on your machine, not on Ben's. If that port is taken here, any free port works: change the port in the link to match.
 
-|  |  |
-| --- | --- |
-| `localhost`, `127.0.0.1` | this computer |
-| `http://host:port/path` | parts of a URL |
-| no port in an http URL | port 80 |
-| connection refused | nothing listening on that port |
-| address already in use | port taken: stop the old program or pick another port |
-
-Error wording differs between browsers, frameworks and operating systems; what each error means does not.
+Quick reference Close Cheat sheet Commands and messages from this topic, with generic examples Command or syntaxWhat it doesExample `curl` urlSends a request and prints the reply`curl http://localhost:8888/readme.txt` scheme`://`host`:`port/pathThe parts of a URL`http://127.0.0.1:8888/readme.txt` `localhost`, `127.0.0.1`This machine, by name and by address`curl http://127.0.0.1:8888/` `ss -ltn`Lists the TCP ports that programs listen on`ss -ltn` `python3 -m http.server` portServes the current folder on that port`python3 -m http.server 8888` `Couldn't` (or `Could not`) `connect to server``curl`'s report of a refused connection: nothing listens there`curl: (7) Failed to connect to localhost port 8888` … `Address already in use`Another program already listens on that port`OSError: [Errno 98] Address already in use` Error wording differs between tools and versions; what each error means does not.
 
 ## Sources
 
-Verified against these live sources on 2026-10-06. Commands and messages follow GNU/Linux (bash, coreutils, grep); macOS and other systems can differ.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Linux (bash, curl 8, Python 3.12 and iproute2 `ss`); other systems can differ.
 
 - RFC 6761 section 6.3: localhost names
 - RFC 6890 section 2.2.2: 127.0.0.0/8 loopback
-- RFC 9110 section 4.2.1: http URIs and default port 80
-- RFC 6335 section 6: port number ranges
-- Linux man-pages 6.19: connect(2) ECONNREFUSED
-- Linux man-pages 6.19: bind(2) EADDRINUSE
+- RFC 3986 section 3: URI components
+- RFC 9110 section 4.2: http and https default ports
+- curl manual: options and exit codes
+- curl source: the Could not connect to server message (8.9)
+- curl source: the connect failure line from 7.86
+- Linux man-pages: ss(8)
+- Python 3.12 docs: http.server command-line interface
+- Linux man-pages: connect(2), ECONNREFUSED
+- Linux man-pages: bind(2), EADDRINUSE
+- Linux man-pages: errno(3), the two error names
+- Linux man-pages: ip(7), 0.0.0.0 and ports below 1024
+
+Not confirmed by these sources: the exact lines the practice terminal prints (`curl`'s error line, the server's start line and traceback, and the `ss` columns). They were checked by running curl 8.5.0, Python 3.12.3 and iproute2 6.1.0 on Ubuntu 24.04, and other versions word them differently.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): nothing listens on port 5000 and you open http://localhost:5000. Options: Connection refused (correct: localhost is your own computer, and no program listens on 5000); the API on 8080 answers anyway (a request goes only to the port in the URL); it reaches another computer named localhost (localhost always means this computer); a new program starts on port 5000 (a request never starts a program).
+Question: curl http://localhost:8000/hello.txt prints Hello from the plant shop. What does curl http://127.0.0.1:8000/hello.txt print? Options: a page from the internet; the same line again; an error, because 127.0.0.1 is another computer; an error, because an address needs https. Answer: the same line again. 127.0.0.1 is this machine's own loopback address and localhost is its usual name, so both reach the same program on port 8000.
 
-### explore
+### terminal
 
-URL builder: choose a host (localhost or 127.0.0.1, which name the same computer) and a port. On this laptop the web app listens on 3000 and the API on 8080. http://localhost:8080/health reaches the API. A port with no listener, such as 5000, or no port, which means the http default 80, gets connection refused.
+Terminal activity: fetch version.txt from the site preview on port 8000 with curl http://localhost:8000/version.txt, then with curl http://127.0.0.1:8000/version.txt. Both print site 2.4.1, because localhost and 127.0.0.1 both name this machine. Without the port, curl http://localhost/version.txt uses port 80, where nothing listens, so the connection is refused.
 
-### explore
+### terminal
 
-Send request: sends the request built in the URL builder and shows which program answered or that the connection was refused. Reach the API with port 8080; get connection refused with a port where nothing listens.
+Terminal activity: curl http://localhost:8100/orders.json fails with curl: (7) Failed to connect to localhost port 8100 after 0 ms: Couldn't connect to server, because nothing listens on port 8100. ss -ltn lists two listening ports, 8000 (the site preview) and 9000. curl http://localhost:9000/orders.json prints the orders, so the API runs on port 9000.
 
-### explore
+### terminal
 
-Second API activity: start a second copy of the API on a free port. Port 8080 fails with address already in use, because the first API is already listening there. Port 3000 fails for the same reason, because the web app uses it. Port 8081 is free, so the second copy starts.
+Terminal activity: python3 -m http.server with no port tries port 8000, which the site preview already holds, so it stops with OSError: [Errno 98] Address already in use. python3 -m http.server 8001 starts on a free port and prints Serving HTTP on 0.0.0.0 port 8001. curl http://localhost:8001/faq.txt then prints the help page.
 
-### mcq
+### terminal
 
-Apply question: Ben's API runs on his laptop on port 8080; your laptop runs nothing on 8080; you open http://localhost:8080 and get connection refused. Why? Port 8080 is blocked for everyone (no: the request simply went to your laptop); localhost only works with https (no: plain http works); localhost is your own laptop, where nothing listens on 8080 (correct); Ben must restart his API (no: the request never reached his laptop). To reach Ben's API you need his machine's address.
+Terminal activity: curl http://localhost:9000/charge.json reaches your own orders API on port 9000, which has no charge.json and replies with a 404 error page. python3 -m http.server 9000 fails with Address already in use, because the orders API holds that port here. python3 -m http.server 9001 serves the mock on a free port, and curl http://localhost:9001/charge.json prints the charge.
