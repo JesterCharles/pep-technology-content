@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), final confirmation recheck after correction loop 2 and the attempt rule of the context-first re-authoring, reviewed commit d4a1bf56",
+  "reviewedPath": "java-foundations/java-basics/running-a-first-program/artifact.html",
+  "reviewedSha256": "4e46d4dd7d7759a6794d21bc6958f044316212dd01cc992824ea45b6b2a14971",
+  "artifactHashes": {
+    "artifact.html": "4e46d4dd7d7759a6794d21bc6958f044316212dd01cc992824ea45b6b2a14971",
+    "artifact.gift": "c7944a6c82c5e6ff6c48abcc20e7c308d879d7d25cfd1563c9b60ff848760c85",
+    "video-artifact.md": "01cd880a7d9f7731c655e705d455bcad4b4391f001c60412015698ded0a7547d"
+  },
+  "findings": [
+    {
+      "id": "JBS-RFP-R3-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/java-foundations/java-basics/page-build/engine.js (embedded)",
+        "selector": "#activity-2 #cmd-2 / #fb-2 (runTerminal and finish in the shared engine)"
+      },
+      "claim": "This is introduced by the attempt-rule bytes, and the product-owner rule is not implemented as stated for terminal tasks. The rule unlocks Continue after 2 failed checks. runTerminal() calls attempt(n) on every non-empty command, and finish() unlocks on attempts>=2 && !done. So the unlock line fires after any 2 commands, including 2 correct steps of a multi-command task. On the ideal path, running-a-first-program A2's javac Hello.java then java Hello, the second correct command ticks a goal and still prints 'You can go on with Continue now and come back to this task later. It stays open until it passes.'. Every learner who does the task right sees this, which tells them they failed. Export followed by any which command does the same. Nobody is blocked, and nothing false is stated about Java, so this is medium. Evidence: file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r3/scratch-sme/own.log, PERFECT PATH running-a-first-program A2: attempts=2, goals ticked, freed=true, retrieved 2026-12-02T00:00:00Z",
+      "evidence": [],
+      "recommendation": "Engine only, with no page words, so it is safe on the capped page. In runTerminal(), count a terminal attempt only when the command ticks no new goal: compare left(E).length before and after the sim/term call, and call attempt(n) only when it did not drop. Editor Runs and settings Apply keep counting every check. Add an E7 trace that asserts no unlock line on the ideal command sequence, and an unlock after 2 non-advancing commands.",
+      "reviewedSha256": "4e46d4dd7d7759a6794d21bc6958f044316212dd01cc992824ea45b6b2a14971"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/java-basics/running-a-first-program/critic-sme.json",
+    "items": [
+      {
+        "findingId": "JBS-RFP-01",
+        "status": "resolved",
+        "file": "java-foundations/java-basics/running-a-first-program/artifact.html",
+        "reviewedSha256": "4e46d4dd7d7759a6794d21bc6958f044316212dd01cc992824ea45b6b2a14971",
+        "note": "On these bytes, text in single quotes still gives javac's first diagnostic and 'Text goes in double quotes; single quotes hold one character.' The A3 and A5 variants in the author's rfp set rerun 42/42 as expected. The loop-2 engine messages are true. Class Main in Banner.java, and lowercase class banner, give '<code>public</code> class needs the same name as its file, <code>Banner.java</code>', and javac says 'class Main is public, should be declared in a file named Main.java' (JDK 25.0.5, jdk.out). System.out.Println gives 'cannot find symbol. A name here is misspelled or has the wrong capitals.', and Output keeps the symbol: method Println(String) line, as on the JDK."
+      },
+      {
+        "findingId": "ATTEMPT-RULE",
+        "status": "open",
+        "file": "java-foundations/java-basics/running-a-first-program/artifact.html",
+        "reviewedSha256": "4e46d4dd7d7759a6794d21bc6958f044316212dd01cc992824ea45b6b2a14971",
+        "note": "The editor-only tasks A3 and A4 unlock after 2 failed Runs with 'You can go on with Continue now and come back to this task later. It stays open until it passes.', stay open and unsettled with credit 0, and complete later on a pass. The final task A5 never settles after 3 failed Runs, shows no unlock, and completes on a pass. The Topic complete panel shows. These match the rule. Still failing on A2, a terminal task: every command counts as a check. On the ideal path, javac Hello.java then java Hello, the second correct command ticks 2 goals and prints the unlock line (own.log PERFECT PATH; the author's rfp set shows it on every A2 pass variant). It is not tied to 2 failed checks. See JBS-RFP-R3-01. There is no multiple-choice task."
+      }
+    ]
+  }
+}
