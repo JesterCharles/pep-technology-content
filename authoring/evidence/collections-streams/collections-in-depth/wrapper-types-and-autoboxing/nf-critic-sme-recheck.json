@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D13, E7, F5",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "8e1e1e7e49ece768117e3dfd8f22c319fffc67dcfe3c1bf68b4f7633a79a4809",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html": "8e1e1e7e49ece768117e3dfd8f22c319fffc67dcfe3c1bf68b4f7633a79a4809",
+    "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.md": "129975e4256cfc73b67d16c82827bfd3b3a832815bf232f05f22564496ed478d",
+    "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.gift": "4f6f1478e5e9ae8f44a7a2614464d0d8f520fc92f33b0197cf565d21465d2f94",
+    "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.pdf": "eb01a215a509922403e82312bb2e710f60cabbd391c64e64dde0a853910b1e3a",
+    "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/video-artifact.md": "0b4d584c80b14c686adc6576ae783f1e8eebf287804c15273649d7c2631afdf3"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-wrap-01",
+      "severity": "critical",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 16
+      },
+      "claim": "The \"compare by value\" check (identityCompare) only sees == between locals declared Integer/Double/Long or var, and between direct get/getOrDefault/valueOf calls. The same misconception, == between two Integer objects, passes Activities 3 and 4 with full credit when it is written in other common shapes: an Integer for-each variable, Integer method parameters, Iterator.next(), or an (Integer) cast. The page then says \"Every pair is compared by value\". Evidence: Page runs (drv/wrapper-results.json). W3-01, static boolean same(Integer a, Integer b){return a == b;}: value:Done, count:Done, and \"Every pair is compared by value, and two of the three match. All done.\" W3-02, for (Integer s : sent) { boolean same = s == got.get(i); ... }: passes the same way. W3-03, a.next() == b.next() with Iterator<Integer>: passes. W4-05, static boolean match(Integer a, Integer b){return a == b;}: passes all three Audit goals. W4-10, got == (Integer) expected.get(item): passes all three. Real Java prints the expected lines only because every value is in -128..127 (JDK 25.0.5 runs jdk/w/W3-01..W4-10). Above 127 each of these is an identity check (JLS 5.1.7; Integer.valueOf: \"will always cache values in the range -128 to 127\").",
+      "evidence": [],
+      "recommendation": "Base the check on the static type of each == operand, not on a list of names. Treat these as wrapper-typed: any method parameter, field, for-each variable or pattern variable declared with a wrapper type; any cast to a wrapper type; and calls whose static type is a wrapper (Iterator<Integer>.next(), List<Integer>.get, Map<..., Integer>.get/getOrDefault, Integer.valueOf). When a type cannot be resolved, report the line as not supported rather than passing it.",
+      "reviewedSha256": "1de3c241255a712c388ee7b6a9c9f1870bd914c57f7736b8581a223a29ff2dcc"
+    },
+    {
+      "id": "nf-sme-wrap-02",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "selector": "#activity-2 .pep-editor, #activity-3 .pep-editor"
+      },
+      "claim": "The practice compiler prints true for == between two Integer objects holding 1000 (or 128); real Java prints false. Pasting the Activity 1 guess snippet into the Activity 2 editor shows true, which contradicts the guess answer. Editor 2 has no == disclaimer, and the feedback says only \"The first line reads true. It should read tape=0.\" The quick-reference note and editors 3 and 4 disclose the gap, but nothing stops an editor showing an untrue result. Evidence: Page runs: W2-11 (the guess snippet inside StockReport) prints \"true\"; W2-10, Integer a = 1000, b = 1000; println(a == b), prints \"true\"; W3-14, Integer p = 128, q = 128, prints \"true\". On JDK 25.0.5 all three print false (jdk/w/W2-10 and W2-11; jdk/Guess1.java prints \"true false\" for 127 and 128). The editor 2 scope line reads \"with a practice compiler for the collections code this course teaches\" and has no == note.",
+      "evidence": [],
+      "recommendation": "Make the interpreter model boxing identity: boxes of -128..127 are shared, and every other boxing conversion makes a new object, as OpenJDK does with default settings. If that is out of scope, report == or != between two wrapper-typed operands whose values fall outside -128..127 as \"not supported here: real Java compares the two objects and usually prints false\", rather than printing a value result. In both cases, add the == disclaimer to editor 2.",
+      "reviewedSha256": "8e1e1e7e49ece768117e3dfd8f22c319fffc67dcfe3c1bf68b4f7633a79a4809"
+    },
+    {
+      "id": "nf-sme-wrap-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "selector": "#activity-3 .pep-editor"
+      },
+      "claim": "Valid Java that uses a fully qualified name is reported as a compile error rather than as \"not supported here\", and the run is treated as a real compile failure. Evidence: W3-13, boolean same = java.util.Objects.equals(sent.get(i), got.get(i));, gives \"Error, line 9: cannot find symbol: variable java\" and \"It did not compile\". W3-09 (java.util.stream.IntStream.range(...)) gives the same error. Both compile and run on JDK 25.0.5 (jdk/w/W3-09). Contract §5 and checklist E7: a correct form the checker cannot recognise must be reported as unsupported.",
+      "evidence": [],
+      "recommendation": "In pepjava, report a dotted name whose first segment is java or javax as a limit (\"fully qualified names are not supported in this practice editor\"), not as cannot find symbol.",
+      "reviewedSha256": "8e1e1e7e49ece768117e3dfd8f22c319fffc67dcfe3c1bf68b4f7633a79a4809"
+    },
+    {
+      "id": "nf-sme-wrap-04",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 143
+      },
+      "claim": "After a passing run, a later run that does not compile or is not supported leaves every checklist tick at Done, and its feedback ends with \"All done.\" although nothing ran. Checklist ticks must come from the latest run (D13). Evidence: Sequential page runs in Activity 2: W2-07 passes; then W2-08 (String.format, not supported) shows zero:Done and total:Done with feedback \"The practice compiler cannot read line 11 ... All done.\"; the same happens after W2-09 (try/catch). In Activity 3, W3-13 (compile error) shows \"It did not compile ... All done.\". On its error and limit paths runEditor returns through finish() without resetting E.g, and finish() computes done = !left(E).length from the stale goals. The ported runPorted path resets the goals through goalsFrom, so big-o and equals are not affected.",
+      "evidence": [],
+      "recommendation": "On the compile-error and not-supported paths, clear the goals, or keep the previous ticks but drop the \"All done.\" sentence, so the checklist reflects the latest run.",
+      "reviewedSha256": "b479319ba8696f757c72ff548c183ca86fa5dcdd3ac6ca332c895fe2c4ab980e"
+    },
+    {
+      "id": "nf-sme-wrap-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.pdf",
+        "selector": "page 1 topic bar"
+      },
+      "claim": "The PDF companion is out of date. It says \"4 activities · about 10 min\"; the page and topic.json now say about 12 min. Evidence: Text extracted from the committed artifact.pdf (pdftext.cjs) and from a fresh print of the current page with JavaScript off (regen.pdf). The two word lists differ only in \"about 10 min\" (committed) versus \"about 12 min\" (current); every other difference is page-break order. Commit aa28e80c raised topic.json minutes.aboutLabel from 10 to 12, so the PDF was printed before the timing was regenerated.",
+      "evidence": [],
+      "recommendation": "Re-print artifact.pdf from the current reading version after the final timing pass, then relock.",
+      "reviewedSha256": "eb01a215a509922403e82312bb2e710f60cabbd391c64e64dde0a853910b1e3a"
+    },
+    {
+      "id": "nf-sme-wrap-06",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/sources.json",
+        "line": 1
+      },
+      "claim": "Several claims on the page have no source in sources.json: Map.get returns null for a missing key; getOrDefault returns the default; Objects.equals is null-safe and returns true when both are null; x.equals(y) throws when x is null. Separately, the page says \"Checked against these live sources on 2026-12-02 ... JDK 25.0.5\", but the evidence does not record that check: sources.json still has retrievedAt 2026-11-06, and topic.json freshness is \"unverified\" with checkedAt null and the note \"retrieved 2026-10-13 and 2026-10-14 ... OpenJDK 25.0.4\". Evidence: The claims are true. I checked the live Map API (java/util/Map.html, get and getOrDefault) and Objects API (equals) on 2026-12-02, and jdk/Guess1.java prints 0 for getOrDefault and true for Objects.equals(null, null). Neither page is in sources.json, which lists only three dev.java pages, the Integer API and JLS chapter 5. AGENTS.md, Sources: \"Ground every technical claim in live official sources, recorded with retrieval dates in topic evidence.\"",
+      "evidence": [],
+      "recommendation": "Add the Java SE 25 Map and Objects API pages to sources.json and to the Sources list, and refresh retrievedAt (or change the page date to the recorded retrieval). The freshness status is the reconciler's call.",
+      "reviewedSha256": "6b4fa9c559bcc9bee35cde3e0715ac4858dee2669f038137667534db7b4b0c19"
+    },
+    {
+      "id": "nf-sme-wrap-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "selector": "[data-pep-cheat-sheet] tbody tr:first-child td"
+      },
+      "claim": "The cheat sheet says \"a type argument is a wrapper type, never int\". As a general rule this is false: a type argument must be a reference type (String, Seat and so on), not specifically a wrapper. The Activity 2 teaching text states the rule correctly. Evidence: dev.java generics restrictions, \"Cannot Instantiate Generic Types with Primitive Types\"; Activity 2 text: \"A type argument must be a reference type\".",
+      "evidence": [],
+      "recommendation": "Write \"for numbers, use the wrapper type: a type argument must be a reference type, never int\".",
+      "reviewedSha256": "8e1e1e7e49ece768117e3dfd8f22c319fffc67dcfe3c1bf68b4f7633a79a4809"
+    },
+    {
+      "id": "nf-sme-wrap-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 55
+      },
+      "claim": "The Activity 4 NullPointerException feedback always says \"got is null\". When the learner writes int got = counted.get(item), got cannot be null: get returned null, and unboxing that null threw. Evidence: W4-07 (int got = counted.get(item);) gives \"It throws NullPointerException on line 12: tape was not counted, so got is null.\" The JDK message is \"because the return value of java.util.Map.get(Object) is null\".",
+      "evidence": [],
+      "recommendation": "Say \"counted.get returned null for tape, and unboxing it threw. Read it with a default of 0.\"",
+      "reviewedSha256": "1de3c241255a712c388ee7b6a9c9f1870bd914c57f7736b8581a223a29ff2dcc"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/critic-sme.json",
+    "items": []
+  }
+}

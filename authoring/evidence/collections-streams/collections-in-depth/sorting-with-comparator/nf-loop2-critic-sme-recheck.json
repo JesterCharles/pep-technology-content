@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3-l2 (fresh agent, round nf-loop2), reviewed commit 212eb78f; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+  "reviewedSha256": "6f3bd98b3bac020ae4fc731410d8aba77077fcc912bbc3918ff61ba66709d6bc",
+  "artifactHashes": {
+    "artifact.html": "6f3bd98b3bac020ae4fc731410d8aba77077fcc912bbc3918ff61ba66709d6bc",
+    "artifact.md": "204680f4a33b3a968512406a2c6fab28c7e8f187d615f2defa8e1d19b32ff65a",
+    "artifact.gift": "edc8339cef28b9b647e3b5409ae07165254595a19c2228fb4600f4f4bb6fd86c",
+    "video-artifact.md": "71412361602c2fb128583353aac86bedee4e934c0d1e2a38dba027ab8e83a039"
+  },
+  "findings": [
+    {
+      "id": "nf-l2-sme-sort-01",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/sorting-with-comparator.topic.js",
+        "line": 141
+      },
+      "claim": "When the chart has Bloom before Kite but the program neither reverses the list nor uses thenComparing, the fallback still says 'Reversing the whole list flips the tie too'. That reason is false for a lambda that breaks ties by title, songs.sort((a, b) -> a.plays() != b.plays() ? b.plays() - a.plays() : a.title().compareTo(b.title())) (c25), and for a stable double sort, title first and then comparing(plays).reversed() (c26). Neither program reverses a list. The verdict (top To do) is right. This is not a regression: loop 1 sent the same programs to the same message. The loop-2 fix did what L1-CC3 asked and exposed this remaining case. Evidence: page-sort3.json c25-lambda-tiebreak and c26-title-then-plays-stable: output 'Dusk 340 / Bloom 120 / Kite 120 / Arc 95', the same as JDK (jdk-out.txt), with feedback 'Reversing the whole list flips the tie too; reversed() on the comparator keeps tied songs in their order.'",
+      "evidence": [],
+      "recommendation": "Give the list-reversal message only when reversesList(R) is true. In the remaining case, use a neutral line such as 'Most-played is first now, but Bloom comes before Kite: tied songs must keep their starting order, and Kite was listed first.' This is a wording change only; verdicts stay the same.",
+      "reviewedSha256": "d40e5fb67babe8dd19123ee8368cfc1742a56d7d4aa320fba824a8c25d20de3e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/sorting-with-comparator/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf-sme-sort-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "reviewedSha256": "6f3bd98b3bac020ae4fc731410d8aba77077fcc912bbc3918ff61ba66709d6bc",
+        "note": "The guess is still the \"10\", \"9\", \"100\" sort(null) question (JDK prints [10, 100, 9]). It does not repeat GIFT o2's capital-letter question or its options, and its legend does not pre-empt any GIFT answer."
+      },
+      {
+        "findingId": "nf-l1-sme-sort-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/sorting-with-comparator/artifact.html",
+        "reviewedSha256": "6f3bd98b3bac020ae4fc731410d8aba77077fcc912bbc3918ff61ba66709d6bc",
+        "note": "The tie-break message now requires !reversesList(R) && thenInChart(R). c20 (Collections.reverse plus thenComparing in the title sort) now gets 'Reversing the whole list flips the tie too ...'. c09, c17, c22 and c23 (thenComparing in the chart comparator) keep the tie-break message, and c02 and c16 keep the reversal message (page-sort3.json)."
+      }
+    ]
+  }
+}

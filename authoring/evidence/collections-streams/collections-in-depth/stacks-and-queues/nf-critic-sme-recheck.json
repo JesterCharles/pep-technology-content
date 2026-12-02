@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist E1, E7, F6",
+  "reviewedPath": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html",
+  "reviewedSha256": "d7972e9e4760686ad24febdb42575070de23c76822696e63cf4a1fd58abfb858",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/stacks-and-queues/artifact.html": "d7972e9e4760686ad24febdb42575070de23c76822696e63cf4a1fd58abfb858",
+    "collections-streams/collections-in-depth/stacks-and-queues/artifact.md": "ddddebdfcb832fb840f740833c335b69d775d5af29a898dd87b9267d832110a3",
+    "collections-streams/collections-in-depth/stacks-and-queues/artifact.gift": "81e4f11783263721396774ee7ca6ce689b595c2303ac62694f7646ea8e07c068"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-sq-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/stacks-and-queues.topic.js",
+        "line": 3
+      },
+      "claim": "Activity 4's decl and push ticks are read from AST shape, so two correct but less common forms get a counted failure verdict with a false reason instead of 'not supported': edits.forEach(history::push) -> 'Add each edit at the head of history, the stack end.' (it does); Deque<String> history; history = new ArrayDeque<>(); -> 'Declare history as a new ArrayDeque...' (it is). Contract §5 rule 2: an answer the checker cannot recognise is reported as unsupported, never given a failure verdict. Evidence: Page: c59 status 'Compiled and ran', output Undo link/Undo italic/Top: bold/Left: 1, push tick To do, attempts 1; c60 same output, decl tick To do, attempts 1. JDK 25.0.5 prints the identical four target lines for both. calls() matches only Call nodes (a method reference is not one); declNew() matches only a Local with an initializer.",
+      "evidence": [],
+      "recommendation": "Count a method reference history::push/addFirst/offerFirst as a head add, and accept an assignment of new ArrayDeque to history; or, when the output is exactly the target but the shape is unrecognised, report it as not supported with no try instead of a false reason.",
+      "reviewedSha256": "0e8479cf5e13ce879f4a23928901a8bb4617eb6207d44e9255362d0d8dac657f"
+    },
+    {
+      "id": "nf-sme-sq-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html",
+        "selector": "#prob-4, #fb-4"
+      },
+      "claim": "Declaring history as the legacy java.util.Stack, which Activity 4 explicitly teaches against, is answered 'Not supported here ... the class Stack is not supported in this practice editor. This is a limit of the practice compiler, not a mistake.' and 'That is its limit, not your mistake'. For this task it is the mistake the reading names; the learner is told the opposite of the lesson. Evidence: Variant c58 (Stack<String> history = new Stack<>(); push/pop/peek/size): page status 'Not run: outside what this practice compiler reads', no try. JDK prints the target lines. Stack.html (fetched 2026-12-02): 'A more complete and consistent set of LIFO stack operations is provided by the Deque interface and its implementations, which should be used in preference to this class.'",
+      "evidence": [],
+      "recommendation": "Pre-check the source in topic.js (or give pepjava a Stack limit message) so new Stack / Stack<...> in Activity 4 says: 'Stack is the legacy class this activity replaces: declare history as a Deque backed by new ArrayDeque<>()', without calling it the compiler's limit.",
+      "reviewedSha256": "d7972e9e4760686ad24febdb42575070de23c76822696e63cf4a1fd58abfb858"
+    },
+    {
+      "id": "nf-sme-sq-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The page states it was 'Checked against these live sources on 2026-12-02, and every program output ... against a real JDK 25.0.5 run on the same day', but topic.json freshness is 'unverified' (checkedAt null; sources retrieved 2026-10-13/14, outputs on OpenJDK 25.0.4) and sources.json checkedAt is 2026-11-06. Evidence: authoring/catalog/.../stacks-and-queues/topic.json freshness; authoring/evidence/.../stacks-and-queues/sources.json checkedAt 2026-11-06T15:51:42Z, unchanged in aa28e80c.",
+      "evidence": [],
+      "recommendation": "Refresh the evidence to the stated check, or state the recorded date/version on the page.",
+      "reviewedSha256": "d7972e9e4760686ad24febdb42575070de23c76822696e63cf4a1fd58abfb858"
+    },
+    {
+      "id": "nf-sme-sq-04",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/stacks-and-queues/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p:nth-of-type(1), #activity-2 [data-pep-teaching] p:nth-of-type(2)"
+      },
+      "claim": "'Taking and looking always happen at the head' and 'Whether a deque acts as a stack or a queue depends only on which end you add to' overstate: Deque also takes and looks at the tail (pollLast, removeLast, peekLast, getLast). True only for the five methods in the table. Evidence: Deque.html (fetched 2026-12-02) Summary of Deque methods: First Element (Head) and Last Element (Tail) columns, each with insert/remove/examine. JDK: d.pollLast() and d.peekLast() return the tail element (fidelity probe f8).",
+      "evidence": [],
+      "recommendation": "'With these five methods, taking and looking happen at the head' and '...depends on which end you add to, when you always take from the head'.",
+      "reviewedSha256": "d7972e9e4760686ad24febdb42575070de23c76822696e63cf4a1fd58abfb858"
+    },
+    {
+      "id": "nf-sme-sq-05",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/stacks-and-queues.topic.js",
+        "line": 32
+      },
+      "claim": "Activity 3's NoSuchElementException message always says 'pop() throws on an empty deque', even when the learner's code calls remove() or element(), so the reason names a call that is not in their code. Evidence: Variant c48 (String next = desk.remove();): feedback 'It throws NoSuchElementException: pop() throws on an empty deque.'",
+      "evidence": [],
+      "recommendation": "Say 'pop, remove and element throw on an empty deque' or name the method found in the source.",
+      "reviewedSha256": "0e8479cf5e13ce879f4a23928901a8bb4617eb6207d44e9255362d0d8dac657f"
+    },
+    {
+      "id": "nf-sme-sq-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/stacks-and-queues.topic.js",
+        "line": 22
+      },
+      "claim": "Activity 2 answers push + peekLast + pollLast (a correct FIFO that prints exactly the target) with 'the jobs still go in with a head method. Add each job at the tail, so the order holds for any jobs.' The last clause is false for this code, whose order holds for any jobs. Uncommon form, so low. Evidence: Variant c40: page output 'Next: inv1 / inv1 / inv2 / inv3', order tick To do, attempts 1; JDK identical output.",
+      "evidence": [],
+      "recommendation": "Drop 'so the order holds for any jobs' or say 'This task asks you to add at the tail and take from the head, the usual queue shape.'",
+      "reviewedSha256": "0e8479cf5e13ce879f4a23928901a8bb4617eb6207d44e9255362d0d8dac657f"
+    },
+    {
+      "id": "nf-sme-sq-07",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 133
+      },
+      "claim": "Output placeholder 'Press Run to compile and run PrintQueue.java.' (HelpDesk.java, Undo.java) has a file name outside <code> (F6). Evidence: Rendered #out-2/#out-3/#out-4.",
+      "evidence": [],
+      "recommendation": "Shared engine fix as in nf-sme-lsm-04.",
+      "reviewedSha256": "b479319ba8696f757c72ff548c183ca86fa5dcdd3ac6ca332c895fe2c4ab980e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/stacks-and-queues/critic-sme.json",
+    "items": []
+  }
+}
