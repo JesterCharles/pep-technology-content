@@ -119,7 +119,7 @@ function runStmt(n,b){var t=task(n),st=t&&t.stmts[b.getAttribute('data-stmt')],s
   drawTables(n);
   var fresh=false;if(!left&&!s.completed){fresh=complete(n,1);}else{render();}
   if(finished(n,fresh)){say(n,'');return;}
-  say(n,'<p>'+(res.ok?'<span class="verdict ok">Accepted.</span> ':'<span class="verdict no">Rejected.</span> ')+(res.note||'')+'</p>'+(left?'':'<p>Every item on the checklist is done.</p>'));}
+  say(n,'<p>'+(t.plain?'':res.ok?'<span class="verdict ok">Accepted.</span> ':'<span class="verdict no">Rejected.</span> ')+(res.note||'')+'</p>'+(left?'':'<p>Every item on the checklist is done.</p>'));}
 
 /* Sorter: one radio group per item; Check marks each item and explains the chosen option. */
 function sortCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[data-sorter]');if(!t||!box||s.completed){return;}
@@ -137,6 +137,61 @@ function sortCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[data
   if(all){say(n,'<p class="verdict ok">All '+items.length+' are right.</p><p>'+t.done+'</p><ul>'+lines.join('')+'</ul>');}
   else{say(n,'<p class="verdict no">'+right+' of '+items.length+' are right'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not answered yet':'')+'. Change the items marked Not yet, then check again.</p><ul>'+lines.join('')+'</ul>'+(s.attempts>=2&&t.hint?'<p><strong>Hint:</strong> '+t.hint+'</p>':''));}}
 function sortChanged(target){var row=target.closest&&target.closest('.sitem');if(row){row.classList.remove('right','wrong');var mk=row.querySelector('.mark');if(mk){mk.textContent='';}}}
+
+/* Builder: each item has a select that places it; the design preview redraws on every change and never submits.
+   Check marks the items, ticks the goal groups that are right, completes when every item is right, and settles after
+   two checks that still miss (a later all-right check still completes it). */
+function placed(n){var box=section(n).querySelector('[data-builder]'),out={};if(!box){return out;}
+  qa('select[data-place]',box).forEach(function(sel){out[sel.getAttribute('data-place')]=sel.value;});return out;}
+function drawDesign(n){var t=task(n),box=section(n).querySelector('[data-builder] [data-tables]');if(t&&t.preview&&box){box.innerHTML=t.preview(placed(n),esc);}}
+function buildCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[data-builder]');if(!t||!box){return;}
+  var at=placed(n),items=Object.keys(t.items),right=0,missing=0,lines=[],ok={};
+  items.forEach(function(k){var it=t.items[k],v=at[k]||'',row=box.querySelector('[data-item="'+k+'"]'),mk=row.querySelector('.mark');
+    row.classList.remove('right','wrong');
+    if(!v){missing++;mk.textContent='Not placed yet';row.classList.add('wrong');return;}
+    var good=v===it.ok;if(good){right++;ok[k]=1;}row.classList.add(good?'right':'wrong');mk.textContent=good?'Right place':'Not yet';
+    if(!good||s.completed){lines.push('<li><span class="on">'+esc(it.label)+' → '+esc(t.tableLabel[v]||v)+'</span>: '+it.why[v]+'</li>');}});
+  var g={};Object.keys(t.goals).forEach(function(k){g[k]=t.goals[k].every(function(i){return ok[i];});});
+  var all=right===items.length,fresh=false;
+  if(!s.completed){s.g=g;s.attempts++;
+    if(all){fresh=complete(n,1);}
+    else if(s.attempts>=2){settle(n);}
+    else{render();}}
+  else{render();}
+  if(finished(n,fresh)){say(n,'');return;}
+  if(all){say(n,'<p class="verdict ok">Every fact is in the right place.</p><p>'+t.done+'</p>');return;}
+  var tail=s.completed?'':(s.attempts>=2?(n===N?'That was your second check, so this activity now counts as attempted. You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
+  say(n,'<p class="verdict no">'+right+' of '+items.length+' are in the right place'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not placed yet':'')+'.</p>'+(lines.length?'<ul>'+lines.join('')+'</ul>':'')+'<p>'+tail+'</p>');}
+function buildChanged(target){if(!target.matches||!target.matches('select[data-place]')){return;}
+  var sec=target.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1,row=target.closest('[data-item]');
+  if(row){row.classList.remove('right','wrong');var mk=row.querySelector('.mark');if(mk){mk.textContent='';}}
+  drawDesign(n);}
+
+/* Practice terminal: each typed line runs against this activity's simulated state; goals tick live (they freeze once
+   the activity is complete) and the activity completes when every goal is met. A terminal never settles. */
+var HIST={};
+function termPrompt(n){var t=task(n);return t&&t.prompt&&DB[n]?t.prompt(DB[n]):'$';}
+function syncPrompt(n){qa('.cmdline .pr',section(n)).forEach(function(x){var p=termPrompt(n);if(x.textContent!==p){x.textContent=p;}});}
+function runTerminal(n,box){var t=task(n),s=A[n-1];if(!t||!box||!DB[n]){return;}
+  var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
+  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);s.attempts++;}H.i=H.l.length;
+  var p=termPrompt(n);inp.value='';
+  var r=t.run(line,DB[n])||{},log=section(n).querySelector('.log');
+  var c=d.createElement('div');c.className='c';c.setAttribute('data-p',p);c.textContent=line;log.appendChild(c);
+  (r.out||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+  var g=t.goals(DB[n]);if(!s.completed){s.g=g;}
+  var keys=Object.keys(g),left=keys.filter(function(k){return !g[k];}).length,fresh=false;
+  if(!left&&!s.completed){fresh=complete(n,1);}else{render();}
+  syncPrompt(n);
+  if(finished(n,fresh)){say(n,'');return;}
+  say(n,(r.msg?'<p>'+r.msg+'</p>':'')+(left||s.completed&&!fresh?'':'<p>Every item on the checklist is done.</p>'));
+  inp.focus();}
+d.addEventListener('keydown',function(e){var t=e.target;if(!t.closest||!t.closest('.cmdline')||t.tagName!=='INPUT'){return;}
+  var H=HIST[t.id]||(HIST[t.id]={l:[],i:0}),sec=t.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1;
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runTerminal(n,t.closest('.cmdline'));}
+  else if(e.key==='ArrowUp'){if(!H.l.length){return;}e.preventDefault();H.i=Math.max(0,H.i-1);t.value=H.l[H.i];}
+  else if(e.key==='ArrowDown'){if(!H.l.length){return;}e.preventDefault();H.i=Math.min(H.l.length,H.i+1);t.value=H.l[H.i]||'';}
+  else if(e.key==='Escape'){var tk=$('task-'+n);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}});
 
 /* SQL editor tasks */
 var editors={},EDITOR=null;
@@ -166,7 +221,8 @@ function restart(){var n=S.step,sec=section(n);
     S.guessed=false;A[n-1].attempts=0;say(n,'');render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
   A[n-1]=blank(n);summarize();
   qa('[data-restore]',sec).forEach(function(b){b.innerHTML=SNAP[b.getAttribute('data-restore')];});
-  freshDb(n);drawTables(n);
+  freshDb(n);drawTables(n);drawDesign(n);
+  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});syncPrompt(n);
   if(editors[n]){editors[n].set(TOPIC.sql[n].starter);}
   say(n,'');render();
   var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
@@ -182,8 +238,10 @@ d.addEventListener('click',function(e){
     if(kindOf(S.step)==='context'&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   var sec=b.closest('[data-pep-activity]');if(!sec){return;}var n=acts.indexOf(sec)+1;
   if(b.hasAttribute('data-stmt')){runStmt(n,b);return;}
-  if(b.hasAttribute('data-sort-check')){sortCheck(n);return;}});
-d.addEventListener('change',function(e){sortChanged(e.target);syncNext();});
+  if(b.hasAttribute('data-sort-check')){sortCheck(n);return;}
+  if(b.hasAttribute('data-builder-check')){buildCheck(n);return;}
+  if(b.classList.contains('runbtn')){runTerminal(n,b.closest('.cmdline'));return;}});
+d.addEventListener('change',function(e){sortChanged(e.target);buildChanged(e.target);syncNext();});
 
 /* Objectives: a native disclosure; a fine pointer may also open it on hover. Escape and an outside click close it. */
 var obj=d.querySelector('[data-pep-objectives]'),objSum=obj.querySelector('summary'),hoverOpened=false;
@@ -207,7 +265,7 @@ var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
 
-for(var k=1;k<=N;k++){freshDb(k);drawTables(k);}
+for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);}
 if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
   /* The shared shell labels editor notes with the adapter's names; this page shows them in learner words. */
   EDITOR=Object.create(LESSON_EDITOR_SQL);EDITOR.kindLabels={error:'Error',limit:'Not in this practice editor',hint:'Hint'};EDITOR.language='PostgreSQL server';

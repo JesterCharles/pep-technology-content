@@ -7,9 +7,10 @@
 <meta name="pep:module" content="relational-design">
 <meta name="pep:topic" content="Designing tables from a user story">
 <meta name="pep:topic-id" content="designing-tables-from-a-user-story">
-<meta name="pep:budget-minutes" content="11">
+<meta name="pep:budget-minutes" content="12">
 <meta name="pep:source" content="authoring/evidence/sql-jdbc-foundations/relational-design/designing-tables-from-a-user-story/sources.json">
 <title>Designing tables from a user story · Relational Design</title>
+<script>document.documentElement.classList.add('pep-js');</script>
 <style>
 :root {
   color-scheme: light dark;
@@ -29,6 +30,9 @@
   --pep-danger: #B42318; --pep-danger-soft: #F9EDED;
   --pep-warning: #B54708; --pep-warning-soft: #F9F0EB;
   --pep-focus: #5B3FD6;
+  --pep-syntax-keyword: #5B3FD6; --pep-syntax-string: #9C3D18; --pep-syntax-comment: #555C69;
+  --pep-syntax-number: #9E2169; --pep-syntax-type: #006570; --pep-syntax-tag: #1C59A3; --pep-syntax-attribute: #7E4D00;
+  --pep-syntax-bracket-1: #7F5300; --pep-syntax-bracket-2: #9A2696; --pep-syntax-bracket-3: #165DB5; --pep-syntax-selection: #E4DFFB;
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -41,6 +45,9 @@
     --pep-danger: #FF6B6B; --pep-danger-soft: #362F37;
     --pep-warning: #FFC24D; --pep-warning-soft: #484237;
     --pep-focus: #8B78FF;
+    --pep-syntax-keyword: #A595FF; --pep-syntax-string: #F0A27A; --pep-syntax-comment: #9AA2B1;
+    --pep-syntax-number: #F59CC9; --pep-syntax-type: #4FD1C5; --pep-syntax-tag: #79B8FF; --pep-syntax-attribute: #E5C07B;
+    --pep-syntax-bracket-1: #FFD54F; --pep-syntax-bracket-2: #E07EDC; --pep-syntax-bracket-3: #5AAEFF; --pep-syntax-selection: #2E2D4D;
   }
 }
 @media screen {
@@ -54,6 +61,9 @@
     --pep-danger: #FF6B6B; --pep-danger-soft: #362F37;
     --pep-warning: #FFC24D; --pep-warning-soft: #484237;
     --pep-focus: #8B78FF;
+    --pep-syntax-keyword: #A595FF; --pep-syntax-string: #F0A27A; --pep-syntax-comment: #9AA2B1;
+    --pep-syntax-number: #F59CC9; --pep-syntax-type: #4FD1C5; --pep-syntax-tag: #79B8FF; --pep-syntax-attribute: #E5C07B;
+    --pep-syntax-bracket-1: #FFD54F; --pep-syntax-bracket-2: #E07EDC; --pep-syntax-bracket-3: #5AAEFF; --pep-syntax-selection: #2E2D4D;
   }
 }
 @media print {
@@ -75,86 +85,178 @@ img, svg { max-width: 100%; height: auto; }
 button, input, select, textarea, summary { font: inherit; }
 a { color: var(--pep-accent-text); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
-code, kbd, samp { font-family: var(--pep-font-mono); font-size: 0.875em; }
-code, kbd, samp { font-size: max(12px, 0.875em); }
+code, kbd, samp { font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
 :not(pre) > code { padding: 1px 6px; border-radius: var(--pep-radius-sm); background: var(--pep-control); color: var(--pep-text-strong); overflow-wrap: anywhere; }
 :focus-visible, button:focus, a:focus, summary:focus { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 ::selection { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-html:not(.is-enhanced) .pep-js-only { display: none; }
+html:not(.pep-js) .pep-js-only { display: none !important; }
 .pep-main { max-width: 1200px; margin: 0 auto; padding: 24px; min-width: 0; }
 .nojs { max-width: 1200px; margin: 16px auto 0; padding: 12px 16px; border: 1px solid var(--pep-warning); border-radius: var(--pep-radius-md); background: var(--pep-warning-soft); color: var(--pep-text-strong); }
+.nojs p { margin: 0; }
 
-/* Topic bar, objectives, timeline */
-.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 16px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+/* Topic bar */
+.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 24px; border: 1px solid var(--pep-accent); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
 .pep-topicbar h1 { flex: 1 1 240px; min-width: 0; }
-.pep-topicbar__meta { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
-.pep-topicbar__progress { color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pep-progress { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.pep-progress > span { height: 6px; border-radius: var(--pep-radius-pill); background: var(--pep-control); border: 1px solid var(--pep-line-strong); }
-.pep-progress > span.is-done, .pep-progress > span.is-current { background: var(--pep-accent); border-color: var(--pep-accent); }
-.pep-progress > span.is-settled { background: var(--pep-warning-soft); border: 1px dashed var(--pep-warning); }
-.pep-objectives { break-inside: avoid; min-width: 0; }
-.pep-objectives > summary { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; cursor: pointer; color: var(--pep-accent-text); font-weight: 600; }
-.pep-objectives > div { width: min(360px, 100%); padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
-.pep-objectives ul { margin: 0; }
-.pep-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
-.pep-step { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 6px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
-.pep-step[aria-current="step"] { background: var(--pep-accent-soft); border-color: var(--pep-accent); color: var(--pep-text-strong); }
-.pep-step[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-topicbar__progress { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; }
+.pep-progress { order: -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; width: 100%; min-width: 120px; max-width: 220px; }
+.pep-progress > .seg { height: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-pill); background: var(--pep-page); }
+.pep-progress > .seg.is-current { border-color: var(--pep-accent); }
+.pep-progress > .seg.is-done { border-color: var(--pep-accent); background: var(--pep-accent); }
+.pep-progress > .seg.is-settled { border-color: var(--pep-warning); background: var(--pep-warning); }
+.pep-topicbar__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+/* One compact header row: title, then the progress ovals stacked above the activity text, then Topic objectives. It wraps on phones. */
+.pep-topicbar h1 { flex: 1 1 240px; }
+@media (min-width: 640px) { .pep-topicbar { flex-wrap: nowrap; } }
+@media (max-width: 639px) { .pep-topicbar h1 { flex-basis: 100%; } .pep-topicbar__actions { flex: 1 1 100%; } }
+.pep-objectives { position: relative; min-width: 0; max-width: 100%; break-inside: avoid; }
+.pep-objectives > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; cursor: pointer; list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives > summary::after { content: "\25BE"; font-size: 13px; }
+.pep-objectives[open] > summary::after { content: "\25B4"; }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > div { width: min(360px, 100%); margin-top: 8px; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+.pep-objectives ul { margin: 0; padding-left: 20px; }
+.pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
 
-/* Buttons */
-.pep-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; border: 1px solid var(--pep-line-strong); background: var(--pep-control); color: var(--pep-text-strong); transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
-.pep-btn--primary { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
-.pep-btn--primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent); }
-.pep-btn:disabled, .pep-btn--primary:disabled { cursor: not-allowed; background: var(--pep-control); border-color: var(--pep-line-strong); color: var(--pep-text-muted); }
+/* Lesson path (DESIGN.md, data-pep-anatomy="path") */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
 
 /* Activities and regions */
-[data-pep-activity] { margin-bottom: 32px; min-width: 0; }
-[data-pep-activity] h2 { outline-offset: 4px; margin-bottom: 8px; }
+.pep-activity { margin: 0; min-width: 0; }
+.pep-activity + .pep-activity { margin-top: 48px; }
+html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 .pep-regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-@media (min-width: 960px) { .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
 .pep-region { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--reading { gap: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
 [data-pep-teaching] > :last-child { margin-bottom: 0; }
-[data-pep-teaching] ul.chunks { list-style: none; padding: 0; }
-[data-pep-teaching] ul.chunks li { margin-bottom: 8px; }
+[data-pep-teaching] ul { margin: 0 0 12px; }
+[data-pep-teaching] li + li { margin-top: 4px; }
+.ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
-[data-pep-task] ol { margin: 4px 0 0; }
-[data-pep-task] ol li { margin-bottom: 4px; }
-[data-pep-task] > p { margin: 8px 0 0; font-weight: 600; color: var(--pep-text-strong); }
-[data-pep-activity-checks] { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
-[data-pep-activity-checks] ul { margin: 8px 0 0; }
-[data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
+[data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+[data-pep-task] > h3 { margin: 0; color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.pep-task-lead { margin: 0; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-activity-checks]:not(.pep-checklist) { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+[data-pep-anatomy="path"] [data-pep-activity-checks]:not(.pep-checklist) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+[data-pep-activity-checks] p, [data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
 .goals { list-style: none; padding: 0; }
-.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--pep-line-strong); }
+.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; max-width: none; border-top: 1px solid var(--pep-line-strong); }
 .goals li:first-child { border-top: 0; }
 .goals .st { flex: 0 0 auto; min-width: 48px; text-align: right; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.goals li.done .st { color: var(--pep-success); }
-.pep-back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
-.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.pep-activity-actions .pep-btn { flex: 1 1 180px; }
-@media (min-width: 481px) { .pep-activity-actions .pep-btn { flex: 0 1 auto; } }
+.goals li.done .st { color: var(--pep-accent-text); }
+.goals li.done .st::before { content: "\2713\00a0"; }
+
+/* On the job */
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+
+/* Buttons */
+button { min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
+.ghost { background: var(--pep-control); color: var(--pep-text-strong); border: 1px solid var(--pep-line-strong); }
+.ghost:hover { border-color: var(--pep-accent); }
+.primary { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); border: 1px solid var(--pep-accent); }
+.primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent-fill-hover); }
+button:disabled, .primary:disabled, .ghost:disabled { cursor: not-allowed; background: var(--pep-control); border: 1px solid var(--pep-line-strong); color: var(--pep-text-muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pep-activity-actions button { flex: 1 1 180px; }
+@media (min-width: 481px) { .pep-activity-actions button { flex: 0 1 auto; } }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
 
 /* Hints */
-.pep-hint, details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; margin-top: 12px; }
-.pep-hint > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
-.pep-hint > summary::marker { color: var(--pep-accent-text); }
+details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; }
+details[data-pep-hint] > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
+details[data-pep-hint] > summary::marker { color: var(--pep-accent-text); }
 .pep-hint__ordinal { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
-.pep-hint__body { padding: 4px 0 12px; }
+.pep-hint__body { padding: 4px 0 12px; font: 400 14px/22px var(--pep-font-sans); }
 .pep-hint__body p { margin: 0 0 8px; font: 400 14px/20px var(--pep-font-sans); }
 .pep-hint__body p:last-child { margin-bottom: 0; }
 
-/* Model, options, confidence */
+/* Folder tree model: tree glyphs drawn in text, nested lists for assistive technology */
 .model { margin: 0; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); min-width: 0; }
 .model figcaption { margin: 0 0 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.model code { font-size: 1em; }
-.control { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.navmodel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { margin: 0; padding: 0; max-width: none; }
+.tree .node { display: flex; flex-wrap: wrap; align-items: center; padding: 0 6px; border: 2px solid transparent; border-radius: var(--pep-radius-sm); font: 400 14px/22px var(--pep-font-mono); color: var(--pep-text-strong); }
+.tree .g { white-space: pre; color: var(--pep-text-muted); }
+.tree .nm { overflow-wrap: anywhere; }
+.tree .file > .node .nm { color: var(--pep-text-muted); }
+.tree .node.via { border-color: var(--pep-accent); }
+.tree .node.goal { border: 2px dashed var(--pep-accent); }
+.tree .node.here { background: var(--pep-accent-fill); border-color: var(--pep-accent); }
+.tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: var(--pep-on-accent-fill); }
+.tag { margin-inline-start: auto; padding-inline-start: 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); white-space: nowrap; }
+.tag:empty { display: none; }
+.where .wl { margin: 0; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.readout { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
+.route { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; font: 400 14px/20px var(--pep-font-mono); }
+.route li { padding: 4px 8px; border: 2px solid var(--pep-accent); border-radius: var(--pep-radius-sm); }
+.route li.fail { border-style: dashed; border-color: var(--pep-danger); color: var(--pep-danger); background: var(--pep-danger-soft); }
+.route li.plain { border: 0; padding-left: 0; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
+.legend { margin: 0; font: 400 13px/28px var(--pep-font-sans); color: var(--pep-text-muted); }
+.lg { display: inline-block; padding: 0 8px; margin-right: 4px; border: 2px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); }
+.here-k { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
+.via-k { border-color: var(--pep-accent); }
+
+/* Options and feedback */
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-weight: 600; }
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.opts.one { grid-template-columns: minmax(0, 1fr); }
-.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
+.opt { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
 .opt > span { min-width: 0; overflow-wrap: anywhere; }
 .opt:hover { border-color: var(--pep-accent); }
 .opt:has(input:checked) { border: 2px solid var(--pep-accent); background: var(--pep-accent-soft); padding: 9px 15px 9px 47px; }
@@ -167,32 +269,9 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .opt:has(input:disabled) { cursor: default; }
 .opt.right, .opt.right:has(input:checked) { border: 2px solid var(--pep-success); background: var(--pep-success-soft); padding: 9px 15px 9px 47px; }
 .opt.wrong, .opt.wrong:has(input:checked) { border: 2px dashed var(--pep-danger); background: var(--pep-danger-soft); padding: 9px 15px 9px 47px; }
-.opt .badges { display: block; margin-top: 4px; }
-.opt .why { display: block; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; flex: 1 1 100%; }
-.conf .opt { min-height: 44px; }
-.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-
-/* Practice terminal */
-.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
-.term:focus-within { border-color: var(--pep-focus); }
-.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
-.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
-.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.log .c { font-weight: 600; }
-.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
-.log .e { color: var(--pep-danger); }
-.log .w { color: var(--pep-warning); }
-.log .h { color: var(--pep-text-muted); font-family: var(--pep-font-sans); }
-.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
-.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
-.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
-.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
-.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
-.cmdline .pep-btn { flex: 0 0 auto; }
-
-/* Feedback */
+.opt .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ot { flex: 1 1 auto; min-width: 0; }
+.opt .why { display: block; flex: 1 1 100%; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
 .feedback { min-width: 0; }
 .feedback:not(:empty) { padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text); }
 .feedback p { margin: 0 0 8px; }
@@ -210,28 +289,46 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .badge.ok { color: var(--pep-success); }
 .badge.no { color: var(--pep-danger); }
 .badge.me { color: var(--pep-text-strong); }
-.explain { list-style: none; padding: 0; margin: 4px 0 8px; }
-.explain li { margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--pep-line-strong); }
-.explain li + li { margin-top: 4px; }
-.explain li.mine { border-left-color: var(--pep-accent); }
-.explain .on, .explain .ex { display: block; }
-.explain .ex::first-letter { text-transform: uppercase; }
-.conf-report { color: var(--pep-text-muted); }
+.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 
-/* Recap, cheat sheet, sources */
-.pep-recap { padding: 24px 0 0; margin-top: 48px; border-block-start: 1px solid var(--pep-line-strong); }
-.pep-recap > h2 { margin-bottom: 8px; }
-.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-success); border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); font-weight: 600; }
+/* Practice terminal */
+.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
+.term:focus-within { border-color: var(--pep-focus); }
+.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
+.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .c { font-weight: 600; }
+.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
+.log .e { color: var(--pep-danger); }
+.log .w { color: var(--pep-warning); }
+.log .h { color: var(--pep-text-muted); font-family: var(--pep-font-sans); }
+.real-setup pre.code { margin: 8px 0; }
+.real-setup details.route { margin: 0 0 8px; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); }
+.real-setup details.route > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
+.real-setup details.route ol { margin: 0 0 12px; }
+.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
+.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
+.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
+.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
+.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
+.cmdline button { flex: 0 0 auto; }
+
+/* Recap */
+.recap { margin: 24px 0 0; padding: 16px 0 0 16px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+.recap ul { margin: 8px 0 12px; } .recap li + li { margin-top: 8px; } .recap li { line-height: 1.6; }
+html.pep-js .recap.is-pending { display: none; }
+.recap > h3 { margin-bottom: 8px; }
+.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); color: var(--pep-text-strong); font-weight: 600; }
 .complete:empty { display: none; }
-.pep-recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
-.pep-recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap details > :last-child { margin-bottom: 12px; }
-.pep-recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
-.pep-recap tr:last-child td { border-bottom: 0; }
-.pep-recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
+.recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
+.recap details > :last-child { margin-bottom: 12px; }
+.recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
+.recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
+.recap tr:last-child td { border-bottom: 0; }
+.recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
+.recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
+.recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 480px) {
   .pep-main { padding: 16px; }
@@ -240,31 +337,237 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
   .opts { grid-template-columns: minmax(0, 1fr); }
   .log { max-height: 180px; }
   .cmdline label { flex: 1 0 100%; max-width: none; }
+  .term-top .keys { display: none; }
+  .navmodel { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 720px) { .navmodel { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-color: CanvasText; }
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-objectives > summary { border-color: CanvasText; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  .tree .node.here { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: HighlightText; }
+  .here-k { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media print {
-  .pep-activity-actions, nav[aria-label="Activities"], .pep-back, [data-pep-reset], .pep-js-only.pep-progress { display: none !important; }
-  [data-pep-activity], [data-pep-activity][hidden], .pep-recap[hidden] { display: block !important; }
-  .pep-objectives > div { display: block !important; width: auto; }
-  .pep-topicbar, [data-pep-workspace], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
-  .model, .term, .pep-recap details { break-inside: avoid; }
+  [data-pep-path], .pep-path-home, .pep-actions-slot, .pep-activity-actions { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  .pep-activity, .pep-activity[hidden], html.pep-js .recap.is-pending { display: block !important; }
+  .pep-objectives > div { display: block !important; position: static; width: auto; }
+  .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+  .model, .term, .recap details, .ex { break-inside: avoid; }
   .log { max-height: none; overflow: visible; }
 }
-/* Option explanations and badges written by the checks */
-.opt { flex-wrap: wrap; }
-.opt > .why { flex: 1 0 100%; display: block; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
-.badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px; }
-.badge.ok-b { color: var(--pep-success); }
-.badge.no-b { color: var(--pep-danger); }
-.badge.mine-b { color: var(--pep-text-strong); }
-.conf-report { color: var(--pep-text-muted); }
 
+/* Readability pass: one weight for emphasis, more air, flatter panels (tokens only). */
+[data-pep-teaching] p, [data-pep-teaching] li { line-height: 1.6; }
+[data-pep-teaching] p { margin: 0 0 12px; }
+[data-pep-teaching] ul { padding-inline-start: 20px; }
+[data-pep-teaching] li + li { margin-top: 12px; }
+.pep-path-rail > [data-pep-instructions] { gap: 24px; }
+.ex-cap { margin-top: 8px; }
+.pep-path__link { font-weight: 400; }
+.pep-path__row.is-current .pep-path__link { font-weight: 600; }
+/* The current row's title is the activity heading just below it, so the row shows only its number and status. */
+.pep-path__row.is-current .pep-path__link { font-weight: 700; }
+/* The activity title lives in the current path row; its h2 stays as the focus target and screen-reader heading. */
+@media screen { .pep-js [data-pep-flow="context-first"] .pep-activity-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* Context and guess steps: one reading column. */
+.pep-regions--single { display: block; max-width: 760px; }
+.pep-context p { margin: 0 0 12px; line-height: 1.6; }
+.pep-context p:last-child { margin-bottom: 0; }
+.pep-guess legend.pep-task-lead { margin-bottom: 12px; }
+.pep-regions--single .feedback:not(:empty) { margin-top: 16px; }
+.pep-regions--single .pep-actions-slot { margin-top: 24px; }
+.pep-regions--single .pep-path--after:not(:empty) { margin-top: 24px; }
+/* One checklist inside the task: an unticked box and "To do", then the accent check and "Done" (done is not correct). */
+.pep-checklist { margin: 4px 0 0; }
+.pep-checklist .goals li { align-items: baseline; }
+.pep-checklist .goals .st::before { content: "\2610\00a0"; }
+.pep-checklist .goals li.done .st::before { content: "\2713\00a0"; }
+/* When navigation moves focus to that heading, show the focus ring on the visible title row instead. */
+.pep-region--reading:has(.pep-activity-heading:focus) .pep-path__row.is-current .pep-path__link { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail h2 { font-weight: 600; }
+[data-pep-task] > h3 { font: 400 13px/20px var(--pep-font-sans); text-transform: none; letter-spacing: 0; color: var(--pep-text-muted); }
+.pep-task-lead { font-weight: 600; }
+[data-pep-activity-checks] > h3 { font-weight: 600; }
+.goals .st { font-weight: 400; }
+[data-pep-workspace] { gap: 20px; }
+.opts + .row, fieldset + .row, .control > .row { margin-top: 12px; }
+.model { border: 0; border-radius: var(--pep-radius-sm); background: var(--pep-page); }
+.term { border-color: var(--pep-line); border-radius: var(--pep-radius-sm); }
+.term:focus-within { border-color: var(--pep-focus); }
+.log:empty { min-height: 44px; }
+.legend { margin: 8px 0 0; font: 400 13px/20px var(--pep-font-sans); }
+.legend .lg { padding: 0 6px; margin: 0 4px 0 0; border-width: 1px; }
+/* Reference tables (DESIGN.md .pep-table-wrap): compare parallel definitions at a glance; scroll inside on narrow screens. */
+.pep-table-wrap { margin: 0 0 12px; border: 1px solid var(--pep-line); border-radius: var(--pep-radius-md); overflow-x: auto; }
+.pep-table { width: 100%; border-collapse: collapse; font: 400 14px/22px var(--pep-font-sans); }
+.pep-table th, .pep-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--pep-line); }
+.pep-table thead th { border-top: 0; background: var(--pep-card); color: var(--pep-text-strong); font-weight: 600; font-size: 13px; }
+.pep-table tbody th { color: var(--pep-text-strong); font-weight: 600; white-space: nowrap; }
+.pep-table td code { white-space: nowrap; }
+@media (max-width: 480px) { .pep-table td code { white-space: normal; } }
+@media (max-width: 400px) { .tree .node { font-size: 12px; } .pep-table th, .pep-table td { padding: 8px 6px; } }
+/* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
+   of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
+.pep-quickref-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
+.pep-quickref-trigger:hover { border-color: var(--pep-accent); }
+
+/* Quick reference modal (DESIGN.md): centred dialog, scrolling inside, nearly full-screen on phones. */
+.pep-quickref { box-sizing: border-box; width: min(720px, 92vw); max-height: 80vh; overflow: auto; overscroll-behavior: contain; padding: 0 24px 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); }
+.pep-quickref::backdrop { background: rgb(0 0 0 / 0.5); }
+@media (max-width: 480px) { .pep-quickref { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--pep-radius-lg) var(--pep-radius-lg) 0 0; padding: 0 16px 16px; } }
+/* Without JavaScript and in print, the dialog is an ordinary section at the end of the page. */
+html:not(.pep-js) dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 48px 0 0; }
+html:not(.pep-js) [data-pep-quickref-close] { display: none; }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
+.pep-quickref__head h2 { margin: 0; font-size: 18px; }
+.pep-quickref__part + .pep-quickref__part { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pep-line); }
+.pep-quickref__part h3 { margin: 0 0 8px; font-size: 15px; }
+.pep-quickref .pep-table th[scope="row"] { white-space: normal; }
+.pep-quickref var { font-style: italic; font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
+.pep-quickref__note, .pep-quickref .sources p, .pep-quickref .sources li { font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
+.pep-quickref .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+@media print { dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 24px 0 0; border: 0; padding: 0; } [data-pep-quickref-close], .pep-quickref-trigger { display: none !important; } }
+/* Completion moment: success token with a check icon and words, never colour alone; a subtle fade unless motion is reduced. */
+.pep-done { padding: 12px 16px; border: 1px solid var(--pep-success); border-inline-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); animation: pep-done-in var(--pep-dur-2) var(--pep-ease); }
+.pep-done h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--pep-text-strong); }
+.pep-done h3:focus { outline: none; }
+.pep-done h3:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-done__icon { width: 20px; height: 20px; color: var(--pep-success); flex: 0 0 auto; }
+.pep-done p { margin: 4px 0 0; }
+@keyframes pep-done-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) { .pep-done { border-color: CanvasText; } .pep-done__icon { color: CanvasText; } }
+
+/* ---- SQL practice editor (carried from the source page: components bridge, models, editor skin, lesson-editor@3 shell.css, sql-practice additions) ---- */
+/* Components bridge: embedded components/*@1 and editor fragments read these older names. */
+:root {
+  --bg: var(--pep-page); --surface: var(--pep-card); --ink: var(--pep-text-strong); --muted: var(--pep-text-muted);
+  --rule: var(--pep-line-strong); --line: var(--pep-line); --focus: var(--pep-focus);
+  --teal: var(--pep-accent-text); --on-teal: var(--pep-page); --teal-soft: var(--pep-accent-soft);
+  --red: var(--pep-danger); --red-soft: var(--pep-danger-soft); --amber: var(--pep-warning); --amber-soft: var(--pep-warning-soft);
+  --code: var(--pep-sunken); --term: var(--pep-sunken);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  --sans: var(--pep-font-sans); --mono: var(--pep-font-mono);
+}
+/* Models, code and output */
+.model { margin: 0; min-width: 0; }
+.model figcaption, .pep-label { margin: 0 0 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+pre.code { margin: 0; padding: 12px 16px; background: var(--pep-sunken); color: var(--pep-text-strong); border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+pre.code .cm { color: var(--pep-text-muted); }
+.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.out { margin: 8px 0 0; min-height: 44px; max-height: 240px; overflow: auto; overscroll-behavior: contain auto; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.out:empty { display: none; }
+.mtable { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--pep-font-sans); }
+.mtable th, .mtable td { padding: 8px 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--pep-line-strong); }
+.mtable tr:last-child > td, .mtable tr:last-child > th { border-bottom: 0; }
+.mtable th { font-weight: 600; color: var(--pep-text-strong); }
+.mtable td.mono { font-family: var(--pep-font-mono); color: var(--pep-text-strong); }
+.mtable.positions th, .mtable.positions td { padding: 4px 8px; text-align: center; }
+.mtable.positions th[scope="row"] { text-align: left; }
+.mtable.positions td.took { background: var(--pep-accent-soft); font-weight: 600; }
+/* Embedded editor skin (bridge rules; the stamped fragment bytes stay unchanged) */
+#lesson .le { --line: var(--pep-line-strong); border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); }
+#lesson .le legend { padding: 12px 12px 0; font: 600 16px/24px var(--pep-font-sans); }
+#lesson .le .le-gutter, #lesson .le .le-code { font: 400 14px/20px var(--pep-font-mono); height: 20em; }
+#lesson .le .le-status { border-radius: 0 0 var(--pep-radius-md) var(--pep-radius-md); background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); }
+#lesson .le .le-jump { border-radius: var(--pep-radius-sm); }
+#lesson .le .le-output pre { font: 400 14px/20px var(--pep-font-mono); }
+#lesson .le .le-limits { font: 400 14px/20px var(--pep-font-sans); }
+#lesson .le [role=tabpanel], #lesson .le .le-code { overscroll-behavior: contain auto; }
+@media (max-width: 620px) { #lesson .le .le-gutter, #lesson .le .le-code { font-size: 16px; line-height: 24px; height: 16em; } }
+@media (max-width: 480px) {
+  #lesson .le .le-badge, #lesson .le .le-keys { display: none; }
+  #lesson .le .le-file { flex: 1 1 100%; overflow-wrap: anywhere; }
+  #lesson .le .le-actions button { flex: 1 1 calc(50% - 4px); }
+  #lesson .le .le-gutter, #lesson .le .le-code { height: 15em; }
+  #lesson .le .le-tabs { flex-wrap: wrap; }
+  #lesson .le [role=tab] { flex: 1 1 120px; }
+  #lesson .le [role=tabpanel], #lesson .out { max-height: 180px; }
+  .row > button { flex: 1 1 auto; }
+}
+/* lesson-editor@3 shell.css head */
+/* lesson-editor shell, version 1 (VS Code-inspired). Language-neutral. Uses the page tokens --surface, --term, --ink, --muted, --rule, --line, --teal, --red, --amber, --focus, --mono. */
+.le{margin:0;padding:0;border:1px solid var(--rule);border-radius:6px;background:var(--surface);min-width:0}
+.le legend{padding:var(--s2) var(--s3) 0;font-weight:700}
+.le-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);justify-content:space-between;padding:var(--s1) var(--s3);border-bottom:1px solid var(--line)}
+.le-file{font:600 14px/1.4 var(--mono);padding:var(--s1) var(--s2);border-bottom:2px solid var(--teal)}
+.le-badge{font-size:13px;color:var(--muted)}
+.le-main{display:flex;min-width:0;background:var(--term)}
+.le .le-gutter{flex:0 0 auto;margin:0;padding:var(--s2) var(--s2) var(--s2) var(--s3);min-width:3.2em;text-align:right;color:var(--muted);font:15px/1.5 var(--mono);white-space:pre;overflow:hidden;height:21.5em;user-select:none;border-right:1px solid var(--line)}
+.le .le-gutter span{display:inline-block;min-width:2ch}
+.le .le-gutter .g-error{color:var(--red);font-weight:700;text-decoration:underline wavy}
+.le .le-gutter .g-limit{color:var(--amber);font-weight:700}
+.le .le-code{flex:1 1 auto;min-width:0;margin:0;padding:var(--s2) var(--s3);height:21.5em;border:0;border-radius:0;background:var(--term);color:var(--ink);font:15px/1.5 var(--mono);white-space:pre;overflow:auto;resize:none;tab-size:4}
+.le .le-code:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.le-actions{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;padding:var(--s2) var(--s3);border-top:1px solid var(--line)}
+.le-keys{margin:0;font-size:13px;color:var(--muted)}
+.le-tabs{display:flex;gap:var(--s1);padding:0 var(--s3);border-top:1px solid var(--line)}
+.le [role=tab]{min-height:44px;padding:var(--s1) var(--s3);border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:600 13px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.le [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.le [role=tabpanel]{max-height:13em;overflow:auto;padding:var(--s2) var(--s3);border-top:1px solid var(--line)}
+.le .le-problems ul{list-style:none;margin:0;padding:0}
+.le .le-problems li{margin:0 0 var(--s1)}
+.le .le-jump{display:block;width:100%;min-height:44px;padding:var(--s1) var(--s2);text-align:left;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:14px/1.4 var(--sans);overflow-wrap:anywhere;cursor:pointer}
+.le .le-jump:hover{border-color:var(--ink)}
+.le .le-ln{font-family:var(--mono);color:var(--muted)}
+.le .le-kind{font-weight:700}
+.le .p-error .le-kind{color:var(--red)}
+.le .p-limit .le-kind{color:var(--amber)}
+.le .p-none{color:var(--muted);font-size:14px}
+.le .le-output pre{margin:0;font:14px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.le .le-status{border-radius:0 0 5px 5px;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);padding:var(--s1) var(--s3);background:var(--teal);color:var(--on-teal);font:13px/1.5 var(--sans)}
+.le .le-status .le-escnote{display:none;font-weight:700}
+.le .le-status .le-live{font-weight:700}
+.le .le-status[data-esc] .le-escnote{display:inline}
+.le .le-fallback{padding:var(--s2) var(--s3)}
+@media (max-width:620px){.le .le-code,.le .le-gutter{font-size:16px;height:18em}}
+.le[data-le-state=loading] .le-run,.le[data-le-state=error] .le-run{opacity:.6}
+.le .le-limits{margin:0;padding:var(--s1) var(--s3) var(--s2);border-top:1px solid var(--line);font-size:14px}
+.le .le-limits summary{display:list-item;padding:var(--s2) 0;cursor:pointer;font-weight:600}
+.le .le-limits ul{margin:0;padding-left:1.25em}
+@media (prefers-reduced-motion:reduce){.le,.le *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* /lesson-editor shell.css */
+/* sql-practice@1 page additions: sample-data tables and psql-style output */
+.datafig { margin: 0; min-width: 0; }
+.datafig figcaption { margin: 0 0 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.datafig + .datafig { margin-top: 12px; }
+.mtable.data th, .mtable.data td { padding: 4px 8px; }
+.mtable.data thead th { font-family: var(--pep-font-mono); font-size: 13px; border-bottom: 1px solid var(--pep-line-strong); }
+.mtable.data td { font-family: var(--pep-font-mono); color: var(--pep-text-strong); }
+.mtable.data td.null { color: var(--pep-text-muted); font-style: italic; }
+#lesson .le .le-output pre { white-space: pre; overflow-wrap: normal; }
+#lesson .le .le-output { overflow-x: auto; }
+.nojs-editor pre.code { white-space: pre-wrap; }
+.mtable.data td { overflow-wrap: normal; word-break: normal; }
+.mtable.data thead th { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .mtable.data th, .mtable.data td { padding: 4px; font-size: 12px; line-height: 16px; } .mtable.data thead th { font-size: 12px; } }
+
+/* ---- Editor glue: the editor inside the approved workspace ---- */
+.verdict.near, .pep-verdict--near { color: var(--pep-warning); }
+[data-pep-teaching] > pre.code, [data-pep-teaching] > .datafig, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
+[data-pep-teaching] .mtable.data { width: auto; min-width: min(100%, 240px); }
+.pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
+#lesson .le .le-output { overflow-x: auto; }
+/* Fit fixes found on the SQL language render */
+#lesson summary { min-height: 44px; }
+.mtable.data thead th { white-space: nowrap; overflow-wrap: normal; }
+.datascroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.datascroll:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+[data-pep-teaching] .pep-table td code, [data-pep-teaching] .pep-table th code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  [data-pep-workspace="code"] { padding: 12px; }
+  #lesson .le .le-gutter { min-width: 2.4em; padding: 8px 6px 8px 4px; }
+  #lesson .le .le-code { padding: 8px; }
+  #lesson .le .le-gutter, #lesson .le .le-code { height: calc(14 * 24px + 16px); }
+  #lesson .le .le-output[role=tabpanel] { max-height: 260px; }
+  #lesson .le .le-output pre { font-size: 13px; line-height: 18px; }
+}
+/* ---- Relational design widgets (carried from this module's pages): live tables, statement runners, item sorters ---- */
 /* Relational models: tables, SQL, item sorters and statement runners */
 .model svg { display: block; width: 100%; max-width: 420px; height: auto; color: var(--pep-text-strong); }
 .model svg text { font-family: var(--pep-font-sans); }
@@ -273,7 +576,10 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .tables > * { min-width: 0; max-width: 100%; }
 .dtab { max-width: 100%; border-collapse: collapse; margin: 0 0 8px; font: 400 14px/20px var(--pep-font-mono); color: var(--pep-text-strong); }
 .dtab caption { text-align: left; padding-bottom: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
-.dtab th, .dtab td { padding: 4px 8px; border: 1px solid var(--pep-line-strong); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.dtab th, .dtab td { padding: 4px 8px; border: 1px solid var(--pep-line-strong); text-align: left; vertical-align: top; overflow-wrap: normal; }
+.dtab th { white-space: nowrap; }
+.tables.datascroll { flex-wrap: nowrap; flex-direction: column; padding-bottom: 4px; }
+.tables.datascroll > * { max-width: none; }
 .dtab th { background: var(--pep-card); font-weight: 600; }
 .dtab tr.new td, .dtab td.chg { border-style: double; border-width: 3px; }
 .dtab .key { font-weight: 700; }
@@ -298,8 +604,17 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .chips input:focus-visible { outline: none; }
 .chips label:has(input:disabled) { cursor: default; }
+.story p { margin: 0 0 8px; }
+.story ul { margin: 0 0 8px; padding-inline-start: 20px; }
+.story li { margin-bottom: 4px; }
+.story > :last-child { margin-bottom: 0; }
+.pep-guess .story { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); }
+.builder { display: flex; flex-direction: column; gap: 8px; }
+.sitem .place { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 400; }
+.sitem select { min-height: 44px; min-width: min(100%, 240px); max-width: 100%; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-sans); }
+.sitem select:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 .stmts { display: flex; flex-direction: column; gap: 8px; }
-.stmts .pep-btn { justify-content: flex-start; min-width: 0; text-align: left; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.stmts button { justify-content: flex-start; min-width: 0; text-align: left; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .out { min-height: 72px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .out:empty { min-height: 44px; }
 .out .c { font-weight: 600; }
@@ -315,501 +630,629 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 }
 @media print {
   .out { max-height: none; overflow: visible; }
-  .sitem, .sql, .dtab { break-inside: avoid; }
+  .sitem, .dtab { break-inside: avoid; }
 }
 </style>
 </head>
 <body>
-<noscript><p class="nojs">This topic needs JavaScript for its practice activities and checks. Turn JavaScript on to take part.</p></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks and its design builder. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, the story, a static description of each activity and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
 <header class="pep-topicbar">
-<h1>Designing tables from a user story</h1>
-<div class="pep-topicbar__meta progress" data-pep-progress><span class="pep-topicbar__progress" id="pep-position">5 activities · about 11 min</span><div class="pep-progress pep-js-only" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="pep-topicbar__progress pep-js-only" id="prog-text">Activities done: 0 of 5</span></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="pep-objectives-body">Objectives</summary><div id="pep-objectives-body"><ul>
-<li>Extract the entities, attributes and relationships a user story names</li>
-<li>Turn them into a table design with a primary key for every table and a foreign key for every one-to-many relationship</li>
-<li>Check a table design against the story's acceptance criteria and find a missing table, column or key</li>
-</ul></div></details>
-<button class="pep-btn pep-js-only" type="button" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button><span class="vh" id="reset-help">Clears only the current activity; earlier activities keep their results.</span>
+  <h1 id="page-title">Designing tables from a user story</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 12 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Extract the entities, attributes and relationships a user story names</li>
+        <li>Turn them into a table design with a primary key for every table and a foreign key for every one-to-many relationship</li>
+        <li>Check a table design against the story's acceptance criteria and find a missing table, column or key</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" href="#activity-1" data-pep-activity-link>Activity 1</a></li><li><a class="pep-step" href="#activity-2" data-pep-activity-link>Activity 2</a></li><li><a class="pep-step" href="#activity-3" data-pep-activity-link>Activity 3</a></li><li><a class="pep-step" href="#activity-4" data-pep-activity-link>Activity 4</a></li><li><a class="pep-step" href="#activity-5" data-pep-activity-link>Activity 5</a></li></ol></nav>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">From a story to tables</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Tag the parts of the story</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Turn the parts into tables</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Check a draft against the criteria</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Design the course link yourself</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
 
-<section id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-  <h2 id="activity-1-title" tabindex="-1">Start with a guess</h2>
-  <p>A club organiser wrote the user story on the right. Before any teaching, guess how many tables it needs.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-1" data-pep-task><h3>Your task</h3><ol id="task-1-do"><li>How many tables does the club story on the right need?</li><li>Choose the answer you expect.</li><li>Choose how sure you are under <strong>How sure are you?</strong></li><li>Select <strong>Check my prediction</strong>. Feedback appears below, and every option shows why. This guess is not scored.</li></ol></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><ul><li>You check one prediction.</li></ul></section>
-<div data-model-slot>
-<figure id="live-model" class="model" aria-labelledby="model-cap">
-  <figcaption id="model-cap">The user story and the design it grows into</figcaption>
-  <div class="story">
-    <p><strong>Story:</strong> As a club organiser, I want members to sign up for events, so that I know who is coming to each event.</p>
-    <p><strong>Acceptance criteria:</strong></p>
-    <ol>
-      <li>Each member has a name and an email address.</li>
-      <li>Each event has a title, a date and a room.</li>
-      <li>A member can sign up for many events, and an event can have many members.</li>
-      <li>The organiser can see when each sign-up was made.</li>
-    </ol>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">From a story to tables</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Before anyone writes SQL, someone decides which tables the database needs. That usually starts from a user story: one sentence on who wants what and why, plus acceptance criteria that list what must be stored. You read it for the kinds of thing it keeps many of, the facts about each one and the links between them, and those become tables, columns and keys. In this topic you turn a club's sign-up story into tables, check a draft against its criteria, then design part of a schema yourself.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: how many tables does the club story need? Story: as a club organiser, I want members to sign up for events, so that I know who is coming to each event. Criteria: each member has a name and an email address; each event has a title, a date and a room; a member can sign up for many events, and an event can have many members; the organiser can see when each sign-up was made. Options: one table for everything; two, members and events; three, members, events and sign-ups; four, adding organisers. Answer: three. Members and events are the two kinds of thing, and because both sides of signing up are many, the sign-ups need a table of their own. No criterion asks to store organisers.">
+          <legend class="pep-task-lead" id="guess-q">How many tables does this club story need?</legend>
+          <div class="story">
+            <p><strong>Story:</strong> As a club organiser, I want members to sign up for events, so that I know who is coming to each event.</p>
+            <p><strong>Acceptance criteria:</strong></p>
+            <ul>
+              <li>Each member has a name and an email address.</li>
+              <li>Each event has a title, a date and a room.</li>
+              <li>A member can sign up for many events, and an event can have many members.</li>
+              <li>The organiser can see when each sign-up was made.</li>
+            </ul>
+          </div>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">One table for everything</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Two: members and events</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Three: members, events and sign-ups</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Four: adding organisers</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-  <p class="legend">Design so far:</p>
-  <div id="design" class="tables"><p class="legend">Nothing yet. It fills in as you finish each activity.</p></div>
-</figure>
-</div>
-<div class="control" data-ctl="1">
-  <fieldset data-interaction="predict" data-confidence data-pep-predict id="predict-fs" aria-describedby="task-1-do" data-static-alt="Prediction (practice, not scored): how many tables does the club story need? Options: one table; two tables, members and events; three tables, members, events and signups; four tables, adding organisers. Answer: three. Members and events are the two kinds of thing, and because a member signs up for many events and an event has many members, the sign-ups need their own junction table. No criterion asks to store organisers.">
-    <legend>Prediction</legend>
-    <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"> <span class="ot">One table for everything</span></label><label class="opt"><input type="radio" name="predict" value="b"> <span class="ot">Two: members and events</span></label><label class="opt"><input type="radio" name="predict" value="c"> <span class="ot">Three: members, events and sign-ups</span></label><label class="opt"><input type="radio" name="predict" value="d"> <span class="ot">Four: adding organisers</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="pconf" data-pep-predict-confidence aria-describedby="pconf-help">
-    <legend id="pconf-help">How sure are you?</legend>
-    <label class="opt"><input type="radio" name="pconf" value="low"> <span class="ot">Low</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="medium"> <span class="ot">Medium</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="high"> <span class="ot">High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="predict-check" data-pep-predict-check disabled aria-describedby="task-1-do pconf-help">Check my prediction</button>
-  </div>
-</div>
-<div class="feedback" id="fb-1" data-pep-feedback data-pep-predict-feedback aria-live="polite"></div>
-</div>
-</div>
 </section>
 
-<section id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-  <h2 id="activity-2-title" tabindex="-1">Read the story for nouns and verbs</h2>
-  <ul>
-    <li>An <strong>entity</strong> is a kind of thing the story keeps many of, like members. Each becomes a table.</li>
-    <li>An <strong>attribute</strong> is a fact about one entity, like a member's email. Each becomes a column.</li>
-    <li>A <strong>relationship</strong> is a verb that links entities, like "signs up for". It becomes a key.</li>
-  </ul>
-  <p>The acceptance criteria list what must be stored. Who uses the system is not data unless a criterion asks for it.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-2-do"><li>Tag each part of the story: entity, attribute or relationship.</li><li>For each item, choose one option.</li><li>Select <strong>Check my answers</strong>. Each item is marked Correct or Not yet, with the reason in the feedback.</li><li>Change any item marked Not yet and check again. When all are correct, select <strong>Continue</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each part of the story.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether the story keeps many of these (an entity), whether it is a fact about one thing (an attribute), or whether it connects two things (a relationship).</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul><li>Every part of the story is marked Correct.</li></ul></section>
-<div data-model-slot></div>
-<div class="control" data-ctl="2">
-  <div class="sorter" data-sorter="ex" data-interaction="explore" data-static-alt="Tagging activity with answers. member: entity (a table). event: entity. email address: attribute of member (a column). date: attribute of event. signs up for: relationship between member and event. when each sign-up was made: attribute of the sign-up itself, so it belongs to the link between a member and an event.">
-    <fieldset class="sitem" data-item="member"><legend>member</legend><div class="chips"><label><input type="radio" name="ex-member" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-member" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-member" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="event"><legend>event</legend><div class="chips"><label><input type="radio" name="ex-event" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-event" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-event" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="email"><legend>email address</legend><div class="chips"><label><input type="radio" name="ex-email" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-email" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-email" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="date"><legend>date (of an event)</legend><div class="chips"><label><input type="radio" name="ex-date" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-date" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-date" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="signs"><legend>signs up for</legend><div class="chips"><label><input type="radio" name="ex-signs" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-signs" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-signs" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="when"><legend>when each sign-up was made</legend><div class="chips"><label><input type="radio" name="ex-when" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="ex-when" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="ex-when" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" data-act="sort-check" data-sorter="ex" aria-describedby="task-2-do">Check my answers</button></div>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Tag the parts of the story</h2>
+      <div data-pep-teaching>
+        <p>Read the story for three kinds of part. Each becomes something different in the database.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three kinds of part a user story names and what each becomes</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">Becomes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Entity</th><td>A kind of thing the story keeps many of, such as members</td><td>A table</td></tr>
+            <tr><th scope="row">Attribute</th><td>A fact about one of those things, such as a member's email</td><td>A column</td></tr>
+            <tr><th scope="row">Relationship</th><td>A verb that links two kinds of thing, such as “signs up for”</td><td>A key</td></tr>
+          </tbody>
+        </table></div>
+        <p>The acceptance criteria list what must be stored. The person using the system is not data unless a criterion asks for it.</p>
+        <figure class="model story" aria-labelledby="story-2-cap">
+          <figcaption id="story-2-cap">The club story</figcaption>
+          <p><strong>Story:</strong> As a club organiser, I want members to sign up for events, so that I know who is coming to each event.</p>
+          <ul>
+            <li>Each member has a name and an email address.</li>
+            <li>Each event has a title, a date and a room.</li>
+            <li>A member can sign up for many events, and an event can have many members.</li>
+            <li>The organiser can see when each sign-up was made.</li>
+          </ul>
+        </figure>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Tag six parts of the club story as an entity, an attribute or a relationship.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="things"><span>Both kinds of thing the club keeps are tagged</span><span class="st"></span></li><li data-goal="facts"><span>The three facts are tagged</span><span class="st"></span></li><li data-goal="link"><span>The link is tagged</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each part.</p><p data-pep-hint-step><strong>Next step:</strong> Ask “does the story keep many of these?” (entity), “is it one fact about one thing?” (attribute), or “does it connect two things?” (relationship).</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="2" data-interaction="explore" data-static-alt="Tagging activity with answers. member: entity, a table. event: entity, a table. email address: attribute, a column in members. date of an event: attribute, a column in events. signs up for: relationship, it links members and events. when each sign-up was made: attribute, a fact about the sign-up link itself.">
+        <fieldset class="sitem" data-item="member"><legend>member</legend><div class="chips"><label><input type="radio" name="2-member" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-member" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-member" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="event"><legend>event</legend><div class="chips"><label><input type="radio" name="2-event" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-event" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-event" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="email"><legend>email address</legend><div class="chips"><label><input type="radio" name="2-email" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-email" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-email" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="date"><legend>date of an event</legend><div class="chips"><label><input type="radio" name="2-date" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-date" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-date" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="signs"><legend>signs up for</legend><div class="chips"><label><input type="radio" name="2-signs" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-signs" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-signs" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="when"><legend>when each sign-up was made</legend><div class="chips"><label><input type="radio" name="2-when" value="entity"> <span class="ot">Entity: a table</span></label><label><input type="radio" name="2-when" value="attr"> <span class="ot">Attribute: a column</span></label><label><input type="radio" name="2-when" value="rel"> <span class="ot">Relationship: a link</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-2-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-2" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
 </section>
 
-<section id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-  <h2 id="activity-3-title" tabindex="-1">From parts to tables</h2>
-  <ol>
-    <li>Each entity becomes a table with a primary key, usually <code>id</code>.</li>
-    <li>Each one-to-many relationship gets a foreign key on the many side.</li>
-    <li>A many-to-many relationship becomes a junction table. It turns into two one-to-many relationships, so it holds two foreign keys.</li>
-    <li>A fact about the link itself, such as when a member signed up, goes in the junction table.</li>
-  </ol>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-3-do"><li>Make the design decisions for the club story.</li><li>For each item, choose one option.</li><li>Select <strong>Check my answers</strong>. Each item is marked Correct or Not yet, with the reason in the feedback.</li><li>Change any item marked Not yet and check again. When all are correct, select <strong>Continue</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each design decision.</p><p data-pep-hint-step><strong>Next step:</strong> Many members and many events means neither table can hold a single link column, so think about where each sign-up is stored.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul><li>Every design decision is marked Correct.</li></ul></section>
-<div data-model-slot></div>
-<div class="control" data-ctl="3">
-  <div class="sorter" data-sorter="dz" data-interaction="explore" data-static-alt="Design activity with answers. Primary key of members: id. Primary key of events: id. Member signs up for event is many-to-many, so it becomes a junction table signups. signups.member_id is a foreign key to members.id; signups.event_id is a foreign key to events.id. The sign-up time, signed_up_at, is a column of signups.">
-    <fieldset class="sitem" data-item="mpk"><legend>Primary key of members</legend><div class="chips"><label><input type="radio" name="dz-mpk" value="id"> <span class="ot">id</span></label><label><input type="radio" name="dz-mpk" value="name"> <span class="ot">name</span></label><label><input type="radio" name="dz-mpk" value="none"> <span class="ot">none needed</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="epk"><legend>Primary key of events</legend><div class="chips"><label><input type="radio" name="dz-epk" value="id"> <span class="ot">id</span></label><label><input type="radio" name="dz-epk" value="title"> <span class="ot">title</span></label><label><input type="radio" name="dz-epk" value="none"> <span class="ot">none needed</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="link"><legend>How do members and events link?</legend><div class="chips"><label><input type="radio" name="dz-link" value="mcol"> <span class="ot">members.event_id</span></label><label><input type="radio" name="dz-link" value="ecol"> <span class="ot">events.member_id</span></label><label><input type="radio" name="dz-link" value="junction"> <span class="ot">a junction table signups</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="fk"><legend>signups.member_id is</legend><div class="chips"><label><input type="radio" name="dz-fk" value="fk"> <span class="ot">a foreign key to members.id</span></label><label><input type="radio" name="dz-fk" value="copy"> <span class="ot">a copy of the member's name</span></label><label><input type="radio" name="dz-fk" value="pk"> <span class="ot">the primary key of members</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="time"><legend>Where does signed_up_at go?</legend><div class="chips"><label><input type="radio" name="dz-time" value="members"> <span class="ot">members</span></label><label><input type="radio" name="dz-time" value="events"> <span class="ot">events</span></label><label><input type="radio" name="dz-time" value="signups"> <span class="ot">signups</span></label></div><span class="mark"></span></fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" data-act="sort-check" data-sorter="dz" aria-describedby="task-3-do">Check my answers</button></div>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Turn the parts into tables</h2>
+      <div data-pep-teaching>
+        <p>Each part of the story has a usual place in the design.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where each part of a user story goes in a table design</caption>
+          <thead><tr><th scope="col">The story has</th><th scope="col">The design gets</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">An entity</th><td>A table with a primary key, usually <code>id</code></td></tr>
+            <tr><th scope="row">An attribute</th><td>A column in its entity's table</td></tr>
+            <tr><th scope="row">One X with many Y</th><td>A foreign key in Y's table that points at X</td></tr>
+            <tr><th scope="row">Many X with many Y</th><td>A junction table holding two foreign keys, one row per pairing</td></tr>
+            <tr><th scope="row">A fact about the link itself</th><td>A column in the junction table</td></tr>
+          </tbody>
+        </table></div>
+        <p>Signing up is many-to-many: a member signs up for many events, and an event has many members. So the club design needs a junction table, called <code>signups</code> here.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Make the five design decisions for the club story.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="keys"><span>Members and events each have their primary key</span><span class="st"></span></li><li data-goal="link"><span>The sign-up link and its time are in place</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each decision.</p><p data-pep-hint-step><strong>Next step:</strong> Many members and many events means neither table can hold a single link column, so the link and anything about it live in <code>signups</code>.</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="3" data-interaction="explore" data-static-alt="Design decisions with answers. Primary key of members: id, because two members can share a name. Primary key of events: id, because titles can repeat. Members and events link through a junction table, signups. signups.member_id is a foreign key to members.id. signed_up_at goes in signups, one value per sign-up.">
+        <fieldset class="sitem" data-item="mpk"><legend>Primary key of <code>members</code></legend><div class="chips"><label><input type="radio" name="3-mpk" value="id"> <span class="ot"><code>id</code></span></label><label><input type="radio" name="3-mpk" value="name"> <span class="ot"><code>name</code></span></label><label><input type="radio" name="3-mpk" value="none"> <span class="ot">None needed</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="epk"><legend>Primary key of <code>events</code></legend><div class="chips"><label><input type="radio" name="3-epk" value="id"> <span class="ot"><code>id</code></span></label><label><input type="radio" name="3-epk" value="title"> <span class="ot"><code>title</code></span></label><label><input type="radio" name="3-epk" value="none"> <span class="ot">None needed</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="link"><legend>How do members and events link?</legend><div class="chips"><label><input type="radio" name="3-link" value="mcol"> <span class="ot"><code>members.event_id</code></span></label><label><input type="radio" name="3-link" value="ecol"> <span class="ot"><code>events.member_id</code></span></label><label><input type="radio" name="3-link" value="junction"> <span class="ot">A junction table, <code>signups</code></span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="fk"><legend><code>signups.member_id</code> is</legend><div class="chips"><label><input type="radio" name="3-fk" value="fk"> <span class="ot">A foreign key to <code>members.id</code></span></label><label><input type="radio" name="3-fk" value="copy"> <span class="ot">A copy of the member's name</span></label><label><input type="radio" name="3-fk" value="pk"> <span class="ot">The primary key of <code>members</code></span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="time"><legend>Where does <code>signed_up_at</code> go?</legend><div class="chips"><label><input type="radio" name="3-time" value="members"> <span class="ot"><code>members</code></span></label><label><input type="radio" name="3-time" value="events"> <span class="ot"><code>events</code></span></label><label><input type="radio" name="3-time" value="signups"> <span class="ot"><code>signups</code></span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-3-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-3" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
 </section>
 
-<section id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-  <h2 id="activity-4-title" tabindex="-1">Check against the criteria</h2>
-  <p>Read each acceptance criterion and point to the table and column that store it. If you cannot point to one, something is missing: a column, a table, or a key.</p>
-  <p>Also check the rule from step 3: every table needs a primary key, including a junction table. Its key can be the pair of foreign keys.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-4-do"><li>A teammate drafted the design shown below. Check it against each criterion.</li><li>For each item, choose one option.</li><li>Select <strong>Check my answers</strong>. Each item is marked Correct or Not yet, with the reason in the feedback.</li><li>Change any item marked Not yet and check again. When all are correct, select <strong>Continue</strong>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each criterion, compared with the draft tables.</p><p data-pep-hint-step><strong>Next step:</strong> For each criterion, point to the exact table and column in the draft that would store it; if you cannot, something is missing.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><ul><li>Every criterion is marked Correct.</li></ul></section>
-<div data-model-slot></div>
-<div class="control" data-ctl="4">
-  <pre class="sql" aria-label="Draft design">members (id PRIMARY KEY, name)
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Check a draft against the criteria</h2>
+      <div data-pep-teaching>
+        <p>Read each acceptance criterion and point to the table and column that store it. If you cannot point to one, something is missing: a column, a table or a key.</p>
+        <p>Check one more rule too: every table needs a primary key, including a junction table. A junction table's key can be its pair of foreign keys, which also stops the same pairing being stored twice.</p>
+        <pre class="code">PRIMARY KEY (member_id, event_id)</pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate drafted the club design below. Check it against each criterion and the primary key rule.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="crit"><span>Each of the four criteria is checked</span><span class="st"></span></li><li data-goal="rule"><span>The primary key rule is checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The draft, then the options under each criterion.</p><p data-pep-hint-step><strong>Next step:</strong> For each criterion, name the exact table and column that would store it. A table with no line saying <code>PRIMARY KEY</code> breaks the rule.</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="4" data-interaction="explore" data-static-alt="Review activity with answers. The draft is members (id PRIMARY KEY, name), events (id PRIMARY KEY, title, event_date), signups (member_id REFERENCES members (id), event_id REFERENCES events (id)). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and room: missing a column, room. Criterion 3, many-to-many sign-ups: met by the junction table. Criterion 4, when each sign-up was made: missing a column, signed_up_at in signups. Primary key rule: missing a key, signups has none; PRIMARY KEY (member_id, event_id) fixes it.">
+        <figure class="model" aria-labelledby="draft-cap"><figcaption id="draft-cap">The teammate's draft</figcaption><pre class="code">members (id PRIMARY KEY, name)
 events  (id PRIMARY KEY, title, event_date)
 signups (member_id REFERENCES members (id),
-         event_id  REFERENCES events (id))</pre>
-  <div class="sorter" data-sorter="ck" data-interaction="explore" data-static-alt="Checking activity with answers, for the draft members (id PK, name), events (id PK, title, event_date), signups (member_id FK, event_id FK). Criterion 1, name and email: missing a column, email. Criterion 2, title, date and room: missing a column, room. Criterion 3, many events per member and many members per event: met by the junction table signups. Criterion 4, when each sign-up was made: missing a column, signed_up_at in signups. Rule, every table has a primary key: missing a key, signups has none; use PRIMARY KEY (member_id, event_id) or an id column.">
-    <fieldset class="sitem" data-item="c1"><legend>1. Each member has a name and an email address.</legend><div class="chips"><label><input type="radio" name="ck-c1" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="ck-c1" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="ck-c1" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="ck-c1" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="c2"><legend>2. Each event has a title, a date and a room.</legend><div class="chips"><label><input type="radio" name="ck-c2" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="ck-c2" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="ck-c2" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="ck-c2" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="c3"><legend>3. A member signs up for many events; an event has many members.</legend><div class="chips"><label><input type="radio" name="ck-c3" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="ck-c3" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="ck-c3" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="ck-c3" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="c4"><legend>4. The organiser can see when each sign-up was made.</legend><div class="chips"><label><input type="radio" name="ck-c4" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="ck-c4" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="ck-c4" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="ck-c4" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
-    <fieldset class="sitem" data-item="pk"><legend>Rule: every table has a primary key.</legend><div class="chips"><label><input type="radio" name="ck-pk" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="ck-pk" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="ck-pk" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="ck-pk" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" data-act="sort-check" data-sorter="ck" aria-describedby="task-4-do">Check my answers</button></div>
+         event_id  REFERENCES events (id))</pre></figure>
+        <fieldset class="sitem" data-item="c1"><legend>1. Each member has a name and an email address.</legend><div class="chips"><label><input type="radio" name="4-c1" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="4-c1" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="4-c1" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="4-c1" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="c2"><legend>2. Each event has a title, a date and a room.</legend><div class="chips"><label><input type="radio" name="4-c2" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="4-c2" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="4-c2" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="4-c2" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="c3"><legend>3. A member signs up for many events; an event has many members.</legend><div class="chips"><label><input type="radio" name="4-c3" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="4-c3" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="4-c3" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="4-c3" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="c4"><legend>4. The organiser can see when each sign-up was made.</legend><div class="chips"><label><input type="radio" name="4-c4" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="4-c4" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="4-c4" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="4-c4" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="pk"><legend>Rule: every table has a primary key.</legend><div class="chips"><label><input type="radio" name="4-pk" value="met"> <span class="ot">Met</span></label><label><input type="radio" name="4-pk" value="col"> <span class="ot">Missing a column</span></label><label><input type="radio" name="4-pk" value="tbl"> <span class="ot">Missing a table</span></label><label><input type="radio" name="4-pk" value="key"> <span class="ot">Missing a key</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-4-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-4" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
 </section>
 
-<section id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-  <h2 id="activity-5-title" tabindex="-1">Apply it</h2>
-  <p>A new story and one new criterion.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-5" data-pep-task><h3>Your task</h3><ol id="task-5-do"><li id="task-apply">A teacher's design has <code>students</code>, <code>assignments</code> and <code>grades (student_id, assignment_id, grade)</code>. A new criterion says: "Each assignment belongs to one course, and each course has a name." What is missing?</li><li>Choose one answer, then how sure you are.</li><li>Select <strong>Check answer</strong>. Feedback appears below.</li><li>If it is wrong, the reason is shown and the same idea comes back in another form for one more try.</li></ol>
-  <p id="task-apply-b" tabindex="-1" data-retry hidden>Second try, other way round: one course has many assignments. Where does the foreign key go?</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><ul><li>You rate your confidence and check one answer.</li></ul></section>
-<div data-model-slot></div>
-<div class="control" data-ctl="5">
-  <div data-first>
-  <fieldset id="apply-a" data-interaction="mcq" data-confidence data-pep-apply aria-describedby="task-apply" data-static-alt="Apply question: assignments must each belong to one course with a name. Options: a courses table (id, name) plus assignments.course_id as a foreign key (answer); a course_name column in grades (repeats the name on every grade and does not tie an assignment to one course); a junction table students_courses (answers a different question, which students take which course); nothing is missing (no table stores a course name). Second try: one course has many assignments, so the foreign key goes in assignments, as assignments.course_id.">
-    <legend>What is missing?</legend>
-    <div class="opts one"><label class="opt"><input type="radio" name="apply-a" value="a"> <span class="ot">A <code>courses (id, name)</code> table and <code>assignments.course_id</code> referencing it</span></label><label class="opt"><input type="radio" name="apply-a" value="b"> <span class="ot">A <code>course_name</code> column in <code>grades</code></span></label><label class="opt"><input type="radio" name="apply-a" value="c"> <span class="ot">A junction table <code>students_courses</code></span></label><label class="opt"><input type="radio" name="apply-a" value="d"> <span class="ot">Nothing; the design already meets it</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="conf" data-pep-confidence aria-describedby="conf-help">
-    <legend id="conf-help">How sure are you?</legend>
-    <label class="opt"><input type="radio" name="conf" value="low"> <span class="ot">Low</span></label>
-    <label class="opt"><input type="radio" name="conf" value="medium"> <span class="ot">Medium</span></label>
-    <label class="opt"><input type="radio" name="conf" value="high"> <span class="ot">High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="apply-check" data-pep-apply-check disabled aria-describedby="task-apply conf-help">Check answer</button>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Design the course link yourself</h2>
+      <div data-pep-teaching>
+        <p>A new story, and a design that already works for part of it.</p>
+        <figure class="model story" aria-labelledby="story-5-cap">
+          <figcaption id="story-5-cap">The teacher's story</figcaption>
+          <p><strong>Story:</strong> As a teacher, I want each assignment to belong to a course, so that I can list a course's assignments.</p>
+          <ul>
+            <li>Each course has a name.</li>
+            <li>Each assignment belongs to exactly one course, and a course has many assignments.</li>
+            <li>Each assignment has a due date.</li>
+            <li>Each grade records one student's mark on one assignment.</li>
+          </ul>
+        </figure>
+        <pre class="code">students (id PRIMARY KEY, name)
+assignments (id PRIMARY KEY, title)
+grades (
+    student_id REFERENCES students (id),
+    assignment_id REFERENCES assignments (id),
+    PRIMARY KEY (student_id, assignment_id)
+)</pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Sketch the tables from the story first, or start writing <code>CREATE TABLE</code> straight away?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A story adds new things to store; a quick sketch of tables, columns and keys, checked against every criterion, catches a missing table before any code depends on it.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The change is one new column on a table you already understand; add it, then check the one criterion it serves.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Design reviews often go criterion by criterion, with someone asking “which table and column stores that?” until every answer points somewhere.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect to design tables for a short scenario out loud, naming each primary key and where each foreign key goes.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Read a story for entities, attributes and relationships: they become tables, columns and keys.</li>
+        <li>Give every table a primary key, put each one-to-many foreign key on the many side, and give many-to-many a junction table.</li>
+        <li>Check each acceptance criterion against the design and name what is missing: a column, a table or a key.</li>
+      </ul>
+      <p>The Quick reference keeps these rules handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Extend the design so it meets every criterion: place each new column in the table where it belongs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="courses"><span>A course's own facts have a table of their own</span><span class="st"></span></li><li data-goal="link"><span>Each assignment points at its one course</span><span class="st"></span></li><li data-goal="rest"><span>The due date and the mark sit with what they describe</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The first two columns in the builder.</p><p data-pep-hint-step><strong>Next step:</strong> A course has facts of its own, so it is an entity, and an entity gets its own table with its own key.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>course_id</code> column.</p><p data-pep-hint-step><strong>Next step:</strong> In a one-to-many relationship the foreign key goes on the many side. Ask which side has many.</p></div></details></div></details>
+      </div>
+      <div class="control builder" data-builder data-restore="5" data-interaction="explore" data-static-alt="Design builder. Five new columns to place in students, assignments, grades or a new courses table: id, the primary key of a course; name, a course's name; course_id, the link from an assignment to its course; due_on, an assignment's due date; mark, one student's mark on one assignment. The design updates as each column is placed, and Check my design marks each placement.">
+        <fieldset class="sitem" data-item="cid"><legend><code>id</code>: a course's primary key</legend><label class="place">Goes in <select data-place="cid"><option value="">Choose a table</option><option value="students">students</option><option value="assignments">assignments</option><option value="grades">grades</option><option value="courses">courses (a new table)</option></select></label><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="cname"><legend><code>name</code>: a course's name</legend><label class="place">Goes in <select data-place="cname"><option value="">Choose a table</option><option value="students">students</option><option value="assignments">assignments</option><option value="grades">grades</option><option value="courses">courses (a new table)</option></select></label><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="link"><legend><code>course_id</code>: the link between an assignment and its course</legend><label class="place">Goes in <select data-place="link"><option value="">Choose a table</option><option value="students">students</option><option value="assignments">assignments</option><option value="grades">grades</option><option value="courses">courses (a new table)</option></select></label><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="due"><legend><code>due_on</code>: an assignment's due date</legend><label class="place">Goes in <select data-place="due"><option value="">Choose a table</option><option value="students">students</option><option value="assignments">assignments</option><option value="grades">grades</option><option value="courses">courses (a new table)</option></select></label><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="mark"><legend><code>mark</code>: one student's mark on one assignment</legend><label class="place">Goes in <select data-place="mark"><option value="">Choose a table</option><option value="students">students</option><option value="assignments">assignments</option><option value="grades">grades</option><option value="courses">courses (a new table)</option></select></label><span class="mark"></span></fieldset>
+        <figure class="model" aria-labelledby="design-cap"><figcaption id="design-cap">The design, updated as you place each column</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="design-cap"></div></figure>
+        <div class="row"><button type="button" class="primary" data-builder-check aria-describedby="task-5-lead">Check my design</button></div>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read two user stories for their tables, columns and keys, checked a draft against its criteria, and extended a design to meet a new one.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-  </div>
-  <div data-retry hidden>
-    <fieldset id="apply-b" aria-describedby="task-apply-b">
-      <legend>Where does the foreign key go?</legend>
-      <div class="opts one"><label class="opt"><input type="radio" name="apply-b" value="a"> <span class="ot"><code>courses.assignment_id</code></span></label><label class="opt"><input type="radio" name="apply-b" value="b"> <span class="ot"><code>assignments.course_id</code></span></label><label class="opt"><input type="radio" name="apply-b" value="c"> <span class="ot"><code>grades.course_id</code></span></label><label class="opt"><input type="radio" name="apply-b" value="d"> <span class="ot">A junction table <code>course_assignments</code></span></label></div>
-    </fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" id="apply-check-b" data-pep-apply-check-retry disabled aria-describedby="task-apply-b">Check second try</button></div>
-  </div>
-</div>
-<div class="feedback" id="fb-5" data-pep-feedback data-pep-apply-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
 </section>
 
-<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation"><button class="pep-btn" type="button" id="prev" data-pep-previous>Previous activity</button><button class="pep-btn pep-btn--primary" type="button" id="next" data-pep-next>Continue</button></div>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
 
-<section class="pep-recap" id="pep-recap" data-pep-recap aria-labelledby="recap-title">
-  <h2 id="recap-title">Recap</h2>
-  <p id="complete-msg" class="complete pep-js-only"></p>
-  <ul>
-    <li>Entities become tables, attributes become columns, relationships become keys.</li>
-    <li>Every table gets a primary key; every one-to-many relationship gets a foreign key on the many side; many-to-many gets a junction table.</li>
-    <li>Check each acceptance criterion against the design and name what is missing: a column, a table or a key.</li>
-  </ul>
-  <details data-section-skip>
-    <summary>Cheat sheet</summary>
-    <table>
-      <tr><td>Noun the story keeps many of</td><td>table, with a primary key</td></tr>
-      <tr><td>Fact about one thing</td><td>column in that thing's table</td></tr>
-      <tr><td>One X has many Y</td><td>foreign key in Y, pointing at X</td></tr>
-      <tr><td>Many X and many Y</td><td>junction table with two foreign keys</td></tr>
-      <tr><td>Fact about the link</td><td>column in the junction table</td></tr>
-    </table>
-    <p>The design for this story: <code>members (id, name, email)</code>, <code>events (id, title, event_date, room)</code>, <code>signups (member_id, event_id, signed_up_at)</code> with primary key <code>(member_id, event_id)</code>. The next pages write it as SQL.</p>
-  </details>
-  <details data-section-skip class="sources"><summary>Sources and review date</summary><p>Checked against these live PostgreSQL 18 pages on 2026-10-14. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms; they are listed as unverified in this topic's review record.</p><ul>
-    <li><a href="https://www.postgresql.org/docs/current/ddl-basics.html" rel="noopener">PostgreSQL 18: 5.1 Table Basics</a></li>
-    <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" rel="noopener">PostgreSQL 18: 5.5 Constraints (primary and foreign keys, many-to-many example)</a></li>
-    <li><a href="https://www.postgresql.org/docs/current/tutorial-table.html" rel="noopener">PostgreSQL 18 tutorial: 2.3 Creating a New Table</a></li>
-  </ul></details>
-</section>
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">From a user story to a table design, with generic examples</caption>
+      <thead><tr><th scope="col">The story has</th><th scope="col">What it becomes</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A kind of thing it keeps many of</th><td>A table with a primary key</td><td><code>pets (id PRIMARY KEY, …)</code></td></tr>
+        <tr><th scope="row">A fact about one thing</th><td>A column in that thing's table</td><td><code>pets.birth_date</code></td></tr>
+        <tr><th scope="row">One X with many Y</th><td>A foreign key in Y, pointing at X</td><td><code>pets.owner_id</code></td></tr>
+        <tr><th scope="row">Many X with many Y</th><td>A junction table with two foreign keys</td><td><code>visits (pet_id, vet_id)</code></td></tr>
+        <tr><th scope="row">A fact about the link</th><td>A column in the junction table</td><td><code>visits.visited_on</code></td></tr>
+        <tr><th scope="row">A junction table's key</th><td>The pair of foreign keys, so a pairing is stored once</td><td><code>PRIMARY KEY (pet_id, vet_id)</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against current official PostgreSQL documentation on 2026-12-02. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms; they are listed as unverified in this topic's review record.</p><ul><li><a href="https://www.postgresql.org/docs/current/ddl-basics.html" rel="noopener">PostgreSQL: Table Basics</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" rel="noopener">PostgreSQL: Constraints (primary and foreign keys, many-to-many example)</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-table.html" rel="noopener">PostgreSQL tutorial: Creating a New Table</a></li></ul>
+  </section>
+</dialog>
 </main>
 <script>
-var TOPIC={
-steps:6,acts:['predict','extract','design','check','apply'],
-sorters:{
- ex:{act:'extract',done:'Two entities become tables, three facts become columns, and one verb becomes a link.',
-  hint:'ask "does the story keep many of these?" (entity), "is it a fact about one thing?" (attribute), or "does it connect two things?" (relationship).',
-  items:{
-   member:{label:'member',ok:'entity',why:{entity:'The club keeps many members, each with its own facts: a table.',attr:'A member has facts of its own (name, email), so it is more than one column.',rel:'A member is a thing, not a link; "signs up for" is the link.'}},
-   event:{label:'event',ok:'entity',why:{entity:'The club keeps many events, each with a title, date and room: a table.',attr:'An event has its own facts, so it needs its own table.',rel:'An event is a thing that members link to.'}},
-   email:{label:'email address',ok:'attr',why:{entity:'An email is one fact about one member, not a kind of thing with its own facts.',attr:'It is a fact about one member: a column in members.',rel:'It does not connect two things; it describes a member.'}},
-   date:{label:'date of an event',ok:'attr',why:{entity:'A date is one fact about one event.',attr:'It describes one event: a column in events.',rel:'It describes an event rather than linking two things.'}},
-   signs:{label:'signs up for',ok:'rel',why:{entity:'It is a verb linking members and events, not a thing by itself.',attr:'It is not a fact about one member or one event; it connects them.',rel:'It links members and events, so it becomes keys.'}},
-   when:{label:'when each sign-up was made',ok:'attr',why:{entity:'It is a single fact, not a kind of thing.',attr:'It is a fact, but about the sign-up link itself, not about a member or an event; the next activity places it.',rel:'It does not link anything new; it describes an existing link.'}}}},
- dz:{act:'design',done:'members and events each get an id primary key; signups links them with two foreign keys and holds signed_up_at.',
-  hint:'many members and many events means neither table can hold a single link column.',
-  items:{
-   mpk:{label:'Primary key of members',ok:'id',why:{id:'id is unique and always present, so it identifies each member.',name:'Two members can share a name, so name cannot be a primary key.',none:'Every table needs a primary key so each row can be identified.'}},
-   epk:{label:'Primary key of events',ok:'id',why:{id:'id identifies each event, even if two events share a title.',title:'Titles can repeat, for example a weekly "Book night".',none:'Every table needs a primary key.'}},
-   link:{label:'Link',ok:'junction',why:{mcol:'One event_id column holds one event, but a member signs up for many.',ecol:'One member_id column holds one member, but an event has many.',junction:'Many-to-many becomes a junction table, one row per sign-up.'}},
-   fk:{label:'signups.member_id',ok:'fk',why:{fk:'It must match an existing members.id, so it is a foreign key.',copy:'Copying names repeats data and breaks when a name changes; store the key instead.',pk:'The primary key of members is members.id; signups.member_id only points at it.'}},
-   time:{label:'signed_up_at',ok:'signups',why:{members:'A member signs up many times, so one column in members cannot hold every time.',events:'An event has many sign-ups, so one column in events cannot hold them all.',signups:'Each signups row is one sign-up, so its time belongs there.'}}}},
- ck:{act:'check',done:'Three columns and one key are missing; the junction table already meets criterion 3.',
-  hint:'for each criterion, point to the exact table and column that would store it.',
-  items:{
-   c1:{label:'Criterion 1',ok:'col',why:{met:'There is no email column in members.',col:'members has name but no email: add an email column.',tbl:'The members table exists; it only lacks a column.',key:'Keys are fine here; a fact is missing.'}},
-   c2:{label:'Criterion 2',ok:'col',why:{met:'There is no room column in events.',col:'events has title and event_date but no room: add a room column.',tbl:'The events table exists; it only lacks a column.',key:'Keys are fine here; a fact is missing.'}},
-   c3:{label:'Criterion 3',ok:'met',why:{met:'signups pairs member_id with event_id, so many-to-many is covered.',col:'No column is missing for this criterion; the junction table covers it.',tbl:'The junction table signups is already there.',key:'Both foreign keys are there.'}},
-   c4:{label:'Criterion 4',ok:'col',why:{met:'Nothing stores when a sign-up happened.',col:'Add signed_up_at to signups, one value per sign-up.',tbl:'signups is the right table; it only lacks the column.',key:'This is a fact to store, not a key.'}},
-   pk:{label:'Primary key rule',ok:'key',why:{met:'signups has no primary key in the draft.',col:'No ordinary column is missing; the table lacks a key.',tbl:'All three tables exist.',key:'signups needs a primary key, such as PRIMARY KEY (member_id, event_id), which also stops a member signing up twice.'}}}}},
-change:function(target){if(target.type==='radio'){var row=target.closest('.sitem');if(row){row.classList.remove('right','wrong');row.querySelector('.mark').textContent='';}}},
-render:function(S,api){var h='';
- function card(name,cols){return '<table class="dtab"><caption>'+name+'</caption>'+cols.map(function(c){return '<tr><td'+(c[1]?' class="key"':'')+'>'+api.esc(c[0])+'</td><td>'+api.esc(c[1]||'')+'</td></tr>';}).join('')+'</table>';}
- if(S.done.extract&&!S.done.design){h='<p class="legend">Entities: member, event. Attributes: name, email, title, date, room, sign-up time. Relationship: signs up for.</p>';}
- if(S.done.design){h=card('members',[['id','primary key'],['name'],['email']])+card('events',[['id','primary key'],['title'],['event_date'],['room']])+
-   card('signups',[['member_id','foreign key to members.id'],['event_id','foreign key to events.id'],['signed_up_at'],[S.done.check?'(member_id, event_id)':'(key?)',S.done.check?'primary key':'']]);}
- if(h){api.$('design').innerHTML=h;}
-},
+var TOPIC=(function(){
+var BASE={students:[['id','primary key'],['name','']],assignments:[['id','primary key'],['title','']],grades:[['student_id','foreign key to students.id'],['assignment_id','foreign key to assignments.id']]};
+var COLS={cid:['id','primary key'],cname:['name',''],link:['course_id',''],due:['due_on',''],mark:['mark','']};
+function preview(at,esc){
+  var order=['students','assignments','grades','courses'],cols={};
+  order.forEach(function(t){cols[t]=(BASE[t]||[]).map(function(c){return {c:c,fresh:false};});});
+  Object.keys(COLS).forEach(function(k){var t=at[k];if(t&&cols[t]){var c=COLS[k].slice();
+    if(k==='link'){c[1]=t==='courses'?'':'foreign key to courses.id';}cols[t].push({c:c,fresh:true});}});
+  return order.filter(function(t){return t!=='courses'||cols.courses.length;}).map(function(t){
+    return '<table class="dtab"><caption>'+t+(t==='courses'?' (new)':'')+'</caption><tr><th scope="col">column</th><th scope="col">key</th></tr>'+
+      cols[t].map(function(x){return '<tr'+(x.fresh?' class="new"':'')+'><td'+(x.c[1]?' class="key"':'')+'>'+esc(x.c[0])+'</td><td>'+esc(x.c[1])+'</td></tr>';}).join('')+
+      (t==='grades'?'<tr><td class="key">(student_id, assignment_id)</td><td>primary key</td></tr>':'')+'</table>';}).join('');}
+return {
 predict:{correct:'c',why:{
- a:'One table would repeat each member\'s details on every sign-up and each event\'s details too.',
- b:'Two tables hold members and events, but there is nowhere to record which member signed up for which event.',
- c:'Members and events, plus a sign-ups table that links them, because both sides are "many".',
- d:'No criterion asks to store organisers; the organiser is the person using the system.'}},
-apply:{
- A:{fs:'apply-a',correct:'a',
-  why:{a:'A course is a new entity with its own fact (name), and each assignment points at one course.',b:'It repeats the course name on every grade and does not tie an assignment to one course.',c:'That answers "which students take which course", which no criterion asks.',d:'No table stores a course or its name yet.'},
-  miss:{b:'A name in grades is repeated per grade and is not linked to the assignment.',c:'The criterion links assignments to courses, not students to courses.',d:'Look for where a course name would be stored.'},
-  okNote:'A new entity needs its own table, and the one-to-many link needs a foreign key on the many side.',
-  hint:'Find the new noun in the criterion, then the new verb.'},
- B:{fs:'apply-b',correct:'b',
-  why:{a:'One column in courses can hold only one assignment, but a course has many.',b:'The many side, assignments, stores the one course it belongs to.',c:'grades belong to assignments; the course link belongs to the assignment itself.',d:'A junction table is for many-to-many, and each assignment has one course.'},
-  okNote:'Foreign key on the many side: assignments.course_id.',
-  reveal:'The answer is assignments.course_id: in one-to-many, the many side holds the foreign key. With a courses table, that completes the design.'}}
-};
-
+  a:'One table would repeat each member\'s details on every sign-up, and each event\'s details too.',
+  b:'Two tables hold members and events, but there is nowhere to record which member signed up for which event.',
+  c:'Members and events are the two kinds of thing, and because both sides of signing up are “many”, the sign-ups need a table of their own that links them.',
+  d:'No criterion asks to store organisers; the organiser is the person using the system.'}},
+tasks:{
+ 2:{done:'Two entities become tables, three facts become columns, and one verb becomes a link.',
+  hint:'ask “does the story keep many of these?” (entity), “is it one fact about one thing?” (attribute), or “does it connect two things?” (relationship).',
+  goals:{things:['member','event'],facts:['email','date','when'],link:['signs']},
+  items:{
+   member:{label:'member',ok:'entity',why:{entity:'the club keeps many members, each with its own facts, so it is a table.',attr:'a member has facts of its own (name, email), so it is more than one column.',rel:'a member is a thing, not a link; “signs up for” is the link.'}},
+   event:{label:'event',ok:'entity',why:{entity:'the club keeps many events, each with a title, date and room, so it is a table.',attr:'an event has facts of its own, so it needs its own table.',rel:'an event is a thing that members link to.'}},
+   email:{label:'email address',ok:'attr',why:{entity:'an email is one fact about one member, not a kind of thing with facts of its own.',attr:'it is a fact about one member, so it is a column in members.',rel:'it does not connect two things; it describes a member.'}},
+   date:{label:'date of an event',ok:'attr',why:{entity:'a date is one fact about one event.',attr:'it describes one event, so it is a column in events.',rel:'it describes an event rather than linking two things.'}},
+   signs:{label:'signs up for',ok:'rel',why:{entity:'it is a verb linking members and events, not a thing by itself.',attr:'it is not a fact about one member or one event; it connects them.',rel:'it links members and events, so it becomes keys.'}},
+   when:{label:'when each sign-up was made',ok:'attr',why:{entity:'it is a single fact, not a kind of thing.',attr:'it is a fact about the sign-up link itself, not about a member or an event; the next activity places it.',rel:'it does not link anything new; it describes a link that already exists.'}}}},
+ 3:{done:'members and events each get an <code>id</code> primary key; <code>signups</code> links them with two foreign keys and holds <code>signed_up_at</code>.',
+  hint:'many members and many events means neither table can hold a single link column.',
+  goals:{keys:['mpk','epk'],link:['link','fk','time']},
+  items:{
+   mpk:{label:'Primary key of members',ok:'id',why:{id:'<code>id</code> is unique and always present, so it identifies each member.',name:'two members can share a name, so <code>name</code> cannot be a primary key.',none:'every table needs a primary key so each row can be identified.'}},
+   epk:{label:'Primary key of events',ok:'id',why:{id:'<code>id</code> identifies each event, even when two events share a title.',title:'titles can repeat, for example a weekly “Book night”.',none:'every table needs a primary key.'}},
+   link:{label:'The link',ok:'junction',why:{mcol:'one <code>event_id</code> column holds one event, but a member signs up for many.',ecol:'one <code>member_id</code> column holds one member, but an event has many.',junction:'many-to-many becomes a junction table, one row per sign-up.'}},
+   fk:{label:'signups.member_id',ok:'fk',why:{fk:'it must match an existing <code>members.id</code>, so it is a foreign key.',copy:'copying names repeats data and goes wrong when a name changes; store the key instead.',pk:'the primary key of members is <code>members.id</code>; <code>signups.member_id</code> only points at it.'}},
+   time:{label:'signed_up_at',ok:'signups',why:{members:'a member signs up many times, so one column in members cannot hold every time.',events:'an event has many sign-ups, so one column in events cannot hold them all.',signups:'each signups row is one sign-up, so its time belongs there.'}}}},
+ 4:{done:'Three columns and one key are missing; the junction table already meets criterion 3.',
+  hint:'for each criterion, point to the exact table and column that would store it.',
+  goals:{crit:['c1','c2','c3','c4'],rule:['pk']},
+  items:{
+   c1:{label:'Criterion 1',ok:'col',why:{met:'there is no email column in members.',col:'members has <code>name</code> but no email, so an email column is missing.',tbl:'the members table exists; it only lacks a column.',key:'the keys are fine here; a fact is missing.'}},
+   c2:{label:'Criterion 2',ok:'col',why:{met:'there is no room column in events.',col:'events has <code>title</code> and <code>event_date</code> but no room, so a room column is missing.',tbl:'the events table exists; it only lacks a column.',key:'the keys are fine here; a fact is missing.'}},
+   c3:{label:'Criterion 3',ok:'met',why:{met:'signups pairs <code>member_id</code> with <code>event_id</code>, so many-to-many is covered.',col:'no column is missing for this criterion; the junction table covers it.',tbl:'the junction table signups is already there.',key:'both foreign keys are there.'}},
+   c4:{label:'Criterion 4',ok:'col',why:{met:'nothing stores when a sign-up happened.',col:'signups needs a <code>signed_up_at</code> column, one value per sign-up.',tbl:'signups is the right table; it only lacks the column.',key:'this is a fact to store, not a key.'}},
+   pk:{label:'Primary key rule',ok:'key',why:{met:'signups has no primary key in the draft.',col:'no ordinary column is missing; the table lacks a key.',tbl:'all three tables exist.',key:'signups needs a primary key, such as <code>PRIMARY KEY (member_id, event_id)</code>, which also stops a member signing up twice.'}}}},
+ 5:{done:'A course is an entity, so it gets <code>courses (id, name)</code>; the many side, assignments, holds <code>course_id</code>; and each other fact stays with what it describes.',
+  preview:preview,
+  tableLabel:{students:'students',assignments:'assignments',grades:'grades',courses:'courses (new)'},
+  goals:{courses:['cid','cname'],link:['link'],rest:['due','mark']},
+  items:{
+   cid:{label:'id, a course\'s primary key',ok:'courses',why:{students:'students already has its own <code>id</code>; a course needs an identity of its own.',assignments:'assignments already has its own <code>id</code>; a course needs a table that it identifies.',grades:'a grade is not a course, so a course\'s key cannot live there.',courses:'a course has facts of its own, so it is an entity with its own table and key.'}},
+   cname:{label:'name, a course\'s name',ok:'courses',why:{students:'that name would describe a student, not a course.',assignments:'storing the course name on every assignment repeats it, and a typo makes one course look like two.',grades:'a course name has nothing to do with one student\'s mark.',courses:'the name is one fact about one course, so it is a column in courses.'}},
+   link:{label:'course_id, the link to a course',ok:'assignments',why:{students:'the story links assignments to courses, not students.',assignments:'each assignment has exactly one course and a course has many assignments, so the foreign key sits on the many side.',grades:'a grade belongs to an assignment; the course link belongs to the assignment itself, once.',courses:'one column in courses could hold only one assignment, but a course has many.'}},
+   due:{label:'due_on, an assignment\'s due date',ok:'assignments',why:{students:'a due date describes an assignment, not a student.',assignments:'it is one fact about one assignment.',grades:'every grade for the assignment would repeat the same date.',courses:'a course has many assignments, each with its own due date.'}},
+   mark:{label:'mark, one student\'s mark on one assignment',ok:'grades',why:{students:'a student has many marks, one per assignment.',assignments:'an assignment has many marks, one per student.',grades:'each grades row is one student on one assignment, so the mark belongs there.',courses:'a mark belongs to one student and one assignment, not to a course.'}}}}}
+};})();
+/* relational-design page controller (context-first path pages, DESIGN.md path anatomy). One runtime for every topic
+   in this module, driven by the topic's TOPIC data. Task kinds:
+     runner    buttons run fixed statements against the activity's own simulated tables; checklist goals tick live and
+               the activity completes when every goal is met (it never settles: a learner can always try another order);
+     sorter    one radio group per item and a Check button; items are marked, goals tick for the groups that are right,
+               and the activity completes when every item is right (a hint joins the feedback from the second check);
+     terminal  a practice terminal: typed commands run against TOPIC.term; goals tick live and complete the activity;
+     sql       a lesson-editor@3 SQL practice editor: every Run starts from the starting rows, two runs that still miss
+               settle the activity without revealing a statement, and a later passing run still completes it.
+   Activity 1 is the context step: Continue, Check once a guess is picked, then Continue after the feedback.
+   Restart returns only the current activity to its authored start: its markup, its simulated tables and its counts. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
-d.documentElement.classList.add('is-enhanced');
 function $(id){return d.getElementById(id);}
 function qa(sel,root){return Array.prototype.slice.call((root||d).querySelectorAll(sel));}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function clone(o){return JSON.parse(JSON.stringify(o));}
-var sections=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=TOPIC.acts.length;
-var prevBtn=d.querySelector('[data-pep-previous]'),nextBtn=d.querySelector('[data-pep-next]');
-var model=$('live-model'),recap=$('pep-recap'),pos=$('pep-position'),segs=qa('.pep-progress > span');
-var minutes=main.getAttribute('data-pep-required-minutes');
-// Per-activity simulator state: an activity starts from the state the previous one left,
-// and Restart returns it to that starting point without touching any other activity.
-var S={step:1,done:{},settled:{},conf:null,tries:0,firstPick:null,sort:{}},T={},TSNAP={},CTL={},ATT={},HIST={},unlocked=1,lastFocused=null;
-Object.defineProperty(S,'t',{get:function(){return T[S.step];},set:function(v){T[S.step]=v;}});
-sections.forEach(function(s,i){var c=s.querySelector('[data-ctl]');CTL[i+1]=c?c.innerHTML:'';ATT[i+1]=0;});
-var api={$:$,qa:qa,esc:esc,say:say,complete:complete,render:function(){if(TOPIC.render){TOPIC.render(S,api);}},get S(){return S;}};
-function act(n){return TOPIC.acts[n-1];}
-function fbFor(n){return $('fb-'+n);}
-function say(html,step){var f=fbFor(step||S.step);if(f){f.innerHTML=html;}}
-function ensure(n){if(!T[n]){T[n]=(n>1&&T[n-1])?clone(T[n-1]):(TOPIC.init?TOPIC.init():{});TSNAP[n]=clone(T[n]);}}
-function attempts(n){var a=act(n);if(a==='predict'){return S.done.predict?1:0;}return ATT[n];}
-function grade(n){var a=act(n);return (S.done[a]&&a!=='predict'&&!S.settled[a])?1:0;}
-function reflect(){
-  sections.forEach(function(s,i){var n=i+1,done=!!S.done[act(n)];
-    s.setAttribute('data-pep-attempts',String(attempts(n)));s.setAttribute('data-pep-settled',String(done));
-    s.setAttribute('data-pep-completed',String(done));s.setAttribute('data-pep-credit',done?'1':'0');
-    s.setAttribute('data-pep-grade',String(grade(n)));s.setAttribute('data-pep-continue',String(done));});
-  main.setAttribute('data-pep-current-activity',String(S.step));main.setAttribute('data-pep-unlocked-through',String(unlocked));
-}
-function progress(){
-  var n=0,set=0;
-  TOPIC.acts.forEach(function(a,i){var on=!!S.done[a];if(on){n++;}if(S.settled[a]){set++;}
-    var sg=segs[i];if(sg){sg.className=on?(S.settled[a]?'is-done is-settled':'is-done'):(i+1===S.step?'is-current':'');}});
-  $('prog-text').textContent='Activities done: '+n+' of '+N+(set?' ('+set+' answered, not marked correct)':'');
-  var all=n===N;main.setAttribute('data-pep-complete',String(all));if(recap){recap.hidden=!all;}
-  var c=$('complete-msg');if(c){c.textContent=all?'All '+N+' activities finished'+(set?'; '+set+' was answered without being marked correct. That is fine: read its explanation again before moving on.':'.'):'';}
-  reflect();
-}
-function linkState(){links.forEach(function(l,i){var k=i+1;
-  if(k===S.step){l.setAttribute('aria-current','step');}else{l.removeAttribute('aria-current');}
-  if(k>unlocked){l.setAttribute('aria-disabled','true');}else{l.removeAttribute('aria-disabled');}});
-  prevBtn.disabled=S.step===1;nextBtn.disabled=S.step>=N||S.step+1>unlocked;}
-function complete(a){if(!S.done[a]){S.done[a]=true;}var n=TOPIC.acts.indexOf(a)+1;unlocked=Math.max(unlocked,Math.min(n+1,N));linkState();progress();}
-function go(n,mode,focus){
-  if(typeof n!=='number'||n!==n||n<1||n>N||n>unlocked){return false;}
-  S.step=n;ensure(n);
-  sections.forEach(function(s,i){s.hidden=i+1!==n;});
-  var slot=sections[n-1].querySelector('[data-model-slot]');
-  if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
-  if(model){model.setAttribute('data-step',String(n));}
-  linkState();
-  pos.textContent='Activity '+n+' of '+N+' · about '+minutes+' min';
-  if(TOPIC.render){TOPIC.render(S,api);}syncPrompt();progress();
-  try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
-  catch(err){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
-  if(focus){var h=$('activity-'+n+'-title');if(h){h.focus();}}
-  return true;
-}
+var acts=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=acts.length;
+var prevBtn=$('previous-activity'),nextBtn=$('next-activity'),resetBtn=$('reset');
+var MIN=main.getAttribute('data-pep-required-minutes');
+var pathHome=d.querySelector('[data-pep-path-home]'),rows=qa('[data-pep-path-row]'),navGroup=d.querySelector('[data-pep-activity-nav]');
+var TASKS=TOPIC.tasks||{};
+function task(n){return TASKS[n]||null;}
+function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
+function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:kindOf(n)==='context',missed:false,g:{}};}
+var A=acts.map(function(_,i){return blank(i+1);}),S={step:1,unlocked:1,done:false,guessed:false};
+/* Authored markup of every restorable block, so Restart rebuilds it exactly. */
+var SNAP={};qa('[data-restore]').forEach(function(n){SNAP[n.getAttribute('data-restore')]=n.innerHTML;});
+/* Simulated tables per activity: each runner or terminal starts from its own authored rows. */
+var DB={};
+function freshDb(n){var t=task(n);DB[n]=t&&t.init?clone(t.init()):null;}
+function section(n){return acts[n-1];}
+function say(n,html){var f=section(n).querySelector('[data-pep-feedback]');if(f){f.innerHTML=html||'';}}
+function checked(name,root){var r=qa('input[name="'+name+'"]:checked',root)[0];return r?r.value:null;}
 function optLabel(inp){return inp.closest('label');}
-function optText(inp){var s=optLabel(inp).querySelector('.ot');return (s?s.textContent:optLabel(inp).textContent).trim();}
-function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
-function badgeHtml(list){return '<span class="badges">'+list.map(function(b){return '<span class="badge '+b[1]+'">'+b[0]+'</span>';}).join('')+'</span>';}
-function explainList(set,chosen,mark){
-  var html='<ul class="explain">';
-  Object.keys(set.why).forEach(function(k){
-    var inp=qa('input[value="'+k+'"]',$(set.fs))[0];var lab=inp?optText(inp):k;
-    html+='<li'+(k===chosen?' class="mine"':'')+'><span class="on">'+(mark?(k===set.correct?'Correct: ':'Not this: '):'')+esc(lab)+(k===chosen?' (your choice)':'')+'</span><span class="ex">'+set.why[k]+'</span></li>';
-  });
-  return html+'</ul>';
-}
-function markOpts(set,chosen){qa('input',$(set.fs)).forEach(function(i){var l=optLabel(i);i.disabled=true;
-  if(i.value===set.correct&&chosen===set.correct){l.classList.add('right');}
-  if(i.value===chosen&&chosen!==set.correct){l.classList.add('wrong');}});}
-function annotate(set,chosen){qa('input',$(set.fs)).forEach(function(i){var l=optLabel(i),b=[];
-  if(i.value===chosen){b.push(['Your answer','mine-b']);}b.push(i.value===set.correct?['Correct','ok-b']:['Not correct','no-b']);
-  var w=d.createElement('span');w.className='why';w.innerHTML=badgeHtml(b)+set.why[i.value];l.appendChild(w);});}
-function firstDetails(){return '<details><summary>First question: every option explained</summary>'+explainList(TOPIC.apply.A,S.firstPick,true)+'</details>';}
-function focusVerdict(){var v=qa('#fb-'+S.step+' .verdict')[0];if(v){v.setAttribute('tabindex','-1');v.focus();}}
-function confText(){return '<p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(S.conf)+'. Reported to you, never graded.</p>';}
-function syncApply(){var pb=$('predict-check');if(pb&&!S.done.predict){pb.disabled=!(checked('predict')&&checked('pconf'));}
-  var b=$('apply-check');if(b&&S.tries===0){b.disabled=!(checked('apply-a')&&checked('conf'));}
-  var bb=$('apply-check-b');if(bb&&S.tries===1){bb.disabled=!checked('apply-b');}}
-function checkApply(which){
-  var A=TOPIC.apply.A,B=TOPIC.apply.B,sec=sections[S.step-1];
-  if(which==='a'){
-    var ch=checked('apply-a');S.conf=checked('conf');if(!ch||!S.conf||S.tries!==0){return;}
-    S.tries=1;ATT[S.step]=1;qa('input[name="conf"]').forEach(function(i){i.disabled=true;});$('apply-check').disabled=true;markOpts(A,ch);
-    if(ch===A.correct){S.tries=2;annotate(A,ch);$('apply-check').hidden=true;say('<p class="verdict ok">Correct.</p><p>'+A.okNote+'</p><p>Each option is explained under it.</p>'+confText());complete('apply');focusVerdict();return;}
-    S.firstPick=ch;
-    say('<p class="verdict no">Not yet. Try once more: same idea, shown a different way.</p><p>Your first answer, <span class="on">'+esc(optText(qa('input[name="apply-a"][value="'+ch+'"]')[0]))+'</span>: '+A.miss[ch]+'</p><p>'+A.hint+'</p>'+confText());
-    qa('[data-retry]',sec).forEach(function(n){n.hidden=false;});qa('[data-first]',sec).forEach(function(n){n.hidden=true;});progress();
-    var t=$('task-apply-b');if(t){t.focus();}
-  } else {
-    var c2=checked('apply-b');if(!c2||S.tries!==1){return;}
-    S.tries=2;ATT[S.step]=2;$('apply-check-b').hidden=true;markOpts(B,c2);annotate(B,c2);
-    if(c2===B.correct){say('<p class="verdict ok">Correct on the second try.</p><p>'+B.okNote+'</p><p>Each option is explained under it.</p>'+firstDetails()+confText());}
-    else{S.settled.apply=true;qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      say('<p class="verdict set">Answered and settled: not marked correct, no penalty.</p><p>'+B.reveal+'</p><p>Each option is explained under it.</p>'+firstDetails()+confText());}
-    complete('apply');focusVerdict();
-  }
-}
-function checkPredict(){
-  var P=TOPIC.predict,ch=checked('predict'),pc=checked('pconf');
-  if(!ch||!pc||S.done.predict){return;}
-  qa('input[name="predict"],input[name="pconf"]').forEach(function(i){i.disabled=true;});$('predict-check').disabled=true;
-  qa('input[name="predict"]').forEach(function(i){var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
-    var b=[];if(i.value===ch){b.push(['Your prediction','mine-b']);}b.push(i.value===P.correct?['Correct','ok-b']:['Not correct','no-b']);
-    var w=d.createElement('span');w.className='why';w.innerHTML=badgeHtml(b)+P.why[i.value];l.appendChild(w);});
-  say('<p class="verdict info">Practice prediction, not scored. '+(ch===P.correct?'Your prediction was correct.':'Your prediction was not correct; nothing is lost.')+'</p><p>Each option now shows why, directly under it.</p><p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(pc)+'. Reported to you, never graded.</p>'+(P.after?'<p>'+P.after+'</p>':''),1);
-  complete('predict');
-}
-/* sorter: one radio group per item; check marks each item and explains the chosen option */
-function sortCheck(id){
-  var cfg=TOPIC.sorters[id],box=qa('[data-sorter="'+id+'"]')[0];if(!cfg||!box||S.done[cfg.act]){return;}
-  var st=S.sort[id]||(S.sort[id]={checks:0});st.checks++;
-  var items=Object.keys(cfg.items),right=0,missing=0,lines=[];
-  items.forEach(function(k){var it=cfg.items[k],row=qa('[data-item="'+k+'"]',box)[0],ci=qa('input[name="'+id+'-'+k+'"]:checked',box)[0],v=ci?ci.value:'',mk=row.querySelector('.mark');
+function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
+
+function reflect(){
+  main.setAttribute('data-pep-current-activity',String(S.step));
+  main.setAttribute('data-pep-unlocked-through',String(S.unlocked));
+  main.setAttribute('data-pep-complete',S.done?'true':'false');
+  acts.forEach(function(sec,i){var s=A[i];
+    sec.setAttribute('data-pep-attempts',String(s.attempts));sec.setAttribute('data-pep-settled',String(s.settled));
+    sec.setAttribute('data-pep-completed',String(s.completed));sec.setAttribute('data-pep-credit',String(s.credit));
+    sec.setAttribute('data-pep-grade',String(s.grade));sec.setAttribute('data-pep-continue',String(s.canContinue));});}
+function progress(){var done=0,segs=qa('#progress .seg');
+  A.forEach(function(s,i){if(s.completed){done++;}
+    segs[i].className='seg'+(s.completed?' is-done':(s.settled?' is-settled':(i+1===S.step?' is-current':'')));});
+  $('prog-text').textContent=(S.done?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
+  var dp=$('done-panel');if(dp){dp.hidden=!(S.done&&S.step===N);}
+  nextBtn.hidden=S.done&&S.step===N;}
+function ticks(n){var s=A[n-1];qa('.goals li[data-goal]',section(n)).forEach(function(li){var on=!!s.g[li.getAttribute('data-goal')];
+  li.classList.toggle('done',on);var st=li.querySelector('.st');if(st){var w=on?'Done':'To do';if(st.textContent!==w){st.textContent=w;}}});}
+/* Lesson path: earlier rows and the current row sit in the current activity's before-slot, later rows in its
+   after-slot, each with a Done, Open or Locked word. Rows are moved, never cloned. */
+function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  rows.forEach(function(r,i){var n=i+1,s=A[i];(n<=S.step?before:after).appendChild(r);
+    var st=r.querySelector('[data-pep-path-status]'),w=s.completed?'Done':(n>S.unlocked?'Locked':'Open');if(st.textContent!==w){st.textContent=w;}
+    r.classList.toggle('is-current',n===S.step);r.classList.toggle('is-done',s.completed);r.classList.toggle('is-locked',n>S.unlocked);});
+  if(pathHome){pathHome.hidden=true;}
+  var slot=sec.querySelector('[data-pep-actions-slot]');if(navGroup&&slot&&navGroup.parentNode!==slot){slot.appendChild(navGroup);}}
+function guessPending(){return kindOf(S.step)==='context'&&!S.guessed&&!!checked('predict');}
+function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
+function drawTables(n){var t=task(n);if(!t||!t.render||!DB[n]){return;}var box=section(n).querySelector('[data-tables]');if(box){box.innerHTML=t.render(DB[n],esc);}}
+function render(){
+  acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
+  links.forEach(function(a,i){var n=i+1;
+    if(n===S.step){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
+    if(n>S.unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}});
+  placePath();
+  prevBtn.disabled=S.step===1;
+  nextBtn.disabled=kindOf(S.step)==='context'?false:(S.step>=N||S.step>=S.unlocked||!A[S.step-1].canContinue);
+  syncNext();
+  var rc=$('recap');if(rc){rc.classList.toggle('is-pending',!A[N-1].completed);}
+  for(var n=1;n<=N;n++){ticks(n);}
+  progress();reflect();}
+function go(n,mode,focus){
+  if(!(n>=1&&n<=N&&n<=S.unlocked)){return false;}
+  S.step=n;
+  try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
+  catch(e){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
+  render();
+  if(focus){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
+  return true;}
+function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]:0;}
+function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
+addEventListener('popstate',historyChanged);
+addEventListener('hashchange',historyChanged);
+function summarize(){var was=S.done;S.done=A.every(function(x){return x.completed;});
+  var cm=$('complete-msg');if(cm){cm.textContent=S.done?'All '+N+' activities finished.':'';}return S.done&&!was;}
+function complete(n,grade){var s=A[n-1];
+  if(!s.completed){s.completed=true;s.settled=true;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=false;}
+  S.unlocked=Math.max(S.unlocked,Math.min(n+1,N));var fresh=summarize();render();return fresh;}
+function settle(n){var s=A[n-1];
+  if(!s.completed){s.settled=true;s.canContinue=true;s.missed=true;s.credit=0;s.grade=0;}
+  S.unlocked=Math.max(S.unlocked,Math.min(n+1,N));summarize();render();}
+/* When a task finishes the topic, the Topic complete panel is the verdict: move focus to its heading. */
+function finished(n,fresh){if(fresh&&n===N){var dh=$('done-h');if(dh){dh.focus();}return true;}return false;}
+
+/* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
+function checkGuess(){var P=TOPIC.predict,ch=checked('predict');if(!ch||S.guessed){return;}
+  S.guessed=true;A[0].attempts=1;complete(1,0);
+  var ins=qa('input[name="predict"]');
+  ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
+    if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML='<span class="badges">'+(i.value===ch?'<span class="badge me">Your answer</span>':'')+(i.value===P.correct?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';l.appendChild(w);}});
+  var right=ins.filter(function(i){return i.value===P.correct;})[0];
+  var html='<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  say(1,html+'</ul>');render();}
+
+/* Statement runner: a button runs one fixed statement against this activity's simulated tables. */
+function runStmt(n,b){var t=task(n),st=t&&t.stmts[b.getAttribute('data-stmt')],s=A[n-1];if(!st||!DB[n]){return;}
+  var res=st.run(DB[n]),log=section(n).querySelector('[data-log]'),c=d.createElement('div');
+  c.className='c';c.textContent=(t.prompt||'=>')+' '+st.sql;log.appendChild(c);
+  res.out.forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+  s.attempts++;var g=t.goals(DB[n]);if(!s.completed){s.g=g;} /* ticks freeze once the activity is complete */
+  var keys=Object.keys(g),left=keys.filter(function(k){return !g[k];}).length;
+  drawTables(n);
+  var fresh=false;if(!left&&!s.completed){fresh=complete(n,1);}else{render();}
+  if(finished(n,fresh)){say(n,'');return;}
+  say(n,'<p>'+(t.plain?'':res.ok?'<span class="verdict ok">Accepted.</span> ':'<span class="verdict no">Rejected.</span> ')+(res.note||'')+'</p>'+(left?'':'<p>Every item on the checklist is done.</p>'));}
+
+/* Sorter: one radio group per item; Check marks each item and explains the chosen option. */
+function sortCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[data-sorter]');if(!t||!box||s.completed){return;}
+  s.attempts++;var items=Object.keys(t.items),right=0,missing=0,lines=[],ok={};
+  items.forEach(function(k){var it=t.items[k],row=box.querySelector('[data-item="'+k+'"]'),ci=box.querySelector('input[name="'+n+'-'+k+'"]:checked'),v=ci?ci.value:'',mk=row.querySelector('.mark');
     row.classList.remove('right','wrong');
     if(!v){missing++;mk.textContent='Not answered yet';row.classList.add('wrong');return;}
-    var ok=v===it.ok;if(ok){right++;}row.classList.add(ok?'right':'wrong');mk.textContent=ok?'Correct':'Not yet';
-    lines.push('<li><span class="on">'+(ok?'Correct: ':'Not yet: ')+esc(it.label)+' → '+esc(optText(ci))+'</span><span class="ex">'+it.why[v]+'</span></li>');});
-  var all=right===items.length;
-  if(all){qa('input',box).forEach(function(s){s.disabled=true;});qa('[data-act="sort-check"]',box).forEach(function(b){b.disabled=true;});
-    say('<p class="verdict ok">All '+items.length+' correct'+(st.checks>1?' after '+st.checks+' checks':'')+'.</p><p>'+cfg.done+'</p><ul class="explain">'+lines.join('')+'</ul>');complete(cfg.act);}
-  else{say('<p class="verdict no">'+right+' of '+items.length+' correct'+(missing?', '+missing+' not answered':'')+'. Change the items marked Not yet, then check again.</p><ul class="explain">'+lines.join('')+'</ul>'+(st.checks>=2&&cfg.hint?'<p>Hint: '+cfg.hint+'</p>':''));}
-  if(TOPIC.render){TOPIC.render(S,api);}
-}
-/* statement runner: buttons run fixed statements against the simulated database */
-function runStmt(b){
-  var box=b.closest('[data-runner]'),R=box&&TOPIC.runners[box.getAttribute('data-runner')],k=b.getAttribute('data-stmt'),st=R&&R.stmts[k];if(!st||S.done[R.act]&&R.lockWhenDone){return;}
-  var res=st.run(S.t),log=$(R.log),c=d.createElement('div');c.className='c';c.textContent=R.prompt+' '+st.sql;log.appendChild(c);
-  res.out.forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
-  var g=R.goals(S.t),need=Object.keys(g),left=need.filter(function(x){return !g[x];}).length;
-  say('<p>'+(R.plain?'':res.ok?'<span class="verdict ok">Accepted.</span> ':'<span class="verdict no">Rejected.</span> ')+esc(res.note||'')+'</p><p>'+(left?left+' of '+need.length+' goals still open.':'<strong>All goals met.</strong> Continue when ready.')+'</p>');
-  if(!left&&!S.done[R.act]){complete(R.act);}
-  if(TOPIC.render){TOPIC.render(S,api);}
-}
-TOPIC.act=TOPIC.act||function(a,b){if(a==='sort-check'){sortCheck(b.getAttribute('data-sorter'));}else if(a==='run'){runStmt(b);}};
-function restart(){
-  var n=S.step,a=act(n),sec=sections[n-1],c=sec.querySelector('[data-ctl]');
-  if(c){c.innerHTML=CTL[n];}
-  qa('[data-retry]',sec).forEach(function(x){x.hidden=true;});qa('[data-first]',sec).forEach(function(x){x.hidden=false;});
-  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});
-  if(TSNAP[n]){T[n]=clone(TSNAP[n]);}
-  delete S.done[a];delete S.settled[a];ATT[n]=0;
-  Object.keys(TOPIC.sorters||{}).forEach(function(id){if(TOPIC.sorters[id].act===a){delete S.sort[id];}});
-  if(a==='apply'){S.conf=null;S.tries=0;S.firstPick=null;}
-  go(n,null,false);
-  say('<p class="verdict info">Activity restarted. Earlier activities keep their results.</p>',n);
-  var h=$('activity-'+n+'-title');if(h){h.focus();}
-}
-d.addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b){return;}
-  if(b.hasAttribute('data-pep-reset')){restart();return;}
-  if(b.hasAttribute('data-pep-previous')){go(S.step-1,'push',true);return;}
-  if(b.hasAttribute('data-pep-next')){go(S.step+1,'push',true);return;}
-  if(b.id==='predict-check'){checkPredict();return;}
-  if(b.id==='apply-check'){checkApply('a');return;}
-  if(b.id==='apply-check-b'){checkApply('b');return;}
-  if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var a=b.getAttribute('data-act');if(a&&TOPIC.act){ATT[S.step]++;TOPIC.act(a,b,S,api);progress();}
-});
-d.addEventListener('change',function(e){syncApply();if(TOPIC.change){TOPIC.change(e.target,S,api);}});
-function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
-function syncPrompt(){qa('.cmdline .pr').forEach(function(n){n.textContent=prompt();});}
-function runTerminal(box){
-  if(!box||!TOPIC.run){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
-  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);ATT[S.step]++;}H.i=H.l.length;
-  var p=prompt();inp.value='';TOPIC.run(line,box.getAttribute('data-term'),S,api);
-  qa('.log .c:not([data-p])').forEach(function(n){n.setAttribute('data-p',p);});
-  // An unsupported command is a limit of the practice terminal, not a learner error: show it as a warning.
-  qa('.log .e').forEach(function(n){if(/available in this practice terminal/.test(n.textContent)){n.className='w';}});
-  syncPrompt();progress();inp.focus();}
+    var good=v===it.ok;if(good){right++;ok[k]=1;}row.classList.add(good?'right':'wrong');mk.textContent=good?'Correct':'Not yet';
+    lines.push('<li><span class="on">'+(good?'Correct: ':'Not yet: ')+esc(it.label)+' → '+optHtml(ci)+'</span>: '+it.why[v]+'</li>');});
+  var g={};Object.keys(t.goals).forEach(function(k){g[k]=t.goals[k].every(function(i){return ok[i];});});s.g=g;
+  var all=right===items.length,fresh=false;
+  if(all){qa('input',box).forEach(function(x){x.disabled=true;});qa('[data-sort-check]',box).forEach(function(x){x.disabled=true;});fresh=complete(n,1);}
+  else{render();}
+  if(finished(n,fresh)){say(n,'');return;}
+  if(all){say(n,'<p class="verdict ok">All '+items.length+' are right.</p><p>'+t.done+'</p><ul>'+lines.join('')+'</ul>');}
+  else{say(n,'<p class="verdict no">'+right+' of '+items.length+' are right'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not answered yet':'')+'. Change the items marked Not yet, then check again.</p><ul>'+lines.join('')+'</ul>'+(s.attempts>=2&&t.hint?'<p><strong>Hint:</strong> '+t.hint+'</p>':''));}}
+function sortChanged(target){var row=target.closest&&target.closest('.sitem');if(row){row.classList.remove('right','wrong');var mk=row.querySelector('.mark');if(mk){mk.textContent='';}}}
+
+/* Builder: each item has a select that places it; the design preview redraws on every change and never submits.
+   Check marks the items, ticks the goal groups that are right, completes when every item is right, and settles after
+   two checks that still miss (a later all-right check still completes it). */
+function placed(n){var box=section(n).querySelector('[data-builder]'),out={};if(!box){return out;}
+  qa('select[data-place]',box).forEach(function(sel){out[sel.getAttribute('data-place')]=sel.value;});return out;}
+function drawDesign(n){var t=task(n),box=section(n).querySelector('[data-builder] [data-tables]');if(t&&t.preview&&box){box.innerHTML=t.preview(placed(n),esc);}}
+function buildCheck(n){var t=task(n),s=A[n-1],box=section(n).querySelector('[data-builder]');if(!t||!box){return;}
+  var at=placed(n),items=Object.keys(t.items),right=0,missing=0,lines=[],ok={};
+  items.forEach(function(k){var it=t.items[k],v=at[k]||'',row=box.querySelector('[data-item="'+k+'"]'),mk=row.querySelector('.mark');
+    row.classList.remove('right','wrong');
+    if(!v){missing++;mk.textContent='Not placed yet';row.classList.add('wrong');return;}
+    var good=v===it.ok;if(good){right++;ok[k]=1;}row.classList.add(good?'right':'wrong');mk.textContent=good?'Right place':'Not yet';
+    if(!good||s.completed){lines.push('<li><span class="on">'+esc(it.label)+' → '+esc(t.tableLabel[v]||v)+'</span>: '+it.why[v]+'</li>');}});
+  var g={};Object.keys(t.goals).forEach(function(k){g[k]=t.goals[k].every(function(i){return ok[i];});});
+  var all=right===items.length,fresh=false;
+  if(!s.completed){s.g=g;s.attempts++;
+    if(all){fresh=complete(n,1);}
+    else if(s.attempts>=2){settle(n);}
+    else{render();}}
+  else{render();}
+  if(finished(n,fresh)){say(n,'');return;}
+  if(all){say(n,'<p class="verdict ok">Every fact is in the right place.</p><p>'+t.done+'</p>');return;}
+  var tail=s.completed?'':(s.attempts>=2?(n===N?'That was your second check, so this activity now counts as attempted. You can keep working here: a check that puts everything in place still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a check that puts everything in place still completes this activity.'):'Move the items marked Not yet, then check again. The hint gives the next step.');
+  say(n,'<p class="verdict no">'+right+' of '+items.length+' are in the right place'+(missing?', and '+missing+' '+(missing===1?'is':'are')+' not placed yet':'')+'.</p>'+(lines.length?'<ul>'+lines.join('')+'</ul>':'')+'<p>'+tail+'</p>');}
+function buildChanged(target){if(!target.matches||!target.matches('select[data-place]')){return;}
+  var sec=target.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1,row=target.closest('[data-item]');
+  if(row){row.classList.remove('right','wrong');var mk=row.querySelector('.mark');if(mk){mk.textContent='';}}
+  drawDesign(n);}
+
+/* Practice terminal: each typed line runs against this activity's simulated state; goals tick live (they freeze once
+   the activity is complete) and the activity completes when every goal is met. A terminal never settles. */
+var HIST={};
+function termPrompt(n){var t=task(n);return t&&t.prompt&&DB[n]?t.prompt(DB[n]):'$';}
+function syncPrompt(n){qa('.cmdline .pr',section(n)).forEach(function(x){var p=termPrompt(n);if(x.textContent!==p){x.textContent=p;}});}
+function runTerminal(n,box){var t=task(n),s=A[n-1];if(!t||!box||!DB[n]){return;}
+  var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
+  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);s.attempts++;}H.i=H.l.length;
+  var p=termPrompt(n);inp.value='';
+  var r=t.run(line,DB[n])||{},log=section(n).querySelector('.log');
+  var c=d.createElement('div');c.className='c';c.setAttribute('data-p',p);c.textContent=line;log.appendChild(c);
+  (r.out||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+  var g=t.goals(DB[n]);if(!s.completed){s.g=g;}
+  var keys=Object.keys(g),left=keys.filter(function(k){return !g[k];}).length,fresh=false;
+  if(!left&&!s.completed){fresh=complete(n,1);}else{render();}
+  syncPrompt(n);
+  if(finished(n,fresh)){say(n,'');return;}
+  say(n,(r.msg?'<p>'+r.msg+'</p>':'')+(left||s.completed&&!fresh?'':'<p>Every item on the checklist is done.</p>'));
+  inp.focus();}
 d.addEventListener('keydown',function(e){var t=e.target;if(!t.closest||!t.closest('.cmdline')||t.tagName!=='INPUT'){return;}
-  var H=HIST[t.id]||(HIST[t.id]={l:[],i:0});
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runTerminal(t.closest('.cmdline'));}
+  var H=HIST[t.id]||(HIST[t.id]={l:[],i:0}),sec=t.closest('[data-pep-activity]'),n=acts.indexOf(sec)+1;
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runTerminal(n,t.closest('.cmdline'));}
   else if(e.key==='ArrowUp'){if(!H.l.length){return;}e.preventDefault();H.i=Math.max(0,H.i-1);t.value=H.l[H.i];}
   else if(e.key==='ArrowDown'){if(!H.l.length){return;}e.preventDefault();H.i=Math.min(H.l.length,H.i+1);t.value=H.l[H.i]||'';}
-  else if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    // capture Tab only when a completion actually changes the line, so Tab never traps focus
-    var v=t.value.trim()&&TOPIC.complete?TOPIC.complete(t.value,S):null;if(v&&v!==t.value){e.preventDefault();t.value=v;}}
-  else if(e.key==='Escape'){var tk=$('task-'+S.step);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}
-});
-d.addEventListener('focusin',function(e){lastFocused=e.target;});
-function hashNumber(h){var m=/^#activity-(\d+)$/.exec(h||'');return m?Number(m[1]):(h&&h!=='#'?NaN:1);}
-links.forEach(function(l,i){l.addEventListener('click',function(e){e.preventDefault();go(i+1,'push',true);});});
-qa('[data-pep-back-link]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();go(hashNumber(l.hash),'push',true);});});
-function fromHistory(){var keep=lastFocused,n=hashNumber(location.hash);
-  if(n!==n){return;}
-  if(!go(n,null,false)){go(Math.min(S.step,unlocked),'replace',false);}
-  if(keep&&keep.isConnected&&!keep.closest('[hidden]')){keep.focus({preventScroll:true});}}
-addEventListener('popstate',fromHistory);
-addEventListener('hashchange',fromHistory);
-var objectives=d.querySelector('[data-pep-objectives]');
-d.addEventListener('keydown',function(e){if(e.key==='Escape'&&objectives&&objectives.open){objectives.open=false;objectives.querySelector('summary').focus();}});
-d.addEventListener('click',function(e){if(objectives&&objectives.open&&!objectives.contains(e.target)){objectives.open=false;}});
-var printStates=[];
-addEventListener('beforeprint',function(){printStates=qa('details').map(function(x){return {d:x,open:x.open};});printStates.forEach(function(x){x.d.open=true;});});
-addEventListener('afterprint',function(){printStates.forEach(function(x){x.d.open=x.open;});printStates=[];});
-var requested=hashNumber(location.hash);
-go(requested<=unlocked?requested:1,'replace',false);
+  else if(e.key==='Escape'){var tk=$('task-'+n);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}});
+
+/* SQL editor tasks */
+var editors={},EDITOR=null;
+function normal(code){return String(code).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').trim();}
+function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
+  if(normal(code)===normal(cfg.starter)){say(n,'<p>That is still the starting file. Write your statements in the empty lines under the TODO comments, then run it.</p>');return;}
+  if(report.status==='limit'){say(n,'<p>Not run yet: fix what <em>Problems</em> names, then run again. The editor names the line where it noticed the problem; a missing comma or semicolon is often at the end of the line before it. This run did not use up a try.</p>');return;}
+  var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false;
+  if(!s.completed){s.g={};} /* ticks show the current run until the activity is completed */
+  cfg.goals.forEach(function(g){if(done[g]){s.g[g]=1;}if(!done[g]){all=false;}});
+  (r.notes||[]).forEach(function(t){m.push(t);});
+  if(!all&&r.near&&(r.notes||[]).length===1){lead='<p class="verdict near pep-verdict--near">Almost.</p>';}
+  if(!s.completed){s.attempts++;
+    if(all){lead='<p class="verdict ok">Every check is met.</p>';fresh=complete(n,1);}
+    else if(s.attempts>=2){m.push(n===N?'That was your second try, so this activity now counts as attempted. You can keep working here: a run that meets every check still completes the topic.':'Continue is open now if you want to move on. You can also keep working here: a run that meets every check still completes this activity.');settle(n);}
+    else{m.push('The hint gives the next step.');render();}}
+  else{if(all){lead='<p class="verdict ok">Every check is met again.</p>';}render();}
+  if(finished(n,fresh)){say(n,'');return;}
+  say(n,lead+(m.length?'<p>'+m.join(' ')+'</p>':''));}
+function mountEditor(n){var cfg=TOPIC.sql[n],root=$('ed'+n);if(!root||!EDITOR){return;}
+  try{editors[n]=LESSON_EDITOR.mount(root,{adapter:EDITOR,file:cfg.file,starter:cfg.starter,calls:cfg.tables||SQL_TABLES,fallbackText:cfg.fallback,onRun:function(rep,code){onSqlRun(n,rep,code);}});}
+  catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
+
+/* Restart: only the current activity returns to its authored start; the frontier and every other activity stay. */
+function restart(){var n=S.step,sec=section(n);
+  if(kindOf(n)==='context'){qa('[data-restore]',sec).forEach(function(b){b.innerHTML=SNAP[b.getAttribute('data-restore')];});
+    S.guessed=false;A[n-1].attempts=0;say(n,'');render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
+  A[n-1]=blank(n);summarize();
+  qa('[data-restore]',sec).forEach(function(b){b.innerHTML=SNAP[b.getAttribute('data-restore')];});
+  freshDb(n);drawTables(n);drawDesign(n);
+  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});syncPrompt(n);
+  if(editors[n]){editors[n].set(TOPIC.sql[n].starter);}
+  say(n,'');render();
+  var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
+
+d.addEventListener('click',function(e){
+  var link=e.target.closest('[data-pep-activity-link]');
+  if(link){e.preventDefault();var n=+(/activity-(\d+)$/.exec(link.getAttribute('href'))||[])[1];
+    if(link.getAttribute('aria-disabled')!=='true'){go(n,'push',true);}return;}
+  var b=e.target.closest('button');if(!b||b.disabled){return;}
+  if(b===resetBtn){restart();return;}
+  if(b===prevBtn){go(S.step-1,'push',true);return;}
+  if(b===nextBtn){if(guessPending()){checkGuess();nextBtn.focus();return;}
+    if(kindOf(S.step)==='context'&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
+  var sec=b.closest('[data-pep-activity]');if(!sec){return;}var n=acts.indexOf(sec)+1;
+  if(b.hasAttribute('data-stmt')){runStmt(n,b);return;}
+  if(b.hasAttribute('data-sort-check')){sortCheck(n);return;}
+  if(b.hasAttribute('data-builder-check')){buildCheck(n);return;}
+  if(b.classList.contains('runbtn')){runTerminal(n,b.closest('.cmdline'));return;}});
+d.addEventListener('change',function(e){sortChanged(e.target);buildChanged(e.target);syncNext();});
+
+/* Objectives: a native disclosure; a fine pointer may also open it on hover. Escape and an outside click close it. */
+var obj=d.querySelector('[data-pep-objectives]'),objSum=obj.querySelector('summary'),hoverOpened=false;
+function fine(){return !!(window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches);}
+obj.addEventListener('mouseenter',function(){if(fine()&&!obj.open){obj.open=true;hoverOpened=true;}});
+obj.addEventListener('mouseleave',function(){if(hoverOpened){obj.open=false;hoverOpened=false;}});
+objSum.addEventListener('click',function(e){if(hoverOpened){e.preventDefault();hoverOpened=false;}});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open=false;hoverOpened=false;objSum.focus();}});
+d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
+
+/* Quick reference: a modal dialog; Escape, Close and a backdrop click close it; focus returns to the trigger. */
+var qrOpen=d.querySelector('[data-pep-quickref-open]'),qr=$('pep-quickref');
+if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[data-pep-quickref-close]');
+  qrOpen.addEventListener('click',function(e){e.preventDefault();qr.showModal();qrClose.focus();});
+  qrClose.addEventListener('click',function(){qr.close();});
+  qr.addEventListener('click',function(e){var b=qr.getBoundingClientRect();if(e.target===qr&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)){qr.close();}});
+  qr.addEventListener('close',function(){qrOpen.focus();});}
+
+/* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
+var printOpened=[];
+addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
+addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);}
+if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
+  /* The shared shell labels editor notes with the adapter's names; this page shows them in learner words. */
+  EDITOR=Object.create(LESSON_EDITOR_SQL);EDITOR.kindLabels={error:'Error',limit:'Not in this practice editor',hint:'Hint'};EDITOR.language='PostgreSQL server';
+  Object.keys(TOPIC.sql).forEach(function(k2){mountEditor(+k2);});}
+var start=fromHash();
+go(start>=1&&start<=S.unlocked?start:1,'replace',false);
 })();
 </script>
 </body>
