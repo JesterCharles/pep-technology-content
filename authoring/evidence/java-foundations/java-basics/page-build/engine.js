@@ -159,9 +159,10 @@ function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.q
   if(!finish(E,msg)){inp.focus();}}
 
 /* Shared helpers a topic's checks receive. */
+var PROBE_FAIL={probe:true};
 function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.plain=plain;x.MJ=MJ;x.left=function(){return left(E);};x.lineOf=function(pos){return MJ.lineCol(E.ta.value,pos).line;};
   /* A behaviour probe: compile the same source again and run it with other starting values for named variables in main. */
-  x.probe=function(ov){var f2={files:{},classes:{}};f2.files[E.cfg.file]=E.ta.value;var a=MJ.shell('javac '+E.cfg.file,f2);if(!a.compiled){return null;}var b=MJ.shell('java '+E.cfg.cls,f2,{overrides:ov});return {ran:!!b.ran,thrown:!!b.thrown,stopped:!!b.stopped,out:b.out||'',got:outLines(b.out)};};return x;}
+  x.probe=function(ov){var f2={files:{},classes:{}};f2.files[E.cfg.file]=E.ta.value;var a=MJ.shell('javac '+E.cfg.file,f2);if(!a.compiled){return null;}var b;try{b=MJ.shell('java '+E.cfg.cls,f2,{overrides:ov});}catch(err){throw PROBE_FAIL;}return {ran:!!b.ran,thrown:!!b.thrown,stopped:!!b.stopped,out:b.out||'',got:outLines(b.out)};};return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
 function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
@@ -179,7 +180,10 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
   else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with an exception':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
     msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but the program stopped with an exception (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
   else{x.stage='ran';st.textContent='Compiled and ran';x.out=r2.out;x.got=outLines(r2.out);}
-  var own=cfg.check?cfg.check(x):null;
+  var own=null;
+  try{own=cfg.check?cfg.check(x):null;}
+  catch(err){if(err!==PROBE_FAIL){throw err;}E.g={};
+    own='It ran, but the check could not try it with other values: it reruns your program with new starting values for the variables the starter declares. Keep their names and types as they are in the starter.';}
   finish(E,own||msg);}
 
 /* Restart: only the current activity returns to its authored start. */

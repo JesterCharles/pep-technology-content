@@ -10,9 +10,9 @@
 <meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/java-foundations/java-basics/arithmetic-comparison-and-logical-operators/sources.json">
 <meta name="jb-engine" content="base.css sha256:83fbc1aa383db9cb225029614ff745ce931b786c0068d7386008afbfeb593c4e">
-<meta name="jb-engine" content="editor.css sha256:e5dd4e76e7b3121e9ef8920a6411f98ed5f18a3d421a931a97fa62e1baa9aad1">
+<meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jb-engine" content="minijava.js sha256:a47148436de0ae04ea165f915f965906e24b8f351374861376b8f8cd8317fdb8">
-<meta name="jb-engine" content="engine.js sha256:f294d3024471655bfbc9906c3bccf9e7ee18f268e089a2f787b923be96c9565a">
+<meta name="jb-engine" content="engine.js sha256:b024ab7331d14e7bb1235edf22ce9e23766225c042fa166c886f861909fad1fe">
 <title>Arithmetic, comparison and logical operators · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -454,7 +454,8 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
   .pep-editor__bar { align-items: stretch; }
   .pep-editor__file { flex: 1 1 100%; margin-inline-end: 0; }
   .pep-editor__bar button { flex: 1 1 calc(50% - 4px); }
-  .pep-editor__code { max-height: 240px; }
+  /* DESIGN.md context-first phone maxima: the code area shows the whole starter, up to about 14 lines. */
+  .pep-editor__code { max-height: calc(14 * 24px + 16px); }
   .pep-editor__code { font-size: 16px; line-height: 24px; }
   .pep-editor__input { min-height: 140px; font-size: 16px; line-height: 24px; }
   .pep-editor__tabs { flex-wrap: wrap; }
@@ -1970,9 +1971,10 @@ function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.q
   if(!finish(E,msg)){inp.focus();}}
 
 /* Shared helpers a topic's checks receive. */
+var PROBE_FAIL={probe:true};
 function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.plain=plain;x.MJ=MJ;x.left=function(){return left(E);};x.lineOf=function(pos){return MJ.lineCol(E.ta.value,pos).line;};
   /* A behaviour probe: compile the same source again and run it with other starting values for named variables in main. */
-  x.probe=function(ov){var f2={files:{},classes:{}};f2.files[E.cfg.file]=E.ta.value;var a=MJ.shell('javac '+E.cfg.file,f2);if(!a.compiled){return null;}var b=MJ.shell('java '+E.cfg.cls,f2,{overrides:ov});return {ran:!!b.ran,thrown:!!b.thrown,stopped:!!b.stopped,out:b.out||'',got:outLines(b.out)};};return x;}
+  x.probe=function(ov){var f2={files:{},classes:{}};f2.files[E.cfg.file]=E.ta.value;var a=MJ.shell('javac '+E.cfg.file,f2);if(!a.compiled){return null;}var b;try{b=MJ.shell('java '+E.cfg.cls,f2,{overrides:ov});}catch(err){throw PROBE_FAIL;}return {ran:!!b.ran,thrown:!!b.thrown,stopped:!!b.stopped,out:b.out||'',got:outLines(b.out)};};return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
 function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
@@ -1990,7 +1992,10 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
   else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with an exception':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
     msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but the program stopped with an exception (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
   else{x.stage='ran';st.textContent='Compiled and ran';x.out=r2.out;x.got=outLines(r2.out);}
-  var own=cfg.check?cfg.check(x):null;
+  var own=null;
+  try{own=cfg.check?cfg.check(x):null;}
+  catch(err){if(err!==PROBE_FAIL){throw err;}E.g={};
+    own='It ran, but the check could not try it with other values: it reruns your program with new starting values for the variables the starter declares. Keep their names and types as they are in the starter.';}
   finish(E,own||msg);}
 
 /* Restart: only the current activity returns to its authored start. */

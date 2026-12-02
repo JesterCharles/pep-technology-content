@@ -4,13 +4,13 @@ var MACHINES={
   LOC:{'/usr/lib/jvm/java-17/bin':['java','javac','jshell'],'/opt/jdk-25/bin':['java','javac','jshell'],'/usr/bin':['bash','ls','echo','which'],'/bin':['bash','ls'],'/home/ana/tools/apache-maven-3.10.0/bin':['mvn','mvn.cmd']},
   VER:{'/usr/lib/jvm/java-17/bin':'17','/opt/jdk-25/bin':'25'},
   JDK:{'/usr/lib/jvm/java-17':1,'/opt/jdk-25':1},
-  DIRS:{'/home/ana':['tools'],'/home/ana/tools':['apache-maven-3.10.0'],'/home/ana/tools/apache-maven-3.10.0':['bin','boot','conf','lib'],'/opt':['jdk-25'],'/opt/jdk-25':['bin','lib'],'/usr/lib/jvm':['java-17'],'/usr/lib/jvm/java-17':['bin','lib']},
+  DIRS:{'/home/ana':['tools'],'/home/ana/tools':['apache-maven-3.10.0'],'/opt':['jdk-25'],'/usr/lib/jvm':['java-17']},
   runtime:{'/usr/lib/jvm/java-17/bin':'/usr/lib/jvm/java-17','/opt/jdk-25/bin':'/opt/jdk-25'}},
  raj:{user:'raj',home:'/home/raj',path:['/opt/jre-25/bin','/usr/bin','/bin'],
   LOC:{'/opt/jre-25/bin':['java'],'/usr/lib/jvm/jdk-25/bin':['java','javac','jshell'],'/usr/bin':['bash','ls','echo','which'],'/bin':['bash','ls'],'/home/raj/tools/apache-maven-3.10.0/bin':['mvn','mvn.cmd']},
   VER:{'/opt/jre-25/bin':'25','/usr/lib/jvm/jdk-25/bin':'25'},
   JDK:{'/usr/lib/jvm/jdk-25':1,'/opt/jre-25':1},
-  DIRS:{'/home/raj':['tools'],'/home/raj/tools':['apache-maven-3.10.0'],'/home/raj/tools/apache-maven-3.10.0':['bin','boot','conf','lib'],'/opt':['jre-25'],'/opt/jre-25':['bin','lib'],'/usr/lib/jvm':['jdk-25'],'/usr/lib/jvm/jdk-25':['bin','lib']},
+  DIRS:{'/home/raj':['tools'],'/home/raj/tools':['apache-maven-3.10.0'],'/opt':['jre-25'],'/usr/lib/jvm':['jdk-25']},
   runtime:{'/opt/jre-25/bin':'/opt/jre-25','/usr/lib/jvm/jdk-25/bin':'/usr/lib/jvm/jdk-25'}}};
 var V25=['openjdk version "25.0.4.1" 2026-08-18 LTS','OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)','OpenJDK 64-Bit Server VM Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS, mixed mode, sharing)'];
 var V17=['openjdk version "17.0.12" 2024-07-16 LTS','OpenJDK Runtime Environment Corretto-17.0.12.7.1 (build 17.0.12+7-LTS)','OpenJDK 64-Bit Server VM Corretto-17.0.12.7.1 (build 17.0.12+7-LTS, mixed mode, sharing)'];
@@ -42,11 +42,11 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
   else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[dir];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
   else if(cmd==='mvn'&&(arg==='-v'||arg==='--version'||arg==='-version')){var jdir=st.jhome?st.jhome+'/bin':findCmd(st,'java'),jv=jdir?M.VER[jdir]:null,rt=jdir?M.runtime[jdir]:null;
    if(!jv){o('e','The JAVA_HOME environment variable is not defined correctly,');o('e','this environment variable is needed to run this program.');msg=C('JAVA_HOME')+' points to a folder without Java. Point it at a JDK folder.';}
-   else{o('o','Apache Maven 3.10.0');o('o','Maven home: '+M.home+'/tools/apache-maven-3.10.0');o('o','Java version: '+(jv==='25'?'25.0.4.1, vendor: Eclipse Adoptium':'17.0.12, vendor: Amazon.com Inc.')+', runtime: '+rt);
+   else{o('o','Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)');o('o','Maven home: '+M.home+'/tools/apache-maven-3.10.0');o('o','Java version: '+(jv==='25'?'25.0.4.1, vendor: Eclipse Adoptium':'17.0.12, vendor: Amazon.com Inc.')+', runtime: '+rt);o('o','Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC');o('o','OS name: "linux", version: "6.8.0", arch: "amd64", family: "unix"');
     if(jv==='25'){g.mvn=1;msg='Maven runs, using Java 25 from '+C(rt)+'.';}else{msg='Maven runs, but with Java 17: it uses '+(st.jhome?C('JAVA_HOME'):'the first '+C('java')+' on '+C('PATH'))+'.';}}}
   else{o('e','Only java -version, javac -version and mvn -v are available for '+cmd+' in this practice terminal.');}}
  else if(/^ls(\s|$)/.test(s)){var dd=s.slice(2).trim().replace(/^~(?=\/|$)/,M.home).replace(/\/+$/,'');if(!dd){dd=M.home;}
-  if(M.LOC[dd]){o('o',M.LOC[dd].join('  '));}else if(M.DIRS[dd]){o('o',M.DIRS[dd].join('  '));}else{o('e','ls: '+dd+': not available in this practice terminal');}}
+  if(M.LOC[dd]){o('o',M.LOC[dd].join('  '));o('w','(The real folder holds more files; this practice terminal lists only the tools this topic uses.)');}else if(M.DIRS[dd]){o('o',M.DIRS[dd].join('  '));}else{o('e','ls: '+dd+': not available in this practice terminal');}}
  else{o('e',s.split(/\s+/)[0]+': not available in this practice terminal');msg='Here you can use '+C('which')+', '+C('echo')+', '+C('export')+', '+C('ls')+', '+C('java')+', '+C('javac')+' and '+C('mvn')+'.';}
  if(!msg){msg=out.length&&out[out.length-1][0]==='e'?'That did not run, so nothing changed.':'Command run.';}
  return {lines:out,msg:msg};}

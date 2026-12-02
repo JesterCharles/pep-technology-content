@@ -15,10 +15,10 @@ plain:function(msg){
  if(/might not have been initialized/.test(msg))return 'The variable has no value yet. Give it a starting value when you declare it.';
  return '';},
 code:{
- 2:{file:'Booking.java',cls:'Booking',goals:['seats','views','price','paid','row'],check:function(x){
+ 2:{file:'Booking.java',cls:'Booking',goals:['seats','views','kilos','paid','row'],check:function(x){
   if(x.stage!=='ran'){return null;}
   var C=x.C,g=x.g,got=x.got,vars=(x.r2&&x.r2.vars)||{},
-   want=[['seats','int','28'],['views','long','8100000000'],['price','double','19.99'],['paid','boolean','true'],['row','char','B']],
+   want=[['seats','int','28'],['views','long','8100000000'],['kilos','double','19.99'],['paid','boolean','true'],['row','char','B']],
    tips={seats:{'double':'is a <code>double</code>, so it prints '+C('28.0')+'. A count of seats is a whole number.','long':'works as a <code>long</code>, but a count this small fits an <code>int</code>, the usual type for counts.'},
     views:{'double':'is a <code>double</code>, so it prints in E notation. A count of views is a whole number.'},
     paid:{'String':'holds the text '+C('"true"')+'. A yes-or-no value is a <code>boolean</code>, written without quotes.'},
@@ -33,7 +33,7 @@ code:{
   if(got.length>3){g.euros=0;}
   if(!g.avg){return got[0]==='87.0'?C('avg')+' prints '+C('87.0')+': the division still happened between two <code>int</code> values, and the fraction was gone before it became a <code>double</code>. Make one side of the division a <code>double</code>.':C('avg')+' prints '+(got[0]?C(got[0]):'nothing')+'. It should print '+C('87.5')+'.';}
   if(!g.yearly){return /^-/.test(got[1]||'')?C('yearly')+' is a <code>long</code>, but '+C('20000000 * 365')+' is still worked out in <code>int</code> and wraps before it is stored. Make one of the two numbers a <code>long</code>.':C('yearly')+' prints '+(got[1]?C(got[1]):'nothing')+'. It should print '+C('7300000000')+'.';}
-  if(!g.euros){return C('euros')+' prints '+(got[2]?C(got[2]):'nothing')+'. It should print '+C('19')+', the whole euros with the cents cut off.'+(got.length>3?' Print only the three lines.':'');}
+  if(!g.euros){return C('wholeKm')+' prints '+(got[2]?C(got[2]):'nothing')+'. It should print '+C('19')+', the whole kilometres with the fraction cut off.'+(got.length>3?' Print only the three lines.':'');}
   return 'The report prints 87.5, 7300000000 and 19.';}},
  4:{file:'Tickets.java',cls:'Tickets',goals:['decl','assign','share'],check:function(x){var C=x.C,g=x.g,got=x.got,src=x.src.replace(/\/\/[^\n]*/g,'');
   if(x.stage==='error'&&/variable sold is already defined/.test(x.first.msg)){g.assign=0;return C('sold')+' is declared twice (line '+x.lineOf(x.first.pos)+'). It already exists, so give it its new total with an assignment: no type in front.';}
