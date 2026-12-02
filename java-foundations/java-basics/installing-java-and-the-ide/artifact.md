@@ -16,13 +16,13 @@ When you type a command, the shell searches the folders in `PATH` from left to r
 | --- | --- |
 | `which java` | Prints the folder the shell found `java` in |
 | `echo $PATH` | Prints the `PATH` folders, separated by `:` |
-| `export PATH="/opt/tool/bin:$PATH"` | Puts a folder first and keeps the old ones, for this terminal session |
-| `export JAVA_HOME=/opt/tool` | Tells Maven which Java to use: the one in `$JAVA_HOME/bin` |
-| `java -version`, `javac -version`, `mvn -v` | Print the version each tool runs with |
+| `export PATH="dir:$PATH"` | Puts the folder dir first and keeps the old ones, for this terminal session |
+| `export JAVA_HOME=dir` | Tells Maven which Java to use: the one in `dir/bin` |
+| `java -version` | Prints the version of the `java` found first; `javac -version` and `mvn -v` do the same for the compiler and Maven |
 
 Maven runs Java from `JAVA_HOME` if it is set, and otherwise the `java` found on `PATH`.
 
-This course uses IntelliJ IDEA; VS Code with Java support is a documented alternative. Two settings make a Maven project work:
+This course uses IntelliJ IDEA. Two settings make a Maven project work:
 
 | Step | Where | Why |
 | --- | --- | --- |
@@ -31,16 +31,16 @@ This course uses IntelliJ IDEA; VS Code with Java support is a documented altern
 
 The IDE keeps its own JDK list, separate from your terminal's `PATH`. If the JDK you need is not listed, Add JDK from disk and choose its home folder.
 
-The same two rules fix most install problems: what is in each folder, and which folder comes first. `ls` lists a folder, so `ls /opt/tool/bin` shows which tools a folder holds.
+Most install problems come down to what each folder holds and which comes first. `ls /opt/tool/bin` lists the tools in a folder.
 
 ### Now install on your own computer
 
-These lesson pages need nothing installed, but the coding labs run as real Java projects on your own computer. Install by following each vendor's official guide, linked below; those pages keep their steps current.
+The coding labs run as real Java projects on your own computer. Follow each vendor's official guide, linked below; those pages keep their steps current.
 
-1. Find your architecture. macOS: Apple menu | About This Mac shows Chip on Apple silicon (choose aarch64) or Processor on Intel (choose x64). Windows: Settings | System | About, then System type: x64-based means x64. The Temurin Windows installer supports only x64 Windows, so if it says ARM-based, ask your instructor first. Linux: `uname -m` prints `x86_64` (x64) or `aarch64`.
+1. Find your architecture. macOS: Apple menu | About This Mac shows Chip on Apple silicon (aarch64) or Processor on Intel (x64). Windows: Settings | System | About, System type; the Temurin installer supports only x64 Windows, so ask your instructor if it says ARM-based. Linux: `uname -m` prints `x86_64` or `aarch64`.
 2. Install JDK 25. On the Eclipse Temurin releases page, choose your system, your architecture, JDK 25 - LTS and the package type JDK, not JRE. Then follow the guide for your system: macOS .pkg, Windows .msi (keep the PATH feature and also turn on the `JAVA_HOME` feature) or Linux packages (the package is `temurin-25-jdk`).
 3. Install Maven. Follow Installing Apache Maven: download the binary archive from the Maven download page, extract it, and add its `bin` folder to `PATH`.
-4. Check in a new terminal, so it reads the new `PATH`: `java -version`, `javac -version` and `mvn -v` should each show 25. Your exact numbers may differ.
+4. Check in a new terminal, so it reads the new `PATH`: `java -version`, `javac -version` and `mvn -v` should each show 25.
 5. Install the IDE. Follow the JetBrains installation guide, open the lab's `starter/pom.xml` as a project and set JDK 25 as its SDK, as in IntelliJ IDEA: SDKs.
 
 If a check fails: `command not found` (Windows: `is not recognized`) means that tool's `bin` folder is not on `PATH`; an older version means another Java comes first. If an installer shows an error or asks for an administrator password you do not have, stop and ask your instructor rather than removing other Java versions.
@@ -91,7 +91,7 @@ Checked against these live official sources on 2026-12-02.
 
 ### predict
 
-Question: Ana installed JDK 25 and Maven. In a new terminal, java -version reports Java 17 and mvn -v prints command not found. What is the most likely cause? Options: an older Java folder comes first on PATH, and Maven's bin folder is not on PATH; the JDK 25 download was only a runtime; Maven only runs inside an IDE; the terminal needs JAVA_HOME and nothing else. Answer: the first. The shell runs the first java it finds in PATH order, and it cannot find mvn until Maven's bin folder is on PATH.
+Question: Ana installed JDK 25 and Maven. In a new terminal, java -version reports Java 17 and mvn -v prints command not found. What is the most likely cause? Options: PATH lists an older Java first, and lacks Maven's bin folder; the JDK 25 download was only a runtime, so the compiler is missing; Maven only runs inside an IDE, not in a terminal; the terminal needs JAVA_HOME set, and nothing more. Answer: the first. The shell runs the first java it finds in PATH order, and it cannot find mvn until Maven's bin folder is on PATH.
 
 ### terminal
 
