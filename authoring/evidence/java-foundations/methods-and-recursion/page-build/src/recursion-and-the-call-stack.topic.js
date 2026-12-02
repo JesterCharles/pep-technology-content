@@ -58,6 +58,11 @@ code:{
   g.method=1;
   var bigger=calls.some(function(c){var a=c.args[0];return a&&a.k==='bin'&&a.op==='+';});
   if(x.stage==='norun'&&x.r2.thrown&&x.r2.thrown.cls==='StackOverflowError'){
+   /* The practice runner stops near 1000 frames (sooner when the browser's own stack runs out); a JDK goes far deeper. If the method returns for a small n and main does not pass a negative n, the depth is the runner's limit, not a bug. */
+   var mainM=an.methods.filter(function(k){return k.cls==='Main'&&k.name==='main';})[0],neg=false;
+   if(mainM){PepJava.walk(mainM.node.body,function(n){if(n.k==='call'&&n.name===m.name){var a=n.args[0];if(a&&((a.k==='unary'&&a.op==='-')||(a.k==='lit'&&Number(a.v)<0))){neg=true;}}});}
+   var small=!bigger&&!neg?x.probe('class PepProbe { public static void main(String[] a) { Main.'+m.name+'(5); } }'):null;
+   if(small&&small.ran){return 'It ended in '+C('StackOverflowError')+', but '+C(m.name+'(5)')+' returns normally, so your base case works. This practice runner stops after about 1000 nested calls (sooner in some browsers), far fewer than a full JDK, so a call this deep is not supported here: call it with a smaller value, such as 10.';}
    return bigger?'It ended in '+C('StackOverflowError')+' (see Output): each call passes a bigger '+C(pname)+', so it moves away from the base case and never reaches it.':'It ended in '+C('StackOverflowError')+' (see Output): nothing stopped the calls. Check that the base case returns for '+C(pname+' == 0')+' and that each call moves toward it.';}
   if(x.stage!=='ran'){return null;}
   var fromMain=an.calls.some(function(c){return c.fromCls==='Main'&&c.from==='main'&&c.to===m.name;}),depth=res.depthMax['Main.'+m.name]||0;

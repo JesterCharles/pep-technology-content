@@ -31,8 +31,12 @@ var WHY={b:'The swaps use (0, 5), (1, 4) and (2, 3). Then <code>i</code> becomes
 function methodsOf(an,ret){return an.methods.filter(function(m){return m.cls==='Main'&&m.name!=='main'&&m.stat&&m.type===ret&&m.params.length===1&&m.params[0]==='String';});}
 function fromMain(an,name){return an.calls.some(function(c){return c.fromCls==='Main'&&c.from==='main'&&c.to===name;});}
 function pickM(an,ret){var ms=methodsOf(an,ret);return ms.filter(function(m){return fromMain(an,m.name);})[0]||ms[0]||null;}
-/* Two indexes: a loop whose condition compares two different variables. */
-function twoIdx(m){var ok=false;PepJava.walk(m.node.body,function(n){if((n.k==='while'||n.k==='for'||n.k==='dowhile')&&n.cond&&n.cond.k==='bin'&&/^(<|<=|>|>=)$/.test(n.cond.op)&&n.cond.a.k==='name'&&n.cond.b.k==='name'&&n.cond.a.name!==n.cond.b.name){ok=true;}});return ok;}
+/* Two indexes: a loop whose condition compares two different variables, or a front index i that stops at the half (i < length / 2) with its back index as the mirror (length - 1 - i). */
+function isN(e,v){return !!e&&e.k==='name'&&e.name===v;}
+function mirror(loop,v){var hit=false;PepJava.walk(loop,function(e){if(e&&e.k==='bin'&&e.op==='-'&&(isN(e.b,v)||(e.a&&e.a.k==='bin'&&e.a.op==='-'&&isN(e.a.b,v)))){hit=true;}});return hit;}
+function half(e){var hit=false;PepJava.walk(e,function(k){if(k&&k.k==='bin'&&k.op==='/'&&k.b&&k.b.k==='lit'&&Number(k.b.v)===2){hit=true;}});return hit;}
+function twoIdx(m){var ok=false;PepJava.walk(m.node.body,function(n){if((n.k==='while'||n.k==='for'||n.k==='dowhile')&&n.cond&&n.cond.k==='bin'&&/^(<|<=|>|>=)$/.test(n.cond.op)){var a=n.cond.a,b=n.cond.b;
+ if(a.k==='name'&&b.k==='name'&&a.name!==b.name){ok=true;}else if((a.k==='name'&&half(b)&&mirror(n,a.name))||(b.k==='name'&&half(a)&&mirror(n,b.name))){ok=true;}}});return ok;}
 function nested(m){var hit=false;
  PepJava.walk(m.node.body,function(n){if(n.k==='while'||n.k==='for'||n.k==='dowhile'){PepJava.walk(n.body,function(k){if(k.k==='while'||k.k==='for'||k.k==='dowhile'){hit=true;}});}});return hit;}
 function q(s){return '"'+s+'"';}
@@ -44,7 +48,7 @@ acts:['context','trace','write'],
 predict:{correct:'c',
  why:{
  a:'Each pass moves both indexes, so they cover the word from both ends at once and meet after far fewer passes.',
- b:'That would count the middle pass (2, 2) too, which happens only with <code>i &lt;= j</code>. With <code>i &lt; j</code>, the loop stops when both reach 2.',
+ b:'That is one pass too many. List the (<code>i</code>, <code>j</code>) pairs from (0, 4) and stop at the first pair where <code>i &lt; j</code> is false.',
  c:'The loop runs for (0, 4) and (1, 3). Then <code>i</code> and <code>j</code> are both 2, <code>i &lt; j</code> is false, and the loop stops.',
  d:'4 is the starting value of <code>j</code>, not the number of passes.'}},
 code:{
@@ -69,7 +73,7 @@ code:{
     msgs.push(!pr?C(rv.name)+' could not be called with a word: keep one '+C('String')+' parameter.':
      /IndexOutOfBounds/.test(t||'')?C(rv.name)+' stopped with '+C(t)+': an index went outside the word. With an even length '+C('i')+' and '+C('j')+' cross without ever being equal, so loop while '+C('i < j')+'.':
      pr.stopped?'The loop in '+C(rv.name)+' never ends: move '+C('i')+' up and '+C('j')+' down on each pass.':
-     rOk?'That reverses the word, but not with two indexes: loop while the front index is below the back one, and swap '+C('chars[i]')+' and '+C('chars[j]')+'.':
+     rOk?'That reverses the word, but this task asks for two indexes, one starting at each end: loop while the front index is below the back one, and swap '+C('chars[i]')+' and '+C('chars[j]')+'.':
      v==='drawer'?C(rv.name+'("drawer")')+' comes back unchanged: the loop runs past the middle, so every pair is swapped twice. Stop when '+C('i')+' and '+C('j')+' meet or cross.':
      v!==null&&sorted(v)!==sorted('drawer')?'Some letters are lost: '+C(rv.name+'("drawer")')+' gives '+C(v)+'. A character was overwritten before it was copied: keep one in a temporary variable first.':
      C(rv.name+'("drawer")')+' gives '+C(v===null?'nothing':v)+'; it should give '+C('reward')+'.');}}
@@ -85,7 +89,7 @@ code:{
      nested(ct)||cv[3]==='3'?C(ct.name)+' compares characters that are not mirrors ('+C('"aaa"')+' gives '+C(cv[3])+'): compare each character only with its mirror, one pair per pass, in one loop.':
      cv[1]==='3'||cv[3]==='2'?'For '+C('"level"')+' it counts '+C(cv[1])+': the loop also ran with '+C('i')+' and '+C('j')+' on the middle character, which pairs it with itself. Keep the condition '+C('i < j')+'.':
      cv[1]==='4'?'For '+C('"level"')+' it counts 4: each pair is counted twice, because the loop walks the whole word. Stop when '+C('i')+' and '+C('j')+' meet or cross.':
-     cOk?'That counts the pairs, but not with two indexes: loop while the front index is below the back one.':
+     cOk?'That counts the pairs, but this task asks for two indexes, one starting at each end: loop while the front index is below the back one.':
      'For '+C('"level"')+' it counts '+C(cv[1]||'nothing')+' and for '+C('"drawer"')+' '+C(cv[0]||'nothing')+'; they should give 2 and 0.');}}
   /* main: both methods called, and the last value on each Output line reads reward, 0, level, 2. */
   var last=got.map(function(l){var w=l.trim().split(/\s+/);return w[w.length-1];}),want=['reward','0','level','2'];

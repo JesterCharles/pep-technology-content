@@ -3,8 +3,8 @@ var WM=(function(){
  function cls(x){var u=x.r1&&x.r1.compile&&x.r1.compile.unit;if(!u){return null;}return u.classes.filter(function(c){return c.name==='Main';})[0]||null;}
  function meths(x){var c=cls(x);return c?c.methods.filter(function(m){return m.name!=='main';}):[];}
  function mainOf(x){var c=cls(x);return c?c.methods.filter(function(m){return m.name==='main';})[0]||null:null;}
- function num(v,w){return /^-?\d+(\.0+)?$/.test(String(v).trim())&&Number(v)===w;}
- function same(a,b){return !!a&&a.length===b.length&&b.every(function(w,i){return num(a[i],w);});}
+ function num(v,w,loose){return (loose?/^-?\d+(\.0+)?$/:/^-?\d+$/).test(String(v).trim())&&Number(v)===w;}
+ function same(a,b,loose){return !!a&&a.length===b.length&&b.every(function(w,i){return num(a[i],w,loose);});}
  function callsTo(x,node,name){var out=[];if(node){x.pj.walk(node,function(e){if(e.k==='call'&&e.name===name){out.push(e);}});}return out;}
  function probe(x,stmts){var p=x.probe('class PepProbe { public static void main(String[] a) { '+stmts.join(' ')+' } }');return p&&p.ran?p.got:null;}
  function show(x,got){return got&&got.length?got.map(function(l){return x.C(l);}).join(', '):'nothing';}
@@ -56,6 +56,7 @@ code:{
   g.value=hit?1:0;g.printer=ph?1:0;g.calls=ph&&three&&noArith&&WM.same(got,[11,17,26])?1:0;
   if(!ms.length){return 'There are no methods besides '+C('main')+' yet. Declare both methods above '+C('main')+'.';}
   if(!hit){
+   if(bad&&WM.same(bad.got,[11,17,26],true)){return C(bad.m.name+'(2)')+' gives '+C(bad.got[0])+', a '+C('double')+'. The output must still read 11, 17 and 26, so the price method returns an '+C('int')+'.';}
    if(bad){return C(bad.m.name+'(2)')+' gives '+(bad.got&&bad.got.length?C(bad.got[0]):'no value')+'; 2 items cost 11: 3 per item plus a fee of 5.';}
    var other=ms.filter(function(m){return m.type!=='void';})[0];
    if(other){return C(other.name)+' takes '+other.params.length+' value'+(other.params.length===1?'':'s')+'. Only the quantity changes from line to line, so it is the one parameter.';}
