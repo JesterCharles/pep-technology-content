@@ -9,6 +9,8 @@
       the label 'main excerpt' and Problems only focuses the editor.
    3. Marked string edits: the 'Main.java: ' prefix is dropped; 'the fixed Main', 'Main writes' and 'Main supplies' read as
       `main`; the wildcard limit reads 'Wildcards are valid here, but this practice editor checks List<T> only' (nf-edu-gen-12).
+   4. Wildcard line (nf-l1-sme-gen-02): the checker reports its wildcard limit at line 1; the wrapper moves it to the first source
+      line where its own test (? extends / ? super) matches, so Problems selects that line. Only the line changes.
    Verdicts are unchanged (tools/e7-ported.mjs generics 4). Known limit (nf-sme-gen-06, reject-with-evidence): a final field
    (private final T item;) passes here, though javac rejects the assignment in fill. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
@@ -137,11 +139,13 @@ code:{
  4:{file:'Main.java',cls:'Main',goals:['cls','mid'],limit:3,
   /* Runner wrapper: the port note at the top lists each change. Verdicts come from genCheck unchanged. */
   runner:function(src){var r=genCheck(src);
-   if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg;
-     /* string edit (nf-edu-gen-12): one clause for the wildcard limit */
-     if(p.kind==='limit'&&/wildcard bounds are legal Java/.test(msg)){msg='not supported in this practice editor: Wildcards are valid here, but this practice editor checks List<T> only';}
+   if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg,line=p.line;
+     /* string edit (nf-edu-gen-12): one clause for the wildcard limit;
+        line (nf-l1-sme-gen-02): the first source line where the checker's own wildcard test matches */
+     if(p.kind==='limit'&&/wildcard bounds are legal Java/.test(msg)){msg='not supported in this practice editor: Wildcards are valid here, but this practice editor checks List<T> only';
+       var w=/\?\s*(?:extends|super)\b/.exec(src);if(w){line=src.slice(0,w.index).split('\n').length;}}
      if(p.file==='Main.java'){return {kind:p.kind,line:mainLine(p.line,msg),file:'main excerpt',msg:msg};}
-     return {kind:p.kind,line:p.line,msg:msg};});}
+     return {kind:p.kind,line:line,msg:msg};});}
    /* string edits (nf-sme-gen-09): main is a method in the same file, not a class Main */
    if(r.msg){r.msg=r.msg.map(function(m){return {c:m.c,s:String(m.s).replace('the fixed Main would not compile','`main` would not compile').replace(/^Main writes /,'`main` writes ').replace('type argument Main supplies','type argument `main` supplies')};});}
    return r;},

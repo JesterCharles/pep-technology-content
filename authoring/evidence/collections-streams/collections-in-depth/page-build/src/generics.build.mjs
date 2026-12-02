@@ -4,7 +4,7 @@ export default {
     { value: "diamond", html: "<code>new HashMap&lt;&gt;()</code>" },
     { value: "fig", html: "<code>stock.put(\"fig\", 4)</code>" },
     { value: "kiwi", html: "<code>stock.put(\"kiwi\", \"ten\")</code>" },
-    { value: "plum", html: "<code>stock.get(\"plum\")</code>" },
+    { value: "plum", html: "<code>Integer plum = stock.get(\"plum\")</code>" },
   ],
   choices: {
     2: [

@@ -920,7 +920,18 @@ return {LISTS:LISTS,Problem:Problem,parse:parse,lineOf:lineOf,names:names};
 var TOPIC=(function(){
 var SC=SORTCHECK;
 function walkNew(R,type){var hit=false;R.P.walk(R.program,function(n){if(n.k==='New'&&n.type&&n.type.name===type){hit=true;}});return hit;}
-function calls(R,name){var hit=false;R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name===name){hit=true;}});return hit;}
+/* Activity 3 tie messages (nf-l1-sme-sort-01). The list itself is reversed: Collections.reverse(songs) or songs.reversed(). */
+function isName(x,name){return x&&x.k==='Name'&&x.name===name;}
+function reversesList(R){var hit=false;R.P.walk(R.program,function(n){if(n.k!=='Call'){return;}
+  if((n.name==='reverse'&&isName(n.obj,'Collections'))||(n.name==='reversed'&&isName(n.obj,'songs'))){hit=true;}});return hit;}
+/* thenComparing chained on the comparator of the first songs.sort / Collections.sort(songs, ...) call, or called before the first show. */
+function thenInChart(R){var first=null,show=Infinity,before=false;R.P.walk(R.program,function(n){if(n.k!=='Call'){return;}
+  var arg=n.name==='sort'&&isName(n.obj,'songs')?n.args[0]:(n.name==='sort'&&isName(n.obj,'Collections')&&isName(n.args[0],'songs')?n.args[1]:null);
+  if(arg&&(!first||n.line<first.line)){first={line:n.line,arg:arg};}
+  if(n.name==='show'&&!n.obj&&n.line<show){show=n.line;}});
+  R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name==='thenComparing'&&n.line<show){before=true;}});
+  var chained=false;if(first&&first.arg){R.P.walk(first.arg,function(n){if(n.k==='Call'&&n.name==='thenComparing'){chained=true;}});}
+  return chained||before;}
 /* The run decisions of main's runSort, without its page plumbing: parse, then sort both lists and compare with their targets. */
 function runSort(src){var res;
   try{res=SC.parse(src);}catch(pr){if(!(pr instanceof SC.Problem)){throw pr;}var ln=SC.lineOf(src,pr.pos);
@@ -973,7 +984,7 @@ code:{
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(!g.top){var plays=b1.slice(0,4).map(function(x){return +String(x).split(' ')[1];});
      var desc=plays.length===4&&plays.every(function(p,k){return k===0||plays[k-1]>=p;});
-     if(desc&&b1[1]==='Bloom 120'&&calls(R,'thenComparing')){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. The chart keeps tied songs in their starting order, so there is no title tie-break here.';}
+     if(desc&&b1[1]==='Bloom 120'&&!reversesList(R)&&thenInChart(R)){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. The chart keeps tied songs in their starting order, so there is no title tie-break here.';}
      if(desc&&b1[1]==='Bloom 120'){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. Reversing the whole list flips the tie too; '+C('reversed()')+' on the comparator keeps tied songs in their order.';}
      if(!desc){return 'The first listing reads '+C(b1.slice(0,4).join(', '))+'. '+C('comparing')+' sorts its key lowest first: flip it so the most-played song comes first.';}
      return 'The first listing should read '+C(want1.slice(0,4).join(', '))+'.';}

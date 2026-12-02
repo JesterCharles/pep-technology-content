@@ -92,7 +92,7 @@ Checked against these live sources on 2026-12-02, for Java SE 25. Program output
 
 ### predict
 
-Question: a Map<String, Integer> stock is created with new HashMap<>(), then runs stock.put("fig", 4), stock.put("kiwi", "ten") and Integer plum = stock.get("plum"); which line does javac reject? Options: new HashMap<>(); stock.put("fig", 4); stock.put("kiwi", "ten"); stock.get("plum"). Answer: stock.put("kiwi", "ten"). The type arguments say every value is an Integer, and "ten" is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.
+Question: a Map<String, Integer> stock is created with new HashMap<>(), then runs stock.put("fig", 4), stock.put("kiwi", "ten") and Integer plum = stock.get("plum"); which line does javac reject? Options: new HashMap<>(); stock.put("fig", 4); stock.put("kiwi", "ten"); Integer plum = stock.get("plum"). Answer: stock.put("kiwi", "ten"). The type arguments say every value is an Integer, and "ten" is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.
 
 ### mcq
 

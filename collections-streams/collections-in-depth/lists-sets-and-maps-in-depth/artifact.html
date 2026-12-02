@@ -938,6 +938,12 @@ function listOf(s){var m=/^\[(.*)\](?: (\d+))?$/.exec(s||'');if(!m){return null;
 function removesInForEach(R){var bad=false;R.P.walk(R.program,function(n){
   if(n.k!=='ForEach'||!n.iterable||n.iterable.k!=='Name'){return;}var name=n.iterable.name;
   R.P.walk(n.body,function(c){if(c.k==='Call'&&c.name==='remove'&&c.obj&&c.obj.k==='Name'&&c.obj.name===name){bad=true;}});});return bad;}
+/* Calls of on.remove(...): those inside the body of a for, for-each, while or do loop, and remove("tbd") calls outside any loop. */
+function isRemove(c,on){return c.k==='Call'&&c.name==='remove'&&c.obj&&c.obj.k==='Name'&&c.obj.name===on;}
+function removeCalls(R,on){var inLoop=[],tbdOut=false;R.P.walk(R.program,function(n){
+  if(['For','ForEach','While','DoWhile'].indexOf(n.k)>=0&&n.body){R.P.walk(n.body,function(c){if(isRemove(c,on)){inLoop.push(c);}});}});
+  R.P.walk(R.program,function(c){if(isRemove(c,on)&&inLoop.indexOf(c)<0&&c.args&&c.args[0]&&c.args[0].k==='Lit'&&c.args[0].kind==='String'&&c.args[0].v==='tbd'){tbdOut=true;}});
+  return {loop:inLoop.length>0,tbdOut:tbdOut};}
 function pairs(text){var out=[],re=/([a-z]+)=(-?\d+)/g,m;while((m=re.exec(text))){out.push([m[1],+m[2]]);}return out;}
 return {
 guess:{correct:'r23',
@@ -964,7 +970,8 @@ code:{
    g.clean=L[0]===want&&!removesInForEach(R)?1:0;
    g.copy=g.clean&&L[1]===want&&!R.threw?1:0;
    if(threw(R,'ConcurrentModificationException')){return 'It throws '+C('ConcurrentModificationException')+': the loop calls '+C('tags.remove')+' while for-each is scanning '+C('tags')+'. Use one of the two safe ways from the table.';}
-   if(L[0]!==want){return 'The first line reads '+C(L[0]||'nothing')+'. It should read '+C(want)+': every '+C('tbd')+' tag gone, the rest in order.'+(L[0]&&/\btbd\b/.test(L[0])?' A '+C('tbd')+' tag is left: after a removal the next element moves into the removed one\'s place, so a loop that steps forward skips it.':'');}
+   if(L[0]!==want){var rc=removeCalls(R,'tags'),left=L[0]&&/\btbd\b/.test(L[0]);
+     return 'The first line reads '+C(L[0]||'nothing')+'. It should read '+C(want)+': every '+C('tbd')+' tag gone, the rest in order.'+(left&&rc.loop?' A '+C('tbd')+' tag is left: after a removal the next element moves into the removed one\'s place, so a loop that steps forward skips it.':(left&&rc.tbdOut?' A '+C('tbd')+' tag is left: '+C('remove("tbd")')+' removes only the first match. Use one of the two safe ways from the table.':''));}
    if(!g.clean){return 'The output is right, but the code still removes through '+C('tags')+' inside the for-each loop, which can throw or skip elements. Use one of the two safe ways from the table.';}
    if(threw(R,'UnsupportedOperationException')){return 'The '+C('tbd')+' tags are gone. Now '+C('UnsupportedOperationException')+': a list from '+C('List.of')+' (or '+C('List.copyOf')+') cannot change. Add to a new '+C('ArrayList')+' made from '+C('defaults')+'.';}
    if(R.threw){return 'The '+C('tbd')+' tags are gone, then it stopped with '+C(R.threw.cls)+'.';}

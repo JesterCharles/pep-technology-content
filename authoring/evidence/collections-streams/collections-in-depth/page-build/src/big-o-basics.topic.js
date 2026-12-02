@@ -10,7 +10,10 @@
       O(n log n) miss says "one pass, but each tree lookup costs log n" instead of "not one pass".
    5. nf-sme-bigo-01: main's "Rewritten version complexity" input is removed, because on this algorithm it repeats GIFT
       "o3 - finding a repeated value"; the runner always passes 'O(n)', so bigCheck's unassessed (nothing stated) and
-      stated-class-mismatch branches are intentionally unreachable. Code verdicts are unchanged by this. */
+      stated-class-mismatch branches are intentionally unreachable. Code verdicts are unchanged by this.
+   6. nf-l1-edu-bigo-01 (wrapper, wording only): the O(n²) miss ends "that is O(n²)." instead of "that is O(n²), not one
+      pass.", because a list-based one-pass rewrite is one pass; the next sentence names the loop inside a loop. Verdicts are
+      unchanged (E7 before/after in notes e7-logs/big-o-basics.ported-l2-before.txt and .ported-l2.txt). */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -120,10 +123,14 @@ function bigCheck(src,stated){
     msg:[{c:'verdict no',s:'The behavior and measured work are ready, but the rewritten complexity statement does not match the observed growth.'},{s:'Doubling n doubled the rewritten work. Which growth class has that pattern?'}]};
   return {problems:[],status:'Ran: right answers, linear work, both complexities stated',output:out,ok:true,msg:[{c:'verdict info',s:'Every list gives the right answer, and doubling n doubled the rewritten work.'}],done:'You stated the nested and rewritten growth classes and replaced repeated scans with one expected-constant-time hash lookup per value.'};}
 
-/* PORT DEVIATION nf-sme-bigo-06 / nf-edu-bigo-06: string edits to bigCheck's learner messages (code font, tree wording). */
+/* PORT DEVIATION nf-sme-bigo-06 / nf-edu-bigo-06 / nf-l1-edu-bigo-01: string edits to bigCheck's learner messages (code font,
+   tree wording, the O(n²) wording). */
 function portWording(s){
   var t=/^Right answers, but doubling n multiplied the work by ([\d.]+): that is O\(n log n\), not one pass\.$/.exec(s);
   if(t){return 'Right answers, but doubling n multiplied the work by '+t[1]+': that is O(n log n): one pass, but each tree lookup costs log n.';}
+  /* PORT DEVIATION nf-l1-edu-bigo-01: wording only, drop ", not one pass" from the O(n²) miss. */
+  var q=/^Right answers, but doubling n multiplied the work by ([\d.]+): that is O\(n²\), not one pass\.$/.exec(s);
+  if(q){return 'Right answers, but doubling n multiplied the work by '+q[1]+': that is O(n²).';}
   return s.replace(/^Wrong answer for (.*)\.$/,function(_,l){return 'Wrong answer for '+l.replace(/\[[^\]]*\]/g,function(x){return '`'+x+'`';})+'.';})
     .replace('hasRepeat must return true exactly','`hasRepeat` must return `true` exactly')
     .replace('a path through hasRepeat ends','a path through `hasRepeat` ends')
@@ -139,7 +146,7 @@ choice:{
  2:{correct:'idx',
   why:{
   idx:'To find <code>code</code>, <code>indexOf</code> compares it with the elements of <code>names</code> one by one, like <code>contains</code>: linear, O(n), so each pass grows with the list.',
-  hm:'The key&#39;s hash code tells <code>stock</code> where to look, so <code>get</code> on a <code>HashMap</code> is constant time, O(1), however many orders there are.',
+  hm:'The key&#39;s hash code tells <code>stock</code> where to look, so <code>get</code> on a <code>HashMap</code> is constant time, O(1), however many entries <code>stock</code> holds.',
   alget:'An index points straight at one slot, so <code>names.get(0)</code> on an <code>ArrayList</code> is constant time, O(1).',
   none:'One of the three has to search: <code>names.indexOf(code)</code> checks the elements one by one, which is linear, O(n).'},
   nudge:{hm:'Does <code>stock.get(code)</code> look through the map, or does the key&#39;s hash code tell it where to look?',alget:'Does <code>names.get(0)</code> look at more slots when <code>names</code> grows, or always the same one?',none:'Take each call in turn: does it go to one place, or does it have to look through elements until it finds a match?'}},

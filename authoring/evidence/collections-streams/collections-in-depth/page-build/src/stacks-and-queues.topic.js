@@ -44,8 +44,9 @@ code:{
    if(!g.lines){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('No tickets')+', '+C('Serving t7')+', then '+C('No tickets')+'.';}
    return 'An empty desk is reported, and each ticket is served once.';}},
  4:{file:'Undo.java',cls:'Undo',goals:['decl','push','undo','top'],
-  /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running. */
-  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){return C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
+  /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running.
+     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1). */
+  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){if(P.run(src,{}).problems.some(function(p){return p.kind!=='limit';})){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
   check:function(R,g){var C=R.C,L=R.out;
    g.decl=declNew(R,'history','ArrayDeque')?1:0;
    g.push=(calls(R,'history',HEAD)||refs(R,'history',HEAD))&&!calls(R,'history',TAIL)&&!refs(R,'history',TAIL)?1:0;

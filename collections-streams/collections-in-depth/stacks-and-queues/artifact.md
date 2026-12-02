@@ -33,7 +33,7 @@ System.out.println(orders.poll()); // o1
 System.out.println(orders.poll()); // o2
 ```
 
-Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Three methods throw `NoSuchElementException` on an empty deque:
+Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Of the methods below, three throw `NoSuchElementException` on an empty deque (so do `getFirst` and `removeFirst`):
 
 | Method | On an empty deque |
 | --- | --- |

@@ -668,7 +668,7 @@ public class PrintQueue {
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Serve from an empty queue safely</h2>
       <div data-pep-teaching>
-        <p>Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Three methods throw <code>NoSuchElementException</code> on an empty deque:</p>
+        <p>Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Of the methods below, three throw <code>NoSuchElementException</code> on an empty deque (so do <code>getFirst</code> and <code>removeFirst</code>):</p>
         <div class="pep-table-wrap" tabindex="0" role="region" aria-label="What each method does on an empty ArrayDeque"><table class="pep-table">
           <caption>What each method does on an empty <code>ArrayDeque</code></caption>
           <thead><tr><th scope="col">Method</th><th scope="col">On an empty deque</th></tr></thead>
@@ -932,8 +932,9 @@ code:{
    if(!g.lines){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('No tickets')+', '+C('Serving t7')+', then '+C('No tickets')+'.';}
    return 'An empty desk is reported, and each ticket is served once.';}},
  4:{file:'Undo.java',cls:'Undo',goals:['decl','push','undo','top'],
-  /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running. */
-  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){return C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
+  /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running.
+     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1). */
+  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){if(P.run(src,{}).problems.some(function(p){return p.kind!=='limit';})){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
   check:function(R,g){var C=R.C,L=R.out;
    g.decl=declNew(R,'history','ArrayDeque')?1:0;
    g.push=(calls(R,'history',HEAD)||refs(R,'history',HEAD))&&!calls(R,'history',TAIL)&&!refs(R,'history',TAIL)?1:0;

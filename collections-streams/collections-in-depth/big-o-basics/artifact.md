@@ -36,9 +36,11 @@ Rewriting a loop inside a loop as one pass is one of the most common speed fixes
 ```
 static boolean hasRepeatSlow(
         List<Integer> nums) {
-    for (int i = 0; i < nums.size(); i++)
-        for (int j = i + 1; j < nums.size(); j++)
-            if (nums.get(i).equals(nums.get(j)))
+    int n = nums.size();
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (nums.get(i)
+                .equals(nums.get(j)))
                 return true;
     return false;
 }
@@ -77,7 +79,7 @@ Quick reference Close Cheat sheet Growth classes and the calls that have them, w
 
 ## Sources
 
-Checked against these live sources on 2026-12-02, for Java SE 25. Costs marked derived follow from the stated per-call costs, not from a stated guarantee: O(n log n) for `list.sort`, O(n) to build a `HashSet` from a collection (one constant-time add per element), and the O(n × m) and O(n + m) totals. The doubling behaviour of each class is derived the same way. The timings on this page are illustrative numbers, not measurements.
+Checked against these live sources on 2026-12-02, for Java SE 25. Costs marked derived are not a stated guarantee. O(n log n) for `list.sort` is the cost of the traditional mergesort that the `List.sort` implementation note describes. O(n) to build a `HashSet` from a collection (one constant-time add per element) and the O(n × m) and O(n + m) totals follow from the stated per-call costs. The doubling behaviour of each class is derived the same way. The timings on this page are illustrative numbers, not measurements.
 
 - ArrayList, Java SE 25 API
 - LinkedList, Java SE 25 API
@@ -85,6 +87,7 @@ Checked against these live sources on 2026-12-02, for Java SE 25. Costs marked d
 - HashSet, Java SE 25 API
 - TreeMap, Java SE 25 API
 - ArrayDeque, Java SE 25 API
+- List, Java SE 25 API
 - Dev.java, Collections Framework tutorial: choosing between ArrayList and LinkedList
 
 ## Static interaction alternatives
@@ -103,4 +106,4 @@ Question: a method takes 10 ms on 1,000 values, 22 ms on 2,000 and 48 ms on 4,00
 
 ### explore
 
-Practice editor for one method. Starter, Repeats.java: static boolean hasRepeat(List<Integer> nums) returns false, under two TODOs: declare a collection for the values seen so far whose lookup does not slow down as nums grows, then loop once over nums and return true at the first value already seen. Run checks the six lists in the task and counts the work at 1,000 and 2,000 values; the goal is right answers for every list and work that doubles when nums doubles.
+Practice editor for one method. Starter, Repeats.java: static boolean hasRepeat(List<Integer> nums) returns false, under two TODOs: one pass, and each "seen before?" check takes the same time however many values are stored; then loop once over nums and return true at the first value already seen. Run checks the six lists in the task and counts the work at 1,000 and 2,000 values; the goal is right answers for every list and work that doubles when nums doubles.

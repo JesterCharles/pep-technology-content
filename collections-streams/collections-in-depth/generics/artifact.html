@@ -554,14 +554,14 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Map&lt;String, Integer&gt; stock is created with new HashMap&lt;&gt;(), then runs stock.put(&quot;fig&quot;, 4), stock.put(&quot;kiwi&quot;, &quot;ten&quot;) and Integer plum = stock.get(&quot;plum&quot;); which line does javac reject? Options: new HashMap&lt;&gt;(); stock.put(&quot;fig&quot;, 4); stock.put(&quot;kiwi&quot;, &quot;ten&quot;); stock.get(&quot;plum&quot;). Answer: stock.put(&quot;kiwi&quot;, &quot;ten&quot;). The type arguments say every value is an Integer, and &quot;ten&quot; is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Map&lt;String, Integer&gt; stock is created with new HashMap&lt;&gt;(), then runs stock.put(&quot;fig&quot;, 4), stock.put(&quot;kiwi&quot;, &quot;ten&quot;) and Integer plum = stock.get(&quot;plum&quot;); which line does javac reject? Options: new HashMap&lt;&gt;(); stock.put(&quot;fig&quot;, 4); stock.put(&quot;kiwi&quot;, &quot;ten&quot;); Integer plum = stock.get(&quot;plum&quot;). Answer: stock.put(&quot;kiwi&quot;, &quot;ten&quot;). The type arguments say every value is an Integer, and &quot;ten&quot; is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.">
           <legend class="pep-task-lead" id="guess-q">Which of these map calls does <code>javac</code> reject?</legend>
           <pre class="ex"><code>Map&lt;String, Integer&gt; stock =
     new HashMap&lt;&gt;();
 stock.put("fig", 4);
 stock.put("kiwi", "ten");
 Integer plum = stock.get("plum");</code></pre>
-          <div class="opts"><label class="opt"><input type="radio" name="predict" value="diamond"><span class="ot"><code>new HashMap&lt;&gt;()</code></span></label><label class="opt"><input type="radio" name="predict" value="fig"><span class="ot"><code>stock.put("fig", 4)</code></span></label><label class="opt"><input type="radio" name="predict" value="kiwi"><span class="ot"><code>stock.put("kiwi", "ten")</code></span></label><label class="opt"><input type="radio" name="predict" value="plum"><span class="ot"><code>stock.get("plum")</code></span></label></div>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="diamond"><span class="ot"><code>new HashMap&lt;&gt;()</code></span></label><label class="opt"><input type="radio" name="predict" value="fig"><span class="ot"><code>stock.put("fig", 4)</code></span></label><label class="opt"><input type="radio" name="predict" value="kiwi"><span class="ot"><code>stock.put("kiwi", "ten")</code></span></label><label class="opt"><input type="radio" name="predict" value="plum"><span class="ot"><code>Integer plum = stock.get("plum")</code></span></label></div>
         </fieldset>
       </div>
       <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
@@ -817,6 +817,8 @@ static Object middle(List&lt;Object&gt; list) {
       the label 'main excerpt' and Problems only focuses the editor.
    3. Marked string edits: the 'Main.java: ' prefix is dropped; 'the fixed Main', 'Main writes' and 'Main supplies' read as
       `main`; the wildcard limit reads 'Wildcards are valid here, but this practice editor checks List<T> only' (nf-edu-gen-12).
+   4. Wildcard line (nf-l1-sme-gen-02): the checker reports its wildcard limit at line 1; the wrapper moves it to the first source
+      line where its own test (? extends / ? super) matches, so Problems selects that line. Only the line changes.
    Verdicts are unchanged (tools/e7-ported.mjs generics 4). Known limit (nf-sme-gen-06, reject-with-evidence): a final field
    (private final T item;) passes here, though javac rejects the assignment in fill. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
@@ -945,11 +947,13 @@ code:{
  4:{file:'Main.java',cls:'Main',goals:['cls','mid'],limit:3,
   /* Runner wrapper: the port note at the top lists each change. Verdicts come from genCheck unchanged. */
   runner:function(src){var r=genCheck(src);
-   if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg;
-     /* string edit (nf-edu-gen-12): one clause for the wildcard limit */
-     if(p.kind==='limit'&&/wildcard bounds are legal Java/.test(msg)){msg='not supported in this practice editor: Wildcards are valid here, but this practice editor checks List<T> only';}
+   if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg,line=p.line;
+     /* string edit (nf-edu-gen-12): one clause for the wildcard limit;
+        line (nf-l1-sme-gen-02): the first source line where the checker's own wildcard test matches */
+     if(p.kind==='limit'&&/wildcard bounds are legal Java/.test(msg)){msg='not supported in this practice editor: Wildcards are valid here, but this practice editor checks List<T> only';
+       var w=/\?\s*(?:extends|super)\b/.exec(src);if(w){line=src.slice(0,w.index).split('\n').length;}}
      if(p.file==='Main.java'){return {kind:p.kind,line:mainLine(p.line,msg),file:'main excerpt',msg:msg};}
-     return {kind:p.kind,line:p.line,msg:msg};});}
+     return {kind:p.kind,line:line,msg:msg};});}
    /* string edits (nf-sme-gen-09): main is a method in the same file, not a class Main */
    if(r.msg){r.msg=r.msg.map(function(m){return {c:m.c,s:String(m.s).replace('the fixed Main would not compile','`main` would not compile').replace(/^Main writes /,'`main` writes ').replace('type argument Main supplies','type argument `main` supplies')};});}
    return r;},

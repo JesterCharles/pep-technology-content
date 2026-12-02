@@ -13,7 +13,11 @@
       test of fails[0] could never match), applied to the returned message, not in eqCheck.
    4. nf-sme-eq-06 / nf-edu-eq-07 (wording only): identifiers in the failure text are in code font, and the hash-spread
       failure states the observed count ("only N of 4 different courses get different hash codes").
-   5. nf-edu-eq-02: goalsFrom ticks a third item from eqCheck's existing reflexive, null and other-class lines. */
+   5. nf-edu-eq-02: goalsFrom ticks a third item from eqCheck's existing reflexive, null and other-class lines.
+   6. nf-l1-sme-eq-01: the equals(Course) overload branch of deviation 1 is taken only when the class has no equals(Object);
+      a class with both (equals(Object) delegating to an equals(Course) helper) is passed to eqCheck, which reports it as not
+      supported instead of a counted miss with a false reason. E7 before/after in notes
+      e7-logs/the-equals-and-hashcode-contract.ported-l2-before.txt and .ported-l2.txt. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -152,12 +156,14 @@ function eqRun(src){
       var nl=function(w){return (w.match(/\n/g)||[]).join('');};
       return 'if (!(o instanceof Course '+v+')) return false;'+nl(w1)+nl(w2)+'return '+ex+';'+nl(w3)+nl(w4);});
   /* PORT DEVIATION nf-sme-eq-02: the core misconception forms become counted misses with teaching text. */
-  var T=edLex(src),k,hcAt=-1,eqParam=null,eqLine=0;
+  var T=edLex(src),k,hcAt=-1,eqParam=null,eqLine=0,eqObject=false;
   for(k=0;k<T.length;k++){
     if(T[k].v==='int'&&T[k+1]&&T[k+1].v==='hashCode'&&T[k+2]&&T[k+2].v==='('&&T[k+3]&&T[k+3].v===')'){hcAt=k;}
-    if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'&&T[k+2]&&T[k+2].v==='('&&T[k+3]){eqParam=T[k+3].v;eqLine=T[k].line;}}
+    if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'&&T[k+2]&&T[k+2].v==='('&&T[k+3]){eqParam=T[k+3].v;eqLine=T[k].line;if(eqParam==='Object'){eqObject=true;}}}
   var superHc=hcAt>=0&&T[hcAt+4]&&T[hcAt+4].v==='{'&&['return','super','.','hashCode','(',')',';','}'].every(function(x,j){return T[hcAt+5+j]&&T[hcAt+5+j].v===x;});
-  var noHc=hcAt<0&&eqParam!==null,overload=eqParam==='Course';
+  /* PORT DEVIATION nf-l1-sme-eq-01: the overload branch only when no equals method takes an Object parameter; a class that
+     also overrides equals(Object), say delegating to a typed helper, goes on to eqCheck, which reports what it cannot read. */
+  var noHc=hcAt<0&&eqParam!==null,overload=eqParam==='Course'&&!eqObject;
   var r;
   if(overload){
     /* @Override on equals(Course) is a real compile error, so it stays an Error with no try. */
@@ -214,7 +220,7 @@ choice:{
   nudge:{both:'Compare the fields each method uses. Which class uses a different set of fields in each?',zero:'A constant hash code is slow, but do equal objects still get equal hash codes?',record:'What does a record provide for you, and from which fields?'}},
  3:{correct:'move',
   why:{
-  move:'Taking the seat out while its hash code still matches where it is filed, then adding it back, files it again under its new hash code: <code>contains(seat)</code> finds it and the set holds it once. OpenJDK 25 showed this in 10,000 of 10,000 runs.',
+  move:'Taking the seat out while its hash code still matches where it is filed, then adding it back, files it again under its new hash code: <code>contains(seat)</code> finds it and the set holds it once. OpenJDK 25 showed this in 10,000 of 10,000 runs. Better still, keep <code>row</code> final and replace the seat with a new one; when a field must change, remove the seat first.',
   inplace:'The stored seat stays filed under its old hash code while <code>contains</code> looks under the new one. The <code>Set</code> documentation leaves the behaviour unspecified from then on; on OpenJDK 25 <code>contains(seat)</code> printed <code>false</code> in 10,000 of 10,000 runs.',
   rehash:'A <code>HashSet</code> never notices that a field of a stored element changed, so nothing refiles the seat, and later lookups under the new hash code miss it.',
   readd:'After the change, <code>add</code> looks under the new hash code, finds nothing there and stores the seat again, so the same seat is in the set twice (size 2 on OpenJDK 25).'},
