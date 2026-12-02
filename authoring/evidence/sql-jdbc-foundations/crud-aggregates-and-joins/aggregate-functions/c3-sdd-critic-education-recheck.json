@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), SDD review round c1",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+  "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1",
+  "artifactHashes": {
+    "artifact.html": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1",
+    "artifact.gift": "bbc6c6d7f64e5704169731fa4c9a7d1e4a42c34aa846f85d380c61583568ee81",
+    "video-artifact.md": "8c84263610a4d1afbb89a39299d146926ea7b4c196e87b7dfa287a3c8226dfcf"
+  },
+  "findings": [
+    {
+      "id": "CRE3-2",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "selector": "#activity-2 (student-counts.sql, goal 'all')"
+      },
+      "claim": "The goal \"student_count counts every student, including those whose city is NULL\" rejects COUNT over a NOT NULL column. Probe (scratch-education/v/agg.cjs): COUNT(student_id) AS student_count with the city count gives MISS done={\"known\":true}, with the note \"student_count should be the number of rows in students, 6. Under the first TODO, count every row of students.\" The output already shows 6, so the note contradicts what the learner sees. COUNT(1) gets the same result. The same page's final accepts COUNT(student_id) AS enrollment_count (v/agg2.cjs: PASS), so the two activities treat one form differently. student_id is the primary key and is never NULL, so counting it counts every student, which is the distinction the topic teaches.",
+      "evidence": [],
+      "recommendation": "Accept COUNT of any NOT NULL column and COUNT(1) for `all`, as A4 already does. If the page must require COUNT(*), give a truthful note instead (\"Your count is right; this activity practises COUNT(*), which counts rows without naming a column\"). Do not put COUNT(*) in the goal wording, because that would bring back the old leak (C2E-AGG-01).",
+      "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-AGG-01",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1",
+        "note": "The defect is absent. The A2 goals now word the counts by result (\"student_count counts every student, including those whose city is NULL\"), and the A3 goals say \"the total and the average of the known fees\" without naming functions. A3 hint 1 is now a reasoning step (\"one function for each of its four results, each reading fee\"), and At work no longer names the method (\"two counts side by side in one query answer it\"). The fallback and static alt describe results only. The reading tables still show the forms, as C1 requires."
+      }
+    ]
+  }
+}
