@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-m2l3-b1 (fresh agent, round nf-loop3), reviewed commit 31dbd114; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+  "reviewedSha256": "bd564d2e78f8c435666afa328b2d790834aafa2c9311862727a637624f02fe40",
+  "artifactHashes": {
+    "artifact.html": "bd564d2e78f8c435666afa328b2d790834aafa2c9311862727a637624f02fe40",
+    "artifact.md": "cee6fd5192dba57910d57e509a979e59a9857deb0c555e32664a2750e24c4a02",
+    "artifact.gift": "61ae794ab4183a4199464fe2a3786f7221eb739e33c99ab3e1745b1b8406f7d6",
+    "video-artifact.md": "084962017629ed632299195e848ab7aa28219dbf7dfd1663c6ea10473ad7dab4"
+  },
+  "findings": [
+    {
+      "id": "nf2-l3-edu-lfi-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/engine.js",
+        "line": "157-161 (doneLine), 166 (finish)"
+      },
+      "claim": "The new closing line is written once into the final activity's feedback and never refreshed. When the learner then finishes the open tasks it names and returns to Activity 5 (as the new 'All done ... open Activity 5 from the lesson path for the Topic complete panel' line tells them to), the old line 'Activity 2 is still to do ... Activity 4 is still to do ...' still sits directly above the green Topic complete panel, contradicting it and every path row's Done. Evidence: Driven at 1280 (and the same at 390): A2 two counted misses then Continue; A3 pass; A4 two wrong (revealed); A5 pass -> #fb-5 'This task is done. Activity 2 is still to do: open it from the lesson path, edit the code and run it again. Activity 4 is still to do: open it from the lesson path and press Restart activity to answer again.' Then A2 passed late, A4 Restart + correct: main data-pep-complete=true, prog 'Topic complete · 5 of 5 done', all path rows Done. Back on A5, #fb-5 still shows the two 'still to do' sentences immediately above the Topic complete panel (screenshot of the full A5 view). The same happens on method-references (see nf2-l3-edu-mref-01). Captain clarity checklist: the learner should never see two contradicting states; contract §4 Transition (the finish must be unambiguous).",
+      "evidence": [],
+      "recommendation": "When pageDone becomes true (or on render whenever an activity's feedback carries a closing line), re-run doneLine for the final activity and replace its closing paragraph, e.g. mark the closing line with a data attribute and swap it for '<strong>All done.</strong>' once nothing is open. Add an E7/QA path: miss an earlier editor twice, finish the final activity, complete the earlier one, return to the final activity and assert no 'still to do' text.",
+      "reviewedSha256": "f20e45080988aa9fd889f483a4c89ec12c98fd6c9e1a50c08568e0ee96cf9e57"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/critic-education.json",
+    "items": [
+      {
+        "findingId": "nf2-edu-lfi-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "reviewedSha256": "bd564d2e78f8c435666afa328b2d790834aafa2c9311862727a637624f02fe40",
+        "note": "Driven on 31dbd114 (topic.js unchanged since loop 1; only engine.js changed): the A3 checklist states 'built only from hasText and isBlocked with Predicate's methods (and, negate, or, Predicate.not), with no new lambda'; hasText.and(n -> !isBlocked.test(n)) prints true false false / 3 and gets the accurate 'This works and reuses both rules. Predicate already has a method that reverses a rule...' message; hasText.and(Predicate.not(isBlocked)) with clean.andThen(s -> s.length()) completes. Under the new attempt rule that counted try no longer settles or locks the task."
+      }
+    ]
+  }
+}
