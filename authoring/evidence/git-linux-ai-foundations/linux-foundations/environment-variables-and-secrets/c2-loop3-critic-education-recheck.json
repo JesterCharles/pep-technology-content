@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 3 recheck of environment-variables-and-secrets",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+  "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+  "artifactHashes": {
+    "artifact.html": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+    "artifact.gift": "cdfa8a3e33358383cc5971d7ecf41aa9ddb9d4e151c100b06683553413da7786",
+    "video-artifact.md": "413eecae75b32d465123555b89db6ac73fab461e7b9f84527e17412fe90e00bd"
+  },
+  "findings": [
+    {
+      "id": "C2E-EV-07",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-5 [data-pep-feedback] p[data-pep-open-left]; #done-panel; kit openLeft()/complete()"
+      },
+      "claim": "Loop 3 attempt rule, return flow: a statement is untrue, and ★ G12 fails. Input: in activity 2 type xyzzy twice, press Continue, solve activities 3, 4 and 5 (the author's E7 solve path), so activity 5 says 'Activity 2 is still open. Go back to it to finish the topic.'; click the activity 2 path row and solve it. (1) The topic is now complete (topic bar 'Topic complete · 5 of 5 done', every pill filled), but returning to activity 5 shows that same paragraph, still saying 'Activity 2 is still open. Go back to it to finish the topic.', directly above the Topic complete panel. openLeft() appends it once and nothing removes it. With two skipped activities the stale line names both, even after one or both are finished. (2) When the topic completes on activity 2, nothing tells the learner: the Topic complete panel stays hidden (render shows it only when S.step===N), focus stays in #cmd-2, #complete-msg ('All 5 activities finished.') is filled in activity 5's recap, out of view and not live, and Continue is still offered, so the learner walks through finished activities 3 and 4 to find 'Next: take the topic quiz'.",
+      "evidence": [
+        {
+          "input": "xyzzy, xyzzy, Continue; solve 3-5; #step-link-2; solve 2; #step-link-5",
+          "observed": "#fb-5 innerText: '<activity 5 success line> All done. Activity 2 is still open. Go back to it to finish the topic.' with #done-panel visible below it",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12b.mjs"
+        },
+        {
+          "input": "same flow, state read right after activity 2 passes",
+          "observed": "prog 'Topic complete · 5 of 5 done', done-panel hidden, Continue enabled, focus #cmd-2, complete-msg not visible",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12.mjs"
+        },
+        {
+          "screenshot": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/pipes-and-grep-a5-after-return-570.png",
+          "note": "pipes-and-grep at 570 px; the other three pages give the same DOM state (g12b.mjs output)"
+        }
+      ],
+      "recommendation": "Fix once in the shared kit (kit/attempt-rule.cjs) and rebuild every page: in complete(), when pageDone turns true, remove every [data-pep-open-left] paragraph; and when it turns true while S.step!==N, append to that activity's feedback '<p>Topic complete: every activity is done. <a href=\"#activity-N\">Go to the last activity</a> for what comes next.</p>' (or call go(N) so the panel shows and done-h takes focus). Add both checks to ar-probe (C): after passing activity 2 last, activity 5 has no data-pep-open-left and the current activity tells the learner the topic is complete.",
+      "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb"
+    },
+    {
+      "id": "C2E-EV-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-3 (kit attempt rule; TOPIC.run returns no progress)"
+      },
+      "claim": "Loop 3 attempt rule: the unlock note appears on the route the page's own worked example models. Activity 3's example is GREETING=hello; env | grep GREETING (empty); export GREETING; env | grep GREETING. Mirroring it for the task: LOG_LEVEL=debug, then env | grep LOG_LEVEL -> 'Nothing printed: LOG_LEVEL is set in this shell but not exported ... You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.' The learner is two steps into the worked example's correct sequence and is offered a way out; export LOG_LEVEL, env | grep LOG_LEVEL and ./app.sh then complete it. Neither run ticks an item, and the page never returns progress (its kit copy also lacks the '||r.progress' hook). This is the feedback-diff CHG case 'LOG_LEVEL=debug ; env | grep LOG_LEVEL': its message is true, but the note on it contradicts the rule that a correct route never shows the note.",
+      "evidence": [
+        {
+          "input": "a3: LOG_LEVEL=debug; env | grep LOG_LEVEL; export LOG_LEVEL; env | grep LOG_LEVEL; ./app.sh",
+          "observed": "note after the second command; completes on the fifth",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/ev1.json"
+        }
+      ],
+      "recommendation": "Rebuild with the current kit patch (honours r.progress) and return {progress:true} from TOPIC.run in activity 3 for LOG_LEVEL=debug (a correct first half of the export route) and for the first env | grep LOG_LEVEL after it, as the worked example does; add the route above to e7 as a must-not-show-note case.",
+      "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb"
+    },
+    {
+      "id": "C2E-EV-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "[data-pep-feedback] p[data-pep-unlocked]"
+      },
+      "claim": "B4: the loop 3 unlock note shows the grader word 'credit' to learners: 'It stays open, with no credit, until it passes.' The note sits in the aria-live feedback, and practice-feedback-policy.md lists 'credit' among the words learner-visible text never uses (it names aria-live announcements as covered). The note is shared kit text on every page, and the user's rule wording says 'no credit', so this needs one decision, not four fixes.",
+      "evidence": [
+        {
+          "input": "any task activity 2-4: two failed runs (e.g. xyzzy twice)",
+          "observed": "note text as quoted",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/narrow.mjs"
+        }
+      ],
+      "recommendation": "Kit NOTE: 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Or close by decision if the user's wording is meant to stand.",
+      "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-EV-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r1 high. The context still defines log level ('how much detail it writes to its log') and git; no repository, frameworks or #!/bin/bash; the child-shell feedback says 'a separate program'."
+      },
+      {
+        "findingId": "C2E-EV-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r1 medium. Reran: export LOG_LEVEL = debug -> 'With spaces around =, export read separate words, and = alone is not a name. Write it with no spaces: export NAME=value.'; sh .env then ./payments.sh -> 'sh .env ran in a separate program, so this shell still has no PAYMENTS_KEY. Load .env into this shell with source.'"
+      },
+      {
+        "findingId": "C2E-EV-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r1 low. pwd prints /home/ana/orders-api; env shows USER=ana, HOME=/home/ana."
+      },
+      {
+        "findingId": "C2E-EV-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r1 low. No NAME=value command, printenv NAME or unset NAME cheat-sheet rows."
+      },
+      {
+        "findingId": "C2E-EV-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r1 low. The caption reads 'In another project, Ana adds tmp/ to its .gitignore. >> adds a line to the end of a file; > would replace the whole file:'."
+      },
+      {
+        "findingId": "C2E-EV-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "6f20911638b7bfbb81b648c44025695c1fad31ccebbd4ecf411d2f1d647adfcb",
+        "note": "r2 low. sh .env is quoted back as sh .env; declare LOG_LEVEL=warn -> 'declare works in real bash; here set it with NAME=value.'; declare -x -> '... here use export.'. The loop 3 -p branch (C2S-EV-05) is true and usable: declare -p LOG_LEVEL, before or after a set, -> 'declare -p works in real bash; here read it with echo \"$NAME\".'; typing echo \"$NAME\" literally gets a true reply ('Nothing named NAME is set ...') and echo \"$LOG_LEVEL\" then completes. Author E7 rerun: 83 cases, 0 mismatches."
+      }
+    ]
+  }
+}

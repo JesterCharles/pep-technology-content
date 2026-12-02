@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 2 recheck of environment-variables-and-secrets",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+  "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+  "artifactHashes": {
+    "artifact.html": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+    "artifact.gift": "cdfa8a3e33358383cc5971d7ecf41aa9ddb9d4e151c100b06683553413da7786",
+    "video-artifact.md": "413eecae75b32d465123555b89db6ac73fab461e7b9f84527e17412fe90e00bd"
+  },
+  "findings": [
+    {
+      "id": "C2S-EV-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "script TOPIC.run: if(c==='declare') NA hint (line 921)"
+      },
+      "claim": "Loop 2 split the declare hint on -x, but every other declare form gets \"declare works in real bash; here set it with NAME=value.\" In activity 2, declare -p LOG_LEVEL, a correct way to read a variable in real bash (WSL prints declare -- LOG_LEVEL=\"warn\"), is told to set it instead, which points the learner at the wrong item. Rare form for a beginner; the fix is one branch.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
+          "section": "declare: -p displays the attributes and values of each name",
+          "retrievedAt": "2026-12-02T09:07:19Z"
+        },
+        {
+          "url": "local",
+          "section": "WSL Ubuntu 24.04: bash 5.2.21, GNU grep 3.11, coreutils 9.4, curl 8.5.0 (scratch-sme/wsl.sh, wsl-out.txt): LOG_LEVEL=warn; declare -p LOG_LEVEL prints declare -- LOG_LEVEL=\"warn\"",
+          "retrievedAt": "2026-12-02T09:04:22Z"
+        }
+      ],
+      "recommendation": "Add a -p branch before the else: when an argument matches /^-[A-Za-z]*p/, hint \"<code>declare -p</code> works in real bash; here read it with <code>echo \\\"$NAME\\\"</code>.\" Add declare -p LOG_LEVEL in activity 2 to the E7 cases with that hint expected.",
+      "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-EV-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+        "note": "Unchanged since r2: the worked example and cheat sheet use GREETING; in an interactive WSL bash env | grep GREETING prints nothing before export and GREETING=hello after."
+      },
+      {
+        "findingId": "C2S-EV-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+        "note": "Rerun: hint-less not-available paths still end with a per-step next step; printf and set | grep get \"Works in real bash; here use echo / env or echo.\", declare -x gets the export hint."
+      },
+      {
+        "findingId": "C2S-EV-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+        "note": "Sources note and notConfirmed sentence unchanged since r2 and still accurate."
+      },
+      {
+        "findingId": "C2S-EV-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "4d71d1a2313fa38dedaf6a744ae7f6bd2cbc4a3206f3529cb46bdeb1f106ee26",
+        "note": "Loop 2 fix in (lines 909, 921, 981, 1027, 1038). Headless activity 5: sh .env then ./payments.sh -> \"sh .env ran in a separate program, so this shell still has no PAYMENTS_KEY. Load .env into this shell with source.\"; bash .env and bash ./.env quote the typed command the same way; sh .env alone -> \"sh .env ran the file in a separate program that closed when it finished ...\". WSL: after sh .env, PAYMENTS_KEY is empty in the shell and in ./payments.sh. Activity 2: declare LOG_LEVEL=warn -> \"declare works in real bash; here set it with NAME=value.\" (WSL: it sets a shell variable that env does not show); declare -x LOG_LEVEL=... keeps the export hint (WSL: env shows it). One wording gap in the new else branch for declare -p: see C2S-EV-05."
+      }
+    ]
+  }
+}
