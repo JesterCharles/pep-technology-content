@@ -1,0 +1,193 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its SQL practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Indexes</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain how an index speeds up a lookup and what it costs on writes and storage</li>
+        <li>Create a B-tree index, including a multicolumn index, that matches a described query</li>
+        <li>Identify the indexes PostgreSQL creates automatically for <code>PRIMARY KEY</code> and <code>UNIQUE</code> constraints</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What an index is for</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Create an index for a query</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Indexes you get automatically</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">What an index costs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What an index is for</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a query is slow, the first question is usually whether PostgreSQL can find the rows without reading the whole table. An index is the tool for that: a separate, sorted structure that points at table rows, like the index at the back of a book. It speeds up reads but costs work on every write, so each one should earn its place. In this topic you create an index that suits a query, see which indexes you get for free, then trim the ones nobody uses.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a users table holds a million rows, and its email column has no index and no constraint. How does PostgreSQL run SELECT * FROM users WHERE email = 'ana@example.com'; ? Options: it reads every row and checks each email; it jumps straight to the row, because tables are kept sorted; it reads rows until the first match, then stops; it refuses to run the query without an index. Answer: it reads every row. With no index on email, a sequential scan is the only way to find every match.">
+          <legend class="pep-task-lead" id="guess-q">A <code>users</code> table holds a million rows, and its <code>email</code> column has no index and no constraint. How does PostgreSQL run <code>SELECT * FROM users WHERE email = 'ana@example.com';</code>?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Reads every row and checks each email</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Jumps straight to the row, because tables are kept sorted</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Reads rows until the first match, then stops</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Refuses to run the query without an index</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="indexStatement">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Create an index for a query</h2>
+      <div data-pep-teaching>
+        <p>An index is a separate, sorted lookup structure that points to table rows. The default kind is a B-tree, which handles <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code> and sorting.</p>
+        <pre class="code">CREATE INDEX users_email_idx ON users (email);</pre>
+        <p>The planner then uses the index when it judges that cheaper than a sequential scan. The cost: PostgreSQL keeps every index synchronized with its table, so each <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> does extra work, and each index takes disk space. Remove indexes no query uses.</p>
+        <p>A multicolumn index lists several columns. Read a multicolumn index from left to right. Put columns tested with <code>=</code> first; then put the first column tested with a range such as <code>&gt;=</code>. Those columns reduce the portion PostgreSQL must read. PostgreSQL 18 can sometimes use a later column through skip scan, but that depends on the data and planner estimates, so do not rely on it as the basic design rule.</p>
+        <p>The index name is optional. Without one, PostgreSQL names the index after the table and its columns, ending in <code>_idx</code>.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A phone book is sorted by surname, then first name. Finding every Garcia whose first name starts with M is quick: open at Garcia, then read only that run. Finding everyone named Maria is slow, because the Marias are scattered across every surname. And every new listing must be slotted into its place before the book is reprinted.</p>
+          <p data-pep-anecdote-map>A sorted lookup helps most when your search fixes its first sort key, and keeping it sorted costs work on every change.</p>
+        </div>
+      </details>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The order history page runs the query in the starter's comments and is getting slow. Create one index on <code>orders</code> that suits it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="both"><span>One plain index on <code>orders</code> holds both columns the query tests</span><span class="st"></span></li><li data-goal="lead"><span>Its column order lets both conditions narrow the part of the index that is read</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The brackets after <code>ON orders</code> in your statement, where the column list goes.</p><p data-pep-hint-step><strong>Next step:</strong> Sort the query's two conditions into an equality test and a range test; an index on only one of them leaves the other to be checked row by row.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The order of the columns inside those brackets.</p><p data-pep-hint-step><strong>Next step:</strong> Apply the leading-column rule from the reading: which kind of test should the first column carry so the range test can still narrow the read?</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="2" file="indexes.sql" alt="Typed CREATE INDEX activity. indexes.sql starts with comments that show orders(id PRIMARY KEY, customer_id, created_at, status, total) and the query SELECT * FROM orders WHERE customer_id = 42 AND created_at &gt;= '2026-01-01';, then two TODO comments above an empty line. Write one CREATE INDEX statement on orders whose columns suit both conditions. Run reports CREATE INDEX, and the check reads each indexed column from the left: an equality-tested leading column and the range-tested column after it both narrow the part of the index read; a leading range-tested column narrows the read, but the equality test on a later column is then only checked inside that range; an index on only one of the two columns leaves the other condition to be checked on table rows." task="Under the TODO comments in this starter, write one CREATE INDEX statement on orders that suits the query in its comments:" expect="for each column of your index, from the left, ask whether the query tests it with =, with a range, or not at all. The index suits the query when the equality-tested column leads and the range-tested column follows it, so both conditions narrow the part of the index that is read."-->
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Indexes you get automatically</h2>
+      <div data-pep-teaching>
+        <p>Declaring a <code>PRIMARY KEY</code> or a <code>UNIQUE</code> constraint makes PostgreSQL create a unique B-tree index on those columns, which it uses to enforce the constraint. Declaring a <code>FOREIGN KEY</code> does not create an index on the referencing columns; add one yourself when deletes on the referenced table or joins need it. <code>NOT NULL</code> and <code>CHECK</code> create no index.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Add an index, or leave the table without one?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A column that frequent queries filter, join or sort on, in a table large enough that reading every row is slow, such as a foreign key column used in joins.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The table is small or written far more often than it is read, or the column already leads a <code>PRIMARY KEY</code> or <code>UNIQUE</code> index: a duplicate index only adds write cost.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A slow report or page is often traced to a query that reads every row of a large table; check that query and how often the table is written before you add an index, and expect a reviewer to ask about both.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked when an index helps and what it costs: name the faster reads on columns that queries filter, join or sort on, and the extra work every <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> does to keep the index current.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A new <code>orders</code> table declares these five columns. Decide, for each declaration, whether PostgreSQL creates an index for it automatically.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="unique"><span>The two declarations that must check uniqueness are matched correctly</span><span class="st"></span></li><li data-goal="others"><span>The other three declarations are matched correctly</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The two choices under each declaration.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether checking the declaration means looking across other rows for the same value. Only those constraints come with an index.</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="3" data-interaction="explore" data-static-alt="Sorting activity with answers. id integer PRIMARY KEY: index created automatically, a unique B-tree index. email text UNIQUE: index created automatically, a unique B-tree index. customer_id integer REFERENCES customers (id): no index is created on the referencing column. name text NOT NULL: no index. total numeric CHECK (total >= 0): no index.">
+        <fieldset class="sitem" data-item="pk"><legend><span class="vh">Declaration 1 of 5: </span><code>id integer PRIMARY KEY</code></legend><div class="chips"><label><input type="radio" name="3-pk" value="auto"> <span class="ot">Index created automatically</span></label><label><input type="radio" name="3-pk" value="none"> <span class="ot">No index created</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="uq"><legend><span class="vh">Declaration 2 of 5: </span><code>email text UNIQUE</code></legend><div class="chips"><label><input type="radio" name="3-uq" value="auto"> <span class="ot">Index created automatically</span></label><label><input type="radio" name="3-uq" value="none"> <span class="ot">No index created</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="fk"><legend><span class="vh">Declaration 3 of 5: </span><code>customer_id integer REFERENCES customers (id)</code></legend><div class="chips"><label><input type="radio" name="3-fk" value="auto"> <span class="ot">Index created automatically</span></label><label><input type="radio" name="3-fk" value="none"> <span class="ot">No index created</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="nn"><legend><span class="vh">Declaration 4 of 5: </span><code>name text NOT NULL</code></legend><div class="chips"><label><input type="radio" name="3-nn" value="auto"> <span class="ot">Index created automatically</span></label><label><input type="radio" name="3-nn" value="none"> <span class="ot">No index created</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="ck"><legend><span class="vh">Declaration 5 of 5: </span><code>total numeric CHECK (total &gt;= 0)</code></legend><div class="chips"><label><input type="radio" name="3-ck" value="auto"> <span class="ot">Index created automatically</span></label><label><input type="radio" name="3-ck" value="none"> <span class="ot">No index created</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-3-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="trim_indexes">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">What an index costs</h2>
+      <div data-pep-teaching>
+        <p>A <code>sensor_readings</code> table receives thousands of new rows every minute and is queried once a night. Someone has added eight indexes to it, "to be safe".</p>
+        <p>PostgreSQL keeps every index synchronized with the table, so eight indexes mean eight extra updates on every insert, plus their disk space. An index no query uses still costs both, and PostgreSQL never drops one by itself: removing unused indexes is your job. Keep the indexes a query uses and drop the rest.</p>
+        <pre class="code">DROP INDEX index_name;</pre>
+        <p><code>DROP INDEX</code> also takes several names separated by commas. To see the indexes a table has, query the <code>pg_indexes</code> system view, which lists one row per index with its <code>tablename</code>, <code>indexname</code> and the <code>indexdef</code> that would create it. The index behind a primary key is listed too.</p>
+        <figure class="datafig" aria-labelledby="a4-ix"><figcaption id="a4-ix">The eight added indexes on <code>sensor_readings</code> (its primary key, <code>reading_id</code>, has its own index as well)</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a4-ix"><table class="mtable data"><thead><tr><th scope="col">indexname</th><th scope="col">column</th></tr></thead><tbody><tr><td>sensor_readings_sensor_id_idx</td><td>sensor_id</td></tr><tr><td>sensor_readings_read_at_idx</td><td>read_at</td></tr><tr><td>sensor_readings_value_idx</td><td>value</td></tr><tr><td>sensor_readings_unit_idx</td><td>unit</td></tr><tr><td>sensor_readings_note_idx</td><td>note</td></tr><tr><td>sensor_readings_battery_idx</td><td>battery</td></tr><tr><td>sensor_readings_firmware_idx</td><td>firmware</td></tr><tr><td>sensor_readings_site_idx</td><td>site</td></tr></tbody></table></div></figure>
+      </div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>On your own PostgreSQL database, create a small table with a <code>PRIMARY KEY</code>, a <code>UNIQUE</code> column and a column that references another table. In <code>psql</code>, run <code>\d</code> followed by the table name and read the <strong>Indexes:</strong> section of its description.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> you can point to the index behind the primary key and the one behind the unique constraint, and you can say why the referencing column has none until you create it.</p>
+        </div>
+      </details>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Without an index, PostgreSQL must read every row; a B-tree index lets it find matching rows directly.</li>
+        <li>Every index is kept in step with its table, so it slows <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> and takes disk space.</li>
+        <li>In a multicolumn index, put equality-tested columns first and the range-tested column after them.</li>
+        <li><code>PRIMARY KEY</code> and <code>UNIQUE</code> create a unique B-tree index automatically; a foreign key does not.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">The only query on <code>sensor_readings</code> is the nightly report in the starter's comments. Trim the table's indexes to what that report needs, then confirm what is left.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="trim"><span>Every added index that no query uses is dropped, and the one the nightly report uses is kept</span><span class="st"></span></li><li data-goal="list"><span>A query on <code>pg_indexes</code> lists the indexes left on <code>sensor_readings</code>, by <code>indexname</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Compare each added index's column with the report's <code>WHERE</code> clause. Every index whose column the report never tests can go, in one <code>DROP INDEX</code> with the names separated by commas.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Select the <code>indexname</code> column from <code>pg_indexes</code>, and keep only the rows whose <code>tablename</code> is the sensor table.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="trim-indexes.sql" alt="Typed final activity. trim-indexes.sql starts with comments: sensor_readings has eight added indexes, and its only query, the nightly report, filters by sensor_id. Under the first TODO, drop every added index that no query uses and keep the one on sensor_id. Under the second TODO, list the indexes left on sensor_readings from the pg_indexes view by indexname. A correct run shows DROP INDEX, then two names: the primary key's index and the index on sensor_id." task="Under the first TODO comment in this starter, drop every added index on sensor_readings that no query uses, keeping the one the nightly report needs; under the second, list the indexes left on sensor_readings from pg_indexes:" expect="you should see DROP INDEX, then two indexes left on sensor_readings: the primary key's index and the index on sensor_id."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You matched an index to a query, sorted out which indexes come with constraints and trimmed a table to the indexes it needs.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Index syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">One column</th><td>Creates a B-tree index on one column</td><td><code>CREATE INDEX users_email_idx ON users (email);</code></td></tr>
+        <tr><th scope="row">Several columns</th><td>Reads from left to right: equality-tested columns first, then the range-tested column</td><td><code>CREATE INDEX name ON table (equality_col, range_col);</code></td></tr>
+        <tr><th scope="row">Automatic</th><td>A unique B-tree index comes with each of these constraints</td><td><code>PRIMARY KEY</code>, <code>UNIQUE</code></td></tr>
+        <tr><th scope="row">Remove</th><td>Drops one or more indexes</td><td><code>DROP INDEX name;</code></td></tr>
+        <tr><th scope="row">List</th><td>One row per index, with its table and definition</td><td><code>SELECT indexname FROM pg_indexes WHERE tablename = 'users';</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against the PostgreSQL 18 documentation on 7 November 2026 (UTC). Planner choices can vary by version and data. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/indexes-intro.html" rel="noopener">11.1 Introduction</a>: without an index the whole table is scanned; indexes add overhead to data manipulation and unused ones should be removed.</li><li><a href="https://www.postgresql.org/docs/current/indexes-types.html" rel="noopener">11.2.1 B-Tree</a>: the default index type and the operators it supports.</li><li><a href="https://www.postgresql.org/docs/current/indexes-multicolumn.html" rel="noopener">11.3 Multicolumn Indexes</a>: the leading-column rule.</li><li><a href="https://www.postgresql.org/docs/current/sql-createindex.html" rel="noopener">CREATE INDEX</a>: synopsis, optional name and default name.</li><li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" rel="noopener">5.5 Constraints</a>: unique and primary-key constraints create a unique B-tree index; a foreign key does not create one.</li><li><a href="https://www.postgresql.org/docs/current/sql-dropindex.html" rel="noopener">DROP INDEX</a>: removes one or more indexes.</li><li><a href="https://www.postgresql.org/docs/current/view-pg-indexes.html" rel="noopener">pg_indexes</a>: the system view that lists each index.</li></ul>
+  </section>
+</dialog>
+</main>
