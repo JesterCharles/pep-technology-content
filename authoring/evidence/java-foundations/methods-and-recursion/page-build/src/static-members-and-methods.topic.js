@@ -10,7 +10,7 @@ var SM=(function(){
  return {cls:cls,mainOf:mainOf,nodes:nodes,rets:rets,show:show};
 })();
 var TOPIC={
-acts:['predict','classname','instance'],
+acts:['predict','instance','classname'],
 predict:{correct:'31',
  why:{
  '31':'The one <code>static</code> field <code>calls</code> keeps counting across calls (1, 2, 3), while each call gets a fresh <code>local</code> that goes from 0 to 1.',
@@ -26,7 +26,28 @@ plain:function(msg){
  if(m)return '<code>'+m[1]+'</code> is not <code>static</code>, so <code>static</code> code can call it only through an object.';
  return '';},
 code:{
- 2:{file:'Main.java',cls:'Main',goals:['calls','count'],check:function(x){var C=x.C,g=x.g,got=x.got;
+ 2:{goals:['answer','whymain','local'],apply:function(x){
+  /* All three questions are answered before any is checked, so a reveal never locks a question that was not tried. */
+  var q=x.E.q||{},open=['a2','static-why-main','static-vs-local'].filter(function(nm){return !(q[nm]&&q[nm].state)&&!x.val(nm);});
+  if(open.length){return '<p>Answer all three questions, then press Check.</p>';}
+  var m1=x.mcq('a2','b',{
+   a:'Not quite. <code>score</code> belongs to a <code>Main</code> object, and no <code>Main</code> object is available for that unqualified <code>score</code> access in the static <code>main</code>, so the program does not compile.',
+   b:'<code>score</code> is an instance field, and the static <code>main</code> has no object whose <code>score</code> it could read. Use <code>new Main().score</code>, or make the field static if it is meant to be shared.',
+   c:'Not quite. Default values apply to fields of objects that exist; here javac stops before anything runs.',
+   d:'Not quite. The mistake is found at compile time; javac rejects the reference to an instance field from a static context.'});
+  var m2=x.mcq('static-why-main','no-main-object',{
+   faster:'Not quite. <code>static</code> says that a method belongs to the class; it does not make the method run faster.',
+   'no-main-object':'A <code>static</code> method belongs to the class, so the launcher calls <code>Main.main</code> without creating a <code>Main</code> object first.',
+   'no-objects':'Not quite. <code>main</code> can create objects with <code>new</code> while it runs; <code>static</code> only means that no object is needed to call it.',
+   'creates-object':'Not quite. For a <code>static</code> <code>main</code> the launcher creates no object; it calls the method through the class.'});
+  var m3=x.mcq('static-vs-local','shared-vs-call',{
+   'both-keep':'Not quite. Only the <code>static</code> field keeps its value; each call gives <code>celsius</code> a new value from its argument.',
+   swapped:'Not quite. It is the other way round: there is one shared <code>conversions</code>, and each call gets its own <code>celsius</code>.',
+   'shared-vs-call':'There is one <code>conversions</code> for the whole class, so it counts every call, while each call gets its own <code>celsius</code> from its argument.',
+   'both-reset':'Not quite. <code>conversions</code> starts at 0 once and then keeps counting; <code>celsius</code> takes each call\'s argument, not 0.'});
+  x.g.answer=m1.state==='right'?1:0;x.g.whymain=m2.state==='right'?1:0;x.g.local=m3.state==='right'?1:0;
+  return [m1.html,m2.html,m3.html].filter(function(h,i,a){return h&&a.indexOf(h)===i;}).join('');}},
+ 3:{file:'Main.java',cls:'Main',goals:['calls','count'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage!=='ran'){return null;}
   var main=SM.mainOf(x),own=SM.cls(x,'Main').methods.filter(function(m){return m.name==='toFahrenheit';}).length>0;
   var cs=SM.nodes(x,main&&main.body,function(e){return e.k==='call'&&e.name==='toFahrenheit';});
@@ -44,17 +65,5 @@ code:{
   if(!g.count){
    if(got.length===n+1&&got[n]===String(n)&&!reads){return C('main')+' prints the count itself. Print '+C('Temperature.conversions')+', so it follows the calls.';}
    return 'The last line reads '+(got.length>n?C(got[got.length-1]):'nothing')+'. After '+n+' calls, '+C('Temperature.conversions')+' is '+n+': print it as the last line.';}
-  return 'All match: each call goes through the class name, and the one shared '+C('conversions')+' counted every call.';}},
- 3:{file:'Main.java',cls:'Main',goals:['obj','print'],check:function(x){var C=x.C,g=x.g,got=x.got;
-  if(x.stage!=='ran'){return null;}
-  var main=SM.mainOf(x),f=SM.cls(x,'Main').fields.filter(function(k){return k.name==='score';})[0];
-  var made=SM.nodes(x,main&&main.body,function(e){return e.k==='new'&&e.type==='Main';}).length>0;
-  var read=SM.nodes(x,main&&main.body,function(e){return e.k==='field'&&e.name==='score'&&e.obj&&e.obj.k!=='this';}).length>0;
-  g.obj=f&&!f.stat&&made?1:0;g.print=g.obj&&read&&got.length===1&&got[0]==='10'?1:0;
-  if(!f){return 'Keep the field '+C('int score = 10;')+' in '+C('Main')+'.';}
-  if(f.stat){return C('score')+' is '+C('static')+' now, so it is one shared copy, not each object\'s own. The task keeps it an instance field: take '+C('static')+' off and read it through a '+C('Main')+' object.';}
-  if(!made){return C('score')+' belongs to each '+C('Main')+' object, and '+C('main')+' has not made one yet.';}
-  if(!read){return C('main')+' prints a number of its own. Print the object\'s '+C('score')+' instead.';}
-  if(!g.print){return 'Output reads '+SM.show(x,got)+'. It should read 10.';}
-  return 'It compiles and prints 10: '+C('score')+' stays an instance field, and '+C('main')+' reads it through an object.';}}}
+  return 'All match: each call goes through the class name, and the one shared '+C('conversions')+' counted every call.';}}}
 };

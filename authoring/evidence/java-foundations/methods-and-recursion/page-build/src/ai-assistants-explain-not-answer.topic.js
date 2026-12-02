@@ -32,16 +32,20 @@ code:{
    x.g.answer=m.state==='right'?1:0;
    var more=x.g.run?'':'Then run an experiment that prints '+x.C('7 / 2')+' and '+x.C('7 / 2.0')+'.';
    return m.html+(more?'<p>'+more+'</p>':'');}},
- 3:{file:'Main.java',cls:'Main',goals:['int','dbl','verdict'],check:function(x){var C=x.C,g=x.g,got=x.got;
-  if(x.stage!=='ran'){g.int=g.dbl=g.verdict=0;return null;}
-  g.int=got[0]==='3'?1:0;g.dbl=got[1]==='3.5'?1:0;g.verdict=got[2]==='false'&&got.length===3?1:0;
-  if(!g.int){if(got[0]==='0'){return C('intRun')+' still holds 0. Record what '+C('7 / 2')+' printed in your Activity 2 run.';}
-   if(got[0]==='4'){return 'Integer division drops the remainder; it never rounds up. Your run printed 3 for '+C('7 / 2')+'.';}
-   return 'The first line reads '+(got[0]?C(got[0]):'nothing')+'. It should be what '+C('7 / 2')+' printed in your run.';}
-  if(!g.dbl){if(got[1]==='0.0'){return C('doubleRun')+' still holds 0. Record what '+C('7 / 2.0')+' printed.';}
-   if(got[1]==='3.0'){return 'With a '+C('double')+' operand, '+C('/')+' keeps the fraction: '+C('7 / 2.0')+' printed 3.5, not 3.0.';}
-   return 'The second line reads '+(got[1]?C(got[1]):'nothing')+'. It should be what '+C('7 / 2.0')+' printed in your run.';}
-  if(!g.verdict){if(got[2]==='true'){return 'Your record shows that '+C('7 / 2')+' printed 3, not 3.5, so the run contradicts the claim. Record that in '+C('supported')+'.';}
-   return 'The third line reads '+(got[2]?C(got[2]):'nothing')+'. It should be '+C('supported')+', and only those three lines should print.';}
-  return 'Your record now shows what you asked, what the assistant claimed and what your run showed: the claim does not hold for two '+C('int')+' values.';}}}
+ 3:{goals:['ask','said','verified'],
+  /* Main's structured record form: no editor; Restart (init) clears the selections. */
+  init:function(){Array.prototype.forEach.call(document.querySelectorAll('#activity-3 select'),function(s){s.value='';});return {};},
+  apply:function(x){var get=function(id){var e=document.getElementById(id);return e?e.value:'';},g=x.g,notes=[];
+  g.ask=get('rec-ask')==='explain-no-code'?1:0;
+  notes.push((g.ask?'<strong>Done:</strong> ':'<strong>Missing:</strong> ')+'the recorded request asks for an explanation without finished code.');
+  g.said=get('rec-said')==='always-exact'?1:0;
+  notes.push((g.said?'<strong>Done:</strong> ':'<strong>Missing:</strong> ')+'the record identifies the concrete claim made by the sample assistant reply.');
+  var method=get('rec-method')==='run'||get('rec-method')==='jls';
+  notes.push((method?'<strong>Done:</strong> ':'<strong>Missing:</strong> ')+'the verification method is a run or the official specification, not another unchecked assistant response.');
+  var outputs=get('rec-int-result')==='3'&&get('rec-decimal-result')==='3.5';
+  notes.push((outputs?'<strong>Done:</strong> ':'<strong>Missing:</strong> ')+'the record contains both observed results from the bounded experiment.');
+  var comparison=get('rec-verdict')==='contradicted';
+  notes.push((comparison?'<strong>Done:</strong> ':'<strong>Missing:</strong> ')+'the comparison matches the recorded claim and observations.');
+  g.verified=method&&outputs&&comparison?1:0;
+  return '<ul>'+notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ul>';}}}
 };
