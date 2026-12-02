@@ -741,7 +741,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
             <tr><th scope="row"><code>(unhealthy)</code></th><td><code>retries</code> checks failed in a row; the container still runs</td></tr>
           </tbody>
         </table></div>
-        <p>If <code>db</code> turns unhealthy, <code>docker compose up</code> stops with <code>dependency failed to start</code>.</p>
+        <p>Only <code>(healthy)</code> satisfies <code>condition: service_healthy</code>.</p>
       </div>
     </div>
     </div></div>
@@ -1595,8 +1595,12 @@ function t7Check(text,o){var svcName=(o&&o.svc)||'api',y=yamlLite(text),d=y.doc,
   else{out.push('Fix the problems first; then the startup order appears here.');}
   return {problems:P,output:out,ok:!P.length,summary:'db reports health with pg_isready, and '+svcName+' waits for healthy.',note:!P.length?'Compose now holds '+svcName+' back until the database answers.':''};}
 /* t7Check (compose-health.js) grades the file; these wrappers pick the dependent service for each editor. */
-function dwApi(text){return t7Check(text,{svc:'api'});}
-function dwWorker(text){return t7Check(text,{svc:'worker'});}
+/* A bare pg_isready (or one with only -d) still reports healthy, so a missing -U is accepted here; every other Problem stands. */
+function dwRun(text,svc){var r=t7Check(text,{svc:svc}),P=r.problems||[],rest=P.filter(function(p){return !/^Pass pg_isready -U/.test(p.msg);});
+  if(P.length&&!rest.length){return {problems:[],ok:true,output:['Startup with this file (simulated):','0 s  db    started (health: starting)','0 s  '+svc+' waiting: db must be healthy','6 s  db    pg_isready: accepting connections, so healthy','7 s  '+svc+' started, connects to db:5432'],summary:r.summary,note:'Compose now holds '+svc+' back until the database answers.'};}
+  return r;}
+function dwApi(text){return dwRun(text,'api');}
+function dwWorker(text){return dwRun(text,'worker');}
 /* Checklist ticks: hc = no health-check Problem, wait = no depends_on Problem. Whether the file passes is decided by t7Check. */
 function dTicks(text,r){var P=r.problems||[];if(P.some(function(p){return /^Keep both services/.test(p.msg);})){return {};}
   var wait=/depends_on|short form|service_started/;

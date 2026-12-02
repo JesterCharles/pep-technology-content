@@ -1523,7 +1523,7 @@ run:function(line,term,S,api){
  var showAll=false;
  if(w[0]==='docker'&&w[1]==='container'&&w[2]){w.splice(1,1);if(w[1]==='ls'||w[1]==='list'){w[1]='ps';}}
  if(w[0]==='docker'&&w[1]==='ps'&&(w[2]==='-a'||w[2]==='--all')&&w.length===3){w.pop();showAll=true;}
- if(w[0]==='docker'&&w[1]==='rm'&&w[2]==='--force'){w[2]='-f';}
+ if(w[0]==='docker'&&w[1]==='rm'&&w.length===4){var fi=w.indexOf('--force')>1?w.indexOf('--force'):w.indexOf('-f');if(fi===3){w[3]=w[2];w[2]='-f';}else if(fi===2){w[2]='-f';}}
  function pad(s,n){s=String(s);while(s.length<n){s+=' ';}return s;}
  function exposed(){return t.ctr.some(function(c){return c.up&&!c.lo;});}
  if(qs){o('e','Quoted values with spaces are not available in this practice terminal; write NAME=value without spaces.');}else if(!w.length){o('h','(nothing to run)');}
@@ -1537,9 +1537,9 @@ run:function(line,term,S,api){
   if(sub==='ps'&&w.length===2){var rows=t.ctr.filter(function(c){return showAll||c.up;});
    o('o','CONTAINER ID   '+pad('IMAGE',14)+pad('STATUS',26)+pad('PORTS',48)+'NAMES');rows.forEach(function(c,i){o('o','5f2c8e1a9b'+(10+i)+'   '+pad(c.img,14)+pad(c.up?'Up 8 seconds':'Exited (0) 1 second ago',26)+pad(c.up?c.ports:'',48)+c.name);});
    if(!rows.length){o('h','(no rows: nothing '+(showAll?'exists':'is running')+')');}
-   var upLo=t.ctr.some(function(c){return c.up&&c.lo&&c.hp==='8080'&&(step===5||c.name==='web');});
+   var upLo=t.ctr.some(function(c){return c.up&&c.lo&&c.hp==='8080';});
    if((step===2||step===5)&&upLo&&!exposed()){api.goal('lo');msg='PORTS 127.0.0.1:8080->80/tcp: only this machine can connect.';}
-   else if((step===2||step===5)&&exposed()){msg='0.0.0.0 and [::] mean every host address: other machines on your network may connect.'+(step===2?' Remove it with docker rm -f web and use 127.0.0.1.':'');}}
+   else if((step===2||step===5)&&exposed()){msg='0.0.0.0 and [::] mean every host address: other machines on your network may connect.'+(step===2?' Remove it with docker rm -f '+t.ctr.filter(function(c){return c.up&&!c.lo;})[0].name+' and use 127.0.0.1.':'');}}
   else if(sub==='stop'&&w.length===3){var si=-1;t.ctr.forEach(function(c,i){if(c.name===w[2]){si=i;}});if(si<0){o('e','Error response from daemon: No such container: '+w[2]);}else{t.ctr[si].up=false;o('o',w[2]);msg='Stopped, but the container still exists and keeps its name. Remove it to free the name.';}}
   else if(sub==='rm'&&(w.length===4&&w[2]==='-f'||w.length===3&&w[2]!=='-f')){var f=w.length===4,rn=f?w[3]:w[2],ix=-1;t.ctr.forEach(function(c,i){if(c.name===rn){ix=i;}});
    if(ix<0){o('e','Error response from daemon: No such container: '+rn);}
@@ -1547,8 +1547,8 @@ run:function(line,term,S,api){
    else{var gone=t.ctr.splice(ix,1)[0];o('o',rn);msg='Container removed; its published port is free again.';if(step===5&&!gone.lo){api.goal('gone');}}}
   else if(sub==='rm'){o('e','docker rm: give a container name, or -f and a name; other forms are not available in this practice terminal.');}
   else if(sub==='run'){var d=false,rm=false,name=null,img=null,p=null,envs=[],ef=null,cmd=[],bad=null;
-   for(var i=2;i<w.length;i++){var x=w[i];if(img){cmd.push(x);continue;}var eq=/^(--name|--publish|--env|--env-file)=(.*)$/.exec(x);if(eq){w.splice(i,1,eq[1],eq[2]);x=eq[1];}if(x==='--detach'){x='-d';}if(x==='--publish'){x='-p';}
-    if(x==='-d'){d=true;}else if(x==='--rm'){rm=true;}else if(x==='--name'){name=w[++i];}else if(x==='-p'){p=w[++i]||'';}else if(x==='-e'||x==='--env'){envs.push(w[++i]||'');}else if(x==='--env-file'){ef=w[++i]||'';}else if(x.charAt(0)==='-'){bad=x;break;}else{img=x;}}
+   for(var i=2;i<w.length;i++){var x=w[i];if(img){cmd.push(x);continue;}if(/^-[dit]+[pe]?$/.test(x)&&x.length>2){w.splice.apply(w,[i,1].concat(x.slice(1).split('').map(function(z){return '-'+z;})));x=w[i];}var eq=/^(--name|--publish|--env|--env-file)=(.*)$/.exec(x);if(eq){w.splice(i,1,eq[1],eq[2]);x=eq[1];}if(x==='--detach'){x='-d';}if(x==='--publish'){x='-p';}
+    if(x==='-i'||x==='-t'){}else if(x==='-d'){d=true;}else if(x==='--rm'){rm=true;}else if(x==='--name'){name=w[++i];}else if(x==='-p'){p=w[++i]||'';}else if(x==='-e'||x==='--env'){envs.push(w[++i]||'');}else if(x==='--env-file'){ef=w[++i]||'';}else if(x.charAt(0)==='-'){bad=x;break;}else{img=x;}}
    if(bad){o('e','option '+bad+' is not available in this practice terminal (-d, --rm, --name, -p, -e and --env-file are)');}
    else if(step===2||step===5){
     if(img!=='nginx:alpine'){o('e',img?'The image '+img+' is not available in this practice terminal; use nginx:alpine.':'"docker run" requires at least 1 argument: the image');}
