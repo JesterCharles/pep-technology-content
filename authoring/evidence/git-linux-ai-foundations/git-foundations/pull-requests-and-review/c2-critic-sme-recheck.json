@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of pull-requests-and-review",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+  "reviewedSha256": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57",
+  "artifactHashes": {
+    "artifact.html": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57",
+    "artifact.gift": "27ff9d65711e35ec54f1e0d2cf1f54df168aacc600361d32d5a382f9a679d593",
+    "video-artifact.md": "e6c244946b8b36eeea92f9fd52d0a1730417c532f9439827a899090c9ef48354"
+  },
+  "findings": [
+    {
+      "id": "C2S-PR-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "script TOPIC check() step 2, the push branch: R.isAncestor(mine, R.heads.main); affects #cmd-2 and the #gitpr panel"
+      },
+      "claim": "Untrue statement about how pull requests work, and it contradicts the page's own panel. If the learner commits on main and then runs `git switch -c discount-code` and `git push -u origin discount-code`, the feedback says \"discount-code is on the hosting site, but it holds no commit that main lacks, so a pull request would have nothing to review.\" At the same moment the panel says \"discount-code is on the hosting site with 1 new commit. You can open a pull request there: base main, head discount-code.\" The panel is right: a pull request compares the head branch with the base branch as the hosting site has it, and the site's main does not have the commit. The check compares with the learner's local main instead, which teaches that a pull request looks at the laptop's main.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request",
+          "section": "Base branch: \"the branch where you want to merge your changes\"; compare branch: \"the topic branch where you made your changes\"; both are chosen from the repository on GitHub",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "local://headless probe (scratch-sme/pr-panel.mjs)",
+          "section": "Activity 2 after add, commit, switch -c discount-code, push -u: feedback and panel text as quoted",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Compare with the site's main (R.remote.heads.main), as prPanel does. In this state say: \"discount-code is on the hosting site with your commit, so a pull request could be opened. The commit is also on your own main, though: press Restart activity and make the branch before you commit, so main stays as the site has it.\" Add this route to e7/pull-requests-and-review.json with the expected message.",
+      "reviewedSha256": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57"
+    },
+    {
+      "id": "C2S-PR-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]: \"Merging, usually a button on the hosting site, waits for three things.\", the table caption \"What must be true before a pull request is merged\", and the recap line \"A pull request is merged only with an approval, passing required checks and resolved comments…\""
+      },
+      "claim": "Stated as how merging works, but on GitHub these are optional repository rules. Without branch protection or a ruleset, anyone with write access can merge with no approval, no checks and open comments. The sentence after the table says rules \"can make the site enforce them\", but the lead sentence and the recap say merging waits for all three. A learner may believe GitHub itself blocks unreviewed merges, and so trust an AI-made pull request on a repository with no rules.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+          "section": "\"If required status checks aren't enabled, collaborators can merge the branch at any time\"; the Disabled row reads \"The branch has no merge restrictions\"; \"Require conversation resolution before merging\" and required reviews are per-branch options",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request",
+          "section": "\"Merge a pull request when the proposed changes are ready and any repository requirements are satisfied.\" \"Repository rules or branch protection may require reviews, status checks…\"",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Write it as the team rule it is: \"On a team, a pull request is merged only when three things are true.\" For the rules sentence: \"Protected-branch rules make the site enforce them; without rules, anyone with write access can press Merge, so the team's habit is what keeps them.\" Recap: \"Teams merge a pull request only with an approval, passing required checks and resolved comments, whoever or whatever wrote it.\"",
+      "reviewedSha256": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57"
+    },
+    {
+      "id": "C2S-PR-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "script prPanel(): the Check row \"tests (required): passed on the latest commit\" in #gitpr, activities 3 and 4"
+      },
+      "claim": "The simulated panel contradicts how GitHub checks work. Right after the learner pushes a new commit, the panel already says the required tests \"passed on the latest commit\". On GitHub, a push to the head branch starts the pull request workflows again, and the required check on the new commit is pending until it finishes. That pending state is the very case the topic quiz asks about (a required check still running blocks the merge). The page lists \"when checks run again after a push\" as not confirmed; the GitHub Actions reference confirms the default.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+          "section": "pull_request: \"By default, a workflow only runs when a pull_request event's activity type is opened, synchronize, or reopened\" (synchronize: the head branch is updated)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+          "section": "Required status checks must have a successful, skipped or neutral status before collaborators can make changes to a protected branch",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "After a push in activities 3 and 4, show \"tests (required): running on <new id>\" and make the Merge row name it (\"Not yet: tests still running; …\"). Optionally flip it to \"passed\" on the next command. Move \"when checks run again after a push\" out of the not-confirmed sentence and cite the Actions reference in sources.json.",
+      "reviewedSha256": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57"
+    },
+    {
+      "id": "C2S-PR-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/pull-requests-and-review/artifact.html",
+        "selector": "#activity-2 .simnote and the worked examples in #activity-2 and #activity-3 [data-pep-teaching] pre"
+      },
+      "claim": "Contract §5 / D4: every simulated `git push` to the github.com remote leaves out the Enumerating/Counting/Writing progress lines that Git prints in a terminal. GitHub also prints `remote:` lines, including a \"Create a pull request for '<branch>' on GitHub\" link for a new branch. The sibling git-and-shell-review page says \"Progress lines that real Git prints are left out\"; this page says nothing, and its Sources line claims \"Commands and messages follow Git 2.56\". A learner who pushes for real sees several extra lines.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-push",
+          "section": "--progress: \"Progress status is reported on the standard error stream by default when it is attached to a terminal, unless -q is specified.\" (last updated in 2.55.0)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Add to the simnote: \"Git's progress lines, and the remote: lines GitHub adds (including a link to open a pull request), are left out.\" Better, in the kit, print GitHub's `remote:` lines for a new branch, since they point straight at opening the pull request this page teaches.",
+      "reviewedSha256": "e75e7e6051bdce6563ec65c89a9fda1c6b5c539319014ac5504cd8067c997d57"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope; At work / In interviews rows and topic.json career checked for technical truth: accurate (a reviewer can resolve a conversation once answered)",
+    "A2": "n/a: education critic scope; the On the job boundary (a separate change gets its own branch and pull request) agrees with GitHub Docs",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: every terminal is labelled \"Practice terminal (simulated Git and bash on Linux)\", and the simnote and figure caption say the panel stands in for the hosting site's page, such as GitHub's; see C2S-PR-04 for the missing note on left-out push lines",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope; GIFT bank checked for factual errors: none found (its merge conditions are stated as team rules, and its pending-check item agrees with GitHub's required status checks)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor starters",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no code editor",
+    "E1": "pass: Git's no-upstream refusal is translated (\"name the remote and the branch\"); git merge, pull, fetch, --amend and an empty commit each get a next step. One false explanation on a wrong path is C2S-PR-01",
+    "E2": "Pending captain decision: terminal commands do not use up attempts",
+    "E3": "pass: committed but not pushed gets \"The pull request still shows the branch as the hosting site has it\"; plain git push without upstream gets the remote-and-branch nudge; > instead of >> gets a specific nudge",
+    "E4": "Pending captain decision: practice terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands",
+    "E7": "pass: 22 of 22 graded variants behaved as expected (2 more informational); the core misconceptions (commit or push on main, commit without push, a new branch for the fix) are caught",
+    "E8": "n/a: education critic scope (guess feedback checked for technical truth: accurate)",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "pass: the \"simulated\" labels, the stand-in panel note and the \"not available in this practice terminal\" lines agree; nothing claims GitHub or a real Git ran",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: no file trees",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no scenario cards on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope; Sources verified against GitHub Docs (pull requests, creating a pull request, reviews, protected branches, merging) and git-push / git-switch: they support base/head, adding commits to the head branch, the three review types and the protected-branch rules; they do not support stating the three conditions as how merging always works (C2S-PR-02); one not-confirmed item is now confirmed (C2S-PR-03)",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Probe: kit/probe.mjs, headless Chromium, case file scratch-sme/pr-cases.json, results in pr-out.json (24 cases, 0 page errors); panel states captured with scratch-sme/pr-panel.mjs. Push and status outputs compared with git 2.56.0 against a local bare remote. Activity 2 PASS (all three items): switch -c + add + commit + push -u origin discount-code; checkout -b + commit -am + push --set-upstream; branch + switch + add -A + push origin discount-code (with the -u note); switch -c + add . + push -u origin HEAD. Correctly not ticked: plain git push with no upstream (Git's real refusal, then \"name the remote and the branch\"); commit and push on main (core misconception); commit on main then switch -c and push (not ticked, but with a false reason, C2S-PR-01). Informational: git commit -m … checkout.js (path commit) gets the honest not-available line. Activity 3 PASS (both items): add + commit + push; commit -am + push origin discount-code; diff + add . + push origin HEAD; status + commit -a + push -u. Core misconception commit without push: correctly not ticked, with \"the pull request still shows the branch as the hosting site has it\". A new branch round-fix: correctly not ticked. --amend: honest not available with the force-push note. git merge main: \"merged on the hosting site\". Activity 4 PASS (all three items): switch + echo >> + add + commit + push; echo on main, then checkout + commit -am + push origin; unquoted echo + add . + push origin HEAD; status and cat interleaved with ./README.md. Core misconceptions answering on main and not pushing: correctly not ticked. > instead of >>: correctly not ticked. Known limit, not raised: any appended line (echo hello >> README.md) passes the README item. Panel: after each push the Check row reads \"passed on the latest commit\" at once (C2S-PR-03); review and comment rows otherwise agree with GitHub Docs.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/pull-requests-and-review/critic-sme.json",
+    "items": []
+  }
+}

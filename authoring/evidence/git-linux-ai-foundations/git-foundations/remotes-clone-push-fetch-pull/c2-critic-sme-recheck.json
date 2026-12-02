@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of remotes-clone-push-fetch-pull",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+  "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df",
+  "artifactHashes": {
+    "artifact.html": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df",
+    "artifact.gift": "c087a8cdab6d74d94c0de39a17d4afbe31f06e2d72309c9508a1978dcd2b2f54",
+    "video-artifact.md": "556b6312c6d16fb9b97f07f0e017826d4624236863f1c942ff7e2683252753cf"
+  },
+  "findings": [
+    {
+      "id": "C2S-RM-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 .term (kit G.remote) and #activity-2 [data-pep-feedback]"
+      },
+      "claim": "E7 and contract §5: for \"Clone shop and check where origin points\", git remote get-url origin and git remote show origin are correct ways to check origin's address. The simulator prints just \"origin\" for both (G.remote prints the bare name for any arguments without -v), which real Git never prints for these commands, and the feedback gives a false reason: \"That lists only the remote's name. Add -v to see its address.\" The goal does not tick. Real Git 2.56 prints the URL for get-url and a \"* remote origin / Fetch URL / Push URL ...\" block for show. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-remote",
+          "section": "COMMANDS get-url: retrieves the URLs for a remote; show: gives some information about the remote",
+          "retrievedAt": "2026-12-02T09:21:10Z"
+        }
+      ],
+      "recommendation": "In kit G.remote, print the bare name only for git remote with no subcommand. Implement get-url <name> (print the URL and tick the origin goal) and either implement show as Git prints it or report it \"not available in this practice terminal\"; report any other subcommand as not available, never as the bare name.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-3 .term (kit revision resolver used by git log)"
+      },
+      "claim": "Contract §5 (no invented error for input the real tool accepts) and E7: after git fetch, git log --oneline main..origin/main is a correct way to compare your main with origin/main. Real Git 2.56 lists Sam's commit; the simulator prints an invented \"fatal: ambiguous argument 'main..origin/main': unknown revision or path not in the working tree.\" with the \"Use '--' ...\" lines, and the panel says \"Command run.\". A fake Git error tells the learner a valid range is wrong. The same kit resolver backs git log and git show on the other git pages. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-fetch",
+          "section": "DESCRIPTION: \"Remote-tracking branches are updated\" (page sha256 31e2ca89a0df84b5678f05bb8e4596802ee2cd16830836cf43beebcf2593e1b5)",
+          "retrievedAt": "2026-12-02T09:20:57Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/gitrevisions",
+          "section": "SPECIFYING RANGES: <rev1>..<rev2> (behaviour confirmed by the Git 2.56 oracle)",
+          "retrievedAt": "2026-12-02T09:21:10Z"
+        }
+      ],
+      "recommendation": "Teach the kit resolver the A..B form (both refs already resolve), or detect \"..\" / \"...\" and print \"Revision ranges are not available in this practice terminal.\" with feedback pointing to git status or git log --oneline --all. Never emit a fatal for a well-formed range of existing refs.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-03",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 [data-pep-feedback] after git clone <address> <folder>"
+      },
+      "claim": "Untrue feedback: git clone git@github.com:ana-team/shop.git myshop prints the correct \"Cloning into 'myshop'...\" but the feedback says \"Cloned: the new folder shop holds the whole history\". The folder is myshop, so a learner who follows the feedback with cd shop gets an error.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-clone",
+          "section": "<directory>: the name of a new directory to clone into (page sha256 3d0df8b131ebcfeaf218203f409cedd29a2cbb85aeba2a067b5de6be185fe1b5)",
+          "retrievedAt": "2026-12-02T09:20:57Z"
+        }
+      ],
+      "recommendation": "Build the clone feedback from the folder the engine actually created (the second non-option argument when given), as the terminal line already does.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-04",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 .term ls -a in /home/ana"
+      },
+      "claim": "Simulator fidelity (contract §5): ls -a ~ prints \".  ..  projects\" and hides .ssh, although the same terminal lists ~/.ssh with ls ~/.ssh and the topic is about the key files in it. Real GNU ls -a lists .ssh, so a learner exploring their home folder is told the key folder does not exist.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/Which-files-are-listed.html",
+          "section": "-a / --all: do not ignore file names that start with \".\" (checked against GNU ls in WSL Ubuntu; www.gnu.org timed out during review)",
+          "retrievedAt": "2026-12-02T09:21:10Z"
+        }
+      ],
+      "recommendation": "Add .ssh to the home folder's hidden entries so ls -a ~ prints \".  ..  .ssh  projects\" and ls -A ~ prints \".ssh  projects\"; plain ls keeps hiding it.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-3 and #activity-4 [data-pep-feedback]"
+      },
+      "claim": "F5 and E1: after an unsupported form the terminal says \"not available in this practice terminal\" but the panel says \"Command run.\" with no next step: git diff main origin/main (a correct comparison, honestly unsupported) and git pull --no-ff (real Git 2.56 merges Lee's commit with it).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-pull",
+          "section": "OPTIONS --ff / --no-ff (page sha256 ff385918d237831ef170f211e3e4bdbc997dbfe0cc4e60adcd0e186f1dd2c5e1)",
+          "retrievedAt": "2026-12-02T09:20:58Z"
+        }
+      ],
+      "recommendation": "Route these unsupported events to feedback naming a supported equivalent: \"Compare with git status or git log --oneline --all\" and \"Use git pull --no-rebase here\".",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#quickref Sources: \"Not confirmed by these sources\" sentence; topic.json freshness.unverifiedItems"
+      },
+      "claim": "Sources honesty: \"that anyone holding your private key can act as you\" is listed as not confirmed, but GitHub Docs support it: \"With SSH keys, if someone gains access to your computer, the attacker can gain access to every system that uses that key.\" The other SSH claims (id_ed25519 is the private key kept on your computer, the .pub file is what you add to your GitHub account, keys live in ~/.ssh and are made with ssh-keygen) are confirmed by the three cited GitHub pages.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/working-with-ssh-key-passphrases",
+          "section": "About passphrases for SSH keys (page sha256 57cbf694504d814fde83576d86b3718acf457dfd5986e36ab2757cc7288b19cd)",
+          "retrievedAt": "2026-12-02T09:20:56Z"
+        },
+        {
+          "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh",
+          "section": "About SSH: authenticate with a private key file on your local machine; add the public key to your account (page sha256 7fc443415ddcfdae33fc1d5c1da18c81b90b46bd150b18263fad22f541792da3)",
+          "retrievedAt": "2026-12-02T09:20:55Z"
+        },
+        {
+          "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account",
+          "section": "Copy the contents of ~/.ssh/id_ed25519.pub (page sha256 063abc862447340bacb720452362e0a301661235b31da05bab59295cc5b18320)",
+          "retrievedAt": "2026-12-02T09:20:55Z"
+        },
+        {
+          "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent",
+          "section": "ssh-keygen -t ed25519; key saved as ~/.ssh/id_ed25519 (page sha256 19f9cd74480d61b411f4f4a1ac4095fa97d970b1f85a89d8a0356a9015c79dc8)",
+          "retrievedAt": "2026-12-02T09:20:56Z"
+        }
+      ],
+      "recommendation": "Cite \"GitHub Docs: Working with SSH key passphrases\" in Sources and sources.json, and drop that clause from the not-confirmed sentence.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    },
+    {
+      "id": "C2S-RM-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-3, #activity-4, #activity-5 .log"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): the practice terminal drops the blank lines real Git prints between the sections of git status output (the hint line runs straight into \"nothing to commit\"). Git 2.56 separates \"Changes to be committed\", \"Changes not staged\", \"Untracked files\"/\"Unmerged paths\" and the closing line with an empty line; the kit renders empty output lines as zero-height divs, so the sections run together, while the page's static examples keep the blank lines. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "OUTPUT: long format sections (page sha256 a3aad0ab8a64f3fdec62b4d95020225fda57680eb7c8bd5cb8c769de663fb22b)",
+          "retrievedAt": "2026-12-02T09:20:33Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js (or its log CSS) give an empty output line a visible height (render a non-breaking space, or min-height: 1lh on an empty .log line), so status, stash pop and merge output keep Git's blank separators. One kit fix covers every git page.",
+      "reviewedSha256": "a66341840b2f9205a736b5c96d8c3a863f9fa36d5f011ad8bc2559959a1dd8df"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D4": "pass: the terminal names simulated Git and bash on Linux and says real Git also prints progress lines that are left out",
+    "D5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D13": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "E1": "fail (C2S-RM-01, C2S-RM-05): a correct command gets a false reason; unsupported forms are followed by \"Command run.\"",
+    "E2": "n/a: Pending captain decision (recorded, not failed)",
+    "E3": "pass: > instead of >> in Activity 5 gets a specific nudge; git push --force gets the reason it drops teammates' commits",
+    "E4": "n/a: Pending captain decision; terminals have no attempt limit and editor checks allow one retry, as the brief records",
+    "E5": "n/a: no editor or line-located errors on this page",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-RM-01, C2S-RM-02): git remote get-url/show origin get invented output and a false reason; a valid log range gets an invented fatal error. Core misconceptions (sharing the private key, trusting a stale \"up to date\", force-pushing over a refusal) are caught.",
+    "E8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F5": "fail (C2S-RM-02, C2S-RM-05): an invented Git fatal error appears for valid input, and \"not available\" lines are paired with \"Command run.\"",
+    "F6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G6": "n/a: Pending captain decision",
+    "G7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5"
+  },
+  "e7": "Driven headless (scratch-sme/sme3-drive.mjs; cases scratch-sme/sme3/rm-runs.json, output rm-out.json) and compared with Git 2.56 using a local bare repository standing in for GitHub, clean config. Activity 2 (key, origin): PASS cat ~/.ssh/id_ed25519.pub + clone + cd shop + git remote -v; clone into myshop + cd myshop + remote -v (ticks, but feedback names folder shop: C2S-RM-03). FALSE REASON: git remote get-url origin and git remote show origin print \"origin\" (C2S-RM-01). HONEST UNSUPPORTED: git config --get remote.origin.url; git clone https://... (\"This step uses the SSH address in the task\"); ssh -T, ssh-keygen, git branch -a. CORE MISCONCEPTION cat ~/.ssh/id_ed25519: refused with the right reason. ls -a ~ hides .ssh (C2S-RM-04). Activity 3 (compare, pull): PASS fetch + status + pull; fetch + log --oneline --all + pull; fetch + git log origin/main --oneline (compare ticks). CORE MISCONCEPTION status before fetch, then pull: compare never ticks and feedback says origin/main moves only when you talk to GitHub. INVENTED ERROR: git log --oneline main..origin/main (C2S-RM-02). HONEST UNSUPPORTED: git diff main origin/main (panel \"Command run.\", C2S-RM-05), git merge origin/main and merge --ff-only (\"comes in a later topic\"), git rebase origin/main. git pull origin main after fetch matches Git (\"* branch main -> FETCH_HEAD\"). Activity 4 (bringin, push): PASS push (rejected) + pull --no-rebase + push; pull --rebase + push; pull --no-rebase origin main + push origin main. Plain git pull prints Git 2.56's divergent-branches hints and fatal verbatim; pull --ff-only prints Git 2.56's \"Diverging branches can't be fast-forwarded\" hint verbatim; push after fetch only prints the non-fast-forward hint verbatim; refused-push \"fetch first\" hint verbatim. MISCONCEPTION git push --force / -f: refused with the right reason. git pull --no-ff not available with \"Command run.\" (C2S-RM-05). Activity 5 (commit, push): PASS clone + >> + commit -am + push + pull --no-rebase + push; clone + >> + add + commit + fetch + status (diverged text matches Git) + pull --rebase + push; git pull right after cloning (\"Already up to date.\", true), then commit and push: rejected because Sam pushed meanwhile, with the right reason. MISCONCEPTIONS: > overwrite gets a specific nudge and never completes; --force refused. No page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/critic-sme.json",
+    "items": []
+  }
+}
