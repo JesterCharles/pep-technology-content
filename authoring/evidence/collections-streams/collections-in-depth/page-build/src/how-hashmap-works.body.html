@@ -1,0 +1,251 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>How HashMap works</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Trace how a <code>HashMap</code> uses a key's <code>hashCode</code> to choose a bucket and <code>equals</code> to find the matching entry in it</li>
+        <li>Explain how capacity, load factor and resizing keep <code>get</code> and <code>put</code> close to constant time, and why <code>HashMap</code> promises no iteration order</li>
+        <li>Use <code>getOrDefault</code>, <code>merge</code> and <code>computeIfAbsent</code> to count and group values in a map</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What happens inside a HashMap</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find an entry with an equal key</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Know when the map grows</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Count, total and group visits</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What happens inside a HashMap</h2>
+      <div class="pep-context" data-pep-context>
+        <p><code>HashMap</code> is the map most code reaches for: caches, lookups by ID, counts per customer. It stays fast because it never searches all entries. A key's hash code sends it to one small bucket, and <code>equals</code> picks the right entry inside. That explains odd bugs: a lookup that misses, or a printed order that changes. Here you trace a lookup, see when the map grows, and count and group in single lines.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a HashMap m gets m.put(new String(&quot;ana&quot;), 1) and then m.put(new String(&quot;ana&quot;), 2), two separate String objects with the same text; what does printing m.size() + &quot; &quot; + m.get(&quot;ana&quot;) show? Options: 1 2; 2 1; 2 2; 1 1. Answer: 1 2. The two keys are different objects but equals says they are equal and their hash codes match, so the second put finds the first key and replaces its value: one entry, mapped to 2. A HashMap compares keys with equals, not by identity, and put replaces the value of a key already there.">
+          <legend class="pep-task-lead" id="guess-q">Each <code>new String("ana")</code> makes a separate object with the same text. What does the last line print?</legend>
+          <pre class="ex"><code>Map&lt;String, Integer&gt; m =
+    new HashMap&lt;&gt;();
+m.put(new String("ana"), 1);
+m.put(new String("ana"), 2);
+System.out.println(
+    m.size() + " " + m.get("ana"));</code></pre>
+          {{GUESS_OPTIONS}}
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Find an entry with an equal key</h2>
+      <div data-pep-teaching>
+        <p>Every lookup follows these steps, which explain why a key is found or missed:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The steps of put(key, value) and get(key) in a HashMap</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1. Pick a bucket</th><td>The key's <code>hashCode()</code> chooses one bucket</td></tr>
+            <tr><th scope="row">2. Compare</th><td><code>equals</code> compares it with each key in that bucket</td></tr>
+            <tr><th scope="row">3a. A match</th><td><code>put</code> replaces that entry's value; <code>get</code> returns it</td></tr>
+            <tr><th scope="row">3b. No match</th><td><code>put</code> adds a new entry; <code>get</code> returns <code>null</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Two different keys can share a bucket, a <em>collision</em>: <code>"Aa"</code> and <code>"BB"</code> both have hash code 2112. <code>equals</code> keeps them apart.</p>
+        <p>So a key needs the <code>equals</code> and <code>hashCode</code> contract from the previous topic. A <code>record</code> gets both from its components, so two <code>new</code> records with the same values are the same key:</p>
+        <pre class="ex"><code>record Room(String floor, int num) { }
+
+Map&lt;Room, String&gt; held = new HashMap&lt;&gt;();
+held.put(new Room("2", 7), "ivo");
+held.get(new Room("2", 7));  // "ivo"</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A booking map is keyed by this <code>Seat</code> class. It overrides <code>hashCode</code> but not <code>equals</code>. What does the <code>get</code> on the last line return?</p>
+        <pre class="ex"><code>class Seat {
+    // fields row and num, a constructor
+    public int hashCode() {
+        return Objects.hash(row, num);
+    }
+}
+booked.put(new Seat("B", 4), "lena");
+booked.get(new Seat("B", 4));</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick what the lookup with a second <code>new Seat("B", 4)</code> returns</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The table of steps on the left.</span> <span data-pep-hint-step>Does the new key's hash code pick the same bucket? Then, which <code>equals</code> does <code>Seat</code> use to compare it with the stored key?</span></div></details>
+      </div>
+      <div class="control q" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a HashMap booked is keyed by a class Seat with fields row and num that overrides hashCode (Objects.hash(row, num)) but not equals; after booked.put(new Seat(&quot;B&quot;, 4), &quot;lena&quot;), what does booked.get(new Seat(&quot;B&quot;, 4)) return? Options: lena; null; it throws an exception; the stored Seat key. Answer: null. The new Seat has the same hash code, so get looks in the right bucket, but Seat keeps Object's equals, which is true only for the same object, so no stored key matches. Lena would need equals to match the stored key; a lookup that finds no equal key returns null instead of throwing; and get returns a value, never the key.">
+          <legend class="vh">What does the lookup with a second new Seat return?</legend>
+          {{CHOICE_OPTIONS:2}}
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-2">Check</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Know when the map grows</h2>
+      <div data-pep-teaching>
+        <p>Buckets stay short because the map grows as you add entries.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The HashMap sizing terms, for new HashMap()</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">Meaning</th><th scope="col">Default</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Capacity</th><td>The number of buckets</td><td>16</td></tr>
+            <tr><th scope="row">Load factor</th><td>How full the map may get before it grows</td><td>0.75</td></tr>
+            <tr><th scope="row">Threshold</th><td>Capacity × load factor</td><td>12 entries</td></tr>
+          </tbody>
+        </table></div>
+        <p>When the number of entries <em>exceeds</em> the threshold, the map <em>rehashes</em> into about twice as many buckets. <code>new HashMap&lt;&gt;(<var>n</var>)</code> starts with at least <var>n</var> buckets (OpenJDK rounds up to a power of two, so 32 stays 32); the threshold is still capacity × 0.75.</p>
+        <p>Short buckets keep <code>get</code> and <code>put</code> close to constant time, and because rehashing moves entries, <code>HashMap</code> promises no order when you print or loop.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A cache made with <code>new HashMap&lt;&gt;(32)</code>, holding keys whose hash codes spread well, has just taken its 25th entry. About how many buckets does it have now?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick about how many buckets the map has after its 25th entry</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The table on the left and the sentence under it.</span> <span data-pep-hint-step>Which row of the table tells you how many entries fit before the map grows, and does reaching that number already trigger it?</span></div></details>
+      </div>
+      <div class="control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a cache made with new HashMap&lt;&gt;(32), holding keys whose hash codes spread well, has just taken its 25th entry; about how many buckets does it have now? Options: 32; 48; 64; 128. Answer: 64. Capacity 32 times load factor 0.75 is 24, and 25 entries exceed that threshold, so the map has rehashed into about twice as many buckets. It does not wait for one entry per bucket, so it is no longer 32; a rehash about doubles the buckets rather than adding half again, so not 48; and only one rehash has happened, so not 128.">
+          <legend class="vh">About how many buckets does a new HashMap&lt;&gt;(32) have after its 25th entry?</legend>
+          {{CHOICE_OPTIONS:3}}
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Count, total and group visits</h2>
+      <div data-pep-teaching>
+        <p>Counting, summing and grouping by key are among the most common map jobs, and three <code>Map</code> methods do each in one line, with no <code>null</code> check for a new key. You met <code>getOrDefault</code> in HashMap basics.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three Map methods that handle a key seen for the first time: getOrDefault(k, d), merge(k, v, f) and computeIfAbsent(k, f)</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">For a new key</th><th scope="col">For a key already there</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>getOrDefault</code></th><td>Returns the default <var>d</var></td><td>Returns the stored value</td></tr>
+            <tr><th scope="row"><code>merge</code></th><td>Stores <var>v</var></td><td>Stores <var>f</var>(old, <var>v</var>)</td></tr>
+            <tr><th scope="row"><code>computeIfAbsent</code></th><td>Stores and returns <var>f</var>(<var>k</var>)</td><td>Returns the stored value</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Each one on words, as a count and as a group by length:</p>
+        <pre class="ex"><code>hits.put(w, hits.getOrDefault(w, 0) + 1);
+hits.merge(w, 1, Integer::sum);
+byLength
+    .computeIfAbsent(w.length(),
+        k -&gt; new ArrayList&lt;&gt;())
+    .add(w);</code></pre>
+        <p>The fixed part of <code>Visits.java</code> calls your <code>add</code> once for each visit, then prints the three maps:</p>
+        <pre class="ex"><code>record Visit(String name, int minutes) { }
+static Map&lt;String, Integer&gt; count =
+    new HashMap&lt;&gt;();
+static Map&lt;String, Integer&gt; total =
+    new HashMap&lt;&gt;();
+static Map&lt;String, List&lt;Integer&gt;&gt; times =
+    new HashMap&lt;&gt;();
+// visits: ana 30, ben 15, ana 45,
+//         cy 20, ben 25, ana 10
+for (Visit v : visits) add(v);</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> <code>merge</code> and <code>computeIfAbsent</code>, or an explicit <code>if</code> on <code>containsKey</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> You count, sum or group by key: one line handles both the first time a key appears and every later time.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The first time a key appears needs its own logic, such as logging or a check: an <code>if</code> on <code>containsKey</code> reads more clearly. If output order matters, use <code>LinkedHashMap</code> or <code>TreeMap</code>, not <code>HashMap</code>.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Tallies and group-bys are everyday service code, and a lookup that misses often comes down to a key class whose <code>equals</code> and <code>hashCode</code> disagree.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "How does <code>HashMap</code> work internally?" Explain buckets, <code>hashCode</code> then <code>equals</code>, collisions, load factor and resizing, and why order is not promised.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Trace a lookup: the hash code picks the bucket, then <code>equals</code> finds the key in it, even among colliding keys.</li>
+        <li>Say when a map rehashes: once its entries exceed capacity × load factor, which keeps buckets short and <code>get</code> and <code>put</code> near constant time.</li>
+        <li>Expect no iteration order from <code>HashMap</code>: rehashing can reorder it.</li>
+        <li>Count with <code>getOrDefault</code> or <code>merge</code>, and group with <code>computeIfAbsent</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Write the body of <code>add</code> so the three maps count, total and group each person's visits.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="count"><span><code>count</code> holds ana 3, ben 2, cy 1, built with <code>getOrDefault</code></span><span class="st"></span></li><li data-goal="total"><span><code>total</code> holds ana 85, ben 40, cy 20, built with <code>merge</code></span><span class="st"></span></li><li data-goal="times"><span><code>times</code> holds ana [30, 45, 10], ben [15, 25], cy [20], built with <code>computeIfAbsent</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The three TODO comments inside <code>add</code>, from <code>count</code> to <code>total</code> to <code>times</code>.</span> <span data-pep-hint-step>For <code>count</code>, read the old number with a default of <code>0</code>, add one, and <code>put</code> the result back under the same name.</span></div>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The function you give <code>merge</code>, and the one you give <code>computeIfAbsent</code>.</span> <span data-pep-hint-step>For <code>total</code>, combine the old and new minutes. For <code>times</code>, create a list only when the name is new, then add the current minutes to the list you get back.</span></div></details>
+        </details>
+      </div>
+      {{CODER:4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You traced a HashMap lookup, worked out when it grows, and counted, totalled and grouped in single lines.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">HashMap facts and Map methods from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>new HashMap&lt;&gt;()</code></th><td>Capacity 16, load factor 0.75; rehashes once entries exceed capacity × load factor</td><td><code>new HashMap&lt;&gt;()</code></td></tr>
+        <tr><th scope="row"><code>new HashMap&lt;&gt;(<var>n</var>)</code></th><td>Starts with at least <var>n</var> buckets; rehashes past capacity × 0.75</td><td><code>new HashMap&lt;&gt;(64)</code></td></tr>
+        <tr><th scope="row"><code>record <var>Key</var>(…) { }</code></th><td>A key whose <code>equals</code> and <code>hashCode</code> come from its components</td><td><code>record Room(String floor, int num) { }</code></td></tr>
+        <tr><th scope="row"><code><var>m</var>.getOrDefault(<var>k</var>, <var>d</var>)</code></th><td>The value under <var>k</var>, or <var>d</var></td><td><code>m.getOrDefault("x", 0)</code></td></tr>
+        <tr><th scope="row"><code><var>m</var>.merge(<var>k</var>, <var>v</var>, <var>f</var>)</code></th><td>Stores <var>v</var> for a new key, or <var>f</var>(old, <var>v</var>)</td><td><code>m.merge("x", 1, Integer::sum)</code></td></tr>
+        <tr><th scope="row"><code><var>m</var>.computeIfAbsent(<var>k</var>, <var>f</var>)</code></th><td>Stores <var>f</var>(<var>k</var>) for a new key; returns the stored value</td><td><code>g.computeIfAbsent(3, k -&gt; new ArrayList&lt;&gt;())</code></td></tr>
+        <tr><th scope="row">Order</th><td>None promised for <code>HashMap</code>; use <code>LinkedHashMap</code> or <code>TreeMap</code> when it matters</td><td><code>new LinkedHashMap&lt;&gt;()</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">OpenJDK 25 details: the bucket table is created on the first insertion (<code>put</code>, <code>merge</code>, <code>computeIfAbsent</code> and similar), and many collisions in a small table may make it resize earlier. Activity 4 prints maps in OpenJDK 25&#39;s order for these names, which Java does not promise.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-12-02, for Java SE 25, and every program output on this page against a real JDK 25.0.5 run on the same day. The bucket table created on the first insertion, earlier resizing under heavy collisions, and the printed orders are OpenJDK 25 implementation details, not part of the Java SE specification.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

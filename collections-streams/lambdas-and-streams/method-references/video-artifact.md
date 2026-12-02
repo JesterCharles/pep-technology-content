@@ -11,7 +11,7 @@ covers:
   - Translating a method reference back to a lambda requires knowing its exact type (0:41 to 0:48)
   - Use a method reference only when it makes the code more readable (0:48 to 0:58)
 gaps:
-  - The static example is Math::sqrt rather than the page's Integer::parseInt
+  - The static example is Math::sqrt; the page uses Math::abs and String::valueOf
   - A lambda that cannot become a method reference (the second half of o2) is not discussed
 cautions:
   - First-party source, the official Java channel, question 23 of the "Cracking the Java Coding Interview" series (published 2023-01-27); method reference forms are unchanged in Java SE 25
@@ -36,7 +36,7 @@ It matches objective o1 and the first half of o2.
 
 ## Gaps against the objectives
 
-- o1: the static example is `Math::sqrt`, not `Integer::parseInt`.
+- o1: the static example is `Math::sqrt`; the page uses `Math::abs` and `String::valueOf`.
 - o2: lambdas that cannot become method references are not discussed.
 
 ## Alternates

@@ -8,113 +8,124 @@
 
 ## Teaching
 
-### Start with a guess
+Ana's team shares the `shop` project through a shared copy on a server, called a remote; Git names it `origin`. In the commit list, `origin/main` marks the newest commit your laptop knows is on that shared copy. It and every commit below it are shared: teammates may already have them.
 
-Everyone commits a mistake sometimes. Git has two ways to undo one, and the safe choice depends on who already has the commit. In the model, the dashed label `origin/main` marks what you have already pushed.
+`git revert` commit adds a new commit with the opposite change. The original stays in history, so teammates just get one more commit. Name the commit by its id from `git log --oneline`.
 
-### Revert what others already have
+A real `git revert` opens your text editor for the message, which starts as `Revert "…"`. `--no-edit` keeps that message and skips the editor.
 
-`git revert C3` adds a new commit that applies the opposite of C3's change. History keeps C3, so people who already have it simply pull the fix.
+Undoing the newest commit, which is already shared:
 
-`git reset` instead moves your branch name back to an earlier commit; later commits drop out of your branch. If others already have those commits, your history no longer matches theirs, and Git rejects a normal push.
+```
+$ git log --oneline
+4c1d2e9 (HEAD -> main, origin/main) Shorten the footer
+9a7b3f0 Add the cart page
+$ git revert --no-edit 4c1d2e9
+[main 6e8f1a2] Revert "Shorten the footer"
+ Date: Tue Dec 1 09:20:00 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
 
-Rule of thumb: revert anything you have pushed.
+`git reset` commit moves your branch to an earlier commit, so the commits after it leave the branch. Name that commit by its id, or count back from `HEAD`, the commit you are on: `HEAD~1` is one before it, `HEAD~2` two before. Every option moves the branch; the option decides what happens to the changes you took back.
 
-### Reset what only you have
+| Option | Staging area | Working copy |
+| --- | --- | --- |
+| `--soft` | Unchanged, so the changes show as staged | Unchanged |
+| `--mixed` (default) | Reset to the earlier commit | Unchanged, so the changes show as unstaged |
+| `--hard` | Reset to the earlier commit | Reset too: uncommitted changes to tracked files are lost |
 
-`git reset` is fine for commits nobody else has. `HEAD~1` means one commit before where you are.
+Taking back two local commits and keeping their changes staged:
 
-- `--soft`: the branch moves back; that commit's changes wait, staged, in the staging area.
-- No option (the default, `--mixed`): changes stay in the working copy, unstaged.
-- `--hard`: the branch moves back and staged and working-copy changes to tracked files are thrown away.
+```
+$ git reset --soft HEAD~2
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+```
 
-### Apply it to a new mistake
+`--hard` is the reset that throws work away. It resets the staging area and working copy as well as the branch, so uncommitted changes to tracked files are lost. Run `git status` first, so you know what you are discarding.
 
-Decide by one question: does anyone else already have the commit?
+Going back to a known good commit, named by its id:
+
+```
+$ git reset --hard 9a7b3f0
+HEAD is now at 9a7b3f0 Add the cart page
+$ git status
+On branch main
+nothing to commit, working tree clean
+```
+
+The shop stopped working after your last two commits, and both need undoing. Before you undo anything, ask of each commit: does anyone else already have it?
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository (simulated)
 
-1. C3 Change price calc HEAD → main origin/main
-2. C2 Add cart
-3. C1 Start shop
+On branch `main`
 
-Staging area: empty. Working copy changes: none.
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `README.md` | same as commit | same as commit |
+| `contact.html` | same as commit | same as commit |
+| `price.js` | same as commit | same as commit |
 
-Practice repository Simulation: no real Git runs
+Commits, newest first
 
-1. C3 Change price calc HEAD → main origin/main
-2. C2 Add cart
-3. C1 Start shop
-
-Staging area: empty. Working copy changes: none.
-
-Practice repository Simulation: no real Git runs
-
-1. C4 Add discount (missing a file) HEAD → main
-2. R1 Revert "Change price calc" origin/main
-3. C2 Add cart
-4. C1 Start shop
-
-Staging area: empty. Working copy changes: none.
-
-New situation: C9 is pushed and pulled Simulation: no real Git runs
-
-1. C9 Change build config HEAD → main origin/main
-2. C8 Add filters
-3. C7 Add search
-
-Staging area: empty. Working copy changes: none.
+1. `7ad5e27` HEAD -> main, origin/main Add a contact page
+2. `db5a2b3` Round prices up
+3. `6f57d66` Start the shop
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- `git revert <commit>` adds a new commit that undoes an earlier one. History keeps the original. Use it for anything pushed.
-- `git reset` moves your branch back. Use it only for commits nobody else has.
-- `--soft` keeps the changes staged; the default keeps them unstaged; `--hard` throws them away.
-- A reset of pushed commits makes your history differ from everyone else's, and a normal push is rejected.
+- `git revert --no-edit` commit adds a new commit that undoes an earlier one, and the original stays in history.
+- `git reset` moves your branch back: `--soft` keeps the changes staged, the default `--mixed` keeps them unstaged, and `--hard` throws them away.
+- Revert commits others already have, at or below `origin/main`; reset only commits that exist only in your local history.
 
 ## Cheat sheet
 
-Where to act: In the practice terminal on `main`, where C3 is already pushed.
+The bad commit is not the newest one, so find its id in the log first. `git revert` names the commit to undo, not the commit to go back to.
 
-Next step: Choose the undo that adds a new commit instead of moving `main` back, then share it with a normal push.
+Only your own commit should leave `main`: `origin/main` sits just below it. In the table, find the option that leaves the staging area alone.
 
-Where to act: In the practice terminal, with C4 as your latest local commit.
+The team's version is the commit marked `origin/main`. The tweak lives only in your working copy, so the option you pick must reset that too.
 
-Next step: Move the branch back one commit with the reset option that leaves the commit's changes staged.
+Every commit at or below `origin/main` is shared; any commit above it is yours alone. A reset takes commits off the top of the branch, so deal with the newest commit first.
 
-|  |  |
-| --- | --- |
-| `git revert <commit>` | new commit that undoes <commit> |
-| `git reset --soft HEAD~1` | undo last commit, keep changes staged |
-| `git reset HEAD~1` | undo last commit, keep changes unstaged |
-| `git reset --hard HEAD~1` | undo last commit and discard its changes |
+Quick reference Close Cheat sheet Git undo commands from this topic, with generic examples Command or syntaxWhat it doesExample `git log --oneline`Lists commits newest first, one per line, with labels such as `origin/main``git log --oneline` `git revert --no-edit` commitAdds a new commit that undoes commit, with Git's message`git revert --no-edit 4c1d2e9` `git revert` commitThe same, but opens your editor for the message first`git revert 4c1d2e9` `git reset --soft` commitMoves the branch; staging area and working copy stay as they are`git reset --soft HEAD~3` `git reset` commitSame as `--mixed`: moves the branch and resets the staging area`git reset HEAD~3` `git reset --hard` commitMoves the branch and resets the staging area and working copy`git reset --hard 9a7b3f0` `HEAD~`nThe commit n steps before the one you are on`HEAD~3` Commit ids differ in every repository; copy them from your own `git log --oneline`.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-revert: description
-- git-reset: options (--soft, --mixed, --hard)
-- git-push: note about fast-forwards
+- Git reference: git-revert
+- Git reference: git-reset
+- Git reference: gitrevisions
+- Git reference: gitglossary
+- Git reference: git-log
+- Git reference: git-status
+
+Not confirmed by these sources: the exact wording of the lines Git prints, such as the revert summary and `HEAD is now at`, which can change between Git versions, and the default `Revert "…"` message subject.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). C3 broke the price calculation, and you already pushed it. You run git revert C3. What happens to C3? Options: C3 stays; a new commit undoes its change; C3 is deleted from history; C3 is edited to remove the bug; Git refuses because C3 was pushed. Answer: C3 stays; a new commit undoes its change. C3 stays; a new commit undoes its change: git revert adds a new commit containing the opposite of C3's change. History keeps C3, so nobody's copy breaks. C3 is deleted from history: Attractive, but revert never deletes commits. Moving a branch back so a commit drops out is what git reset does. C3 is edited to remove the bug: Commits are never edited in place; Git always makes new commits. Git refuses because C3 was pushed: Revert is the command made for pushed commits, so it works.
+Question: Ana's commit broke the order totals, and her teammates already have it. Which undo keeps their copies of the project in step with hers? Options: move main back to the commit before the bad one; add a new commit that reverses it; edit the bad commit to take the bug out; delete the bad commit from the history. Answer: add a new commit that reverses it. That is git revert: teammates keep the original commit and get one more on top. Moving main back is git reset, which leaves your history different from theirs; Git never edits a commit once it is made; deleting it from your history does not delete it from theirs.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: C3 is pushed and broke prices. Undo it safely and share the fix. Goals: Undo C3's change with a new commit; Share the fix so origin/main has it. One sequence that meets every goal: git revert C3, then git push.
+Terminal activity: run git log --oneline to find Round prices up, below origin/main, then undo it with git revert --no-edit and its id (or HEAD~1). Running git log --oneline again shows Revert "Round prices up" on top, with the original commit still in the history. Without --no-edit, a real git revert opens your text editor for the message.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: C4 is local only and you forgot a file in it. Undo C4 but keep its changes staged so you can recommit. Goals: main back at R1, with C4 off the branch; C4's change kept in the staging area. One sequence that meets every goal: git reset --soft HEAD~1.
+Terminal activity: take back the local commit Add a sale banner with git reset --soft HEAD~1 (or git reset --soft origin/main). main moves back to Add the cart page, and git status lists banner.txt under Changes to be committed. git reset HEAD~1 leaves the change unstaged, so git add banner.txt stages it again; --hard throws the change away.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You pushed C9, it broke the build, and a teammate has already pulled it. Which undo is safe? Options: git revert C9, then git push; git reset --hard HEAD~1, then git push; git reset --soft HEAD~1; Delete the branch and start again. Answer: git revert C9, then git push. git revert C9, then git push: Right: revert adds an undo commit on top of C9, so your teammate just pulls it. git reset --hard HEAD~1, then git push: Reset drops C9 from your branch, but your teammate has it. Git rejects the push, and forcing it would break their copy. git reset --soft HEAD~1: Still a reset: it rewrites history others already have. Delete the branch and start again: Deleting your branch name does not undo the commit for anyone who pulled it. Retry question: The model shows C9 on your main and on origin/main. Which result keeps everyone's history compatible? Options: C10 "Revert C9" on top of C9; main moved back to C8; C9 no longer on main; C9 changed in place to remove the bug; C9 removed from origin/main by git revert. Answer: C10 "Revert C9" on top of C9. C10 "Revert C9" on top of C9: Right: history only grows, so it stays compatible with your teammate's copy. main moved back to C8; C9 no longer on main: That is a reset of a pushed commit: your main no longer contains what your teammate has. C9 changed in place to remove the bug: Git cannot change a commit in place; this result is not possible. C9 removed from origin/main by git revert: Revert never removes commits from any branch.
+Terminal activity: run git status to see what will be discarded, then git reset --hard origin/main (or git reset --hard HEAD~2). Both experiment commits leave main, and the tweak to cart.html is gone, so the files match Add the cart page. --soft would keep the changes staged; git reset HEAD~2 followed by git restore . also works.
+
+### terminal
+
+Terminal activity: Log every request is only on your laptop, above origin/main, so take it off with git reset --hard HEAD~1. Bump the tax rate is at origin/main, so the team has it: undo it with git revert --no-edit HEAD (or its id). Reverting the local commit leaves it in the history, and resetting past origin/main puts main behind the team.
