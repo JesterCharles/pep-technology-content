@@ -1,7 +1,7 @@
 <main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
 <header class="pep-topicbar">
   <h1>Routes and handlers in Javalin</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
@@ -18,7 +18,8 @@
   <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">How a Javalin app answers requests</span><span class="pep-path__status" data-pep-path-status></span></a></li>
   <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find the route, read the request</span><span class="pep-path__status" data-pep-path-status></span></a></li>
   <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write and register a POST handler</span><span class="pep-path__status" data-pep-path-status></span></a></li>
-  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Map an exception to a response</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Trace a request end to end</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Map an exception to a response</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
@@ -132,7 +133,7 @@
 <section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
   <div class="pep-regions pep-regions--path">
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
-      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Map an exception to a response</h2>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Trace a request end to end</h2>
       <div data-pep-teaching>
         <p>When a handler throws, Javalin runs the most specific <strong>exception handler</strong> registered for that exception's class or a superclass. It receives the exception and the Context, so it can set the status and body. If none matches, Javalin answers 500 with the text <code>Server Error</code>.</p>
         <pre class="ex"><code>config.routes.exception(
@@ -142,8 +143,40 @@
         ctx.result("Conflict: "
             + e.getMessage());
     });</code></pre>
-        <p><code>ctx.json(Map.of("count", 2))</code> sends the JSON object <code>{"count":2}</code>.</p>
         <p>A request first needs a matching route. Only a matched handler runs, and only a thrown exception reaches an exception handler.</p>
+        <p>Take an app with the <code>GET /books/{id}</code> route, whose handler answers with <code>books.find(id)</code>; <code>books.find</code> throws <code>BookNotFoundException</code> with the message <code>No book with id</code> and the id when the book is missing. The app also has an exception handler that maps <code>BookNotFoundException</code> to 404 with a JSON <code>error</code> field.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Choose what comes back for the request below, then press <strong>Check answer</strong>.</p>
+        <div id="q-4-1" tabindex="-1"><p class="pep-task-q">That app, which has no book 99, receives <code>GET /books/99</code>. What is the response?</p></div>
+        <div id="q-4-2" tabindex="-1" hidden><p class="pep-task-q">Retry: the same app receives <code>GET /authors/3</code>. No route has a path that starts with <code>/authors</code>. What is the response?</p></div>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You pick the response; a wrong first answer brings one retry on a new case</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset id="mf-4" data-interaction="mcq" aria-labelledby="task-4-lead" data-static-alt="Question: with a GET /books/{id} route that calls books.find, and an exception handler for BookNotFoundException that sets 404 and a JSON error, the request GET /books/99 matches the route, books.find throws BookNotFoundException, and that handler answers 404 with the JSON object {&quot;error&quot;:&quot;No book with id 99&quot;}. Wrong: 500 (a matching exception handler exists, so Javalin does not fall back to 500); 200 with an empty body (the exception stops the handler, and a handler sets the status); 404 with Javalin's default not-found body (the route did match). Retry form: GET /authors/3 matches no route, so no handler or exception handler runs and Javalin answers 404 with its default not-found response.">
+          <legend class="vh">The response</legend>
+          <div class="opts" id="g-4-1"><label class="opt"><input type="radio" name="a-4-1" value="500" aria-describedby="q-4-1"><span class="ot"><code>500 Internal Server Error</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="right" aria-describedby="q-4-1"><span class="ot"><code>404</code> with the JSON object <code>{"error":"No book with id 99"}</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="200" aria-describedby="q-4-1"><span class="ot"><code>200 OK</code> with an empty body</span></label><label class="opt"><input type="radio" name="a-4-1" value="default" aria-describedby="q-4-1"><span class="ot"><code>404</code> with Javalin's default not-found response</span></label></div>
+          <div class="opts" id="g-4-2" hidden><label class="opt"><input type="radio" name="a-4-2" value="json" aria-describedby="q-4-2"><span class="ot"><code>404</code> with a JSON object from the <code>BookNotFoundException</code> handler</span></label><label class="opt"><input type="radio" name="a-4-2" value="500" aria-describedby="q-4-2"><span class="ot"><code>500 Internal Server Error</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="right" aria-describedby="q-4-2"><span class="ot"><code>404</code> with Javalin's default not-found response</span></label><label class="opt"><input type="radio" name="a-4-2" value="200" aria-describedby="q-4-2"><span class="ot"><code>200 OK</code> from the <code>/books/{id}</code> handler</span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-4">Check answer</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Reading version.</strong> <code>GET /books/99</code> matches the route, <code>books.find</code> throws <code>BookNotFoundException</code>, and its exception handler answers <code>404</code> with <code>{"error":"No book with id 99"}</code>.</p><ul><li><code>500</code>: wrong; a matching exception handler exists, so Javalin does not fall back to 500.</li><li><code>200 OK</code> with an empty body: wrong; the exception stops the route handler, and the exception handler sets the status.</li><li><code>404</code> with Javalin's default not-found response: wrong; the route did match.</li></ul><p><strong>Retry form:</strong> <code>GET /authors/3</code> matches no route, so no handler and no exception handler runs, and Javalin answers <code>404</code> with its default not-found response.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Map an exception to a response</h2>
+      <div data-pep-teaching>
+        <p><code>ctx.json(Map.of("count", 2))</code> sends the JSON object <code>{"count":2}</code>.</p>
       </div>
       <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
         <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
@@ -152,7 +185,7 @@
           <p data-pep-anecdote-map>The help desk plays the exception handler; the vague apology is the server-error answer for problems with no handler.</p>
         </div>
       </details>
-      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Answer with <code>ctx.json(...)</code> or with <code>ctx.result(...)</code>?</p>
         <p data-pep-fit-good><strong>Use it when:</strong> <code>ctx.json</code> fits when another program, such as a web page's script or a test, reads fields from the answer.</p>
         <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The answer is a single human-readable message: <code>ctx.result</code> sends plain text, and <code>ctx.html</code> sends a web page.</p>
@@ -175,22 +208,22 @@
       </ul>
       <p>The Quick reference keeps this syntax handy.</p>
     </section></div></div>
-    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-4" data-pep-answer-sensitive="java" data-pep-answer-targets="addNotFoundHandler">
-      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-5" data-pep-answer-sensitive="java" data-pep-answer-targets="addNotFoundHandler">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">In <code>BookApp.java</code>, inside <code>addNotFoundHandler</code>, add an exception handler for <code>BookNotFoundException</code> that sets status 404 and answers with a JSON object whose <code>error</code> field holds the exception's message. <code>GET /books/1</code> must still answer <code>200 OK</code> with Good Omens. Send requests also sends <code>GET /authors/3</code>, which no route matches.</p>
+        <p class="pep-task-lead" id="task-5-lead">In <code>BookApp.java</code>, inside <code>addNotFoundHandler</code>, add an exception handler for <code>BookNotFoundException</code> that sets status 404 and answers with a JSON object whose <code>error</code> field holds the exception's message. <code>GET /books/1</code> must still answer <code>200 OK</code> with Good Omens.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="status"><span><code>GET /books/99</code> and <code>GET /books/42</code> answer <code>404 Not Found</code></span><span class="st"></span></li><li data-goal="error"><span>Each 404 body is a JSON <code>{"error": ...}</code> holding that exception's message</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start on the first TODO inside <code>addNotFoundHandler</code>.</span> <span data-pep-hint-step>Start from the shape of the example on the left: change the exception class to the one <code>books.find</code> throws, and the status to the code for a missing resource.</span>
-          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The line that sets the body in your exception handler.</span> <span data-pep-hint-step>The body must be JSON, not text: build a map with one entry, key <code>"error"</code> and the exception's message as the value, and send it with the Context method that writes JSON.</span></div></details></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start on the first TODO inside <code>addNotFoundHandler</code>.</span> <span data-pep-hint-step>Start from the shape of the exception handler example in Activity 4: change the exception class to the one <code>books.find</code> throws, and the status to the code for a missing resource.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The line that sets the body in your exception handler.</span> <span data-pep-hint-step>The body must be JSON, not text: build a map with one entry, key <code>"error"</code> and the exception's message as the value, and send it with the Context method that writes JSON.</span></div></details></div></details>
       </div>
-      <div class="pep-js-only control" data-restore="4">
-        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor for a Javalin 7 app. The app already registers GET /books/{id}, which answers with books.find(id) as JSON; books.find throws BookNotFoundException with the message No book with id followed by the id when the book is missing. The starter, BookApp.java, is an addNotFoundHandler(JavalinConfig config) method with two TODOs and no code: map BookNotFoundException to status 404, and answer with a JSON object whose error field holds the exception's message. Send requests sends GET /books/1, GET /books/99, GET /books/42 and GET /authors/3. Success: GET /books/1 answers 200 with Good Omens as JSON, and GET /books/99 and GET /books/42 answer 404 with a JSON object whose error field holds No book with id 99 and No book with id 42. Without a matching exception handler, Javalin answers 500 Internal Server Error; GET /authors/3 matches no route, so Javalin answers with its default 404.">
+      <div class="pep-js-only control" data-restore="5">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-5" aria-labelledby="task-5-lead" data-static-alt="Practice editor for a Javalin 7 app. The app already registers GET /books/{id}, which answers with books.find(id) as JSON; books.find throws BookNotFoundException with the message No book with id followed by the id when the book is missing. The starter, BookApp.java, is an addNotFoundHandler(JavalinConfig config) method with two TODOs and no code: map BookNotFoundException to status 404, and answer with a JSON object whose error field holds the exception's message. Send requests sends GET /books/1, GET /books/99 and GET /books/42. Success: GET /books/1 answers 200 with Good Omens as JSON, and GET /books/99 and GET /books/42 answer 404 with a JSON object whose error field holds No book with id 99 and No book with id 42. Without a matching exception handler, Javalin answers 500 Internal Server Error.">
           <legend class="vh">Write the exception handler in BookApp.java</legend>
-          {{EDITOR:4:BookApp.java}}
+          {{EDITOR:5:BookApp.java}}
         </fieldset>
       </div>
-      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Starter, BookApp.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> <code>GET /books/1</code> answers <code>200 OK</code> with Good Omens as JSON; <code>GET /books/99</code> and <code>GET /books/42</code> answer <code>404 Not Found</code> with a JSON object whose <code>error</code> field holds <code>No book with id 99</code> and <code>No book with id 42</code>.</p></div></noscript>
-      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Starter, BookApp.java:</strong></p><pre><code>{{STARTER:5}}</code></pre><p><strong>How to compare:</strong> <code>GET /books/1</code> answers <code>200 OK</code> with Good Omens as JSON; <code>GET /books/99</code> and <code>GET /books/42</code> answer <code>404 Not Found</code> with a JSON object whose <code>error</code> field holds <code>No book with id 99</code> and <code>No book with id 42</code>.</p></div></noscript>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
       <section class="teach" id="local-run" data-pep-local-run aria-labelledby="local-run-h">
         <h3 id="local-run-h">Guided local run (required)</h3>
         <p>The editors on this page simulate Javalin. Now do both tasks with the real JDK 25 and Javalin, in this topic's coding lab.</p>

@@ -1,5 +1,37 @@
 var TOPIC=(function(){
 function C(s){return '<code>'+String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* Main's page text uses `code` spans: turn them into <code>, escaping the rest. */
+function md(s){return String(s).split('`').map(function(p,i){return i%2?C(p):esc(p);}).join('');}
+/* Main's H.mcq as a topic widget (no engine change): a wrong first answer brings one retry on a new case; a second miss
+   shows the answer and locks, with no credit, until Restart activity. Check stays disabled until an option is chosen,
+   so an empty Check never counts as an attempt. */
+function mcq(n,cfg){var S={att:0,locked:false},d=document;
+  function el(id){return d.getElementById(id);}
+  function grp(){return 'a-'+n+'-'+(S.att+1);}
+  function chosen(){return d.querySelector('input[name="'+grp()+'"]:checked');}
+  function radios(g){return Array.prototype.slice.call(d.querySelectorAll('input[name="'+g+'"]'));}
+  function optHtml(i){var sp=i.closest('label').querySelector('.ot');return sp?sp.innerHTML:esc(i.value);}
+  function badge(l,arr){var w=l.querySelector('.why');if(!w){w=d.createElement('span');w.className='why';w.innerHTML='<span class="badges"></span>';l.appendChild(w);}
+    var b=w.querySelector('.badges');arr.forEach(function(a){var s=d.createElement('span');s.className='badge '+a[1];s.textContent=a[0];b.appendChild(s);});}
+  function sync(g){var b=el('apply-'+n);if(b){b.disabled=S.locked||!!(g&&g.answer)||!chosen();}}
+  d.addEventListener('change',function(e){if(e.target&&e.target.name===grp()){sync(null);}});
+  return {goals:['answer'],
+   init:function(){S={att:0,locked:false};var sec=el('activity-'+n);if(!sec){return S;}
+     Array.prototype.slice.call(sec.querySelectorAll('.opt')).forEach(function(o){o.classList.remove('right','wrong');var w=o.querySelector('.why');if(w){w.remove();}});
+     [1,2].forEach(function(k){var q=el('q-'+n+'-'+k),g=el('g-'+n+'-'+k);if(q){q.hidden=k!==1;}if(g){g.hidden=k!==1;}});return S;},
+   render:function(x){sync(x.g);},
+   apply:function(x){var r=S.att===0?cfg.r1:cfg.r2,g=grp(),c=chosen();if(!c||S.locked){return 'Choose an answer first.';}
+     var ok=c.value===r.ok,ins=radios(g);
+     var list='</p><ul>'+ins.map(function(i){return '<li><span class="on">'+optHtml(i)+'</span>'+(i===c?' (your answer)':'')+': '+md(r.expl[i.value])+'</li>';}).join('')+'</ul><p>';
+     ins.forEach(function(i){i.disabled=true;});
+     var l=c.closest('label');l.classList.add(ok?'right':'wrong');badge(l,[['Your answer','me'],ok?['✓ Correct','ok']:['✗ Not this one','no']]);
+     if(ok){x.g.answer=1;return '<strong>'+(S.att===0?'Correct.':'Correct on your second try.')+'</strong>'+list;}
+     if(S.att===0){S.att=1;el('g-'+n+'-1').hidden=true;el('g-'+n+'-2').hidden=false;el('q-'+n+'-1').hidden=true;el('q-'+n+'-2').hidden=false;
+       return '<strong>Not yet.</strong> '+md(r.mis[c.value])+' Try again: same idea, a new case.'+list;}
+     S.locked=true;
+     ins.forEach(function(i){if(i.value===r.ok){i.closest('label').classList.add('right');badge(i.closest('label'),[['✓ Correct answer','ok']]);}});
+     return '<strong>Not this time.</strong> '+md(r.mis[c.value])+'</p><p><strong>The answer:</strong> '+md(r.answer)+list+'To try this check again, use Restart activity.';}};}
 /* Main's BookStore world (fresh per send): books.all(), books.save(book) with the next id, books.find(id) or BookNotFoundException. */
 var HIER={BookNotFoundException:['BookNotFoundException','RuntimeException','Exception'],IllegalArgumentException:['IllegalArgumentException','RuntimeException','Exception'],IllegalStateException:['IllegalStateException','RuntimeException','Exception'],RuntimeException:['RuntimeException','Exception'],Exception:['Exception']};
 function world(){var store=[{$type:'Book',id:1,title:'Good Omens',year:1990},{$type:'Book',id:2,title:'Small Gods',year:1992}],nextId=3;
@@ -34,7 +66,7 @@ var CALLS=[
  {lane:'body',ok:'The book is JSON in the request body, so '+C('ctx.bodyAsClass(Book.class)')+'.',w:{path:'The path holds no book data.',query:'There is no query; the book travels in the body.'}},
  {lane:'path',ok:C('ana')+' fills the '+C('{name}')+' segment, so '+C('ctx.pathParam("name")')+'.',w:{query:'There is no '+C('?')+' in this request.',body:'The value is a path segment.'}}];
 return {
-acts:['context','read','post','exceptions'],
+acts:['context','read','post','trace','exceptions'],
 predict:{correct:'book7',
  why:{
  book7:'Javalin compares the method and the path with each route. '+C('/books/7')+' has two segments, so it matches '+C('/books/{id}')+', and '+C('ctx.pathParam("id")')+' returns the text '+C('7')+'. The query is not part of the path.',
@@ -68,9 +100,22 @@ code:{
    if(saved(p,3,'Dune')&&qb&&qb.title==='Dune'){return 'The second request sent Emma, but the answer is Dune again. Answer with the book each request saved, not with fixed values.';}
    if(!c2){return 'A JSON body is not the book that its request saved.';}
    return 'Every request behaves as required: the POST handler reads each body, saves that book, sets 201 and answers with the saved book as JSON.';}},
- 4:{file:'BookApp.java',goals:['status','error'],
+ 4:mcq(4,{
+  r1:{ok:'right',expl:{
+    '500':'Javalin answers 500 only when no exception handler matches; here the `BookNotFoundException` handler matches.',
+    right:'The route matched, `books.find` threw, and the most specific exception handler set 404 and the JSON error.',
+    '200':'The exception stops the route handler; the exception handler then sets the response.',
+    'default':'The route `/books/{id}` matched, so this is not Javalin\'s default not-found answer.'},
+    mis:{'500':'A matching exception handler sets the response.','200':'A thrown exception never leaves a normal 200 answer here.','default':'A route matched; its handler threw.'}},
+  r2:{ok:'right',answer:'`404` with Javalin\'s default not-found response: no route matches `/authors/3`, so no handler runs and nothing throws.',expl:{
+    json:'That handler runs only when a handler throws `BookNotFoundException`; no handler ran.',
+    '500':'Nothing threw, because no handler ran.',
+    right:'No route matched, so Javalin itself answers 404.',
+    '200':'`/books/{id}` does not match a path that starts with `/authors`.'},
+    mis:{json:'Exception handlers run only after a matched handler throws.','500':'No handler ran, so nothing threw.','200':'The path must match the route\'s pattern.'}}}),
+ 5:{file:'BookApp.java',goals:['status','error'],
   app:{method:'addNotFoundHandler',books:false,fixed:'CFG.routes.get("/books/{id}", $c -> $c.json(books.find($c.pathParam("id"))));',world:world,check:check,
-   reqs:['GET /books/1','GET /books/99','GET /books/42','GET /authors/3']},
+   reqs:['GET /books/1','GET /books/99','GET /books/42']},
   check:function(x){var g=x.g;
    if(x.stage!=='ran'){return null;}
    var a=x.res[0],ab=body(a),r99=x.res[1],r42=x.res[2];
@@ -83,5 +128,5 @@ code:{
    if(b.type!=='application/json'){return b.type?'The body is plain text. Build a map with an '+C('error')+' entry and send it with the method that writes JSON.':'The body is empty. Send a JSON object with an '+C('error')+' field.';}
    if(!(bb&&typeof bb==='object'&&!Array.isArray(bb)&&'error' in bb)){return 'The JSON needs a field named '+C('error')+'.';}
    if(!c3){return 'The '+C('error')+' field must hold the exception\'s own message, from '+C('e.getMessage()')+'.';}
-   return 'Every request behaves as required: the route answers normally, and each thrown exception becomes a 404 with its own message in a JSON error body. '+C('GET /authors/3')+' matched no route, so no handler ran and Javalin answered with its own default 404.';}}}
+   return 'Every request behaves as required: the route answers normally, and each thrown exception becomes a 404 with its own message in a JSON error body.';}}}
 };})();

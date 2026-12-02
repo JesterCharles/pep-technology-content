@@ -1,7 +1,7 @@
 <main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
 <header class="pep-topicbar">
   <h1>Lambdas as handlers: shorthand for functional interfaces</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
@@ -19,6 +19,7 @@
   <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">From anonymous class to lambda</span><span class="pep-path__status" data-pep-path-status></span></a></li>
   <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">What a lambda can implement</span><span class="pep-path__status" data-pep-path-status></span></a></li>
   <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Method references</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Rewrite routes with method references</span><span class="pep-path__status" data-pep-path-status></span></a></li>
 </ol></nav>
 
 <section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
@@ -151,8 +152,40 @@ Consumer&lt;String&gt; p =
     s -&gt; Logbook.write(s);
 Consumer&lt;String&gt; q =
     Logbook::write;  // same behaviour</code></pre>
-        <p>A method reference passes along every parameter of the functional interface's method, in the same order. An exception handler lambda has two parameters because <code>ExceptionHandler</code>'s one abstract method takes two, the exception and the Context; a method that takes those two in that order fits it as a method reference too.</p>
+        <p>An exception handler lambda has two parameters because <code>ExceptionHandler</code>'s one abstract method takes two: the exception and the Context.</p>
       </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Choose the replacement, then press <strong>Check answer</strong>.</p>
+        <div id="q-4-1" tabindex="-1"><p class="pep-task-q">Which method reference can replace this lambda, where <code>deleteBook</code> is a static method of <code>BookController</code> taking a <code>Context</code>?</p><pre class="ex"><code>config.routes.delete("/books/{id}",
+    ctx -&gt; BookController.deleteBook(ctx));</code></pre></div>
+        <div id="q-4-2" tabindex="-1" hidden><p class="pep-task-q">Retry: which method reference can replace this exception-handler lambda, where <code>notFound</code> is a static method of <code>ErrorPages</code> taking the exception and a <code>Context</code>?</p><pre class="ex"><code>config.routes.exception(
+    BookNotFoundException.class,
+    (e, ctx) -&gt; ErrorPages.notFound(e, ctx));</code></pre></div>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You pick the replacement; a wrong first answer brings one retry on a new case</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset id="mf-4" data-interaction="mcq" aria-labelledby="task-4-lead" data-static-alt="Question: ctx -&gt; BookController.deleteBook(ctx) becomes BookController::deleteBook. Wrong: BookController.deleteBook(ctx) (it would not compile: ctx exists only inside a handler, and the call would pass the result of deleteBook, which is nothing, instead of a handler); BookController::deleteBook(ctx) (a method reference has no argument list); ctx::deleteBook (deleteBook belongs to BookController, not to the Context). Retry form: (e, ctx) -&gt; ErrorPages.notFound(e, ctx) becomes ErrorPages::notFound; both parameters are passed along in the same order.">
+          <legend class="vh">Your answer</legend>
+          <div class="opts" id="g-4-1"><label class="opt"><input type="radio" name="a-4-1" value="call" aria-describedby="q-4-1"><span class="ot"><code>BookController.deleteBook(ctx)</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="args" aria-describedby="q-4-1"><span class="ot"><code>BookController::deleteBook(ctx)</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="right" aria-describedby="q-4-1"><span class="ot"><code>BookController::deleteBook</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="ctx" aria-describedby="q-4-1"><span class="ot"><code>ctx::deleteBook</code></span></label></div>
+          <div class="opts" id="g-4-2" hidden><label class="opt"><input type="radio" name="a-4-2" value="right" aria-describedby="q-4-2"><span class="ot"><code>ErrorPages::notFound</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="args" aria-describedby="q-4-2"><span class="ot"><code>ErrorPages::notFound(e, ctx)</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="e" aria-describedby="q-4-2"><span class="ot"><code>e::notFound</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="none" aria-describedby="q-4-2"><span class="ot">None: a method reference cannot pass two parameters.</span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-4">Check answer</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Reading version.</strong> <code>ctx -&gt; BookController.deleteBook(ctx)</code> becomes <code>BookController::deleteBook</code>.</p><ul><li><code>BookController.deleteBook(ctx)</code>: wrong; it would not compile: <code>ctx</code> exists only inside a handler, and the call would pass the result of <code>deleteBook</code> (nothing) instead of a handler.</li><li><code>BookController::deleteBook(ctx)</code>: wrong; a method reference has no argument list.</li><li><code>ctx::deleteBook</code>: wrong; <code>deleteBook</code> belongs to <code>BookController</code>, not to the Context.</li></ul><p><strong>Retry form:</strong> <code>(e, ctx) -&gt; ErrorPages.notFound(e, ctx)</code> becomes <code>ErrorPages::notFound</code>; both parameters are passed along in the same order.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Rewrite routes with method references</h2>
       <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
         <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
         <div class="pep-optional__body">
@@ -160,11 +193,19 @@ Consumer&lt;String&gt; q =
           <p data-pep-anecdote-map>Pointing to Sam is a method reference; copying the steps onto the sign is writing the work inline.</p>
         </div>
       </details>
-      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Write the handler inline as a lambda, or point to a named method with a method reference?</p>
         <p data-pep-fit-good><strong>Use it when:</strong> A method reference fits when the work already lives in a named method, such as a controller's <code>listBooks</code>; the route table then reads like a list of actions. A lambda suits one or two lines that belong only to this route.</p>
         <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The handler keeps its own state or needs several helper methods: write a named class that implements <code>Handler</code>.</p>
       </section>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 4 minutes, in addition to this topic's time.</p>
+          <p>On paper, take the anonymous class from Activity 1 and write it three ways: as a lambda with a block body, as a lambda with an expression body, and as a method reference to a static method <code>Greetings.ping(Context ctx)</code> that you also write. Then name the one abstract method that all three implement.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> all three forms register the same <code>GET /ping</code> behaviour, and you name <code>Handler.handle(Context)</code> as the method each one implements.</p>
+        </div>
+      </details>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
       <h3 id="recap-h" tabindex="-1">What you can now do</h3>
@@ -176,21 +217,21 @@ Consumer&lt;String&gt; q =
       </ul>
       <p>The Quick reference keeps this syntax handy.</p>
     </section></div></div>
-    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-4" data-pep-answer-sensitive="java" data-pep-answer-targets="addBookRoutes" data-pep-answer-starter="addBookRoutes">
-      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code" id="work-5" data-pep-answer-sensitive="java" data-pep-answer-targets="addBookRoutes" data-pep-answer-starter="addBookRoutes">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">In <code>BookRoutes.java</code>, replace each lambda with a method reference to the same <code>BookController</code> method.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="list"><span><code>GET /books</code> uses a method reference and still answers <code>200</code> with the list</span><span class="st"></span></li><li data-goal="get"><span><code>GET /books/2</code> uses a method reference and still answers <code>200</code> with Small Gods</span><span class="st"></span></li><li data-goal="del"><span><code>DELETE /books/1</code> uses a method reference and still answers <code>204 No Content</code></span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the second argument of each route call, from <code>ctx</code> up to the closing parenthesis of the inner call.</span> <span data-pep-hint-step>Keep the class name and the method name; between them, the dot becomes <code>::</code>, and the lambda parameter, the arrow and the argument list all disappear.</span></div></details>
+        <p class="pep-task-lead" id="task-5-lead">In <code>BookRoutes.java</code>, replace each lambda with a method reference to the same <code>BookController</code> method.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="list"><span><code>GET /books</code> uses a method reference and still answers <code>200</code> with the list</span><span class="st"></span></li><li data-goal="get"><span><code>GET /books/2</code> uses a method reference and still answers <code>200</code> with Small Gods</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the second argument of each route call, from <code>ctx</code> up to the closing parenthesis of the inner call.</span> <span data-pep-hint-step>Keep the class name and the method name; between them, the dot becomes <code>::</code>, and the lambda parameter, the arrow and the argument list all disappear.</span></div></details>
       </div>
-      <div class="pep-js-only control" data-restore="4">
-        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor for a Javalin 7 app. Starter, BookRoutes.java: comments say BookController has static methods listBooks, getBook and deleteBook, each taking a Context, and the store holds 1 Good Omens and 2 Small Gods; an addBookRoutes(JavalinConfig config) method registers GET /books, GET /books/{id} and DELETE /books/{id}, each with a lambda that calls the matching BookController method with ctx, and a TODO above each route to make it a method reference. Send requests sends GET /books, GET /books/2 and DELETE /books/1. Success: every route uses a method reference, and the answers stay 200 with the list, 200 with Small Gods and 204 No Content.">
+      <div class="pep-js-only control" data-restore="5">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-5" aria-labelledby="task-5-lead" data-static-alt="Practice editor for a Javalin 7 app. Starter, BookRoutes.java: comments say BookController has static methods listBooks and getBook, each taking a Context, and the store holds 1 Good Omens and 2 Small Gods; an addBookRoutes(JavalinConfig config) method registers GET /books and GET /books/{id}, each with a lambda that calls the matching BookController method with ctx, and a TODO above each route to make it a method reference. Send requests sends GET /books and GET /books/2. Success: every route uses a method reference, and the answers stay 200 with the list and 200 with Small Gods.">
           <legend class="vh">Rewrite the routes in BookRoutes.java</legend>
-          {{EDITOR:4:BookRoutes.java}}
+          {{EDITOR:5:BookRoutes.java}}
         </fieldset>
       </div>
-      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Task:</strong> inside the <code>addBookRoutes</code> method, replace each of the three lambdas with a method reference to the same <code>BookController</code> method.</p><p><strong>Starter, BookRoutes.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> <code>GET /books</code> and <code>GET /books/2</code> still answer <code>200</code> with the list and with Small Gods, <code>DELETE /books/1</code> answers <code>204 No Content</code>, and no route uses a lambda.</p></div></noscript>
-      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so the editor cannot run here. Work on paper or in any Java 25 project with Javalin 7 that you already use.</p><p><strong>Task:</strong> inside the <code>addBookRoutes</code> method, replace each of the two lambdas with a method reference to the same <code>BookController</code> method.</p><p><strong>Starter, BookRoutes.java:</strong></p><pre><code>{{STARTER:5}}</code></pre><p><strong>How to compare:</strong> <code>GET /books</code> and <code>GET /books/2</code> still answer <code>200</code> with the list and with Small Gods, and no route uses a lambda.</p></div></noscript>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
       <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
         <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
         <p>You rewrote anonymous handlers as lambdas, sorted out which types a lambda can implement, and replaced simple lambdas with method references.</p>
