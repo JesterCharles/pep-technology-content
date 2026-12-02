@@ -1,0 +1,225 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Bean Validation on requests</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Annotate a request DTO with constraints such as <code>@NotBlank</code>, <code>@Size</code>, <code>@Email</code> and <code>@Positive</code> and trigger validation with <code>@Valid</code> on a <code>@RequestBody</code> parameter</li>
+        <li>Predict the status code and which fields fail for a given invalid request body</li>
+        <li>Validate a path variable or query parameter with a constraint on the method parameter</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What request validation is and why you add it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Constrain a request record</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict which fields fail</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix handlers that skip validation</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What request validation is and why you add it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A client controls what it sends, so a request body can arrive with a blank name, a negative number or an address that is not an address. You could check every field with <code>if</code> statements in each handler, and sooner or later one gets missed. Bean Validation lets you state each rule once, as an annotation on the request record, and Spring answers a bad body with a 400 before your service runs. Here you add the rules, predict what fails, and fix handlers that skip them.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a client sends {&quot;title&quot;:&quot; &quot;,&quot;capacity&quot;:-3} to a handler create(@Valid @RequestBody NewWorkshop body), where NewWorkshop is record NewWorkshop(@NotBlank String title, @Positive int capacity). What does it get back? Options: status 200 because the JSON parsed; status 400 because validation fails before the handler body runs; status 500 because -3 throws inside the service; status 400 but only for capacity because blank strings are allowed. Answer: status 400 because validation fails before the handler body runs. @Valid triggers validation while Spring turns the JSON into the parameter, so the service is never called, and both fields fail.">
+          <legend class="pep-task-lead" id="guess-q">A client sends <code>{"title":" ","capacity":-3}</code> to this handler. What does it get back?</legend>
+          <pre class="ex" aria-label="NewWorkshop and its handler"><code>record NewWorkshop(@NotBlank String title, @Positive int capacity) {}
+
+@PostMapping("/workshops")
+Workshop create(@Valid @RequestBody NewWorkshop body) { return service.create(body); }</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="ok"><span class="ot">Status 200, because the JSON parsed successfully</span></label><label class="opt"><input type="radio" name="predict" value="invalid"><span class="ot">Status 400, because validation fails before the handler body runs</span></label><label class="opt"><input type="radio" name="predict" value="boom"><span class="ot">Status 500, because <code>-3</code> throws inside the service</span></label><label class="opt"><input type="radio" name="predict" value="cap"><span class="ot">Status 400, but only for <code>capacity</code>, because blank strings are allowed</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Constrain a request record</h2>
+      <div data-pep-teaching>
+        <p>Add <code>spring-boot-starter-validation</code>. Constraints from <code>jakarta.validation.constraints</code> go on request DTO fields, and <code>@Valid</code> on the parameter turns checking on.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The constraints in this topic and when each fails</caption>
+          <thead><tr><th scope="col">Constraint</th><th scope="col">Fails when</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@NotBlank</code></th><td>null, empty or only whitespace</td></tr>
+            <tr><th scope="row"><code>@Size(max = 80)</code></th><td>length is over the limit</td></tr>
+            <tr><th scope="row"><code>@Email</code></th><td>not shaped like an email</td></tr>
+            <tr><th scope="row"><code>@Positive</code></th><td>zero or negative</td></tr>
+          </tbody>
+        </table></div>
+        <p>With no <code>@Valid</code>, annotations are ignored for a request body, and bad data reaches your service.</p>
+        <p>Like <code>NOT NULL</code> and <code>CHECK</code> in your SQL tables, these constraints state the rule once; a failure becomes the 400 you chose by hand in Java Foundations.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: reject bookings with a bad email or zero seats before they reach the service.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="email"><span><code>email</code> is non-blank and a valid email</span><span class="st"></span></li><li data-goal="seats"><span><code>seats</code> is positive</span><span class="st"></span></li><li data-goal="valid"><span>The handler validates its request body</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the constraint table beside you.</span> <span data-pep-hint-step>Each constraint goes right before the component it checks; the trigger goes beside <code>@RequestBody</code> on the handler's parameter.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="NewBooking create" data-static-alt="Practice editor. Starter, NewBooking.java: the record NewBooking with a String email and an int seats, each with a TODO above it, and a POST /bookings handler create(@RequestBody NewBooking body) that returns service.book(body), with a TODO above it. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write NewBooking.java</legend>
+          {{EDITOR:2:NewBooking}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> give <code>email</code> and <code>seats</code> their constraints, and make the handler validate its request body, as the TODOs describe.</p><p><strong>Starter, NewBooking.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the constraint table.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict which fields fail</h2>
+      <div data-pep-teaching>
+        <p>Validation checks every constraint and collects every failure, so the exception lists every failing field; an error handler (later in this module) can return them in the 400 body. A <code>@RequestBody</code> failure raises <code>MethodArgumentNotValidException</code>, which becomes 400.</p>
+        <p>The bodies below are sent to this record:</p>
+        <pre class="ex"><code>record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}</code></pre>
+        <p>Constraints can also sit directly on method parameters:</p>
+        <pre class="ex"><code>@GetMapping("/workshops/{id}")
+Workshop one(@PathVariable @Positive long id) { ... }</code></pre>
+        <p>That uses Spring method validation, which raises <code>HandlerMethodValidationException</code>, also 400 by default.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Validate at the edge or in the service?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Shape and format rules, such as blank, size and email, belong on the request record.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The rule needs stored data, such as seats left; put it in the service as a business rule.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Front-end teammates rely on clear 400 responses that name the bad fields once an error handler returns them, and validation rules are common early tickets.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you validate a request body in Spring?”; Activity 2 practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose the result each request produces.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span><code>{"title":"Intro","capacity":10}</code> has its result</span><span class="st"></span></li><li data-goal="r2"><span><code>GET /workshops/0</code> has its result</span><span class="st"></span></li><li data-goal="r3"><span>The long title has its result</span><span class="st"></span></li><li data-goal="r4"><span>The zero-capacity body has its result</span><span class="st"></span></li><li data-goal="r5"><span>The blank title with a negative capacity has its result</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Test each request against each constraint in turn.</span> <span data-pep-hint-step>Check the title rule first, then the capacity rule, and remember the size limit.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: five requests, each to be given its result. The requests are the bodies {&quot;title&quot;:&quot;Intro&quot;,&quot;capacity&quot;:10}, {&quot;title&quot;:&quot;Spring Boot Advanced&quot;,&quot;capacity&quot;:5}, {&quot;title&quot;:&quot;Intro&quot;,&quot;capacity&quot;:0} and {&quot;title&quot;:&quot; &quot;,&quot;capacity&quot;:-1}, and GET /workshops/0. Each result is 200, or a 400 that names the failing fields. Check ticks each request whose result is right.">
+          <legend class="vh">Choose the result each request produces</legend>
+          <p class="ex-cap"><code>{"title":"Intro","capacity":10}</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="ok"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r1" value="title"><span class="ot">400, <code>title</code> fails</span></label><label class="opt"><input type="radio" name="r1" value="cap"><span class="ot">400, <code>capacity</code> fails</span></label><label class="opt"><input type="radio" name="r1" value="both"><span class="ot">400, <code>title</code> and <code>capacity</code> fail</span></label><label class="opt"><input type="radio" name="r1" value="id"><span class="ot">400, <code>id</code> fails</span></label></div>
+          <p class="ex-cap"><code>GET /workshops/0</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="ok"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r2" value="title"><span class="ot">400, <code>title</code> fails</span></label><label class="opt"><input type="radio" name="r2" value="cap"><span class="ot">400, <code>capacity</code> fails</span></label><label class="opt"><input type="radio" name="r2" value="both"><span class="ot">400, <code>title</code> and <code>capacity</code> fail</span></label><label class="opt"><input type="radio" name="r2" value="id"><span class="ot">400, <code>id</code> fails</span></label></div>
+          <p class="ex-cap"><code>{"title":"Spring Boot Advanced","capacity":5}</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="ok"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r3" value="title"><span class="ot">400, <code>title</code> fails</span></label><label class="opt"><input type="radio" name="r3" value="cap"><span class="ot">400, <code>capacity</code> fails</span></label><label class="opt"><input type="radio" name="r3" value="both"><span class="ot">400, <code>title</code> and <code>capacity</code> fail</span></label><label class="opt"><input type="radio" name="r3" value="id"><span class="ot">400, <code>id</code> fails</span></label></div>
+          <p class="ex-cap"><code>{"title":"Intro","capacity":0}</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="ok"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r4" value="title"><span class="ot">400, <code>title</code> fails</span></label><label class="opt"><input type="radio" name="r4" value="cap"><span class="ot">400, <code>capacity</code> fails</span></label><label class="opt"><input type="radio" name="r4" value="both"><span class="ot">400, <code>title</code> and <code>capacity</code> fail</span></label><label class="opt"><input type="radio" name="r4" value="id"><span class="ot">400, <code>id</code> fails</span></label></div>
+          <p class="ex-cap"><code>{"title":" ","capacity":-1}</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r5" value="ok"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r5" value="title"><span class="ot">400, <code>title</code> fails</span></label><label class="opt"><input type="radio" name="r5" value="cap"><span class="ot">400, <code>capacity</code> fails</span></label><label class="opt"><input type="radio" name="r5" value="both"><span class="ot">400, <code>title</code> and <code>capacity</code> fail</span></label><label class="opt"><input type="radio" name="r5" value="id"><span class="ot">400, <code>id</code> fails</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose a result for each of the five requests: <code>{"title":"Intro","capacity":10}</code>, <code>GET /workshops/0</code>, <code>{"title":"Spring Boot Advanced","capacity":5}</code>, <code>{"title":"Intro","capacity":0}</code> and <code>{"title":" ","capacity":-1}</code>.</p><p><strong>How to compare:</strong> test each request against the record's constraints and the path variable's constraint, one at a time.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix handlers that skip validation</h2>
+      <div data-pep-teaching>
+        <p>A record with constraints does nothing on its own: without a trigger, a blank name reaches your code and the service runs as if nothing were wrong. The code compiles normally, which is why the mistake is easy to miss.</p>
+        <p>The two places a rule can sit are applied differently:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where a rule sits and what applies it</caption>
+          <thead><tr><th scope="col">Where the rule is</th><th scope="col">What applies it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A field of a request record</th><td><code>@Valid</code> on the handler's <code>@RequestBody</code> parameter</td></tr>
+            <tr><th scope="row">A single method parameter, such as a path variable</th><td>The constraint on that parameter itself, through Spring method validation</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Constraints describe the rule; <code>@Valid</code> on a request body triggers it.</li>
+        <li>Failures produce 400 before the handler body runs, and the exception lists every failing field.</li>
+        <li>A constraint on a single method parameter, such as a path variable, uses method validation.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Finish a teammate's room endpoints so bad input is rejected before it reaches the service.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="body"><span>The <code>POST /rooms</code> handler validates its request body</span><span class="st"></span></li><li data-goal="id"><span>The <code>GET /rooms/{id}</code> handler rejects an id of zero or less</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one row of the table above.</span> <span data-pep-hint-step>The record already has its rules: which handler parameter still ignores them, and which parameter has no rule of its own yet?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="addRoom room" data-static-alt="Practice editor. Starter, RoomController.java: the record NewRoom with a @NotBlank String name and a @Positive int seats; a POST /rooms handler addRoom(@RequestBody NewRoom body) that returns service.add(body), with a TODO above it; and a GET /rooms/{id} handler room(@PathVariable long id) that returns service.find(id), with a TODO above it. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Finish RoomController.java</legend>
+          {{EDITOR:4:RoomController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> make the POST handler validate its request body, and reject a zero or negative id on the GET handler, as the TODOs describe.</p><p><strong>Starter, RoomController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table in the reading.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You constrained a request record, predicted which fields fail and fixed handlers that skipped validation.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Validation annotations and exceptions from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>spring-boot-starter-validation</code></th><td>Starter that adds Bean Validation to the build</td><td>Add it as a dependency</td></tr>
+            <tr><th scope="row"><code>@NotBlank</code></th><td>Rejects null, empty and whitespace-only text</td><td><code>@NotBlank String city</code></td></tr>
+            <tr><th scope="row"><code>@Size(max = <var>n</var>)</code></th><td>Rejects text longer than <var>n</var></td><td><code>@Size(max = 40) String note</code></td></tr>
+            <tr><th scope="row"><code>@Email</code></th><td>Rejects text that is not shaped like an email</td><td><code>@Email String contact</code></td></tr>
+            <tr><th scope="row"><code>@Positive</code></th><td>Rejects zero and negative numbers</td><td><code>@Positive int quantity</code></td></tr>
+            <tr><th scope="row"><code>@Valid</code> beside <code>@RequestBody</code></th><td>Checks the body against its record's constraints</td><td><code>@Valid @RequestBody NewItem item</code></td></tr>
+            <tr><th scope="row"><code>MethodArgumentNotValidException</code></th><td>Raised when a request body fails validation</td><td>Status 400 by default</td></tr>
+            <tr><th scope="row"><code>HandlerMethodValidationException</code></th><td>Raised when a method-parameter constraint fails</td><td>Status 400 by default</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

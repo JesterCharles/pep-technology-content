@@ -1,0 +1,231 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Debugging a failing request</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Trace a failing request through the controller, service and repository using the response status, the server log and the stack trace</li>
+        <li>Reproduce the failure in a MockMvc test before fixing it</li>
+        <li>Classify a failure as a client error (4xx) or a server error (5xx) and locate the layer responsible</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What debugging a request involves and why you do it in order</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Classify failures by status and layer</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Decide what to do with a recurring 500</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Reproduce a bug in a test</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What debugging a request involves and why you do it in order</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a request fails, the status code, the log and the stack trace each tell you something different, and reading them in order saves hours of guessing. You read stack traces in Java Foundations; a Spring request adds a controller, a service and a repository to that trace. Teams close bug tickets with a regression test that failed before the fix. Here you work out where to look, decide what to do about a repeating 500, and write the test that reproduces a bug.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: POST /bookings returns 500 and the log shows a NullPointerException, Cannot invoke Workshop.isFull(), at BookingService.book line 31 called from BookingController.create line 18. Where do you look first? Options: the client, because 500 means a bad request; the database, because all 500s are database errors; BookingController.java line 18, because controllers always cause errors; BookingService.java line 31, the top frame from your code. Answer: BookingService.java line 31. The first frame in your own code is where the failure surfaced; a 5xx means the server failed, the message is a null reference in Java code, and the controller frame is only the caller.">
+          <legend class="pep-task-lead" id="guess-q"><code>POST /bookings</code> returns 500 with this log. Where do you look first?</legend>
+          <pre class="ex" aria-label="The server log"><code>ERROR ... Servlet.service() threw exception
+java.lang.NullPointerException:
+    Cannot invoke "Workshop.isFull()"
+  at com.acme.BookingService.book(BookingService.java:31)
+  at com.acme.BookingController.create(BookingController.java:18)</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="client"><span class="ot">The client, because 500 means a bad request</span></label><label class="opt"><input type="radio" name="predict" value="db"><span class="ot">The database, because all 500s are database errors</span></label><label class="opt"><input type="radio" name="predict" value="controller"><span class="ot"><code>BookingController.java</code> line 18, because controllers always cause errors</span></label><label class="opt"><input type="radio" name="predict" value="service"><span class="ot"><code>BookingService.java</code> line 31, the top frame from your code</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Classify failures by status and layer</h2>
+      <div data-pep-teaching>
+        <p>Debug in this order, and let each step narrow the next:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three debugging steps and what each tells you</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">What it tells you</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Status</th><td>Who to suspect: 4xx is a client problem, and 5xx is a server problem</td></tr>
+            <tr><th scope="row">Log</th><td>What happened during that request</td></tr>
+            <tr><th scope="row">Stack trace</th><td>Where: the top frame in your own package is usually the first place to look</td></tr>
+          </tbody>
+        </table></div>
+        <p>The frames also name the layers a request passes through. To see request handling in the log, set <code>logging.level.org.springframework.web=debug</code> in development.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The layers a request passes through and the question each answers</caption>
+          <thead><tr><th scope="col">Layer</th><th scope="col">Question</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Controller</th><td>Did the request match and bind?</td></tr>
+            <tr><th scope="row">Service</th><td>Did a rule or a null fail?</td></tr>
+            <tr><th scope="row">Repository</th><td>Did the SQL fail?</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Classify each symptom and the layer that owns it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The 400 with <code>MethodArgumentNotValidException</code> is classified</span><span class="st"></span></li><li data-goal="r2"><span>The 500 with <code>NullPointerException</code> is classified</span><span class="st"></span></li><li data-goal="r3"><span>The 500 with a Hibernate exception is classified</span><span class="st"></span></li><li data-goal="r4"><span>The 405 with no stack trace is classified</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the status first in each row.</span> <span data-pep-hint-step>A 4xx suggests the input or route; a 5xx suggests a server-side failure, and the frame names the layer.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four symptoms, each to be given its class and layer. The symptoms are a 400 with MethodArgumentNotValidException in the log; a 500 with NullPointerException at BookingService.book; a 500 with a Hibernate exception about a missing column at BookingRepository.save; and a 405 with no stack trace. Each class and layer is a 4xx at the controller edge, a 5xx in the service, or a 5xx in the repository. Answer: the 400 is a 4xx at the controller edge, because validation rejected the body before the service ran; the NullPointerException is a 5xx in the service, because the top application frame is in the service; the Hibernate exception is a 5xx in the repository, because the data access call failed; the 405 is a 4xx at the controller edge, because the path exists but the client used a method that is not mapped.">
+          <legend class="vh">Classify each symptom and the layer that owns it.</legend>
+          <p class="ex-cap">400, with <code>MethodArgumentNotValidException</code> in the log</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="edge"><span class="ot">4xx at the controller edge</span></label><label class="opt"><input type="radio" name="r1" value="service"><span class="ot">5xx in the service</span></label><label class="opt"><input type="radio" name="r1" value="repo"><span class="ot">5xx in the repository</span></label></div>
+          <p class="ex-cap">500, with <code>NullPointerException</code> at <code>BookingService.book</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="edge"><span class="ot">4xx at the controller edge</span></label><label class="opt"><input type="radio" name="r2" value="service"><span class="ot">5xx in the service</span></label><label class="opt"><input type="radio" name="r2" value="repo"><span class="ot">5xx in the repository</span></label></div>
+          <p class="ex-cap">500, with a Hibernate exception about a missing column at <code>BookingRepository.save</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="edge"><span class="ot">4xx at the controller edge</span></label><label class="opt"><input type="radio" name="r3" value="service"><span class="ot">5xx in the service</span></label><label class="opt"><input type="radio" name="r3" value="repo"><span class="ot">5xx in the repository</span></label></div>
+          <p class="ex-cap">405, with no stack trace</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="edge"><span class="ot">4xx at the controller edge</span></label><label class="opt"><input type="radio" name="r4" value="service"><span class="ot">5xx in the service</span></label><label class="opt"><input type="radio" name="r4" value="repo"><span class="ot">5xx in the repository</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose a class and layer for each of four symptoms: a 400 with <code>MethodArgumentNotValidException</code>, a 500 with <code>NullPointerException</code> at <code>BookingService.book</code>, a 500 with a Hibernate exception at <code>BookingRepository.save</code>, and a 405 with no stack trace.</p><p><strong>How to compare:</strong> read the status first, then the frame that names the layer.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Decide what to do with a recurring 500</h2>
+      <div data-pep-teaching>
+        <p>A repeating failure leaves the same exception in the log each time. Read three things in each entry:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What to read in a log entry</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it tells you</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Exception class</th><td>What kind of failure it is</td></tr>
+            <tr><th scope="row">Message</th><td>Which value or constraint was involved</td></tr>
+            <tr><th scope="row">First frame in your code</th><td>Where the failure surfaced</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: the log shows a ConstraintViolationException on the bookings.email_unique constraint, the UNIQUE constraint from SQL, at BookingRepository.save, whenever someone books twice with the same email, and clients see intermittent 500s. What is the best next step? Options: a known conflict surfacing as 5xx, so reproduce it in a test and then map it to 409; catch Exception and return 200; remove the unique constraint; restart the service every time. Answer: reproduce it in a test, then map it to 409. The client can act on a 409 and the test proves it; catching everything hides a real failure, removing the constraint removes a rule the data depends on, and a restart does not stop the next duplicate failing the same way.">
+          <legend class="pep-task-lead" id="task-3-lead">A duplicate booking causes intermittent 500s. What is the best next step?</legend>
+          <pre class="ex" aria-label="The repeating log entry"><code>ConstraintViolationException:
+    bookings.email_unique
+  at BookingRepository.save</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="reproduce"><span class="ot">A known conflict surfacing as 5xx: reproduce it in a test, then map it to 409</span></label><label class="opt"><input type="radio" name="choice-3" value="catch"><span class="ot">Catch <code>Exception</code> and return 200</span></label><label class="opt"><input type="radio" name="choice-3" value="remove"><span class="ot">Remove the unique constraint</span></label><label class="opt"><input type="radio" name="choice-3" value="restart"><span class="ot">Restart the service every time it happens, so the stuck connection is released</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> the log shows a <code>ConstraintViolationException</code> on <code>bookings.email_unique</code> at <code>BookingRepository.save</code> whenever someone books twice with the same email. What is the best next step?</p><p><strong>Answer:</strong> reproduce it in a test, then map it to 409, because the client can act on a 409.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Reproduce a bug in a test</h2>
+      <div data-pep-teaching>
+        <p>Once you suspect a cause, write a test that fails the same way before changing code. Then the fix has proof, and the bug cannot quietly come back.</p>
+        <pre class="ex"><code>@Test
+void duplicateEmailReturns409() throws Exception {
+  mvc.perform(post("/users")
+      .contentType(APPLICATION_JSON)
+      .content("{\"email\":\"taken@b.c\"}"))
+    .andExpect(status().isConflict());
+}</code></pre>
+        <p>Run it, see the failure, fix the code, and run it again.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Write a failing test first, or start from the logs?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A failing test makes the bug repeatable and stays as a regression check.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The failure happens only with production data; start with the logs, then write a test once you understand it.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Bug tickets on a team usually close with a regression test that failed before the fix and passes after it.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “walk me through how you would debug a 500 from an endpoint”; Activities 2 to 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Debug in order: status says who to suspect, the log says what happened, and the stack trace says where.</li>
+        <li>A 4xx points to the input or route; a 5xx points to a server-side layer.</li>
+        <li>A known conflict that surfaces as a 5xx is reproduced in a test, then mapped to a status the client can act on.</li>
+        <li>Reproduce a bug with a failing test before you fix it.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: posting a booking for an unknown workshop must return 404, not 500, so write the regression test first.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="exp"><span>The test expects the 404 the ticket asks for</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Replace the <code>___</code> in the last line.</span> <span data-pep-hint-step>The example's last line names its status with a method on <code>status()</code>. Which method names the status in your ticket?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="unknownWorkshopIsNotFound" data-static-alt="Practice editor. Starter, BookingWebTest.java: a @WebMvcTest class for BookingController with an autowired MockMvc and a comment that BODY is the JSON that books workshop 99. The unknownWorkshopIsNotFound test posts BODY to /bookings as JSON, then a TODO above the last line asks for the status the ticket asks for, written as andExpect with a ___ placeholder. Run checks the code against the one checklist item; it does not compile or run it.">
+          <legend class="vh">Write BookingWebTest.java</legend>
+          {{EDITOR:4:BookingWebTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> complete the expectation so that the test demands a 404 for an unknown workshop.</p><p><strong>Starter, BookingWebTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the last line should demand the status the ticket asks for, and the request should still be a POST to <code>/bookings</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read a failure by status, log and stack trace, and wrote the test that reproduces a bug before fixing it.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Status classes, log settings and test syntax from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>4xx</code></th><td>The client's input or route is the likely cause</td><td><code>400, 404, 405</code></td></tr>
+            <tr><th scope="row"><code>5xx</code></th><td>A server-side failure: read the stack trace</td><td><code>500</code></td></tr>
+            <tr><th scope="row">First frame in your package</th><td>Usually the first place to look in a stack trace</td><td><code>at com.acme.TeamService.find</code></td></tr>
+            <tr><th scope="row"><code>logging.level.org.springframework.web=debug</code></th><td>Shows request handling in the log</td><td>In <code>application.properties</code>, for development</td></tr>
+            <tr><th scope="row"><code>409 Conflict</code></th><td>A request that clashes with existing data</td><td>A duplicate email on a unique column</td></tr>
+            <tr><th scope="row"><code>mvc.perform(post("</code><var>/path</var><code>")...)</code></th><td>Sends the request that reproduces the bug</td><td><code>mvc.perform(post("/teams"))</code></td></tr>
+            <tr><th scope="row"><code>.andExpect(status().</code><var>isX</var><code>())</code></th><td>Demands the status your fix must produce</td><td><code>.andExpect(status().isConflict())</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

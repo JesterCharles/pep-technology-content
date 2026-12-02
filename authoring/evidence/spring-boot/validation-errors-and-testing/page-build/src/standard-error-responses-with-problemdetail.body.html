@@ -1,0 +1,233 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Standard error responses with ProblemDetail</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Return RFC 9457 problem details with <code>ProblemDetail</code>, setting <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code> and an extra property</li>
+        <li>Enable Spring MVC's built-in problem details for framework exceptions and predict the body of a validation failure</li>
+        <li>Explain why one standard error shape helps API clients compared with ad hoc error JSON</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a standard error shape is and why you want one</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Build a problem detail</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Switch framework errors to the same shape</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Make each problem recognisable</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a standard error shape is and why you want one</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every service seems to invent its own error JSON: one sends <code>error</code>, another <code>message</code> and a code, a third a list. Each client then needs special parsing for every one of them. RFC 9457 problem details fixes this with one JSON shape that every error follows, and Spring models it as <code>ProblemDetail</code>. Here you build one, switch Spring's own errors to the same shape, and make a problem easy for clients to recognise.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: one service returns {&quot;error&quot;:&quot;nope&quot;}, another {&quot;message&quot;:&quot;bad&quot;,&quot;code&quot;:12} and a third {&quot;errors&quot;:[&quot;x&quot;]}. A client calls all three. What would a shared standard give the client? Options: fewer errors overall; automatic retries on every failure; one known JSON shape with type, title, status and detail; encrypted error messages. Answer: one known JSON shape. A client can parse every error the same way, because RFC 9457 problem details is a format, not a way to prevent failures, retry or encrypt.">
+          <legend class="pep-task-lead" id="guess-q">Three services each return a different error JSON. What would a shared standard give their client?</legend>
+          <pre class="ex" aria-label="Three different error bodies"><code>{"error":"nope"}
+{"message":"bad","code":12}
+{"errors":["x"]}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="fewer"><span class="ot">Fewer errors overall, because the standard format prevents failures</span></label><label class="opt"><input type="radio" name="predict" value="retry"><span class="ot">Automatic retries on every failure</span></label><label class="opt"><input type="radio" name="predict" value="shape"><span class="ot">One known JSON shape, with <code>type</code>, <code>title</code>, <code>status</code> and <code>detail</code></span></label><label class="opt"><input type="radio" name="predict" value="enc"><span class="ot">Encrypted error messages</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Build a problem detail</h2>
+      <div data-pep-teaching>
+        <p>Spring's <code>ProblemDetail</code> models RFC 9457. Its media type is <code>application/problem+json</code>, and extra properties are allowed. The standard members:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The standard problem details members</caption>
+          <thead><tr><th scope="col">Member</th><th scope="col">What it holds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>type</code></th><td>A URI that names the kind of problem, so programs can branch on it</td></tr>
+            <tr><th scope="row"><code>title</code></th><td>A short summary of the kind of problem</td></tr>
+            <tr><th scope="row"><code>status</code></th><td>The HTTP status code</td></tr>
+            <tr><th scope="row"><code>detail</code></th><td>An explanation of this occurrence, for people</td></tr>
+            <tr><th scope="row"><code>instance</code></th><td>A URI that identifies this occurrence</td></tr>
+          </tbody>
+        </table></div>
+        <pre class="ex"><code>ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+    HttpStatus.NOT_FOUND, "Workshop 99 not found");
+pd.setTitle("Workshop not found");
+pd.setType(URI.create("https://example.com/problems/workshop-not-found"));
+pd.setProperty("workshopId", 99);</code></pre>
+        <p>Returning a <code>ProblemDetail</code> from a handler sets the status and body.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: answer a full workshop with a standard 409 problem detail.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="status"><span>The problem is a 409 with a detail message</span><span class="st"></span></li><li data-goal="title"><span>Its title is <code>Workshop full</code></span><span class="st"></span></li><li data-goal="prop"><span>It has an extra <code>workshopId</code> property</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the factory shown in the reading, with the status for a conflict.</span> <span data-pep-hint-step>After creating the problem, add two more lines: one sets the title, and the other adds the extra property.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="forStatusAndDetail setTitle setProperty" data-static-alt="Practice editor. Starter, ApiErrors.java: an @ExceptionHandler(WorkshopFull.class) method full(WorkshopFull e) that returns a ProblemDetail. A TODO above the line var pd = ___ is to replace ___ with a 409 problem with a detail; a TODO to set the title Workshop full; and a TODO to add the workshopId property, above return pd. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write ApiErrors.java</legend>
+          {{EDITOR:2:ApiErrors}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace the <code>___</code> placeholder with a 409 problem detail that has a detail message, set the title <code>Workshop full</code> and add a <code>workshopId</code> property, as the TODOs describe.</p><p><strong>Starter, ApiErrors.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the example in the reading.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Switch framework errors to the same shape</h2>
+      <div data-pep-teaching>
+        <p>Framework exceptions such as validation failures or a wrong method can use the same format. Set the Boot property:</p>
+        <pre class="ex"><code>spring.mvc.problemdetails.enabled=true</code></pre>
+        <p>A validation failure then answers <code>400</code>, and the body uses the problem detail members; there is no <code>type</code> member, so the type is <code>about:blank</code>, and the default body names no fields.</p>
+        <p>To add field errors, extend <code>ResponseEntityExceptionHandler</code> in your advice and override its handler.</p>
+        <p>The practice terminal takes these commands. Run them in order, and before the second POST predict the status, the <code>Content-Type</code> and the members of the body.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The commands for the comparison and what each does</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>java -jar app.jar</code></th><td>Starts the app with Boot's default error body</td></tr>
+            <tr><th scope="row"><code>java -jar app.jar --spring.mvc.problemdetails.enabled=true</code></th><td>Starts the app with problem details on for framework errors</td></tr>
+            <tr><th scope="row"><code>curl -i -X POST localhost:8080/workshops -H "Content-Type: application/json" -d '{}'</code></th><td>Sends an empty JSON object, which fails validation, and prints the status line and headers before the body</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Problem details, or a custom error shape?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> APIs with several clients or services, because the shape is a published standard.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> An established API already documents its own error format; keep it, because changing it breaks clients.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Client developers write their error handling against your error shape, so a change to it needs a versioned announcement.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what should an API error response contain?”; Activity 2 practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Compare Boot's default error body with the problem detail body for the same invalid request.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="off"><span>The invalid POST was sent with problem details off</span><span class="st"></span></li><li data-goal="on"><span>The same POST was sent with problem details on</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the command box under the log.</span> <span data-pep-hint-step>After each POST, compare the <code>Content-Type</code> header and the member names in the body; the status is the same both times.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="terminal" data-steps="2" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice terminal for a workshops app, with canned responses. java -jar app.jar starts it with the default error body. java -jar app.jar --spring.mvc.problemdetails.enabled=true starts it with problem details on. curl -i -X POST localhost:8080/workshops -H &quot;Content-Type: application/json&quot; -d '{}' prints 400 with application/json and the default Boot error body (timestamp, status, error, path) when the setting is off, and 400 with application/problem+json and the members title, status, detail and instance when it is on.">
+          <legend class="vh">Problem details practice terminal</legend>
+          <div class="term">
+            <p class="term-top"><span>Terminal (simulated)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history</span></p>
+            <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+            <div class="cmdline" data-term="3">
+              <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+              <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+              <button type="button" class="ghost runbtn">Run</button>
+            </div>
+          </div>
+          <p class="simnote">Answers <code>java -jar app.jar</code> and <code>curl</code> requests to <code>localhost:8080/workshops</code> with canned responses; nothing else runs.</p>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice terminal, reading version.</strong> JavaScript is off, so nothing runs here.</p><p><strong>Task:</strong> start the app with problem details off and send an invalid POST to <code>/workshops</code>, then start it with <code>--spring.mvc.problemdetails.enabled=true</code> and send the same POST again.</p><p><strong>How to compare:</strong> with the setting off, the POST prints 400 with <code>application/json</code> and the default Boot error body (<code>timestamp</code>, <code>status</code>, <code>error</code>, <code>path</code>); with it on, 400 with <code>application/problem+json</code> and the members <code>title</code>, <code>status</code>, <code>detail</code> and <code>instance</code>.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Make each problem recognisable</h2>
+      <div data-pep-teaching>
+        <p>A mobile app must show a special message when a booking fails because a workshop is full, and a generic message otherwise. The question is what it can safely branch on:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What a client can branch on</caption>
+          <thead><tr><th scope="col">Signal</th><th scope="col">Safe to branch on?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The words inside <code>detail</code></th><td>No: that text is for people and can be reworded or translated</td></tr>
+            <tr><th scope="row">The length of the response body</th><td>No: length has no meaning</td></tr>
+            <tr><th scope="row">The order of the JSON fields</th><td>No: field order has no contract</td></tr>
+            <tr><th scope="row">A stable <code>type</code> URI</th><td>Yes: it names the kind of problem and does not change with the wording</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>ProblemDetail</code> models RFC 9457 with <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code> and <code>instance</code>.</li>
+        <li><code>spring.mvc.problemdetails.enabled=true</code> covers framework exceptions.</li>
+        <li>One standard shape lets clients parse every error the same way, and a stable <code>type</code> is what they branch on.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Give each problem its own <code>type</code>, so a mobile app can tell a full workshop from a cancelled session.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="full"><span>The full-workshop problem has a <code>type</code> URI</span><span class="st"></span></li><li data-goal="gone"><span>The cancelled-session problem has a different <code>type</code> URI</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one problem that still has no type.</span> <span data-pep-hint-step>The type is a URI that names the kind of problem; look at how the reading builds one, and make the two different.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="cancelled" data-static-alt="Practice editor. Starter, ApiErrors.java: two handlers that return a ProblemDetail, full(WorkshopFull e) with status 409 and cancelled(SessionCancelled e) with status 410, each with a detail from the exception's message. A TODO above each return pd line is to give that problem a type URI, and the cancelled one must have its own. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Finish ApiErrors.java</legend>
+          {{EDITOR:4:ApiErrors}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> give the full-workshop problem and the cancelled-session problem each a <code>type</code> URI, with the two URIs different, as the TODOs describe.</p><p><strong>Starter, ApiErrors.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against how the reading builds a type.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You built a problem detail, switched framework errors to the same shape and made each problem recognisable to a client.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">ProblemDetail calls, media type and property from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ProblemDetail.forStatusAndDetail(<var>status</var>, <var>detail</var>)</code></th><td>Creates a problem with that status and a detail message</td><td><code>ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Name is missing")</code></td></tr>
+            <tr><th scope="row"><code>pd.setProperty(<var>name</var>, <var>value</var>)</code></th><td>Adds an extra member to the problem</td><td><code>pd.setProperty("orderId", 7)</code></td></tr>
+            <tr><th scope="row"><code>application/problem+json</code></th><td>The media type of a problem detail response</td><td>A <code>Content-Type</code> header</td></tr>
+            <tr><th scope="row"><code>spring.mvc.problemdetails.enabled=true</code></th><td>Gives Spring MVC's own exceptions the problem detail shape</td><td>In <code>application.properties</code></td></tr>
+            <tr><th scope="row"><code>curl -i</code></th><td>Prints the status line and headers before the body</td><td><code>curl -i localhost:8080/orders</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
