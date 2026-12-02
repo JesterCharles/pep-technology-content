@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of the context-first re-authoring, reviewed commit 2fa2d353",
+  "reviewedPath": "java-foundations/java-basics/primitive-types-and-variables/artifact.html",
+  "reviewedSha256": "003e0a6096a24f691be4acdc186f62d4c9bce0ff71208680459da5ae4fc648bf",
+  "artifactHashes": {
+    "artifact.html": "003e0a6096a24f691be4acdc186f62d4c9bce0ff71208680459da5ae4fc648bf",
+    "artifact.gift": "44f268adfef81e0569da6a69c1644387e4588c283fb4690092a86b24579f18c8",
+    "video-artifact.md": "1a528b561fef7d3484fedd3f645676bebfbf5a9e68bd13931e3bd39a4da5629b"
+  },
+  "findings": [
+    {
+      "id": "JBS-PTV-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/java-basics/primitive-types-and-variables/artifact.html",
+        "selector": "#activity-1 #fb-1 (guess feedback, option 'Nothing: it does not compile')"
+      },
+      "claim": "'Every statement is true' (product-owner list). The explanation says 'The compiler checks types, not values: big + 1 is an int plus an int, which is allowed.' The compiler does check values: activity 2 of this same page teaches that int stars = 9000000000; stops with integer number too large, which is a value check (JLS 3.10.1), and Integer.MAX_VALUE + 1 is even a constant expression javac evaluates. The real reason is that int arithmetic overflow is not an error (JLS 15.18.2). The learner meets two contradicting rules on one page. High rather than low (unlike JBS-INS-02 and JBS-OPS-01) because it states a general rule about the compiler that the page's own teaching contradicts, not an imprecise label beside a correct example. Evidence: https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.4, JLS SE 25 3.10.1 (int literal range is a compile-time check), 3.10.4 (a character literal holds one character; anything else is a compile-time error), 3.10.6 (text blocks, incidental white space), retrieved 2026-12-02T09:19:51Z; https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.2, JLS SE 25 15.18.2: if an integer addition overflows, the result is the low-order bits of the mathematical sum; no run-time exception, retrieved 2026-12-02T09:08:02Z; file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r1/scratch-sme/, Local differential run, not an official source: javac accepts System.out.println(big + 1) and prints -2147483648; javac rejects int stars = 9000000000; with 'integer number too large' (JDK 25.0.5), retrieved 2026-12-02T09:20:00Z",
+      "evidence": [],
+      "recommendation": "Replace with a true sentence of about the same length: 'javac does not treat overflow as an error: big + 1 is an int plus an int, which is allowed.'",
+      "reviewedSha256": "003e0a6096a24f691be4acdc186f62d4c9bce0ff71208680459da5ae4fc648bf"
+    },
+    {
+      "id": "JBS-PTV-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/java-basics/primitive-types-and-variables/artifact.html",
+        "selector": "#activity-3 #run-3 check and #activity-4 #run-4 check"
+      },
+      "claim": "Known checker limit (§5 rule 4). The Stats and Tickets checks have no behaviour probe, so typing the target values completes them: double avg = 87.5;, double avg = 175 / 2.0;, int wholeKm = 19;, long yearly = 7300000000L; and double share = 0.75; all tick every item and complete. The cast, integer-division and overflow fixes the activity teaches can be skipped entirely. The topic's core misconceptions themselves (cast after the division, long cast after the int multiply, declaring sold twice, int division for share) are caught. Evidence: https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.1, JLS SE 25 4.2.1: int ranges from -2147483648 to 2147483647; long, char ranges, retrieved 2026-12-02T09:26:34Z; https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3, JLS SE 25 5.1.3 narrowing primitive conversions (double to int needs a cast), retrieved 2026-12-02T09:26:34Z; file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r1/scratch-sme/, Local differential run, not an official source: ptv2.out.json and hard-ptv.out.json: five hard-coded variants complete with credit 1, retrieved 2026-12-02T09:20:00Z",
+      "evidence": [],
+      "recommendation": "Rerun the learner's program with other starting values for the named variables, as the other topics do: for example total 9 and count 2 (expect 4.5), km 7.6 (expect 7), sold 50 (expect 0.25 full). yearly has no named input, so leave it as is.",
+      "reviewedSha256": "003e0a6096a24f691be4acdc186f62d4c9bce0ff71208680459da5ae4fc648bf"
+    },
+    {
+      "id": "JBS-PTV-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/java-basics/primitive-types-and-variables/artifact.html",
+        "selector": "#activity-4 #fb-4"
+      },
+      "claim": "E1 false reason on an uncommon wrong variant: double sold = 120; sold = 150; double share = sold / 200; prints '150.0 sold, 0.75 full' (as on the JDK), but the feedback says 'Declare sold with its starting value, 120, first.', which the learner already did. Evidence: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html#toString(double), Double.toString: a whole double value prints with .0, so 150.0, retrieved 2026-12-02T09:19:52Z; file:///C:/Users/Charles/pcw/notes/new-flow-sweep/java-foundations/java-basics/review/r1/scratch-sme/, Local differential run, not an official source: JDK 25.0.5 prints 150.0 sold, 0.75 full, retrieved 2026-12-02T09:20:00Z",
+      "evidence": [],
+      "recommendation": "When sold prints with .0, say so: 'sold prints 150.0: a count of tickets is a whole number, so declare it as int.'",
+      "reviewedSha256": "003e0a6096a24f691be4acdc186f62d4c9bce0ff71208680459da5ae4fc648bf"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/java-basics/primitive-types-and-variables/critic-sme.json",
+    "items": []
+  }
+}
