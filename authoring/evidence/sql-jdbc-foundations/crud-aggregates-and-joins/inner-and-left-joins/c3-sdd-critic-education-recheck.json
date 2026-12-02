@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), SDD review round c1",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/artifact.html",
+  "reviewedSha256": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d",
+  "artifactHashes": {
+    "artifact.html": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d",
+    "artifact.gift": "7a7d577ec097882b6576955ee13fdc0edb1b688c9c7d35013ae6c68d9a305594",
+    "video-artifact.md": "0d00510c0454017e5ef8532f9a025a31028d740c49d39f89d69d6bf6991f521b"
+  },
+  "findings": [
+    {
+      "id": "CRE3-1",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/artifact.html",
+        "selector": "#activity-3 (instructor-courses.sql, TOPIC.sql[3].check)"
+      },
+      "claim": "The check accepts only the course title in the `course` column, but nothing on the page says title. The task reads \"list every instructor with each course they teach\", the goal says \"Mara with a NULL course, in columns named instructor and course\", TODO 2 sorts by \"the course's id\", and the activity just before (A2) used course_id as the course. Probe (scratch-education/v/joins.cjs): a LEFT JOIN from instructors to courses that selects the instructor name as instructor and c.course_id as course, sorted by i.instructor_id then c.course_id, gives MISS done={} with the note \"Expect 5 rows: Mara once with a NULL course, Tomas once, Priya twice and Ken once.\" The learner's output is exactly that, so the note gives no way forward; the same statement with c.title passes. The core skill (LEFT JOIN keeping Mara) is right, and two checked misses then settle the activity with no credit.",
+      "evidence": [],
+      "recommendation": "Either say \"course title\" in the task, the rows goal, TODO 1 and the static alt, or accept course_id as `course` as well. Also give the result-mismatch fallback a note that names what the course column should hold.",
+      "reviewedSha256": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d"
+    },
+    {
+      "id": "CRE3-8",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/artifact.html",
+        "selector": "#activity-3 .pep-region--reading; also seeding-sample-data #activity-4"
+      },
+      "claim": "Two teach steps run past the contract's 120-word budget (html-artifact-contract.md: \"at most 120 words per teach step\"). The count is prose only, leaving out pre, tables, figures and On the job: inner-and-left-joins A3 has about 130 words (the left-join definition, the worked result and the \"find the phrase in the request\" paragraph), and seeding-sample-data A4 about 136 (CSV, \\copy, the HEADER note, the teammate setup and the column lists). Every other step is at 120 or fewer, including joins A2 at about 104.",
+      "evidence": [],
+      "recommendation": "Trim each to 120 words. For example, move the column lists in seeding A4 into a caption on the instructors table, and shorten joins A3's last paragraph to its two quoted request phrases.",
+      "reviewedSha256": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-JOIN-01",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/artifact.html",
+        "reviewedSha256": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d",
+        "note": "The defect is absent. I probed the A3 task-literal ORDER BY instructor_id, course_id, with aliases i and c, through SQLCHK.explain (scratch-education/e7x.cjs). The explain now says \"for example i.instructor_id or c.instructor_id, whichever table you mean\", so the suggested alias comes from the statement's own FROM and JOIN. The A3 task and TODO also say \"the instructor's id, then the course's id\"."
+      },
+      {
+        "findingId": "C2E-JOIN-02",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/inner-and-left-joins/artifact.html",
+        "reviewedSha256": "39538f0100187fc77e8cb3be0aa0e137a8c18657a4a29980f27879d2393d734d",
+        "note": "Resolved for the step it named. A2's concept prose, leaving out pre, tables and On the job, is now about 104 words, and the review link and JDBC aside are gone. A separate overrun on A3 (about 130 words) is filed as CRE3-8 (low)."
+      }
+    ]
+  }
+}

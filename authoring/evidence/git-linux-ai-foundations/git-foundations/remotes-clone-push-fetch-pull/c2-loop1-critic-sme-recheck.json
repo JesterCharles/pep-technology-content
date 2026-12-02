@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of remotes-clone-push-fetch-pull",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+  "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+  "artifactHashes": {
+    "artifact.html": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+    "artifact.gift": "c087a8cdab6d74d94c0de39a17d4afbe31f06e2d72309c9508a1978dcd2b2f54",
+    "video-artifact.md": "556b6312c6d16fb9b97f07f0e017826d4624236863f1c942ff7e2683252753cf"
+  },
+  "findings": [
+    {
+      "id": "C2S-RM-08",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-3 check() step 3, the ev.range reply \"That lists the commit origin/main has and your main lacks: Sam's.\""
+      },
+      "claim": "Untrue feedback on a loop-1 change (E1/E3, ★ E7): every git log range after the fetch gets \"That lists the commit origin/main has and your main lacks: Sam's.\" and ticks compare, whatever the range says. git log --oneline origin/main..main (the sides swapped, an easy slip) prints nothing, in the simulator and in Git 2.56, because main has no commit that origin/main lacks, yet the panel claims it listed Sam's commit. The learner is told an empty listing showed Sam's fix. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-log",
+          "section": "DESCRIPTION: \"<commit1>..<commit2>\" is short-hand for \"^<commit1> <commit2>\"; git log origin..HEAD lists commits reachable from HEAD but not from origin (page sha256 b6cf2eebb3a6a3d42bdcdbb97e51fb65df23eee431f23e009772e10497f52320)",
+          "retrievedAt": "2026-12-02T10:12:47Z"
+        }
+      ],
+      "recommendation": "In check() step 3, give the Sam's-commit reply and tick compare only when the range actually lists Sam's commit (the left side resolves to main or HEAD and the right side to origin/main, or simply: the printed commits include 7991e8c). For an empty or other range reply, for example: \"That lists the commits your main has and origin/main lacks: none. Put origin/main on the right, git log --oneline main..origin/main, to see what Sam pushed.\" Add origin/main..main to the E7 file.",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    },
+    {
+      "id": "C2S-RM-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 .term, ls -a ~ / ls -A ~ (page home-folder listing)"
+      },
+      "claim": "Simulator fidelity (contract §5): ls -a ~ prints \".  ..  projects  .ssh\" and ls -A ~ \"projects  .ssh\". GNU ls in WSL Ubuntu (default C.UTF-8 locale) prints \".  ..  .ssh  projects\" and \".ssh  projects\", which is also what the reconciled fix specified and what the kit's own repository ls now does (\"byte order, as GNU ls under C.UTF-8\"). The page's order matches only a locale such as en_US.UTF-8 that ignores the leading dot. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/Sorting-the-output.html",
+          "section": "Not retrieved: the fetch attempt timed out (www.gnu.org unreachable at about 2026-12-02T10:14:40Z). The order was taken from GNU ls in WSL Ubuntu under its default C.UTF-8 locale (ls -a printed . .. .ssh projects)",
+          "retrievedAt": null
+        }
+      ],
+      "recommendation": "Sort the home-folder listing the way the kit ls now does (plain byte order), so ls -a ~ prints \".  ..  .ssh  projects\" and ls -A ~ prints \".ssh  projects\".",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    },
+    {
+      "id": "C2S-RM-10",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-5 .term and [data-pep-feedback] after git commit -am <unquoted words>"
+      },
+      "claim": "Contract §5 and E1 (kit-level, from the loop-1 kit change that adds pathspec errors to git commit): in activity 5 (the guide commit in docs), an unquoted message with -a, git commit -am Add test step, prints \"error: pathspec '...' did not match any file(s) known to git\" for each extra word. Real Git 2.56 refuses differently: \"fatal: paths '<word> ...' with -a does not make sense\" (exit 128). The feedback then says to run git commit -m \"Add test step\", which drops -a; nothing is staged, so the learner who follows it gets \"no changes added to commit\" and the generic \"Git refused that command\" reply (reproduced in the page). The reason (only the first word became the message) is right; the printed error and the next step are not. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "SYNOPSIS [--] [<pathspec>...]; OPTIONS -a/--all (page sha256 23b079af0ee6e09fff6785207ff87b831884e60c8722bccfd9938d2743d1d6f5)",
+          "retrievedAt": "2026-12-02T10:14:26Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js G.commit, when -a (or -am) is combined with extra words, print Git's \"fatal: paths '<first> ...' with -a does not make sense\" and fail; in both cases build the suggested command from the flags the learner used, so -am gives git commit -am \"<whole message>\".",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    },
+    {
+      "id": "C2S-RM-11",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 [data-pep-feedback] after ls -l / ls -la"
+      },
+      "claim": "F5 and E1 (kit-level, same class as C2S-ST-03): ls -l and ls -la print \"ls: only -a and -A are available in this practice terminal.\" while the feedback panel says \"Command run.\", because the kit ls does not mark the event failed or unsupported, so the loop-1 fallback never fires. Both are valid GNU ls commands (GitHub Docs suggest ls -al ~/.ssh to look for keys).",
+      "evidence": [],
+      "recommendation": "In the kit ls, set ev.failed=true and ev.kind='unsupported' when it prints the \"only -a and -A\" line, so the shared fallback (\"That form is not available in this practice terminal ...\") replaces \"Command run.\".",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    },
+    {
+      "id": "C2S-RM-12",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-2 .term, git remote get-url with no name (kit G.remote)"
+      },
+      "claim": "Simulator fidelity (contract §5): git remote get-url with no remote name prints \"error: No such remote ''\". Git 2.56 prints the usage block (\"usage: git remote get-url [--push] [--all] <name>\" and its options) and exits 129; it never prints an empty remote name. The page reply (\"Your clone has one remote, named origin.\") is a fair next step. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-remote",
+          "section": "COMMANDS get-url: retrieves the URLs for a remote; synopsis git remote get-url [--push] [--all] <name> (page sha256 69c277fec0e587112fd8394e4729fb8561cb7029e669595fb4d7caea5edf3e08)",
+          "retrievedAt": "2026-12-02T10:14:27Z"
+        }
+      ],
+      "recommendation": "In kit G.remote, when get-url has no name, print \"usage: git remote get-url [--push] [--all] <name>\" (the option lines may be left out with a note) instead of the empty-name error.",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    },
+    {
+      "id": "C2S-RM-13",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "selector": "#activity-3, #activity-4 .term, git log without --oneline (kit G.log and G.show)"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): the long git log format prints \"Author: Ana Silva <ana@example.com>\" for every commit, including Sam's \"Round cart total to cents\" and Lee's commit, which the page says teammates pushed. Real Git shows each commit's own author. The loop-1 range support makes this more reachable (git log main..origin/main shows only Sam's commit, credited to Ana). Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-log",
+          "section": "DESCRIPTION: \"<commit1>..<commit2>\" is short-hand for \"^<commit1> <commit2>\"; git log origin..HEAD lists commits reachable from HEAD but not from origin (page sha256 b6cf2eebb3a6a3d42bdcdbb97e51fb65df23eee431f23e009772e10497f52320)",
+          "retrievedAt": "2026-12-02T10:12:47Z"
+        }
+      ],
+      "recommendation": "Let a simulated commit carry an author (default Ana) and set it for teammates' commits in the page scenario (Sam, Lee), or print the long format only with a generic teammate name for commits created on the simulated GitHub side.",
+      "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-RM-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "After the clone, git remote get-url origin prints git@github.com:ana-team/shop.git (as Git 2.56 does) and ticks the origin item (\"origin points at the GitHub address you cloned from. All done.\"). git remote show origin is honestly unsupported with \"Use git remote -v or git remote get-url origin to see the address.\"; get-url upstream prints Git's \"error: No such remote 'upstream'\"; bare git remote prints \"origin\" and the -v nudge is now true. Before the clone, get-url and -v print Git's \"fatal: not a git repository\" with the clone-first reply. Remaining nit: bare git remote get-url (C2S-RM-12)."
+      },
+      {
+        "findingId": "C2S-RM-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "After git fetch, git log --oneline main..origin/main, git log main..origin/main, ..origin/main and HEAD..origin/main list exactly Sam's 7991e8c, as Git does; main...origin/main is honestly unsupported with a pointer to --all; a typo (main..origin/mian) gives Git's ambiguous-argument fatal. Before the fetch the range is empty and the reply says origin/main has not moved (true). The range now ticks compare, but the reply it shares is false for a reversed range: new high C2S-RM-08."
+      },
+      {
+        "findingId": "C2S-RM-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "git clone ... myshop: \"Cloned: the new folder myshop holds the whole history ... so move in with cd myshop.\" cd shop then fails with bash's \"No such file or directory\", cd myshop + git remote -v ticks origin."
+      },
+      {
+        "findingId": "C2S-RM-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "ls -a ~ now lists .ssh (\".  ..  projects  .ssh\"), ls -A ~ gives \"projects  .ssh\", plain ls ~ hides it. The order differs from the reconciled fix and from GNU ls in WSL Ubuntu (C.UTF-8), which print .ssh before projects: logged as new low C2S-RM-09."
+      },
+      {
+        "findingId": "C2S-RM-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "git diff main origin/main and git diff origin/main: honest \"git diff with a commit is not available\" plus \"Compare with git status or git log --oneline --all.\"; git pull --no-ff: honest line plus \"Use git pull --no-rebase, as in the example.\" No \"Command run.\" after a refused or unsupported git command in any run."
+      },
+      {
+        "findingId": "C2S-RM-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "Sources and sources.json now cite GitHub Docs: Working with SSH key passphrases; the live page (re-fetched 2026-12-02T10:14:57Z) still says that someone with access to your computer can reach every system that uses that key. The private-key clause is gone from the not-confirmed sentence in the page and topic.json."
+      },
+      {
+        "findingId": "C2S-RM-07",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/remotes-clone-push-fetch-pull/artifact.html",
+        "reviewedSha256": "740b4fd49848c0a899714fc34066cb4027fd20e212707ea060875862fe02378c",
+        "note": "Rejected with evidence; blank status lines render at 20 px in the r2 kit CSS (measured on the stash page, same kit rule)."
+      }
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of ai-rules-of-use",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+  "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62",
+  "artifactHashes": {
+    "artifact.html": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62",
+    "artifact.gift": "8cd1a7fdc6671d1c19c32274c042273ad8374363a324c584f0972e1e774a56bd",
+    "video-artifact.md": "f7ae39a8ed93535234fb1736dc41d5e4fb0cd01d0fa82629adc65effb9115e63"
+  },
+  "findings": [
+    {
+      "id": "C2S-RU-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "#activity-1 context paragraph; #activity-3 On the job card, Use it when row"
+      },
+      "claim": "The permission condition that resolved AI-SME-002 holds in the Share lane, but two places a learner acts on undercut it. First, the On the job card answers \"Can I paste this into the assistant?\" with \"Use it when: It is approved material, or you have replaced every secret and personal value with a placeholder.\" Because of the \"or\", redaction alone is enough. Proprietary or confidential material that the program or employer has not allowed becomes pasteable once tokens and emails are replaced. Second, the context paragraph says \"The trouble is rarely the code itself; it is a password or a person's details\". That downplays code and confidential business data, which OWASP LLM02 lists as sensitive in their own right. A learner who follows the card could paste an employer's non-approved code into a tool after removing only the secrets.",
+      "evidence": [
+        {
+          "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+          "section": "Sensitive information includes 'confidential business data, security credentials, and legal documents' and proprietary source code; mitigations: 'Provide guidance on avoiding the input of sensitive information'; 'Maintain clear policies about data retention, usage, and deletion.' Nothing on deleted chats, data leaving the machine, or owning suggested code.",
+          "retrievedAt": "2026-12-02T10:02:30Z"
+        }
+      ],
+      "recommendation": "Make permission a condition of both routes: \"Use it when: your program or employer allows this material for this approved tool, and every secret and personal value is a placeholder.\" Reword the context line to \"Often the trouble is a password or a person's details riding along inside a log or a settings file, and some code and business details are confidential in themselves.\" Put \"confidential\" back into the Share sort reason, which now says only \"nothing secret or personal\".",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "#activity-4 TOPIC.scan n===4 g.keep and check1 n===4"
+      },
+      "claim": "E7 and E5: g.keep requires a literal \"?\" in the text. A safe rewrite keeps the error and the file and line, and turns the question into a request (\"Please explain why this happens and how to fix it.\"). It fails with \"the error, its file and line, or the question is missing\". The error, import.py and line 57 are all present, so the reason is false; the checklist item \"The error and the question are still there\" stays To do, and an attempt is used. Writing the ask as an imperative is a common, correct way to prompt an assistant. The combined message also does not say which of the three parts is missing.",
+      "evidence": [],
+      "recommendation": "Accept a question or a request for the ask, for example /\\?|\\b(why|how|explain|help|fix|tell me|what)\\b/i. Report each part on its own line: \"the error text is missing\", \"import.py line 57 is missing\", \"the question is missing\". Add the imperative rewrite to the E7 pass cases.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "#activity-2 SORT[2].why (.env); #activity-4 reading and reveal(4)"
+      },
+      "claim": "The page gives two incompatible rules for the same material. Activity 2 puts \"The team's .env file with the database password\" in Never share, because \"A .env file exists to hold secrets, so it is secret as a whole.\" Activity 4 then teaches pasting .env lines with their values replaced (\"For settings, keep the variable name and replace only its value, as in API_KEY=<API_KEY>\"). Its checker also accepts a draft that still carries DB_HOST=db.internal.test, an internal hostname that the page's own Share definition (\"nothing ... confidential\") would exclude. A learner cannot tell whether .env content is Never share or Redact first.",
+      "evidence": [
+        {
+          "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+          "section": "Sensitive information includes 'confidential business data, security credentials, and legal documents' and proprietary source code; mitigations: 'Provide guidance on avoiding the input of sensitive information'; 'Maintain clear policies about data retention, usage, and deletion.' Nothing on deleted chats, data leaving the machine, or owning suggested code.",
+          "retrievedAt": "2026-12-02T10:02:30Z"
+        }
+      ],
+      "recommendation": "Make activity 2's reason \"A .env file holds secrets, so never paste the file; if a setting's name matters, type the name with a placeholder value instead.\" In activity 4, replace every value in the reveal (DB_HOST=<DB_HOST>, DB_PASSWORD=<DB_PASSWORD>), or say in the reading that only the names are kept.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-04",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "#activity-1 context; #activity-2 reading; #activity-4 reading; recap; #pep-quickref Sources"
+      },
+      "claim": "Sources honesty: several claims are neither supported by the two cited sources nor listed under \"Not tied to one source\":\n(1) \"everything you paste into it leaves your machine and your control\". This is absolute and untrue for assistants that run locally.\n(2) \"deleting the chat afterwards does not take it back\". It also appears in GIFT o2 feedback.\n(3) \"Tools and plans handle data differently\".\n(4) \"if you use the code an assistant suggests, you answer for it as if you wrote it\".\nOWASP LLM02 covers avoiding sensitive input and retention policies in general, and the GitHub SSH page covers key files only. The Sources line says the page was \"Partly checked\", but its not-confirmed list names only the lanes and the placeholder style.",
+      "evidence": [
+        {
+          "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+          "section": "Sensitive information includes 'confidential business data, security credentials, and legal documents' and proprietary source code; mitigations: 'Provide guidance on avoiding the input of sensitive information'; 'Maintain clear policies about data retention, usage, and deletion.' Nothing on deleted chats, data leaving the machine, or owning suggested code.",
+          "retrievedAt": "2026-12-02T10:02:30Z"
+        },
+        {
+          "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent",
+          "section": "Private key file on your local machine (id_ed25519) vs the public key added to GitHub; no statement on data retention, deletion or AI tools",
+          "retrievedAt": "2026-12-02T10:02:40Z"
+        }
+      ],
+      "recommendation": "Soften (1) to \"with most assistants, what you paste is sent to the provider and leaves your control\". For (2) and (3), cite a vendor data-retention page or add them to the Not tied to one source sentence. For (4), cite GitHub Copilot best practices (\"always validate the code it suggests\") or list it as program policy.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "#activity-3 TOPIC.scan n===3 g.email"
+      },
+      "claim": "Known checker limit: replacing the email with a dummy address on the same domain (\"someone@example.test\") is reported as \"the email address, or part of it, is still there\", because the check matches \"@example.test\". A dummy address on another domain (user@example.com) passes. This form is uncommon, since the page teaches the placeholder style.",
+      "evidence": [],
+      "recommendation": "Match only the real address (/sam\\.okafor|okafor/i), or leave it as a recorded limit.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "career"
+      },
+      "claim": "topic.json has no career object, so the On the job At work and In interviews rows are not mirrored in metadata as A1 describes. The object is optional in workflow.md and is also absent on main. The rows themselves are technically sound. This is noted for the education critic and the reconciler.",
+      "evidence": [],
+      "recommendation": "Add career.atWork and career.interviewProbe, copied from the On the job card.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    },
+    {
+      "id": "C2S-RU-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-rules-of-use/artifact.html",
+        "selector": "Runtime line"
+      },
+      "claim": "The video companion says the 2:14 video is \"within the 8-minute topic budget\", but topic.json now sets the budget to 9. The figure is stale; the teaching is not affected.",
+      "evidence": [],
+      "recommendation": "Change it to \"within the 9-minute topic budget\" at the next video refresh.",
+      "reviewedSha256": "e32c4e8dcebcba9b932ee27c21deb981041fa4c8a6ccbcdac9c87c364c3bff62"
+    }
+  ],
+  "checklist": {
+    "A1": "pass (SME truth check) for the On the job rows; topic.json career is absent (C2S-RU-06)",
+    "A2": "n/a: outside the SME role (education critic applies it)",
+    "A3": "n/a: outside the SME role (education critic applies it)",
+    "A4": "n/a: outside the SME role (education critic applies it)",
+    "A5": "n/a: outside the SME role (education critic applies it)",
+    "A6": "n/a: outside the SME role (education critic applies it)",
+    "B1": "n/a: outside the SME role (education critic applies it)",
+    "B2": "n/a: outside the SME role (education critic applies it)",
+    "B3": "n/a: outside the SME role (education critic applies it)",
+    "B4": "n/a: outside the SME role (education critic applies it)",
+    "B5": "n/a: outside the SME role (education critic applies it)",
+    "C1": "n/a: outside the SME role (education critic applies it)",
+    "C2": "n/a: outside the SME role (education critic applies it)",
+    "C3": "n/a: outside the SME role (education critic applies it)",
+    "C4": "n/a: outside the SME role (education critic applies it)",
+    "C5": "n/a: outside the SME role (education critic applies it)",
+    "C6": "n/a: outside the SME role (education critic applies it)",
+    "D1": "n/a: outside the SME role (education critic applies it)",
+    "D2": "n/a: outside the SME role (education critic applies it)",
+    "D3": "n/a: outside the SME role (education critic applies it)",
+    "D4": "n/a: no simulated tool; the sort and the plain-text editors stand in for no real program",
+    "D5": "n/a: outside the SME role (education critic applies it)",
+    "D6": "n/a: outside the SME role (education critic applies it)",
+    "D7": "n/a: outside the SME role (education critic applies it)",
+    "D8": "n/a: outside the SME role (education critic applies it)",
+    "D9": "n/a: outside the SME role (education critic applies it)",
+    "D10": "n/a: outside the SME role (education critic applies it)",
+    "D11": "n/a: outside the SME role (education critic applies it)",
+    "D12": "n/a: outside the SME role (education critic applies it)",
+    "D13": "n/a: outside the SME role (education critic applies it)",
+    "E1": "pass: every editor and sort message names what to change next (\"Look again at the outlined item ...\", \"the token ... is still there\")",
+    "E2": "pending captain decision: not recorded as a failure",
+    "E3": "pass: partial masks get \"the token, or part of it, is still there\" and \"the database password, or part of it, is still there\"",
+    "E4": "pending captain decision: not recorded as a failure",
+    "E5": "fail (C2S-RU-02): activity 4 puts the error, the file and line, and the question into one message, so the learner cannot tell which to restore",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-RU-02): a common imperative rewrite of the question is rejected with a false reason; other variants pass and the core misconceptions fail",
+    "E8": "n/a: outside the SME role (education critic applies it)",
+    "F1": "n/a: outside the SME role (education critic applies it)",
+    "F2": "n/a: outside the SME role (education critic applies it)",
+    "F3": "n/a: outside the SME role (education critic applies it)",
+    "F4": "n/a: outside the SME role (education critic applies it)",
+    "F5": "pass: no simulator disclaimer; the editors are labelled \"(edit it here)\" and nothing claims a real tool ran",
+    "F6": "n/a: outside the SME role (education critic applies it)",
+    "F7": "n/a: outside the SME role (education critic applies it)",
+    "G1": "n/a: outside the SME role (education critic applies it)",
+    "G2": "n/a: outside the SME role (education critic applies it)",
+    "G3": "n/a: outside the SME role (education critic applies it)",
+    "G4": "n/a: outside the SME role (education critic applies it)",
+    "G5": "n/a: outside the SME role (education critic applies it)",
+    "G6": "pending captain decision: not recorded as a failure",
+    "G7": "n/a: outside the SME role (education critic applies it)",
+    "G8": "n/a: outside the SME role (education critic applies it)",
+    "G9": "n/a: outside the SME role (education critic applies it)",
+    "G10": "n/a: outside the SME role (education critic applies it)",
+    "G11": "n/a: outside the SME role (education critic applies it)",
+    "G12": "n/a: outside the SME role (education critic applies it)"
+  },
+  "e7": "Run with kit/probe.mjs (scratch-sme/ru-cases.json -> ru-e7.out.json, 21 cases, 0 page errors). A2 sort (one right arrangement): correct passes; wrong then right on retry passes. Fail with a nudge, as expected: .env as Redact first; everything with a secret as Never share (the core misconception); token message as Share. A3 pass: <EMAIL>/<TOKEN>; [EMAIL]/[TOKEN] (GIFT style); \"a user\" + ***; both values removed with their words; REDACTED; dummy user@example.com. A3 fail (correct): core misconception, partial mask FAKE-TOKEN-55**; email left; error code, file and line dropped. A3 false fail (low): dummy someone@example.test (C2S-RU-05). A4 pass: placeholders; settings and customer lines deleted; ***** and [NAME]/[EMAIL]. A4 fail (correct): core misconception, partial mask FAKEPW-***; customer name kept. A4 false fail: question rewritten as a request without \"?\" (C2S-RU-02). Also observed: a draft that keeps DB_HOST=db.internal.test passes (C2S-RU-03).",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/ai-rules-of-use/critic-sme.json",
+    "items": []
+  }
+}

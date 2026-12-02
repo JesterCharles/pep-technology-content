@@ -14,24 +14,23 @@ var SQL_TABLES={tables:[
  rows:[[1,101,82],[1,102,null],[2,101,67],[2,103,74],[3,101,null],[3,102,58],[4,102,91],[4,103,null],[5,101,45]]}
 ]};
 var STUDENTS0=[['1','Ana','ana@example.com','Leeds'],['2','Ben','ben@example.com','York'],['3','Chen','chen@example.com',null],['4','Dina','dina@example.com','Leeds'],['5','Eli','eli@example.com','Bristol'],['6','Femi','femi@example.com',null]];
+var ENROLL0=[['1','101','82'],['1','102',null],['2','101','67'],['2','103','74'],['3','101',null],['3','102','58'],['4','102','91'],['4','103',null],['5','101','45']];
 var TOPIC={
 predict:{correct:'b',
- job:'an UPDATE or DELETE without WHERE is a well-known way to damage a shared table in one keystroke. The preview habit in Activity 3 exists to prevent it.',
- why:{
- a:'UPDATE has no idea of a first row. Without a WHERE clause it targets every row.',
- b:'with no WHERE clause, UPDATE changes every row in the table, so all 5 fees become 0.',
- c:'WHERE is optional. Leaving it out is allowed, which is exactly what makes this mistake easy to make.',
- d:'fee is a numeric column with no rule against 0, so 0 is a valid value and no ERROR is raised.'}},
+ why:{a:'<code>UPDATE</code> has no idea of a first row. Without a <code>WHERE</code> clause it targets every row.',
+  b:'With no <code>WHERE</code> clause, <code>UPDATE</code> changes every row in the table, so all 5 fees become 0. A missing <code>WHERE</code> is a well-known way to damage a shared table in one keystroke; the preview habit in Activity 3 exists to prevent it.',
+  c:'<code>WHERE</code> is optional. Leaving it out is allowed, which is exactly what makes this mistake easy to make.',
+  d:'<code>fee</code> is a numeric column with no rule against 0, so 0 is a valid value and no ERROR is raised.'}},
 sql:{
- 2:{file:'students.sql',goals:['rows','cols'],
-  starter:"-- Add students 7 and 8 here, in ONE INSERT that names its columns.\n\n\n-- This query shows the result after your INSERT runs.\nSELECT student_id, name, email, city FROM students ORDER BY student_id;\n",
+ 2:{file:'students.sql',goals:['cols','rows'],
+  starter:"-- TODO: Name the four columns of students.\n\n-- TODO: Give students 7 and 8 as two rows after one VALUES.\n\n-- This query shows the table after your INSERT runs.\nSELECT student_id, name, email, city FROM students ORDER BY student_id;\n",
   fallback:'Write one INSERT that names its columns and adds student 7 (Gus, gus@example.com, Hull) and student 8 (Hana, hana@example.com, no city).',
   check:function(rep,H){var done={},notes=[],near=false,want7=['7','Gus','gus@example.com','Hull'],want8=['8','Hana','hana@example.com',null];
    var ins=H.of(rep,'insert','students'),final=H.table(rep,'students');
    var both=ins.filter(function(o){var rows=o.changed.map(function(r){return r.map(H.show);});return rows.some(function(r){return r[0]==='7';})&&rows.some(function(r){return r[0]==='8';});})[0];
    var has7=final.filter(function(r){return r[0]==='7';})[0],has8=final.filter(function(r){return r[0]==='8';})[0];
    var exact=has7&&has8&&H.sameList(has7,want7)&&H.sameList(has8,want8)&&final.length===8;
-   if(!ins.length&&!H.errors(rep).length){notes.push('No INSERT into students ran yet. Write it on the empty line under the first comment.');}
+   if(!ins.length&&!H.errors(rep).length){notes.push('No INSERT into students ran yet. Write it on the empty lines under the two TODOs.');}
    var ragged=ins.some(function(o){var rs=o.st.rows||[];return rs.some(function(r){return r.length!==rs[0].length||(o.st.cols&&r.length!==o.st.cols.length);});});
    if(ragged){notes.push('One of your rows has a different number of values from the others. PostgreSQL requires every row after VALUES to have the same number of values, one for each named column; this practice editor did not stop it, so count the values in each row.');}
    else if(exact&&both){done.rows=true;}
@@ -40,30 +39,46 @@ sql:{
    if(both&&both.st.cols){done.cols=true;}else if(ins.length&&ins.some(function(o){return !o.st.cols;})){if(exact){near=true;}notes.push('In your INSERT line, name the four columns in brackets after <code>students</code>, before VALUES.');}
    return {done:done,notes:notes,near:near};}},
  3:{file:'move.sql',goals:['preview','one','ret'],
-  starter:"-- 1. Preview: select the row your WHERE will change.\n\n-- 2. Update only that row's city to Hull, returning student_id, name and city.\n\n",
+  starter:"-- TODO: Preview the row your WHERE will change.\n\n-- TODO: Set that row's city to Hull, with the same WHERE.\n\n-- TODO: Before the semicolon, return student_id, name and city.\n\n",
   fallback:'Write a SELECT that lists only Ben\'s row (student 2), then an UPDATE with the same WHERE that sets his city to Hull and returns student_id, name and city.',
   check:function(rep,H){var done={},notes=[],near=false,ups=H.of(rep,'update','students'),outs=rep.outcomes||[];
-   if(!ups.length){if(!H.errors(rep).length){notes.push('No UPDATE of students ran yet. Write it under comment 2.');}return {done:done,notes:notes};}
+   if(!ups.length){if(!H.errors(rep).length){notes.push('No UPDATE of students ran yet. Write it under the second TODO.');}return {done:done,notes:notes};}
    var u=ups[0],ids=u.changed.map(function(r){return H.show(r[0]);}),final=H.table(rep,'students');
    var want=STUDENTS0.map(function(r){return r[0]==='2'?['2','Ben','ben@example.com','Hull']:r;});
-   if(ups.length===1&&H.sameSet(final,want)){done.one=true;}
+   var noWhere=!u.st.where;
+   if(noWhere){notes.push('Your UPDATE has no WHERE, so it changed every row of students, all '+u.count+' of them. Add the WHERE you previewed to the UPDATE, so it changes only Ben\'s row.');}
+   else if(ups.length===1&&H.sameSet(final,want)){done.one=true;}
    else if(u.count>1){notes.push('Your UPDATE changed '+u.count+' rows: its WHERE matched more than Ben. Put that same WHERE in your preview SELECT to see everything it matches, then narrow it.');}
    else if(u.count===0){notes.push('Your UPDATE changed 0 rows: its WHERE matched nothing. Check the value it compares with against Ben\'s row in the table.');}
    else{notes.push('Compare the students table with the task: only Ben\'s city should change, to Hull.');}
    var before=outs.slice(0,outs.indexOf(u)).filter(function(o){return o.res&&o.st.from&&o.st.from.some(function(f){return f.name==='students';});});
    if(before.some(function(o){var k=H.pick(o.res,['student_id'])||H.pick(o.res,['name']);if(!k){return false;}var key=H.pick(o.res,['student_id'])?ids:u.changed.map(function(r){return H.show(r[1]);});return H.sameSet(k,key.map(function(x){return [x];}));})){done.preview=true;}
-   else if(!before.length){if(done.one){near=true;}notes.push('Under comment 1, before the UPDATE, add a SELECT on students with the same WHERE, so you see the row before you change it.');}
-   else{notes.push('Your preview SELECT lists different rows from the one the UPDATE changed. In the SELECT line, include student_id and use exactly the UPDATE\'s WHERE.');}
+   else if(!before.length){if(done.one){near=true;}notes.push('Under the first TODO, before the UPDATE, add a SELECT on students with the same WHERE, so you see the row before you change it.');}
+   else if(!noWhere){notes.push('Your preview SELECT lists different rows from the one the UPDATE changed. In the SELECT line, include student_id and use exactly the UPDATE\'s WHERE.');}
    var rr=u.ret?H.pick(u.ret,['student_id','name','city']):null;
    if(rr&&done.one&&H.sameList(rr,[['2','Ben','Hull']])){done.ret=true;}
    else if(!u.ret){if(done.one){near=true;}notes.push('At the end of your UPDATE, before the semicolon, add RETURNING with student_id, name and city.');}
    else if(!rr){if(done.one){near=true;}notes.push('Your RETURNING should list student_id, name and city.');}
-   return {done:done,notes:notes,near:near&&done.one};}}},
-apply:{A:{fs:'apply-a',correct:'b',okNote:'<p>Both columns of the primary key together match exactly one enrollment.</p>',
-  why:{a:'also removes student 4\'s enrollment in course 103: two rows.',b:'student_id and course_id together are the primary key, so they match exactly one row.',c:'student_id &gt;= 3 also matches student 3, so this removes two enrollments in course 102.',d:'OR matches any row with either value: four rows.'},
-  miss:{a:'This WHERE matches both of student 4\'s enrollments, so course 103 would go too.',c:'This WHERE also matches student 3\'s enrollment in course 102: two rows.',d:'OR widens the match: any row with student 4 or with course 102, four rows in all.'},
-  hint:'Look for the WHERE that names both parts of the enrollment\'s key, joined so that both must hold.'},
- B:{fs:'apply-b',correct:'c',reveal:'<code>WHERE student_id = 6</code> uses the primary key, so it can match only Femi\'s row.',
-  why:{a:'no WHERE: it targets all 6 rows, and because email must be unique PostgreSQL rejects the whole statement with a duplicate key ERROR.',b:'this matches Femi and Chen; two rows cannot share one email, so PostgreSQL rejects it with a duplicate key ERROR.',c:'the primary key matches only Femi.',d:'OR widens the match to Ana and Dina, who live in Leeds, so three rows would get one email and the unique rule rejects it.'}}}
+   return {done:done,notes:notes,near:near&&done.one};}},
+ 4:{file:'fix-records.sql',goals:['del','upd'],explain:false,
+  starter:"-- TODO: Remove only student 4's enrollment in course 102.\n\n-- TODO: Change only Femi's email to femi.o@example.com.\n\n",
+  fallback:'Write a DELETE that removes only student 4\'s enrollment in course 102, and an UPDATE that changes only Femi\'s email (student 6) to femi.o@example.com.',
+  check:function(rep,H){var done={},notes=[],near=false,dels=H.of(rep,'delete','enrollments'),ups=H.of(rep,'update','students');
+   var fe=H.table(rep,'enrollments'),fs=H.table(rep,'students'),errs=H.errors(rep);
+   var wantE=ENROLL0.filter(function(r){return !(r[0]==='4'&&r[1]==='102');});
+   var wantS=STUDENTS0.map(function(r){return r[0]==='6'?['6','Femi','femi.o@example.com',null]:r;});
+   if(H.sameSet(fe,wantE)){done.del=true;}
+   else if(!dels.length){if(!errs.length){notes.push('No DELETE from enrollments ran yet. Write it on the empty line under the first TODO.');}}
+   else if(fe.length<ENROLL0.length-1){notes.push('Your DELETE removed '+(ENROLL0.length-fe.length)+' enrollments: its WHERE matched more than student 4\'s course 102. Name both key columns, student_id and course_id, joined so that both must hold.');}
+   else if(fe.length===ENROLL0.length){notes.push('Your DELETE removed 0 rows: its WHERE matched nothing. Check the values it compares with against the enrollments table.');}
+   else{notes.push('Your DELETE removed a different enrollment. Compare the values in its WHERE with student 4\'s row for course 102.');}
+   var upErr=errs.filter(function(o){return o.type==='update';})[0];
+   if(H.sameSet(fs,wantS)){done.upd=true;}
+   else if(upErr&&/duplicate key/.test(upErr.error)){notes.push('PostgreSQL refused your UPDATE: its WHERE matched more than Femi\'s row, or it has no WHERE, and two students cannot share one email. Aim the WHERE at Femi\'s row alone.');}
+   else if(!ups.length){if(!errs.length){notes.push('No UPDATE of students ran yet. Write it on the empty line under the second TODO.');}}
+   else if(ups[0].count===0){notes.push('Your UPDATE changed 0 rows: its WHERE matched nothing. Check the value it compares with against Femi\'s row.');}
+   else{notes.push('Compare the students table with the task: only Femi\'s email should change, to femi.o@example.com, spelled exactly.');}
+   near=!!(done.del||done.upd);
+   return {done:done,notes:notes,near:near};}}}
 };
 /* /sql-practice page data */

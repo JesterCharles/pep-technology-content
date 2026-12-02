@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of commits-diffs-and-gitignore",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+  "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209",
+  "artifactHashes": {
+    "artifact.html": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209",
+    "artifact.gift": "9dd470cbfd76bde35aa6a1b75ab63d7dae3297b002d7017d1073c820520e0c80",
+    "video-artifact.md": "944a6f447ad92655b97a64d960113f8f250f59bda6e457bf91abdc5be7266b56"
+  },
+  "findings": [
+    {
+      "id": "C2S-CD-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-5 TOPIC.check step 5, ev.sub==='diff' branch"
+      },
+      "claim": "E7 core misconception: the `git diff` and `git diff --staged` feedback in activity 5 is fixed text. After the misconception the task targets (`git add .` or `git add config.js`, which copies `retries = 3` over the reviewed version), the hint tells the learner to check with `git diff --staged`. The terminal then correctly shows `+retries = 3` in the staging area, but the feedback says \"The staging area holds the reviewed change, timeout = 30.\" Plain `git diff` prints nothing, yet the feedback says \"Your working copy also has a newer line, retries = 3, which is not staged.\" Both statements are untrue at exactly the moment the learner is checking for the mistake (cases y5-a and y5-b in scratch-sme/cd-extra2-sim.json; real Git 2.56 output matches the simulated output, 0 differences).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-diff",
+          "section": "DESCRIPTION: git diff shows working tree vs index; --cached/--staged shows index vs HEAD",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-add",
+          "section": "DESCRIPTION: adds the content of the file at the time the add command is run",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Derive the message from state. For `--staged`: if `R.index['config.js']` contains `retries = 3`, say \"The staging area now holds your newer, unreviewed line `retries = 3` as well. Press Restart activity to get the reviewed version back.\" Otherwise keep the current text. For plain `git diff`: say the working copy has the newer line only when `R.work['config.js'] !== R.index['config.js']`. Otherwise say that nothing is unstaged because the newer edit is now staged too.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-4 TOPIC.check step 4 (write and status branches)"
+      },
+      "claim": "Untrue feedback on the rule the activity teaches (\"`.gitignore` does not untrack a file Git already has\"). Suppose `.env` is staged before the ignore rule is added (`git add .env`, then `echo \".env\" >> .gitignore`; or `git add -f .env`). The write feedback then says \"No pattern in .gitignore matches .env yet\". That is false: the pattern matches, but Git ignores only untracked files. The next `git status` lists `new file: .env` under \"Changes to be committed\", and its feedback still says \".env no longer appears: ignored files are left out of the list.\" The status check tests `R.ignored('.env')` without testing the index. Cases cd4-g, cd4-h and y4-a. The simulated status output matches Git 2.56; only the feedback is wrong.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "DESCRIPTION: 'Files already tracked by Git are not affected'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "When `.env` is in `R.index`, the write feedback should say: \"The rule matches `.env`, but `.env` is already staged, and `.gitignore` does not untrack a file Git already has. Take it out with `git restore --staged .env`.\" Show the status message \".env no longer appears\" only when `R.ignored('.env') && !('.env' in R.index)`.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-03",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM Repo.prototype.ignored; #activity-5"
+      },
+      "claim": "Contract §5 fidelity and E7 false reason. The simulator's ignore matcher does not implement a leading `**/`. After the correct rule `echo \"**/*.log\" >> .gitignore`, the practice terminal's `git status` and `git status -s` still list `debug.log` and `server.log` as untracked, and the files table shows them as \"new, untracked\". The feedback says \"The log files still show as untracked. Check the pattern with cat .gitignore.\" Real Git 2.56 ignores both files (oracle case x5-a: no Untracked files section). The activity still completes at commit time, but the learner is told that a correct pattern is wrong.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "PATTERN FORMAT: 'A leading \"**\" followed by a slash means match in all directories. For example, \"**/foo\" matches file or directory \"foo\" anywhere, the same as pattern \"foo\"'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "In `Repo.prototype.ignored`, treat a leading `**/` as an optional directory prefix (`^(?:.*/)?`), a trailing `/**` as everything inside, and `/**/` as zero or more directories. Add a `**/*.log` pass case to the E7 set.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-04",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-3 [data-goal=check]; TOPIC.check step 3"
+      },
+      "claim": "E7 and E1 dead end. The check item ticks only for `git diff --staged` (or `--cached`) run while `price.js` is staged. A learner who runs `git add price.js` and then `git status` has checked what the next commit will hold, because the output lists \"Changes to be committed: modified: price.js\". The terminal does not count that check. When the learner then commits, the feedback reads as success (\"Committed: the commit holds only the price fix…\"), but the activity stays incomplete with Check still \"To do\". Nothing is staged any more, so the item can never tick, and no message says to press Restart activity (cases cd3-e and cd3-f; any later command gets \"Command run.\").",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "OUTPUT: 'Changes to be committed' lists paths that differ between the index and HEAD",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Accept `git status` run while exactly `price.js` is staged as the check. At minimum, when a commit of only `price.js` lands with `g.check` unset, say so and give the next step, for example: \"Committed, but you skipped the check. Press Restart activity, and before you commit, look at what the staging area holds with `git diff --staged`.\"",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-05",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-5 TOPIC.check step 5 (write and commit branches)"
+      },
+      "claim": "Untrue statements on the by-name path. The learner adds `server.log` and `debug.log` as two lines and commits them with the reviewed `config.js`. The commit feedback then says \"The reviewed config.js is committed, but the log rule is not in the same commit.\" That is false: the by-name rules are in that same commit. What the learner missed is the one `*` pattern. After the first line, `server.log`, the feedback also says \"The log files still show as untracked\", but `server.log` is already ignored (case cd5-f).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "PATTERN FORMAT: a pattern without a slash matches a name at any level; '*' matches anything except a slash",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "When the committed `.gitignore` ignores both logs without a `*` pattern, say: \"The commit ignores both log files, but by name. One `*.log` pattern would also cover the next log file. Press Restart activity to use one pattern.\" When only one of the two logs is ignored, name the log that still shows as untracked.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-06",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM G.commit path handling; #activity-3, #activity-4, #activity-5"
+      },
+      "claim": "E1 and fidelity: a common beginner slip gets the wrong diagnosis. `git commit -m Fix total`, a message without quotes, prints \"git commit with file names is not available in this practice terminal.\" The feedback then says \"Stage the file with git add first…\", although the learner has just staged it. Real Git 2.56 prints \"error: pathspec 'total' did not match any file(s) known to git\" (oracle case s3-a). The actual problem is the missing quotes, and nothing on screen says so.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "OPTIONS -m <msg>; <pathspec>… arguments after the options",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "When `-m` is followed by bare words that are not known files, print Git's real error (`error: pathspec '<word>' did not match any file(s) known to git`) and say: \"Git read only the first word as the message. Put the whole message in quotes: `git commit -m \"Fix total\"`.\"",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-2 .simnote; GITSIM exec notcmd message"
+      },
+      "claim": "F5: the simulator disclaimer and the status message disagree. The note under the terminal says it runs \"`ls`, `cat` and `echo`\". The unknown-command feedback says the terminal runs \"`ls`, `cat`, `echo`, `pwd` and `cd`\", and both `pwd` and `cd` do run.",
+      "evidence": [],
+      "recommendation": "List the same shell commands in both places: add `pwd` and `cd` to the note, or drop them from the message.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources]; #activity-4 [data-pep-teaching] p:first-child"
+      },
+      "claim": "Sources entry. `git log` and `git log --oneline` are taught (in the three-places table, \"See it with `git log`\", and in the cheat-sheet row \"Lists commits, one per line, newest first\") without a cited source. The teaching sentence \"In a pattern, `*` matches any characters\" is broader than the gitignore reference, which says `*` matches anything except a slash.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-log",
+          "section": "OPTIONS --oneline",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "'An asterisk \"*\" matches anything except a slash.'",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Add `git-log` to the Sources list. Write \"`*` matches any characters in a name\", as the cheat sheet already does.",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    },
+    {
+      "id": "C2S-CD-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM G.diff revs branch; T.run fallback 'Command run.'"
+      },
+      "claim": "E1 polish. Git errors and common slips fall back to \"Command run.\" with no next step, for example `git add price` (pathspec error), `echo \".env\" >> gitignore` (the dot is missing, so a new untracked file appears) and `git add` with no path. The unsupported line for `git diff HEAD` says \"Comparing commits with git diff is not available\", but `git diff HEAD` compares the working copy with a commit.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-diff",
+          "section": "git diff [<options>] <commit> [--] [<path>…]: changes in the working tree relative to the named commit",
+          "retrievedAt": "2026-12-02T09:22:50Z"
+        }
+      ],
+      "recommendation": "Give the shared fallback a next step for each Git error kind. For example, after a pathspec error: \"No file has that name; `ls` lists them.\" When a write creates `gitignore` without the dot, say: \"The rules file is named `.gitignore`, with a leading dot.\" Reword the `git diff HEAD` line to \"`git diff` with a commit is not available in this practice terminal.\"",
+      "reviewedSha256": "ae1cc2b14063abb23bf1aba6b0049ea15028b0472b3f49fd8ca23236c235e209"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope (SME checked only the technical truth of At work and In interviews: true)",
+    "A2": "n/a: education critic scope",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: the terminal header names the real tools (\"Practice terminal (simulated Git and bash on Linux)\") and the model is captioned \"(simulated)\"",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope (GIFT checked for factual errors only: none found)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no editor",
+    "E1": "fail (C2S-CD-04, C2S-CD-06, C2S-CD-09)",
+    "E2": "Pending captain decision: terminal commands do not use attempts; refused lines change nothing",
+    "E3": "pass: the near misses lead with nudges (scratch.txt staged too, a > overwrite, by-name rules), though C2S-CD-05 reports untrue wording on one of them",
+    "E4": "Pending captain decision: terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands; no line locations",
+    "E7": "fail (C2S-CD-01, C2S-CD-02, C2S-CD-03, C2S-CD-04, C2S-CD-05)",
+    "E8": "n/a: education critic scope",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "fail (C2S-CD-07)",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: education critic scope",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no sort activity on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Driven in headless Chromium through the page's own terminals (scratch-sme/sim.mjs; cases cd-cases.json, cd-extra.json, cd-extra2.json, slips-cd.json). Every case was replayed on the same authored setup in real Git 2.56.0 (Git Bash, scratch-sme/real.mjs, log.decorate=short to match a terminal). Apart from lines labelled not available, simulated output matched Git, except the `**/` ignore case (C2S-CD-03); `ls` and log-decoration differences were due to the non-tty pipe and are not defects. Activity 2: PASS `git status`+`git diff`; `git status -s`+`git diff`; `git diff price.js`+`git diff scratch.txt`+`git status --short`. Core misconception `git diff --staged` with nothing staged: caught, with a correct reason. `git diff HEAD` and `git diff --stat`: honest not-available lines (wording low, C2S-CD-09). Activity 3: PASS `git add price.js`+`git diff --staged`+commit; `--cached` with single quotes; `./price.js`+`git status`+`git diff --staged price.js`; `git add .`+`git restore --staged scratch.txt`+`git diff --staged`+commit. Core misconceptions `git add .`+commit and `git commit -am`: caught. `git add price.js`+`git status`+commit, or commit with no check: activity cannot complete and no next step is given (C2S-CD-04). `git commit -m \"…\" price.js`: honest not available. `git add -p`: honest not available. Activity 4: PASS `echo \".env\" >>` with `git add .gitignore`; single quotes; unquoted `.env`+`git add .`; `/.env`; `*.env`+`commit -am`; `echo`+`commit -am`. Core misconceptions `git add .` committing `.env`, and `>` dropping `node_modules/`: caught. `.env` staged before the ignore rule: untrue feedback (C2S-CD-02). Unquoted `*.env`: refused with a quoting hint. Activity 5: PASS `*.log` with `git add .gitignore`, with and without `git diff --staged`; single quotes; `git add -A .gitignore`; `**/*.log` passes at commit but gets a false 'still untracked' reason and simulated output (C2S-CD-03). Core misconceptions `git add .` and `commit -am` re-staging config.js: caught at commit, but the `git diff --staged`/`git diff` feedback is untrue after the re-stage (C2S-CD-01). `>` dropping `.env`: caught. By-name rules: kept incomplete, but with an untrue reason (C2S-CD-05). Common slip `git commit -m Fix total`: wrong diagnosis (C2S-CD-06). No page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/critic-sme.json",
+    "items": []
+  }
+}

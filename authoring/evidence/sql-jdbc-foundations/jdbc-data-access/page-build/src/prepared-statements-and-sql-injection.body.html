@@ -1,0 +1,199 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its send-a-value explorer and Java practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Prepared statements and SQL injection</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain how a value concatenated into SQL text can change what the statement does, and why a value bound to a <code>?</code> parameter cannot</li>
+        <li>Rewrite a concatenated JDBC query as a <code>PreparedStatement</code> with <code>?</code> placeholders and 1-based setter calls</li>
+        <li>Choose <code>executeQuery</code> for a <code>SELECT</code> and <code>executeUpdate</code> for <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code>, and read the row count <code>executeUpdate</code> returns</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why the SQL text must stay fixed</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Send a value two ways</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Fix findByCity</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Move one customer to a new city</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why the SQL text must stay fixed</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A search box sends whatever the user types to <code>findByCity</code>. If the code pastes that text into the SQL, the database parses it as SQL, and a typed quote can change what the statement does. The fix is a statement whose text never changes, with each value sent beside it as a value. Here you watch one typed value sent both ways, make the search safe, and then write an update that reports how many rows it changed.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: findByCity builds its SQL as &quot;SELECT id, name, city FROM customers WHERE city = '&quot; + city + &quot;'&quot;, and the customers table has three rows. A user types x' OR '1'='1 into the search box. What does the query return? Options: no rows, because no city is called that; all three customers; an error, because PostgreSQL rejects quotes in a value; no rows, because Java escapes the quotes automatically. Answer: all three customers. The text becomes WHERE city = 'x' OR '1'='1', which is true for every row.">
+          <legend class="pep-task-lead" id="guess-q"><code>findByCity</code> builds <code>"SELECT id, name, city FROM customers WHERE city = '" + city + "'"</code>, and <code>customers</code> has three rows. A user types <code>x' OR '1'='1</code> into the search box. What does the query return?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">No rows: no city is called <code>x' OR '1'='1</code></span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">All three customers</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">An error: PostgreSQL rejects quotes in a value</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">No rows: Java escapes the quotes automatically</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Send a value two ways</h2>
+      <div data-pep-teaching>
+        <p>Concatenation pastes the typed value into the SQL <em>text</em>, and the database parses whatever text arrives. A quote in the value ends the string literal early, and the rest is read as SQL. That is <strong>SQL injection</strong>.</p>
+        <p>With a <code>?</code> placeholder the SQL text is fixed before any value exists. The value is sent separately and is only ever a value, never SQL. OWASP lists these parameterized queries as the first defense.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Join a value into the SQL text, or bind it to a <code>?</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Any value comes from outside the code: a search box, a form, a URL or a file. Bind it, every time.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The part that changes is a table or column name: a <code>?</code> can stand only for a value, so pick the name from a fixed list in your code.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Code review flags SQL built with <code>+</code>, and security scanners report it as an injection risk.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “What is SQL injection, and how does a prepared statement prevent it?” is a common question.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Send the same typed values with the SQL built by concatenation and with a bound <code>?</code>, and compare the text the database receives.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="inject"><span>See a typed value change the query when it is concatenated</span><span class="st"></span></li><li data-goal="bound"><span>See the same value bound as a parameter</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Concatenate buttons.</p><p data-pep-hint-step><strong>Next step:</strong> Watch where the quote in the typed value lands in the text sent.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The Bind buttons.</p><p data-pep-hint-step><strong>Next step:</strong> Send the same value bound, and compare the text sent with the concatenated version.</p></div></details></div></details>
+      </div>
+      <div class="control runner" data-restore="2" data-interaction="explore" data-static-alt="Explorer: the same typed values sent two ways to SELECT id, name, city FROM customers WHERE city = .... Concatenated Leeds: WHERE city = 'Leeds', 2 rows. Concatenated x' OR '1'='1: WHERE city = 'x' OR '1'='1', every row, because the quote ended the string and OR '1'='1' became SQL. Concatenated St. John's: the quote ends the string early and the leftover text is a syntax error. Bound with ?: the SQL text stays WHERE city = ? and the value is compared as a whole string, so x' OR '1'='1 and St. John's each return 0 rows with no error.">
+        <figure class="model" aria-labelledby="model-2-cap"><figcaption id="model-2-cap">What the database receives</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-2-cap"></div></figure>
+        <div class="stmts" role="group" aria-label="Values to send">
+          <button type="button" class="ghost" data-stmt="catLeeds">Concatenate: Leeds</button>
+          <button type="button" class="ghost" data-stmt="catOr">Concatenate: x' OR '1'='1</button>
+          <button type="button" class="ghost" data-stmt="catJohn">Concatenate: St. John's</button>
+          <button type="button" class="ghost" data-stmt="bindOr">Bind ?: x' OR '1'='1</button>
+          <button type="button" class="ghost" data-stmt="bindJohn">Bind ?: St. John's</button>
+        </div>
+        <div class="out" data-log role="log" tabindex="0" aria-label="Text sent and rows returned, scrollable"></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Fix findByCity</h2>
+      <div data-pep-teaching>
+        <p>Bind every value. Here the same pattern finds customers by name:</p>
+        <pre class="code">String sql = "SELECT id, name, city FROM customers WHERE name = ?";
+try (PreparedStatement ps = conn.prepareStatement(sql)) {
+    ps.setString(1, name);
+    try (ResultSet rs = ps.executeQuery()) {
+        // map rows as before
+    }
+}</pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three rules of binding a value</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fixed text, with <code>?</code> without quotes</th><td>If the text was built with <code>+</code>, the injection is already in it, even inside <code>prepareStatement</code>. A <code>'?'</code> in quotes is a literal question mark.</td></tr>
+            <tr><th scope="row">One setter per <code>?</code>, numbered from 1</th><td>Parameter numbers follow the placeholders from left to right.</td></tr>
+            <tr><th scope="row">Bind before you execute</th><td>The statement runs with the values bound at that moment; a value bound later is too late.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Make the customer search safe: fixed SQL text, with the city sent as a value.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="fixed"><span>The SQL text is fixed, with an unquoted <code>?</code> where the city goes</span><span class="st"></span></li><li data-goal="bind"><span><code>city</code> is bound with a setter before the query runs</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>String sql</code> line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> One fixed text with <code>?</code> where the value went, and no <code>+</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>try</code> under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The setter must run before <code>executeQuery()</code>, which sits in the <code>try</code> header now. Keep only the statement in the header, bind inside the body, then open the <code>ResultSet</code> in its own <code>try</code>.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="3" file="CustomerQueries.java" alt="Typed editor activity. CustomerQueries.java holds findByCity, which builds its SQL by joining city into the text and runs executeQuery in the same try header as prepareStatement. A TODO sits directly above the SQL line and another directly above the try. Make the SQL text fixed with an unquoted ? where the city goes, and bind city with a setter before the query runs. Run simulates two searches: x' OR '1'='1 should return 0 rows and Leeds 2 rows." task="Make the SQL text fixed with an unquoted ? where the city goes, and bind city with a setter before executeQuery runs:" expect="searching for x' OR '1'='1 should return no rows, and searching for Leeds should return Amara and Chidi."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Move one customer to a new city</h2>
+      <div data-pep-teaching>
+        <p>Pick the execute method by what the statement gives back:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">executeQuery and executeUpdate compared</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">Runs</th><th scope="col">Returns</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>executeQuery()</code></th><td><code>SELECT</code></td><td>A <code>ResultSet</code> of rows</td></tr>
+            <tr><th scope="row"><code>executeUpdate()</code></th><td><code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code></td><td>An <code>int</code>: the number of rows changed</td></tr>
+            <tr><th scope="row">Either, on the wrong kind</th><td>The other kind of statement</td><td>An <code>SQLException</code> instead of the result; an <code>UPDATE</code> sent with <code>executeQuery()</code> still changes its rows before the exception</td></tr>
+          </tbody>
+        </table></div>
+        <p>Zero rows changed is not an error: the statement succeeded and matched nothing, and the caller can check the count. With two placeholders, the setter numbers follow the <code>?</code> from left to right, so the first <code>?</code> in the text is parameter 1 wherever its column appears.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A concatenated value becomes SQL text and can change what the statement does; a bound <code>?</code> value cannot.</li>
+        <li>Fixed text with <code>?</code>, then <code>setString</code>, <code>setInt</code> or <code>setLong</code> from index 1, then execute.</li>
+        <li><code>executeQuery</code> for <code>SELECT</code>; <code>executeUpdate</code> for changes, returning the row count.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A customer moves house: <code>moveCustomer</code> changes their city and reports how many rows changed.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sql"><span>The UPDATE text has a <code>?</code> for the new city and one for the name</span><span class="st"></span></li><li data-goal="bind"><span>Each value is bound to its own placeholder, numbered from 1</span><span class="st"></span></li><li data-goal="count"><span><code>moveCustomer</code> returns the number of rows changed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>String sql</code> line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> An <code>UPDATE</code> of <code>customers</code> that sets <code>city</code> for the row whose <code>name</code> matches, with each value replaced by <code>?</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty lines under the second and third TODOs.</p><p data-pep-hint-step><strong>Next step:</strong> Count the <code>?</code> from the left to number the setters. The reading table names the call that returns a count; return what it gives.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="CustomerCommands.java" alt="Typed final activity. CustomerCommands.java holds moveCustomer(conn, name, city) with an empty SQL string and three TODO comments: write the UPDATE with a ? for the new city and one for the name, bind each value to its own placeholder, then run it and return how many rows changed. Run simulates moveCustomer(conn, &quot;Chidi&quot;, &quot;Hull&quot;), which should change 1 row and return 1, then moveCustomer(conn, &quot;Dee&quot;, &quot;Hull&quot;), which should change 0 rows and return 0." task="Write the UPDATE with a ? for the new city and one for the name, bind each value to its own placeholder, then run it and return how many rows changed:" expect="moving Chidi to Hull should change 1 row and return 1; moving Dee, who is not a customer, should return 0 with no exception."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You kept the SQL text fixed and sent every value as a parameter.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Prepared statement syntax from this topic, with generic examples on a products table</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>?</code> in the SQL text</th><td>Marks where a value goes; the text stays fixed</td><td><code>... WHERE sku = ?</code></td></tr>
+        <tr><th scope="row"><code>conn.prepareStatement(</code><var>sql</var><code>)</code></th><td>Prepares the fixed text once</td><td><code>conn.prepareStatement(sql)</code></td></tr>
+        <tr><th scope="row"><code>ps.setString(</code><var>n, value</var><code>)</code>, <code>setLong</code>, <code>setInt</code></th><td>Binds a value to placeholder <var>n</var>, counted from 1</td><td><code>ps.setLong(1, productId)</code></td></tr>
+        <tr><th scope="row"><code>ps.executeQuery()</code></th><td>Runs a <code>SELECT</code> and returns a <code>ResultSet</code></td><td><code>try (ResultSet rs = ps.executeQuery())</code></td></tr>
+        <tr><th scope="row"><code>ps.executeUpdate()</code></th><td>Runs <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> and returns the rows changed</td><td><code>int n = ps.executeUpdate();</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live official sources on 2026-11-09 for Java SE 25 and pgJDBC 42.7. This page never runs Java, JDBC or a database: the explorer and the editors are simulated, and the editors read your method's text rather than compiling it.</p><ul><li><a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html" rel="noopener">The Java Tutorials: Using Prepared Statements</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html" rel="noopener">Java SE 25 API: PreparedStatement</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" rel="noopener">OWASP SQL Injection Prevention Cheat Sheet</a></li><li><a href="https://jdbc.postgresql.org/documentation/query/" rel="noopener">pgJDBC: Issuing a Query and Processing the Result</a></li></ul>
+  </section>
+</dialog>
+</main>
