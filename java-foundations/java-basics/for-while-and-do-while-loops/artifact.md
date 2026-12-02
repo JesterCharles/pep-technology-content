@@ -78,7 +78,7 @@ Run it first: Output shows every day the loop visits now. Change one part of the
 
 Run it: Output shows how many payments happened. The block should repeat for as long as its test holds, and a loan of 0 must not run it even once. Which loop from the table checks before the first round?
 
-Run it after each step; the check also tries other values of `skip` and `jam`. Inside the loop, put both tests before the print, as in the example on the left. Which statement goes on with the next ticket, and which leaves the loop?
+Run it after each step; the check also tries other values of `skip` and `jam`. Inside the loop, put both tests before the print, as in the example. Which statement goes on with the next ticket, and which leaves the loop?
 
 Quick reference Close Cheat sheet Java loop syntax from this topic, with generic examples Command or syntaxWhat it doesExample `for (start; cond; update) { … }`A counted loop`for (int i = 0; i < 3; i++) { … }` `i++`, `i += n`Steps a counter by 1, or by n`i += 10` `while (cond) { … }`Repeats while the condition holds; may run 0 times`while (left > 0) { … }` `do { … } while (cond);`Runs once, then repeats while the condition holds`do { … } while (again);` `continue;`Skips to the next round`if (empty) { continue; }` `break;`Leaves the loop`if (found) { break; }` The practice compiler on this page reads small programs that loop and print. It stops a loop that runs too long and says so, where real Java would keep running.
 
@@ -101,8 +101,8 @@ Practice editor. Starter, Reminders.java: three TODOs (start at day 7; stop afte
 
 ### explore
 
-Practice editor. Starter, Loan.java: int balance = 100; int months = 0; then a TODO (repeat while balance is above 0, so a loan of 0 takes no payment) above if (balance > 0) { balance -= 30; months++; } and a print of months and balance. Run as given, it prints 1 months, 70 left, because if runs its block once. Expected: 4 months, -20 left. The check also runs it with balances of 0 and 60. Worked result: change if to while. A do-while would wrongly make one payment on a loan of 0.
+Practice editor. Starter, Loan.java: int balance = 100; int months = 0; then two TODOs (repeat payments while balance is above 0; a loan of 0 must take no payment) above if (balance > 0) { balance -= 30; months++; } and a print of months and balance. Run as given, it prints 1 months, 70 left, because if runs its block once. Expected: 4 months, -20 left. The check also runs it with balances of 0 and 60. Worked result: change if to while. A do-while would wrongly make one payment on a loan of 0.
 
 ### explore
 
-Practice editor. Starter, Queue.java: int last = 20; int skip = 5; int jam = 14; then three TODOs where the loop goes (print each ticket from 1 to last; skip tickets divisible by skip; stop before printing ticket jam), then a print of Done. Expected output: 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, one per line, then Done. The check also runs it with other values of skip and jam. Worked result: for (int t = 1; t <= last; t++) { if (t == jam) break; if (t % skip == 0) continue; System.out.println(t); }
+Practice editor. Starter, Queue.java: int last = 20; int skip = 5; int jam = 14; then three TODOs where the loop goes (print each ticket from 1 to last; in the loop, skip tickets divisible by skip; in the loop, stop before printing ticket jam), then a print of Done. Expected output: 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, one per line, then Done. The check also runs it with other values of skip and jam. Worked result: for (int t = 1; t <= last; t++) { if (t == jam) break; if (t % skip == 0) continue; System.out.println(t); }

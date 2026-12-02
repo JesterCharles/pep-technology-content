@@ -8,17 +8,17 @@
 
 ## Teaching
 
-The JDK holds `javac`, `java` and other tools. A JRE, a runtime, can only run programs and has no `javac`; some download pages still offer one, so always pick the full JDK 25, the current long-term support (LTS) release.
+A JRE only runs programs and has no `javac`, so pick the full JDK 25, the current long-term support (LTS) release.
 
-When you type a command, the shell searches the folders in `PATH` from left to right and runs the first match. These commands show and change what it finds:
+As in the Linux course, the shell searches the `PATH` folders from left to right and runs the first match.
 
 | Command | What it does |
 | --- | --- |
-| `which java` | Prints the folder the shell found `java` in |
+| `which java` | Prints where the shell found `java` |
 | `echo $PATH` | Prints the `PATH` folders, separated by `:` |
-| `export PATH="dir:$PATH"` | Puts the folder dir first and keeps the old ones, for this terminal session |
-| `export JAVA_HOME=dir` | Tells Maven which Java to use: the one in `dir/bin` |
-| `java -version` | Prints the version of the `java` found first; `javac -version` and `mvn -v` do the same for the compiler and Maven |
+| `export PATH="dir:$PATH"` | Puts dir first, keeping the old folders, for this session |
+| `export JAVA_HOME=dir` | Tells Maven to use the Java in `dir/bin` |
+| `java -version` | Prints the version of the `java` found first; `javac -version` and `mvn -v` do the same |
 
 Maven runs Java from `JAVA_HOME` if it is set, and otherwise the `java` found on `PATH`.
 
@@ -26,8 +26,8 @@ This course uses IntelliJ IDEA. Two settings make a Maven project work:
 
 | Step | Where | Why |
 | --- | --- | --- |
-| Open the project | File \| Open, choose the project's `pom.xml`, then Open as Project | The IDE reads the POM and imports the Maven project |
-| Set the JDK | File \| Project Structure \| Project, then the SDK list | The IDE compiles and checks the code with this JDK |
+| Open the project | File \| Open, choose the project's `pom.xml`, then Open as Project | The IDE reads `pom.xml`, Maven's project file |
+| Set the JDK | File \| Project Structure \| Project, then the SDK list | The project SDK is the JDK the IDE compiles with |
 
 The IDE keeps its own JDK list, separate from your terminal's `PATH`. If the JDK you need is not listed, Add JDK from disk and choose its home folder.
 
@@ -35,15 +35,12 @@ Most install problems come down to what each folder holds and which comes first.
 
 ### Now install on your own computer
 
-The coding labs run as real Java projects on your own computer. Follow each vendor's official guide, linked below; those pages keep their steps current.
+1. JDK 25: get the JDK, not JRE, for your system and architecture from Eclipse Temurin's releases page. Windows (x64 only): keep the `PATH` feature, turn on `JAVA_HOME`. Linux: `temurin-25-jdk`.
+2. Maven: Installing Apache Maven; put its `bin` folder on `PATH`.
+3. IDE: JetBrains installation guide; open `starter/pom.xml` as a project with JDK 25.
+4. Check: in a new terminal, `java -version`, `javac -version` and `mvn -v` show 25.
 
-1. Find your architecture. macOS: Apple menu | About This Mac shows Chip on Apple silicon (aarch64) or Processor on Intel (x64). Windows: Settings | System | About, System type; the Temurin installer supports only x64 Windows, so ask your instructor if it says ARM-based. Linux: `uname -m` prints `x86_64` or `aarch64`.
-2. Install JDK 25. On the Eclipse Temurin releases page, choose your system, your architecture, JDK 25 - LTS and the package type JDK, not JRE. Then follow the guide for your system: macOS .pkg, Windows .msi (keep the PATH feature and also turn on the `JAVA_HOME` feature) or Linux packages (the package is `temurin-25-jdk`).
-3. Install Maven. Follow Installing Apache Maven: download the binary archive from the Maven download page, extract it, and add its `bin` folder to `PATH`.
-4. Check in a new terminal, so it reads the new `PATH`: `java -version`, `javac -version` and `mvn -v` should each show 25.
-5. Install the IDE. Follow the JetBrains installation guide, open the lab's `starter/pom.xml` as a project and set JDK 25 as its SDK, as in IntelliJ IDEA: SDKs.
-
-If a check fails: `command not found` (Windows: `is not recognized`) means that tool's `bin` folder is not on `PATH`; an older version means another Java comes first. If an installer shows an error or asks for an administrator password you do not have, stop and ask your instructor rather than removing other Java versions.
+If you see `command not found` (Windows: `is not recognized`), put that tool's `bin` folder on `PATH`; if an installer wants an administrator password, ask your instructor.
 
 ## Recap
 
@@ -58,11 +55,11 @@ The Quick reference keeps this syntax handy.
 
 Run `echo $PATH` and `which java`, and compare the folders with where JDK 25 and Maven live. A new `PATH` that lists both `bin` folders before `$PATH` puts them first and keeps the old folders.
 
-Choose one option in each group, then Apply; feedback names any setting that is wrong. A Maven project is described by its `pom.xml`. Then match the SDK to the Java version the lab needs.
+The table names the file to open and the menu that sets the SDK. A Maven project is described by its `pom.xml`. Then match the SDK to the Java version the lab needs.
 
 Start with `which java`, then `ls` that folder: is `javac` there? Look in `/usr/lib/jvm` for another Java folder, and check its `bin` folder. Maven lives in `~/tools`, as on Ana's machine.
 
-Quick reference Close Cheat sheet Commands and IDE settings from this topic, with generic examples Command or syntaxWhat it doesExample `java -version`Shows which Java runs, and its version`java -version` `javac -version`Shows whether the compiler is found, and its version`javac -version` `mvn -v`Shows Maven's version and the Java it uses`mvn -v` `which tool`Shows the folder the shell found a tool in (macOS, Linux)`which java` `echo $PATH`Shows the folders the shell searches, in order`echo $PATH` `export PATH="folder:$PATH"`Puts a folder first, keeping the rest, for this session`export PATH="/opt/tool/bin:$PATH"` `export JAVA_HOME=folder`Sets the Java that Maven uses`export JAVA_HOME=/opt/tool` File | Project Structure | ProjectSets the project SDK in IntelliJ IDEASDK: 25 An `export` line lasts for the current terminal only; add it to your shell's startup file (for example `~/.bashrc` or `~/.zshrc`) to keep it. On Windows, the Temurin installer can set `PATH` and `JAVA_HOME` for the JDK; you add Maven's `bin` folder to `Path` yourself. Version numbers on your machine will differ from the practice terminals.
+Quick reference Close Cheat sheet Commands and IDE settings from this topic, with generic examples Command or syntaxWhat it doesExample `java -version`Shows which Java runs, and its version`java -version` `javac -version`Shows whether the compiler is found, and its version`javac -version` `mvn -v`Shows Maven's version and the Java it uses`mvn -v` `which tool`Shows where the shell found a tool (macOS, Linux)`which java` `echo $PATH`Shows the folders the shell searches, in order`echo $PATH` `export PATH="folder:$PATH"`Puts a folder first, keeping the rest, for this session`export PATH="/opt/tool/bin:$PATH"` `export JAVA_HOME=folder`Sets the Java that Maven uses`export JAVA_HOME=/opt/tool` File | Project Structure | ProjectSets the project SDK in IntelliJ IDEASDK: 25 An `export` line lasts for the current terminal only; add it to your shell's startup file (for example `~/.bashrc` or `~/.zshrc`) to keep it. On Windows, the Temurin installer can set `PATH` and `JAVA_HOME` for the JDK; you add Maven's `bin` folder to `Path` yourself. Version numbers on your machine will differ from the practice terminals.
 
 ## Sources
 
@@ -72,7 +69,6 @@ Checked against these live official sources on 2026-12-02.
 - OpenJDK: JDK 25
 - JDK 25 Installation Guide: overview
 - Eclipse Temurin releases page
-- macOS .pkg
 - Linux packages
 - Windows .msi
 - Dev.java: Getting started with Java (JDK, JRE and PATH)
@@ -83,9 +79,6 @@ Checked against these live official sources on 2026-12-02.
 - IntelliJ IDEA: SDKs
 - Dev.java: Building a Java application in IntelliJ IDEA
 - Dev.java: Building a Java application in VS Code
-- Apple: Mac computers with Apple silicon (About This Mac)
-- Microsoft: 32-bit and 64-bit Windows (System type)
-- uname(1) manual page
 
 ## Static interaction alternatives
 

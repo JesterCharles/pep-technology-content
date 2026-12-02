@@ -8,11 +8,11 @@
 
 ## Teaching
 
-A declaration gives a variable its type, its name and usually a starting value. Pick the type from what the value is:
+A declaration gives a variable its type, its name and usually a starting value.
 
 | Type | Holds | Declaration |
 | --- | --- | --- |
-| `int` | Whole numbers up to about 2.1 billion, either sign | `int seats = 28;` |
+| `int` | Whole numbers up to about 2.1 billion, either sign | `int rooms = 12;` |
 | `long` | Bigger whole numbers. Put an `L` after the number | `long stars = 9000000000L;` |
 | `double` | Numbers with a fractional part | `double weight = 2.5;` |
 | `boolean` | `true` or `false` | `boolean open = true;` |
@@ -22,18 +22,16 @@ Text in double quotes is a `String`, even one letter long: `"M"` is a `String`, 
 
 The compiler rejects a value that does not fit its type. `int stars = 9000000000;` stops with `integer number too large`.
 
-Arithmetic follows the types of its values. These results surprise people:
-
 | Expression | Gives | Why |
 | --- | --- | --- |
 | `7 / 2` | `3` | Two `int` values divide as whole numbers: the fraction is dropped. |
-| `7 / 2.0` | `3.5` | One `double` makes it a `double` division. |
-| `Integer.MAX_VALUE + 1` | `-2147483648` | An `int` that passes its largest value wraps around, with no error. |
+| `7 / 2.0` or `(double) 7 / 2` | `3.5` | One `double`, written or cast, makes it a `double` division. |
+| `Integer.MAX_VALUE + 1` | `-2147483648` | An `int` that overflows wraps around, with no error. |
 | `(int) 3.99` | `3` | A cast to `int` cuts the fraction off. It does not round. |
 
-The type on the left of `=` does not change how the right side is worked out. In `double d = 7 / 2;` the division is still whole-number division, so `d` is `3.0`. In the same way, `long n = 3000000 * 1000;` multiplies two `int` values, so it wraps before the result reaches `n`.
+The type on the left of `=` does not change the right side. In `double d = 7 / 2;` the division is still whole-number division, so `d` is `3.0`. `long n = 3000000 * 1000;` multiplies two `int` values, so it wraps before the result reaches `n`.
 
-Putting a `double` into an `int` without a cast does not compile: `possible lossy conversion from double to int`.
+A `double` needs a cast to fit in an `int`.
 
 A declaration creates a variable; an assignment gives an existing variable a new value:
 
@@ -60,9 +58,9 @@ Run it after each declaration and read Output or Problems. For each value, ask i
 
 Run it first: the error in Output names the line that stops it compiling. For each wrong number, ask which type the right side of `=` is worked out in, then change one value or add a cast so it is worked out in the type you need.
 
-Run it after each step, and compare Output with the line above the checklist. A second line that sets `sold` has no type in front. For `share`, check the table in the last activity: which kind of division keeps the fraction?
+Run it after each step, and compare Output with the line above the checklist. A second line that sets `sold` has no type in front. For `share`, check the table in activity 3: which kind of division keeps the fraction?
 
-Quick reference Close Cheat sheet Java declarations, types and number rules from this topic, with generic examples Command or syntaxWhat it doesExample `int name = value;`Declares a whole number variable`int seats = 28;` `long name = valueL;`Declares a bigger whole number; `L` marks the literal`long stars = 9000000000L;` `double name = value;`Declares a number with a fraction`double weight = 2.5;` `boolean name = value;`Declares `true` or `false``boolean open = true;` `char name = 'c';`Declares one character, in single quotes`char size = 'M';` `name = value;`Assigns a new value to an existing variable`guests = 45;` `var name = value;`Declares a variable whose type comes from the value`var city = "Oslo";` `a / b`, both `int`Whole-number division: the fraction is dropped`7 / 2` is `3` `(int) x`Converts to `int`, cutting any fraction off`(int) 3.99` is `3` `Integer.MAX_VALUE`The largest `int`, 2147483647`Integer.MAX_VALUE + 1` wraps `integer number too large`A whole number literal does not fit in an `int``int stars = 9000000000;` `possible lossy conversion`A value would lose part of itself; cast if you mean it`int n = 2.5;` Java has three more primitive types, `byte`, `short` and `float`, which this course does not need yet. The practice compiler on this page reads small programs that declare variables, do arithmetic and print.
+Quick reference Close Cheat sheet Java declarations, types and number rules from this topic, with generic examples Command or syntaxWhat it doesExample `int name = value;`Declares a whole number variable`int rooms = 12;` `long name = valueL;`Declares a bigger whole number; `L` marks the number as a `long``long stars = 9000000000L;` `double name = value;`Declares a number with a fraction`double weight = 2.5;` `boolean name = value;`Declares `true` or `false``boolean open = true;` `char name = 'c';`Declares one character, in single quotes`char size = 'M';` `name = value;`Assigns a new value to an existing variable`guests = 45;` `var name = value;`Declares a variable whose type comes from the value`var city = "Oslo";` `a / b`, both `int`Whole-number division: the fraction is dropped`7 / 2` is `3` `(int) x`Converts to `int`, cutting any fraction off`(int) 3.99` is `3` `Integer.MAX_VALUE`The largest `int`, 2147483647`Integer.MAX_VALUE + 1` wraps `integer number too large`A whole number literal does not fit in an `int``int stars = 9000000000;` `possible lossy conversion`A value would lose part of itself; cast if you mean it`int n = 2.5;` Java has three more primitive types, `byte`, `short` and `float`, which this course does not need yet. The practice compiler on this page reads small programs that declare variables, do arithmetic and print.
 
 ## Sources
 

@@ -16,7 +16,7 @@
 | `"Row " + 4 + 2` | `Row 42` | Left to right: `"Row 4"`, then `"Row 42"`. |
 | `4 + 2 + " rows"` | `6 rows` | Left to right: `4 + 2` is added first. |
 
-A text block holds several lines between `"""` marks. The opening `"""` ends its own line, the spaces every line shares are removed, and a closing `"""` on its own line ends the text with a line break:
+A text block holds several lines between `"""` marks. The opening `"""` ends its own line, the spaces every line shares, closing `"""` included, are removed, and a closing `"""` on its own line ends the text with a line break:
 
 ```
 String note = """
@@ -45,7 +45,7 @@ L o v e l a c e
 | `s.indexOf("lace")` | `4`, where `"lace"` starts, or `-1` if it is not there |
 | `s.substring(0, 4)` | `"Love"`: from 0 up to, not including, 4 |
 | `s.substring(4)` | `"lace"`: from 4 to the end |
-| `s.toUpperCase()` | `"LOVELACE"` |
+| `s.toUpperCase()`, `s.toLowerCase()` | `"LOVELACE"`, `"lovelace"` |
 | `" hi ".strip()` | `"hi"`, without spaces at either end |
 
 A `String` never changes. `s.toUpperCase();` on its own line makes a new `String` and throws it away, so `s` still holds `"Lovelace"`. Keep the result in a variable: `String loud = s.toUpperCase();`
@@ -76,7 +76,7 @@ Run it after each step and compare Output with the lines above the checklist. `l
 
 Run it first: the brackets in Output show where the spaces are. `name.strip()` already makes the clean text, but nothing keeps it. For the initials, look up which `substring` call gives the first three characters, then change their case.
 
-Run it after each step; the check also tries a second address, so each part must come from `email`. Work as the `order-1234` example on the left does, with `@` in place of the dash, and keep the lowercase result in `user`.
+Run it after each step; the check also tries a second address, so each part must come from `email`. Work as the `order-1234` example does, with `@` in place of the dash, and keep the lowercase result in `user`.
 
 Quick reference Close Cheat sheet Java String syntax and methods from this topic, with generic examples Command or syntaxWhat it doesExample `"text" + value`Joins text with another value, left to right`"Row " + 4` gives `Row 4` `"""` … `"""`A text block: several lines of text`String note = """`, the lines, then `""";` `s.length()`The number of characters`"cat".length()` is `3` `s.charAt(i)`The character at position i, counted from 0`"cat".charAt(0)` is `'c'` `s.indexOf(t)`Where t starts, or `-1``"cat".indexOf("t")` is `2` `s.substring(b, e)`From b up to, not including, e`"catalog".substring(0, 3)` is `"cat"` `s.substring(b)`From b to the end`"catalog".substring(3)` is `"alog"` `s.toUpperCase()`, `.toLowerCase()`A new `String` in capitals or small letters`"Cat".toUpperCase()` is `"CAT"` `s.strip()`A new `String` without spaces at the ends`" cat ".strip()` is `"cat"` The practice compiler on this page reads small programs that build and print `String` values with the methods above. Real Java's `String` has many more methods.
 
@@ -96,7 +96,7 @@ Question: String word = "Java"; then System.out.println(word.charAt(1)); What do
 
 ### explore
 
-Practice editor. Starter, Label.java: String first = "Grace"; String last = "Hopper"; int seat = 12; then a TODO to build label from last, a comma and a space, first, " - seat " and seat, above String label = ""; and a print of label; then a TODO to make notice a text block of two lines, Gate 7 and then Boarding now, above String notice = ""; and a print of notice. Expected output: Hopper, Grace - seat 12, then Gate 7, then Boarding now. The check also runs the program with other names and a different seat, so the label must come from the variables. Worked result: String label = last + ", " + first + " - seat " + seat; and a text block with the two lines between triple quotes.
+Practice editor. Starter, Label.java: String first = "Grace"; String last = "Hopper"; int seat = 12; then a TODO to build label from last, first and seat, as in the first expected line, above String label = ""; and a print of label; then a TODO to make notice a text block of two lines, Gate 7 and then Boarding now, above String notice = ""; and a print of notice. Expected output: Hopper, Grace - seat 12, then Gate 7, then Boarding now. The check also runs the program with other names and a different seat, so the label must come from the variables. Worked result: String label = last + ", " + first + " - seat " + seat; and a text block with the two lines between triple quotes.
 
 ### explore
 

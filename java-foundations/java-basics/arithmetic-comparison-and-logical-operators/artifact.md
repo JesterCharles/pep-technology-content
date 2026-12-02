@@ -20,7 +20,7 @@ Java applies `*`, `/` and `%` before `+` and `-`. Operators on the same level go
 
 A compound assignment updates a variable from its own value: `stock += 5;` means `stock = stock + 5;`, and `-=`, `*=`, `/=` and `%=` work the same way.
 
-A comparison gives a `boolean`, and logical operators combine them:
+A comparison gives a `boolean`; logical operators combine them:
 
 | Operator | True when | True example |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ A comparison gives a `boolean`, and logical operators combine them:
 | `a \|\| b` | At least one is true | `2 > 9 \|\| 3 > 2` |
 | `!a` | `a` is false | `!(2 > 9)` |
 
-`&&` and `||` short-circuit: when the left side already decides the answer, the right side is never worked out. `&&` skips it when the left is false, and `||` when the left is true. So `n > 0 && 100 / n > 3` is safe when `n` is 0, but `100 / n > 3 && n > 0` divides by 0 first and stops with `ArithmeticException: / by zero`.
+`&&` and `||` short-circuit: when the left side decides the answer, the right side is skipped. So `n > 0 && 100 / n > 3` is safe when `n` is 0; with the parts swapped, it divides by 0 and stops with `ArithmeticException: / by zero`.
 
 Rules often mix `%` with a condition. Seats with an even number are on the left side, and anyone in rows 1 to 3 gets a front-row badge:
 
@@ -60,7 +60,7 @@ Run it first: Output shows the exception and the line it came from. For `big`, k
 
 Run it after each line; the check also tries other seats, ages and guardians. Write the remainder test once for 0 and once for 1, and join the two with the operator for either. Do the same for the age rule.
 
-Quick reference Close Cheat sheet Java operators from this topic, with generic examples Command or syntaxWhat it doesExample `*` `/` `%` before `+` `-`The order Java works in; brackets go first`1 + 2 * 3` is `7` `a / b`, both `int`Whole-number division`9 / 2` is `4` `a % b`The remainder of a divided by b`9 % 2` is `1` `x += v;`Short for `x = x + v;`; also `-=`, `*=`, `/=`, `%=``stock += 5;` `==` `!=` `<` `<=` `>` `>=`Compare two values; the result is a `boolean``age >= 21` `a && b`True when both are true; skips b when a is false`open && staffed` `a || b`True when either is true; skips b when a is true`vip || early` `!a`The opposite of a`!closed` `/ by zero`An `int` was divided by 0 while running`100 / n` with `n` 0 The practice compiler on this page reads small programs that work out numbers and conditions with these operators and print them.
+Quick reference Close Cheat sheet Java operators from this topic, with generic examples Command or syntaxWhat it doesExample `*` `/` `%` before `+` `-`The order Java works in; brackets go first`1 + 2 * 3` is `7` `a / b`, both `int`Whole-number division`9 / 2` is `4` `a % b`The remainder of a divided by b`9 % 2` is `1` `x += v;`Adds v to x; for two `int`s, the same as `x = x + v;` also `-=`, `*=`, `/=`, `%=``stock += 5;` `==` `!=` `<` `<=` `>` `>=`Compare two values; the result is a `boolean``age >= 21` `a && b`True when both are true; skips b when a is false`open && staffed` `a || b`True when either is true; skips b when a is true`vip || early` `!a`The opposite of a`!closed` `/ by zero`An `int` was divided by 0 while running`100 / n` with `n` 0 The practice compiler on this page reads small programs that work out numbers and conditions with these operators and print them.
 
 ## Sources
 

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Every Java program has the same frame. This whole program is in a file named `Welcome.java`:
+This whole program is in a file named `Welcome.java`:
 
 ```
 public class Welcome {
@@ -24,15 +24,13 @@ public class Welcome {
 | `main` | The method where Java starts running. Copy its first line exactly for now. |
 | `System.out.println` | Prints the text in quotes. The statement ends with `;`. |
 
-Each `{` opens a block and needs a matching `}`. Then you run it in two steps, or one:
+Each `{` opens a block and needs a matching `}`.
 
 | Command | What it does |
 | --- | --- |
 | `javac Welcome.java` | Compiles: checks the code and writes `Welcome.class`. It prints nothing when it works. |
 | `java Welcome` | Runs the compiled class. Give the class name, without `.class`. |
-| `java Welcome.java` | Compiles in memory and runs, in one step. It writes no `.class` file. Enough for one small file. |
-
-Java 25 also accepts a shorter `void main()`. Most team code still uses the full line above.
+| `java Welcome.java` | Compiles in memory and runs, in one step. It writes no `.class` file. |
 
 Two statements print text. One ends the line after printing, the other does not.
 
@@ -71,7 +69,7 @@ Score.java:3: error: cannot find symbol
 1 error
 ```
 
-Read it in order: `Score.java` is the file, `3` is the line, and `cannot find symbol` is the cause. The `^` marks where on the line Java noticed it, and `symbol:` names what it could not find.
+Read it in order: `Score.java` is the file, `3` is the line, and `cannot find symbol` is the cause.
 
 | Message | Usual cause |
 | --- | --- |
@@ -95,11 +93,11 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Compare `Hello.java` with `Welcome.java` on the left. The class line is already there; what goes inside its braces in `Welcome`? Then type the commands from the table, with `Hello` in place of `Welcome`.
+Compare `Hello.java` with `Welcome.java`. The class line is already there; what goes inside its braces in `Welcome`? Then type the commands from the table, with `Hello` in place of `Welcome`.
 
 Run it first and read Output: where do the two texts meet? The table says which statement leaves the next print on the same line. Change that statement on the line that should end.
 
-In Output, read only the first line of the error: the number after the file name is the line to edit. Find its message in the table on the left, change that one thing, then run again and repeat.
+In Output, read only the first line of the error: the number after the file name is the line to edit. Find its message in the table, change that one thing, then run again and repeat.
 
 Quick ref, in the topic bar, has the class and `main` lines. The class name comes from the file name. Then one print statement per line of the banner, each one ending its line.
 
