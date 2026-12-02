@@ -1,0 +1,247 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Entities and IDs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Map a class to a table with <code>@Entity</code>, <code>@Table</code>, <code>@Id</code>, <code>@GeneratedValue</code> and <code>@Column</code>, with the no-argument constructor Jakarta Persistence requires</li>
+        <li>Choose an ID generation strategy and predict the ID before and after <code>save</code></li>
+        <li>Explain how Spring Data decides whether <code>save</code> inserts or updates an entity and why <code>equals</code> and <code>hashCode</code> based on a generated ID need care</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What an entity is and why it needs an id</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Map a class to a table</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">See when save inserts or updates</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep equals and hashCode stable</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What an entity is and why it needs an id</h2>
+      <div class="pep-context" data-pep-context>
+        <p>In the SQL course you declared a table with <code>CREATE TABLE</code> and a primary key. JPA gives you the same thing as a Java class: an entity maps to a table, and its id maps to the primary key. The odd part is the id, because the database can assign it, so a new object has none until you save it. Here you map a class to a table, see how <code>save</code> chooses insert or update, and keep <code>equals</code> working once the id changes.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Workshop entity has a Long id with IDENTITY generation. Code creates new Workshop(&quot;Intro&quot;), prints getId(), calls repository.save(w), and prints getId() again. What do the two lines show? Options: 0 then a generated number; a number both times; null both times; null then a generated number. Answer: null, then a generated number. A new entity has no id until the insert runs and returns one.">
+          <legend class="pep-task-lead" id="guess-q">What do the two print lines show?</legend>
+          <pre class="ex" aria-label="Code for the guess"><code>@Entity
+class Workshop {
+  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+  private String title;
+  protected Workshop() { }
+  Workshop(String title) { this.title = title; }
+}
+
+Workshop w = new Workshop("Intro");
+System.out.println(w.getId());
+w = repository.save(w);
+System.out.println(w.getId());</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot"><code>0</code>, then a generated number</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">A number both times, because <code>new</code> assigns it</span></label><label class="opt"><input type="radio" name="predict" value="nulls"><span class="ot"><code>null</code> both times, because <code>save</code> returns nothing</span></label><label class="opt"><input type="radio" name="predict" value="nullgen"><span class="ot"><code>null</code>, then a generated number</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Map a class to a table</h2>
+      <div data-pep-teaching>
+        <p>Each annotation maps one part of the class:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each mapping annotation does</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Entity</code></th><td>Marks a persistent class.</td></tr>
+            <tr><th scope="row"><code>@Table(name = "<var>table</var>")</code></th><td>Names the table when the default does not fit.</td></tr>
+            <tr><th scope="row"><code>@Id</code></th><td>Marks the primary key, as in your SQL course <code>CREATE TABLE</code>.</td></tr>
+            <tr><th scope="row"><code>@GeneratedValue</code></th><td>Lets the database or provider assign the id.</td></tr>
+            <tr><th scope="row"><code>@Column(<var>options</var>)</code></th><td>Renames a column or adds constraints, such as <code>nullable = false</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <p>JPA also needs a no-argument constructor, <code>public</code> or <code>protected</code>, so it can create instances when loading rows. A mapped workshop:</p>
+        <pre class="ex"><code>@Entity
+@Table(name = "workshops")
+class Workshop {
+  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Column(nullable = false, length = 80)
+  private String title;
+
+  protected Workshop() { }
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: map <code>Booking</code> to the table <code>bookings</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ent"><span><code>Booking</code> is an entity mapped to the table <code>bookings</code></span><span class="st"></span></li><li data-goal="id"><span>It has a generated <code>Long id</code></span><span class="st"></span></li><li data-goal="col"><span><code>email</code> is a non-null column</span><span class="st"></span></li><li data-goal="ctor"><span>It has the no-argument constructor JPA needs</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top of the class down.</span> <span data-pep-hint-step>The first TODO has two parts, being an entity and naming its table. For the last one, JPA creates objects when loading rows, before it sets any field: what must exist for that?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice editor. Starter, Booking.java: a TODO above the class to make it an entity mapped to the table bookings; the class Booking with a TODO for a generated Long id, a TODO above a private String email field for a required column, a TODO for the constructor JPA needs, and a constructor Booking(String email). Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Edit Booking.java</legend>
+          {{EDITOR:2:Booking.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> map <code>Booking</code> to the table <code>bookings</code>: mark it as an entity, give it a generated <code>Long</code> id, make <code>email</code> a non-null column and add the no-argument constructor.</p><p><strong>Starter, Booking.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the annotation table and the mapped workshop.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">See when save inserts or updates</h2>
+      <div data-pep-teaching>
+        <p><code>save</code> first asks whether the entity is new. For an entity without a version field, a <code>null</code> id (or a primitive <code>0</code>) counts as new. Otherwise it is treated as an existing row:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What save does for each state of the entity</caption>
+          <thead><tr><th scope="col">State before save</th><th scope="col">What save calls</th><th scope="col">SQL that follows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Id is <code>null</code></th><td><code>persist</code>, JPA's call for a new entity</td><td>An insert; the database or provider assigns the id.</td></tr>
+            <tr><th scope="row">Id of an existing row, a field changed</th><td><code>merge</code>, JPA's call that copies your object onto the stored row</td><td>An update.</td></tr>
+            <tr><th scope="row">Id of an existing row, nothing changed</th><td><code>merge</code></td><td>A select, and no write.</td></tr>
+          </tbody>
+        </table></div>
+        <p>How the id is generated is a separate choice:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The common id generation strategies</caption>
+          <thead><tr><th scope="col">Strategy</th><th scope="col">How the id is assigned</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>IDENTITY</code></th><td>The database assigns it when the row is inserted.</td></tr>
+            <tr><th scope="row"><code>SEQUENCE</code></th><td>Hibernate reads a database sequence first, which lets it batch inserts.</td></tr>
+            <tr><th scope="row"><code>AUTO</code></th><td>Hibernate chooses a strategy for the database.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Always use the entity that <code>save</code> returns: it carries the generated id.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A <code>Booking</code> loaded from the existing row with id 7 has a changed email, and you call <code>repository.save(booking)</code>; what does Hibernate do?</p>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find the row of the table that matches the state in the question.</span> <span data-pep-hint-step>Which id value makes save think the entity is not new?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a Booking with the id of an existing row (7) has a changed email, and repository.save(booking) is called. What does Hibernate do? Options: inserts a second row; does nothing; treats it as existing and updates row 7; throws because the id is taken. Answer: it updates row 7. An existing id means the entity is not new, so save merges it and an update follows because a field changed.">
+          <legend class="vh">A Booking loaded from the existing row with id 7 has a changed email, and you call repository.save(booking); what does Hibernate do?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="insert"><span class="ot">It inserts a second row, because <code>save</code> always inserts</span></label><label class="opt"><input type="radio" name="choice-3" value="none"><span class="ot">It does nothing, because it already knows the row</span></label><label class="opt"><input type="radio" name="choice-3" value="update"><span class="ot">It treats the entity as existing and updates row 7</span></label><label class="opt"><input type="radio" name="choice-3" value="fail"><span class="ot">It throws, because id 7 is already taken</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A <code>Booking</code> loaded from the existing row with id 7 has a changed email, and you call <code>repository.save(booking)</code>; what does Hibernate do?</p><ul><li>It inserts a second row, because <code>save</code> always inserts</li><li>It does nothing, because it already knows the row</li><li>It treats the entity as existing and updates row 7</li><li>It throws, because id 7 is already taken</li></ul></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep equals and hashCode stable</h2>
+      <div data-pep-teaching>
+        <p>A generated id is <code>null</code> until <code>save</code> runs, so an <code>equals</code> and <code>hashCode</code> built on it change at that moment. That breaks hash-based collections:</p>
+        <pre class="ex"><code>Set&lt;Booking&gt; set = new HashSet&lt;&gt;();
+Booking b = new Booking("ana@example.com");
+set.add(b);               // id is null: hashed as null
+b = repository.save(b);   // the insert sets the id
+set.contains(b);          // false: the hash changed</code></pre>
+        <p>The set stored the entity in the bucket for its old hash, so the lookup after saving looks in a different bucket and misses it. Base <code>equals</code> and <code>hashCode</code> on a stable business key, a field that is set before saving and does not change afterwards. (Some projects instead keep the id in <code>equals</code> and return a constant from <code>hashCode</code>; this task uses the business key.)</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which id strategy fits?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> <code>IDENTITY</code> is simple and common; <code>SEQUENCE</code> lets Hibernate send several inserts in one round trip.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Clients assign ids such as UUIDs; implement <code>Persistable</code>, a Spring Data interface, so <code>save</code> can still tell new from saved.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers check a new table's id strategy and constraints, such as a missing <code>nullable = false</code>.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how does <code>save</code> choose insert or update?”; Activity 3 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@Entity</code>, <code>@Id</code> and a no-argument constructor make a class persistent; <code>@Table</code> and <code>@Column</code> rename things or add constraints.</li>
+        <li><code>save</code> inserts a new entity and merges an existing one, based on whether the entity counts as new.</li>
+        <li>A generated id is <code>null</code> before saving, so <code>equals</code> and <code>hashCode</code> built on it change when <code>save</code> runs; use a stable field, and always use the entity <code>save</code> returns.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: stop <code>Booking</code> going missing from a <code>HashSet</code> after it is saved.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="eq"><span><code>equals</code> compares a field that is set before saving, not the generated id</span><span class="st"></span></li><li data-goal="hash"><span><code>hashCode</code> gives the same value before and after saving</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read both methods and ask which field changes when save runs.</span> <span data-pep-hint-step>The other field is set before saving and does not change afterwards.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, Booking.java: a class with a Long id and a String email field, a protected no-argument constructor and a constructor taking the email; a TODO and an equals method that compares the id; a TODO and a hashCode method that hashes the id. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Edit Booking.java</legend>
+          {{EDITOR:4:Booking.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change <code>equals</code> and <code>hashCode</code> so they no longer depend on the generated id.</p><p><strong>Starter, Booking.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> neither method should read <code>id</code>, and both should work the same before and after saving.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You mapped a class to a table, saw when <code>save</code> inserts or updates and kept <code>equals</code> stable across a save.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Mapping annotations and save behaviour from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@Entity</code></th><td>Marks a persistent class</td><td>On <code>class Team</code></td></tr>
+        <tr><th scope="row"><code>@Table(name = "<var>table</var>")</code></th><td>Names the table when the default does not fit</td><td><code>@Table(name = "teams")</code></td></tr>
+        <tr><th scope="row"><code>@Id</code></th><td>Marks the primary key</td><td><code>@Id private Long id;</code></td></tr>
+        <tr><th scope="row"><code>@GeneratedValue(strategy = <var>S</var>)</code></th><td>Lets the database or provider assign the id</td><td><code>GenerationType.IDENTITY</code></td></tr>
+        <tr><th scope="row"><code>@Column(<var>options</var>)</code></th><td>Adds constraints to a column</td><td><code>@Column(nullable = false, length = 80)</code></td></tr>
+        <tr><th scope="row">No-argument constructor</th><td>Lets JPA create instances when it loads rows; <code>public</code> or <code>protected</code></td><td><code>protected Team() { }</code></td></tr>
+        <tr><th scope="row"><code>save</code></th><td>Inserts when the entity is new, otherwise merges; use the returned entity</td><td><code>team = repository.save(team);</code></td></tr>
+        <tr><th scope="row"><code>Persistable&lt;<var>ID</var>&gt;</code></th><td>Lets an entity with a client-assigned id tell <code>save</code> whether it is new</td><td><code>boolean isNew()</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

@@ -1,0 +1,229 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Repositories, derived queries and @Query</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Declare a repository interface extending <code>JpaRepository</code> and use its inherited CRUD methods</li>
+        <li>Write derived query methods such as <code>findByTitleContainingIgnoreCase</code> and predict the query a method name produces</li>
+        <li>Write a JPQL <code>@Query</code> with a named parameter for a query a method name cannot express clearly</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a repository gives you</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Declare derived queries</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write a JPQL query with a parameter</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a repository that will not start</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a repository gives you</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every Spring Data repository comes with the usual create, read, update and delete methods, so you rarely write SQL for those. For a lookup such as bookings by email, you describe the query in the method name, or in a short <code>@Query</code> once the name gets long. Both are checked when the app starts. Here you declare finders, write a query with a parameter and fix a repository that will not start.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a WorkshopRepository extends JpaRepository&lt;Workshop, Long&gt; and declares List&lt;Workshop&gt; findByTitleContainingIgnoreCase(String text) with no body. What happens at startup? Options: startup fails because the method has no body; it always returns an empty list until you add an @Query; Spring Data builds a query from the name, title contains text; it does a full-text search index lookup. Answer: Spring Data builds a query from the name. The method name is the query definition.">
+          <legend class="pep-task-lead" id="guess-q">This repository method has no body. What happens at startup?</legend>
+          <pre class="ex" aria-label="Code for the guess"><code>interface WorkshopRepository
+    extends JpaRepository&lt;Workshop, Long&gt; {
+  List&lt;Workshop&gt;
+      findByTitleContainingIgnoreCase(String text);
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">Startup fails because the method has no body</span></label><label class="opt"><input type="radio" name="predict" value="empty"><span class="ot">The method always returns an empty list until you add an <code>@Query</code> to it</span></label><label class="opt"><input type="radio" name="predict" value="name"><span class="ot">Spring Data builds a query from the name: title contains text</span></label><label class="opt"><input type="radio" name="predict" value="fulltext"><span class="ot">It does a full-text search index lookup</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Declare derived queries</h2>
+      <div data-pep-teaching>
+        <p>Extending <code>JpaRepository&lt;Workshop, Long&gt;</code> gives you these methods without writing them:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Methods every JpaRepository inherits</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>save(entity)</code></th><td>Inserts or updates one entity.</td></tr>
+            <tr><th scope="row"><code>findById(id)</code></th><td>Finds one entity by its id.</td></tr>
+            <tr><th scope="row"><code>findAll()</code></th><td>Returns every entity.</td></tr>
+            <tr><th scope="row"><code>deleteById(id)</code></th><td>Deletes the entity with that id.</td></tr>
+            <tr><th scope="row"><code>count()</code></th><td>Counts the entities.</td></tr>
+          </tbody>
+        </table></div>
+        <p>A derived query is built from the method name: <code>findBy</code>, a property of the entity, and keywords:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Keywords a derived name can use</caption>
+          <thead><tr><th scope="col">Keyword</th><th scope="col">What it adds</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>And</code>, <code>Or</code></th><td>Combines two conditions.</td><td><code>findByCityAndOpenTrue(String city)</code></td></tr>
+            <tr><th scope="row"><code>Containing</code></th><td>Matches part of a text.</td><td><code>findByTitleContaining(String text)</code></td></tr>
+            <tr><th scope="row"><code>IgnoreCase</code></th><td>Ignores letter case.</td><td><code>findByTitleIgnoreCase(String title)</code></td></tr>
+            <tr><th scope="row"><code>GreaterThan</code>, <code>LessThan</code></th><td>Compares a number.</td><td><code>findByCapacityGreaterThan(int n)</code></td></tr>
+            <tr><th scope="row"><code>OrderBy…Desc</code></th><td>Sorts the result.</td><td><code>findByCityOrderByTitleDesc(String city)</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A property name that does not exist fails at startup, so typos surface early. The <code>Booking</code> in the task has the fields <code>id</code>, <code>email</code> and <code>note</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: find bookings by email and by note text, and let cleanup delete a booking.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ext"><span><code>BookingRepository</code> is a repository for <code>Booking</code> with a <code>Long</code> id</span><span class="st"></span></li><li data-goal="email"><span>A finder returns the bookings whose email equals a parameter</span><span class="st"></span></li><li data-goal="note"><span>A finder returns the bookings whose note contains a parameter, ignoring case</span><span class="st"></span></li><li data-goal="del"><span><code>BookingCleanup.cancel</code> deletes the booking with an inherited method</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Add the extends clause first, then each finder on its own line.</span> <span data-pep-hint-step>Which method does every JpaRepository already have for removing a row by its id?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice editor. Starter, Bookings.java: a comment that Booking has id, email and note; a TODO above the interface BookingRepository to make it a repository for Booking; two TODOs inside it for a finder by email and a finder by note text ignoring case; and a class BookingCleanup with a BookingRepository field set by its constructor and a method cancel(long id) with a TODO to delete the booking with that id. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Edit Bookings.java</legend>
+          {{EDITOR:2:Bookings.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> make <code>BookingRepository</code> a repository for <code>Booking</code>, declare the two finders, and delete the booking in <code>cancel</code> with an inherited method.</p><p><strong>Starter, Bookings.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the two tables and the keyword examples.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Write a JPQL query with a parameter</h2>
+      <div data-pep-teaching>
+        <p>When a name stops being readable, write the query yourself with <code>@Query</code>. JPQL talks about entity classes and fields, not tables and columns. <code>Workshop</code> has the fields <code>title</code>, <code>city</code>, <code>capacity</code> and a boolean <code>open</code>.</p>
+        <pre class="ex"><code>@Query("select w from Workshop w where w.city = :city and w.capacity &gt;= :min")
+List&lt;Workshop&gt; findLargeIn(
+    @Param("city") String city,
+    @Param("min") int min);</code></pre>
+        <p>Like the <code>?</code> placeholders in your JDBC <code>PreparedStatement</code> from the SQL course, a named parameter keeps user text out of the query string, so it cannot inject SQL. Never build a query by joining user text.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Your ticket: list the open workshops in one city, safely, with a named parameter.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="q"><span>The <code>@Query</code> selects the open workshops in the city given by <code>:city</code></span><span class="st"></span></li><li data-goal="p"><span><code>findOpenIn</code> takes the city as a parameter that fills <code>:city</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Replace each blank with the part the TODO above it describes.</span> <span data-pep-hint-step>List the two conditions in the ticket: which one's value comes from the caller?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice editor. Starter, WorkshopRepository.java: an interface WorkshopRepository extending JpaRepository&lt;Workshop, Long&gt;, a TODO above an @Query whose text is a blank, and a TODO above a method List&lt;Workshop&gt; findOpenIn whose parameter list is a blank. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Edit WorkshopRepository.java</legend>
+          {{EDITOR:3:WorkshopRepository.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> write a JPQL <code>@Query</code> that selects open workshops in a city by the named parameter <code>:city</code>, and give <code>findOpenIn</code> a parameter that fills it.</p><p><strong>Starter, WorkshopRepository.java:</strong></p><pre><code>{{STARTER:3}}</code></pre><p><strong>How to compare:</strong> the query names the <code>Workshop</code> entity, not a table, and the city reaches it only through the parameter.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a repository that will not start</h2>
+      <div data-pep-teaching>
+        <p>Spring Data reads each derived name when it creates the repository, so a bad name stops the app at startup, not at the first call and not at compile time: the compiler sees only a method name.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of a derived name and how Spring Data reads them</caption>
+          <thead><tr><th scope="col">Part of the name</th><th scope="col">How Spring Data reads it</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>findBy</code></th><td>Starts a query.</td><td><code>findBy…</code></td></tr>
+            <tr><th scope="row">A property of the entity</th><td>Must be a field the entity has; otherwise startup fails.</td><td><code>Title</code> for the field <code>title</code></td></tr>
+            <tr><th scope="row">A keyword</th><td>Changes the condition on that property.</td><td><code>GreaterThan</code>, <code>IgnoreCase</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Derived method name or <code>@Query</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A derived name suits one or two simple conditions; <code>@Query</code> suits anything longer or with joins.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The query is database-specific reporting SQL; use <code>nativeQuery = true</code> or <code>JdbcClient</code>, Spring's plain-SQL helper, and accept losing portability.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Most data tickets add a repository method, and reviewers check that user input reaches a query only through parameters.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you prevent SQL injection with Spring Data?”; Activity 3 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>JpaRepository</code> gives you the CRUD methods, and a method name can define a query.</li>
+        <li>A derived name is a property of the entity plus keywords, and Spring Data checks it when the repository is created, so a typo stops startup.</li>
+        <li>Use <code>@Query</code> with JPQL and named parameters when a name stops being readable.</li>
+        <li>Never join user text into a query string; a bound parameter keeps it out of the query.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: the app will not start because two derived names in <code>WorkshopRepository</code> do not match <code>Workshop</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="title"><span>The title finder names a property <code>Workshop</code> really has</span><span class="st"></span></li><li data-goal="cap"><span>The capacity finder finds workshops with a capacity below the parameter</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare each name with the fields of Workshop.</span> <span data-pep-hint-step>A name is a property plus a keyword that Spring Data knows; which part of each name does it not recognise?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, WorkshopRepository.java: an interface WorkshopRepository extending JpaRepository&lt;Workshop, Long&gt;, a comment that Workshop has title, city, capacity and open, a TODO above List&lt;Workshop&gt; findByTitel(String t) to make the name match a property, and a TODO above List&lt;Workshop&gt; findByCapacityLess(int n) to finish the name. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Edit WorkshopRepository.java</legend>
+          {{EDITOR:4:WorkshopRepository.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> fix the two derived names in <code>WorkshopRepository</code> so each names a property <code>Workshop</code> has and a keyword Spring Data knows.</p><p><strong>Starter, WorkshopRepository.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> every part after <code>findBy</code> is either a field of <code>Workshop</code> or a keyword from the table.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You declared derived queries, wrote a JPQL query with a parameter and fixed a repository that would not start.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Derived query keywords and @Query syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>interface <var>X</var> extends JpaRepository&lt;<var>T</var>, <var>ID</var>&gt;</code></th><td>Declares a repository with the inherited CRUD methods</td><td><code>interface TeamRepository extends JpaRepository&lt;Team, Long&gt;</code></td></tr>
+        <tr><th scope="row"><code>findBy<var>Property</var></code></th><td>Builds a query from the method name; the property must exist on the entity</td><td><code>findByName(String name)</code></td></tr>
+        <tr><th scope="row"><code>And</code>, <code>Or</code></th><td>Combine conditions</td><td><code>findByCityAndOpenTrue(String city)</code></td></tr>
+        <tr><th scope="row"><code>Containing</code>, <code>IgnoreCase</code></th><td>Match part of a text; ignore letter case</td><td><code>findByNameContainingIgnoreCase(String s)</code></td></tr>
+        <tr><th scope="row"><code>GreaterThan</code>, <code>LessThan</code></th><td>Compare a number</td><td><code>findBySizeGreaterThan(int n)</code></td></tr>
+        <tr><th scope="row"><code>OrderBy<var>Property</var>Desc</code></th><td>Sorts the result</td><td><code>findByCityOrderByNameDesc(String c)</code></td></tr>
+        <tr><th scope="row"><code>@Query("<var>JPQL</var>")</code></th><td>Writes the query yourself, in terms of entities and fields</td><td><code>@Query("select t from Team t where t.size &gt; :n")</code></td></tr>
+        <tr><th scope="row"><code>:<var>name</var></code> and <code>@Param("<var>name</var>")</code></th><td>A named parameter, bound separately from the query text</td><td><code>List&lt;Team&gt; big(@Param("n") int n);</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it, and queries are not executed.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

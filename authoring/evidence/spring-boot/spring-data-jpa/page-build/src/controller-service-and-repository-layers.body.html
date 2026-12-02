@@ -1,0 +1,209 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Controller, service and repository layers</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Assign each responsibility of a described feature (HTTP mapping, business rule, persistence) to the controller, service or repository layer</li>
+        <li>Refactor a controller that calls the repository directly so that it calls a service that owns the business rule</li>
+        <li>Explain why the controller depends on the service and the service on the repository interface, never the reverse</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why a business rule needs its own layer</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Assign each job to a layer</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Review a service that reads HTTP</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Move a business rule into a service</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why a business rule needs its own layer</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A Spring feature is usually split into three layers: a controller that handles HTTP, a service that holds the business rules, and a repository that talks to the database. The split matters when a rule has to hold for every caller, not just one endpoint. If the rule lives in the controller, a scheduled job can skip it. Here you assign jobs to layers, review a design, and move a rule out of a controller.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a team checks whether a workshop is full inside a controller, then adds a scheduled job that also books workshops. What goes wrong? Options: nothing, because controllers run first for everything; the rule gets copied or skipped in the new paths, because it lives in the HTTP layer; the database rejects the booking itself, because it already knows the full-workshop rule; Spring moves the check to the service automatically. Answer: the rule gets copied or skipped in the new paths. A scheduled job never goes through a controller, a database only knows the rules you put in it, and Spring never relocates your code.">
+          <legend class="pep-task-lead" id="guess-q">A team checks “is the workshop full?” inside a controller, then adds a scheduled job that also books workshops. What goes wrong?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="nothing"><span class="ot">Nothing, because controllers run first for everything</span></label><label class="opt"><input type="radio" name="predict" value="copied"><span class="ot">The rule gets copied or skipped in the new paths, because it lives in the HTTP layer</span></label><label class="opt"><input type="radio" name="predict" value="db"><span class="ot">The database rejects the booking itself, because it already knows the full-workshop rule</span></label><label class="opt"><input type="radio" name="predict" value="moves"><span class="ot">Spring moves the check to the service automatically</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Assign each job to a layer</h2>
+      <div data-pep-teaching>
+        <p>Each layer owns one kind of work and calls only the layer below it:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three layers, what each owns and what it calls</caption>
+          <thead><tr><th scope="col">Layer</th><th scope="col">Owns</th><th scope="col">Calls</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Controller</th><td>HTTP mapping, status codes, turning requests and responses into method calls</td><td>The service</td></tr>
+            <tr><th scope="row">Service</th><td>Business rules and transaction boundaries</td><td>Repositories</td></tr>
+            <tr><th scope="row">Repository</th><td>Reading and writing data</td><td>The database</td></tr>
+          </tbody>
+        </table></div>
+        <p>A useful test: would this code still be needed if a scheduled job called the same operation? If so, it does not belong in the controller.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Choose the layer that should own each of the four jobs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span><code>POST /bookings</code> and its 201 status sit in the right layer</span><span class="st"></span></li><li data-goal="r2"><span>The full-workshop rule sits in the right layer</span><span class="st"></span></li><li data-goal="r3"><span>The lookup by workshop id sits in the right layer</span><span class="st"></span></li><li data-goal="r4"><span>The two-writes-together commit sits in the right layer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read each job against the table in the reading.</span> <span data-pep-hint-step>Ask whether it is about HTTP, a rule of the business, or storage.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four jobs, each to be given to the controller, the service or the repository. The jobs are: map POST /bookings and pick status 201; refuse a booking when the workshop is full; find all bookings for a workshop id; commit two writes together. Check rows ticks each job that sits in its layer.">
+          <legend class="vh">Choose the layer that should own each of the four jobs.</legend>
+          <p class="ex-cap">Map <code>POST /bookings</code> and pick status 201</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="controller"><span class="ot">Controller</span></label><label class="opt"><input type="radio" name="r1" value="service"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r1" value="repository"><span class="ot">Repository</span></label></div>
+          <p class="ex-cap">Refuse a booking when the workshop is full</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="controller"><span class="ot">Controller</span></label><label class="opt"><input type="radio" name="r2" value="service"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r2" value="repository"><span class="ot">Repository</span></label></div>
+          <p class="ex-cap">Find all bookings for a workshop id</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="controller"><span class="ot">Controller</span></label><label class="opt"><input type="radio" name="r3" value="service"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r3" value="repository"><span class="ot">Repository</span></label></div>
+          <p class="ex-cap">Commit two writes together</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="controller"><span class="ot">Controller</span></label><label class="opt"><input type="radio" name="r4" value="service"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r4" value="repository"><span class="ot">Repository</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check rows</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> Choose the layer that should own each of the four jobs.</p><ul><li>Map <code>POST /bookings</code> and pick status 201</li><li>Refuse a booking when the workshop is full</li><li>Find all bookings for a workshop id</li><li>Commit two writes together</li></ul><p><strong>How to compare:</strong> the controller owns the HTTP mapping and status, the service owns the rule and the transaction boundary, and the repository owns the data lookup.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Review a service that reads HTTP</h2>
+      <div data-pep-teaching>
+        <p>Dependencies point down: the controller calls the service, and the service calls the repository, never the reverse. A service that imports HTTP types such as <code>HttpSession</code> can only run inside a web request. A plain value passed down keeps it callable from anywhere.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A service class imports <code>HttpServletRequest</code> and reads a header to decide a discount. Which review comment fits?</p>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a service class imports HttpServletRequest and reads a header to decide a discount. Which review comment fits? Options: read the header in the controller and pass a plain value down, because controller code runs faster; keep it in the service, because a service may use anything on the classpath; read the header in the controller and pass a plain value down, so a job or plain test can call the service; move it to the repository, because the lowest layer should see every request. Answer: the third. Dependencies point down, so the service stays callable without HTTP.">
+          <legend class="vh">A service class imports HttpServletRequest and reads a header to decide a discount. Which review comment fits?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot">Read the header in the controller and pass a plain value down, because controller code runs faster than service code</span></label><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">Keep it in the service, because a service may use anything on the classpath</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">Read the header in the controller and pass a plain value down, so a job or plain test can call the service</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">Move it to the repository, because the lowest layer should see every request</span></label></div>
+          <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A service class imports <code>HttpServletRequest</code> and reads a header to decide a discount. Which review comment fits?</p><ul><li>Read the header in the controller and pass a plain value down, because controller code runs faster than service code</li><li>Keep it in the service, because a service may use anything on the classpath</li><li>Read the header in the controller and pass a plain value down, so a job or plain test can call the service</li><li>Move it to the repository, because the lowest layer should see every request</li></ul><p><strong>How to compare:</strong> the right comment moves the HTTP read up to the controller, for a reason about who can call the service.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Move a business rule into a service</h2>
+      <div data-pep-teaching>
+        <p>A controller that calls a repository directly tends to collect rules over time. The refactor is mechanical: move the rule into a service method, and make the controller call only that method.</p>
+        <pre class="ex"><code>@Service
+class BookingService {
+  private final BookingRepository bookings;
+  private final WorkshopRepository workshops;
+  // constructor
+  Booking book(long workshopId, String email) { ... }
+}</code></pre>
+        <p>The service throws its own exception, such as <code>WorkshopFull</code>, when the rule fails; a later module shows how the web layer turns it into an HTTP status.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this feature need a service layer?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> There is a business rule, or the operation uses more than one repository.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A pure read with no rule; the controller can call the repository directly, though some teams keep a thin service for consistency.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers often ask you to move logic out of a controller, so jobs and other entry points share the same rule.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what belongs in a controller, a service and a repository?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>The controller handles HTTP, the service holds rules and transactions, and the repository handles data.</li>
+        <li>Dependencies point down: controller to service to repository, never the reverse.</li>
+        <li>A rule lives where every caller shares it: in the service.</li>
+        <li>To move a rule, the controller keeps one service field and calls one service method.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Move the full-workshop rule out of <code>BookingController</code> so it only calls a <code>BookingService</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="svc"><span>The controller has a <code>BookingService</code> field and no repository field</span><span class="st"></span></li><li data-goal="ctor"><span>The constructor takes only the service</span><span class="st"></span></li><li data-goal="thin"><span>The repository lookup and the full-workshop check are gone from the method</span><span class="st"></span></li><li data-goal="call"><span>The method returns what <code>book</code> returns for the path id and the body email</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top; the service in the reading already holds the rule.</span> <span data-pep-hint-step>A thin controller needs one collaborator. What should the method body shrink to?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="book" data-static-alt="Practice editor. Starter, BookingController.java: a @RestController with BookingRepository and WorkshopRepository fields set by its constructor, and a POST /workshops/{id}/bookings method that looks the workshop up, throws WorkshopFull when it is full, and saves a new booking. Four TODOs sit above the fields, the constructor, the lookup and rule lines, and the return line. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Move the full-workshop rule out of BookingController.java</legend>
+          {{EDITOR:4:BookingController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace the repositories in <code>BookingController</code> with a <code>BookingService</code> and make the method call the service's <code>book</code> method with the id and the email.</p><p><strong>Starter, BookingController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the controller holds only the service, and no repository call or full-workshop check is left in it.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You assigned jobs to layers, reviewed a service that read HTTP, and moved a rule out of a controller.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Layer annotations and dependency rules from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@RestController</code> class</th><td>Controller layer: HTTP mapping and the response</td><td><code>class TeamController</code></td></tr>
+        <tr><th scope="row"><code>@Service</code> class</th><td>Service layer: business rules and transaction boundaries</td><td><code>class TeamService</code></td></tr>
+        <tr><th scope="row">Repository interface</th><td>Persistence layer: reads and writes data</td><td><code>interface TeamRepository extends JpaRepository&lt;Team, Long&gt;</code></td></tr>
+        <tr><th scope="row">Constructor injection</th><td>Each layer receives the layer below it</td><td><code>TeamController(TeamService service)</code></td></tr>
+        <tr><th scope="row">Dependency direction</th><td>Calls go down only</td><td>Controller, then service, then repository</td></tr>
+        <tr><th scope="row">Scheduled-job test</th><td>Asks who else will call this code</td><td>A job calls the service, never a controller</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
