@@ -64,7 +64,7 @@ const donePanel = (summary) => `<section class="pep-callout pep-done q" id="done
 
 // Editable editor: Preview tab first (UI engine), Problems second, a separate Check, Reset code, live status.
 // data-steps feeds the frozen timing estimator (one terminal_step per checklist item).
-const editor = ({ n, file, code, steps, language = "jsx" }) => `<div class="pep-editor" data-interaction="terminal" data-steps="${steps}">
+const editor = ({ n, file, code, steps, staticAlt, language = "jsx" }) => `<div class="pep-editor" data-interaction="terminal" data-steps="${steps}"${staticAlt ? ` data-static-alt="${escAttr(staticAlt)}"` : ""}>
         <div class="pep-editor__bar">
           <div class="pep-editor__files"><span class="pep-editor__file" id="a${n}-file-1">${file}</span></div>
           <button class="pep-btn pep-btn--primary pep-needs-js" type="button" id="a${n}-run" data-pep-run data-pep-submit>Check</button>
