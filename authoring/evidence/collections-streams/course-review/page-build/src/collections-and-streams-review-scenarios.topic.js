@@ -1,6 +1,7 @@
 /* collections-and-streams-review-scenarios: the guess, two choice checks and one editor.
    Activities 2 and 3 keep main's (f74decd9) Activity 1 and 2 questions, with a fifth row (Ben low 25) added to the data
-   so that the final editor tells keep-first, keep-last, sum and min apart from the longest ticket. Activity 4 turns
+   so that the final editor tells keep-first, keep-last, sum and min apart from the longest ticket, and Cy moved to row 2
+   so customers first appear as Ana, Cy, Ben: an insertion-order map does not pass as name order. Activity 4 turns
    main's Activity 3 choice (toMap with Integer::max) into a hands-on fix: value check on `longest`, and the printed map's
    keys in name order. */
 var TOPIC=(function(){
@@ -31,6 +32,7 @@ choice:{
   nudge:{a:'Look at the middle argument of groupingBy: which map does it supply, and what order does that map keep?',c:'Does a list collector reorder what it receives?',d:'Which call would throw on an empty Optional, and does this code make it?'}}},
 code:{
  4:{file:'Longest.java',cls:'Longest',goals:['merge','sorted'],
+  limitTip:'Write the merge as a lambda or a method reference that takes two values and returns one.',
   check:function(R,g){var L=R.out;
    var dup=R.threw&&R.threw.cls==='IllegalStateException';
    if(dup){g.merge=0;g.sorted=0;return 'It still stops with '+C('IllegalStateException')+': '+C('toMap')+' meets a repeated customer and has no rule for which value to keep. Give it a third argument that returns the value to keep.';}

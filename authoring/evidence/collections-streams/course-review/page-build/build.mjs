@@ -57,7 +57,7 @@ const coder = (n) => {
       </div>
       <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> ${e.nojsTask}</p><p><strong>Starter, ${escH(e.file)}:</strong></p><pre><code>${escH(starter(n).replace(/\n$/, ""))}</code></pre><p><strong>How to compare:</strong> ${e.nojsCompare}</p></div></noscript>`;
 };
-const options = (name, list) => `<div class="opts">${list.map((o) => `<label class="opt"${o.name ? ` data-name="${escA(o.name)}"` : ""}><input type="radio" name="${name}" value="${escA(o.value)}"><span class="ot">${o.html}</span></label>`).join("")}</div>`;
+const options = (name, list) => `<div class="opts">${list.map((o) => `<label class="opt"${o.name ? ` data-name="${escA(o.name)}"` : ""}><input type="radio" name="${name}" value="${escA(o.value)}">${o.name ? `<span class="pep-opt-name">${escH(o.name)}</span>` : ""}<span class="ot">${o.html}</span></label>`).join("")}</div>`;
 const srcList = sources.sources.map((s) => {
   const t = B.sourceTitles[s.url];
   if (!t) throw new Error("no title for " + s.url);

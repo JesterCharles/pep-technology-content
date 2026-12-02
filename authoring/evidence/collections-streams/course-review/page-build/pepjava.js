@@ -1506,7 +1506,8 @@ const PepJava = (() => {
         if (value === null) throw thrown('NullPointerException', null);
         if (acc.has(key)) {
           if (!merge) throw thrown('IllegalStateException', `Duplicate key ${jStr(key)} (attempted merging values ${jStr(acc.get(key))} and ${jStr(value)})`);
-          acc.put(key, callFn(merge, [acc.get(key), value], currentLine));
+          const merged = callFn(merge, [acc.get(key), value], currentLine);
+          if (merged === null) acc.remove(key); else acc.put(key, merged);
         } else acc.put(key, value, merge ? 'compute' : 'put');
       }, (acc) => acc),
       reducing: (identityValue, op, extra) => { if (extra !== undefined) throw limit('Collectors.reducing with three arguments', currentLine); return new JCollector(() => ({ v: identityValue }), (acc, x) => { acc.v = callFn(op, [acc.v, x], currentLine); }, (acc) => acc.v); },

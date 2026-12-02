@@ -6,7 +6,7 @@ export default {
     { value: "first", html: "It keeps Ana's first value" },
     { value: "last", html: "It keeps Ana's last value" },
     { value: "sum", html: "It adds Ana's two values" },
-    { value: "throws", html: `It throws ${C("IllegalStateException")}` },
+    { value: "throws", html: "It throws an exception" },
   ],
   choices: {
     2: [
@@ -39,9 +39,9 @@ export default {
         "    public static void main(String[] args) {",
         "        List<Ticket> rows = List.of(",
         "            new Ticket(\"Ana\", \"low\", 30),",
+        "            new Ticket(\"Cy\", \"low\", 45),",
         "            new Ticket(\"Ben\", \"high\", 10),",
         "            new Ticket(\"Ana\", \"high\", 20),",
-        "            new Ticket(\"Cy\", \"low\", 45),",
         "            new Ticket(\"Ben\", \"low\", 25));",
         "        Map<String, Integer> longest = rows",
         "            .stream()",
@@ -55,7 +55,7 @@ export default {
         "    }",
         "}",
       ],
-      alt: "Practice editor. Starter, Longest.java: a record Ticket(customer, level, minutes) and five rows (Ana low 30, Ben high 10, Ana high 20, Cy low 45, Ben low 25). longest is built with Collectors.toMap(Ticket::customer, Ticket::minutes) and printed with System.out.println(longest). Run as given, it stops with java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20). A TODO above Ticket::minutes asks to keep each customer's longest ticket, and a TODO above the println asks to print the customers in name order. Worked result: add a merge function that returns the larger of the stored and the new value, and print new TreeMap<>(longest), so it prints {Ana=30, Ben=25, Cy=45}.",
+      alt: "Practice editor. Starter, Longest.java: a record Ticket(customer, level, minutes) and five rows (Ana low 30, Cy low 45, Ben high 10, Ana high 20, Ben low 25). longest is built with Collectors.toMap(Ticket::customer, Ticket::minutes) and printed with System.out.println(longest). Run as given, it stops with java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20). A TODO above Ticket::minutes asks to keep each customer's longest ticket, and a TODO above the println asks to print the customers in name order. Worked result: add a merge function that returns the larger of the stored and the new value, and print new TreeMap<>(longest), so it prints {Ana=30, Ben=25, Cy=45}.",
       nojsTask: `in ${C("Longest.java")}, give ${C("toMap")} a merge function so ${C("longest")} keeps each customer's longest ticket, then print the map with the customers in name order.`,
       nojsCompare: `the starter stops with ${C("IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)")}. The goal prints ${C("{Ana=30, Ben=25, Cy=45}")}.`,
     },

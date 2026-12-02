@@ -79,7 +79,7 @@ function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canCont
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
-function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return '<code>'+esc(nm)+'</code>';}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
+function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return esc(nm);}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
 /* M2-CC5: option text that already ends in a period gets no second one before '. ' or ':'. */
@@ -153,7 +153,7 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activity '+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
+  if(n===N&&todo.length){return '<p>This task is done. Activit'+(todo.length>1?'ies ':'y ')+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
   return '<p><strong>All done.</strong></p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
@@ -209,7 +209,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
   if(errs.length||lims.length){E.g={};}
   if(errs.length){errs.forEach(function(p){L.push(['e',cfg.file+':'+p.line+': error: '+p.message]);});L.push(['e',errs.length+' error'+(errs.length>1?'s':'')]);transcript(E,L);tab(E,'prob');
     st.textContent=errs.length+' error'+(errs.length>1?'s':'')+': it did not compile, so nothing ran';
-    finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
+    var tip=cfg.errorTip?cfg.errorTip(errs[0],src):'';finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. '+(tip?tip+' ':'')+'Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
   if(lims.length&&cfg.boxedEqFails&&/^(==|!=) on two wrapper objects/.test(lims[0].message)){E.g={};problems(E,[]);L.push(['c','java '+cfg.cls]);r.output.forEach(function(x){L.push(['o',x]);});transcript(E,L);tab(E,'out');st.textContent='Compiled and ran';
     finish(E,cfg.boxedEqFails,true);return;}
   if(lims.length){L.push(['w','Not run: the practice compiler cannot read line '+lims[0].line+'.']);transcript(E,L);tab(E,'prob');st.textContent='Not run: outside what this practice compiler reads';
@@ -218,7 +218,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
     finish(E,'It compiled, but there is no '+C('main')+' method to start from.',false);return;}
   L.push(['c','java '+cfg.cls]);
   r.output.forEach(function(x){L.push(['o',x]);});
-  if(r.threw){L.push(['e','Exception in thread "main" '+(PKG[r.threw.cls]?PKG[r.threw.cls]+'.':'')+r.threw.cls+(r.threw.jmsg&&r.threw.exact?': '+r.threw.jmsg:'')]);
+  if(r.threw){L.push(['e','Exception in thread "main" '+(PKG[r.threw.cls]?PKG[r.threw.cls]+'.':'')+r.threw.cls+(r.threw.message&&r.threw.exact?': '+r.threw.message:'')]);
     L.push(['w','Thrown at line '+r.threw.line+' of '+cfg.file+'. Java also prints a stack trace here.']);}
   if(r.stopped){L.push(['w',r.stopped]);}
   transcript(E,L);tab(E,'out');
