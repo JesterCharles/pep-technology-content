@@ -1,0 +1,213 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its questions and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its question and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="@@MINUTES@@">
+<header class="pep-topicbar">
+  <h1>What makes a component re-render</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about @@MINUTES@@ min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">@@ICON_OBJ@@Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Identify a state update and a parent re-render as two causes of a re-render taught so far</li>
+        <li>Explain that rendering calls the component function and that React then commits only the differences to the DOM</li>
+        <li>Predict which components re-render after a parent's state changes, and describe memo as a performance optimisation rather than a correctness fix</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>@@ICON_QR@@Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Does a child run again?</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Trace a re-render through the tree</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Tell a render from a page update</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Review a teammate's memo</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Does a child run again?</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a screen feels slow or a value looks stale, the first question is which components ran again and why. React runs a component's function again, called a <strong>re-render</strong>, for a small set of reasons, and the effect spreads in one direction through the tree. A re-render is also cheaper than it sounds, because React touches only what changed on the page. Here you trace re-renders, tell rendering from page updates, and judge when <code>memo</code> helps.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: Panel keeps a count n in state and renders a div whose click handler add sets n to n + 1; inside the div it shows n and a Note component, which takes no props and returns a paragraph reading Drafts. A click calls add. What happens to Note? Options: Note does not run, because its props did not change; Note runs again, because Panel re-rendered; Note unmounts and mounts again; Note's DOM is rebuilt from scratch. Answer: Note runs again, because Panel re-rendered. A component's render also renders the components it returns, so Note's function runs again.">
+          <legend class="pep-task-lead" id="guess-q">A click calls <code>add</code> in <code>Panel</code>. <code>Note</code> gets no props. What happens to <code>Note</code>?</legend>
+          <pre class="pep-code" aria-label="Code for the question"><code>const Note = () =&gt; &lt;p&gt;Drafts&lt;/p&gt;;
+function Panel() {
+  const [n, setN] = useState(0);
+  const add = () =&gt; setN(n + 1);
+  return (
+    &lt;div onClick={add}&gt;{n}&lt;Note /&gt;&lt;/div&gt;
+  );
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="skip"><span class="ot"><code>Note</code> does not run: its props did not change</span></label><label class="opt"><input type="radio" name="predict" value="runs"><span class="ot"><code>Note</code> runs again, because <code>Panel</code> re-rendered</span></label><label class="opt"><input type="radio" name="predict" value="remount"><span class="ot"><code>Note</code> unmounts and mounts again</span></label><label class="opt"><input type="radio" name="predict" value="rebuild"><span class="ot"><code>Note</code>'s DOM is rebuilt from scratch</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Trace a re-render through the tree</h2>
+      <div data-pep-teaching>
+        <p>You have met two triggers for a re-render so far:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Two triggers for a re-render and what runs again</caption>
+          <thead><tr><th scope="col">Trigger</th><th scope="col">What runs again</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A state update in a component</th><td>That component, then everything it renders, down the tree</td></tr>
+            <tr><th scope="row">Its parent re-rendering</th><td>The component and everything below it</td></tr>
+          </tbody>
+        </table></div>
+        <p>Only the updated component and the ones inside it run; everything above it or beside it is left alone. Take this component tree:</p>
+        <figure class="pep-tree">
+          <pre class="pep-code" aria-hidden="true">Page
+├── Header
+│   └── Logo
+└── Cart
+    ├── CartList
+    └── CartTotal</pre>
+          <ul class="pep-tree__list">
+            <li>Page
+              <ul>
+                <li>Header<ul><li>Logo</li></ul></li>
+                <li>Cart<ul><li>CartList</li><li>CartTotal</li></ul></li>
+              </ul>
+            </li>
+          </ul>
+        </figure>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should this state live here, or lower in the tree?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Only one part of the screen uses the value, such as a search box's text; keep it in the lowest component that needs it.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Two components need the same value; keep it in their closest common parent and pass it down as props.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A reviewer may point out that typing in one search box re-renders the whole page because its state lives in App, and ask you to move it down.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> "What causes a React component to re-render?" is a common interview question; Activities 1 and 2 practise exactly that.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Say which components React calls again after one component's state changes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="tree"><span>The components that run again are right</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a2-mcq" aria-describedby="a2-q" data-static-alt="Question: in the tree Page, with children Header and Cart, where Header renders Logo and Cart renders CartList and CartTotal, Cart sets its state once. Which components does React call again? Options: Cart only; Page, Cart, CartList and CartTotal; Cart, CartList and CartTotal; all six. Work it out from the two triggers in the reading.">
+          <legend id="a2-q"><code>Cart</code> sets its state once. Which components does React call again?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a2-tree" value="cart-only"><span class="ot"><code>Cart</code> only</span></label><label class="opt"><input type="radio" name="a2-tree" value="cart-page"><span class="ot"><code>Page</code>, <code>Cart</code>, <code>CartList</code> and <code>CartTotal</code></span></label><label class="opt"><input type="radio" name="a2-tree" value="cart-down"><span class="ot"><code>Cart</code>, <code>CartList</code> and <code>CartTotal</code></span></label><label class="opt"><input type="radio" name="a2-tree" value="all"><span class="ot">All six</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a2-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above describes both triggers.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Tell a render from a page update</h2>
+      <div data-pep-teaching>
+        <p><strong>Rendering</strong> is React calling your component functions to work out what the screen should show. <strong>Committing</strong> comes next: React changes only the DOM nodes that differ from the previous render.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Explain what React changes on the page after a re-render.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="commit"><span>The reply to the teammate is right</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a3-mcq" aria-describedby="a3-q" data-static-alt="Question: a teammate logs a line in each of a list's five item components, clicks once, sees five new lines, and says the click rebuilt the whole list. Only one item shows changing data. What do you reply? Options: right, each log means that item's DOM was replaced; five functions ran, but React changed only the item whose output differed; only the changed item ran, and the other lines are left over from the first render; the logs show the browser reloaded the page. Work it out from the difference between rendering and committing in the reading.">
+          <legend id="a3-q">A teammate logs a line in each of a list's five item components, clicks once, sees five new lines, and says the click rebuilt the whole list. Only one item shows changing data. What do you reply?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a3-commit" value="rebuilt"><span class="ot">Right: each log means that item's DOM was replaced</span></label><label class="opt"><input type="radio" name="a3-commit" value="one-node"><span class="ot">Five functions ran, but React changed only the item whose output differed</span></label><label class="opt"><input type="radio" name="a3-commit" value="oneran"><span class="ot">Only the changed item ran; the other lines are left over from the first render</span></label><label class="opt"><input type="radio" name="a3-commit" value="reload"><span class="ot">The logs show the browser reloaded the page</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a3-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above describes rendering and committing.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Review a teammate's memo</h2>
+      <div data-pep-teaching>
+        <p><code>memo</code> lets React skip re-rendering a component when its props are unchanged. It is a performance optimisation, not a guarantee: React may still re-render it, and its own state changes still do.</p>
+        <p>Code must work without it; if it does not, fix the underlying problem first. It pays off only for a component that re-renders often with the same props and is slow to render.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A state update re-renders its component and everything below it; a parent's render renders its children by default.</li>
+        <li>Rendering calls your functions; the commit changes only the DOM that differs.</li>
+        <li><code>memo</code> can skip a render when props are unchanged; it speeds code up but never fixes it.</li>
+      </ul>
+      <p>The Quick reference keeps these terms handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Decide what <code>memo</code> is for when it is used to hide a bug.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="memo"><span>Your review reply is right</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a4-mcq" aria-describedby="a4-q" data-static-alt="Question: in review, a teammate wraps CartTotal in memo because otherwise a counter inside it goes wrong when it re-renders. What do you reply? Options: approve, because memo stops it from ever re-rendering; wrap every component in memo so the bug cannot come back; move the counter into a module-level variable to stop the renders; fix the real bug, because memo is a speed tool, not a fix. Work it out from what memo does and does not promise in the reading.">
+          <legend id="a4-q">In review, a teammate wraps <code>CartTotal</code> in <code>memo</code> because "otherwise a counter inside it goes wrong when it re-renders". What do you reply?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a4-memo" value="guarantee"><span class="ot">Approve: <code>memo</code> stops it from ever re-rendering</span></label><label class="opt"><input type="radio" name="a4-memo" value="everywhere"><span class="ot">Wrap every component in <code>memo</code> so the bug cannot come back</span></label><label class="opt"><input type="radio" name="a4-memo" value="global"><span class="ot">Move the counter into a module-level variable to stop the renders</span></label><label class="opt"><input type="radio" name="a4-memo" value="fix"><span class="ot">Fix the real bug; <code>memo</code> is a speed tool, not a fix</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a4-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      @@DONE_PANEL@@
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above describes what <code>memo</code> does.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Re-render terms from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>setState(</code><var>next</var><code>)</code></th><td>With a new value, triggers a render of this component and its children</td><td><code>setCount(count + 1)</code></td></tr>
+        <tr><th scope="row">Render</th><td>React calls your component functions</td><td>—</td></tr>
+        <tr><th scope="row">Commit</th><td>React changes only the DOM that differs</td><td>—</td></tr>
+        <tr><th scope="row"><code>memo(</code><var>Component</var><code>)</code></th><td>Can skip a render while props are unchanged</td><td><code>const FastList = memo(List);</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Official sources checked on 2 December 2026.</p><ul><li><a href="https://react.dev/learn/render-and-commit" rel="noopener">react.dev: Render and commit</a> (what triggers a render; rendering calls your components, nested components included; React changes the DOM only where renders differ)</li><li><a href="https://react.dev/learn/state-as-a-snapshot" rel="noopener">react.dev: State as a snapshot</a> (setting state triggers renders)</li><li><a href="https://react.dev/reference/react/memo" rel="noopener">react.dev: memo</a> (a performance optimisation, not a guarantee; a memoized component still re-renders on its own state; when memo is worth adding)</li></ul>
+  </section>
+</dialog>
+</main>

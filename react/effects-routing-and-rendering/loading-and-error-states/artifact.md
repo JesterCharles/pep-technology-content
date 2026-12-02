@@ -8,99 +8,72 @@
 
 ## Teaching
 
-Requests fail in more than one way. You handled `fetch` errors in the HTML, CSS and JavaScript course; this topic turns them into screens. If you do not remember how a 404 behaves, guess; Activity 2 explains.
+`fetch` rejects only when the request itself fails. A reply with any status resolves, so check `res.ok`, which is `true` for statuses 200–299.
 
-Model a request as one state at a time: loading, success, or error, plus empty when a successful answer has no items. Each state gets its own screen.
+| How it ended | What fetch does | Where your code finds out |
+| --- | --- | --- |
+| Reply 200–299 | Resolves, `res.ok` is `true` | Read the body |
+| Reply 404 or 500 | Resolves, `res.ok` is `false` | Test `res.ok` yourself |
+| No network | Rejects | A `catch` |
+| Body not JSON | `res.json()` rejects | A `catch` |
+| You called `abort()` | Rejects with an `AbortError` | A `catch`, but it is not a failure (Activity 3) |
 
-`fetch` rejects only when the request itself fails, such as a network failure or an abort. A 404 or 500 still resolves, so check `response.ok`, which is true for statuses 200 to 299. Parsing can fail too, if the body is not valid JSON.
+Keep one `status` value, such as `'loading'`, `'success'` or `'error'`, rather than separate true/false flags, so a spinner and an error can never show together; render one branch per value.
 
-Three separate checks handle all the failure kinds:
+This card cancels its old request in the cleanup with an `AbortController`, as in the topic on loading data. A cancelled `fetch` rejects with an error named `AbortError`. You cancelled it because a newer request took over, so it is not a failure to show.
 
-```
-try {
-  const res = await fetch(url);
-  if (!res.ok) { /* server said no */ }
-  const data = await res.json();
-} catch (e) {
-  if (e.name === 'AbortError') { /* we cancelled */ }
-  /* network failure or bad JSON */
-}
-```
-
-An abort is not an error to show the user: it means you cancelled the request because a newer one took over.
-
-The mental model: the request has a status, and the screen is a function of that status. Keep it in one state value, such as `useState('loading')`, set it to `'success'`, `'empty'` or `'error'`, and render one branch for each value.
+An empty list is a success with nothing in it: say so, rather than showing an error or a blank.
 
 ## Recap
 
-Model a request as one status at a time: loading, success, error or empty, each with its own screen. `fetch` rejects only when the request itself fails, so check `response.ok` to catch statuses such as 404 or 500. Parsing can also fail, and an abort is your own cancellation, not an error to show. An empty successful result gets a friendly message, not an error.
+- Check `res.ok` before you read a reply's body.
+- Catch failures into one error status.
+- Tell a cancelled request and an empty list apart from an error.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: fetch followed by .then(r => r.json()), .then(setItem) and .catch(setError), where the server returns 404 with a JSON body. Decide which line receives the body, then compare with Activity 2.
+Look at east, west and elm in the preview.
 
-A courier hands you a sealed reply from a shop. The envelope arriving only proves delivery worked; you still have to open it and read whether the shop said yes or sorry.
+east got a reply that refused; west never got a reply at all; elm's reply is not JSON.
 
-A resolved request can still carry a refusal, so look inside before trusting it.
+function App() { return ( <div> <h3>north</h3> <Reviews shop="north" /> <h3>east</h3> <Reviews shop="east" /> <h3>west</h3> <Reviews shop="west" /> <h3>elm</h3> <Reviews shop="elm" /> </div> ); }
 
-Where to act: The checkbox and the Response list.
+import { useState, useEffect } from 'react'; function Reviews({ shop }) { const [status, setStatus] = useState('loading'); const [reviews, setReviews] = useState([]); useEffect(() => { async function load() { const res = await fetch( '/api/reviews/' + shop ); // TODO: Treat a reply outside 200-299 as an error. setReviews(await res.json()); setStatus('success'); } // TODO: Show the error screen if the request fails. load(); }, [shop]); if (status === 'loading') { return <p>Loading…</p>; } if (status === 'error') { return <p>Could not load.</p>; } return ( <p>Reviews: {reviews.length}</p> ); }
 
-Next step: Compare the code path line for 404 with the check off and on. Then think about whether an empty list means something went wrong.
+Click acme, then birch straight away, and watch the screen in between.
 
-Without JavaScript the lab cannot run. On paper, for 200 with items, 200 empty, 404, 500, network failure, malformed JSON and an abort, say which path runs and which screen it should reach: success, empty, error, or ignored.
+Then try cedar and birch on their own.
 
-Where to act: Directly after the `await fetch` line.
+import { useState } from 'react'; const CLIENTS = [ 'acme', 'birch', 'cedar', ]; function App() { const [client, setClient] = useState('acme'); return ( <div> {CLIENTS.map(c => ( <button key={c} onClick={() => setClient(c)}> {c} </button> ))} <Invoices client={client} /> </div> ); }
 
-Next step: A failed status does not throw, so test it yourself and return early.
+import { useState, useEffect } from 'react'; function Invoices({ client }) { const [status, setStatus] = useState('loading'); const [list, setList] = useState([]); useEffect(() => { const controller = new AbortController(); async function load() { setStatus('loading'); const res = await fetch( '/api/invoices/' + client, { signal: controller.signal } ); // TODO: Treat a reply outside 200-299 as an error. setList(await res.json()); setStatus('success'); } load().catch(err => { // TODO: Show nothing new for a cancelled request. setStatus('error'); }); return () => controller.abort(); }, [client]); if (status === 'loading') { return <p>Loading…</p>; } if (status === 'error') { return <p>Could not load.</p>; } // TODO: Say "No invoices yet." for an empty list. return ( <p>Invoices: {list.length}</p> ); }
 
-Another hint Hint 2 of 3 for Activity 3
-
-Where to act: After the JSON is parsed.
-
-Next step: Now you know the request worked. Use the length to pick between two statuses.
-
-Another hint Hint 3 of 3 for Activity 3
-
-Where to act: The `catch` block.
-
-Next step: Every remaining failure lands here. Tell the cancellation apart by the error name.
-
-Without JavaScript the editor cannot run. Starter: load awaits fetch and json and always returns success. On paper, add the status check, the length check and a try and catch that separates an abort from other failures. Check against the shape in the teaching text. When scripted, the function is run against a fake fetch.
-
-Static version: a component keeps isLoading, hasError and data as separate state values and sometimes shows a spinner and an error together. Compare one status value, resetting isLoading where the error is set, hiding the spinner with CSS, and adding an isDone flag. Choose using the mental model above.
-
-```
-// Each outcome (left) leads to its own screen (right):
-response.ok is false      -> server said no: error screen
-response.json() rejected  -> body unreadable: error screen
-fetch rejected, AbortError -> you cancelled: show nothing new
-fetch rejected, other     -> network failure: error screen
-empty array after parsing -> empty screen
-anything else             -> success screen
-```
+Quick reference Close Cheat sheet Response and error-handling syntax from this topic, with generic examples Command or syntaxWhat it doesExample `res.ok``true` when the status is 200–299`console.log(res.ok, res.status);` `res.status`The reply's status number`` `Server said ${res.status}` `` `try { … } catch (err) { … }`Runs the catch when anything in the try throws, including an awaited promise that rejects`try { await save(); } catch (err) { … }` promise`.catch(`fn`)`Runs fn when the promise rejects`send().catch(showProblem);` `controller.abort()`Cancels the fetch given `controller.signal``return () => controller.abort();`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Handling the response
-- developer.mozilla.org/en-US/docs/Web/API/Response/ok: Value
-- react.dev/learn/reacting-to-input-with-state: Thinking about UI declaratively
+- MDN: Using the Fetch API (checking response status; canceling a request)
+- MDN: Response.ok (value: true for statuses 200–299)
+- MDN: Response.json() (exceptions: the body cannot be parsed as JSON)
+- MDN: AbortController (abort)
+- MDN: AbortSignal (aborting a fetch operation: AbortError)
+- react.dev: Reacting to input with state (avoid contradictions between several booleans)
+- react.dev: Synchronizing with Effects (fetching data)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: fetch followed by .then(r => r.json()), .then(setItem) and .catch(setError), where the server returns 404 with a JSON body. Decide which line receives the body, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper, for 200 with items, 200 empty, 404, 500, network failure, malformed JSON and an abort, say which path runs and which screen it should reach: success, empty, error, or ignored.
+Question: the order page fetches /api/orders/99, reads the reply as JSON, passes it to setOrder, and passes any error to setError in a catch. The server answers 404 with a JSON error body. Where does that body end up? Options: the catch runs, so the error state is set; fetch retries the request; the page reloads; the error JSON is stored as the order. Answer: the error JSON is stored as the order. The promise resolves for a 404, so the error body flows into setOrder unless you check res.ok.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: load awaits fetch and json and always returns success. On paper, add the status check, the length check and a try and catch that separates an abort from other failures. Check against the shape in the teaching text. When scripted, the function is run against a fake fetch.
+Editor activity: Reviews.jsx keeps one status value that starts as loading and a reviews list. Its Effect runs an async load function that fetches /api/reviews/ plus the shop, stores the parsed body as the reviews and sets the status to success; load is called with nothing to catch a failure. The component shows Loading…, Could not load. or the number of reviews, one branch per status. App.jsx, shown read-only, shows four shops: north gets a good reply with three reviews, east gets a 500 reply, west's request fails, and elm's reply is not JSON. The task is to treat a reply outside 200-299 as an error and to show the error screen when the request fails, so east, west and elm all reach the error screen.
 
-### mcq
+### terminal
 
-Static version: a component keeps isLoading, hasError and data as separate state values and sometimes shows a spinner and an error together. Compare one status value, resetting isLoading where the error is set, hiding the spinner with CSS, and adding an isDone flag. Choose using the mental model above.
+Editor activity: Invoices.jsx keeps one status value and an invoice list. Its Effect creates an AbortController, runs an async load function that sets the status to loading, fetches /api/invoices/ plus the client with the controller's signal, stores the parsed body and sets the status to success; a catch on load sets the status to error, and the cleanup aborts the controller. The component shows Loading…, Could not load. or the number of invoices. App.jsx, shown read-only, has buttons for the clients acme, birch and cedar. acme's reply is slow, birch's list is empty, and cedar's server answers 503. The task is to make cedar's 503 reply show the error screen, to make switching clients never show the error screen, and to make birch's empty list say No invoices yet.
