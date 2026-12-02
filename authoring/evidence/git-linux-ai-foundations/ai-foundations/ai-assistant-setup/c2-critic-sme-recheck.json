@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of ai-assistant-setup",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+  "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59",
+  "artifactHashes": {
+    "artifact.html": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59",
+    "artifact.gift": "86c1d4f267cc0456a7c3e40cdc610c3241cbb81c341d26c411fafc96be164d06",
+    "video-artifact.md": "5f95b0dad0add23bdf72e666f885f7c06d891d95a6cb06962c04e954c2c76fd2"
+  },
+  "findings": [
+    {
+      "id": "C2S-AS-01",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+        "selector": "#activity-4 scope table (row Too narrow); TOPIC.scope() terminal feedback; #activity-4 hint"
+      },
+      "claim": "The scope model states as fact that opening the workspace in a subfolder makes the rules file drop out. The table row says \"Too narrow ... The source only: tests and rules drop out\"; the terminal feedback says \"From src, only src/ is in view: the rules file and the tests drop out. Too narrow.\"; and the activity 4 hint says \"if the rules file is not [in view], too low\". The page cites Claude Code's memory docs, which say the opposite for that tool: CLAUDE.md files in the working directory and every directory above it load at launch, so starting in src/ still loads the project root's rules file. The claim holds for some tools and is untrue for a cited one. The Sources entry lists the scope model as this topic's model but does not say that a cited source contradicts the rules part. The task answer (open at the root) is unaffected, but the learner's idea of what a narrow scope loses is wrong for one common tool.",
+      "evidence": [
+        {
+          "url": "https://code.claude.com/docs/en/memory",
+          "section": "How CLAUDE.md files load: 'Claude Code loads CLAUDE.md and CLAUDE.local.md from your current working directory and every directory above it'; 'CLAUDE.md and CLAUDE.local.md files in the directory hierarchy above the working directory are loaded at launch.'",
+          "retrievedAt": "2026-12-02T10:01:00Z"
+        },
+        {
+          "url": "https://code.claude.com/docs/en/how-claude-code-works",
+          "section": "What Claude can access: 'Files in your directory and subdirectories, plus files elsewhere with your permission.'",
+          "retrievedAt": "2026-12-02T10:01:10Z"
+        }
+      ],
+      "recommendation": "Keep tests as what drops out and hedge the rules file. Table cell: \"The source only: tests drop out, and some tools also miss the rules file\". Terminal feedback: \"From src, only src/ is in view: the tests drop out, and some tools would miss the rules file too. Too narrow.\" Hint 4: \"if tests/ is not in view, you are too low\". Add to the Not tied to one source sentence that some tools also load rules files from folders above the workspace.",
+      "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59"
+    },
+    {
+      "id": "C2S-AS-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+        "selector": "#activity-3 TOPIC.scan n===3 g.want"
+      },
+      "claim": "E7: a correct prompt that names the target format in words fails with a false reason. \"In src/labels.py, format_date() prints dates as day/month/year; make it print year-month-day instead.\" gets \"It does not say what should happen. Without the date as it should print, the assistant picks a format itself.\" For the current date the checker accepts word forms (\"day/month\", \"DD/MM\"), but for the wanted date it accepts only 2026-12-03, YYYY-MM-DD or ISO, so \"year-month-day\", the plain-English name of YYYY-MM-DD, is rejected. The prompt does say what should happen, so the reason is false, and the check uses an attempt.",
+      "evidence": [],
+      "recommendation": "Extend g.want to /2026-12-03|YYYY-MM-DD|\\bISO\\b|year[-\\/ ]month[-\\/ ]day|%Y-%m-%d/i, extend g.now the same way to %d\\/%m\\/%Y, and add the year-month-day prompt to the E7 pass cases.",
+      "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59"
+    },
+    {
+      "id": "C2S-AS-03",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+        "selector": "#activity-4/#activity-5 practice terminal, TOPIC.run parse() error path (NOTRUN)"
+      },
+      "claim": "E1: a chained line such as \"cd code/parcel-tracker && pwd\" or \"cd code/parcel-tracker; pwd\" prints the log line \"\\\"&\\\" is not available in this practice terminal (no wildcards, variables or operators here).\" and the feedback \"That line was not run, so nothing changed.\" Neither says what to do next, which is to run each command on its own line. Chaining with && or ; is a normal way to write the two steps, so a learner who tries it gets no next step.",
+      "evidence": [],
+      "recommendation": "For the operator error, set msg to \"That line was not run, so nothing changed. Run each command on its own line: first cd, then pwd.\" For | or wildcards, add \"type the folder name in full\".",
+      "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59"
+    },
+    {
+      "id": "C2S-AS-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+        "selector": "#activity-2 TOPIC.scan n===2 g.req; #activity-3 g.now/g.want"
+      },
+      "claim": "Known checker limits under contract section 5: in activity 2, any line containing the word \"fix\" is treated as today's request, so adding a lasting rule such as \"- Fix lint warnings before proposing a commit\" gets the false reason \"Today's request is still there\". In activity 3, a prompt written with strftime codes (\"uses %d/%m/%Y; it should use %Y-%m-%d\") fails both date checks with false reasons. Both forms are uncommon for this learner.",
+      "evidence": [],
+      "recommendation": "Narrow g.req to the request itself (/labels\\.py|\\btoday\\b|date format/i) and accept strftime codes as in C2S-AS-02. Otherwise leave both as recorded limits.",
+      "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59"
+    },
+    {
+      "id": "C2S-AS-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/ai-assistant-setup/artifact.html",
+        "selector": "Runtime line"
+      },
+      "claim": "The video companion says the 3:01 video is \"within the 9-minute topic budget\", but topic.json now sets minutes.budget to 12. The figure is stale; the teaching is not affected.",
+      "evidence": [],
+      "recommendation": "Change it to \"within the 12-minute topic budget\" at the next video refresh.",
+      "reviewedSha256": "997c51010ce00cae9b85315042c872c28f9d5b5e0fcf2b3b63f74febdcd1eb59"
+    }
+  ],
+  "checklist": {
+    "A1": "pass (SME truth check): the At work and In interviews rows and topic.json career are technically sound and match each other",
+    "A2": "n/a: outside the SME role (education critic applies it)",
+    "A3": "n/a: outside the SME role (education critic applies it)",
+    "A4": "n/a: outside the SME role (education critic applies it)",
+    "A5": "n/a: outside the SME role (education critic applies it)",
+    "A6": "n/a: outside the SME role (education critic applies it)",
+    "B1": "n/a: outside the SME role (education critic applies it)",
+    "B2": "n/a: outside the SME role (education critic applies it)",
+    "B3": "n/a: outside the SME role (education critic applies it)",
+    "B4": "n/a: outside the SME role (education critic applies it)",
+    "B5": "n/a: outside the SME role (education critic applies it)",
+    "C1": "n/a: outside the SME role (education critic applies it)",
+    "C2": "n/a: outside the SME role (education critic applies it)",
+    "C3": "n/a: outside the SME role (education critic applies it)",
+    "C4": "n/a: outside the SME role (education critic applies it)",
+    "C5": "n/a: outside the SME role (education critic applies it)",
+    "C6": "n/a: outside the SME role (education critic applies it)",
+    "D1": "n/a: outside the SME role (education critic applies it)",
+    "D2": "n/a: outside the SME role (education critic applies it)",
+    "D3": "n/a: outside the SME role (education critic applies it)",
+    "D4": "pass: the terminal is labelled \"Practice terminal (simulated bash on Linux)\" and \"Runs cd, pwd and ls inside /home/ana\"; the editors are plain text, not a simulated tool",
+    "D5": "n/a: outside the SME role (education critic applies it)",
+    "D6": "n/a: outside the SME role (education critic applies it)",
+    "D7": "n/a: outside the SME role (education critic applies it)",
+    "D8": "n/a: outside the SME role (education critic applies it)",
+    "D9": "n/a: outside the SME role (education critic applies it)",
+    "D10": "n/a: outside the SME role (education critic applies it)",
+    "D11": "n/a: outside the SME role (education critic applies it)",
+    "D12": "n/a: outside the SME role (education critic applies it)",
+    "D13": "n/a: outside the SME role (education critic applies it)",
+    "E1": "fail (C2S-AS-03): operator and chain lines say only \"That line was not run\"; every other error names the next step",
+    "E2": "pending captain decision: not recorded as a failure",
+    "E3": "pass: a partial key mask gets \"The key, or part of it, is still there\"; a file-only prompt lists exactly the missing parts",
+    "E4": "pending captain decision: not recorded as a failure",
+    "E5": "pass: editor feedback names the specific missing or extra line or part; terminal errors name the path",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "fail (C2S-AS-02): the year-month-day prompt is rejected with a false reason; all other common variants pass and the core misconceptions fail (see e7)",
+    "E8": "n/a: outside the SME role (education critic applies it)",
+    "F1": "n/a: outside the SME role (education critic applies it)",
+    "F2": "n/a: outside the SME role (education critic applies it)",
+    "F3": "n/a: outside the SME role (education critic applies it)",
+    "F4": "n/a: outside the SME role (education critic applies it)",
+    "F5": "pass: \"not available in this practice terminal\" is used consistently, and real bash and ls messages appear only where the real tools print them (checked in WSL)",
+    "F6": "n/a: outside the SME role (education critic applies it)",
+    "F7": "n/a: outside the SME role (education critic applies it)",
+    "G1": "n/a: outside the SME role (education critic applies it)",
+    "G2": "n/a: outside the SME role (education critic applies it)",
+    "G3": "n/a: outside the SME role (education critic applies it)",
+    "G4": "n/a: outside the SME role (education critic applies it)",
+    "G5": "n/a: outside the SME role (education critic applies it)",
+    "G6": "pending captain decision: not recorded as a failure",
+    "G7": "n/a: outside the SME role (education critic applies it)",
+    "G8": "n/a: outside the SME role (education critic applies it)",
+    "G9": "n/a: outside the SME role (education critic applies it)",
+    "G10": "n/a: outside the SME role (education critic applies it)",
+    "G11": "n/a: outside the SME role (education critic applies it)",
+    "G12": "n/a: outside the SME role (education critic applies it)"
+  },
+  "e7": "Run with kit/probe.mjs on the pinned page (scratch-sme/as-cases.json -> as-e7.out.json, 46 cases, 0 page errors). A2 pass: plain two-line delete; reordered and reworded rules plus a key-location rule; lowercase without heading; key replaced by <API_KEY>. A2 fail (correct): core misconception, one-off request kept; partial mask FAKE-KEY-****. A2 false fail: extra lasting rule containing \"fix\" (low, C2S-AS-04). A3 pass: reveal form; reworded with test file and ISO; DD/MM/YYYY -> YYYY-MM-DD pattern names; \"returns ... expected\" form. A3 fail (correct): core misconception, long context-free prompt; file only. A3 false fail: day/month/year -> year-month-day (C2S-AS-02); strftime codes (C2S-AS-04). A4 pass: cd code/parcel-tracker + pwd; cd ~/...; absolute path with trailing /; two cd steps; src then cd ..; quoted path; ./ prefix with ls. A4 fail (correct): pwd in home (core misconception); src too narrow; code too wide; recipes-web, the wrong project. A4 not available (honest): && and ; chains (no next step, C2S-AS-03); ls -la. Real-tool messages matched in WSL (bash 5.2.21, coreutils 9.4): \"bash: cd: X: Not a directory\", \"bash: cd: too many arguments\", \"bash: cd: Code: No such file or directory\", \"ls: cannot access 'nope': No such file or directory\"; ls and ls -a column output and order match a tty listing. A5 pass: cd .. + ls; cd ../ + ls -a; ~/code/recipes-web + ls; absolute path + ls -A; ls .. then cd ..; cd .., pwd, ls . . A5 fail (correct): ls in src (core misconception); cd ../.. too wide; ../tests too narrow; previous project. A5 not available (honest): ls -l.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/ai-assistant-setup/critic-sme.json",
+    "items": []
+  }
+}
