@@ -12,7 +12,7 @@
 <meta name="jm-engine" content="base.css sha256:7c36fed89355f78265d2c8b4774c6967d8dbfcfc7aeb5ccc7f0ab13c8d73a293">
 <meta name="jm-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jm-engine" content="pepjava.js sha256:e9a9a20707e2e90b7d964af80902a6852c8d9254a23bfa260abdbb62ac29dabb">
-<meta name="jm-engine" content="pj-shell.js sha256:9a8f2a6a6e6a0cef21526c8d3f63cc0c9e0e0c990337d5ff7ed8dbcfc6c66b3e">
+<meta name="jm-engine" content="pj-shell.js sha256:ef6b273da9dbe74ce8cd2096f3268e0c5c6c8aca99c9059b935abb3277d1f42a">
 <meta name="jm-engine" content="engine.js sha256:a3f75c890d1caadb099bfe8c1645aa8b5e1c00706f8aed1f055958db42271edc">
 <title>Writing methods: parameters and return values · Methods and Recursion</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -1985,9 +1985,19 @@ var MJ = (function () {
   function srcLine(src, line) { return (String(src).split('\n')[line - 1] || '').replace(/\s+$/, ''); }
   var NO_MAIN = /no public static void main/;
   function publicName(src) { var m = String(src).match(/(^|\n)\s*public\s+(?:final\s+|abstract\s+)*class\s+([A-Za-z_$][\w$]*)/); return m ? { name: m[2], line: lineCol(src, m.index + m[1].length).line } : null; }
+  /* A fully qualified name outside an import line (java.util.List<String> xs) is valid Java that PepJava cannot read:
+     a limit, not "'.' expected" (contract §5; review r1 MRS-FQN-01, as arrays-lists-and-maps ALS-ARR-01). */
+  function blank(s) { return s.replace(/[^\n]/g, ' '); }
+  function qualified(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, blank).replace(/^[ \t]*import[^\n]*$/gm, blank);
+    var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
+    return x ? { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' } : null;
+  }
   function javac(file, fs) {
     var src = fs.files[file], lines = [];
     if (src == null) { lines.push(['e', 'error: file not found: ' + file]); lines.push(['e', 'Usage: javac <options> <source files>']); return { missing: true, compiled: false, lines: lines, compile: { ok: false, diags: [] } }; }
+    var fq = qualified(src);
+    if (fq) { var fp = posOfLine(src, fq.line); lines.push(['w', file + ':' + fq.line + ': ' + fq.msg]); return { compiled: false, limit: { pos: fp, msg: fq.msg }, lines: lines, compile: { ok: false, diags: [], limit: { pos: fp, msg: fq.msg } } }; }
     var c = PepJava.compile(src, {}), errs = (c.errors || []).filter(function (e) { return !(e.kind === 'limit' && NO_MAIN.test(e.message)); });
     var pub = publicName(src), want = file.replace(/\.java$/, '');
     if (pub && pub.name !== want && !errs.some(function (e) { return e.kind === 'error'; })) {

@@ -8,9 +8,19 @@ var MJ = (function () {
   function srcLine(src, line) { return (String(src).split('\n')[line - 1] || '').replace(/\s+$/, ''); }
   var NO_MAIN = /no public static void main/;
   function publicName(src) { var m = String(src).match(/(^|\n)\s*public\s+(?:final\s+|abstract\s+)*class\s+([A-Za-z_$][\w$]*)/); return m ? { name: m[2], line: lineCol(src, m.index + m[1].length).line } : null; }
+  /* A fully qualified name outside an import line (java.util.List<String> xs) is valid Java that PepJava cannot read:
+     a limit, not "'.' expected" (contract §5; review r1 MRS-FQN-01, as arrays-lists-and-maps ALS-ARR-01). */
+  function blank(s) { return s.replace(/[^\n]/g, ' '); }
+  function qualified(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, blank).replace(/^[ \t]*import[^\n]*$/gm, blank);
+    var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
+    return x ? { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' } : null;
+  }
   function javac(file, fs) {
     var src = fs.files[file], lines = [];
     if (src == null) { lines.push(['e', 'error: file not found: ' + file]); lines.push(['e', 'Usage: javac <options> <source files>']); return { missing: true, compiled: false, lines: lines, compile: { ok: false, diags: [] } }; }
+    var fq = qualified(src);
+    if (fq) { var fp = posOfLine(src, fq.line); lines.push(['w', file + ':' + fq.line + ': ' + fq.msg]); return { compiled: false, limit: { pos: fp, msg: fq.msg }, lines: lines, compile: { ok: false, diags: [], limit: { pos: fp, msg: fq.msg } } }; }
     var c = PepJava.compile(src, {}), errs = (c.errors || []).filter(function (e) { return !(e.kind === 'limit' && NO_MAIN.test(e.message)); });
     var pub = publicName(src), want = file.replace(/\.java$/, '');
     if (pub && pub.name !== want && !errs.some(function (e) { return e.kind === 'error'; })) {
