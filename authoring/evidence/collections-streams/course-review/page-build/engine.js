@@ -82,12 +82,14 @@ function optLabel(inp){return inp.closest('label');}
 function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return '<code>'+esc(nm)+'</code>';}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* M2-CC5: option text that already ends in a period gets no second one before '. ' or ':'. */
+function noDot(h){return String(h).replace(/\.(\s*(<\/[a-z]+>\s*)*)$/,'$1');}
 function explain(name,P,ch,verdict){
   var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
   ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});
-  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+noDot(optHtml(right))+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+noDot(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -144,7 +146,7 @@ function tbStop(n,why){var t=TB[n];if(!t||!t.running){return '';}clearInterval(t
 function tbStart(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}var mins=+box.getAttribute('data-minutes');
   if(TB[n]&&TB[n].running){clearInterval(TB[n].iv);}var t=TB[n]={left:mins*60,running:true,iv:0},clock=$('tb-clock-'+n),b=$('tb-start-'+n);
   clock.textContent=tbFmt(t.left);b.disabled=true;b.textContent='Time box running';
-  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>The time box is over. Keep going: the task still counts when you finish.</p>',n);}},1000);}
+  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>Time is up. Keep going and finish the task; the time box was practice only.</p>',n);}},1000);}
 function tbReset(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}if(TB[n]){clearInterval(TB[n].iv);delete TB[n];}var b=$('tb-start-'+n);b.disabled=false;b.textContent='Start a '+box.getAttribute('data-minutes')+'-minute time box';$('tb-clock-'+n).textContent=tbFmt(+box.getAttribute('data-minutes')*60);}
 function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=!!CH[k].ok;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});

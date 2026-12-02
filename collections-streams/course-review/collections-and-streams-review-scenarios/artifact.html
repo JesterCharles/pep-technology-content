@@ -446,12 +446,12 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
   .pep-editor__bar { align-items: stretch; }
   .pep-editor__file { flex: 1 1 100%; margin-inline-end: 0; }
   .pep-editor__bar button { flex: 1 1 calc(50% - 4px); }
-  .pep-editor__code, .pep-editor__input, .pep-editor__gutter { max-height: 240px; }
+  .pep-editor__code, .pep-editor__input, .pep-editor__gutter { max-height: calc(14 * 24px + 16px); }
   .pep-editor__code { font-size: 16px; line-height: 24px; }
   .pep-editor__input { min-height: 140px; font-size: 16px; line-height: 24px; }
   .pep-editor__tabs { flex-wrap: wrap; }
   .pep-editor__tabs [role="tab"] { flex: 1 1 120px; }
-  .pep-editor__panel { max-height: 180px; }
+  .pep-editor__panel { max-height: 260px; font-size: 13px; line-height: 18px; }
 }
 @media print {
   .pep-editor__code, .pep-editor__input, .pep-editor__gutter, .pep-editor__panel { max-height: none; overflow: visible; }
@@ -1815,9 +1815,205 @@ const PepJava = (() => {
   const EXCEPTIONS = new Set(Object.keys(QUALIFIED));
   const STREAM_RESULT = new Set(['filter', 'map', 'mapToInt', 'mapToObj', 'sorted', 'distinct', 'limit', 'skip', 'peek', 'flatMap', 'boxed']);
 
+  /* Patch 20: method references against a declared functional-interface type (JLS 15.13.1), in javac's words. */
+  const MR_PRIMS = new Set(['int', 'long', 'double', 'boolean', 'char', 'short', 'byte', 'float']);
+  const MR_BOX = { int: 'Integer', long: 'Long', double: 'Double', boolean: 'Boolean', char: 'Character', short: 'Short', byte: 'Byte', float: 'Float' };
+  const MR_UNBOX = Object.fromEntries(Object.entries(MR_BOX).map(([p, w]) => [w, p]));
+  const MR_WIDEN = { byte: 'short int long float double', short: 'int long float double', char: 'int long float double', int: 'long float double', long: 'float double', float: 'double', double: '', boolean: '' };
+  const MR_NUM_SUPERS = new Set(['Object', 'Number', 'Comparable', 'Serializable', 'Constable', 'ConstantDesc']);
+  const MR_SUPERS = {
+    String: new Set(['Object', 'CharSequence', 'Comparable', 'Serializable', 'Constable', 'ConstantDesc']),
+    Integer: MR_NUM_SUPERS, Long: MR_NUM_SUPERS, Double: MR_NUM_SUPERS, Float: MR_NUM_SUPERS,
+    Short: new Set(['Object', 'Number', 'Comparable', 'Serializable', 'Constable']), Byte: new Set(['Object', 'Number', 'Comparable', 'Serializable', 'Constable']),
+    Boolean: new Set(['Object', 'Comparable', 'Serializable', 'Constable']), Character: new Set(['Object', 'Comparable', 'Serializable', 'Constable']),
+    Math: new Set(['Object']), Objects: new Set(['Object']),
+  };
+  const MR_RECORD_SUPERS = new Set(['Object', 'Record']);
+  /* Every overload of each listed name (JDK 25), "s|i name(params)result"; "..." marks varargs and "?" a generic type, which leave the name undecided. */
+  const MR_TABLE = (() => {
+    const wrap = (W, p) => `s toString(${p})String|i toString()String|s hashCode(${p})int|i hashCode()int|s valueOf(${p})${W}|s valueOf(String)${W}|s compare(${p},${p})int|i compareTo(${W})int|i equals(Object)boolean`;
+    const num = (W, p, parse) => `${wrap(W, p)}|s ${parse}(String)${p}|s sum(${p},${p})${p}|s max(${p},${p})${p}|s min(${p},${p})${p}|i intValue()int|i longValue()long|i doubleValue()double`;
+    const isX = (n) => `s ${n}(char)boolean|s ${n}(int)boolean`;
+    const spec = {
+      Integer: num('Integer', 'int', 'parseInt') + '|s toString(int,int)String|s valueOf(String,int)Integer|s parseInt(String,int)int|s parseInt(CharSequence,int,int,int)int|s signum(int)int|s toBinaryString(int)String|s toHexString(int)String|s toOctalString(int)String|s bitCount(int)int',
+      Long: num('Long', 'long', 'parseLong') + '|s toString(long,int)String|s valueOf(String,int)Long|s parseLong(String,int)long|s parseLong(CharSequence,int,int,int)long|s signum(long)int',
+      Double: num('Double', 'double', 'parseDouble') + '|s isNaN(double)boolean|i isNaN()boolean|s isInfinite(double)boolean|i isInfinite()boolean|s isFinite(double)boolean',
+      Boolean: wrap('Boolean', 'boolean') + '|s parseBoolean(String)boolean|s logicalAnd(boolean,boolean)boolean|s logicalOr(boolean,boolean)boolean|s logicalXor(boolean,boolean)boolean|i booleanValue()boolean',
+      Character: wrap('Character', 'char').replace('s valueOf(String)Character|', '') + '|s toString(int)String|' + ['isDigit', 'isLetter', 'isLetterOrDigit', 'isUpperCase', 'isLowerCase', 'isWhitespace'].map(isX).join('|') + '|s toUpperCase(char)char|s toUpperCase(int)int|s toLowerCase(char)char|s toLowerCase(int)int|s getNumericValue(char)int|s getNumericValue(int)int|i charValue()char',
+      String: 's valueOf(Object)String|s valueOf(char[])String|s valueOf(char[],int,int)String|s valueOf(boolean)String|s valueOf(char)String|s valueOf(int)String|s valueOf(long)String|s valueOf(float)String|s valueOf(double)String|s join(CharSequence,CharSequence...)String|s join(CharSequence,Iterable)String|s format(String,Object...)String|i length()int|i isEmpty()boolean|i isBlank()boolean|i charAt(int)char|i substring(int)String|i substring(int,int)String|i indexOf(int)int|i indexOf(int,int)int|i indexOf(int,int,int)int|i indexOf(String)int|i indexOf(String,int)int|i indexOf(String,int,int)int|i lastIndexOf(int)int|i lastIndexOf(int,int)int|i lastIndexOf(String)int|i lastIndexOf(String,int)int|i contains(CharSequence)boolean|i startsWith(String)boolean|i startsWith(String,int)boolean|i endsWith(String)boolean|i equals(Object)boolean|i equalsIgnoreCase(String)boolean|i compareTo(String)int|i compareToIgnoreCase(String)int|i toUpperCase()String|i toUpperCase(Locale)String|i toLowerCase()String|i toLowerCase(Locale)String|i trim()String|i strip()String|i stripLeading()String|i stripTrailing()String|i repeat(int)String|i concat(String)String|i replace(char,char)String|i replace(CharSequence,CharSequence)String|i hashCode()int|i toString()String|i matches(String)boolean|i split(String)String[]|i split(String,int)String[]|i toCharArray()char[]',
+      Math: ['abs', 'negateExact'].map((n) => `s ${n}(int)int|s ${n}(long)long` + (n === 'abs' ? '|s abs(float)float|s abs(double)double' : '')).join('|') + '|' + ['max', 'min'].map((n) => `s ${n}(int,int)int|s ${n}(long,long)long|s ${n}(float,float)float|s ${n}(double,double)double`).join('|') + '|' + ['addExact', 'subtractExact'].map((n) => `s ${n}(int,int)int|s ${n}(long,long)long`).join('|') + '|s multiplyExact(int,int)int|s multiplyExact(long,int)long|s multiplyExact(long,long)long|' + ['floorMod', 'floorDiv'].map((n) => `s ${n}(int,int)int|s ${n}(long,int)${n === 'floorMod' ? 'int' : 'long'}|s ${n}(long,long)long`).join('|') + '|s sqrt(double)double|s cbrt(double)double|s pow(double,double)double|s hypot(double,double)double|s log(double)double|s ceil(double)double|s floor(double)double|s round(double)long|s round(float)int|s signum(double)double|s signum(float)float|s toIntExact(long)int|s random()double',
+      Objects: 's equals(Object,Object)boolean|s isNull(Object)boolean|s nonNull(Object)boolean|s toString(Object)String|s toString(Object,String)String|s hashCode(Object)int|s hash(Object...)int|s requireNonNull(?)?|s requireNonNull(?,String)?',
+      PrintStream: ['println', 'print'].map((n) => ['boolean', 'char', 'int', 'long', 'float', 'double', 'char[]', 'String', 'Object'].map((p) => `i ${n}(${p})void`).join('|')).join('|') + '|i println()void|i printf(String,Object...)PrintStream',
+    };
+    const table = {};
+    for (const [cls, text] of Object.entries(spec)) {
+      table[cls] = text.split('|').map((row) => {
+        const m = /^([si]) (\w+)\(([^)]*)\)(.+)$/.exec(row);
+        const params = m[3] ? m[3].split(',') : [];
+        return { st: m[1] === 's', name: m[2], params, ret: m[4], unknown: /\.\.\.|\?/.test(m[3] + m[4]) };
+      });
+    }
+    return table;
+  })();
+  const MR_AMBIG = { Integer: 'toString hashCode', Long: 'toString hashCode', Double: 'toString hashCode isNaN isInfinite', Boolean: 'toString hashCode', Character: 'toString hashCode' };
+  const MR_INV = 'incompatible types: invalid method reference: ';
+  let MR_RECS = new Map();
+  const mrTypeStr = (t) => {
+    if (!t || t.name === '?' || t.name === 'var') return null;
+    const inner = t.args && t.args.length ? '<' + t.args.map((x) => mrTypeStr(x) ?? '?').join(',') + '>' : '';
+    return t.name + inner + '[]'.repeat(t.dims || 0);
+  };
+  const mrSub = (a, b) => {
+    if (a === b) return true;
+    if (MR_PRIMS.has(a) || MR_PRIMS.has(b)) return false;
+    if (b === 'Object') return true;
+    const sup = MR_SUPERS[a] || (MR_RECS.has(a) ? MR_RECORD_SUPERS : null);
+    if (sup) return sup.has(b.split('<')[0]) ? (b.includes('<') ? null : true) : false;
+    if (MR_SUPERS[b] || MR_RECS.has(b)) return false;
+    return null;
+  };
+  const mrConv = (a, f, loose) => {
+    const pa = MR_PRIMS.has(a), pf = MR_PRIMS.has(f);
+    if (pa && pf) return a === f || MR_WIDEN[a].split(' ').includes(f);
+    if (!pa && !pf) return mrSub(a, f);
+    if (!loose) return false;
+    if (pa) return mrSub(MR_BOX[a], f);
+    const u = MR_UNBOX[a];
+    return u ? u === f || MR_WIDEN[u].split(' ').includes(f) : false;
+  };
+  const mrMethods = (cls, name) => {
+    if (MR_RECS.has(cls)) {
+      const field = MR_RECS.get(cls).find((x) => x.name === name);
+      if (field) return [{ st: false, name, params: [], ret: mrTypeStr(field.type) ?? '?', unknown: false }];
+      if (name === 'toString') return [{ st: false, name, params: [], ret: 'String', unknown: false }];
+      if (name === 'hashCode') return [{ st: false, name, params: [], ret: 'int', unknown: false }];
+      if (name === 'equals') return [{ st: false, name, params: ['Object'], ret: 'boolean', unknown: false }];
+      return null;
+    }
+    const found = (MR_TABLE[cls] || []).filter((m) => m.name === name);
+    return found.length ? found : null;
+  };
+  /* Overload resolution in javac's phases: strict, then loose (boxing); { unknown } when this patch cannot tell. */
+  const mrResolve = (cands, args) => {
+    if (cands.some((m) => m.unknown)) return { unknown: true };
+    for (const loose of [false, true]) {
+      const app = [];
+      for (const m of cands) {
+        if (m.params.length !== args.length) continue;
+        let ok = true;
+        for (let k = 0; k < args.length && ok; k++) { const c = mrConv(args[k], m.params[k], loose); if (c === null) return { unknown: true }; ok = c; }
+        if (ok) app.push(m);
+      }
+      if (app.length) {
+        const best = app.filter((m1) => app.every((m2) => m1 === m2 || m1.params.every((p, k) => mrConv(p, m2.params[k], false) === true)));
+        return best.length === 1 ? { app, best: best[0] } : { unknown: true };
+      }
+    }
+    return { app: [], best: null };
+  };
+  const mrFunctionType = (t) => {
+    if (t.dims) return null;
+    const a = (t.args || []).map(mrTypeStr);
+    if (a.some((x) => x === null)) return null;
+    const n = a.length;
+    const fts = {
+      Predicate: [1, () => [[a[0]], 'boolean']], BiPredicate: [2, () => [[a[0], a[1]], 'boolean']], IntPredicate: [0, () => [['int'], 'boolean']],
+      Function: [2, () => [[a[0]], a[1]]], BiFunction: [3, () => [[a[0], a[1]], a[2]]], UnaryOperator: [1, () => [[a[0]], a[0]]], BinaryOperator: [1, () => [[a[0], a[0]], a[0]]],
+      IntFunction: [1, () => [['int'], a[0]]], IntUnaryOperator: [0, () => [['int'], 'int']], IntBinaryOperator: [0, () => [['int', 'int'], 'int']],
+      Consumer: [1, () => [[a[0]], 'void']], BiConsumer: [2, () => [[a[0], a[1]], 'void']], IntConsumer: [0, () => [['int'], 'void']],
+      Supplier: [1, () => [[], a[0]]], IntSupplier: [0, () => [[], 'int']], BooleanSupplier: [0, () => [[], 'boolean']],
+      ToIntFunction: [1, () => [[a[0]], 'int']], ToLongFunction: [1, () => [[a[0]], 'long']], ToDoubleFunction: [1, () => [[a[0]], 'double']],
+      Comparator: [1, () => [[a[0], a[0]], 'int']], Runnable: [0, () => [[], 'void']], Callable: [1, () => [[], a[0]]],
+    };
+    const ft = fts[t.name];
+    if (!ft || ft[0] !== n) return null;
+    const [p, r] = ft[1]();
+    return { p, r };
+  };
+  const mrQualType = (q, lookup) => {
+    if (q.k === 'Paren') return mrQualType(q.e, lookup);
+    if (q.k === 'Lit' && q.kind === 'String') return 'String';
+    if (q.k === 'Name') { const sym = lookup(q.name); return sym && sym.type ? mrTypeStr(sym.type) : null; }
+    if (q.k === 'Field' && q.obj.k === 'Name' && q.obj.name === 'System' && q.name === 'out' && !lookup('System')) return 'PrintStream';
+    return null;
+  };
+  /* true: javac accepts it; null: not decided here; throws javac's error when javac rejects it. */
+  function mrCheck(e, target, lookup) {
+    if (e.k !== 'MRef' || e.name === 'new' || !target) return null;
+    const ft = mrFunctionType(target);
+    if (!ft) return null;
+    const unbound = e.qual.k === 'Name' && !lookup(e.qual.name);
+    const cls = unbound ? e.qual.name : mrQualType(e.qual, lookup);
+    if (!cls) return null;
+    const cands = mrMethods(cls, e.name);
+    if (!cands) return null;
+    const line = e.qual.line ?? e.line;
+    const where = (MR_RECS.has(cls) ? 'record ' : 'class ') + cls;
+    const sig = (m) => `${m.name}(${m.params.join(',')})`;
+    const list = (xs) => (xs.length ? xs.join(',') : 'no arguments');
+    const none = (args) => {
+      const fit = cands.filter((m) => m.params.length === args.length);
+      if (fit.length === 1) {
+        const k = fit[0].params.findIndex((f, i) => mrConv(args[i], f, true) === false);
+        if (k < 0) return null;
+        return new Problem(`${MR_INV}incompatible types: ${args[k]} cannot be converted to ${fit[0].params[k]}`, line);
+      }
+      if (cands.length === 1) return new Problem(`${MR_INV}method ${e.name} in ${where} cannot be applied to given types; required: ${list(cands[0].params)}; found: ${list(args)}; reason: actual and formal argument lists differ in length`, line);
+      return new Problem(`${MR_INV}no suitable method found for ${e.name}(${list(args)})`, line);
+    };
+    const fail = (problem) => { if (!problem) return null; throw problem; };
+    let decl;
+    if (!unbound) {
+      const r = mrResolve(cands, ft.p);
+      if (r.unknown) return null;
+      if (!r.best) return fail(none(ft.p));
+      if (r.best.st) throw new Problem(`${MR_INV}unexpected static method ${sig(r.best)} found in bound lookup`, line);
+      decl = r.best;
+    } else {
+      const r1 = mrResolve(cands, ft.p);
+      if (r1.unknown) return null;
+      let r2 = { app: [], best: null };
+      if (ft.p.length) {
+        const sub = mrSub(ft.p[0], cls);
+        if (sub === null) return null;
+        if (sub) { r2 = mrResolve(cands, ft.p.slice(1)); if (r2.unknown) return null; }
+      }
+      const s1 = Boolean(r1.best && r1.best.st), ns2 = r2.app.some((m) => !m.st);
+      if (s1 && !ns2) decl = r1.best;
+      else if (!r1.app.some((m) => m.st) && r2.best && !r2.best.st) decl = r2.best;
+      else if (s1 && ns2) {
+        if (!r2.best || r2.best.st) return null;
+        throw new Problem(`${MR_INV}reference to ${e.name} is ambiguous; both method ${sig(r1.best)} in ${cls} and method ${sig(r2.best)} in ${cls} match`, line);
+      } else if (r1.best && !r1.best.st && !r2.app.length) throw new Problem(`${MR_INV}unexpected instance method ${sig(r1.best)} found in unbound lookup`, line);
+      else if (!r1.app.length && !r2.app.length) return fail(none(ft.p));
+      else return null;
+    }
+    if (ft.r === 'void') return true;
+    if (decl.ret === 'void') throw new Problem(`incompatible types: bad return type in method reference: void cannot be converted to ${ft.r}`, line);
+    const ok = mrConv(decl.ret, ft.r, true);
+    if (ok === null) return null;
+    if (!ok) throw new Problem(`incompatible types: bad return type in method reference: ${decl.ret} cannot be converted to ${ft.r}`, line);
+    return true;
+  }
+  /* (d) groupingBy/partitioningBy with a counting or summing collector assigned to a Map of another value type. */
+  const MR_DOWN = { counting: 'Long', summingInt: 'Integer', summingLong: 'Long', summingDouble: 'Double', averagingInt: 'Double', averagingLong: 'Double', averagingDouble: 'Double' };
+  const mrCollector = (c, name, staticImports) => c && c.k === 'Call' && c.name === name && (c.obj ? c.obj.k === 'Name' && c.obj.name === 'Collectors' : staticImports.get(name) === 'Collectors');
+  function mrCollectCheck(init, type, staticImports, lookup) {
+    if (!init || init.k !== 'Call' || init.name !== 'collect' || !init.obj || init.args.length !== 1) return;
+    if (type.name !== 'Map' || type.dims || !type.args || type.args.length !== 2) return;
+    const declared = type.args[1];
+    if ((declared.args && declared.args.length) || declared.dims || !['Integer', 'Long', 'Double'].includes(declared.name)) return;
+    if (lookup('Collectors')) return;
+    const g = init.args[0];
+    if (!(g.k === 'Call' && g.args.length === 2 && (mrCollector(g, 'groupingBy', staticImports) || mrCollector(g, 'partitioningBy', staticImports)))) return;
+    const got = Object.keys(MR_DOWN).find((n) => mrCollector(g.args[1], n, staticImports));
+    if (got && MR_DOWN[got] !== declared.name) throw new Problem(`incompatible types: inference variable D has incompatible equality constraints ${declared.name},${MR_DOWN[got]}`, init.line);
+  }
+
   function analyze(program, context) {
     // Scope analysis: names, duplicate locals, lambda captures and the effectively-final rule.
     const problems = [];
+    MR_RECS = new Map(program.members.filter((m) => m.k === 'Record').map((m) => [m.name, m.fields]));
     const types = new Set([...KNOWN_TYPES, ...program.members.filter((m) => m.k === 'Record').map((m) => m.name)]);
     const methods = new Map(program.members.filter((m) => m.k === 'Method').map((m) => [m.name, m]));
     const staticImports = context.staticImports;
@@ -1828,7 +2024,7 @@ const PepJava = (() => {
     const scopeLookup = (scope, name) => { for (let s = scope; s; s = s.parent) { if (s.vars.has(name)) return s.vars.get(name); if (s.boundary) return null; } return null; };
     const declare = (scope, name, line, info) => {
       if (scopeLookup(scope, name)) fail(`variable ${name} is already defined in method ${methodLabel}`, line);
-      const sym = { name, line, assigns: 0, hasInit: info.hasInit, depth: scope.depth, final: info.final, loopDepth: scope.loopDepth };
+      const sym = { name, line, assigns: 0, hasInit: info.hasInit, depth: scope.depth, final: info.final, loopDepth: scope.loopDepth, type: info.type };
       scope.vars.set(name, sym);
       return sym;
     };
@@ -1851,6 +2047,9 @@ const PepJava = (() => {
           if (e.obj) expr(e.obj, scope);
           else if (!methods.has(e.name) && !staticImports.has(e.name)) fail(`cannot find symbol: method ${e.name}`, e.line);
           else if (methods.has(e.name) && !methods.get(e.name).mods.includes('static') && scope.inMain) fail(`non-static method ${e.name}(${methods.get(e.name).params.map((p) => p.type.name).join(',')}) cannot be referenced from a static context`, e.line);
+          if (e.obj && e.name === 'mapToObj' && e.args.length === 1 && e.args[0].k === 'MRef') {
+            try { if (mrCheck(e.args[0], { name: 'IntFunction', args: [{ name: 'Object', args: null, dims: 0 }], dims: 0 }, (n) => scopeLookup(scope, n))) e.args[0].mrDecided = true; } catch (error) { if (!(error instanceof Problem)) throw error; }
+          }
           e.args.forEach((a) => expr(a, scope));
           return;
         case 'New':
@@ -1869,6 +2068,7 @@ const PepJava = (() => {
         case 'Cond': expr(e.cond, scope); expr(e.a, scope); expr(e.b, scope); return;
         case 'Cast': expr(e.e, scope); return;
         case 'Assign':
+          if (e.op === '=' && e.target.k === 'Name' && e.value.k === 'MRef') { const sym = scopeLookup(scope, e.target.name); if (sym && sym.type && mrCheck(e.value, sym.type, (n) => scopeLookup(scope, n))) e.value.mrDecided = true; }
           if (e.target.k === 'Name') {
             if (e.op !== '=') expr(e.target, scope);
             else if (!scopeLookup(scope, e.target.name)) fail(`cannot find symbol: variable ${e.target.name}`, e.target.line);
@@ -1887,6 +2087,8 @@ const PepJava = (() => {
           if (e.qual.k === 'Name' && !scopeLookup(scope, e.qual.name)) {
             if (!types.has(e.qual.name)) fail(`cannot find symbol: ${e.qual.name}`, e.line);
             if (e.qual.name === 'Practice' && !methods.has(e.name)) fail(`invalid method reference: cannot find symbol ${e.name}`, e.line);
+            if (!e.mrDecided && (MR_AMBIG[e.qual.name] || '').split(' ').includes(e.name)) throw new Problem(`${e.qual.name}::${e.name} here is not supported in this practice editor: ${e.qual.name} has both a static ${e.name}(${MR_UNBOX[e.qual.name]}) and an instance ${e.name}(), so whether Java accepts it depends on a target type this editor cannot see here; write the lambda instead, such as x -> ${e.qual.name}.${e.name}(x)`, e.qual.line ?? e.line, 'limit');
+            if ((JDK_STATICS[e.qual.name] || '').split(' ').includes(e.name) && !STATIC_NAMES[e.qual.name]?.has(e.name)) throw limit(`${e.qual.name}.${e.name}`, e.qual.line ?? e.line);
             return;
           }
           expr(e.qual, scope);
@@ -1909,8 +2111,10 @@ const PepJava = (() => {
           for (const d of s.decls) {
             if (s.type.name === 'var' && !d.init) fail("cannot infer type for local variable " + d.name + " (cannot use 'var' on variable without initializer)", d.line);
             if (s.type.name === 'var' && d.init && (d.init.k === 'Lambda' || d.init.k === 'MRef')) fail(`cannot infer type for local variable ${d.name} (${d.init.k === 'Lambda' ? 'lambda expression' : 'method reference'} needs an explicit target-type)`, d.line);
+            if (d.init && d.init.k === 'MRef' && mrCheck(d.init, s.type, (n) => scopeLookup(scope, n))) d.init.mrDecided = true;
+            if (d.init) mrCollectCheck(d.init, s.type, staticImports, (n) => scopeLookup(scope, n));
             if (d.init) expr(d.init, scope);
-            declare(scope, d.name, d.line, { hasInit: Boolean(d.init), final: s.final });
+            declare(scope, d.name, d.line, { hasInit: Boolean(d.init), final: s.final, type: s.type.name === 'var' ? null : s.type });
           }
           return;
         case 'Expr': return expr(s.expr, scope);
@@ -1948,7 +2152,7 @@ const PepJava = (() => {
       if (member.k !== 'Method') continue;
       methodLabel = `${member.name}(${member.params.map((p) => p.type.name + '[]'.repeat(p.type.dims)).join(',')})`;
       const scope = { vars: new Map(), parent: null, depth: 0, loopDepth: 0, boundary: true };
-      member.params.forEach((p) => declare(scope, p.name, member.line, { hasInit: true, final: p.final }));
+      member.params.forEach((p) => declare(scope, p.name, member.line, { hasInit: true, final: p.final, type: p.type }));
       try { block(member.body, scope); } catch (error) { if (error instanceof Problem) report(error.message, error.line, error.kind); else throw error; }
     }
     methodLabel = 'main(String[])';
@@ -1975,8 +2179,8 @@ const PepJava = (() => {
 
   const STATIC_NAMES = {
     Integer: new Set(['parseInt', 'valueOf', 'compare', 'sum', 'max', 'min', 'toString', 'signum']),
-    Long: new Set(['parseLong', 'valueOf', 'compare', 'sum', 'max', 'min']),
-    Double: new Set(['parseDouble', 'valueOf', 'compare', 'sum', 'max', 'min']),
+    Long: new Set(['parseLong', 'valueOf', 'compare', 'sum', 'max', 'min', 'toString']),
+    Double: new Set(['parseDouble', 'valueOf', 'compare', 'sum', 'max', 'min', 'toString']),
     String: new Set(['valueOf', 'join']),
     Math: new Set(['max', 'min', 'abs', 'sqrt', 'pow', 'floorMod']),
     Character: new Set(['isDigit', 'isLetter', 'isUpperCase', 'isLowerCase', 'isWhitespace', 'toUpperCase', 'toLowerCase', 'isLetterOrDigit']),
@@ -2077,7 +2281,10 @@ const PepJava = (() => {
     const callFn = (fn, args, line) => {
       if (!(fn instanceof JFn)) throw new Problem(`${typeName(fn)} is not a functional interface`, line);
       tick(line);
-      return fn.call(args, line);
+      const lineBefore = currentLine;
+      const value = fn.call(args, line);
+      currentLine = lineBefore;
+      return value;
     };
     const want = (fn, iface, line) => {
       if (!(fn instanceof JFn)) {
@@ -2207,8 +2414,8 @@ const PepJava = (() => {
         sum: (a, b) => (num(a) + num(b)) | 0, max: (a, b) => Math.max(num(a), num(b)), min: (a, b) => Math.min(num(a), num(b)), toString: (a) => jStr(a), signum: (a) => Math.sign(num(a)),
         MAX_VALUE: 2147483647, MIN_VALUE: -2147483648,
       },
-      Long: { parseLong: (s) => parseIntStrict(s, 'long'), valueOf: (s) => (typeof s === 'string' ? parseIntStrict(s, 'long') : num(s)), compare: (a, b) => Math.sign(num(a) - num(b)), sum: (a, b) => num(a) + num(b), max: (a, b) => Math.max(num(a), num(b)), min: (a, b) => Math.min(num(a), num(b)) },
-      Double: { parseDouble: (s) => { const v = Number(s); if (typeof s !== 'string' || !s.trim() || Number.isNaN(v)) throw thrown('NumberFormatException', `For input string: "${s}"`); return new JDouble(v); }, valueOf: (s) => new JDouble(Number(num(s))), compare: (a, b) => Math.sign(num(a) - num(b)), sum: (a, b) => new JDouble(num(a) + num(b)), max: (a, b) => new JDouble(Math.max(num(a), num(b))), min: (a, b) => new JDouble(Math.min(num(a), num(b))) },
+      Long: { toString: (a) => jStr(num(a)), parseLong: (s) => parseIntStrict(s, 'long'), valueOf: (s) => (typeof s === 'string' ? parseIntStrict(s, 'long') : num(s)), compare: (a, b) => Math.sign(num(a) - num(b)), sum: (a, b) => num(a) + num(b), max: (a, b) => Math.max(num(a), num(b)), min: (a, b) => Math.min(num(a), num(b)) },
+      Double: { toString: (a) => jStr(new JDouble(num(a))), parseDouble: (s) => { const v = Number(s); if (typeof s !== 'string' || !s.trim() || Number.isNaN(v)) throw thrown('NumberFormatException', `For input string: "${s}"`); return new JDouble(v); }, valueOf: (s) => new JDouble(Number(num(s))), compare: (a, b) => Math.sign(num(a) - num(b)), sum: (a, b) => new JDouble(num(a) + num(b)), max: (a, b) => new JDouble(Math.max(num(a), num(b))), min: (a, b) => new JDouble(Math.min(num(a), num(b))) },
       Boolean: { parseBoolean: (s) => typeof s === 'string' && s.toLowerCase() === 'true', logicalAnd: (a, b) => a && b, logicalOr: (a, b) => a || b },
       String: {
         valueOf: (v) => jStr(v),
@@ -2317,6 +2524,8 @@ const PepJava = (() => {
         case 'toLowerCase': return s.toLowerCase();
         case 'trim': return s.replace(/^[\u0000- ]+|[\u0000- ]+$/g, '');
         case 'strip': return s.trim();
+        case 'stripLeading': return s.trimStart();
+        case 'stripTrailing': return s.trimEnd();
         case 'repeat': return s.repeat(num(args[0]));
         case 'concat': return s + strArg(0);
         case 'replace': return s.split(args[0] instanceof JChar ? args[0].c : strArg(0)).join(args[1] instanceof JChar ? args[1].c : strArg(1));
@@ -2695,6 +2904,13 @@ const PepJava = (() => {
         const rec = records.get(name);
         if (args.length !== rec.fields.length) throw new Problem(`constructor ${name} in record ${name} cannot be applied to given types (expected ${rec.fields.length} argument${rec.fields.length === 1 ? '' : 's'}, found ${args.length})`, line);
         return new JRecord(rec, rec.fields.map((f, k) => coerce(args[k], f.type, line)));
+      }
+      if (name === 'String') {
+        if (!args.length) return '';
+        if (args.length === 1 && typeof args[0] === 'string') return args[0];
+        if (args.length === 1 && args[0] instanceof JBuilder) return args[0].s;
+        if (args.length === 1 && args[0] instanceof JArray && args[0].elem === 'char') return args[0].a.map((c) => (c instanceof JChar ? c.c : '')).join('');
+        throw limit('this String constructor', line);
       }
       const capacityArg = args.length === 1 && isInt(args[0]);
       const items = args.length === 1 && !capacityArg && !(args[0] instanceof JMap) && !(args[0] instanceof JFn) ? toArray(args[0], line) : [];
@@ -3261,12 +3477,14 @@ function optLabel(inp){return inp.closest('label');}
 function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return '<code>'+esc(nm)+'</code>';}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* M2-CC5: option text that already ends in a period gets no second one before '. ' or ':'. */
+function noDot(h){return String(h).replace(/\.(\s*(<\/[a-z]+>\s*)*)$/,'$1');}
 function explain(name,P,ch,verdict){
   var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
   ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});
-  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+noDot(optHtml(right))+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+noDot(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -3323,7 +3541,7 @@ function tbStop(n,why){var t=TB[n];if(!t||!t.running){return '';}clearInterval(t
 function tbStart(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}var mins=+box.getAttribute('data-minutes');
   if(TB[n]&&TB[n].running){clearInterval(TB[n].iv);}var t=TB[n]={left:mins*60,running:true,iv:0},clock=$('tb-clock-'+n),b=$('tb-start-'+n);
   clock.textContent=tbFmt(t.left);b.disabled=true;b.textContent='Time box running';
-  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>The time box is over. Keep going: the task still counts when you finish.</p>',n);}},1000);}
+  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>Time is up. Keep going and finish the task; the time box was practice only.</p>',n);}},1000);}
 function tbReset(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}if(TB[n]){clearInterval(TB[n].iv);delete TB[n];}var b=$('tb-start-'+n);b.disabled=false;b.textContent='Start a '+box.getAttribute('data-minutes')+'-minute time box';$('tb-clock-'+n).textContent=tbFmt(+box.getAttribute('data-minutes')*60);}
 function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=!!CH[k].ok;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
