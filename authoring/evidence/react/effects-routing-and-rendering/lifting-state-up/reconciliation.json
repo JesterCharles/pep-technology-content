@@ -1,51 +1,23 @@
 {
   "schemaVersion": 1,
-  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
-  "decidedBy": "c2-react-err-reconciler (independent non-author reconciliation subagent, read-only)",
+  "author": "react new-flow author (page author; did not decide)",
+  "decidedBy": "react new-flow non-author reconciler (independent subagent)",
   "reviewedPath": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-  "reviewedSha256": "67db7d753d25b31956154a7bff6ca7db2056f37cd1c544aca8df91784daeecec",
+  "reviewedSha256": "03e783ff9f4b7296f675d8cfee8ef8bc2caffd11743f600297b896e47a90e79f",
   "decisions": [
-    {
-      "findingId": "C2E-ERR-lsu-01",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-      "rationale": "Verified with rvariants.mjs: a correct lift that leaves Panel's old state line commented out, a Panel with a one-line body, and a Panel whose closing brace is indented all fail with 'Panel still has its own state. Lift it to Accordion.', because the rule matches useState( in raw text inside a lazy span /function\\s+Panel[\\s\\S]*?\\n\\}/ that can run into Accordion. Merged fix for C2E-ERR-lsu-01 and C2S-ERR-lift-01, and the same approach as custom-hooks C2E-ERR-ch-01: drop the text rule, because the behaviour probe already catches the misconception (html-artifact-contract §5 rule 3). Fix in Activity 3's evaluate: delete the two lines `const panelSrc = /function\\s+Panel[\\s\\S]*?\\n\\}/.exec(code)?.[0] || '';` and `if (/useState\\s*\\(/.test(panelSrc)) problems.push({ kind: 'error', msg: 'Panel still has its own state. Lift it to Accordion.' });`. Results after the fix: 13 correct variants pass (destructured props with a ternary, props.x with &&, arrow Panel, Panel after Accordion, map over an array with keys, Panel destructured in its body with an import line and export default, one-line Panel body, indented closing brace, commented-out old state line); the core misconception (Panel keeps its own open state, alone or beside the parent's) fails on the behaviour probe with 'it reads: open, open'; two parent booleans and a -1 start also fail. Known limit: an unused leftover useState in Panel that does not drive what it shows is no longer flagged, so the success line 'Panel no longer has any state of its own.' stays unchanged as the instruction but is not checked by text. Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as lifting-state-up.cases.json (results after the fix in lifting-state-up.after.txt); the patched copy is not committed."
-    },
-    {
-      "findingId": "C2E-ERR-lsu-02",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-      "rationale": "Verified: Activity 2's teaching line is `<Panel isActive={active === 0} onShow={() => setActive(0)} />`, which uses the Activity 3 editor's own component and prop names and differs from one required editor line only in the state name. Fix: in the Activity 2 pre.pep-code replace '&lt;Panel isActive={active === 0} onShow={() =&gt; setActive(0)} /&gt;' with '&lt;Tab isCurrent={tab === 0} onPick={() =&gt; setTab(0)} /&gt;' (a different domain from both the editor and Activity 3's Row/Picker example). Same length; no timing change."
-    },
-    {
-      "findingId": "C2S-ERR-lift-01",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-      "rationale": "Same defect as C2E-ERR-lsu-01, verified the same way (indented or same-line Panel closing brace lets the span run into Accordion). Merged fix: see the C2E-ERR-lsu-01 decision in this file (delete the panelSrc text rule and rely on the behaviour probe)."
-    },
-    {
-      "findingId": "C2S-ERR-lift-02",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-      "rationale": "Verified with rvariants.mjs: passing onShow with parentheses to onClick, the slip Activity 3's teaching warns about, gives the raw 'Maximum call stack size exceeded' as an incomplete run, with no cause or next step; react.dev/reference/react/useState troubleshooting names an event handler called during render as a cause of render loops. Fix in Activity 3's evaluate: replace the final `} catch (e) { return kit.compileError(e); }` (after the `After click:` return) with `} catch (e) { if (e instanceof RangeError || /too much recursion|call stack|looped too many times/i.test(e.message)) return { ok: false, incomplete: true, problems: [{ kind: 'error', msg: 'State was set while rendering, so every render started another. If onClick calls onShow with parentheses, pass the function itself instead, so it runs only on click.' }] }; return kit.compileError(e); }` (the regex covers Firefox's 'too much recursion' and the runtime's own loop guard). The verdict stays 'not run (incomplete)' as today, so attempt and credit rules are unchanged (pending captain decision); only the message changes. Results after the fix: the parentheses slip gets the new message; all 13 correct variants still pass; the core misconception still fails. Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as lifting-state-up.cases.json (results after the fix in lifting-state-up.after.txt); the patched copy is not committed."
-    },
-    {
-      "findingId": "C2S-ERR-lift-fresh",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/lifting-state-up/artifact.html",
-      "rationale": "Verified on the current bytes: the Sources disclosure says \"Official sources checked on 30 November 2026\", but authoring/evidence/react/effects-routing-and-rendering/lifting-state-up/sources.json records checkedAt and every retrievedAt as 2026-11-08 and authoring/catalog/react/effects-routing-and-rendering/lifting-state-up/topic.json has freshness.status \"unverified\" and checkedAt null. The finding holds. Fix (the critic's first option, already planned for this PR): no page text change. Before the PR, re-fetch every URL in this topic's sources.json on 2026-11-30, record the new retrievedAt and textSha256 values and checkedAt 2026-11-30 bound to the final artifact.html bytes, and update topic.json freshness (checkedAt, status and the first unverifiedItems entry, which still says \"fetched live on 2026-11-04\") to the same date, so the page line, sources.json and topic.json agree. If the re-fetch does not happen on 30 November 2026, change the disclosure to the date sources.json records instead."
-    },
     {
       "findingId": "VID-EDU-LIFT-01",
       "decision": "accept",
       "file": "react/effects-routing-and-rendering/lifting-state-up/video-artifact.md",
-      "rationale": "[video sweep loop 1, decided by Knot (independent non-author reconciler, Claude subagent, fresh context)] Verified captions 4:34 to 5:05: \"is open is equal to open index equal equal equal zero ... if this open index that we set is equal to zero then this drop down is going to be open\", the same computed-during-render pattern as the page's isCurrent={tab === 0} (artifact.md line 18); the rule itself (artifact.md line 45) is never stated. Fix gap line 14 and the body gap: \"o3: each dropdown's isOpen is computed from the parent's openIndex (4:34 to 5:05), but the rule of not storing values that can be computed from props or other state is never stated\"."
+      "fixedInSha256": "a578a1ed498c97d0046bbf4ac11830fd7bc773ea0ec9f28d4debb00e083ba061",
+      "rationale": "Verified: gap o3 now says each dropdown's isOpen is computed from the parent's openIndex (4:34 to 5:05) and that only the rule of not storing computable values is never stated. The loop 2 education recheck on these bytes reports no findings."
     },
     {
       "findingId": "VID-SME-LIFT-01",
       "decision": "accept",
       "file": "react/effects-routing-and-rendering/lifting-state-up/video-artifact.md",
-      "rationale": "[video sweep loop 1, decided by Knot (independent non-author reconciler, Claude subagent, fresh context)] Verified captions 7:22 to 7:38 (\"you could use something like Redux or recoil\") and the GitHub banner on facebookexperimental/Recoil (2026-12-01): \"This repository was archived by the owner on Jan 1, 2025. It is now read-only.\" Use only what the banner says. Fix caution line 17 and the body line: \"It names Redux and Recoil as alternatives for shared state; this course does not use them, and Recoil's repository was archived on 2025-01-01 and is read-only\". Record the repository URL in topic evidence."
+      "fixedInSha256": "a578a1ed498c97d0046bbf4ac11830fd7bc773ea0ec9f28d4debb00e083ba061",
+      "rationale": "Verified: the Redux and Recoil caution now notes Recoil's repository was archived on 2025-01-01 and is read-only, matching the critic's evidence. The loop 2 SME recheck on these bytes reports no findings."
     }
   ]
 }
