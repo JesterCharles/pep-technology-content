@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow review of environment-variables-and-secrets",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+  "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343",
+  "artifactHashes": {
+    "artifact.html": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343",
+    "artifact.gift": "cdfa8a3e33358383cc5971d7ecf41aa9ddb9d4e151c100b06683553413da7786",
+    "video-artifact.md": "413eecae75b32d465123555b89db6ac73fab461e7b9f84527e17412fe90e00bd"
+  },
+  "findings": [
+    {
+      "id": "C2E-EV-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-1 [data-pep-context] and #predict-fs pre; #activity-2 #task-2-lead; #activity-4 [data-pep-fit-good], [data-pep-fit-interview]; #activity-5 [data-pep-teaching] p:first-of-type; TOPIC.run feedback"
+      },
+      "claim": "★ B1 (and C4): terms are used without a plain definition. (1) \"log level\" appears in the context, in activity 2's lead (\"reads its log level from LOG_LEVEL\") and on the On the job card, but is never explained, although pipes-and-grep showed INFO, WARN and ERROR lines. (2) \"API keys\" (context, Use it when) is undefined (see also C2E-FP-01: it should first be defined in file-permissions). (3) \"repository\" in the In interviews row and in the activity 4 feedback for wide patterns (\"which teammates need in the repository\") is a Git term taught only in git-foundations. (4) \"frameworks\" (activity 5: \"Many frameworks read .env for you\") is undefined. (5) \"child shell\" in the feedback for `bash .env` is undefined. (6) The guess sample opens with `#!/bin/bash`, notation never explained in this module. Together with the definition-style context (\"The shell keeps such values in variables, and the ones you export become environment variables, which every program you start receives\"), activity 1 front-loads six new terms before any teaching.",
+      "evidence": [
+        {
+          "section": "Context: \"such as a log level or the key for a payment service ... Secrets such as API keys belong there\"; fit-interview: \"How do you keep secrets out of a repository?\"; activity 5: \"Many frameworks read .env for you.\"; feedback: \"ran the file in a new child shell\"; guess pre: \"#!/bin/bash\"",
+          "retrievedAt": "2026-12-02T08:25:00Z"
+        }
+      ],
+      "recommendation": "(1) Context and activity 2: \"a log level, how much detail a program writes to its log, such as warn or debug\". (2) Rely on file-permissions' definition of API key, or add \"(a secret password a program uses to call a service)\". (3) Replace repository with \"the project's history\" or \"the files git saves\" in both places. (4) \"Many tools and libraries load .env for you.\" (5) \"bash .env ran the file in a separate bash program that closed when it finished, so nothing changed in this shell.\" (6) Drop #!/bin/bash from the read-only sample (four lines still make the point) or add a one-line comment saying it tells Linux to run the file with bash. Rewrite the context in a teammate's voice, for example: \"Every program you run needs a few settings that change from machine to machine, like how much detail to log or the key for a payment service. You do not type those into the code: the shell hands them to programs as environment variables, and secrets sit in a .env file that git is told to skip. ...\"",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2E-EV-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-3 #fb-3; #activity-5 #fb-5 (TOPIC.run feedback)"
+      },
+      "claim": "Education check of E1 (SME-owned ★ item): `export LOG_LEVEL = debug`, the activity 2 misconception carried into activity 3, prints bash's error \"bash: export: `=': not a valid identifier\" in the log while the feedback says only \"Command run.\", so the learner gets no next step. In activity 5, after `bash .env` the learner runs `./payments.sh` and is told \"This is a new terminal, so nothing from .env is set yet\", a misleading reason when they did just try to load it.",
+      "evidence": [
+        {
+          "section": "probe-environment-variables-and-secrets.json: a3 [export LOG_LEVEL = debug] log=\"bash: export: `=': not a valid identifier\" fb=\"Command run.\"; a5 [bash .env ; ./payments.sh] fb=\"This is a new terminal, so nothing from .env is set yet. Load the file into this shell first.\"",
+          "retrievedAt": "2026-12-02T08:25:00Z"
+        }
+      ],
+      "recommendation": "When export reports `=` as not a valid identifier, reuse activity 2's message: \"With spaces around =, bash read three words. Write it with no spaces: export NAME=value.\" In activity 5, remember a previous `bash .env` in the step state and say \"bash .env ran in a separate program, so this shell still has no PAYMENTS_KEY. Load .env into this shell with source.\"",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2E-EV-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "TOPIC BASE env (HOME=/home/dev, USER=dev, LOGNAME=dev); #activity-2 #model-cap; whole page"
+      },
+      "claim": "Cross-page persona: every other page in the module, and the reference, has the learner working as Ana (`ana`, /home/ana). This page never mentions Ana, and its simulated environment is user `dev` with HOME=/home/dev. Task 3 requires running `env`, so every learner sees USER=dev and HOME=/home/dev, and `pwd` prints /home/dev/orders-api.",
+      "evidence": [
+        {
+          "section": "var HOME='/home/dev' ... ['LOGNAME','dev'],['USER','dev']; activity 3 checklist: \"Find it in the env list\"",
+          "retrievedAt": "2026-12-02T08:25:00Z"
+        }
+      ],
+      "recommendation": "Use HOME=/home/ana, USER and LOGNAME ana, and cwd /home/ana/orders-api; name Ana's team in one lead or example (for example activity 2: \"Ana's team's orders service reads its log level from LOG_LEVEL\").",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2E-EV-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#pep-quickref [data-pep-cheat-sheet] rows NAME=value command, printenv, unset"
+      },
+      "claim": "G10: the cheat sheet should hold one row per command or construct the topic teaches, but three rows cover syntax the page never teaches: `NAME=value command` (one-command values), `printenv NAME` and `unset NAME`. A learner meets them first in the reference table.",
+      "evidence": [
+        {
+          "section": "Cheat sheet rows: \"NAME=value command — Passes a value to that one command only\", \"printenv NAME — Prints one environment variable\", \"unset NAME — Removes a variable\"; none appear in any teaching block",
+          "retrievedAt": "2026-12-02T08:25:00Z"
+        }
+      ],
+      "recommendation": "Remove the three rows (and printenv and unset from the simnote list), or teach them in one line in activity 3 if the page needs them.",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2E-EV-05",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p.ex-cap"
+      },
+      "claim": "Learner clarity: the worked-example caption \"Elsewhere, >> adds a line to a file's end (> replaces the file):\" does not say where \"elsewhere\" is or whose .gitignore this is, so a beginner may think it is the file they are about to change.",
+      "evidence": [
+        {
+          "section": "<p class=\"ex-cap\">Elsewhere, <code>&gt;&gt;</code> adds a line to a file's end (<code>&gt;</code> replaces the file):</p>",
+          "retrievedAt": "2026-12-02T08:25:00Z"
+        }
+      ],
+      "recommendation": "\"In another project, Ana adds tmp/ to its .gitignore. >> adds a line to the end of a file; > would replace the whole file:\"",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    }
+  ],
+  "checklist": {
+    "A1": "pass: the At work and In interviews rows name this topic's situation and a likely probe, framed around the work itself",
+    "A2": "pass: open On the job card with a practitioner question and a named alternative",
+    "A3": "pass: an orders service log level, a teammate's payments key and a payments job",
+    "A4": "pass: the In interviews row names the likely question for the practised skill",
+    "A5": "n/a: first course in the programme; earlier topics of this module are used where relevant",
+    "A6": "n/a: no coding lab on this page",
+    "B1": "fail (C2E-EV-01)",
+    "B2": "pass: commit, tracking and .gitignore come from the later git-foundations module, but objective o3 requires them and the page defines each in place (commit as a snapshot git keeps, tracking as recording, .gitignore as names git leaves out); see C2E-EV-01 for \"repository\"",
+    "B3": "pass",
+    "B4": "pass: no grader vocabulary visible (\"settle\", \"credit\", \"model\" appear only in code comments)",
+    "B5": "pass: Done / To do / Open / Locked and button labels match the reference",
+    "C1": "pass: each teach step has a complete worked example on a different target from its task",
+    "C2": "pass: the data each question refers to is on screen when it is asked",
+    "C3": "pass: one guess in activity 1, legend plus options (and a short read-only sample); one button goes Continue, Check, Continue (verified in Chromium at 1280, 570 and 390 px)",
+    "C4": "fail (C2E-EV-01: the #!/bin/bash line in the guess sample is never explained)",
+    "C5": "pass, with a note in C2E-EV-01: the paragraph is under 90 words but reads more like a definition than a teammate talking",
+    "C6": "pass: three or more parallel items are in captioned tables with scoped headers",
+    "D1": "pass: one Your task lead line before the controls (scene plus goal, as in the reference)",
+    "D2": "pass: every command is typed in the practice terminal",
+    "D3": "pass",
+    "D4": "pass: \"Practice terminal (simulated bash on Linux)\" names the real tool",
+    "D5": "pass: one hint per task, each adding a reasoning step without the answer",
+    "D6": "pass",
+    "D7": "pass: the correct guess option is not the longest",
+    "D8": "pass: the GIFT bank has an item for each objective and repeats no page stem or options near-verbatim",
+    "D9": "pass: one ticking checklist inside each task, no second list",
+    "D10": "pass: the last activity is a hands-on terminal task on new targets",
+    "D11": "n/a: no editor on this page",
+    "D12": "pass: no data table breaks a header mid-word; wide output scrolls inside the labelled log",
+    "D13": "n/a: no editor on this page",
+    "E1": "SME-owned; education check of next-step wording: fail (C2E-EV-02)",
+    "E2": "Pending captain decision: terminal tasks tick live and never settle, as on the reference (recorded, not failed)",
+    "E3": "SME-owned (near-miss nudges observed in feedback are specific)",
+    "E4": "Pending captain decision: no attempt budget is shown for terminal tasks, as on the reference",
+    "E5": "n/a: no editor, so no error line locations",
+    "E6": "retired 2026-12-01",
+    "E7": "SME-owned (education probes of common wrong attempts recorded in scratch-education/probe-*.json)",
+    "E8": "pass: after a wrong and after a correct pick, feedback shows the correct answer and why each other option is wrong",
+    "F1": "pass: first screen is the topic bar, objectives control and the context step",
+    "F2": "pass",
+    "F3": "pass: no instruction paragraph over about 80 words",
+    "F4": "pass",
+    "F5": "SME-owned",
+    "F6": "pass",
+    "F7": "n/a: no file tree on this page",
+    "G1": "pass: path titles name the skill and the job situation",
+    "G2": "pass: lead lines state the real-work goal, all under 160 characters",
+    "G3": "pass: worked examples and sample data sit in the reading column",
+    "G4": "pass: decision is a practitioner question; alternative is taught or explained in a clause; At work and In interviews rows present",
+    "G5": "n/a: context-first page; the checklist sits inside the task",
+    "G6": "n/a: no scenario sorting cards (pending captain decision does not apply)",
+    "G7": "pass: walked at 570 and 390 px with no page-level horizontal scroll; wide output scrolls inside its own labelled region",
+    "G8": "pass: the bold lesson-path row is the visible name; the h2 is visually hidden with JavaScript",
+    "G9": "pass: no data-pep-back-link",
+    "G10": "pass: Quick ref opens a centred dialog (720 px desktop, 524 px at 570, full width at 390) with the three-column cheat sheet then Sources; see C2E-EV-04 on rows the page does not teach",
+    "G11": "pass: recap closes activity 5's reading column and is revealed on completion",
+    "G12": "pass: Topic complete panel with icon, summary line and Next: take the topic quiz; Continue hidden; topic bar reads Topic complete · 5 of 5 done; focus moves to the panel heading"
+  },
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/critic-education.json",
+    "items": []
+  }
+}

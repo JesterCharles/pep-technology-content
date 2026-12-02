@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of checking-ai-changes",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+  "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+  "artifactHashes": {
+    "artifact.html": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+    "artifact.gift": "4d9f694fff8552c571c6881f45c58009c6ba0a357c27c0e581a28ea22ca4620a",
+    "video-artifact.md": "e16a9121ed47ddd86a5c8677bb0fdbdfdd436dc2479e990825f081ffee8e2577"
+  },
+  "findings": [
+    {
+      "id": "C2S-CK-13",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-4 TOPIC.judge (check and line regexes)"
+      },
+      "claim": "★ E7: common correct evidence gets a false reason. Now that the decision is a select, the evidence regexes are the whole grader for activity 4. They miss common correct ways to name the failed check and to say what the line changed.\n\nInputs, each with Request changes chosen, run in headless Chromium on the r4 bytes. Each uses an attempt and does not complete.\n\n(a) Each gets \"Not ready to post yet: Name the check that failed, by its test name or by what it expected and got.\" although it states what was expected and what was got:\n- \"gift_wrap_fee(False) returns 3.0, expected 0.0. The added return 3.00 dropped the if chosen part.\" This is the page's own worked-example order: \"shipping(49.99) returns 5.99, expected 4.99\".\n- \"The no-gift-wrap test fails: gift_wrap_fee(False) returns 3.0, expected 0.0. The added return 3.00 dropped the if chosen part.\"\n- \"gift_wrap_fee(False) should return 0.0 but returns 3.0, because return 3.00 removed if chosen else 0.00.\"\n- \"Without gift wrap the fee should be 0.0 but it is 3.0. The new line return 3.00 always charges.\"\n- \"gift_wrap_fee(False) gives 3.0, but the test expects 0.0. The added return 3.00 dropped the condition.\"\n\n(b) Each gets \"Not ready to post yet: Point to the diff line behind the failure: quote it, or say what it changed.\" although it says what the line changed:\n- \"AC2 fails. It now charges 3.00 whether or not gift wrap is chosen.\"\n- \"AC2 fails. The new code returns 3.00 no matter what.\" (`return\\s+3\\.0` does not match \"returns 3.00\".)\n- \"AC2 fails. The fee no longer depends on chosen.\"\n- \"AC2 fails. The change removes the check on chosen.\"\n- \"AC2 fails. The ternary was replaced with a constant.\"\n- \"test_ac2_no_fee: expected 0.0, got 3.0. gift_wrap_fee ignores its argument now.\"\n\nTwo of these are NEW lines in fbdiff-loop3 that the author marked true:\n- \"Request changes. AC2 fails because the fee is now 3.00 even when gift wrap is not chosen; restore the ternary.\" gets the \"Point to the diff line\" miss.\n- \"Request changes: the no-gift-wrap check failed because return 3.00 charges every order.\" gets the \"Name the check\" miss.\n\nThese regexes predate loop 3 (r1 recorded two of them as info), but loop 3 made them the only gate. A learner who wrote a correct review is told they did not do what they did.",
+      "evidence": [
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/ck-new.out.json (evidence phrasing cases) and ck-ev.txt",
+          "section": "headless Chromium on artifact.html sha a3f57494…; node extraction of judge() agrees",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Widen the two regexes and add each input above as an E7 pass case.\n- check: also accept \"<3 value> … expected/expects/should (be|return) <0 value>\" in either order. That is `\\b3(\\.0+)?\\b[^.]{0,40}\\b(expect\\w*|should\\s+(be|return))\\s*0(\\.0+)?` and `\\bshould\\s+(be|return)\\s*0(\\.0+)?[^.]{0,40}\\b(returns?|is|gives?|got)\\s*3(\\.0+)?`. Also accept `no[- ]gift[- ]wrap`.\n- line: accept `returns?\\s+3\\.0`, `whether or not`, `no matter what`, `regardless`, `no longer depends`, `(ternary|conditional|if|check)\\s+(was\\s+)?(removed|replaced|dropped)|remov\\w*\\s+the\\s+(check|if|ternary)` and `ignores\\s+(its\\s+)?(argument|parameter|input)`.\nKeep \"Request changes: this looks wrong.\" and \"… because an AI assistant wrote it.\" as fail cases.",
+      "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2"
+    },
+    {
+      "id": "C2S-CK-14",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#fb-4 [data-pep-open-left] (kit/attempt-rule.cjs openLeft)"
+      },
+      "claim": "The attempt-rule note is untrue where it appears, after the learner does what it says.\n\nSteps:\n1. Activity 3: `ls`, `ls` (Continue unlocks).\n2. Continue. In activity 4, choose Request changes, write \"AC2 fails: gift_wrap_fee(False) returns 3.0, expected 0.0. The added return 3.00 dropped if chosen else 0.00.\" and Check. The feedback correctly adds \"Activity 3 is still open. Go back to it to finish the topic.\"\n3. Go back to activity 3 and run `python -m pytest`. The topic completes: \"Topic complete · 4 of 4 done\".\n4. Open activity 4 again. The Topic complete panel shows, and the feedback still shows \"Activity 3 is still open. Go back to it to finish the topic.\" (visible).\n\nThe line is appended once and never removed. It is shared kit code, and foundations-course-check shows the same thing (C2S-FC-13).",
+      "evidence": [
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/tmpq.mjs output",
+          "section": "headless Chromium, r4 bytes",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "In kit/attempt-rule.cjs, remove every [data-pep-open-left] element when the topic completes, or when the activity it names completes. Add the step-4 check to ar-probe (C).",
+      "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/checking-ai-changes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CK-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "Reran my r1–r3 cases on the r4 bytes (77 cases, 0 mismatches). Claim 4 matched to `return 5.99` still passes with \"Right: every claim is matched. Claims 3 and 4 are the ones to raise in review: the diff shows both are false.\""
+      },
+      {
+        "findingId": "C2S-CK-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "The decision now comes from the select, so polarity wording no longer matters. With Request changes chosen, both quoted reviews (\"Needs changes: test_ac2_no_fee fails with 3.0 instead of 0.0 …\" and \"Changes needed. AC2 fails: 3.0 instead of 0.0 …\") pass and complete. So do \"Changes required\", \"Blocking\", \"Rejecting\", \"Do not approve\" and \"Don't merge\"."
+      },
+      {
+        "findingId": "C2S-CK-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "The Use it when row is unchanged: \"You ran every acceptance check, each one passed, and no line in the diff contradicts a claim in the summary.\""
+      },
+      {
+        "findingId": "C2S-CK-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "`git diff nothere.py` and `git diff test_shipping.py` still print Git 2.56's three-line ambiguous-argument fatal. The feedback is \"There is no file by that name here; ls and ls tests list the files.\""
+      },
+      {
+        "findingId": "C2S-CK-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "The Not confirmed sentence still names \"that assistants sometimes change more than their summary says, which is this course's framing.\""
+      },
+      {
+        "findingId": "C2S-CK-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "The Quick reference note still names Comment as \"feedback without a decision\" (artifact.html and artifact.md)."
+      },
+      {
+        "findingId": "C2S-CK-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "r1 cases rerun with the same results: `ls shipping.py cart.py` gets the honest several-paths line plus a next step, and `cat tests/` prints `cat: tests/: Is a directory` plus a next step."
+      },
+      {
+        "findingId": "C2S-CK-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "All five r2 Approve reviews, with Approve chosen, fail with \"Approve does not fit the evidence …\", use one attempt and do not complete. The select removes the text-polarity cause."
+      },
+      {
+        "findingId": "C2S-CK-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "`git diff HEAD` and `git diff main` still print the honest \"git diff with a commit or branch name is not available in this practice terminal\" line, with the next step \"Run plain git diff to see the change.\""
+      },
+      {
+        "findingId": "C2S-CK-10",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "Rejected in the r2 reconciliation; the behaviour is unchanged."
+      },
+      {
+        "findingId": "C2S-CK-11",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "The page still reads \"pytest, a widely used test runner for Python, runs those tests …\"."
+      },
+      {
+        "findingId": "C2S-CK-12",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+        "note": "Design change verified in headless Chromium:\n- The five quoted reviews (\"Approve: the AC2 failure isn't blocking …\", \"Approve. This doesn't block anything …\", \"Approve, won't block …\", \"Approve: nothing here is blocking …\", \"LGTM. Nothing needs changes …\"), with Approve chosen, each fail with \"Approve does not fit the evidence: one acceptance check failed …\". Each uses one attempt and does not complete.\n- The same text with no decision chosen gets \"Choose your decision first: Approve or Request changes.\" with attempts 0.\n- The five C2E-CK-07 reviews, with Request changes chosen, pass.\n- judge() reads request/approve only from #decision-4; check, line and who are the only regexes on the text.\n- Choosing a decision and then going back to \"Choose…\" gives the nudge. Restart clears the select (value \"\", decision item To do, attempts 0). A pass disables the select and the textarea."
+      }
+    ]
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of environment-variables-and-secrets",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+  "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343",
+  "artifactHashes": {
+    "artifact.html": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343",
+    "artifact.gift": "cdfa8a3e33358383cc5971d7ecf41aa9ddb9d4e151c100b06683553413da7786",
+    "video-artifact.md": "413eecae75b32d465123555b89db6ac73fab461e7b9f84527e17412fe90e00bd"
+  },
+  "findings": [
+    {
+      "id": "C2S-EV-01",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-3 reading column worked example (Exporting COLOR, checked with env and grep) and the Quick reference cheat-sheet row env | Example env | grep COLOR"
+      },
+      "claim": "Simulator/worked-example fidelity (contract §5, F5): the worked example shows `COLOR=blue` then `env | grep COLOR` printing nothing, and only `COLOR=blue` after `export COLOR`. On a real Ubuntu interactive bash (WSL Ubuntu 24.04, checked) `env | grep COLOR` prints the `LS_COLORS=...` line (exported by the stock ~/.bashrc via dircolors) before and after the export, and many terminals also export `COLORTERM`. A learner who repeats the example in their own terminal sees a long matching line where the page promises none and cannot tell whether COLOR was exported.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
+          "section": "coreutils.texi, node \"env invocation\": with no command, env prints the whole environment (so grep matches every variable whose name or value contains the pattern)",
+          "retrievedAt": "2026-12-02T08:20:31Z"
+        },
+        {
+          "url": "wsl.exe -d Ubuntu (Ubuntu 24.04, bash 5.2, interactive shell): COLOR=blue; env | grep COLOR",
+          "section": "Real output: LS_COLORS=rs=0:di=01;34:... (one line), before any export",
+          "retrievedAt": "2026-12-02T08:19:00Z"
+        }
+      ],
+      "recommendation": "Use a variable name that is not a substring of common environment variables (for example `GREETING=hello`, checked with `env | grep GREETING`) in both the activity 3 example and the cheat-sheet env row, or anchor the check as `env | grep '^COLOR='`. Keep the simulator consistent with the new name.",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2S-EV-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "TOPIC.run feedback fallback (gen = 'That command was not run.') for NA() calls without a hint; reached from #cmd-2..#cmd-5"
+      },
+      "claim": "★ E1: every \"not available in this practice terminal\" path that has no hint ends with the feedback \"That command was not run.\" and no next step. Driven in a headless browser: `printf '%s\\n' \"$LOG_LEVEL\"` and `set | grep LOG_LEVEL` (both correct ways to read the value in real bash), `declare LOG_LEVEL=warn`, `declare -x LOG_LEVEL=debug` and `printf '.env\\n' >> .gitignore` all get only \"That command was not run.\". The same fallback covers `cd`, `ls -l`, `cat -n`, `grep -E`, `history`, `read`, `xargs`, `||`, `&` and `<`. The reference page gives a concrete next step for its unsupported forms. A beginner who used a correct but unsupported form is told nothing about what to type instead.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bashref.texi, Bash Builtins: printf and declare (declare -x marks for export, the same as export); The Set Builtin: set with no options lists all shell variables. These forms are correct in real bash, so they are unsupported here, not wrong.",
+          "retrievedAt": "2026-12-02T08:20:31Z"
+        }
+      ],
+      "recommendation": "Give every hint-less NA() a next step in the feedback panel: a per-step default such as \"Here, read it with `echo \\\"$LOG_LEVEL\\\"`\" (step 2), \"Here, use `export` and check with `env | grep`\" (step 3), \"Here, add the line with `echo` and `>>`\" (step 4), \"Here, load it with `source .env`\" (step 5); and add specific hints to the printf, declare and set branches (for example \"`declare -x` works in real bash; here use `export`\").",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    },
+    {
+      "id": "C2S-EV-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "#activity-2 reading (\"Names are case-sensitive\") and the Quick reference Sources and review date note"
+      },
+      "claim": "Sources honesty: (a) \"Names are case-sensitive\" is not stated by any cited source; the Bash manual's Shell Parameters and Definitions nodes define a name only as letters, digits and underscores starting with a letter or underscore (sources.json also asserts the manual says names are case-sensitive, which it does not). The claim is true in practice but is not in the notConfirmed list. (b) The note says \"GitHub's guide treats pushed secrets as compromised\"; the live guide never says \"compromised\" or limits the advice to pushed commits: it says that if the sensitive data is a secret \"as a first step you need to revoke and/or rotate that secret\". So the guide supports the page's rule for any committed secret more directly than the note admits, while the wording attributed to it is not there.",
+      "evidence": [
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bashref.texi, node Definitions (name) and node Shell Parameters: no statement on case sensitivity",
+          "retrievedAt": "2026-12-02T08:20:31Z"
+        },
+        {
+          "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+          "section": "About removing sensitive data from a repository: revoke and/or rotate the secret as a first step",
+          "retrievedAt": "2026-12-02T08:20:25Z"
+        }
+      ],
+      "recommendation": "Add \"that variable names are case-sensitive\" to the notConfirmed sentence (or cite a source that states it), and reword the GitHub clause to what the guide says, for example \"GitHub's guide says to revoke or rotate a secret that is in a repository's history as the first step.\" Correct the matching sectionsUsed line in sources.json.",
+      "reviewedSha256": "16f742c4604feee92be7654a67ac65c19f4b78ce9533ec15616268fa1a3d3343"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope (not assessed by the SME critic)",
+    "A2": "n/a: education critic scope (not assessed by the SME critic)",
+    "A3": "n/a: education critic scope (not assessed by the SME critic)",
+    "A4": "n/a: education critic scope (not assessed by the SME critic)",
+    "A5": "n/a: education critic scope (not assessed by the SME critic)",
+    "A6": "n/a: education critic scope (not assessed by the SME critic)",
+    "B1": "n/a: education critic scope (not assessed by the SME critic)",
+    "B2": "n/a: education critic scope (not assessed by the SME critic)",
+    "B3": "n/a: education critic scope (not assessed by the SME critic)",
+    "B4": "n/a: education critic scope (not assessed by the SME critic)",
+    "B5": "n/a: education critic scope (not assessed by the SME critic)",
+    "C1": "n/a: education critic scope (not assessed by the SME critic)",
+    "C2": "n/a: education critic scope (not assessed by the SME critic)",
+    "C3": "n/a: education critic scope (not assessed by the SME critic)",
+    "C4": "n/a: education critic scope (not assessed by the SME critic)",
+    "C5": "n/a: education critic scope (not assessed by the SME critic)",
+    "C6": "n/a: education critic scope (not assessed by the SME critic)",
+    "D1": "n/a: education critic scope (not assessed by the SME critic)",
+    "D2": "n/a: education critic scope (not assessed by the SME critic)",
+    "D3": "n/a: education critic scope (not assessed by the SME critic)",
+    "D4": "pass: terminal is labelled \"Practice terminal (simulated bash on Linux)\", the folder \"(simulated)\", and git/editors print \"not available in this practice terminal\"",
+    "D5": "n/a: education critic scope (not assessed by the SME critic)",
+    "D6": "n/a: education critic scope (not assessed by the SME critic)",
+    "D7": "n/a: education critic scope (not assessed by the SME critic)",
+    "D8": "n/a: education critic scope (not assessed by the SME critic)",
+    "D9": "n/a: education critic scope (not assessed by the SME critic)",
+    "D10": "n/a: education critic scope (not assessed by the SME critic)",
+    "D11": "n/a: education critic scope (not assessed by the SME critic)",
+    "D12": "n/a: education critic scope (not assessed by the SME critic)",
+    "D13": "n/a: education critic scope (not assessed by the SME critic)",
+    "E1": "fail (C2S-EV-02)",
+    "E2": "n/a: pending captain decision",
+    "E3": "pass: near-misses lead with specific nudges (LOG_LEVEL=DEBUG, log_level, unexported LOG_LEVEL, source without export, > replacing .gitignore, .env*, .env/, .env.example placeholder, typed key)",
+    "E4": "n/a: pending captain decision",
+    "E5": "n/a: single-line terminal commands; no multi-line editor or line-numbered error",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "pass: 3+ correct variants pass in every activity and each core misconception fails with a next step; unsupported correct forms (printf, set | grep, declare -x, export $(cat .env), env $(cat .env), tee -a) are reported as not available, never failed (see C2S-EV-02 for the missing next step)",
+    "E8": "n/a: education critic scope (not assessed by the SME critic)",
+    "F1": "n/a: education critic scope (not assessed by the SME critic)",
+    "F2": "n/a: education critic scope (not assessed by the SME critic)",
+    "F3": "n/a: education critic scope (not assessed by the SME critic)",
+    "F4": "n/a: education critic scope (not assessed by the SME critic)",
+    "F5": "fail (C2S-EV-01): the reading presents the env | grep COLOR output as real bash, but a real Ubuntu shell prints LS_COLORS there; terminal disclaimers and status lines otherwise agree",
+    "F6": "n/a: education critic scope (not assessed by the SME critic)",
+    "F7": "n/a: education critic scope (not assessed by the SME critic)",
+    "G1": "n/a: education critic scope (not assessed by the SME critic)",
+    "G2": "n/a: education critic scope (not assessed by the SME critic)",
+    "G3": "n/a: education critic scope (not assessed by the SME critic)",
+    "G4": "n/a: education critic scope (not assessed by the SME critic)",
+    "G5": "n/a: education critic scope (not assessed by the SME critic)",
+    "G6": "n/a: pending captain decision",
+    "G7": "n/a: education critic scope (not assessed by the SME critic)",
+    "G8": "n/a: education critic scope (not assessed by the SME critic)",
+    "G9": "n/a: education critic scope (not assessed by the SME critic)",
+    "G10": "n/a: education critic scope (not assessed by the SME critic)",
+    "G11": "n/a: education critic scope (not assessed by the SME critic)",
+    "G12": "n/a: education critic scope (not assessed by the SME critic)"
+  },
+  "e7": "A2: [LOG_LEVEL=warn ; echo \"$LOG_LEVEL\"] expect pass -> set,read (complete) | [LOG_LEVEL=\"warn\" ; echo ${LOG_LEVEL}] expect pass -> set,read (complete) | [export LOG_LEVEL=warn ; printenv LOG_LEVEL] expect pass -> set,read (complete) | [LOG_LEVEL=warn; echo $LOG_LEVEL] expect pass -> set,read (complete) | [LOG_LEVEL='warn' && echo \"Level: $LOG_LEVEL\"] expect pass -> set,read (complete) | [LOG_LEVEL=warn ; printf '%s\n' \"$LOG_LEVEL\"] expect any -> set :: That command was not run. | [LOG_LEVEL=warn ; set | grep LOG_LEVEL] expect any -> set :: That command was not run. | [declare LOG_LEVEL=warn] expect any -> none :: That command was not run. | [LOG_LEVEL = warn] expect fail -> none | [$LOG_LEVEL=warn] expect fail -> none | [LOG_LEVEL=warn ; echo LOG_LEVEL] expect fail -> set | [log_level=warn] expect fail -> none | [LOG_LEVEL=warn ; printenv LOG_LEVEL] expect fail -> set | [LOG_LEVEL=warn echo $LOG_LEVEL] expect fail -> none || A3: [export LOG_LEVEL=debug ; env | grep LOG_LEVEL ; ./app.sh] expect pass -> exp,env,app (complete) | [LOG_LEVEL=debug ; export LOG_LEVEL ; env | grep LOG ; ./app.sh] expect pass -> exp,env,app (complete) | [export LOG_LEVEL=debug && env | grep -i log_level && bash app.sh] expect pass -> exp,env,app (complete) | [export LOG_LEVEL ; LOG_LEVEL=debug ; printenv LOG_LEVEL ; ./app.sh] expect pass -> exp,env,app (complete) | [export LOG_LEVEL=\"debug\" ; env ; sh app.sh] expect pass -> exp,env,app (complete) | [export LOG_LEVEL=debug ; printenv | grep LOG_LEVEL ; ./app.sh] expect pass -> exp,env,app (complete) | [declare -x LOG_LEVEL=debug] expect any -> none :: That command was not run. | [export LOG_LEVEL=debug ; export -p] expect any -> exp :: That list is right: export on its own lists exported variables. This step practises env, the list programs rec | [LOG_LEVEL=debug ; ./app.sh] expect fail -> none | [LOG_LEVEL=debug ; env | grep LOG_LEVEL] expect fail -> none | [LOG_LEVEL=debug ./app.sh] expect any -> app :: That works for this one command: a NAME=value in front passes it to that command only. Export it so every prog | [env LOG_LEVEL=debug ./app.sh] expect any -> app :: That works for this one command: a NAME=value in front passes it to that command only. Export it so every prog | [export LOG_LEVEL=DEBUG ; ./app.sh] expect fail -> none || A4: [cat .gitignore ; echo .env >> .gitignore] expect pass -> look,ign (complete) | [cat .gitignore ; echo \".env\" >> .gitignore ; cat .gitignore] expect pass -> look,ign (complete) | [cat .gitignore ; echo '/.env' >> .gitignore] expect pass -> look,ign (complete) | [cat .gitignore ; echo '*.env' >> .gitignore] expect pass -> look,ign (complete) | [cat .gitignore ; echo \"# secrets\" >> .gitignore; echo .env >> .gitignore] expect pass -> look,ign (complete) | [cat .gitignore ; printf '.env\n' >> .gitignore] expect any -> look :: That command was not run. | [cat .gitignore ; echo .env | tee -a .gitignore] expect any -> look :: Only echo, export, env, printenv, unset, source, cat, grep, ls and the scripts in this folder work here. | [cat .gitignore ; echo .env > .gitignore] expect fail -> look | [cat .gitignore ; echo '.env*' >> .gitignore] expect fail -> look | [cat .gitignore ; echo .env/ >> .gitignore] expect fail -> look | [cat .gitignore ; git rm --cached .env] expect fail -> look || A5: [source .env ; export PAYMENTS_KEY ; ./payments.sh] expect pass -> load,run (complete) | [set -a ; source .env ; set +a ; ./payments.sh] expect pass -> load,run (complete) | [. .env && export PAYMENTS_KEY && ./payments.sh] expect pass -> load,run (complete) | [source .env ; PAYMENTS_KEY=$PAYMENTS_KEY ./payments.sh] expect pass -> load,run (complete) | [source ./.env ; export PAYMENTS_KEY ; bash payments.sh] expect pass -> load,run (complete) | [set -a; . ./.env; set +a; ./payments.sh] expect pass -> load,run (complete) | [source .env ; export PAYMENTS_KEY=$PAYMENTS_KEY ; ./payments.sh] expect pass -> load,run (complete) | [export $(cat .env) ; ./payments.sh] expect any -> none :: This is a new terminal, so nothing from .env is set yet. Load the file into this shell first. | [env $(cat .env) ./payments.sh] expect any -> none :: Nothing ran. Load the file into this shell with source instead. | [source .env ; ./payments.sh] expect fail -> load | [bash .env ; ./payments.sh] expect fail -> none | [cat .env ; export PAYMENTS_KEY=demo-not-a-real-key ; ./payments.sh] expect fail -> none | [source .env.example ; export PAYMENTS_KEY ; ./payments.sh] expect fail -> none || Real-tool checks in WSL Ubuntu 24.04 (bash 5.2, coreutils 9.4): guess prints \"Hi, \" (empty FRIEND); `source` with no args, missing file, `export =debug`, `./.env` Permission denied, `bash .env` child shell, `printenv` unset exit 1, `env`/`printenv` end with `_=/usr/bin/env`/`_=/usr/bin/printenv`, `export -p` declare -x format, grep usage text, ambiguous redirect, `*.env` glob left literal: all match the simulator. Differences: Ubuntu's command-not-found handler prints `TEAM: command not found` without the `bash:` prefix (covered by the page's notConfirmed error-wording item); `env | grep COLOR` matches LS_COLORS (C2S-EV-01). Probe: 51 cases, 0 mismatches, no page errors.",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/critic-sme.json",
+    "items": []
+  }
+}

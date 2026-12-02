@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf-loop2), reviewed commit c9a924a4; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+  "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+  "artifactHashes": {
+    "artifact.html": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+    "artifact.md": "c8ae87ff26d1b8631f97ad896e2eb872e9569b1cbbc049c885ccdd595c26f430",
+    "artifact.gift": "836e5243d1ac9ce901a8e9c55e84081004144c966fdb7a3ae65d88d388744875",
+    "video-artifact.md": "c04bc243c9f8bf5f905cc50e8da3226be7a778a8a624b742d8283f9d27b90eee"
+  },
+  "findings": [
+    {
+      "id": "nf2-l2-sme-mref-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/method-references.topic.js",
+        "line": 26
+      },
+      "claim": "The new ownRef() exemption never fires. The loop-2 comment and CHECKS.md say a reference to the learner's own helper (Tags::isHashed) is a valid way to write hashed and gets no keep-the-lambda nudge. But ownRef tests qual.name === 'Tags', and the practice parser renames every use of the file's own class name to 'Practice' (pepjava.js line 221: `if (node.name === name && node.k !== 'Method' && node.k !== 'Record') node.name = 'Practice';`). So a Tags::isHashed reference whose helper has a bug is told 'hashed adds its own value, \"#\", so it cannot become a reference: keep the lambda.' That is false for this route: the page itself accepts Tags::isHashed with a correct helper (Activity 3 completes) and javac compiles it. The learner's reference is fine and only the helper body is wrong, yet they are told to abandon the reference. The outcome is still reachable (the lambda completes), so this is not high. The E7 set has no wrong-helper case, so the gap went unseen. Evidence: Built page c9a924a4, Activity 3, blank = String::isBlank, show = System.out::println. Case 1: hashed = Tags::isHashed with `return t.contains(\"#\");` gives fb 'hashed.test(\"a#b\"): it gives true. It should be true only when the tag starts with #. hashed adds its own value, \"#\", so it cannot become a reference: keep the lambda.' The JDK agrees on the values (hashed true,false,true). Case 2: the same with `return t.endsWith(\"#\");` gives the same nudge after 'hashed.test(\"#ui\"): it gives false'. Case 3: with `return t.startsWith(\"#\");` the activity completes ('All three rules work, and blank and show are references.'), and JDK 25.0.5 compiles it and prints db, api. pepjava.js line 221 (class-name rewrite) and line 1209 (`e.qual.name === 'Practice'`) show that the AST holds 'Practice', not 'Tags'.",
+      "evidence": [],
+      "recommendation": "In ownRef, test q.name === 'Practice' (or q.name === 'Tags' || q.name === 'Practice'), so a reference to the learner's own static method gets only the value message. Add an E7 case for a wrong Tags::isHashed helper (contains) that expects the value message with no nudge.",
+      "reviewedSha256": "c5b9fcd33d1c50e4b720831c0afe65edc5f9ff18753dc83f1e9869cbc5c0a134"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/method-references/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf2-sme-mref-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "On c9a924a4, label = Integer::toString gives 'Line 7: incompatible types: invalid method reference: reference to toString is ambiguous; both method toString(int) in Integer and method toString() in Integer match'. That is javac 25.0.5's text and line, it uses no try, and the tip is now true (every String.valueOf is static, 9 of 9 by reflection). Long::toString still passes, as javac accepts it."
+      },
+      {
+        "findingId": "nf2-sme-mref-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "print = System.out::print leaves the print goal To do with 'print references print, which does not end the line, so the three lines run together. The lambda called println: reference that.' This matches the JDK output 422[db, ui]."
+      },
+      {
+        "findingId": "nf2-sme-mref-03",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "Integer::valueOf ('bad return type in method reference: Integer cannot be converted to String', line 7) and \"db\"::length ('method length in class String cannot be applied to given types; required: no arguments; found: String', line 11) are compile errors that match javac. Neither is run."
+      },
+      {
+        "findingId": "nf2-sme-mref-05",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "video-artifact.md lines 14 and 39 say the page uses Math::abs and String::valueOf, and loop 2 did not change the file."
+      },
+      {
+        "findingId": "nf2-sme-mref-06",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "sources.json reviewedSha256 matches the current artifact.html bytes. topic.json freshness cites the JDK 25.0.5 E7 run, with no JDK 17 or PostgreSQL lines."
+      },
+      {
+        "findingId": "nf2-sme-mref-07",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "blank = t -> t.trim().isEmpty() gets 'This lambda calls two methods, so it cannot become one reference as written. String has one method that tests for an empty or all-space tag: reference that.' The 'only passes t to one method' text appears only for a true forwarder: with all lambdas kept, it is the blank message."
+      },
+      {
+        "findingId": "nf2-l1-sme-mref-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "reviewedSha256": "950a017aad9de66e1d3b01439910a71577dd9bc0041516f870eaf480f20ab130",
+        "note": "Both errorTip copies now end 'Every String.valueOf is static, so String::valueOf has no such clash.' This is true on JDK 25.0.5: String has 9 public valueOf methods, all static. The Long and Double branches also match javac's ambiguity messages."
+      }
+    ]
+  }
+}

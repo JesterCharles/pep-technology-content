@@ -1,0 +1,217 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its two-session timeline and Java practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Transactions and ACID</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Describe atomicity, consistency, isolation and durability by what you can observe in the database</li>
+        <li>Turn auto-commit off and end a multi-statement change with <code>commit</code>, or with <code>rollback</code> when any statement fails</li>
+        <li>Predict what another session sees before and after a transaction commits or rolls back</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why some changes must happen together</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Watch two sessions</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Make transfer atomic</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Enroll a student, or change nothing</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why some changes must happen together</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Moving money between two accounts takes two <code>UPDATE</code> statements. If the second one fails, the first must not stay. A new JDBC connection commits each statement on its own, so by default nothing ties the two together. A transaction makes them one all-or-nothing change, and other users see it only once it commits. Here you watch two sessions, then make two methods atomic.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: the table is accounts(id, owner, balance) with CHECK (balance &gt;= 0). A has 100 and B has 20. With JDBC's default settings, the code adds 150 to B, then takes 150 from A, which breaks the CHECK. What do the balances end as? Options: A 100 and B 20, because the error undoes both statements; A -50 and B 170, because both statements run; A 100 and B 170, because the first statement was already saved; A -50 and B 20, because only the debit runs. Answer: A 100 and B 170. With auto-commit on, the credit committed on its own; the debit failed and changed nothing.">
+          <legend class="pep-task-lead" id="guess-q">The table is <code>accounts(id, owner, balance)</code> with <code>CHECK (balance &gt;= 0)</code>. A has 100 and B has 20. With JDBC's default settings, the code adds 150 to B, then takes 150 from A, which breaks the <code>CHECK</code>. What do the balances end as?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">A 100 · B 20: the error undoes both statements</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">A -50 · B 170: both statements run</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">A 100 · B 170: the first statement was already saved</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">A -50 · B 20: only the debit runs</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Watch two sessions</h2>
+      <div data-pep-teaching>
+        <p>A <strong>transaction</strong> bundles several statements into one all-or-nothing change. A new JDBC connection is in <strong>auto-commit</strong> mode: each statement is committed the moment it finishes, so a failure halfway leaves the first half saved.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The four ACID properties and what you observe</caption>
+          <thead><tr><th scope="col">ACID</th><th scope="col">What you observe</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Atomicity</th><td>Every statement in the transaction is kept, or none is.</td></tr>
+            <tr><th scope="row">Consistency</th><td>Constraints such as the <code>CHECK</code> still hold after each commit.</td></tr>
+            <tr><th scope="row">Isolation</th><td>Other sessions do not see your changes until you commit. PostgreSQL's default, Read Committed, shows each statement only data committed before it began.</td></tr>
+            <tr><th scope="row">Durability</th><td>Once <code>commit()</code> returns, the change survives a crash.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Let each statement commit on its own, or group several in one transaction?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Two or more changes must stand or fall together: a transfer, an enrollment and the seat it takes.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The change is one statement: under auto-commit it is already kept whole or not at all.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A half-saved change is a data bug that is hard to trace later, so reviews check that related changes share one transaction.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “What does ACID stand for?” and “What happens if the second statement fails?” are common questions.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Run each scenario from A 100 · B 20 and watch what session 1 saves and what session 2, another user, reads.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="half"><span>See a failure leave half a change under auto-commit</span><span class="st"></span></li><li data-goal="undo"><span>See a rollback undo both changes</span><span class="st"></span></li><li data-goal="before"><span>Predict what session 2 reads before the commit</span><span class="st"></span></li><li data-goal="after"><span>Predict what session 2 reads after the commit</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The two prediction choices above the scenario buttons.</p><p data-pep-hint-step><strong>Next step:</strong> Another session sees only committed data.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The rollback scenario.</p><p data-pep-hint-step><strong>Next step:</strong> Compare the committed balances before and after it runs.</p></div></details></div></details>
+      </div>
+      <div class="control runner" data-restore="2" data-interaction="explore" data-static-alt="Timeline: four scenarios from A 100, B 20. Auto-commit, move 150: B +150 commits at once, A -150 fails the CHECK, so A 100, B 170: half a transfer, atomicity missing. Transaction, move 150, then rollback: B +150 not committed, A -150 fails, rollback undoes the credit, so A 100, B 20: atomicity. Transaction, move 50, session 2 reads before commit: session 2 sees A 100, B 20, the old committed values: isolation. Transaction, move 50, commit, session 2 reads: session 2 now sees A 50, B 70. Before each session 2 scenario, predict whether session 2 reads the old committed balances or the new ones; the goal is met only when the prediction matches.">
+        <figure class="model" aria-labelledby="model-2-cap"><figcaption id="model-2-cap">The accounts table and two sessions</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-2-cap"></div></figure>
+        <fieldset class="opts" id="s2p-fs"><legend>Before a session 2 scenario: what will session 2 read?</legend><label class="opt"><input type="radio" name="s2p" value="old"><span class="ot">The old committed balances, A 100 · B 20</span></label><label class="opt"><input type="radio" name="s2p" value="new"><span class="ot">The new balances, A 50 · B 70</span></label></fieldset>
+        <div class="stmts" role="group" aria-label="Scenarios to run">
+          <button type="button" class="ghost" data-stmt="auto">Auto-commit: move 150</button>
+          <button type="button" class="ghost" data-stmt="rb">Transaction: move 150, then rollback</button>
+          <button type="button" class="ghost" data-stmt="iso">Transaction: move 50, session 2 reads before commit</button>
+          <button type="button" class="ghost" data-stmt="commit">Transaction: move 50, commit, session 2 reads</button>
+        </div>
+        <div class="out" data-log role="log" tabindex="0" aria-label="Timeline of each scenario, scrollable"></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Make transfer atomic</h2>
+      <div data-pep-teaching>
+        <pre class="code">conn.setAutoCommit(false);
+try (...) {
+    first.executeUpdate();
+    second.executeUpdate();
+    conn.commit();
+} catch (SQLException e) {
+    conn.rollback();
+    throw e;
+}</pre>
+        <p>Turn auto-commit off before the first statement. Commit only after the last one succeeds. If any statement throws, <code>rollback()</code> undoes everything since the transaction began, and rethrowing tells the caller the change failed.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">How the Connection calls behave</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>setAutoCommit(true)</code> during a transaction</th><td>Commits it at once. Restore auto-commit only after <code>commit()</code> or <code>rollback()</code>, for example in a <code>finally</code>.</td></tr>
+            <tr><th scope="row"><code>commit()</code> or <code>rollback()</code> in auto-commit mode</th><td>Throws an <code>SQLException</code>: there is no transaction to end.</td></tr>
+            <tr><th scope="row">A <code>catch</code> on the statements' <code>try</code></th><td>Runs after the statements close. That is fine: <code>conn</code> is still open, so it can still roll back.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Moving 150 from A (100) to B (20) must change both balances or neither.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="off"><span>Auto-commit is off before the first update</span><span class="st"></span></li><li data-goal="commit"><span>Both updates are committed together, after the second</span><span class="st"></span></li><li data-goal="rollback"><span>A failure rolls back both and is rethrown</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The reading's first step, called on <code>conn</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The closing brace under the last TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Extend that brace into a <code>catch</code> for <code>SQLException</code>. Roll back first, then rethrow.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="3" file="TransferService.java" alt="Typed editor activity. TransferService.java holds transfer(conn, from, to, amount), which runs a credit and a debit UPDATE under auto-commit. One TODO sits above an empty line before the try, one above an empty line after the second executeUpdate, and one directly above the try's closing brace. Turn auto-commit off before the first update, commit both after the second, and extend the closing brace into a catch for SQLException that rolls back and rethrows. Run simulates moving 150 from A (100) to B (20), where the debit breaks the CHECK, then moving 50, where both succeed." task="Turn auto-commit off before the first update, commit both changes after the second, and catch SQLException after the try to roll back and rethrow:" expect="moving 150 should leave A 100 · B 20 with the exception reaching the caller; moving 50 should leave A 50 · B 70, committed together."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Enroll a student, or change nothing</h2>
+      <div data-pep-teaching>
+        <p>Enrolling a student is two changes. <code>ADD</code> is <code>INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)</code>, and <code>TAKE</code> is <code>UPDATE courses SET seats_left = seats_left - 1 WHERE course_id = ?</code>. The <code>courses</code> table has <code>CHECK (seats_left &gt;= 0)</code>. Course 101 has 3 seats left; course 104 has none.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What enroll should leave committed in each case</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">What it should leave committed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>enroll(conn, 5, 101)</code></th><td>One new enrollment, and <code>seats_left</code> 3 → 2</td></tr>
+            <tr><th scope="row"><code>enroll(conn, 5, 104)</code></th><td>Nothing: no enrollment, no seat taken, and the exception reaches the caller</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Auto-commit saves each statement on its own; a transaction keeps all of its statements or none.</li>
+        <li><code>setAutoCommit(false)</code> first, <code>commit()</code> after the last statement, <code>rollback()</code> in the <code>catch</code>, then rethrow.</li>
+        <li>Other sessions see the old values until you commit, and see the new values after.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Enrolling must add the enrollment and take a seat together; a full course must change nothing.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="off"><span>Auto-commit is off before the enrollment is added</span><span class="st"></span></li><li data-goal="commit"><span>The enrollment and the seat are committed together, after both changes</span><span class="st"></span></li><li data-goal="rollback"><span>A full course rolls back both changes and the exception is rethrown</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The change that stops each statement committing on its own.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The last two TODOs.</p><p data-pep-hint-step><strong>Next step:</strong> The commit goes after the second <code>executeUpdate</code>; the closing brace becomes a <code>catch</code> that rolls back, then rethrows.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="EnrollmentService.java" alt="Typed final activity. EnrollmentService.java holds enroll(conn, studentId, courseId), which runs ADD then TAKE under auto-commit. One TODO sits above an empty line before the try, one above an empty line after the second executeUpdate, and one directly above the try's closing brace. Turn auto-commit off before the first change, commit both after the second, and extend the closing brace into a catch for SQLException that rolls back and rethrows. Run simulates enroll(conn, 5, 104), where TAKE breaks the CHECK on a full course, then enroll(conn, 5, 101), where both changes succeed." task="Turn auto-commit off before the first change, commit both changes after the second, and catch SQLException after the try to roll back and rethrow:" expect="enrolling in course 104 should leave nothing committed, with the exception reaching the caller; enrolling in course 101 should commit one enrollment and leave seats_left 2."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>Your changes now commit together or not at all.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Transaction calls from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>conn.setAutoCommit(</code><var>on</var><code>)</code></th><td><code>false</code> starts grouping statements into one transaction; <code>true</code> commits any open one and returns to one commit per statement</td><td><code>conn.setAutoCommit(false);</code></td></tr>
+        <tr><th scope="row"><code>conn.commit()</code></th><td>Saves every change since the transaction began, together</td><td>After the last <code>ps2.executeUpdate();</code></td></tr>
+        <tr><th scope="row"><code>conn.rollback()</code></th><td>Undoes every change not yet committed</td><td>Inside a <code>catch</code></td></tr>
+        <tr><th scope="row"><code>catch (SQLException e)</code> … <code>throw e;</code></th><td>Lets the caller know the change failed, after cleaning up</td><td><code>throw new IllegalStateException("save failed", e);</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">The question each ACID letter answers</caption>
+      <thead><tr><th scope="col">Letter</th><th scope="col">Question it answers</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>Did all of it happen, or none of it?</td></tr>
+        <tr><th scope="row">C</th><td>Do the constraints still hold?</td></tr>
+        <tr><th scope="row">I</th><td>What can other sessions see before I commit?</td></tr>
+        <tr><th scope="row">D</th><td>Is a committed change still there after a crash?</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live official sources on 2026-11-09 for PostgreSQL 18 and Java SE 25. This page never runs Java, JDBC or a database: the timeline and the editors are simulated, and the editors read your method's text rather than compiling it.</p><ul><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html" rel="noopener">PostgreSQL: Transactions (tutorial)</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener">PostgreSQL: Transaction Isolation (Read Committed is the default)</a></li><li><a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/transactions.html" rel="noopener">The Java Tutorials: Using Transactions</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" rel="noopener">Java SE 25 API: Connection (setAutoCommit, commit, rollback)</a></li></ul>
+  </section>
+</dialog>
+</main>

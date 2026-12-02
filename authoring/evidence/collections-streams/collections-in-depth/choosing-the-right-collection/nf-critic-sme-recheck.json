@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D8, D13, E7, gift",
+  "reviewedPath": "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.html",
+  "reviewedSha256": "0fe4dad5b6fd4743b67977296068be6751d5bb966a4e3a757f30ad1ce85725d8",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.html": "0fe4dad5b6fd4743b67977296068be6751d5bb966a4e3a757f30ad1ce85725d8",
+    "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.md": "1fc04dc8144edf7cd01442e3c20dd816d37defe2a99be53143a003506ab6e3d2",
+    "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.gift": "ddeb1adb34252d7e7816fa4146aef01d6aaea50fe93d096fd5c423634da61c01",
+    "collections-streams/collections-in-depth/choosing-the-right-collection/video-artifact.md": "1cff8d22c00d4450f6fd4dc4da8c8f621d8374e2bf47064d5c85cfcc9d382dee"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-choose-01",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.gift",
+        "line": 43
+      },
+      "claim": "Feedback on '~Any map, because maps print in insertion order' says 'Only LinkedHashMap and other sequenced maps keep insertion order.' False: since Java 21 TreeMap (and ConcurrentSkipListMap) are SequencedMap implementations, and they keep sorted key order, not insertion order. A learner would carry 'sequenced = insertion order' into work. Evidence: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/SequencedMap.html (fetched 2026-12-02, sha256 72678c90316730b8...): 'All Known Subinterfaces: ConcurrentNavigableMap, NavigableMap, SortedMap; All Known Implementing Classes: ConcurrentSkipListMap, LinkedHashMap, TreeMap'; 'A Map that has a well-defined encounter order'.",
+      "evidence": [],
+      "recommendation": "Rewrite as: 'Not quite. Most maps make no order promise; LinkedHashMap keeps insertion order and TreeMap keeps sorted key order.'",
+      "reviewedSha256": "ddeb1adb34252d7e7816fa4146aef01d6aaea50fe93d096fd5c423634da61c01"
+    },
+    {
+      "id": "nf-sme-choose-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.html",
+        "selector": "#prob-2"
+      },
+      "claim": "Valid, correct Java gets an invented compile error: with import java.util.concurrent.*; and Collection<String> roster = new ConcurrentSkipListSet<>(); the editor reports 'error: cannot find symbol: class ConcurrentSkipListSet' and 'It did not compile', while javac compiles it and prints [bo, kim, ola]. Contract §5: 'no invented error, output or rejection for code the real tool accepts'; an unrecognised class should be Not supported. Uncommon form, so I rate it medium; workflow §2.3 would put a false reason on correct code at high, reconciler's call. Likely a PepJava engine behaviour for any class outside its table that the program imports. Evidence: page-choose.json k11 vs java-choose.txt k11 (JDK 25.0.5 output [kim, ola, kim, bo, ola, kim] / [bo, kim, ola]).",
+      "evidence": [],
+      "recommendation": "In pepjava.js, when an unknown type name is covered by an explicit or wildcard import of a real JDK package, report a limit ('the class ConcurrentSkipListSet is not supported in this practice editor') instead of cannot find symbol.",
+      "reviewedSha256": "0fe4dad5b6fd4743b67977296068be6751d5bb966a4e3a757f30ad1ce85725d8"
+    },
+    {
+      "id": "nf-sme-choose-03",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/choosing-the-right-collection.topic.js",
+        "line": 24
+      },
+      "claim": "Output-only checks accept answers that skip the taught behaviour: System.out.println(\"middle 22\") or println(22) passes 'read by its position' because the starter loop already calls get (r02, r08); a hard-coded System.out.println(List.of(\"m-12\", \"s-30\")) passes the low-stock goal (q12); and 'Reading temps by position is constant time' ticks for an ArrayDeque, which has no get(i) at all (r10). Known limits under §5 rule 4. Evidence: page-choose.json r02, r08, q12 (All done), r10 (pos: Done).",
+      "evidence": [],
+      "recommendation": "Optional: require a get call outside the counting loop for 'mid' (or a call whose argument uses size()), and require a List type (not just 'not LinkedList') for 'pos'.",
+      "reviewedSha256": "fa0e78475ad11b84aed7d1ddfddbf2261501a14c3e5c8a67ff8a45e104b304d2"
+    },
+    {
+      "id": "nf-sme-choose-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.html",
+        "selector": "#predict-fs"
+      },
+      "claim": "The guess and its feedback restate GIFT 'o2 - reading by index' almost word for word: page 'A LinkedList reaches an index by walking node by node from the nearer end ... ArrayList's get runs in constant time'; GIFT key 'ArrayList.get runs in constant time; LinkedList walks node by node to reach the index'. Both ask which list makes get(i) slow. Evidence: data-static-alt of #predict-fs and TOPIC.guess.why.get vs artifact.gift o2 item 1. c2-sweep-checklist D8 (no near-verbatim repeat of stem or options).",
+      "evidence": [],
+      "recommendation": "Point the guess at a different cost the GIFT does not key (e.g. get(i) inside a counting loop over a LinkedList, or which call is cheap on both), or reword the GIFT item.",
+      "reviewedSha256": "0fe4dad5b6fd4743b67977296068be6751d5bb966a4e3a757f30ad1ce85725d8"
+    },
+    {
+      "id": "nf-sme-choose-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/choosing-the-right-collection/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "Same provenance mismatch as how-hashmap-works: the page says sources were checked 2026-12-02 against JDK 25.0.5; sources.json retrievedAt is 2026-11-09, topic.json freshness says 2026-10-13/14 and OpenJDK 25.0.4. Content is still correct (Oracle sha256 values unchanged on 2026-12-02). Evidence: authoring/evidence/.../choosing-the-right-collection/sources.json; authoring/catalog/.../choosing-the-right-collection/topic.json freshness.",
+      "evidence": [],
+      "recommendation": "Refresh the evidence records or align the page line with them.",
+      "reviewedSha256": "0fe4dad5b6fd4743b67977296068be6751d5bb966a4e3a757f30ad1ce85725d8"
+    },
+    {
+      "id": "nf-sme-choose-06",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/choosing-the-right-collection/video-artifact.md",
+        "line": 18
+      },
+      "claim": "The caution says 'LinkedHashSet and LinkedHashMap, which the page uses'; the page teaches them in its order table and feedback but no activity uses them. Also the cheat-sheet HashMap row says 'constant-time lookups' without the 'when the hash codes spread well' condition the Activity 4 table and the API carry, and objective o2 says loop costs come from 'the costs the Java API documentation states' although the page (correctly) attributes the loop cost to Dev.java. Evidence: video-artifact.md line 18; cheat sheet row new HashMap<>(); topic.json objective o2; HashMap API 'assuming the hash function disperses the elements properly among the buckets'.",
+      "evidence": [],
+      "recommendation": "'which the page teaches'; add 'with well-spread hash codes' to the cheat-sheet row; objective o2: 'using the costs the Java API documentation and Dev.java state'.",
+      "reviewedSha256": "1cff8d22c00d4450f6fd4dc4da8c8f621d8374e2bf47064d5c85cfcc9d382dee"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/choosing-the-right-collection/critic-sme.json",
+    "items": []
+  }
+}

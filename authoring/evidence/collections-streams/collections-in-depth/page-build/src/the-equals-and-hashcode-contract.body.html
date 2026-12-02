@@ -1,0 +1,221 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>The equals and hashCode contract</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>State the <code>equals</code> contract (reflexive, symmetric, transitive, consistent, and <code>false</code> for <code>null</code>) and the rule that equal objects must have equal hash codes</li>
+        <li>Implement <code>equals</code> and <code>hashCode</code> for a value class with <code>Objects.equals</code> and <code>Objects.hash</code>, or use a record that provides them</li>
+        <li>Diagnose a <code>HashSet</code> or <code>HashMap</code> bug caused by a missing <code>hashCode</code> or by changing a compared field of a stored key, and tell it apart from a harmless change</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why equality needs two methods</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Keep the contract</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Spot what breaks a hash lookup</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Write both from the same fields</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why equality needs two methods</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Two objects built from the same data, such as two copies of one booking, should usually count as the same thing. In Java you say what "the same" means by overriding <code>equals</code>. Hash-based collections such as <code>HashSet</code> and <code>HashMap</code> also ask for <code>hashCode</code> first, to decide where to look. If the two methods disagree, lookups quietly fail. Here you learn the rules both methods follow, the bugs that break them, and write a pair yourself.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Seat class overrides equals, so two seats with the same row and number are equal, but it does not override hashCode. A HashSet gets new Seat(&quot;A&quot;, 1); what does contains(new Seat(&quot;A&quot;, 1)) print? Options: true; false, in practice; a compile error; an exception. Answer: false, in practice. The two equal seats usually get different inherited hash codes, so the set looks in another place and never calls equals. OpenJDK 25 printed false in 10,000 of 10,000 runs, though Java does not promise it.">
+          <legend class="pep-task-lead" id="guess-q"><code>Seat</code> overrides <code>equals</code>, so seats with the same row and number are equal, but it does not override <code>hashCode</code>. What does the last line print?</legend>
+          <pre class="ex"><code>Set&lt;Seat&gt; booked = new HashSet&lt;&gt;();
+booked.add(new Seat("A", 1));
+System.out.println(
+    booked.contains(new Seat("A", 1)));</code></pre>
+          {{GUESS_OPTIONS}}
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Keep the contract</h2>
+      <div data-pep-teaching>
+        <p>Collections assume <code>equals</code> follows five rules. For non-null references <code>x</code>, <code>y</code> and <code>z</code>:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The five rules of the equals contract</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col">What it means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Reflexive</th><td><code>x.equals(x)</code> is <code>true</code></td></tr>
+            <tr><th scope="row">Symmetric</th><td><code>x.equals(y)</code> exactly when <code>y.equals(x)</code></td></tr>
+            <tr><th scope="row">Transitive</th><td>If <code>x</code> equals <code>y</code> and <code>y</code> equals <code>z</code>, then <code>x</code> equals <code>z</code></td></tr>
+            <tr><th scope="row">Consistent</th><td>The same answer on every call, while the compared fields do not change</td></tr>
+            <tr><th scope="row">False for null</th><td><code>x.equals(null)</code> returns <code>false</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>One more rule links the two methods: <strong>equal objects must have equal hash codes</strong>. Unequal objects may share a hash code; that is only slower. The safe habit is to build both methods from the same fields. A record, as in Records (Java foundations), does that for you: <code>record Seat(String row, int number) { }</code> gets <code>equals</code> and <code>hashCode</code> over all its components.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A reviewer asks which of these classes breaks the rule that links <code>equals</code> and <code>hashCode</code>. Which one?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the class whose equal objects can get different hash codes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last paragraph on the left: the safe habit.</span> <span data-pep-hint-step>For each class, list the fields <code>equals</code> compares and the fields the hash code uses. Where do they differ?</span></div></details>
+      </div>
+      <div class="control q" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: which class breaks the rule that equal objects must have equal hash codes? Options: equals compares name and id, and the hash code is Objects.hash(name, id); equals compares name and id, and the hash code is always 0; equals compares only id, and the hash code is Objects.hash(name, id); record Member(String name, int id). Answer: equals compares only id while the hash code uses name and id, so two equal objects with different names get different hash codes. Matching fields keep the rule; a constant hash code keeps it but is slow; a record provides both methods from the same components.">
+          <legend class="vh">Which class breaks the hash code rule?</legend>
+          {{CHOICE_OPTIONS:2}}
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-2">Check</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Spot what breaks a hash lookup</h2>
+      <div data-pep-teaching>
+        <p>These bugs throw nothing: a lookup just comes back empty.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What a HashSet or HashMap does in three situations</caption>
+          <thead><tr><th scope="col">Situation</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>equals</code> without <code>hashCode</code></th><td>Equal objects usually get different inherited hash codes, so the lookup looks in the wrong place and can fail</td></tr>
+            <tr><th scope="row">A compared field of a stored element changes</th><td>The set does not notice: the element stays where its old hash code filed it. The <code>Set</code> and <code>Map</code> documentation leaves the behaviour unspecified</td></tr>
+            <tr><th scope="row"><code>add(x)</code>, <code>remove(x)</code></th><td>Each uses the hash code <code>x</code> has at the moment of the call, to decide where to file it or look for it</td></tr>
+          </tbody>
+        </table></div>
+        <p>The cure for the second bug is to keep the fields that define equality final, as a record does.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead"><code>Seat</code> builds <code>equals</code> and <code>hashCode</code> from <code>row</code> and <code>number</code>. A booked seat is in a <code>HashSet</code>, and the team must change its <code>row</code>. Which approach keeps the set correct?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>The approach that keeps the set correct is named</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The whole table on the left.</span> <span data-pep-hint-step>For each approach, ask whether the stored seat still sits where the set filed it when the next lookup runs.</span></div></details>
+      </div>
+      <div class="control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: Seat builds equals and hashCode from row and number; a booked seat is in a HashSet and the team must change its row; which approach keeps the set correct? Options: change row, then keep using contains(seat); remove the seat, change row, then add it back; change row, then call add(seat) again; change row and let the set refile the seat at the next lookup. Answer: remove the seat, change row, then add it back, which files it again under its new hash code. Changing row in place leaves the seat filed under its old hash code and the behaviour unspecified (OpenJDK 25 printed false for contains); adding it again after the change stores the same seat twice; a HashSet never notices a field change, so nothing refiles the seat.">
+          <legend class="vh">Which approach keeps the set correct?</legend>
+          {{CHOICE_OPTIONS:3}}
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Write both from the same fields</h2>
+      <div data-pep-teaching>
+        <p>When a class cannot be a record, you write the pair yourself. An <code>equals</code> method usually begins with two guards:</p>
+        <pre class="ex"><code>// the very same object
+if (this == o) return true;
+// null, or another class
+if (!(o instanceof Seat s)) return false;</code></pre>
+        <p>Then compare each field that defines equality, and build the hash code from exactly that same field set:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Helpers for comparing fields and building a hash code</caption>
+          <thead><tr><th scope="col">Helper</th><th scope="col">Use it for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Objects.equals(a, b)</code></th><td>A reference field that may be <code>null</code>: no exception</td></tr>
+            <tr><th scope="row"><code>a == b</code></th><td>A primitive field such as an <code>int</code></td></tr>
+            <tr><th scope="row"><code>Objects.hash(…)</code></th><td>Combining the chosen fields into one hash code</td></tr>
+          </tbody>
+        </table></div>
+        <p>For a <code>String</code> field, <code>==</code> asks whether two references are the very same object; separate strings with the same text need <code>equals</code> or <code>Objects.equals</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Write <code>equals</code> and <code>hashCode</code> by hand, or use a record?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A class is a plain carrier of values, such as a money amount or an order line: a record provides both methods and keeps its fields final.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The class needs a field outside equality, or extends another class: write both by hand, or let the IDE generate them, from the same fields.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Any value object used in a <code>HashSet</code> or as a <code>HashMap</code> key needs both methods, built from the same fields. Reviewers also check that key fields do not change.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "Why must you override <code>hashCode</code> when you override <code>equals</code>?" Answer with the rule that equal objects need equal hash codes, and the lookup that fails without it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>State the <code>equals</code> rules: reflexive, symmetric, transitive, consistent, and <code>false</code> for <code>null</code>; equal objects must have equal hash codes.</li>
+        <li>Build <code>equals</code> with guards and <code>Objects.equals</code>, and <code>hashCode</code> with <code>Objects.hash</code>, over the same fields, or declare a record.</li>
+        <li>Spot the two lookup bugs: a missing <code>hashCode</code>, and a compared field that changes while the object is stored; to change one, remove the object, change it, then add it back.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make two <code>Course</code> objects equal exactly when their <code>code</code> and <code>term</code> match, with either field possibly <code>null</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rules"><span><code>equals</code> returns <code>true</code> or <code>false</code> for any argument, even one that is not a <code>Course</code>, and a course equals itself</span><span class="st"></span></li><li data-goal="eq"><span><code>equals</code> is <code>true</code> exactly when <code>code</code> and <code>term</code> match, even when either is <code>null</code></span><span class="st"></span></li><li data-goal="hash"><span><code>hashCode</code> gives equal courses equal hash codes, and different courses mostly different ones</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The top of <code>equals</code>, before comparing either field.</span> <span data-pep-hint-step>Handle the same-object case, then reject anything that is not a <code>Course</code> before reading its fields.</span></div>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last line of <code>equals</code>, and the body of <code>hashCode</code>.</span> <span data-pep-hint-step>Compare each nullable field with the null-safe helper from the table, then combine exactly those two fields for the hash.</span></div></details>
+        </details>
+      </div>
+      {{CODER:4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You applied the <code>equals</code> contract, spotted what breaks a hash lookup, and wrote both methods from the same fields.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Syntax for equality and hash codes from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>if (this == o) return true;</code></th><td>First guard in <code>equals</code>: the very same object</td><td>Top of <code>equals</code></td></tr>
+        <tr><th scope="row"><code>if (!(o instanceof <var>T</var> t)) return false;</code></th><td>Second guard: <code>null</code> or another class</td><td><code>o instanceof Seat s</code></td></tr>
+        <tr><th scope="row"><code>Objects.equals(<var>a</var>, <var>b</var>)</code></th><td>Compares two references; <code>null</code>-safe</td><td><code>Objects.equals(row, s.row)</code></td></tr>
+        <tr><th scope="row"><code><var>a</var> == <var>b</var></code></th><td>Compares primitives, or reference identity</td><td><code>number == s.number</code></td></tr>
+        <tr><th scope="row"><code>Objects.hash(…)</code></th><td>One hash code from the same fields as <code>equals</code></td><td><code>Objects.hash(row, number)</code></td></tr>
+        <tr><th scope="row"><code>record <var>T</var>(…) { }</code></th><td>Provides <code>equals</code> and <code>hashCode</code> over all components</td><td><code>record Seat(String row, int n)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks the class <code>Course</code>: its <code>equals</code> and <code>hashCode</code>, with the fields and constructor as given. Real <code>javac</code> checks much more.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-12-02, for Java SE 25. Not promised by Java: that a lookup fails after the bugs above. The failures shown are what OpenJDK 25 did; the specification leaves a changed key's behaviour unspecified, and identity hash codes are not guaranteed to differ.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

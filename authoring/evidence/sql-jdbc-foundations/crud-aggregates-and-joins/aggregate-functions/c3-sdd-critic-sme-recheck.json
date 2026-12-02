@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), SDD review round c1",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+  "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1",
+  "artifactHashes": {
+    "artifact.html": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1",
+    "artifact.gift": "bbc6c6d7f64e5704169731fa4c9a7d1e4a42c34aa846f85d380c61583568ee81",
+    "video-artifact.md": "8c84263610a4d1afbb89a39299d146926ea7b4c196e87b7dfa287a3c8226dfcf"
+  },
+  "findings": [
+    {
+      "id": "CRS3-4",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "selector": "#ed2 (TOPIC.sql[2].check, goal all)"
+      },
+      "claim": "student_count must be written as COUNT(*). COUNT(1) and COUNT(student_id) (a NOT NULL primary key) both count every student and return 6, but get MISS with the note 'student_count should be the number of rows in students, 6. Under the first TODO, count every row of students.', which tells a learner whose Output shows 6 that the value is wrong. Probe scratch-sme/agg.cjs: 'a2 COUNT(1)' and 'a2 COUNT(student_id)' -> MISS done={known:true} with that note. The goal text ('counts every student, including those whose city is NULL') is met by both forms.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/functions-aggregate.html",
+          "section": "Table 9.62 General-Purpose Aggregate Functions",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "c32e983e7cb57ec67c22d53f442aaa7994fc22731deed78cc4dd210832ef659d"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/functions-aggregate.html",
+          "section": "Table 9.62 General-Purpose Aggregate Functions",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "5995cf2fef6c11bec5744f4ce76c0791f1e2c1bbb6ea445c3cdf232244129343"
+        }
+      ],
+      "recommendation": "Either accept a count whose argument is * or a non-null literal/column when the value is 6, or keep COUNT(*) as the lesson form and add a true branch: when sc==='6' but the form is not COUNT(*), say 'Your count is right; this task practises COUNT(*), the form that counts rows whatever their columns hold.'",
+      "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1"
+    },
+    {
+      "id": "CRS3-5",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/artifact.html",
+        "selector": "#ed4 limits panel (details.le-limits) and the Activity 4 reading"
+      },
+      "claim": "Scope: disclosure only; the spec loop accepted casts as a Not run limit and this finding does not reopen that. The final teaches the whole-number-division trap, and a common PostgreSQL fix for it, a cast (COUNT(grade)::numeric or CAST(COUNT(grade) AS numeric)), is NOT RUN ('The function cast() is outside this practice editor' / ':: casts are outside this practice editor'). The spec records this as an accepted limit because 'the limits panel already says casts are outside the editor', but the panel on the built page does not mention casts: it lists functions and covers everything else only with the generic 'Anything else is marked Not in this practice editor'. The run uses no try and the Not run message itself is honest, so the harm is small; the gap is that the page never says so before the learner tries it. Also, CAST is reported as 'The function cast()', though CAST is syntax, not a function. Probe scratch-sme/agg.cjs: 'a4 CAST' and 'a4 ::numeric' -> NOT RUN (limit).",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-expressions.html",
+          "section": "4.2.9 Type Casts",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "6e86145ad042c1121128ec6a9371322b0d4023d81c04461267c2dcaa21d8844a"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/functions-math.html",
+          "section": "Table 9.4 Mathematical Operators",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "747d2622643f5890f0fa78f9750c6053a85754435c661ecdb87d295a2e49ff8b"
+        }
+      ],
+      "recommendation": "Name casts in the limits bullet so the spec's premise holds (e.g. 'type casts (:: and CAST) are not available; bring in a decimal such as 100.0 instead') and add one sentence to the Activity 4 reading saying that a real server also accepts a cast but this editor needs the 100.0 form.",
+      "reviewedSha256": "5de3e696b0e6b6acc4c619bb679bb621b65a82274eee86f1fc3afdc651fe15a1"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/aggregate-functions/critic-sme.json",
+    "items": []
+  }
+}

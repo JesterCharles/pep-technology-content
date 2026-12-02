@@ -1,0 +1,61 @@
+// Build-only data for generics: guess and choice options, the Activity 4 editor (answer-sensitive, ported), source titles.
+export default {
+  guessOptions: [
+    { value: "diamond", html: "<code>new HashMap&lt;&gt;()</code>" },
+    { value: "fig", html: "<code>stock.put(\"fig\", 4)</code>" },
+    { value: "kiwi", html: "<code>stock.put(\"kiwi\", \"ten\")</code>" },
+    { value: "plum", html: "<code>Integer plum = stock.get(\"plum\")</code>" },
+  ],
+  choices: {
+    2: [
+      { value: "add", html: "<code>raw.add(\"4\")</code>" },
+      { value: "assign", html: "<code>List&lt;Integer&gt; counts = raw</code>" },
+      { value: "first", html: "<code>int first = counts.get(0)</code>" },
+      { value: "second", html: "<code>int second = counts.get(1)</code>" },
+    ],
+    3: [
+      { value: "exact", html: "<code>List&lt;String&gt;</code>" },
+      { value: "extends", html: "<code>List&lt;? extends String&gt;</code>" },
+      { value: "super", html: "<code>List&lt;? super String&gt;</code>" },
+      { value: "object", html: "<code>List&lt;Object&gt;</code>" },
+    ],
+  },
+  editors: {
+    4: {
+      file: "Main.java",
+      legend: "Make Crate and middle generic in Main.java",
+      ported: true,
+      answerSensitive: { language: "java", targets: "middle take" },
+      scope: "Run checks the class <code>Crate</code> and the method <code>middle</code> offline against the <code>main</code> code on the left, further down the same file. Only their types and type parameters change; their bodies stay as given.",
+      starter: [
+        "// TODO: give Crate a type parameter, and use it",
+        "//   for item, fill and take",
+        "class Crate {",
+        "    private Object item;",
+        "    void fill(Object item) {",
+        "        this.item = item;",
+        "    }",
+        "    Object take() {",
+        "        return item;",
+        "    }",
+        "}",
+        "",
+        "// TODO: give middle its own type parameter, and",
+        "//   use it for the list element and the result",
+        "static Object middle(List<Object> list) {",
+        "    return list.get(list.size() / 2);",
+        "}",
+      ],
+      alt: "Practice editor for two declarations. Starter, the top of Main.java: class Crate with an Object field item, fill(Object item) and Object take(), then static Object middle(List<Object> list) returning list.get(list.size() / 2), each under a TODO that asks for a type parameter used wherever the value flows. Run checks them against the main code further down the same file, shown on the left, which fills a Crate<String> with ana and a Crate<Integer> with 7 and calls middle on List.of(3, 5, 8) and List.of(\"x\", \"y\", \"z\"); the goal is that Main compiles with no casts and prints ana 7 5 y. Only types and type parameters change.",
+      nojsTask: "make the class <code>Crate</code> and the method <code>middle</code> at the top of <code>Main.java</code> generic, changing only their types and type parameters, so the <code>main</code> code on the left compiles with no casts.",
+      nojsCompare: "with the <code>main</code> code on the left, the program should print <code>ana 7 5 y</code>. Raw types, <code>Object</code> storage and casts do not count.",
+    },
+  },
+  sourceTitles: {
+    "https://dev.java/learn/language/fp/generics/intro/": "Dev.java, Generics tutorial: introducing generics",
+    "https://dev.java/learn/language/fp/generics/wildcards/": "Dev.java, Generics tutorial: wildcards",
+    "https://dev.java/learn/language/fp/generics/type-inference/": "Dev.java, Generics tutorial: type inference",
+    "https://dev.java/learn/language/fp/generics/type-erasure/": "Dev.java, Generics tutorial: type erasure",
+    "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html": "The Java Language Specification, Java SE 25, chapter 4: types, values and variables",
+  },
+};
