@@ -4,11 +4,10 @@ var TOPIC=(function(){
 var RINGS=[{r:4,k:'content',n:'ring 4, the centre holding the text'},{r:3,k:'padding',n:'ring 3, just inside the line, where the background shows'},{r:2,k:'border',n:'ring 2, the line'},{r:1,k:'margin',n:'ring 1, the outermost transparent space'}];
 var RW={content:'content is the centre that holds the text or image.',padding:'padding sits between the content and the border, and the background shows through it.',border:'border is the line drawn around the padding.',margin:'margin is the transparent space outside the border; it pushes other boxes away and is not part of the box\'s size.'};
 var SETUPS=[{a:30,b:20,flex:false,gap:30,why:'the two positive sibling margins meet in a normal block container with nothing between them, so they collapse into the larger one: 30px.'},{a:30,b:20,flex:true,gap:50,why:'in a flex container the items keep both margins, so they add up: 30 + 20 = 50px.'},{a:40,b:10,flex:false,gap:40,why:'normal block layout again, so the margins collapse to the larger one: 40px.'}];
-/* Readouts: the visible line updates at once, so nothing under the learner's finger moves after typing; its
-   visually hidden polite twin (<id>-sr) updates once typing pauses (80 ms), so a screen reader hears the settled
-   value, not every key. */
-var QT={};function quiet(api,id,text){var el=api.$(id);if(el&&el.textContent!==text){el.textContent=text;}
- clearTimeout(QT[id]);QT[id]=setTimeout(function(){var sr=api.$(id+'-sr');if(sr&&sr.textContent!==text){sr.textContent=text;}},80);}
+/* Readouts update at once, so nothing under the learner's finger moves after typing; aria-busy holds the polite
+   announcement until typing pauses (80 ms), so a screen reader hears the settled value, not every key. */
+var QT={};function quiet(api,id,text){var el=api.$(id);if(!el){return;}if(el.textContent!==text){el.setAttribute('aria-busy','true');el.textContent=text;}
+ clearTimeout(QT[id]);QT[id]=setTimeout(function(){el.removeAttribute('aria-busy');},80);}
 function measureBox(api,sizing,w){var b=api.$('mbox');b.style.boxSizing=sizing;b.style.width=w+'px';return Math.round(b.getBoundingClientRect().width*100)/100;}
 function setupGap(api,s){var wr=api.$('mcwrap'),A=api.$('blk-a'),B=api.$('blk-b');wr.style.display=s.flex?'flex':'block';wr.style.flexDirection='column';A.style.margin='0 0 '+s.a+'px';B.style.margin=s.b+'px 0 0';
  return Math.round(B.getBoundingClientRect().top-A.getBoundingClientRect().bottom);}
