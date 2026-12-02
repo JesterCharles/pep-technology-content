@@ -1,0 +1,178 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<header class="pep-topicbar">
+  <h1>Review scenarios: services, CI pipelines and secrets</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about 12 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Choose the Compose setup and start command that add a FastAPI service with its own database, reached by service name, listening on an address other containers can reach</li>
+        <li>Choose the workflow change that keeps a registry credential out of the file and the logs and limits GITHUB_TOKEN to reading repository contents</li>
+        <li>Predict whether a workflow's image job is skipped, only builds, or builds and pushes, from its trigger, its needs and its push setting</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Add a FastAPI service with its own database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Keep a registry password out of CI files and logs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict when the pipeline builds or pushes an image</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Add a FastAPI service with its own database</h2>
+      <div data-pep-teaching>
+        <p>Same shop stack, new ticket. The product team wants a reviews feature that deploys on its own schedule, so you will add it as a FastAPI service built from its own Dockerfile in <code>./reviews</code>, and the <code>api</code> service will call it on port 8000. Four setups are on the table. Every option declares any named volume it uses under the top-level <code>volumes:</code> and takes passwords from the untracked <code>.env</code> file.</p>
+
+        <p>Revisit: Monolith vs microservices; Adding the FastAPI service and its database to Compose; Service-name networking.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-1"><h2 id="on-the-job-1">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should the reviews feature be its own service, or part of the existing API?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It needs to deploy, scale or fail on its own, and its data can stay private behind its own API.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A small app that one team always deploys together: keep reviews as a module inside the existing API, which avoids calls between services over the network and one more service and database to run.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Adding a small service to the team's compose.yaml is a typical early ticket, and its pull request is reviewed for how other services reach it and which data it owns.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “when would you split a feature into its own service, and what does the split cost you?”</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-1" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-1-lead">Pick the setup the api service can reach, with the reviews data kept private.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One setup chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-1" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 1</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The host in each option's <code>DATABASE_URL</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Ask which container that host name reaches from inside reviews, and whether that database belongs to reviews or to another service.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-1" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 1</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>CMD</code> line in each option.</p><p data-pep-hint-step><strong>Next step:</strong> Ask which address each <code>fastapi</code> command listens on, and whether a request from the api container arrives on that address.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="1"><fieldset data-interaction="mcq" id="x1" aria-describedby="task-1-lead" data-static-alt="Question: Which reviews setup works and keeps its data private? Option A: No new database: reviews gets DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop so it can read the orders table directly. The Dockerfile ends with CMD [&quot;fastapi&quot;, &quot;run&quot;, &quot;app/main.py&quot;, &quot;--port&quot;, &quot;8000&quot;]. Option B: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD [&quot;fastapi&quot;, &quot;dev&quot;, &quot;app/main.py&quot;, &quot;--port&quot;, &quot;8000&quot;]. Option C: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews. The Dockerfile ends with CMD [&quot;fastapi&quot;, &quot;run&quot;, &quot;app/main.py&quot;, &quot;--port&quot;, &quot;8000&quot;]. Option D: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD [&quot;fastapi&quot;, &quot;run&quot;, &quot;app/main.py&quot;, &quot;--port&quot;, &quot;8000&quot;]. Answer: option D.">
+        <legend>Which reviews setup works and keeps its data private?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a1-choice" value="a"><span class="ot">No new database: reviews gets <code>DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop</code> so it can read the orders table directly. The Dockerfile ends with <code>CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</code>.</span></label><label class="opt"><input type="radio" name="a1-choice" value="b"><span class="ot">A <code>reviews-db</code> service using <code>postgres:18</code> with the named volume <code>reviews-data</code>, and <code>DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews</code>. The Dockerfile ends with <code>CMD ["fastapi", "dev", "app/main.py", "--port", "8000"]</code>.</span></label><label class="opt"><input type="radio" name="a1-choice" value="c"><span class="ot">A <code>reviews-db</code> service using <code>postgres:18</code> with the named volume <code>reviews-data</code>, and <code>DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews</code>. The Dockerfile ends with <code>CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</code>.</span></label><label class="opt"><input type="radio" name="a1-choice" value="d"><span class="ot">A <code>reviews-db</code> service using <code>postgres:18</code> with the named volume <code>reviews-data</code>, and <code>DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews</code>. The Dockerfile ends with <code>CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</code>.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x1-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Keep a registry password out of CI files and logs</h2>
+      <div data-pep-teaching>
+        <p>Before CI can push the API image, a job has to sign in to the team's registry. A teammate's first draft of that step is below, with the password written straight into the file. The workflow has no <code>permissions</code> block, and the password is already stored as the repository secret <code>REGISTRY_PASSWORD</code>. The team wants no credential value in the file or in any log, and a <code>GITHUB_TOKEN</code> that can read repository contents and nothing more.</p>
+        <pre class="ex"><code><span class="ln" style="--i:6">      - name: Sign in to the registry</span><span class="ln" style="--i:8">        env:</span><span class="ln" style="--i:10">          REGISTRY_PASSWORD: literal-pw</span><span class="ln" style="--i:8">        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin</span></code></pre>
+        <p>Revisit: Secrets in CI; A GitHub Actions pipeline: tests, then image builds.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Pick the change that keeps the password secret and limits the token.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One change chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The value of <code>REGISTRY_PASSWORD</code> in each option, and any step that prints it.</p><p data-pep-hint-step><strong>Next step:</strong> Ask where the value would be stored in each option, and whether log redaction can be relied on to hide a value a step prints.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>permissions</code> part of each option.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether anything in the file limits the token when there is no <code>permissions</code> block, and compare that with the team's second wish.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="2"><fieldset data-interaction="mcq" id="x2" aria-describedby="task-2-lead" data-static-alt="Question: Which change keeps the credential safe and limits the token? Option A: Set REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;, add a debug step with the same env that runs echo &quot;password is $REGISTRY_PASSWORD&quot;, relying on GitHub to redact it, and add a top-level permissions: block with contents: read. Option B: Set REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125; and add a top-level permissions: block with contents: read. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. Option D: Set REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125; and leave out a permissions block, because the job never uses GITHUB_TOKEN. Answer: option B.">
+        <legend>Which change keeps the credential safe and limits the token?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a2-choice" value="a"><span class="ot">Set <code>REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;</code>, add a debug step with the same <code>env</code> that runs <code>echo "password is $REGISTRY_PASSWORD"</code>, relying on GitHub to redact it, and add a top-level <code>permissions:</code> block with <code>contents: read</code>.</span></label><label class="opt"><input type="radio" name="a2-choice" value="b"><span class="ot">Set <code>REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;</code> and add a top-level <code>permissions:</code> block with <code>contents: read</code>.</span></label><label class="opt"><input type="radio" name="a2-choice" value="c"><span class="ot">Move <code>REGISTRY_PASSWORD: literal-pw</code> into a top-level <code>env:</code> block of the same workflow file, and add a top-level <code>permissions:</code> block with <code>contents: read</code>.</span></label><label class="opt"><input type="radio" name="a2-choice" value="d"><span class="ot">Set <code>REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;</code> and leave out a <code>permissions</code> block, because the job never uses <code>GITHUB_TOKEN</code>.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x2-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict when the pipeline builds or pushes an image</h2>
+      <div data-pep-teaching>
+        <p>Here is the finished workflow, with the sign-in step from Activity 2. Three runs start, all from branches of this repository. Interviewers often show a workflow like this and ask which jobs run, and when.</p>
+        <pre class="ex"><code><span class="ln">name: ci</span><span class="ln">on:</span><span class="ln" style="--i:2">  push:</span><span class="ln" style="--i:4">    branches: [main]</span><span class="ln" style="--i:2">  pull_request:</span><span class="ln">permissions:</span><span class="ln" style="--i:2">  contents: read</span><span class="ln">jobs:</span><span class="ln" style="--i:2">  test:</span><span class="ln" style="--i:4">    runs-on: ubuntu-latest</span><span class="ln" style="--i:4">    steps:</span><span class="ln" style="--i:6">      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1<span class="com"> # v7.0.1</span></span><span class="ln" style="--i:6">      - run: ./mvnw test</span><span class="ln" style="--i:2">  image:</span><span class="ln" style="--i:4">    needs: test</span><span class="ln" style="--i:4">    runs-on: ubuntu-latest</span><span class="ln" style="--i:4">    steps:</span><span class="ln" style="--i:6">      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1<span class="com"> # v7.0.1</span></span><span class="ln" style="--i:6">      - name: Sign in to the registry</span><span class="ln" style="--i:8">        env:</span><span class="ln" style="--i:10">          REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;</span><span class="ln" style="--i:8">        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin</span><span class="ln" style="--i:6">      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc<span class="com"> # v7.4.0</span></span><span class="ln" style="--i:8">        with:</span><span class="ln" style="--i:10">          context: .</span><span class="ln" style="--i:10">          push: $&#123;&#123; github.event_name != 'pull_request' &#125;&#125;</span><span class="ln" style="--i:10">          tags: registry.example.com/shop/api:$&#123;&#123; github.sha &#125;&#125;</span></code></pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three runs</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">Trigger</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>A pull request whose change breaks one test.</td></tr>
+            <tr><th scope="row">2</th><td>A pull request whose tests all pass.</td></tr>
+            <tr><th scope="row">3</th><td>A push to <code>main</code> whose tests all pass.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Revisit: A GitHub Actions pipeline: tests, then image builds.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A new service gets its own <code>build</code>, its own database service and its own named volume. Its URL names that database by service name, and its server listens on 0.0.0.0, as <code>fastapi run</code> does, so other containers can reach it.</li>
+        <li>Database per service: one service never reads another service's tables; it calls the API of the service that owns the data.</li>
+        <li>Reference a credential as <code>$&#123;&#123; secrets.NAME &#125;&#125;</code> and never print it. A <code>permissions</code> block limits <code>GITHUB_TOKEN</code>, and anything it does not list becomes <code>none</code>.</li>
+        <li>A failed or skipped job skips the jobs that <code>needs</code> it. <code>push: $&#123;&#123; github.event_name != 'pull_request' &#125;&#125;</code> builds on pull requests and pushes on the other events the workflow runs for.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Before the workflow merges, predict for each run whether the image job runs and, if it does, whether it pushes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One prediction chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>needs</code> line in the image job, for run 1.</p><p data-pep-hint-step><strong>Next step:</strong> Ask what happens to a job that needs another job when that job fails.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>push</code> expression, for runs 2 and 3.</p><p data-pep-hint-step><strong>Next step:</strong> Write down <code>github.event_name</code> for a pull request run and for a push run, then evaluate <code>!= 'pull_request'</code> for each.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="3"><fieldset data-interaction="mcq" id="x3" aria-describedby="task-3-lead" data-static-alt="Question: What does the image job do in each of the three runs? Option A: 1: it runs and builds without pushing. 2: it builds without pushing. 3: it builds and pushes. Option B: 1: it is skipped. 2: it builds and pushes. 3: it builds and pushes. Option C: 1: it is skipped. 2: it builds without pushing. 3: it builds and pushes. Option D: 1: it is skipped. 2: it builds without pushing. 3: it builds without pushing. Answer: option C.">
+        <legend>What does the image job do in each of the three runs?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a3-choice" value="a"><span class="ot">1: it runs and builds without pushing. 2: it builds without pushing. 3: it builds and pushes.</span></label><label class="opt"><input type="radio" name="a3-choice" value="b"><span class="ot">1: it is skipped. 2: it builds and pushes. 3: it builds and pushes.</span></label><label class="opt"><input type="radio" name="a3-choice" value="c"><span class="ot">1: it is skipped. 2: it builds without pushing. 3: it builds and pushes.</span></label><label class="opt"><input type="radio" name="a3-choice" value="d"><span class="ot">1: it is skipped. 2: it builds without pushing. 3: it builds without pushing.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You added a service with its own database, kept a registry credential out of a workflow, and predicted which runs build or push an image.</p>
+        <p><strong>Next:</strong> take the course's graded multiple-choice final.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Review commands and settings</caption>
+          <thead><tr><th scope="col">Topic</th><th scope="col">Remember</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Service data</th><td><code>DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews</code>: its own database, by service name</td></tr>
+            <tr><th scope="row">Listening address</th><td><code>CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</code>: listens on 0.0.0.0</td></tr>
+            <tr><th scope="row">Token</th><td><code>permissions:</code> with <code>contents: read</code>: anything not listed becomes <code>none</code></td></tr>
+            <tr><th scope="row">Credential</th><td><code>REGISTRY_PASSWORD: $&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;</code>: never print it</td></tr>
+            <tr><th scope="row">Job order</th><td><code>needs: test</code>: skipped when <code>test</code> fails or is skipped</td></tr>
+            <tr><th scope="row">Push</th><td><code>push: $&#123;&#123; github.event_name != 'pull_request' &#125;&#125;</code>: builds on pull requests, pushes on other events</td></tr>
+          </tbody>
+        </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026.</p><ul><li><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices" rel="noopener">Azure Architecture Center: Microservices architecture style</a>: independent deployment and the costs microservices add</li><li><a href="https://microservices.io/patterns/data/database-per-service.html" rel="noopener">microservices.io: Database per service</a>: data private to a service and reached only through its API</li><li><a href="https://docs.docker.com/compose/how-tos/networking/" rel="noopener">Docker Docs: Networking in Compose</a>: reaching another service by its service name</li><li><a href="https://hub.docker.com/_/postgres" rel="noopener">Docker Hub: postgres</a>: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD and the data volume</li><li><a href="https://fastapi.tiangolo.com/fastapi-cli/" rel="noopener">FastAPI: FastAPI CLI</a>: fastapi run listens on 0.0.0.0, fastapi dev on 127.0.0.1</li><li><a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets" rel="noopener">GitHub Docs: Using secrets in GitHub Actions</a>: the secrets context in a step's env</li><li><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">GitHub Docs: Secure use reference</a>: redaction is not guaranteed; never print secrets; least privilege</li><li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax" rel="noopener">GitHub Docs: Workflow syntax</a>: on with branch filters, permissions, needs; unlisted permissions are none</li><li><a href="https://docs.github.com/en/actions/concepts/security/github_token" rel="noopener">GitHub Docs: GITHUB_TOKEN</a>: the automatic token and its permissions</li><li><a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs" rel="noopener">GitHub Docs: Using jobs in a workflow</a>: a job that needs a failed job is skipped</li><li><a href="https://github.com/actions/checkout" rel="noopener">actions/checkout README</a>: the token input defaults to the workflow's GITHUB_TOKEN</li><li><a href="https://github.com/docker/build-push-action" rel="noopener">docker/build-push-action README</a>: context, push and tags inputs</li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
