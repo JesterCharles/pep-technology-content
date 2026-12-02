@@ -4,44 +4,48 @@
 
 - Predict when two names refer to the same object after assignment, list append and passing a list to a function, and confirm it with is
 - Classify list, dict and set as mutable and int, str and tuple as immutable by predicting whether an operation changes the original object
-- Fix an aliasing bug by copying (slice, list(), dict.copy() or copy.deepcopy) or by replacing a mutable default argument with None
+- Fix an aliasing bug by copying (slice, list(), dict.copy() or copy.deepcopy), and explain why a mutable default argument leaks state between calls, and fix it
 
 ## Teaching
 
-### Start with a guess
+A Python variable is a name that points at an object, much like a Java reference.
 
-Practice prediction, not scored. In Java, two variables can refer to one `ArrayList`. Guess whether Python's `b = a` copies.
+| Write | What happens | Then |
+| --- | --- | --- |
+| `b = a` | `b` becomes a second name for `a`'s list; nothing is copied | A change through `b` shows in `a` |
+| `fresh = list(a)` | A new list with the same items | Appending to `fresh` leaves `a` alone |
+| `x is y` | `True` only when both names point at one object | `==` compares values instead |
 
-### Names point at objects
+Passing a list to a function works the same way: the parameter is another name for the caller's list, so `items.append(0)` inside the function changes it.
 
-A Python variable is a name that points at an object, much like a Java reference. `b = a` copies the pointer, not the list: both names now share one object, so a change made through either name shows through both.
+Whether an operation changes the original depends on the type of the object it works on.
 
-Passing a list to a function works the same way: the parameter becomes another name for the caller's list, so `items.append(0)` inside the function changes it.
+| Type | Changes in place? | Example |
+| --- | --- | --- |
+| list, dict, set | Yes: methods and item assignment change the object, so every name for it sees the change | `items.sort()` |
+| int, float, str, tuple | Never: operations build a new object | `title.lower()` returns a new string |
 
-`list(a)` builds a new list with the same items. `x is y` is `True` only when both names point at the same object.
+`x += 1` on an int moves only the name on the left to a new object; other names keep the old one.
 
-### Mutable and immutable
+To change a list without touching the caller's, copy it first.
 
-Lists, dicts and sets are mutable: methods such as `append`, `add`, `sort` and item assignment change the object itself, so every name pointing at it sees the change. `nums.sort()` sorts in place; `sorted(nums)` returns a new list and leaves `nums` unchanged.
+| Write | Gives |
+| --- | --- |
+| `b = a` | No copy: one object with two names |
+| `a[:]`, `list(a)`, `d.copy()` | A shallow copy: a new outer object, with nested items still shared |
+| `copy.deepcopy(a)` | A deep copy: nested objects are copied too |
 
-Ints, floats, strings and tuples are immutable: nothing changes them in place. `s.upper()`, `t + (3,)` and `n += 1` build a new object, and only the name on the left of an assignment is moved to it; other names keep the old object.
+A default value is created once, when `def` runs, so a mutable default is shared by every call that leaves it out:
 
-### Copy, or start fresh with None
-
-To change a list without touching the caller's, copy it first: `a[:]`, `list(a)` or, for a dict, `d.copy()`. These are shallow copies: nested lists inside are still shared, so use `copy.deepcopy(a)` for nested data.
-
-A default value is created once, when `def` runs, so a mutable default such as `tags=[]` is shared by every call (see `add_tag` in the workspace). Use `tags=None` and create the list inside: `if tags is None: tags = []`.
+```
+def add_item(item, cart=[]):
+    cart.append(item)
+    return cart
+```
 
 ## Model
 
-Names point at objects. The diagram is redrawn from the statements you run; results match real Python 3.
-
-```
-a = [1, 2]
-b = a
-b.append(3)
-print(a)
-```
+Names and the lists they point at, redrawn after each statement; results match real Python 3
 
 Names and the objects they point toNames and objects now: a points at list #1 [1, 2]. list #1 [1, 2] a
 
@@ -52,46 +56,22 @@ def add_zero(items):
     items.append(0)
 ```
 
-| Mutable: can change in place | Immutable: operations make a new object |
-| --- | --- |
-| list, dict, set | int, float, str, tuple |
-
-```
-def add_tag(tag, tags=[]):
-    tags.append(tag)
-    return tags
-
-add_tag("a")   # ['a']
-add_tag("b")   # ['a', 'b']  the same default list
-```
-
-|  |  |
-| --- | --- |
-| b = a | no copy: one object, two names |
-| a[:] / list(a) / d.copy() | shallow copy: new outer object |
-| copy.deepcopy(a) | copies nested objects too |
-| def f(x, items=None): | fresh list per call |
-
 ## Recap
 
 - Assignment and argument passing never copy; they add another name for the same object.
-- `is` asks "same object?"; `==` asks "equal values?".
+- `is` asks “same object?”; `==` asks “equal values?”.
 - list, dict and set change in place; int, str and tuple never do.
-- Copy with `[:]`, `list()`, `dict.copy()` or `copy.deepcopy()`; use `None` instead of a mutable default.
+- Copy with `[:]`, `list()`, `dict.copy()` or `copy.deepcopy()`; a mutable default is created once and shared by every call.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-A meeting room has a whiteboard screwed to the wall when the room is built. A meeting that brings its own board uses that one, but a meeting that forgets writes on the wall board, and the notes from every earlier meeting are still on it. A careful office instead keeps a stack of fresh boards by the door and hands a new one to each meeting that arrives without one.
+Where to act: The statement buttons.
 
-A mutable default is made once, like the wall board; checking for nothing and making a fresh one on each call is the stack.
+Next step: Each item needs its own pair of statements: give `a`'s list a second name before changing it through that name, and make both a second name and a copy before comparing them with `is`.
 
-|  |  |
-| --- | --- |
-| `b = a` | same object |
-| `a is b` | identity test |
-| `a[:]`, `list(a)`, `d.copy()` | shallow copy |
-| `copy.deepcopy(a)` | deep copy (import copy) |
-| `def f(items=None):` / `if items is None: items = []` | safe default |
+Quick reference Close Cheat sheet Python names, identity and copying from this topic, with generic examples Command or syntaxWhat it doesExample name `=` otherA second name for the same object; nothing is copied`alias = cart` x `is` ySame object? (`==` compares values)`same = a is b` `list(`old`)`, old`[:]`A shallow copy of a list`snapshot = list(cart)` d`.copy()`A shallow copy of a dict`prefs = defaults.copy()` `copy.deepcopy(`obj`)`Copies nested objects too (`import copy`)`grid2 = copy.deepcopy(grid)` lst`.sort()`, `sorted(`lst`)`Sorts in place, or returns a new sorted list`ranked = sorted(times)`
 
 ## Sources
 
@@ -106,11 +86,11 @@ Checked against these live official Python 3 documentation pages on 2026-10-13. 
 
 ### predict
 
-Prediction (practice, not scored): a = [1, 2]; b = a; b.append(3); print(a). Options: [1, 2]; [1, 2, 3]; [3]; an error. Answer: [1, 2, 3]. b = a makes b a second name for the same list, so appending through b changes the one list that a also refers to. Assignment never copies.
+Question: in Java, two variables can refer to one ArrayList. After a = [1, 2]; b = a; b.append(3); print(a), what does print(a) show? Options: [1, 2]; [1, 2, 3]; [3]; an error. Answer: [1, 2, 3]. b = a makes b a second name for the same list, so appending through b changes the one list that a also refers to. Assignment never copies.
 
 ### explore
 
-Names activity starting from a = [1, 2], with real Python 3 results. b = a points b at the same list. b.append(3) then makes a show [1, 2, 3]. c = list(a) builds a new list with the same items; c.append(4) changes only c. add_zero(a), where add_zero appends 0 to its parameter, changes a itself to end in 0, because the parameter is another name for the same list. print(a is b, a is c) prints True False after b = a and c = list(a): b shares a's list, c is a separate copy even though its items started equal.
+Names activity starting from a = [1, 2], with real Python 3 results. b = a points b at the same list. b.append(3) then makes a show [1, 2, 3]. fresh = list(a) builds a new list with the same items; fresh.append(4) changes only fresh. add_zero(a), where add_zero appends 0 to its parameter, changes a itself to end in 0, because the parameter is another name for the same list. print(a is b, a is fresh) prints True False after b = a and fresh = list(a): b shares a's list, fresh is a separate copy even though its items started equal.
 
 ### drag
 
@@ -118,4 +98,8 @@ Sorting activity, real Python 3 behaviour. nums.append(4) on a list: changes the
 
 ### mcq
 
-Apply question: def add_tag(tag, tags=[]): tags.append(tag); return tags keeps tags between calls because the default list is created once. Fixes: tags=list() (still evaluated once when def runs, so still shared); tags=None then if tags is None: tags = [] (correct: a new list on every call that omits tags); calling tags.clear() at the end (the caller would receive an emptied list); returning tags.copy() (the hidden default still keeps growing). Retry: def remember(key, seen={}): seen[key] = True; return seen also keeps keys between calls. Fixes: seen=dict() (still created once, so still shared); calling seen.clear() first (every call still returns the same default dict); seen=None then if seen is None: seen = {} (correct: a new dict on every call that omits seen); returning dict(seen) (the hidden default still keeps every key).
+Question: def add_tag(tag, tags=[]): tags.append(tag); return tags keeps tags between calls. Which fix gives each call that omits tags its own new list? Options: tags=list(); tags=None, then if tags is None: tags = []; keep tags=[] and call tags.clear() at the end; keep tags=[] and return tags.copy(). Answer: tags=None, then a new list inside the call.
+
+### mcq
+
+Retry question: def remember(key, seen={}): seen[key] = True; return seen keeps keys between calls. Which fix gives each call that omits seen its own new dict? Options: seen=dict(); keep seen={} and call seen.clear() first; seen=None, then if seen is None: seen = {}; keep seen={} and return dict(seen). Answer: seen=None, then a new dict inside the call.
