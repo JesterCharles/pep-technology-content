@@ -1,0 +1,61 @@
+// Build-only data for timed-coding-screen-patterns.
+export default {
+  guessOptions: [
+    { value: "map", html: "A <code>HashMap</code> of counts" },
+    { value: "set", html: "A <code>HashSet</code> of values seen" },
+    { value: "stack", html: "An <code>ArrayDeque</code> used as a stack" },
+    { value: "pointers", html: "Two pointers moving toward each other" },
+  ],
+  choices: {
+    2: [
+      { value: "map", html: "A <code>HashMap</code> of counts" },
+      { value: "set", html: "A <code>HashSet</code> of values seen" },
+      { value: "stack", html: "An <code>ArrayDeque</code> used as a stack" },
+      { value: "pointers", html: "Two pointers moving toward each other" },
+    ],
+    3: [
+      { value: "nn", html: "O(n) time and O(n) extra space" },
+      { value: "n1", html: "O(n) time and O(1) extra space" },
+      { value: "n2", html: "O(n²) time and O(1) extra space" },
+      { value: "nlog", html: "O(n log n) time and O(n) extra space" },
+    ],
+  },
+  editors: {
+    4: {
+      file: "Screen.java",
+      legend: "Write and run Screen.java",
+      interaction: "terminal",
+      steps: 3,
+      starter: [
+        "import java.util.*;",
+        "",
+        "public class Screen {",
+        "    static Optional<Integer> firstRepeat(",
+        "            List<Integer> values) {",
+        "        // TODO: keep the values seen so far in a",
+        "        //   set, in one pass over values",
+        "        // TODO: return the first value seen a",
+        "        //   second time, or Optional.empty()",
+        "        return Optional.empty();",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        System.out.println(",
+        "            firstRepeat(List.of(5, 2, 5, 2)));",
+        "        // TODO: test two edge cases: an empty",
+        "        //   list, and a list where nothing repeats",
+        "    }",
+        "}",
+      ],
+      alt: "Practice editor with an optional 6-minute time box. Starter, Screen.java: static Optional<Integer> firstRepeat(List<Integer> values) returns Optional.empty() under two TODOs (keep the values seen so far in a set, in one pass; return the first value seen a second time, or Optional.empty()); main prints firstRepeat(List.of(5, 2, 5, 2)) and a TODO asks for two edge-case tests, an empty list and a list where nothing repeats. Run checks firstRepeat on six lists, including empty, no-repeat and negative values, and reads the code for a HashSet, one pass and the two tests. Worked result: Set<Integer> seen = new HashSet<>(); for (int v : values) if (!seen.add(v)) return Optional.of(v); return Optional.empty(); with main printing firstRepeat(List.of()) and firstRepeat(List.of(3, 1, 4)), which print Optional.empty.",
+      nojsTask: "set a 6-minute timer of your own, then write <code>firstRepeat</code> in <code>Screen.java</code> so it returns the first value seen a second time, in one pass with a <code>HashSet</code>, or <code>Optional.empty()</code>; in <code>main</code>, test an empty list and a list where nothing repeats.",
+      nojsCompare: "<code>firstRepeat(List.of(5, 2, 5, 2))</code> gives <code>Optional[5]</code>, <code>List.of(1, 2, 2, 1)</code> gives <code>Optional[2]</code>, and an empty list or <code>List.of(3, 1, 4)</code> gives <code>Optional.empty</code>.",
+    },
+  },
+  sourceTitles: {
+    "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html": "HashMap, Java SE 25 API",
+    "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html": "HashSet, Java SE 25 API",
+    "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html": "ArrayDeque, Java SE 25 API",
+    "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html": "Optional, Java SE 25 API",
+  },
+};

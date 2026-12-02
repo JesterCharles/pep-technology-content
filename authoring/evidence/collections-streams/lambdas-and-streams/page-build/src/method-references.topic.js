@@ -1,0 +1,66 @@
+/* method-references: the guess and each editor's checklist.
+   The value checks start from main's (f74decd9, activity 2) and differ as recorded in tools/cases: label replaces
+   parse (main's static Integer::parseInt task is the frozen GIFT's keyed answer), size uses Function instead of
+   ToIntFunction, unique (a constructor reference with an argument) replaces make (main's ArrayList::new Supplier is
+   another GIFT key). Main's four mref structure rules are kept as R.shape rules. Activity 3 is new. */
+var TOPIC=(function(){
+function decl(R,name){var d=null;R.P.walk(R.program,function(n){if(!d&&n.k==='Local'){n.decls.forEach(function(x){if(x.name===name){d={type:n.type&&n.type.name,init:x.init};}});}});return d;}
+function isRef(R,name){var d=decl(R,name);return !!(d&&d.init&&d.init.k==='MRef');}
+function isLambda(R,name){var d=decl(R,name);return !!(d&&d.init&&d.init.k==='Lambda');}
+function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
+function say(bad){return C(bad.c.label)+': '+bad.o.detail+'.';}
+var C=function(s){return '<code>'+String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>';};
+var KIND={static:'a static method reference: a class name, <code>::</code>, then its static method',
+ bound:'a bound method reference: the one object the lambda always uses, <code>::</code>, then the method',
+ unbound:'an unbound method reference: the type of the lambda\'s parameter, <code>::</code>, then the method',
+ constructor:'a constructor reference: the class the lambda creates, then <code>::new</code>'};
+function kindMsg(R,name,kind){
+ if(isLambda(R,name)){return C(name)+' still does its job, but it is still a lambda. Rewrite it as '+KIND[kind]+'.';}
+ if(isRef(R,name)){return C(name)+' is a method reference, but not the kind its TODO names. Make it '+KIND[kind]+'.';}
+ return C(name)+' does its job, but write it as '+KIND[kind]+'.';}
+return {
+guess:{correct:'removed',
+ why:{
+ removed:'<code>removeIf</code> calls <code>isEmpty</code> on each element in turn, so only the empty string goes, and <code>[db, ui]</code> prints. <code>String::isEmpty</code> does the same as <code>s -&gt; s.isEmpty()</code>.',
+ kept:'The reference is not called where it is written, but <code>removeIf</code> calls it for every element, so the empty string is removed.',
+ list:'<code>String::isEmpty</code> runs on each element, a <code>String</code>, not on the list. Only the empty string is removed.',
+ error:'<code>::</code> names a method without calling it, so it takes no parentheses. <code>removeIf</code> supplies each element when it calls it.'}},
+choice:{},
+code:{
+ 2:{file:'Intake.java',cls:'Intake',goals:['label','print','size','unique'],
+  check:function(R,g){
+   var l=all(R,[{label:'label.apply(42)',expr:'label.apply(42)',expect:'"42"',needs:['label']},{label:'label.apply(-7)',expr:'label.apply(-7)',expect:'"-7"',needs:['label']}]);
+   var p=all(R,[{label:'print.accept("hi")',do:'print.accept("hi");',stdout:'hi',needs:['print']}]);
+   var s=all(R,[{label:'size.apply("db")',expr:'size.apply("db")',expect:'2',needs:['size']},{label:'size.apply("abc")',expr:'size.apply("abc")',expect:'3',needs:['size']}]);
+   var u=all(R,[{label:'unique.apply(List.of("ui", "db", "ui"))',expr:'unique.apply(List.of("ui", "db", "ui")).toString()',expect:'"[db, ui]"',needs:['unique']}]);
+   var ls=R.shape({kind:'decl',name:'label',mref:'static'}),ps=R.shape({kind:'decl',name:'print',mref:'bound'}),
+       ss=R.shape({kind:'decl',name:'size',mref:'unbound'}),us=R.shape({kind:'decl',name:'unique',mref:'constructor'});
+   g.label=!l&&ls?1:0;g.print=!p&&ps?1:0;g.size=!s&&ss?1:0;g.unique=!u&&us?1:0;
+   if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
+   if(l){return say(l)+' It should turn a number into its text, as '+C('String.valueOf')+' does.';}
+   if(!ls){return kindMsg(R,'label','static');}
+   if(p){return say(p)+' It should print the text it is given, on its own line.';}
+   if(!ps){return kindMsg(R,'print','bound');}
+   if(s){return say(s)+' It should give the length of the text.';}
+   if(!ss){return kindMsg(R,'size','unbound');}
+   if(u){return say(u)+' It should keep one copy of each tag, sorted, as a '+C('TreeSet')+' does.';}
+   if(!us){return kindMsg(R,'unique','constructor');}
+   return 'All four are method references now, one of each kind, and each does the same job as its lambda.';}},
+ 3:{file:'Tags.java',cls:'Tags',goals:['blank','hashed','show'],
+  check:function(R,g){var L=R.out;
+   var b=all(R,[{label:'blank.test(" ")',expr:'blank.test(" ")',expect:'true',needs:['blank']},{label:'blank.test("")',expr:'blank.test("")',expect:'true',needs:['blank']},{label:'blank.test("db")',expr:'blank.test("db")',expect:'false',needs:['blank']}]);
+   var h=all(R,[{label:'hashed.test("#ui")',expr:'hashed.test("#ui")',expect:'true',needs:['hashed']},{label:'hashed.test("db")',expr:'hashed.test("db")',expect:'false',needs:['hashed']},{label:'hashed.test("a#b")',expr:'hashed.test("a#b")',expect:'false',needs:['hashed']}]);
+   var s=all(R,[{label:'show.accept("ok")',do:'show.accept("ok");',stdout:'ok',needs:['show']}]);
+   var bRef=isRef(R,'blank'),sRef=isRef(R,'show'),printed=L.join('\n')==='db\napi';
+   g.blank=!b&&bRef?1:0;g.hashed=!h?1:0;g.show=!s&&sRef&&printed?1:0;
+   if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
+   if(b){return say(b)+' It should be true for an empty or all-space tag, and false for one with text.';}
+   if(!bRef){return C('blank')+' works, but its lambda only passes '+C('t')+' to one method. Name that method with a reference instead.';}
+   if(h){return say(h)+' It should be true only when the tag starts with '+C('#')+'.';}
+   if(s){return say(s)+' It should print the tag it is given, on its own line.';}
+   if(!sRef){return C('show')+' works, but its lambda only passes '+C('t')+' to one method. Name that method with a reference instead.';}
+   if(!printed){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('db')+', then '+C('api')+': keep the three lines that use the rules.';}
+   if(isLambda(R,'hashed')){return 'Two rules became references, and '+C('hashed')+' stays a lambda because it adds its own value, '+C('"#"')+'.';}
+   return 'All three rules work, and '+C('blank')+' and '+C('show')+' are references.';}}
+}};
+})();
