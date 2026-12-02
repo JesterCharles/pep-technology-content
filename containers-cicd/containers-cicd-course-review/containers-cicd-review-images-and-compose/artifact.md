@@ -8,71 +8,31 @@
 
 ## Teaching
 
-### Fix a slow, oversized API Dockerfile
+The pull request adds the API's first Dockerfile. It works, but CI is slow: every edit to one Java file downloads all the Maven dependencies again, and the image ships the JDK and the source along with the jar. Here is the file.
 
-These scenarios mix the Containers and Compose topics on the shop stack: a Spring Boot API and its PostgreSQL database.
+```
+FROM eclipse-temurin:25-jdkWORKDIR /appCOPY . .RUN ./mvnw -q package -DskipTestsENTRYPOINT ["java", "-jar", "target/shop.jar"]
+```
 
 Revisit: Image layers and build caching; Multi-stage builds.
 
-A teammate opens a pull request with the API's first Dockerfile:
+With the image fixed, the teammate runs `docker compose up -d` and the API container exits straight away. `docker compose ps -a` lists it as `Exited (1)`, and `docker compose logs api` ends with `Connection to localhost:15432 refused`. Odd: from the laptop, `psql` connects to `localhost` port 15432 without trouble. Here is the `compose.yaml`. Interviewers often hand you a file like this and ask why the API cannot connect.
 
 ```
-FROM eclipse-temurin:25-jdk
-WORKDIR /app
-COPY . .
-RUN ./mvnw -q package -DskipTests
-ENTRYPOINT ["java", "-jar", "target/shop.jar"]
+services:  api:    build: ./backend    ports:      - "127.0.0.1:8080:8080"    environment:      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:15432/shop      SPRING_DATASOURCE_USERNAME: shop      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}    depends_on:      - db  db:    image: postgres:18    ports:      - "127.0.0.1:15432:5432"    environment:      POSTGRES_DB: shop      POSTGRES_USER: shop      POSTGRES_PASSWORD: ${DB_PASSWORD}    volumes:      - pgdata:/var/lib/postgresqlvolumes:  pgdata:
 ```
-
-It works, but it has two problems. Every edit to one Java file downloads all the Maven dependencies again, and the image ships the JDK and the source along with the jar.
-
-### Fix an API that cannot reach its database
 
 Revisit: Service-name networking; depends_on with health checks; Debugging with logs and exec.
 
-With the image fixed, the teammate starts the stack with `docker compose up -d`. This is `compose.yaml`:
+The stack now runs with the fixed file on a current Docker Engine (release 28 or later). `api` publishes `127.0.0.1:8080:8080`, `db` publishes `127.0.0.1:15432:5432`, and `db` keeps its data in the named volume `pgdata`. The teammate adds three orders through the API, then tries three things. Interviewers often ask what happens to a database's data when its containers are removed.
 
-```
-services:
-  api:
-    build: ./backend
-    ports:
-      - "127.0.0.1:8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:15432/shop
-      SPRING_DATASOURCE_USERNAME: shop
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-    depends_on:
-      - db
-  db:
-    image: postgres:18
-    ports:
-      - "127.0.0.1:15432:5432"
-    environment:
-      POSTGRES_DB: shop
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - pgdata:/var/lib/postgresql
-volumes:
-  pgdata:
-```
-
-`docker compose ps -a` lists the api container as `Exited (1)`, and `docker compose logs api` ends with `Connection to localhost:15432 refused`. From the teammate's laptop, `psql` connects to `localhost` port 15432 without trouble.
-
-Interviewers often hand you a compose file like this and ask why the API cannot connect.
-
-### Predict who can connect and what data survives
+| Step | What happens |
+| --- | --- |
+| 1 | A colleague on the same office network opens the teammate's laptop address on port `8080` in a browser. |
+| 2 | The teammate runs `docker compose down`, then `docker compose up -d`, and lists the orders. |
+| 3 | The teammate runs `docker compose down -v`, then `docker compose up -d`, and lists the orders. |
 
 Revisit: Ports, volumes and environment variables; Compose: the Spring Boot service and its database.
-
-The stack now runs with the fixed file on a current Docker Engine (release 28 or later). api publishes `127.0.0.1:8080:8080`, db publishes `127.0.0.1:15432:5432`, and db keeps its data in the named volume `pgdata`. The teammate adds three orders through the API, then:
-
-1. A colleague on the same office network opens the teammate's laptop address on port 8080 in a browser.
-2. The teammate runs `docker compose down`, then `docker compose up -d`, and lists the orders.
-3. The teammate runs `docker compose down -v`, then `docker compose up -d`, and lists the orders.
-
-Interviewers often ask what happens to a database's data when its containers are removed.
 
 ## Recap
 
@@ -87,7 +47,7 @@ Where to act: The build stage of each option, up to its `RUN` that downloads dep
 
 Next step: List the files each option has copied before that `RUN`, and ask whether editing one file under `src` changes any of them.
 
-Another hint Hint 2 of 2 for Activity 1
+Another hint Hint 2 of 2 for Activity 2
 
 Where to act: The final stage of each option: its `FROM` line and its `COPY --from` line.
 
@@ -97,7 +57,7 @@ Where to act: The host and port in `SPRING_DATASOURCE_URL`, read from inside the
 
 Next step: Ask what `localhost` means inside a container, then find the name and port another service uses to reach db on the Compose network.
 
-Another hint Hint 2 of 2 for Activity 2
+Another hint Hint 2 of 2 for Activity 3
 
 Where to act: The `depends_on` entry under api.
 
@@ -107,55 +67,41 @@ Where to act: The address part, `127.0.0.1`, of api's ports entry.
 
 Next step: Ask which host addresses a port published on 127.0.0.1 listens on, and whether a request from another machine arrives on it.
 
-Another hint Hint 2 of 2 for Activity 3
+Another hint Hint 2 of 2 for Activity 4
 
 Where to act: The `pgdata` volume and the two `down` commands.
 
 Next step: List what a plain `docker compose down` removes, then what `-v` adds to that list, and check where the orders are stored.
 
-```
-FROM eclipse-temurin:25-jdk AS build       # build stage
-COPY mvnw pom.xml ./                       # dependency files first
-COPY .mvn .mvn
-RUN ./mvnw -q dependency:go-offline        # stays CACHED after a source edit
-COPY src ./src
-FROM eclipse-temurin:25-jre                # the last stage is the image
-COPY --from=build /app/target/*.jar app.jar
+### Quick reference
 
-SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shop  # service name + container port
-depends_on:
-  db:
-    condition: service_healthy              # db needs a healthcheck
-ports: ["127.0.0.1:8080:8080"]             # this machine only
+Close
 
-docker compose down                        # keeps named volumes
-docker compose down -v                     # also deletes them
-```
+### Cheat sheet
 
-Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026. Outputs are shortened examples, not captured from a running stack.
-
-- Docker Docs: Build cache invalidation: a changed step invalidates every later step
-- Docker Docs: Optimize cache usage: copy dependency files and install before the rest of the source; .dockerignore
-- Docker Docs: Multi-stage builds: each FROM starts a stage; COPY --from leaves everything else behind
-- Docker Hub: eclipse-temurin: 25-jdk and 25-jre tags
-- Docker Docs: Networking in Compose: services reach each other by service name and container port
-- Docker Docs: Control startup order: depends_on waits for running, not ready; condition: service_healthy
-- Compose file reference: services: depends_on long syntax and healthcheck
-- PostgreSQL: pg_isready: exits 0 when the server accepts connections
-- Docker Docs: Port publishing: a port published on 127.0.0.1 is reachable only from the Docker host (releases older than 28.0.0 had a same-network exception)
-- Docker CLI: docker compose down: removes containers and networks; -v also removes named volumes
-- Docker Docs: Volumes: volume contents exist outside the lifecycle of a container
+| Topic | Remember |
+| --- | --- |
+| Cache order | A changed step rebuilds every later step; `CACHED` marks a step whose inputs did not change, so put the steps that change least first |
+| Final image | The last `FROM` stage is the image; `COPY --from=stage path dest` brings in only what you name |
+| Database URL | `jdbc:postgresql://service:port/database`: from another container, the host is a service name |
+| Start order | `depends_on` alone waits only for the container to start; its `condition` can wait for a health check, which needs a `healthcheck` |
+| Published port | `host-address:host-port:container-port`: the first part chooses which host address listens |
+| Data | A named volume lives apart from the containers that mount it; `docker compose down --help` lists what each flag removes |
 
 ## Static interaction alternatives
 
-### mcq
-
-Question: Which Dockerfile fixes both problems?. Option A: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app /app ENTRYPOINT ["java", "-jar", "target/shop.jar"] - Not quite. COPY --from=build /app /app copies the whole build folder, so the source and the Maven wrapper files ship with the jar. Option B: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Correct. The build stage copies only the dependency files before dependency:go-offline, so a source-only edit first changes COPY src ./src and the download stays CACHED. The last stage starts from the JRE and copies only the jar, leaving the JDK, the Maven cache and the source behind. Option C: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY . . RUN ./mvnw -q dependency:go-offline RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. COPY . . comes before the download. Editing any source file changes that step, which invalidates it and every later step, so the dependencies download again. Option D: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jdk WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] - Not quite. The last stage is the image, and it starts from the JDK, so the compiler and tools still ship with the app. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
-
-### mcq
-
-Question: Which change lets the API connect on every start?. Option A: Keep jdbc:postgresql://localhost:15432/shop, since psql reaches it from the laptop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. Inside the api container, localhost is the api container itself, and nothing listens there on 15432. The laptop reaches 15432 only because Compose publishes that port on the host. Option B: Use jdbc:postgresql://db:15432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Not quite. 15432 is the host port that Compose publishes for your laptop. Other containers on the Compose network use the container port instead. Option C: Use jdbc:postgresql://db:5432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. - Correct. Services reach each other by service name and container port, so the URL names db:5432. The healthcheck passes once PostgreSQL accepts connections, and condition: service_healthy makes Compose wait for that before it starts api. Option D: Use jdbc:postgresql://db:5432/shop and keep depends_on: - db as it is. - Not quite. A plain depends_on only waits until the db container is running. PostgreSQL can still be initialising when the API connects, so on some starts the API hits a refused connection and exits. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
-
 ### predict
 
-Question: What happens in each of the three steps?. Option A: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone. - Correct. Publishing on 127.0.0.1 makes the port reachable from this machine only, the safe choice for development. down removes the containers and the network but keeps named volumes, so the data stays. down -v also deletes pgdata, so PostgreSQL starts empty. Option B: 1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone. - Not quite. 8080:8080 without an address would listen on every host address, but 127.0.0.1:8080:8080 listens only on this machine, so other machines cannot connect. Option C: 1: the colleague cannot connect. 2: the orders are gone, because down removed the db container. 3: the orders are gone. - Not quite. The data lives in the named volume pgdata, not in the container. down removes containers and the network but keeps named volumes. Option D: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because -v only prints more detail. - Not quite. For docker compose down, -v means also remove the named volumes, so pgdata and the orders are deleted. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: In the pull request, which file tells Docker how to build the API’s image? Options: compose.yaml; Dockerfile; pom.xml; .env
+
+### mcq
+
+Question: Which Dockerfile fixes both problems? Option A: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app /app ENTRYPOINT ["java", "-jar", "target/shop.jar"] Option B: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] Option C: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY . . RUN ./mvnw -q dependency:go-offline RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] Option D: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jdk WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT ["java", "-jar", "app.jar"] Answer: option B.
+
+### mcq
+
+Question: Which change lets the API connect on every start? Option A: Keep jdbc:postgresql://localhost:15432/shop, since psql reaches it from the laptop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option B: Use jdbc:postgresql://db:15432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option C: Use jdbc:postgresql://db:5432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option D: Use jdbc:postgresql://db:5432/shop and keep depends_on: - db as it is. Answer: option C.
+
+### mcq
+
+Question: What happens in each of the three steps? Option A: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone. Option B: 1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone. Option C: 1: the colleague cannot connect. 2: the orders are gone, because down removed the db container. 3: the orders are gone. Option D: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because -v only prints more detail. Answer: option A.
