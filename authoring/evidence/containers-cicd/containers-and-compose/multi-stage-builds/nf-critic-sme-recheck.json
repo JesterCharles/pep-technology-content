@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme conformance critic (sonnet), containers-cicd review phase, report notes/new-flow-sweep/containers-cicd/containers-and-compose/conformance-sme-a.md",
+  "reviewedPath": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+  "reviewedSha256": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd",
+  "artifactHashes": {
+    "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd",
+    "containers-cicd/containers-and-compose/multi-stage-builds/artifact.md": "2ea4ed18519b149ac08a407c194ee7627192b67ec0a7ffed79029d43215cebe6",
+    "containers-cicd/containers-and-compose/multi-stage-builds/artifact.gift": "5b5d03a6f494b8f3a448ec67ecb7aaa04ad01d07d326eb9b70be04579b2bd1ff",
+    "containers-cicd/containers-and-compose/multi-stage-builds/video-artifact.md": "95e4e1e07bb2f6787133673b7a1b9e3ae221a59847d1ce34f5ea3f4ce76c2779"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-multistage-03",
+      "severity": "medium",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "A5 body and checks.js t3Check2 message"
+      },
+      "claim": "The A5 body says the teammate's image 'still holds the source and the Maven cache', and the check message says 'Copying a whole folder ships the source and the Maven cache' (SA2). False for the scenario: the starter copies /app, and the Maven cache is in ~/.m2, not under /app; what ships is the source and the build output.",
+      "evidence": [],
+      "recommendation": "Say 'the source and the whole build folder' in both places.",
+      "reviewedSha256": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd"
+    },
+    {
+      "id": "nf-sme-multistage-07",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "checks.js t3Check2/t3Check3"
+      },
+      "claim": "Correct but rejected forms (SA7): relative `COPY --from=build target/*.jar app.jar` and `COPY --from=ui dist ...` get a misdiagnosis of a path-form issue; `/app/dist/.`; `FROM nginxinc/nginx-unprivileged`; a distroless Java final image. All rare for this task.",
+      "evidence": [],
+      "recommendation": "Optional: normalise relative paths or say the check wants absolute /app paths.",
+      "reviewedSha256": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd"
+    },
+    {
+      "id": "nf-sme-multistage-08",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "selector": "A4 diagram, A5 starter"
+      },
+      "claim": "`app.jar` is presumed: a default Maven build writes <artifactId>-<version>.jar unless the pom sets finalName (SA8). Same on main.",
+      "evidence": [],
+      "recommendation": "One clause in A2 or A4: 'the pom names the jar app.jar'.",
+      "reviewedSha256": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/containers-cicd/containers-and-compose/multi-stage-builds/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-multistage-01",
+        "status": "resolved",
+        "file": "containers-cicd/containers-and-compose/multi-stage-builds/artifact.html",
+        "reviewedSha256": "1de21a6b3319e72e2f914f94f758913995d31cfcfab1c24b22b5de0bf834e3cd",
+        "note": "Fixed before this recheck in checks.js t3Check3 and re-run on the new-flow page: `FROM docker.io/library/nginx:alpine` and other fully qualified nginx names are accepted as the nginx stage. E7 case (multi-stage-builds, 28/28 as expected): act 3 'docker.io/library/nginx' expects pass; the Node-final and copy-whole-/app misconceptions still fail."
+      }
+    ]
+  }
+}
