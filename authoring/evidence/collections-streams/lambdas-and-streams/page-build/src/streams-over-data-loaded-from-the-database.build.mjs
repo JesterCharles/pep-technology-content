@@ -17,7 +17,7 @@ const head = (cls) => [
   "        int priority) {}",
   "",
   "    public static void main(String[] args) {",
-  "        // The rows the loading loop read",
+  "        // The loaded rows; the TODOs follow",
   ...rows,
 ];
 export default {
@@ -29,7 +29,7 @@ export default {
   choices: {
     3: [
       { value: "export", html: "A nightly export needs only the priority-1 tickets, and nothing else reads the rows." },
-      { value: "page", html: "The queue page already loaded every ticket for its table; a badge counts the urgent ones." },
+      { value: "page", html: "The queue page loaded every ticket for its table; a badge counts the urgent ones." },
       { value: "chart", html: "A team chart needs only the average priority of each team, not single tickets." },
     ],
   },

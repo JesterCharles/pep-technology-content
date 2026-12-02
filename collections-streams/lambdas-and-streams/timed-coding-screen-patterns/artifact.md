@@ -2,8 +2,8 @@
 
 ## Objectives
 
-- Recognise which pattern fits a short problem: a HashMap of counts, a HashSet of values seen, an ArrayDeque stack, or two pointers
-- Solve a short problem inside a time box: restate the inputs and output, list edge cases, then code and test the simplest correct version
+- Recognize which pattern fits a short problem statement: a HashMap frequency count, a HashSet of seen values, an ArrayDeque stack, or two pointers
+- Solve a short problem inside a time box by restating the inputs and outputs, listing edge cases, then coding and testing the simplest correct version
 - State a solution's time and space cost in Big-O terms, with its assumption
 
 ## Teaching
@@ -17,13 +17,15 @@ Naming the pattern in the first minute leaves the rest of the time for code and 
 | `ArrayDeque` stack | The most recent open item, on top | Nested brackets, undo, back navigation |
 | Two pointers | Two positions in a sorted array | Find a pair with a given sum |
 
-Screeners usually ask for the cost of your plan before you type, so you show you chose the approach on purpose.
+Two pointers come from Java Foundations' Two pointers: reversing and counting, and Big-O basics gives each pattern's cost.
+
+Expect to be asked for the cost of your plan before you type, so you show you chose the approach on purpose.
 
 The next problem: `firstRepeat` reads a list of n values from left to right and returns the first value it sees a second time. The plan: keep the values seen so far in a `HashSet`, and stop at the first value whose `add` returns `false`.
 
 Count two things. Time: how many times the loop runs, and what each step costs. Extra space: how much the set can hold at most. State the assumption too: `HashSet` operations are expected constant time when hash codes spread well.
 
-Practising against a clock is the closest you can get to the real screen, and the routine below keeps you from rushing into the wrong code.
+Practising against a clock is good preparation for a real screen, and the routine below keeps you from rushing into the wrong code.
 
 | Step | For `firstRepeat` |
 | --- | --- |
@@ -32,7 +34,17 @@ Practising against a clock is the closest you can get to the real screen, and th
 | Simplest correct code | One pass with a set of values seen |
 | Test | Call it on the normal case and each edge case |
 
-`Optional.of(v)` wraps a found value and `Optional.empty()` says there is none; printing one shows `Optional[5]` or `Optional.empty`.
+`Optional.of(v)` wraps a found value and `Optional.empty()` says there is none; printing one in current JDKs shows `Optional[5]` or `Optional.empty`. A loop can return as soon as it finds the answer, as this different search does:
+
+```
+// the body of firstNegative(xs)
+for (int x : xs) {
+    if (x < 0) return Optional.of(x);
+}
+return Optional.empty();
+```
+
+Printing `firstNegative(List.of())`, the edge case, shows `Optional.empty`.
 
 ## Recap
 
@@ -44,7 +56,7 @@ The Quick reference keeps the four patterns handy.
 
 ## Cheat sheet
 
-The Keeps column of the table on the left. The answer is one number per word. Which row keeps something under each key?
+What you must remember about each page as you read the log. Reading one visit at a time, what do you need to keep for every page so you can compare the pages at the end?
 
 The worst input: a list where nothing repeats. How many times does the loop run then, and how many values does the set hold at the end?
 
@@ -54,7 +66,7 @@ Quick reference Close Cheat sheet The four patterns and the calls each uses, wit
 
 ## Sources
 
-Checked against these live sources for Java SE 25, and every program output on this page against a real JDK 25.0.5 run.
+Checked against these live sources for Java SE 25 on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.
 
 - HashMap, Java SE 25 API
 - HashSet, Java SE 25 API
@@ -69,7 +81,7 @@ Question: which pattern fits checking that every opening bracket in a string is 
 
 ### mcq
 
-Question: given a list of words, report how many times each word appears; which pattern fits? Options: a HashMap of counts; a HashSet of values seen; an ArrayDeque used as a stack; two pointers. Answer: a HashMap of counts, a number under each word. A set only records presence, a stack keeps the most recent item, and two pointers need a sorted array and a pair.
+Question: given a day's log of page visits, which page was visited most; which pattern fits? Options: a HashMap of counts; a HashSet of values seen; an ArrayDeque used as a stack; two pointers moving toward each other. Answer: a HashMap of counts, because you must remember a running count for every page and compare the counts at the end. A set only records whether a page was visited, a stack keeps the most recent visit, and two pointers need a sorted array and a pair.
 
 ### mcq
 
@@ -77,4 +89,4 @@ Question: what does a one-pass HashSet solution to firstRepeat cost for n values
 
 ### terminal
 
-Practice editor with an optional 6-minute time box. Starter, Screen.java: static Optional<Integer> firstRepeat(List<Integer> values) returns Optional.empty() under two TODOs (keep the values seen so far in a set, in one pass; return the first value seen a second time, or Optional.empty()); main prints firstRepeat(List.of(5, 2, 5, 2)) and a TODO asks for two edge-case tests, an empty list and a list where nothing repeats. Run checks firstRepeat on six lists, including empty, no-repeat and negative values, and reads the code for a HashSet, one pass and the two tests. Worked result: Set<Integer> seen = new HashSet<>(); for (int v : values) if (!seen.add(v)) return Optional.of(v); return Optional.empty(); with main printing firstRepeat(List.of()) and firstRepeat(List.of(3, 1, 4)), which print Optional.empty.
+Practice editor with an optional 6-minute time box. Starter, Screen.java: static Optional<Integer> firstRepeat(List<Integer> values) returns Optional.empty() under two TODOs (keep the values seen so far in a set, in one pass; return the first value seen a second time, or Optional.empty()); main sets var some = List.of(5, 2, 5, 2), prints firstRepeat(some), and a TODO asks to test the routine's two edge cases, an empty list and a list where nothing repeats. Run checks firstRepeat on six lists, including empty, no-repeat and negative values; reads the code for a HashSet (or LinkedHashSet) and one pass; and checks, by each argument's value after the run, that main calls firstRepeat on an empty list and on a non-empty list with no repeat. Worked result: Set<Integer> seen = new HashSet<>(); for (int v : values) if (!seen.add(v)) return Optional.of(v); return Optional.empty(); with main printing firstRepeat(List.of()) and firstRepeat(List.of(3, 1, 4)), which print Optional.empty.

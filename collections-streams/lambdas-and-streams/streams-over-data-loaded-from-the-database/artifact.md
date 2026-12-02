@@ -3,12 +3,12 @@
 ## Objectives
 
 - Load rows from a JDBC ResultSet into a list of records, then process that list with a stream pipeline of filter, map, sorted and a collecting step
-- Tell lazy intermediate operations from terminal operations, and predict the error when a stream is used again after its terminal operation
-- Decide whether a filter or aggregation belongs in the SQL query (WHERE, GROUP BY, HAVING) or in the stream
+- Distinguish lazy intermediate operations from terminal operations, and predict the error when a stream is reused after its terminal operation
+- Decide whether a given filter or aggregation belongs in the SQL query (WHERE, GROUP BY, HAVING) or in the stream, using the rule: reduce rows in SQL when the program needs only the reduced result; process in the stream when the rows are already loaded for another use or the logic exists only in Java
 
 ## Teaching
 
-Copying rows into records keeps the JDBC code in one loop; the rest works with plain objects.
+Copying rows into records keeps JDBC in one loop; the rest works with plain objects.
 
 Loading `SELECT id, team, priority FROM tickets`, where `rs` is the `ResultSet` it returned:
 
@@ -25,7 +25,7 @@ while (rs.next()) {
 }
 ```
 
-The loop runs once per row; `getString` and `getInt` read a column by name. The editor has no database, so its starter builds the list with `List.of`.
+This is the `while (rs.next())` loop from SQL and JDBC Foundations; `getString` and `getInt` read a column by name. The editor has no database; its starter uses `List.of`.
 
 | Step | Kind | What it does |
 | --- | --- | --- |
@@ -34,9 +34,9 @@ The loop runs once per row; `getString` and `getInt` read a column by name. The 
 | `map(t -> …)` | Intermediate | Turns each element into another value |
 | `toList()` | Terminal | Runs the pipeline and returns a list |
 
-Intermediate steps only describe the work. Nothing is read until a terminal step runs the pipeline.
+Intermediate steps are lazy: they only describe the work. Nothing is read until a terminal step runs the pipeline.
 
-A pipeline over the same rows:
+Over the same rows:
 
 ```
 List<String> teams = rows.stream()
@@ -59,7 +59,7 @@ Reduce rows in SQL when the program needs only the reduced result. Use the strea
 
 Reusing a stream is an easy slip when one screen needs two results, and the compiler does not catch it: it fails only when the code runs.
 
-A stream runs one terminal operation, such as `toList()` or `count()`. After that, any further call on the same stream object, intermediate or terminal, may throw an exception. The JDK does:
+A stream object takes one operation. Each `map`, `filter` or terminal call, such as `toList()` or `count()`, gives a new stream or a result, and the old stream cannot be used again. A second call on it may throw an exception, and the JDK does:
 
 ```
 Exception in thread "main"
@@ -81,17 +81,17 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The steps table and the `teams` example on the left. Keep each step and change only its lambda. A `String` compares with `equals`. The comparator gets two tickets and should come out negative when the first one's priority is smaller.
+The steps table and the `teams` example in the reading. Keep each step and change only its lambda. A `String` compares with `equals`. The comparator gets two tickets and should come out negative when the first one's priority is smaller.
 
-The rule above the table on the left. For each request, ask whether the rows are loaded anyway for something else. If not, ask whether one of the clauses in the table could return just what it needs.
+The rule above the table in the reading. For each request, ask whether the rows are loaded anyway for something else. If not, ask whether one of the clauses in the table could return just what it needs.
 
 The two TODO lines both need the urgent tickets, but `urgent` can run only one terminal operation. Let one terminal operation give you a result you can use twice, such as a list of the urgent tickets, then print from that.
 
-Quick reference Close Cheat sheet Loading and stream syntax from this topic, with generic examples Command or syntaxWhat it doesExample `rs.next()`Moves the `ResultSet` to its following row`while (rs.next()) { … }` `rs.getString("col")`, `getInt`Reads a column of the current row by name`rs.getInt("qty")` `list.stream()`Starts a new stream over a list`items.stream()` `filter(test)`Keeps elements the test accepts`filter(x -> x.qty() > 0)` `sorted(comparator)`Orders elements; negative means `a` first`sorted((a, b) -> a.qty() - b.qty())` `map(function)`Turns each element into another value`map(x -> x.name())` `toList()`Terminal: runs the pipeline, returns a list`names = s.toList();` `IllegalStateException`Thrown when a stream is used after its terminal step`stream has already been operated upon or closed` The practice compiler on this page reads small programs with collections, records, lambdas and streams. It has no database; real JDBC code needs a driver and a connection.
+Quick reference Close Cheat sheet Loading and stream syntax from this topic, with generic examples Command or syntaxWhat it doesExample `rs.next()`Moves the `ResultSet` to its following row`while (rs.next()) { … }` `rs.getString("col")`, `getInt`Reads a column of the current row by name`rs.getInt("qty")` `list.stream()`Starts a new stream over a list`items.stream()` `filter(test)`Keeps elements the test accepts`filter(x -> x.status().equals("open"))` `sorted(comparator)`Orders elements; negative means `a` first`sorted((a, b) -> a.qty() - b.qty())` `map(function)`Turns each element into another value`map(x -> x.name())` `toList()`Terminal: runs the pipeline, returns a list`names = s.toList();` `IllegalStateException`Thrown when a stream object is used a second time: each `map`, `filter` or terminal call gives a new stream or a result, and the old one cannot be used again`stream has already been operated upon or closed` The practice compiler on this page reads small programs with collections, records, lambdas and streams. It has no database; real JDBC code needs a driver and a connection.
 
 ## Sources
 
-Checked against these live sources on 2026-12-02, for Java SE 25 and PostgreSQL 18, and every program output on this page against a real JDK 25.0.5 run on the same day.
+Checked against these live sources on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.
 
 - ResultSet (next, getString, getInt), Java SE 25 API
 - Stream (filter, sorted, map, toList, count), Java SE 25 API
@@ -110,7 +110,7 @@ Practice editor. Starter, Triage.java: a nested record Ticket(String id, String 
 
 ### mcq
 
-Question: three requests reach the ticket service; which one should the Java stream handle, not the SQL query? Options: a nightly export that needs only the priority-1 tickets, with nothing else reading the rows; the queue page, which already loaded every ticket for its table, adding a badge that counts the urgent ones; a team chart that needs only the average priority of each team. Answer: the queue page badge. Its rows are already loaded for the table, so counting them in a stream avoids a second query. The export needs only some rows, so WHERE belongs in its query; the chart needs only one number per team, so GROUP BY with AVG belongs in its query.
+Question: three requests reach the ticket service; which one should the Java stream handle, not the SQL query? Options: a nightly export that needs only the priority-1 tickets, with nothing else reading the rows; the queue page, which loaded every ticket for its table, with a badge that counts the urgent ones; a team chart that needs only the average priority of each team. Answer: the queue page badge. Its rows are already loaded for the table, so counting them in a stream avoids a second query. The export needs only some rows, so WHERE belongs in its query; the chart needs only one number per team, so GROUP BY with AVG belongs in its query.
 
 ### terminal
 

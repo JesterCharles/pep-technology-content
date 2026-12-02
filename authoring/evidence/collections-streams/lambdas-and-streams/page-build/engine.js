@@ -79,15 +79,17 @@ function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canCont
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
-function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return '<code>'+esc(nm)+'</code>';}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
+function optHtml(inp){var l=optLabel(inp),nm=l.getAttribute('data-name');if(nm){return esc(nm);}var sp=l.querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* M2-CC5: option text that already ends in a period gets no second one before '. ' or ':'. */
+function noDot(h){return String(h).replace(/\.(\s*(<\/[a-z]+>\s*)*)$/,'$1');}
 function explain(name,P,ch,verdict){
   var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
   ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});
-  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p class="verdict">'+verdict+'</p><p><strong>Correct answer:</strong> '+noDot(optHtml(right))+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+noDot(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -144,14 +146,14 @@ function tbStop(n,why){var t=TB[n];if(!t||!t.running){return '';}clearInterval(t
 function tbStart(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}var mins=+box.getAttribute('data-minutes');
   if(TB[n]&&TB[n].running){clearInterval(TB[n].iv);}var t=TB[n]={left:mins*60,running:true,iv:0},clock=$('tb-clock-'+n),b=$('tb-start-'+n);
   clock.textContent=tbFmt(t.left);b.disabled=true;b.textContent='Time box running';
-  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>The time box is over. Keep going: the task still counts when you finish.</p>',n);}},1000);}
+  t.iv=setInterval(function(){t.left--;clock.textContent=tbFmt(Math.max(0,t.left));if(t.left<=0){clearInterval(t.iv);t.running=false;b.disabled=false;b.textContent='Start again';clock.textContent='Time is up';say('<p>Time is up. Keep going and finish the task; the time box was practice only.</p>',n);}},1000);}
 function tbReset(n){var box=d.querySelector('[data-pep-timebox="'+n+'"]');if(!box){return;}if(TB[n]){clearInterval(TB[n].iv);delete TB[n];}var b=$('tb-start-'+n);b.disabled=false;b.textContent='Start a '+box.getAttribute('data-minutes')+'-minute time box';$('tb-clock-'+n).textContent=tbFmt(+box.getAttribute('data-minutes')*60);}
 function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=!!CH[k].ok;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activity '+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
+  if(n===N&&todo.length){return '<p>This task is done. Activit'+(todo.length>1?'ies ':'y ')+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
   return '<p><strong>All done.</strong></p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
@@ -207,7 +209,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
   if(errs.length||lims.length){E.g={};}
   if(errs.length){errs.forEach(function(p){L.push(['e',cfg.file+':'+p.line+': error: '+p.message]);});L.push(['e',errs.length+' error'+(errs.length>1?'s':'')]);transcript(E,L);tab(E,'prob');
     st.textContent=errs.length+' error'+(errs.length>1?'s':'')+': it did not compile, so nothing ran';
-    finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
+    var tip=cfg.errorTip?cfg.errorTip(errs[0],src):'';finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. '+(tip?tip+' ':'')+'Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
   if(lims.length&&cfg.boxedEqFails&&/^(==|!=) on two wrapper objects/.test(lims[0].message)){E.g={};problems(E,[]);L.push(['c','java '+cfg.cls]);r.output.forEach(function(x){L.push(['o',x]);});transcript(E,L);tab(E,'out');st.textContent='Compiled and ran';
     finish(E,cfg.boxedEqFails,true);return;}
   if(lims.length){L.push(['w','Not run: the practice compiler cannot read line '+lims[0].line+'.']);transcript(E,L);tab(E,'prob');st.textContent='Not run: outside what this practice compiler reads';
@@ -216,7 +218,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
     finish(E,'It compiled, but there is no '+C('main')+' method to start from.',false);return;}
   L.push(['c','java '+cfg.cls]);
   r.output.forEach(function(x){L.push(['o',x]);});
-  if(r.threw){L.push(['e','Exception in thread "main" '+(PKG[r.threw.cls]?PKG[r.threw.cls]+'.':'')+r.threw.cls+(r.threw.jmsg&&r.threw.exact?': '+r.threw.jmsg:'')]);
+  if(r.threw){L.push(['e','Exception in thread "main" '+(PKG[r.threw.cls]?PKG[r.threw.cls]+'.':'')+r.threw.cls+(r.threw.message&&r.threw.exact?': '+r.threw.message:'')]);
     L.push(['w','Thrown at line '+r.threw.line+' of '+cfg.file+'. Java also prints a stack trace here.']);}
   if(r.stopped){L.push(['w',r.stopped]);}
   transcript(E,L);tab(E,'out');

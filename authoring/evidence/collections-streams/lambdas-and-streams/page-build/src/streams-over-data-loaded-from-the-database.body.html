@@ -7,8 +7,8 @@
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
       <div id="pep-objectives-body"><ul>
         <li>Load rows from a JDBC <code>ResultSet</code> into a list of records, then process that list with a stream pipeline of <code>filter</code>, <code>map</code>, <code>sorted</code> and a collecting step</li>
-        <li>Tell lazy intermediate operations from terminal operations, and predict the error when a stream is used again after its terminal operation</li>
-        <li>Decide whether a filter or aggregation belongs in the SQL query (<code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>) or in the stream</li>
+        <li>Distinguish lazy intermediate operations from terminal operations, and predict the error when a stream is reused after its terminal operation</li>
+        <li>Decide whether a given filter or aggregation belongs in the SQL query (<code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>) or in the stream, using the rule: reduce rows in SQL when the program needs only the reduced result; process in the stream when the rows are already loaded for another use or the logic exists only in Java</li>
       </ul></div>
     </details>
     <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
@@ -53,7 +53,7 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Turn loaded tickets into a work queue</h2>
       <div data-pep-teaching>
-        <p>Copying rows into records keeps the JDBC code in one loop; the rest works with plain objects.</p>
+        <p>Copying rows into records keeps JDBC in one loop; the rest works with plain objects.</p>
         <p class="ex-cap">Loading <code>SELECT id, team, priority FROM tickets</code>, where <code>rs</code> is the <code>ResultSet</code> it returned:</p>
         <pre class="ex"><code>record Ticket(String id, String team,
               int priority) {}
@@ -65,7 +65,7 @@ while (rs.next()) {
         rs.getString("team"),
         rs.getInt("priority")));
 }</code></pre>
-        <p>The loop runs once per row; <code>getString</code> and <code>getInt</code> read a column by name. The editor has no database, so its starter builds the list with <code>List.of</code>.</p>
+        <p>This is the <code>while (rs.next())</code> loop from SQL and JDBC Foundations; <code>getString</code> and <code>getInt</code> read a column by name. The editor has no database; its starter uses <code>List.of</code>.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Stream steps used on the loaded list, with their kind</caption>
           <thead><tr><th scope="col">Step</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
@@ -76,8 +76,8 @@ while (rs.next()) {
             <tr><th scope="row"><code>toList()</code></th><td>Terminal</td><td>Runs the pipeline and returns a list</td></tr>
           </tbody>
         </table></div>
-        <p>Intermediate steps only describe the work. Nothing is read until a terminal step runs the pipeline.</p>
-        <p class="ex-cap">A pipeline over the same rows:</p>
+        <p>Intermediate steps are lazy: they only describe the work. Nothing is read until a terminal step runs the pipeline.</p>
+        <p class="ex-cap">Over the same rows:</p>
         <pre class="ex"><code>List&lt;String&gt; teams = rows.stream()
     .filter(t -&gt; t.priority() &gt; 1)
     .sorted((a, b) -&gt;
@@ -91,7 +91,7 @@ while (rs.next()) {
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">The billing team works its tickets most urgent first. Replace the three placeholder lambdas in <code>Triage.java</code> so <code>queue</code> lists them.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="billing"><span><code>queue</code> keeps only the <code>billing</code> tickets</span><span class="st"></span></li><li data-goal="order"><span>They are in <code>priority</code> order, <code>1</code> first</span><span class="st"></span></li><li data-goal="ids"><span>Each one is turned into its <code>id</code></span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The steps table and the <code>teams</code> example on the left.</span> <span data-pep-hint-step>Keep each step and change only its lambda. A <code>String</code> compares with <code>equals</code>. The comparator gets two tickets and should come out negative when the first one's priority is smaller.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The steps table and the <code>teams</code> example in the reading.</span> <span data-pep-hint-step>Keep each step and change only its lambda. A <code>String</code> compares with <code>equals</code>. The comparator gets two tickets and should come out negative when the first one's priority is smaller.</span></div></details>
       </div>
       {{CODER:2}}
       <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
@@ -118,16 +118,23 @@ while (rs.next()) {
           </tbody>
         </table></div>
       </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Filter in the SQL query, or in the stream?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The rows are already loaded for another use, or the rule exists only in Java.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The program needs only the reduced result: put <code>WHERE</code>, <code>GROUP BY</code> or <code>HAVING</code> in the query, so fewer rows travel.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Repository code loads rows into records, and service code streams over them to build screens and reports; reviewers ask why a stream filters rows the query could have skipped.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "What is the difference between intermediate and terminal operations?" or "Can you use a stream twice?"</p>
+      </section>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-3" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">Three requests reach the ticket service. Which one should the Java stream handle, not the SQL query?</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the request that belongs in the stream</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The rule above the table on the left.</span> <span data-pep-hint-step>For each request, ask whether the rows are loaded anyway for something else. If not, ask whether one of the clauses in the table could return just what it needs.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The rule above the table in the reading.</span> <span data-pep-hint-step>For each request, ask whether the rows are loaded anyway for something else. If not, ask whether one of the clauses in the table could return just what it needs.</span></div></details>
       </div>
       <div class="control q" data-restore="3">
-        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: three requests reach the ticket service; which one should the Java stream handle, not the SQL query? Options: a nightly export that needs only the priority-1 tickets, with nothing else reading the rows; the queue page, which already loaded every ticket for its table, adding a badge that counts the urgent ones; a team chart that needs only the average priority of each team. Answer: the queue page badge. Its rows are already loaded for the table, so counting them in a stream avoids a second query. The export needs only some rows, so WHERE belongs in its query; the chart needs only one number per team, so GROUP BY with AVG belongs in its query.">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: three requests reach the ticket service; which one should the Java stream handle, not the SQL query? Options: a nightly export that needs only the priority-1 tickets, with nothing else reading the rows; the queue page, which loaded every ticket for its table, with a badge that counts the urgent ones; a team chart that needs only the average priority of each team. Answer: the queue page badge. Its rows are already loaded for the table, so counting them in a stream avoids a second query. The export needs only some rows, so WHERE belongs in its query; the chart needs only one number per team, so GROUP BY with AVG belongs in its query.">
           <legend class="vh">Which request belongs in the stream?</legend>
           {{CHOICE_OPTIONS:3}}
         </fieldset>
@@ -146,20 +153,13 @@ while (rs.next()) {
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Use each stream once</h2>
       <div data-pep-teaching>
         <p>Reusing a stream is an easy slip when one screen needs two results, and the compiler does not catch it: it fails only when the code runs.</p>
-        <p>A stream runs one terminal operation, such as <code>toList()</code> or <code>count()</code>. After that, any further call on the same stream object, intermediate or terminal, may throw an exception. The JDK does:</p>
+        <p>A stream object takes one operation. Each <code>map</code>, <code>filter</code> or terminal call, such as <code>toList()</code> or <code>count()</code>, gives a new stream or a result, and the old stream cannot be used again. A second call on it may throw an exception, and the JDK does:</p>
         <pre class="ex"><code>Exception in thread "main"
 java.lang.IllegalStateException:
 stream has already been operated
 upon or closed</code></pre>
         <p>The list the stream came from is not used up; only the stream is.</p>
       </div>
-      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
-        <p data-pep-fit-decision><strong>Decision:</strong> Filter in the SQL query, or in the stream?</p>
-        <p data-pep-fit-good><strong>Use it when:</strong> The rows are already loaded for another use, or the rule exists only in Java.</p>
-        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The program needs only the reduced result: put <code>WHERE</code>, <code>GROUP BY</code> or <code>HAVING</code> in the query, so fewer rows travel.</p>
-        <p data-pep-fit-work><strong>At work:</strong> Repository code loads rows into records, and service code streams over them to build screens and reports; reviewers ask why a stream filters rows the query could have skipped.</p>
-        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "What is the difference between intermediate and terminal operations?" or "Can you use a stream twice?"</p>
-      </section>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
       <h3 id="recap-h" tabindex="-1">What you can now do</h3>
@@ -211,18 +211,18 @@ upon or closed</code></pre>
         <tr><th scope="row"><code>rs.next()</code></th><td>Moves the <code>ResultSet</code> to its following row</td><td><code>while (rs.next()) { … }</code></td></tr>
         <tr><th scope="row"><code>rs.getString("<var>col</var>")</code>, <code>getInt</code></th><td>Reads a column of the current row by name</td><td><code>rs.getInt("qty")</code></td></tr>
         <tr><th scope="row"><code><var>list</var>.stream()</code></th><td>Starts a new stream over a list</td><td><code>items.stream()</code></td></tr>
-        <tr><th scope="row"><code>filter(<var>test</var>)</code></th><td>Keeps elements the test accepts</td><td><code>filter(x -&gt; x.qty() &gt; 0)</code></td></tr>
+        <tr><th scope="row"><code>filter(<var>test</var>)</code></th><td>Keeps elements the test accepts</td><td><code>filter(x -&gt; x.status().equals("open"))</code></td></tr>
         <tr><th scope="row"><code>sorted(<var>comparator</var>)</code></th><td>Orders elements; negative means <code>a</code> first</td><td><code>sorted((a, b) -&gt; a.qty() - b.qty())</code></td></tr>
         <tr><th scope="row"><code>map(<var>function</var>)</code></th><td>Turns each element into another value</td><td><code>map(x -&gt; x.name())</code></td></tr>
         <tr><th scope="row"><code>toList()</code></th><td>Terminal: runs the pipeline, returns a list</td><td><code>names = s.toList();</code></td></tr>
-        <tr><th scope="row"><code>IllegalStateException</code></th><td>Thrown when a stream is used after its terminal step</td><td><code>stream has already been operated upon or closed</code></td></tr>
+        <tr><th scope="row"><code>IllegalStateException</code></th><td>Thrown when a stream object is used a second time: each <code>map</code>, <code>filter</code> or terminal call gives a new stream or a result, and the old one cannot be used again</td><td><code>stream has already been operated upon or closed</code></td></tr>
       </tbody>
     </table></div>
     <p class="pep-quickref__note">The practice compiler on this page reads small programs with collections, records, lambdas and streams. It has no database; real JDBC code needs a driver and a connection.</p>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against these live sources on 2026-12-02, for Java SE 25 and PostgreSQL 18, and every program output on this page against a real JDK 25.0.5 run on the same day.</p><ul>{{SOURCES}}</ul>
+    <p>Checked against these live sources on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.</p><ul>{{SOURCES}}</ul>
   </section>
 </dialog>
 </main>

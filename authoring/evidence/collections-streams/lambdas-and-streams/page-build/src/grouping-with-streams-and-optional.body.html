@@ -6,9 +6,9 @@
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
       <div id="pep-objectives-body"><ul>
-        <li>Group and count with <code>groupingBy</code>, <code>counting</code> and <code>mapping</code>, and predict the map's shape</li>
-        <li>Read an <code>Optional</code> with <code>orElse</code>, <code>orElseThrow</code>, <code>map</code> or <code>ifPresent</code>, not an unchecked <code>get</code></li>
-        <li>Use <code>groupingBy</code>, or <code>toMap</code> with a merge function, when keys can repeat</li>
+        <li>Group and count stream elements with <code>Collectors.groupingBy</code>, <code>counting</code> and <code>mapping</code>, and predict the shape of the resulting map</li>
+        <li>Handle the <code>Optional</code> returned by <code>findFirst</code>, <code>max</code> or <code>min</code> with <code>orElse</code>, <code>orElseThrow</code>, <code>map</code> or <code>ifPresent</code> instead of calling <code>get</code> unchecked</li>
+        <li>Choose <code>Collectors.groupingBy</code>, or <code>Collectors.toMap</code> with a merge function, when stream keys can repeat, instead of a <code>toMap</code> call that throws <code>IllegalStateException</code> on a duplicate key</li>
       </ul></div>
     </details>
     <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
@@ -26,7 +26,7 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why reports group data</h2>
       <div class="pep-context" data-pep-context>
-        <p>Most reports ask how many, or which ones, per something: tickets per team, orders per customer. <code>groupingBy</code> answers that in one call, turning a stream into a map of groups. Some answers may not exist, like the longest wait of a team with no tickets, so streams return those as an <code>Optional</code>. Here you group tickets, handle a missing result, and total values whose keys repeat.</p>
+        <p>Reports ask how many, or which ones, per key, such as tickets per team. <code>groupingBy</code> builds that map in one call. Some answers may not exist, like the longest wait of a team with no tickets, so streams return an <code>Optional</code>. Here you group, handle missing results and total repeated keys.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -48,17 +48,18 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Count tickets by team</h2>
       <div data-pep-teaching>
-        <p>A count or list per key is the core of most reports.</p>
+        <p>Most reports need a count or list per key.</p>
         <p><code>groupingBy(f)</code> keys each element by <code>f</code>; a <em>downstream collector</em> shapes each group:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What each group becomes</caption>
           <thead><tr><th scope="col">Call</th><th scope="col">Each group becomes</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>groupingBy(f)</code></th><td>A list of its elements</td></tr>
-            <tr><th scope="row"><code>groupingBy(f, counting())</code></th><td>Its size</td></tr>
+            <tr><th scope="row"><code>groupingBy(f, counting())</code></th><td>Its size, as a <code>Long</code></td></tr>
             <tr><th scope="row"><code>groupingBy(f, mapping(g, toList()))</code></th><td>A list of <code>g</code> of each element</td></tr>
           </tbody>
         </table></div>
+        <p>These are <code>Collectors</code> methods: write <code>Collectors.groupingBy(…)</code>, or add <code>import static java.util.stream.Collectors.*;</code>.</p>
         <pre class="ex"><code>var idsByCity = orders.stream()
     .collect(Collectors.groupingBy(
         Order::city,
@@ -70,9 +71,9 @@
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-2-lead">Build two per-team views of the support queue in <code>Teams.java</code>.</p>
+        <p class="pep-task-lead" id="task-2-lead">Build two per-team maps in <code>Teams.java</code>.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="count"><span><code>countByTeam</code> maps each team to its ticket count</span><span class="st"></span></li><li data-goal="ids"><span><code>idsByTeam</code> maps each team to its ticket ids</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The table on the left, and the <code>idsByCity</code> example under it.</span> <span data-pep-hint-step>Both maps group by the same key, the team, so the first argument is the same in both. Only the downstream collector differs: one counts, one turns each ticket into its id first.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The table in the reading, and the <code>idsByCity</code> example under it.</span> <span data-pep-hint-step>Both maps group by the same key, the team, so the first argument is the same in both. Only the downstream collector differs: one counts, one turns each ticket into its id first.</span></div></details>
       </div>
       {{CODER:2}}
       <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
@@ -87,7 +88,7 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Handle a missing result</h2>
       <div data-pep-teaching>
-        <p>Code that assumes a result exists works until the first empty filter.</p>
+        <p>Code assuming a result exists breaks on the first empty filter.</p>
         <p><code>max</code>, <code>min</code> and <code>findFirst</code> return an <code>Optional</code>: one value, or empty.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Ways to read an Optional</caption>
@@ -95,8 +96,8 @@
           <tbody>
             <tr><th scope="row"><code>opt.get()</code></th><td>The value; if empty, throws <code>NoSuchElementException</code></td></tr>
             <tr><th scope="row"><code>opt.orElse(x)</code></th><td>The value, or <code>x</code> when empty</td></tr>
-            <tr><th scope="row"><code>opt.orElseThrow()</code></th><td>Same as <code>get()</code>; the name warns it can throw</td></tr>
-            <tr><th scope="row"><code>opt.map(f)</code></th><td>An <code>Optional</code> of <code>f(value)</code></td></tr>
+            <tr><th scope="row"><code>opt.orElseThrow()</code></th><td>Same as <code>get()</code>, but the name says it can throw: use it when an empty result would be a bug</td></tr>
+            <tr><th scope="row"><code>opt.map(f)</code></th><td>An <code>Optional</code> of <code>f(value)</code>; empty stays empty</td></tr>
             <tr><th scope="row"><code>opt.ifPresent(a)</code></th><td>Runs <code>a</code> if there is a value</td></tr>
           </tbody>
         </table></div>
@@ -108,7 +109,7 @@
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead"><code>Waits.java</code> crashes on <code>db</code>, which has no tickets. Make it report every team.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="empty"><span>Each team prints its longest wait, and <code>db</code> prints <code>0</code></span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The print line, where <code>longest</code> is read.</span> <span data-pep-hint-step>For <code>db</code>, <code>longest</code> is empty. Find the row in the table that gives the value when there is one and a value you choose when there is not.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The print line, where <code>longest</code> is read.</span> <span data-pep-hint-step>For <code>db</code>, <code>longest</code> is empty. Which of the table's calls never throws, and still gives the print line a number?</span></div></details>
       </div>
       {{CODER:3}}
       <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
@@ -123,8 +124,8 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Total hours when teams repeat</h2>
       <div data-pep-teaching>
-        <p>Real data repeats keys, so a stream-built map needs a rule for them.</p>
-        <p><code>toMap(keyFn, valueFn)</code> expects each key once, as the starter shows. A third argument, a <em>merge function</em>, gets the stored and the new value and returns the one to keep.</p>
+        <p>Keys repeat, so a stream-built map needs a rule.</p>
+        <p><code>toMap(keyFn, valueFn)</code> expects each key once. A third argument, a <em>merge function</em>, gets the stored and the new value and returns the value to store for that key.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Merge functions and what they keep</caption>
           <thead><tr><th scope="col">Merge function</th><th scope="col">Keeps</th></tr></thead>
@@ -137,6 +138,7 @@
         <pre class="ex"><code>var biggest = orders.stream().collect(
     Collectors.toMap(Order::city,
         Order::items, Math::max));</code></pre>
+        <p><code>toMap</code> promises no order either; print <code>new TreeMap&lt;&gt;(map)</code> for a sorted view.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Keys can repeat: <code>toMap</code> with a merge function, or <code>groupingBy</code>?</p>
@@ -152,7 +154,7 @@
       <ul>
         <li>Group with <code>groupingBy</code>, shaped by <code>counting()</code> or <code>mapping</code>.</li>
         <li>Read an <code>Optional</code> without an unchecked <code>get()</code>.</li>
-        <li>Give <code>toMap</code> a merge function when keys can repeat.</li>
+        <li>Give <code>toMap</code> a merge function when keys repeat.</li>
       </ul>
     </section></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
@@ -161,7 +163,7 @@
         <p class="pep-task-lead" id="task-4-lead"><code>Hours.java</code> should total each team's hours but fails on <code>web</code>. Fix it to print exactly:</p>
         <pre class="ex pep-expected-out" aria-label="Expected output"><code>{api=13, db=3, web=7}</code></pre>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="merge"><span><code>hoursByTeam</code> totals the hours per team</span><span class="st"></span></li><li data-goal="sorted"><span>The totals print sorted by team</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The merge function table on the left, and the print line from <code>Teams.java</code>.</span> <span data-pep-hint-step>None of the table's rules keeps a total. A merge function gets the hours stored so far and the new ticket's hours: what should it return so nothing is lost?</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The merge function table in the reading, and the line under its example about order.</span> <span data-pep-hint-step>None of the table's rules keeps a total. A merge function gets the hours stored so far and the new ticket's hours: what should it return so nothing is lost?</span></div></details>
       </div>
       {{CODER:4}}
       <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
@@ -205,7 +207,7 @@
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against these live sources on 2026-11-04, for Java SE 25, and every program output and exception on this page against a real JDK 25.0.5 run on 2026-12-02.</p><ul>{{SOURCES}}</ul>
+    <p>Checked against these live sources for Java SE 25 on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.</p><ul>{{SOURCES}}</ul>
   </section>
 </dialog>
 </main>

@@ -20,6 +20,7 @@ choice:{
   nudge:{export:'Does anything else need the rows the export would load, or could the query return only the ones it keeps?',chart:'Does the chart need any single ticket, or only one number per team?'}}},
 code:{
  2:{file:'Triage.java',cls:'Triage',goals:['billing','order','ids'],
+  limitTip:'Rewrite it the way the examples in the reading and the Quick reference do.',
   check:function(R,g){
    var q=R.check({label:'queue',expr:'queue',expect:'List.of("T8", "T4", "T7")',needs:['queue']});
    var ids=R.check({label:'queue',expr:'!queue.isEmpty() && List.of("T4", "T5", "T7", "T8", "T9").containsAll(queue)',expect:'true',needs:['queue']}).ok;
@@ -38,7 +39,7 @@ code:{
   check:function(R,g){var L=R.out,i=L.indexOf('[T5, T8]'),k=L.lastIndexOf('2');
    g.ids=i>=0?1:0;
    g.count=!R.threw&&k>=0&&(i<0||k>i)?1:0;
-   if(R.threw&&R.threw.cls==='IllegalStateException'){return 'It stopped with '+C('IllegalStateException')+' at line '+R.threw.line+': the stream there had already run its terminal operation on an earlier line, and a stream runs only once.';}
+   if(R.threw&&R.threw.cls==='IllegalStateException'){var ln=R.src.split('\n')[R.threw.line-1]||'';return 'It stopped with '+C('IllegalStateException')+' at line '+R.threw.line+': '+(/\burgent\b/.test(ln)?C('urgent'):'the stream used there')+' was already used by an earlier call ('+C('map')+', '+C('filter')+' or a terminal step), and a stream object takes only one operation.';}
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(!g.ids){
     if(L.some(function(s){return s.indexOf('Ticket[')>=0;})){return 'It prints whole '+C('Ticket')+' records. Turn each urgent ticket into its '+C('id')+' before collecting the list.';}
