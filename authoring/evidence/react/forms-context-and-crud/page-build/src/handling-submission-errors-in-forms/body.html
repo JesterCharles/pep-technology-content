@@ -1,0 +1,228 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its questions, practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="@@MINUTES@@">
+<header class="pep-topicbar">
+  <h1>Handling submission errors in forms</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about @@MINUTES@@ min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">@@ICON_OBJ@@Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Show field-level validation errors returned by the API next to the fields they belong to</li>
+        <li>Show a form-level message for network and server errors while keeping what the user typed</li>
+        <li>Check required fields on the client before sending, while still handling the server's validation as the authority</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>@@ICON_QR@@Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a failed submit leaves behind</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Show each failure in the right place</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Sort a submit's outcomes in code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Reply to a teammate about server checks</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Handle a whole submit</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess what a failed submit leaves behind</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A submit can fail three ways: the server rejects a field, the server breaks, or the network is gone. What the form does next decides whether people fix the problem or give up. A handler that clears the fields before the result is known leaves them nothing to fix. Guess what one failed submit leaves on screen, then place each failure, sort the outcomes in code, and handle them all in one handler.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a submit handler prevents the default, clears the email and message state, then awaits a fetch POST. The server is down, so the request fails. What does the person see? Options: their text with an error message; a browser error dialog; empty fields with no explanation, their text gone; React restores the fields automatically. Decide, then compare with Activity 2.">
+          <legend class="pep-task-lead" id="guess-q">What does the person see after the failure?</legend>
+          <pre class="pep-code" aria-label="Code for the question"><code>async function handleSubmit(event) {
+  event.preventDefault();
+  setEmail('');
+  setMessage('');
+  await fetch('/api/contact', {
+    method: 'POST',
+    body: payload,
+  });
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="kept"><span class="ot">Their text, with an error message</span></label><label class="opt"><input type="radio" name="predict" value="dialog"><span class="ot">A browser error dialog</span></label><label class="opt"><input type="radio" name="predict" value="gone"><span class="ot">Empty fields with no explanation; their text is gone</span></label><label class="opt"><input type="radio" name="predict" value="restore"><span class="ot">React restores the fields automatically after the failure</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Show each failure in the right place</h2>
+      <div data-pep-teaching>
+        <p>Different failures belong in different places:</p>
+        <ul>
+          <li><strong>Field errors</strong>: a 400 with per-field messages. Show each one <em>next to its field</em>.</li>
+          <li><strong>Form-level message</strong>: a 5xx status (a server error) or a network failure. It is not about any one field, so show one message for the form.</li>
+        </ul>
+        <p>Either way, <strong>keep what the user typed</strong>. Only clear the form after success. In this page's example API, a 400 body looks like <code>{"errors": {"email": "..."}}</code>. Your API contract decides the real shape.</p>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A clerk returns a form with a pencil mark beside the one box that is wrong, not a blank copy to start over. When the office system is down, a sign says so and your form stays yours.</p><p data-pep-anecdote-map>Point at the field when it is the field, and say so plainly when it is not.</p></div></details>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this error belong next to a field, or in one message for the whole form?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The server names the field that is wrong, as a 400 with per-field messages does, so people can see exactly which box to fix.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The failure is not about any one field, such as a server error or a lost connection; show one form-level message above the form instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Bug reports such as "I lost everything I typed" or "it just says error" often reach junior developers, and the fix is usually in the submit handler's failure branches.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked how you would show a server's validation errors next to the right fields, or what a form should do when the network fails.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Decide where a failed submit should show its message, so people can fix it without retyping.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="place"><span>The message and the typed text both go where the person can act on them</span><span class="st"></span></li></ul></section>
+        
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a2-mcq" aria-describedby="a2-q" data-static-alt="Question: a sign-up form holds an email and a name, and the server answers with a 500 status. What should the form do? Options: show one form-level message and keep both fields as typed; show an error next to the email field and keep both fields; show one form-level message and clear the form; show nothing, because a 500 probably means the data was saved. Work it out from the reading.">
+          <legend id="a2-q">A sign-up form holds an email and a name, and the server answers 500. What should the form do?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a2-pick" value="field"><span class="ot">Show an error next to the email field, and keep both fields as typed</span></label><label class="opt"><input type="radio" name="a2-pick" value="form"><span class="ot">Show one form-level message, and keep both fields as typed</span></label><label class="opt"><input type="radio" name="a2-pick" value="clear"><span class="ot">Show one form-level message, and clear the form so they can start again</span></label><label class="opt"><input type="radio" name="a2-pick" value="silent"><span class="ot">Show nothing: a 500 probably means the data was saved</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a2-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above has what you need.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Sort a submit's outcomes in code</h2>
+      <div data-pep-teaching>
+        <p>Check required fields in the browser first, for a quick answer without waiting for the server, as the <code>required</code> attribute did in the html-css-js course's <em>Forms and HTML5 validation</em> page. That is only a convenience: the <strong>server remains the authority</strong>, because browser checks can be bypassed, and only the server knows things such as whether an email is already taken.</p>
+        <pre class="pep-code"><code>if (!values.name) return { fieldErrors: { name: '...' } };</code></pre>
+        <p>Then send the request and sort what comes back. This example, for a different API, returns one result for each outcome:</p>
+        <pre class="pep-code"><code>try {
+  const res = await fetch('/api/orders', options);
+  if (res.ok) return { ok: true };
+  if (res.status === 409) return { conflict: true };
+  return { problem: 'Something went wrong. Try again.' };
+} catch {
+  return { problem: 'No connection. Try again.' };
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="jsx-editor" data-pep-answer-targets="submit">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A ticket asks the sign-up form to say what went wrong instead of failing silently. Finish <code>submit(fetch, values)</code> in the <code>submit.js</code> editor, which runs against a practice <code>fetch</code>: an empty <code>values.email</code> returns <code>fieldErrors</code> without sending anything, success returns <code>{ ok: true }</code>, a 400 returns <code>{ fieldErrors }</code> from the body's <code>errors</code>, and anything else returns <code>{ formError }</code> with a message.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="empty"><span>An empty email sends no request and returns a field error</span><span class="st"></span></li><li data-goal="reply"><span>A 400 returns the server's field errors, and success returns <code>{ ok: true }</code></span><span class="st"></span></li><li data-goal="form"><span>A 500 and a network failure return a non-empty <code>formError</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: The first TODO, at the start of <code>submit</code>.</p><p data-pep-hint-step>Handle the empty email before any request, returning in the same shape as the teaching example.</p></div></details><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: The second and third TODOs, around the <code>fetch</code>.</p><p data-pep-hint-step>Wrap it in try and catch for the network failure. After the response arrives, test ok first, then the 400 status, and treat the rest as form-level.</p></div></details>
+      </div>
+      @@EDITOR:3@@
+      <div class="pep-feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to write.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Reply to a teammate about server checks</h2>
+      <div data-pep-teaching>
+        <p>Treat client checks as a courtesy and server checks as the rule. The client catches obvious slips quickly. The server catches everything, including requests that never came through your form. Always handle server validation, even if the client check has passed.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate's pull request adds complete client-side checks and removes the handling for 400 responses. Decide how to reply.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="reply"><span>The best reply is picked</span><span class="st"></span></li></ul></section>
+        
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a4-mcq" aria-describedby="a4-q" data-static-alt="Question: a pull request adds complete client-side checks and removes the handling for 400 responses. What should you say? Options: agree, because complete client checks mean the server cannot reject; remove the client checks instead, since they duplicate the server; show a generic error for all failures; keep the 400 handling, because only the server can check things like a taken email. Choose using the reading.">
+          <legend id="a4-q">What should you say?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a4-pick" value="agree"><span class="ot">Agree: complete client checks mean the server cannot reject</span></label><label class="opt"><input type="radio" name="a4-pick" value="remove"><span class="ot">Remove the client checks instead, since they duplicate the server</span></label><label class="opt"><input type="radio" name="a4-pick" value="generic"><span class="ot">Show a generic error for all failures</span></label><label class="opt"><input type="radio" name="a4-pick" value="keep"><span class="ot">Keep the 400 handling: only the server can check a taken email</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a4-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above has what you need.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Handle a whole submit</h2>
+      <div data-pep-teaching>
+        <p>A real handler joins the pieces: a quick client check, one request, and a next state for every outcome, with what the user typed kept until a submit succeeds.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Show field errors returned by the API next to their fields, and show a form-level message for server and network failures.</li>
+        <li>Keep what the user typed, clearing the form only after success.</li>
+        <li>Check required fields on the client for a fast answer, but treat the server as the authority and always handle its validation response.</li>
+      </ul>
+      <p>The Quick reference keeps these forms handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" id="a5-workspace" data-pep-workspace="code" data-pep-answer-sensitive="jsx-editor" data-pep-answer-targets="handleSubmit">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Finish <code>handleSubmit(fetch, state)</code>. It takes the practice <code>fetch</code> and the form state, <code>{ email, name, fieldErrors, formError }</code>, and returns the next state without changing the one it was given.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="kept"><span>Failures keep the typed text: an empty email and a 400 return <code>fieldErrors</code>, while a 500 and a network failure return a <code>formError</code></span><span class="st"></span></li><li data-goal="clear"><span>Success clears the fields and both kinds of message</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: The three TODOs, from the top.</p><p data-pep-hint-step>Start from a copy of the state with the old messages cleared, then change only what each outcome needs.</p></div></details><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: The last TODO.</p><p data-pep-hint-step>Only a successful submit empties the fields; every failure returns the typed text unchanged.</p></div></details>
+      </div>
+      @@EDITOR:5@@
+      <div class="pep-feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      @@DONE_PANEL@@
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to write.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Submit-handling syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>res.ok</code></th><td>True for statuses 200 to 299</td><td><code>if (res.ok) return { done: true };</code></td></tr>
+        <tr><th scope="row"><code>res.status</code></th><td>The numeric status of the reply</td><td><code>if (res.status === 409) { … }</code></td></tr>
+        <tr><th scope="row"><code>await res.json()</code></th><td>Reads the reply body as parsed JSON</td><td><code>const data = await res.json();</code></td></tr>
+        <tr><th scope="row"><code>try { … } catch { … }</code></th><td>Catches a fetch that rejects, such as a lost connection</td><td><code>try { await send(); } catch { setNote('Offline'); }</code></td></tr>
+        <tr><th scope="row"><code>{ ...</code><var>state</var><code>, </code><var>key</var><code>: </code><var>value</var><code> }</code></th><td>Copies an object with one field changed</td><td><code>{ ...form, note: '' }</code></td></tr>
+        <tr><th scope="row"><code>required</code> attribute</th><td>A quick browser check; the server still decides</td><td><code>&lt;input name="city" required /&gt;</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Official sources checked on 30 November 2026.</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Response/ok" rel="noopener">developer.mozilla.org/en-US/docs/Web/API/Response/ok</a>: Value</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">www.rfc-editor.org/rfc/rfc9110.html</a>: 15.5.1 400 Bad Request; 15.6 Server Error 5xx</li><li><a href="https://www.w3.org/WAI/tutorials/forms/notifications/" rel="noopener">www.w3.org/WAI/tutorials/forms/notifications/</a>: Overall feedback; In-line feedback</li><li><a href="https://www.w3.org/WAI/tutorials/forms/validation/" rel="noopener">www.w3.org/WAI/tutorials/forms/validation/</a>: Validating required input; Client-side validation benefits</li></ul>
+  </section>
+</dialog>
+</main>
