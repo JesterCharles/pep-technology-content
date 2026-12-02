@@ -240,7 +240,7 @@
     a.querySelector('[data-pep-run]').addEventListener('click', async () => {
       if (a.dataset.pepRunning === 'true') return;
       const code = input.value;
-      if (code.trim() === starter.trim() && !state[n - 1].completed) {
+      if (code.replace(/\s+/g, '') === starter.replace(/\s+/g, '') &&!state[n - 1].completed) {
         showProblems([{ kind: 'error', msg: 'The code is still the starter. Make your edit, then press Check.', line: 1 }]);
         select('problems'); status.textContent = 'Not checked: edit the starter first.';
         say(n, 'info', '<p><strong>Not checked yet.</strong> Edit the starter code, then press Check.</p>');

@@ -999,11 +999,13 @@ window.PEP_KIT = (() => {
       }
       /* Like React, a setter resolves the next value (an updater gets the latest queued value) and skips the
          re-render when it is Object.is-equal to that value, so mutating state and passing the same object or
-         array back changes nothing on screen. Pending entries are resolved values, never updaters. */
+         array back changes nothing on screen. Pending entries are resolved values, never updaters. As in React,
+         the skip applies only outside render: a set during render always queues another pass, so a setter
+         called on every render loops into "Too many re-renders" even when the value is unchanged. */
       hook.set = hook.set || (next => {
         const base = hook.pending.length ? hook.pending[hook.pending.length - 1] : hook.value;
         const value = typeof next === 'function' ? next(base) : next;
-        if (Object.is(value, base)) return;
+        if (!rendering && Object.is(value, base)) return;
         hook.pending.push(value); queue = true; if (!batching) flush();
       });
       return [hook.value, hook.set];
@@ -1020,7 +1022,7 @@ window.PEP_KIT = (() => {
       if (changed) effects.push(() => { if (hook.cleanup) hook.cleanup(); hook.cleanup = fn() || null; });
     };
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
-    const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
+    const scope = { Fragment, useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
     scope.React = { ...scope, Fragment, createElement: h };
     let code;
     code = compile(stripImports(source));
@@ -1587,7 +1589,7 @@ window.PEP_ACTIVITIES = [
     a.querySelector('[data-pep-run]').addEventListener('click', async () => {
       if (a.dataset.pepRunning === 'true') return;
       const code = input.value;
-      if (code.trim() === starter.trim() && !state[n - 1].completed) {
+      if (code.replace(/\s+/g, '') === starter.replace(/\s+/g, '') &&!state[n - 1].completed) {
         showProblems([{ kind: 'error', msg: 'The code is still the starter. Make your edit, then press Check.', line: 1 }]);
         select('problems'); status.textContent = 'Not checked: edit the starter first.';
         say(n, 'info', '<p><strong>Not checked yet.</strong> Edit the starter code, then press Check.</p>');
