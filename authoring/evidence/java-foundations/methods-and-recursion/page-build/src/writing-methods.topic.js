@@ -16,7 +16,7 @@ var WM=(function(){
  return {meths:meths,mainOf:mainOf,num:num,same:same,callsTo:callsTo,probe:probe,show:show,arith:arith,rets:rets,inOrder:inOrder};
 })();
 var TOPIC={
-acts:['predict','extract','paths'],
+acts:['predict','candidate','extract'],
 predict:{correct:'sum',
  why:{
  sum:'<code>computeArea(3, 4)</code> returns 12, so <code>a</code> is 12; <code>computeArea(2, 5)</code> returns 10; 12 + 10 is 22.',
@@ -34,7 +34,15 @@ plain:function(msg){
  if(/^non-static method .* cannot be referenced from a static context/.test(msg))return '<code>main</code> is <code>static</code>, so the method it calls needs <code>static</code> too.';
  return '';},
 code:{
- 2:{file:'Main.java',cls:'Main',goals:['value','printer','calls'],check:function(x){var C=x.C,g=x.g,got=x.got;
+ 2:{goals:['answer'],apply:function(x){
+  var m=x.mcq('a2','c',{
+   a:'Not quite. A <code>void</code> method cannot return a value: javac reports <code>incompatible types: unexpected return value</code>, and <code>println(computeTotal(2))</code> would have nothing to print.',
+   b:'Not quite. When <code>qty &gt; 0</code> is false, no <code>return</code> runs, so javac reports <code>missing return statement</code> even though the three calls use positive quantities.',
+   c:'One <code>int</code> parameter carries the part that changes, the body keeps the calculation, and its only path returns the value, so the program still prints 11, 17 and 26.',
+   d:'Not quite. This method needs two arguments, so the one-argument call <code>computeTotal(2)</code> does not compile: javac reports that the method cannot be applied to the given types.'});
+  x.g.answer=m.state==='right'?1:0;
+  return m.html;}},
+ 3:{file:'Main.java',cls:'Main',goals:['value','printer','calls'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage!=='ran'){return null;}
   var ms=WM.meths(x),main=WM.mainOf(x),hit=null,bad=null,ph=null,pbad=null;
   var vals=ms.filter(function(m){return m.type!=='void'&&m.params.length===1;});
@@ -59,17 +67,5 @@ code:{
   if(!noArith){return C('main')+' still works out a price itself. Replace each of those lines with a call of '+C(ph.name)+'.';}
   if(!three){return C('main')+' should call '+C(ph.name)+' exactly three times, with 2, 4 and 7 in that order.';}
   if(!g.calls){return 'Output reads '+WM.show(x,got)+'. It must still read 11, 17 and 26.';}
-  return 'All three match: '+C(hit.name)+' returns the price, '+C(ph.name)+' prints it, and '+C('main')+' calls '+C(ph.name)+' for 2, 4 and 7.';}},
- 3:{file:'Main.java',cls:'Main',goals:['paths'],check:function(x){var C=x.C,g=x.g,got=x.got;
-  if(x.stage!=='ran'){return null;}
-  var m=WM.meths(x).filter(function(k){return k.name==='computeTotal';})[0],main=WM.mainOf(x);g.paths=0;
-  if(!m||m.params.length!==1){return 'Keep '+C('computeTotal')+' with its one '+C('int')+' parameter: '+C('main')+' calls it with one quantity.';}
-  var p=WM.probe(x,['System.out.println(Main.computeTotal(2));','System.out.println(Main.computeTotal(4));','System.out.println(Main.computeTotal(7));','System.out.println(Main.computeTotal(10));']),want=[11,17,26,35];
-  var calls=WM.inOrder(WM.rets(x,'computeTotal'),[11,17,26])&&!WM.arith(x,main);
-  g.paths=WM.same(p,want)&&calls&&WM.same(got,[11,17,26])?1:0;
-  if(!WM.same(p,want)){var k=0;while(p&&k<4&&WM.num(p[k],want[k])){k++;}var q=[2,4,7,10][k];
-   return C('computeTotal('+q+')')+' gives '+(p&&p[k]!==undefined?C(p[k]):'no value')+'; '+q+' items cost '+want[k]+': quantity × 3 + 5. Keep the calculation as it was, and give the other path its own '+C('return')+'.';}
-  if(!calls){return C('main')+' prints the numbers without calling '+C('computeTotal')+'. Print what it returns for 2, 4 and 7.';}
-  if(!g.paths){return 'Output reads '+WM.show(x,got)+'. It must still read 11, 17 and 26.';}
-  return 'It compiles and still prints 11, 17 and 26: every path of '+C('computeTotal')+' now returns a value.';}}}
+  return 'All three match: '+C(hit.name)+' returns the price, '+C(ph.name)+' prints it, and '+C('main')+' calls '+C(ph.name)+' for 2, 4 and 7.';}}}
 };

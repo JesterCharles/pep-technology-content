@@ -12,7 +12,7 @@ var MO=(function(){
  return {named:named,others:others,mainOf:mainOf,num:num,same:same,callsTo:callsTo,probe:probe,show:show};
 })();
 var TOPIC={
-acts:['predict','overload','signature'],
+acts:['predict','signature','overload'],
 predict:{correct:'id',
  why:{
  id:'<code>5</code> is an <code>int</code>, an exact match. <code>5L</code> is a <code>long</code>; no method takes <code>long</code>, but a <code>long</code> widens to <code>double</code>, and a <code>double</code> prints with a decimal point.',
@@ -28,7 +28,15 @@ plain:function(msg){
  if(/^cannot find symbol/.test(msg))return 'Java does not know a name on this line: check its spelling, and use the parameter names the method declares.';
  return '';},
 code:{
- 2:{file:'Main.java',cls:'Main',goals:['over','call'],check:function(x){var C=x.C,g=x.g,got=x.got;
+ 2:{goals:['answer'],apply:function(x){
+  var m=x.mcq('a2','b',{
+   a:'Not quite. Declaration order never chooses an overload, and this class does not compile at all.',
+   b:'Both methods have the signature <code>size(String)</code>. The return type is not part of the signature, so the second declaration duplicates the first.',
+   c:'Not quite. javac does not use the variable a result is assigned to when choosing a method; the duplicate declaration is already an error.',
+   d:'Not quite. The problem is found by javac at compile time, so the program never runs.'});
+  x.g.answer=m.state==='right'?1:0;
+  return m.html;}},
+ 3:{file:'Main.java',cls:'Main',goals:['over','call'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage!=='ran'){return null;}
   var ds=MO.named(x,'describe'),main=MO.mainOf(x),targets=[];
   MO.callsTo(x,main&&main.body,'describe').forEach(function(c){if(c.target&&targets.indexOf(c.target)<0){targets.push(c.target);}});
@@ -38,19 +46,5 @@ code:{
    return 'There is still one '+C('describe')+'. Add a second one with a different parameter list.';}
   if(targets.length<2){return C('main')+' calls only one '+C('describe')+' overload. Call your new one too, with arguments that match its parameters, and print the result.';}
   if(!g.call){return 'Only one line printed. Print what your new '+C('describe')+' returns, too.';}
-  return 'Both work: two '+C('describe')+' methods, told apart by their parameter lists, and '+C('main')+' calls each one.';}},
- 3:{file:'Main.java',cls:'Main',goals:['params','body'],check:function(x){var C=x.C,g=x.g,got=x.got;
-  if(x.stage!=='ran'){return null;}
-  var ss=MO.named(x,'size'),one=ss.filter(function(m){return m.params.length===1;})[0],two=ss.filter(function(m){return m.params.length===2&&m.params.every(function(p){return p.type==='String';});})[0];
-  g.params=one&&two?1:0;g.body=0;
-  if(!two){var o=MO.others(x,['size']).filter(function(m){return m.params.length===2;})[0];
-   if(o){return 'The two-word method is now called '+C(o.name)+', so it no longer overloads '+C('size')+'. Name it '+C('size')+' and let its parameters tell the two apart.';}
-   return 'The second '+C('size')+' should take two '+C('String')+' values, as the call '+C('size("hi", "there")')+' passes.';}
-  if(!one){return 'Keep the first '+C('size(String s)')+': '+C('main')+' still calls it with one word.';}
-  var p=MO.probe(x,['System.out.println(Main.size("abc", "de"));','System.out.println(Main.size("abc"));']);
-  if(!p||!MO.num(p[0],5)){return C('size("abc", "de")')+' gives '+(p&&p[0]!==undefined?C(p[0]):'no value')+'; it should give 5, the two lengths added.';}
-  if(!MO.num(p[1],3)){return C('size("abc")')+' gives '+C(p[1])+'; the one-word version should still give 3.';}
-  if(!MO.same(got,[2,7])){return 'Output reads '+MO.show(x,got)+'. It should read 2, then 7.0.';}
-  g.body=1;
-  return 'Both match: two '+C('size')+' methods with different parameter lists, so their return types may differ too.';}}}
+  return 'Both work: two '+C('describe')+' methods, told apart by their parameter lists, and '+C('main')+' calls each one.';}}}
 };
