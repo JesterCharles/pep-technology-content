@@ -8,10 +8,10 @@ export default {
   ],
   choices: {
     2: [
-      { value: "alget", html: "<code>ArrayList.get(i)</code>" },
-      { value: "alcon", html: "<code>ArrayList.contains(x)</code>" },
-      { value: "hm", html: "<code>HashMap.get(k)</code>" },
-      { value: "tree", html: "<code>TreeMap.get(k)</code>" },
+      { value: "hm", html: "<code>stock.get(code)</code>" },
+      { value: "idx", html: "<code>names.indexOf(code)</code>" },
+      { value: "alget", html: "<code>names.get(0)</code>" },
+      { value: "none", html: "None: all three are constant time" },
     ],
     3: [
       { value: "c", html: "O(1)" },
@@ -26,7 +26,7 @@ export default {
       legend: "Rewrite hasRepeat in Repeats.java",
       ported: true,
       answerSensitive: { language: "java", targets: "hasRepeat" },
-      scope: "Run runs the method <code>hasRepeat</code> offline on the six lists, then counts its work at 1,000 and 2,000 values. It reads loops over <code>nums</code>, <code>if</code>, <code>return</code>, one set or list, and <code>add</code> or <code>contains</code>.",
+      scope: "Run runs the method <code>hasRepeat</code> offline on the six lists, then counts its work at 1,000 and 2,000 values. It reads loops over <code>nums</code>, <code>if</code> and <code>else</code>, <code>return</code>, one set or list, and <code>add</code>, <code>contains</code> or <code>size</code>.",
       starter: [
         "static boolean hasRepeat(List<Integer> nums) {",
         "    // TODO: declare a collection for the values",
@@ -38,7 +38,7 @@ export default {
         "}",
       ],
       alt: "Practice editor for one method. Starter, Repeats.java: static boolean hasRepeat(List<Integer> nums) returns false, under two TODOs: declare a collection for the values seen so far whose lookup does not slow down as nums grows, then loop once over nums and return true at the first value already seen. Run checks the six lists in the task and counts the work at 1,000 and 2,000 values; the goal is right answers for every list and work that doubles when nums doubles.",
-      nojsTask: "rewrite <code>hasRepeat</code> in <code>Repeats.java</code> so it finds a repeated value in one pass over <code>nums</code>.",
+      nojsTask: "rewrite <code>hasRepeat</code> in <code>Repeats.java</code> so it finds a repeated value in one pass over <code>nums</code>, using a set with constant-time lookups.",
       nojsCompare: "it should return <code>true</code> for <code>[3, 1, 4, 1]</code>, <code>[5, 5]</code> and <code>[6, 2, 9, 4, 2]</code>, and <code>false</code> for <code>[2, 7, 1, 8]</code>, <code>[9]</code> and <code>[]</code>; and doubling the number of values should double its work, not multiply it by 4.",
     },
   },

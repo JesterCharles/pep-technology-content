@@ -4,11 +4,11 @@
 
 - Predict what a list, set or map holds, and in what order, after a series of add and put calls on a named implementation
 - Use add, remove, put, getOrDefault and entrySet, and remove items during a loop with Iterator.remove or removeIf
-- Explain why a collection from List.of, Set.of or Map.of throws when changed and rejects null
+- Explain why a collection from List.of, Set.of or Map.of throws UnsupportedOperationException when changed, and predict that it rejects null elements
 
 ## Teaching
 
-Choosing a collection is two decisions: the interface sets the rule for duplicates, and the implementation sets the order you see.
+The interface sets the rule for duplicates; the implementation sets the order you see.
 
 | Interface | Keeps | A repeat |
 | --- | --- | --- |
@@ -16,24 +16,24 @@ Choosing a collection is two decisions: the interface sets the rule for duplicat
 | `Set` | Each element once | Changes nothing: `add` returns `false` |
 | `Map` | One value per key | A repeated key replaces its value; equal values under different keys are both kept |
 
-| Implementation | Order when you loop or print |
+| Implementation | Order shown |
 | --- | --- |
 | `ArrayList` | Index order |
 | `HashSet`, `HashMap` | No promised order |
-| `LinkedHashSet`, `LinkedHashMap` | Insertion order; adding an element or key again keeps its first place |
-| `TreeSet`, `TreeMap` | Sorted: strings alphabetically, numbers smallest first |
+| `LinkedHashSet`, `LinkedHashMap` | Insertion order; a repeat keeps its first place |
+| `TreeSet`, `TreeMap` | Sorted by natural order: strings by character code (uppercase before lowercase, `"10"` before `"9"`), numbers smallest first |
 
-The declared type names the interface, and `new` names the implementation: `Set<String> seen = new HashSet<>();`. Most implementations can also start as a copy of another collection, so `new TreeSet<>(other)` holds `other`'s elements, sorted.
+The declared type names the interface, and `new` names the implementation: `Set<String> seen = new HashSet<>();`. `new TreeSet<>(other)` copies `other`'s elements, sorted.
 
-Cleaning data while you scan it is everyday work, and two mistakes crash it: removing through the list inside a for-each loop, and changing a collection that cannot change.
+Two mistakes crash code that cleans data during a scan: removing through the list inside a for-each loop, which can throw `ConcurrentModificationException`, and changing a fixed collection.
 
 | Way | Result |
 | --- | --- |
-| `log.remove(s)` inside `for (String s : log)` | Can throw `ConcurrentModificationException`, or finish with a wrong result |
-| `it.remove()` on the list's iterator | Safe: removes the element `it.next()` just returned |
-| `log.removeIf(…)` | Safe, and the shortest: removes every element its test is true for |
+| `log.remove(s)` inside `for (String s : log)` | Can throw that exception, or give a wrong result |
+| `it.remove()` on an iterator | Safe: removes the element `it.next()` just returned |
+| `log.removeIf(…)` | Safe and shortest: removes each element that passes its test |
 
-Both safe ways, removing the comment lines that start with `#`:
+Both safe ways, removing lines that start with `#`:
 
 ```
 Iterator<String> it = log.iterator();
@@ -46,9 +46,9 @@ while (it.hasNext()) {
 log.removeIf(s -> s.startsWith("#"));
 ```
 
-Java throws `ConcurrentModificationException` only on a best-effort basis, so a test that passes does not prove the for-each removal is safe.
+The exception is best-effort only: a passing test does not prove the removal safe.
 
-`List.of`, `Set.of` and `Map.of` make unmodifiable collections: `add`, `remove`, `set` and `put` throw `UnsupportedOperationException`, and a `null` element throws `NullPointerException`. `List.copyOf` is unmodifiable too. To get a list you can change, copy one into `new ArrayList<>(…)`.
+`List.of`, `Set.of` and `Map.of` make unmodifiable collections: `add`, `remove`, `set` and `put` throw `UnsupportedOperationException`, and a `null` element throws `NullPointerException`. `List.copyOf` is unmodifiable too. To change one, copy it into `new ArrayList<>(…)`.
 
 Counting things by key, such as orders per customer or errors per endpoint, is one of the most common jobs a map does.
 
@@ -62,8 +62,11 @@ Counting things by key, such as orders per customer or errors per endpoint, is o
 A loop over `stock`'s pairs, in the map's own order:
 
 ```
-for (Map.Entry<String, Integer> e : stock.entrySet()) {
-    System.out.println(e.getKey() + ": " + e.getValue());
+for (Map.Entry<String, Integer> e :
+        stock.entrySet()) {
+    System.out.println(
+        e.getKey() + ": "
+        + e.getValue());
 }
 ```
 
@@ -87,7 +90,7 @@ Run it first and read the exception in Output: which line throws, and which row 
 
 Start with the map's implementation: the order table in Activity 2 has the map that keeps first-seen order. Inside the loop, read the tag's count with a default of `0`, then `put` back one more. After the loop, print each pair the way the `stock` loop on the left does, with `=` between key and value.
 
-Quick reference Close Cheat sheet List, set and map syntax from this topic, with generic examples Command or syntaxWhat it doesExample `new ArrayList<>(c)`A list you can change, copied from c; leave c out for an empty one`new ArrayList<>(log)` `new HashSet<>()`A set: each element once, no promised order`new HashSet<>(log)` `new LinkedHashSet<>()`A set in insertion order`new LinkedHashSet<>(log)` `new TreeSet<>()`A set in sorted order`new TreeSet<>(log)` `new HashMap<>()`A map: one value per key, no promised order`new HashMap<>(stock)` `new LinkedHashMap<>()`A map in insertion order`new LinkedHashMap<>(m)` `new TreeMap<>()`A map with sorted keys`new TreeMap<>(stock)` `set.add(x)`Adds x; returns `false` if it is already there`seen.add("ana")` `map.put(k, v)`Stores v under k, replacing any old value`stock.put("fig", 5)` `map.getOrDefault(k, d)`The value under k, or d; the map does not change`m.getOrDefault("x", 0)` `map.entrySet()`Every key-value pair to loop over, with `e.getKey()` and `e.getValue()``for (var e : m.entrySet())` `list.removeIf(x -> test)`Removes every element the test is true for`nums.removeIf(n -> n < 0)` `it.remove()`Removes the element `it.next()` just returned`it.remove();` `List.of(…)`Unmodifiable, like `Set.of` and `Map.of`: changes throw `UnsupportedOperationException`, `null` throws `NullPointerException``List.of("a", "b")` The practice compiler on this page reads small programs that use lists, sets, maps and lambdas. Real `javac` checks much more.
+Quick reference Close Cheat sheet List, set and map syntax from this topic, with generic examples Command or syntaxWhat it doesExample `new ArrayList<>(c)`A list you can change, copied from c; leave c out for an empty one`new ArrayList<>(log)` `new HashSet<>()`A set: each element once, no promised order`new HashSet<>(log)` `new LinkedHashSet<>()`A set in insertion order`new LinkedHashSet<>(log)` `new TreeSet<>()`A set in sorted order`new TreeSet<>(log)` `new HashMap<>()`A map: one value per key, no promised order`new HashMap<>(stock)` `new LinkedHashMap<>()`A map in insertion order`new LinkedHashMap<>(m)` `new TreeMap<>()`A map with sorted keys`new TreeMap<>(stock)` `set.add(x)`Adds x; returns `false` if it is already there`seen.add("ana")` `map.put(k, v)`Stores v under k, replacing any old value`stock.put("fig", 5)` `map.getOrDefault(k, d)`The value under k, or d; the map does not change`m.getOrDefault("x", 0)` `map.entrySet()`Every key-value pair to loop over, with `e.getKey()` and `e.getValue()``for (var e : m.entrySet())` `list.removeIf(x -> test)`Removes every element the test is true for`nums.removeIf(n -> n < 0)` `it.remove()`Removes the element `it.next()` just returned`it.remove();` `List.of(…)`Unmodifiable, like `Set.of` and `Map.of`: changes throw `UnsupportedOperationException`, `null` throws `NullPointerException`, and `Set.of` and `Map.of` promise no iteration order`List.of("a", "b")` The practice compiler on this page reads small programs that use lists, sets, maps and lambdas. Real `javac` checks much more.
 
 ## Sources
 
@@ -113,7 +116,7 @@ Checked against these live sources on 2026-12-02, and every program output on th
 
 ### predict
 
-Question: a HashMap gets put("ana", 1), put("ben", 2), then put("ana", 3); what does printing scores.size() + " " + scores.get("ana") show? Options: 2 1; 2 3; 3 3; an exception for the duplicate key. Answer: 2 3. The second put on the key ana replaces its value, so the map holds two keys and ana maps to 3. A map holds one entry per key, and putting an existing key is allowed.
+Question: a HashMap gets put("ana", 1), put("ben", 2), then put("ana", 3); what does the last line, which prints scores.size(), a space and scores.get("ana"), show? Options: 2 1; 2 3; 3 3; an exception for the duplicate key. Answer: 2 3. The second put on the key ana replaces its value, so the map holds two keys and ana maps to 3. A map holds one entry per key, and putting an existing key is allowed.
 
 ### explore
 
@@ -121,7 +124,7 @@ Practice editor. Starter, SignUps.java: an ArrayList signUps gets add("ravi"), a
 
 ### explore
 
-Practice editor. Starter, Tags.java: an ArrayList tags made from java, two blank strings, sql and git; a for-each loop over tags calls tags.remove(t) for each blank tag, which throws ConcurrentModificationException. Then defaults = List.of("java", "sql") and defaults.add("git"), which throws UnsupportedOperationException. Worked result: replace the loop with tags.removeIf(t -> t.isEmpty()); (or an Iterator loop that calls it.remove()), so it prints [java, sql, git]; then List<String> all = new ArrayList<>(defaults); all.add("git"); System.out.println(all); prints [java, sql, git].
+Practice editor. Starter, Tags.java: an ArrayList tags made from java, tbd, tbd, sql and git; a for-each loop over tags calls tags.remove(t) for each tag equal to tbd, which throws ConcurrentModificationException. Then defaults = List.of("java", "sql") and defaults.add("git"), which throws UnsupportedOperationException. Worked result: replace the loop with tags.removeIf(t -> t.equals("tbd")); (or an Iterator loop that calls it.remove()), so it prints [java, sql, git]; then List<String> all = new ArrayList<>(defaults); all.add("git"); System.out.println(all); prints [java, sql, git].
 
 ### explore
 

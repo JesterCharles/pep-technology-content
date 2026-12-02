@@ -7,28 +7,36 @@
 
 ## Teaching
 
-Every sort keeps asking one question, "which of these two comes first?", and you need to know who answers it before you can change the order.
+Every sort keeps asking "which of these two comes first?" You need to know who answers.
 
-`list.sort(null)` and `Collections.sort(list)` use natural ordering: the element class's own `compareTo`, from `Comparable`. `list.sort(cmp)` uses the `Comparator` you pass instead, without changing the class.
+`list.sort(null)` and `Collections.sort(list)` use natural ordering: the element class's own `compareTo`, from `Comparable`. `list.sort(cmp)` uses the `Comparator` you pass, without changing the class.
 
-Numbers order by value and `String` by character code, so `"Zed"` comes before `"amy"`. Natural ordering fails in two ways: elements that do not implement `Comparable` make the sort throw `ClassCastException`, and a `null` element makes it throw `NullPointerException`.
+Numbers order by value and `String` by character code, so `"Zed"` comes before `"amy"`. It fails in two ways: elements without `Comparable` make the sort throw `ClassCastException`, and a `null` element makes it throw `NullPointerException`.
 
-| Method | Gives a comparator that orders |
+| Method | Orders |
 | --- | --- |
-| `naturalOrder` | By natural ordering: `naturalOrder()` |
-| `reverseOrder` | By natural ordering, backwards: `reverseOrder()` |
-| `nullsFirst` | `null` first, the rest by another comparator: `nullsFirst(cmp)` |
-| `nullsLast` | `null` last, the rest by another comparator: `nullsLast(cmp)` |
+| `naturalOrder` | By natural ordering |
+| `reverseOrder` | Natural ordering, backwards |
+| `nullsFirst` | `null` first, then by the comparator you pass |
+| `nullsLast` | `null` last, then by the comparator you pass |
 
-Each is a static method of `Comparator`, so in code it reads `Comparator.reverseOrder()`.
+Here a `Movie` record has a `title`, a `year` and a `director` that may be `null`:
 
-Most sorts in real code are "by this field", so `Comparator.comparing` builds the comparator from a key, here on a record `Movie(String title, int year)`.
+```
+movies.sort(Comparator.comparing(
+    Movie::director,
+    Comparator.nullsLast(
+        Comparator.naturalOrder())));
+// Moss (Bell), Kite (Ito), Tide (null)
+```
+
+Most sorts are "by this field": `Comparator.comparing` builds the comparator from a key, here on the `Movie` record.
 
 | Method | Orders the movies |
 | --- | --- |
 | `comparing` | By one key, lowest first: `comparing(Movie::year)` is oldest first |
-| `reversed` | Everything built so far, flipped: `.reversed()` |
-| `thenComparing` | Breaks ties with the next key: `.thenComparing(Movie::title)` |
+| `reversed` | Everything built so far, flipped |
+| `thenComparing` | Breaks ties with the next key |
 
 `Movie::year` is short for the lambda `m -> m.year()`. Two whole sorts:
 
@@ -43,16 +51,16 @@ movies.sort(Comparator
     .thenComparing(Movie::title));
 ```
 
-Where `reversed()` sits matters: before `thenComparing` it flips only the first key; at the end it flips the tie-breaker too. `List.sort` is stable: elements that compare as equal keep their previous order, and `reversed()` flips the comparator, not the list, so ties still keep it.
+Where `reversed()` sits matters: before `thenComparing` it flips only the first key; at the end it flips the tie-breaker too. To flip only the tie-breaker, pass a reversed comparator: `.thenComparing(Comparator.comparing(Movie::title).reversed())`. `List.sort` is stable: elements that compare as equal keep their previous order, and `reversed()` flips the comparator, not the list, so ties still keep it.
 
-A ranking with ties is where sort bugs show up, so this time you combine a direction and a tie-breaker in one comparator. The list holds `record Player(String name, int score)`, and your statement runs on both lists:
+Ranking with ties is where sort bugs show up, so here you combine a direction and a tie-breaker. The list holds `record Seller(String name, int sales)`, and your statement runs on both lists:
 
 | List | Before | Target |
 | --- | --- | --- |
-| List 1 | ben 80, dee 95, ana 80, cy 70 | dee 95, ana 80, ben 80, cy 70 |
-| List 2 | zed 90, al 60, bo 90, cy 60 | bo 90, zed 90, al 60, cy 60 |
+| List 1 | kai 80, rio 95, eve 80, max 70 | rio 95, eve 80, kai 80, max 70 |
+| List 2 | zed 90, ida 60, jon 90, max 60 | jon 90, zed 90, ida 60, max 60 |
 
-The editor reads one `players.sort(…)` or `Collections.sort(players, …)` statement that starts with `Comparator.comparing` or `comparingInt`. Keys may be method references or explicitly typed lambdas such as `(Player p) -> p.score()`. In Java 25 an implicit lambda such as `p -> p.score()` cannot be followed directly by `reversed()` or `thenComparing`, because the chained call sees its parameter as `Object`.
+Keys may be method references or typed lambdas such as `(Seller s) -> s.sales()`. An untyped lambda such as `s -> s.sales()` cannot be followed by `.reversed()`: Java then treats `s` as `Object`.
 
 ## Recap
 
@@ -65,21 +73,21 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The first table on the left, and the sentence under it. Find who decides the order for `sort(null)`, then ask what `Team` is missing for that.
+The paragraphs above the table on the left. Who answers "which comes first?" for `sort(null)`, and what happens when the class cannot answer?
 
 The first example on the left, and the line under the first TODO. Flip the comparator the starter builds, not the list. For the second listing, sort again with the title as the key, then call `show`.
 
-Inside the parentheses of `players.sort(…)`. Both targets put the highest score first, so keep the score as the first key but run it the other way.
+Inside the parentheses of `sellers.sort(…)`. Both targets put the most sales first, so keep sales as the first key but run it the other way.
 
 Another hint Hint 2 of 3 for Activity 4
 
-Directly after `Comparator.comparing(Player::score)`. `comparing` sorts lowest first. Chain the method that flips the order built so far, before you add any second key.
+Directly after `.comparing(Seller::sales)`. `comparing` sorts lowest first. Chain the method that flips the order built so far, before you add any second key.
 
 Another hint Hint 3 of 3 for Activity 4
 
-At the end of the chain, after the flip. Tied scores still keep their starting order, such as `ben` before `ana` in List 1. Chain the tie-breaking method with the name as its key, so only the ties are ordered A to Z.
+At the end of the chain, after the flip. `List.sort` is stable, so tied sellers still keep their starting order. Chain the tie-breaking method with the name as its key, so only the ties are ordered A to Z.
 
-Quick reference Close Cheat sheet Sorting syntax from this topic, with generic examples Command or syntaxWhat it doesExample `list.sort(null)`Sorts by natural ordering (`compareTo`)`tags.sort(null)` `Collections.sort(list)`Sorts by natural ordering`Collections.sort(tags)` `Comparator.comparing(key)`Orders by one key, lowest first`comparing(Movie::year)` `cmp.reversed()`Flips everything built so far`byYear.reversed()` `cmp.thenComparing(key)`Breaks ties with the next key`byYear.thenComparing(…)` `Comparator.reverseOrder()`Natural ordering, backwards`tags.sort(reverseOrder())` `Comparator.nullsFirst(cmp)`, `nullsLast(cmp)`Puts `null` first or last; cmp orders the rest`nullsFirst(byYear)` The Activity 3 editor runs small programs with a practice compiler. The Activity 4 editor reads one sort statement and applies it to the two lists.
+Quick reference Close Cheat sheet Sorting syntax from this topic, with generic examples Command or syntaxWhat it doesExample `list.sort(null)`Sorts by natural ordering (`compareTo`)`tags.sort(null)` `Collections.sort(list)`Sorts by natural ordering`Collections.sort(tags)` `Comparator.comparing(key)`Orders by one key, lowest first`Comparator.comparing(Movie::year)` `cmp.reversed()`Flips everything built so far`byYear.reversed()` `cmp.thenComparing(key)`Breaks ties with the next key`byYear.thenComparing(…)` `Comparator.reverseOrder()`Natural ordering, backwards`tags.sort(Comparator.reverseOrder())` `Comparator.nullsFirst(cmp)`, `nullsLast(cmp)`Puts `null` first or last; cmp orders the rest`Comparator.nullsFirst(byYear)` The Activity 3 editor runs small programs with a practice compiler. The Activity 4 editor reads one sort statement and applies it to the two lists.
 
 ## Sources
 
@@ -95,7 +103,7 @@ Checked against these live sources on 2026-12-02, and every program output on th
 
 ### predict
 
-Question: a list holds pear, Fig and apple and is sorted with words.sort(null); what does printing it show? Options: [apple, Fig, pear]; [Fig, apple, pear]; [pear, Fig, apple]; NullPointerException. Answer: [Fig, apple, pear]. A null comparator means natural ordering, which compares character codes, and uppercase letters come before lowercase ones.
+Question: a list of strings holds "10", "9" and "100" and is sorted with sizes.sort(null); what does printing it show? Options: [9, 10, 100]; [10, 100, 9]; [10, 9, 100]; [100, 10, 9]. Answer: [10, 100, 9]. sort(null) uses natural ordering, and for String that compares character by character: 10 and 100 start with 1, which comes before 9, and the shorter 10 comes first. Numeric order would need numbers, not strings; sort(null) does sort; and natural ordering runs smallest first, not reversed.
 
 ### mcq
 
@@ -107,4 +115,4 @@ Practice editor. Starter, Charts.java: a record Song(String title, int plays) an
 
 ### explore
 
-Practice editor for one statement. Starter, Players.java: a comment naming record Player(String name, int score), two TODOs (put the highest score first; order tied scores by name A to Z), then players.sort(Comparator.comparing(Player::score));. Run sorts List 1 (ben 80, dee 95, ana 80, cy 70) and List 2 (zed 90, al 60, bo 90, cy 60) and compares them with the targets dee 95, ana 80, ben 80, cy 70 and bo 90, zed 90, al 60, cy 60.
+Practice editor for one statement. Starter, Sellers.java: a comment naming record Seller(String name, int sales), then sellers.sort(Comparator .comparing(Seller::sales) ); over four lines, with a TODO above .comparing (put the most sales first) and a TODO above the closing ); (order tied sales by name A to Z). Run sorts List 1 (kai 80, rio 95, eve 80, max 70) and List 2 (zed 90, ida 60, jon 90, max 60) and compares them with the targets rio 95, eve 80, kai 80, max 70 and jon 90, zed 90, ida 60, max 60.

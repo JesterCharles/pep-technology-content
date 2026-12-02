@@ -8,7 +8,7 @@
       <div id="pep-objectives-body"><ul>
         <li>Predict what a list, set or map holds, and in what order, after a series of <code>add</code> and <code>put</code> calls on a named implementation</li>
         <li>Use <code>add</code>, <code>remove</code>, <code>put</code>, <code>getOrDefault</code> and <code>entrySet</code>, and remove items during a loop with <code>Iterator.remove</code> or <code>removeIf</code></li>
-        <li>Explain why a collection from <code>List.of</code>, <code>Set.of</code> or <code>Map.of</code> throws when changed and rejects <code>null</code></li>
+        <li>Explain why a collection from <code>List.of</code>, <code>Set.of</code> or <code>Map.of</code> throws <code>UnsupportedOperationException</code> when changed, and predict that it rejects <code>null</code> elements</li>
       </ul></div>
     </details>
     <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
@@ -26,18 +26,21 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why the collection type matters</h2>
       <div class="pep-context" data-pep-context>
-        <p>Most Java services keep their data in a list, a set or a map: the items in a cart, the unique emails on a mailing list, the stock count for each product code. Each of the three keeps a different rule about duplicates, and each implementation shows its contents in a different order. Pick the wrong one and a report repeats names, or lists rows in a surprising order. Here you choose the right collection for three small jobs, and change one safely while you loop over it.</p>
+        <p>Most Java services keep their data in a list, a set or a map: the items in a cart, the unique emails on a mailing list, the stock count for each product code. You have already used <code>ArrayList</code> and <code>HashMap</code>; this topic shows the rules behind them and their siblings. Each keeps its own rule about duplicates and its own order, so the wrong pick repeats names or scrambles a report. Here you choose the right collection for two small jobs, and change one safely while you loop over it.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a HashMap gets put(&quot;ana&quot;, 1), put(&quot;ben&quot;, 2), then put(&quot;ana&quot;, 3); what does printing scores.size() + &quot; &quot; + scores.get(&quot;ana&quot;) show? Options: 2 1; 2 3; 3 3; an exception for the duplicate key. Answer: 2 3. The second put on the key ana replaces its value, so the map holds two keys and ana maps to 3. A map holds one entry per key, and putting an existing key is allowed.">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a HashMap gets put(&quot;ana&quot;, 1), put(&quot;ben&quot;, 2), then put(&quot;ana&quot;, 3); what does the last line, which prints scores.size(), a space and scores.get(&quot;ana&quot;), show? Options: 2 1; 2 3; 3 3; an exception for the duplicate key. Answer: 2 3. The second put on the key ana replaces its value, so the map holds two keys and ana maps to 3. A map holds one entry per key, and putting an existing key is allowed.">
           <legend class="pep-task-lead" id="guess-q">A map gets three <code>put</code> calls, one of them on a key it already holds. What does the last line print?</legend>
-          <pre class="ex"><code>Map&lt;String, Integer&gt; scores = new HashMap&lt;&gt;();
+          <pre class="ex"><code>Map&lt;String, Integer&gt; scores =
+    new HashMap&lt;&gt;();
 scores.put("ana", 1);
 scores.put("ben", 2);
 scores.put("ana", 3);
-System.out.println(scores.size() + " " + scores.get("ana"));</code></pre>
+System.out.println(
+    scores.size() + " "
+    + scores.get("ana"));</code></pre>
           {{GUESS_OPTIONS}}
         </fieldset>
       </div>
@@ -53,7 +56,7 @@ System.out.println(scores.size() + " " + scores.get("ana"));</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Keep each name once, in sign-up order</h2>
       <div data-pep-teaching>
-        <p>Choosing a collection is two decisions: the interface sets the rule for duplicates, and the implementation sets the order you see.</p>
+        <p>The interface sets the rule for duplicates; the implementation sets the order you see.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What each collection interface keeps</caption>
           <thead><tr><th scope="col">Interface</th><th scope="col">Keeps</th><th scope="col">A repeat</th></tr></thead>
@@ -65,15 +68,15 @@ System.out.println(scores.size() + " " + scores.get("ana"));</code></pre>
         </table></div>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">The order each implementation shows when you loop over it or print it</caption>
-          <thead><tr><th scope="col">Implementation</th><th scope="col">Order when you loop or print</th></tr></thead>
+          <thead><tr><th scope="col">Implementation</th><th scope="col">Order shown</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>ArrayList</code></th><td>Index order</td></tr>
             <tr><th scope="row"><code>HashSet</code>, <code>HashMap</code></th><td>No promised order</td></tr>
-            <tr><th scope="row"><code>LinkedHashSet</code>, <code>LinkedHashMap</code></th><td>Insertion order; adding an element or key again keeps its first place</td></tr>
-            <tr><th scope="row"><code>TreeSet</code>, <code>TreeMap</code></th><td>Sorted: strings alphabetically, numbers smallest first</td></tr>
+            <tr><th scope="row"><code>LinkedHashSet</code>, <code>LinkedHashMap</code></th><td>Insertion order; a repeat keeps its first place</td></tr>
+            <tr><th scope="row"><code>TreeSet</code>, <code>TreeMap</code></th><td>Sorted by natural order: strings by character code (uppercase before lowercase, <code>"10"</code> before <code>"9"</code>), numbers smallest first</td></tr>
           </tbody>
         </table></div>
-        <p>The declared type names the interface, and <code>new</code> names the implementation: <code>Set&lt;String&gt; seen = new HashSet&lt;&gt;();</code>. Most implementations can also start as a copy of another collection, so <code>new TreeSet&lt;&gt;(other)</code> holds <code>other</code>'s elements, sorted.</p>
+        <p>The declared type names the interface, and <code>new</code> names the implementation: <code>Set&lt;String&gt; seen = new HashSet&lt;&gt;();</code>. <code>new TreeSet&lt;&gt;(other)</code> copies <code>other</code>'s elements, sorted.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
@@ -96,17 +99,17 @@ System.out.println(scores.size() + " " + scores.get("ana"));</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Change a collection safely</h2>
       <div data-pep-teaching>
-        <p>Cleaning data while you scan it is everyday work, and two mistakes crash it: removing through the list inside a for-each loop, and changing a collection that cannot change.</p>
+        <p>Two mistakes crash code that cleans data during a scan: removing through the list inside a for-each loop, which can throw <code>ConcurrentModificationException</code>, and changing a fixed collection.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Three ways to remove lines while scanning a list called log</caption>
           <thead><tr><th scope="col">Way</th><th scope="col">Result</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>log.remove(s)</code> inside <code>for (String s : log)</code></th><td>Can throw <code>ConcurrentModificationException</code>, or finish with a wrong result</td></tr>
-            <tr><th scope="row"><code>it.remove()</code> on the list's iterator</th><td>Safe: removes the element <code>it.next()</code> just returned</td></tr>
-            <tr><th scope="row"><code>log.removeIf(…)</code></th><td>Safe, and the shortest: removes every element its test is true for</td></tr>
+            <tr><th scope="row"><code>log.remove(s)</code> inside <code>for (String s : log)</code></th><td>Can throw that exception, or give a wrong result</td></tr>
+            <tr><th scope="row"><code>it.remove()</code> on an iterator</th><td>Safe: removes the element <code>it.next()</code> just returned</td></tr>
+            <tr><th scope="row"><code>log.removeIf(…)</code></th><td>Safe and shortest: removes each element that passes its test</td></tr>
           </tbody>
         </table></div>
-        <p class="ex-cap">Both safe ways, removing the comment lines that start with <code>#</code>:</p>
+        <p class="ex-cap">Both safe ways, removing lines that start with <code>#</code>:</p>
         <pre class="ex"><code>Iterator&lt;String&gt; it = log.iterator();
 while (it.hasNext()) {
     if (it.next().startsWith("#")) {
@@ -115,15 +118,15 @@ while (it.hasNext()) {
 }
 
 log.removeIf(s -&gt; s.startsWith("#"));</code></pre>
-        <p>Java throws <code>ConcurrentModificationException</code> only on a best-effort basis, so a test that passes does not prove the for-each removal is safe.</p>
-        <p><code>List.of</code>, <code>Set.of</code> and <code>Map.of</code> make <em>unmodifiable</em> collections: <code>add</code>, <code>remove</code>, <code>set</code> and <code>put</code> throw <code>UnsupportedOperationException</code>, and a <code>null</code> element throws <code>NullPointerException</code>. <code>List.copyOf</code> is unmodifiable too. To get a list you can change, copy one into <code>new ArrayList&lt;&gt;(…)</code>.</p>
+        <p>The exception is best-effort only: a passing test does not prove the removal safe.</p>
+        <p><code>List.of</code>, <code>Set.of</code> and <code>Map.of</code> make <em>unmodifiable</em> collections: <code>add</code>, <code>remove</code>, <code>set</code> and <code>put</code> throw <code>UnsupportedOperationException</code>, and a <code>null</code> element throws <code>NullPointerException</code>. <code>List.copyOf</code> is unmodifiable too. To change one, copy it into <code>new ArrayList&lt;&gt;(…)</code>.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-3" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-3-lead">The tag cleanup crashes. Remove the blank tags safely, then add <code>git</code> to a copy of the default tags.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="clean"><span>The blank tags are removed, with no exception</span><span class="st"></span></li><li data-goal="copy"><span><code>git</code> is added to a copy of <code>defaults</code> that can change, and the copy prints</span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-3-lead">The tag cleanup crashes. Remove the placeholder <code>tbd</code> tags safely, then add <code>git</code> to a copy of the default tags.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="clean"><span>Every <code>tbd</code> tag is removed, with no exception</span><span class="st"></span></li><li data-goal="copy"><span><code>git</code> is added to a copy of <code>defaults</code> that can change, and the copy prints</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Run it first and read the exception in Output: which line throws, and which row of the table does that loop match?</span> <span data-pep-hint-step>Replace the whole loop with one of the two safe ways. Then make a new list from <code>defaults</code> that can change, add to that one, and print it.</span></div></details>
       </div>
       {{CODER:3}}
@@ -151,8 +154,11 @@ log.removeIf(s -&gt; s.startsWith("#"));</code></pre>
           </tbody>
         </table></div>
         <p class="ex-cap">A loop over <code>stock</code>'s pairs, in the map's own order:</p>
-        <pre class="ex"><code>for (Map.Entry&lt;String, Integer&gt; e : stock.entrySet()) {
-    System.out.println(e.getKey() + ": " + e.getValue());
+        <pre class="ex"><code>for (Map.Entry&lt;String, Integer&gt; e :
+        stock.entrySet()) {
+    System.out.println(
+        e.getKey() + ": "
+        + e.getValue());
 }</code></pre>
         <p>To change a value based on the old one, read it, then <code>put</code> the new value back under the same key.</p>
       </div>
@@ -226,7 +232,7 @@ git=1</code></pre>
         <tr><th scope="row"><code><var>map</var>.entrySet()</code></th><td>Every key-value pair to loop over, with <code>e.getKey()</code> and <code>e.getValue()</code></td><td><code>for (var e : m.entrySet())</code></td></tr>
         <tr><th scope="row"><code><var>list</var>.removeIf(<var>x</var> -&gt; <var>test</var>)</code></th><td>Removes every element the test is true for</td><td><code>nums.removeIf(n -&gt; n &lt; 0)</code></td></tr>
         <tr><th scope="row"><code><var>it</var>.remove()</code></th><td>Removes the element <code><var>it</var>.next()</code> just returned</td><td><code>it.remove();</code></td></tr>
-        <tr><th scope="row"><code>List.of(…)</code></th><td>Unmodifiable, like <code>Set.of</code> and <code>Map.of</code>: changes throw <code>UnsupportedOperationException</code>, <code>null</code> throws <code>NullPointerException</code></td><td><code>List.of("a", "b")</code></td></tr>
+        <tr><th scope="row"><code>List.of(…)</code></th><td>Unmodifiable, like <code>Set.of</code> and <code>Map.of</code>: changes throw <code>UnsupportedOperationException</code>, <code>null</code> throws <code>NullPointerException</code>, and <code>Set.of</code> and <code>Map.of</code> promise no iteration order</td><td><code>List.of("a", "b")</code></td></tr>
       </tbody>
     </table></div>
     <p class="pep-quickref__note">The practice compiler on this page reads small programs that use lists, sets, maps and lambdas. Real <code>javac</code> checks much more.</p>

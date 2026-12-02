@@ -1,5 +1,16 @@
 /* generics: the guess, two choice checks, and the Activity 4 editor.
-   The Crate and middle checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged. */
+   The Crate and middle checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged.
+   Port note: every deliberate change sits in the runner wrapper at the end of this file (code[4].runner), never in the checker body:
+   1. Line mapping (nf-edu-gen-07, nf-sme-gen-03): the checker numbers main's problems for main's old 4-line excerpt; the wrapper
+      maps them to the 9-line excerpt on the page by the message: old line 1 -> 1 (type-argument count), 2 (fill) or 3 (take);
+      old line 2 -> 5 (fill) or 6 (take); old line 3 -> 7 (the Integer call) or 8 (the String call).
+   2. File labels (nf-sme-gen-09, CC8): Crate, middle and main share one compact source file, Main.java. Problems in the
+      editor's code carry no file, so they keep the editor's line and Problems moves the caret there; main's problems carry
+      the label 'main excerpt' and Problems only focuses the editor.
+   3. Marked string edits: the 'Main.java: ' prefix is dropped; 'the fixed Main', 'Main writes' and 'Main supplies' read as
+      `main`; the wildcard limit reads 'Wildcards are valid here, but this practice editor checks List<T> only' (nf-edu-gen-12).
+   Verdicts are unchanged (tools/e7-ported.mjs generics 4). Known limit (nf-sme-gen-06, reject-with-evidence): a final field
+   (private final T item;) passes here, though javac rejects the assignment in fill. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -94,33 +105,45 @@ function clsOk(src){var m=/class Crate\s*<\s*([A-Za-z_$][\w$]*)\s*>\s*\{\s*(?:pr
   return !!(m&&m[1]===m[2]&&m[1]===m[3]&&m[1]===m[4]);}
 function midOk(src){var m=/static\s*(?:(?:public|final)\s+)*<\s*([A-Za-z_$][\w$]*)\s*>\s*([A-Za-z_$][\w$]*)\s+middle\s*\(\s*List\s*<\s*([A-Za-z_$][\w$]*)\s*>\s*list\s*\)\s*\{\s*return\s+list\s*\.\s*get\s*\(/.exec(norm(src));
   return !!(m&&m[1]===m[2]&&m[1]===m[3]);}
-function fileOf(p){return p.file&&p.file!=='Crate.java'?p.file+': ':'';}
+/* main's old 4-line excerpt -> the page's 9-line excerpt (port note, item 1) */
+function mainLine(old,msg){var m=String(msg);
+  if(old===1){return /does not take parameters|wrong number of type arguments/.test(m)?1:/to String$/.test(m)?3:2;}
+  if(old===2){return /to Integer$/.test(m)?6:5;}
+  if(old===3){return /List<Integer> cannot|to Integer$/.test(m)?7:8;}
+  return old;}
 return {
-guess:{correct:'compile',
+guess:{correct:'kiwi',
  why:{
- compile:'The type argument <code>String</code> tells the compiler what the list may hold, so <code>javac</code> rejects <code>add(42)</code> with "incompatible types: int cannot be converted to String", before anything runs.',
- runs:'<code>List&lt;String&gt;</code> may hold only <code>String</code> elements, and the compiler enforces it.',
- cce:'Type-safe generic code is checked when it compiles, so this mistake never reaches run time.',
- convert:'Java never turns an <code>int</code> argument into a <code>String</code> by itself.'}},
+ kiwi:'The type arguments say every value is an <code>Integer</code>. <code>"ten"</code> is a <code>String</code>, so <code>javac</code> rejects this <code>put</code> with an "incompatible types" error, before anything runs.',
+ diamond:'The diamond <code>&lt;&gt;</code> takes its type arguments from the declared type, so this line compiles.',
+ fig:'<code>4</code> fits: the map holds <code>Integer</code> values, and Java stores the whole number <code>4</code> as one.',
+ plum:'Asking for a key the map does not hold compiles: <code>get</code> returns <code>null</code> when it runs.'}},
 choice:{
- 2:{correct:'cce',
+ 2:{correct:'second',
   why:{
-  cce:'The raw <code>List</code> lets the <code>Integer</code> in with only an "unchecked" warning. The mistake surfaces later, when <code>tags.get(0)</code> is read as a <code>String</code>: <code>ClassCastException</code>.',
-  compile:'A raw <code>List</code> accepts any object. <code>javac</code> compiles <code>loose.add(99)</code> and only warns about an unchecked call.',
-  text:'Nothing converts <code>99</code> to text: the list holds an <code>Integer</code> object.',
-  never:'The wrong element is still there, and reading it as a <code>String</code> fails.'},
-  nudge:{compile:'Raw types still compile. What does the compiler print for them, and when does the wrong element finally cause trouble?',text:'Java does not turn numbers into text by itself. What does the list actually hold?',never:'The list now holds an Integer. What happens when code reads it as a String?'}},
+  second:'Element 1 is the <code>String</code> <code>"4"</code>. Reading it into <code>int second</code> treats it as an <code>Integer</code>, so this line throws <code>ClassCastException</code>: the wrong element got in unchecked and fails only when it is read.',
+  add:'A raw list stores any object: nothing checks <code>"4"</code> when it is added.',
+  assign:'Assigning a raw list to a <code>List&lt;Integer&gt;</code> variable is an unchecked conversion: <code>javac</code> notes it, and nothing is checked when it runs.',
+  first:'Element 0 is <code>3</code>, an <code>Integer</code>, so this read works.'},
+  nudge:{add:'A raw list checks nothing when an element goes in. When does the wrong element finally cause trouble?',assign:'Nothing is checked when that line runs. What does each read expect, and what does it get?',first:'Element 0 is <code>3</code>. Which element is the wrong one, and which line reads it?'}},
  3:{correct:'super',
   why:{
   super:'<code>fillBlanks</code> only puts <code>String</code> values in, so any list that can hold a <code>String</code> works: <code>List&lt;? super String&gt;</code> accepts both <code>List&lt;String&gt;</code> and <code>List&lt;Object&gt;</code>.',
   exact:'<code>List&lt;String&gt;</code> works for the first caller, but a <code>List&lt;Object&gt;</code> is not a <code>List&lt;String&gt;</code>, so the second caller does not compile.',
   extends:'With <code>? extends String</code> the method could read elements but could not add a <code>String</code> to the list.',
   object:'<code>List&lt;Object&gt;</code> rejects a <code>List&lt;String&gt;</code> argument: a list of a subtype is not a list of its supertype.'},
-  nudge:{exact:'Which of the two callers would that reject?',extends:'This method puts values into the list. Which wildcard is for a list you write into?',object:'Can a List<String> be passed where a List<Object> is expected?'}}},
+  nudge:{exact:'Which of the two callers would that reject?',extends:'This method puts values into the list. Which wildcard is for a list you write into?',object:'Can a <code>List&lt;String&gt;</code> be passed where a <code>List&lt;Object&gt;</code> is expected?'}}},
 code:{
- 4:{file:'Crate.java',cls:'Crate',goals:['cls','mid'],limit:3,
+ 4:{file:'Main.java',cls:'Main',goals:['cls','mid'],limit:3,
+  /* Runner wrapper: the port note at the top lists each change. Verdicts come from genCheck unchanged. */
   runner:function(src){var r=genCheck(src);
-   if(r.problems){r.problems=r.problems.map(function(p){return {kind:p.kind,line:p.line,file:p.file,msg:fileOf(p)+p.msg};});}
+   if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg;
+     /* string edit (nf-edu-gen-12): one clause for the wildcard limit */
+     if(p.kind==='limit'&&/wildcard bounds are legal Java/.test(msg)){msg='not supported in this practice editor: Wildcards are valid here, but this practice editor checks List<T> only';}
+     if(p.file==='Main.java'){return {kind:p.kind,line:mainLine(p.line,msg),file:'main excerpt',msg:msg};}
+     return {kind:p.kind,line:p.line,msg:msg};});}
+   /* string edits (nf-sme-gen-09): main is a method in the same file, not a class Main */
+   if(r.msg){r.msg=r.msg.map(function(m){return {c:m.c,s:String(m.s).replace('the fixed Main would not compile','`main` would not compile').replace(/^Main writes /,'`main` writes ').replace('type argument Main supplies','type argument `main` supplies')};});}
    return r;},
   goalsFrom:function(r,g,src){g.cls=clsOk(src)?1:0;g.mid=midOk(src)?1:0;}}}
 };

@@ -1302,7 +1302,7 @@ const PepJava = (() => {
           acc.put(key, callFn(merge, [acc.get(key), value], currentLine));
         } else acc.put(key, value, merge ? 'compute' : 'put');
       }, (acc) => acc),
-      reducing: (identityValue, op) => new JCollector(() => ({ v: identityValue }), (acc, x) => { acc.v = callFn(op, [acc.v, x], currentLine); }, (acc) => acc.v),
+      reducing: (identityValue, op, extra) => { if (extra !== undefined) throw limit('Collectors.reducing with three arguments', currentLine); return new JCollector(() => ({ v: identityValue }), (acc, x) => { acc.v = callFn(op, [acc.v, x], currentLine); }, (acc) => acc.v); },
     };
     function reduceCollector(cmp, sign) {
       const compare = comparatorFn(cmp, currentLine);
@@ -1401,11 +1401,12 @@ const PepJava = (() => {
     // ---- method dispatch ----
     const JDK_METHODS = {
       coll: 'add addAll addFirst addLast clear contains containsAll equals forEach get getFirst getLast hashCode indexOf isEmpty iterator lastIndexOf listIterator parallelStream remove removeAll removeFirst removeIf removeLast replaceAll retainAll reversed set size sort spliterator stream subList toArray toString ceiling descendingIterator descendingSet first floor headSet higher last lower pollFirst pollLast subSet tailSet comparator element offer offerFirst offerLast peek peekFirst peekLast poll pop push descendingIterator',
+      optional: 'empty equals filter flatMap get hashCode ifPresent ifPresentOrElse isEmpty isPresent map or orElse orElseGet orElseThrow stream toString',
       stream: 'allMatch anyMatch asDoubleStream asLongStream average boxed collect count distinct dropWhile filter findAny findFirst flatMap flatMapToInt forEach forEachOrdered iterator limit map mapMulti mapToDouble mapToInt mapToLong mapToObj max min noneMatch parallel peek reduce sequential skip sorted sum summaryStatistics takeWhile toArray toList unordered',
       map: 'clear compute computeIfAbsent computeIfPresent containsKey containsValue entrySet equals forEach get getOrDefault hashCode isEmpty keySet merge put putAll putIfAbsent remove replace replaceAll size values ceilingKey firstKey lastKey floorKey higherKey lowerKey headMap tailMap subMap firstEntry lastEntry pollFirstEntry pollLastEntry descendingMap navigableKeySet sequencedKeySet putFirst putLast reversed',
     };
     const noMethod = (v, name, args) => {
-      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : v instanceof JStream ? 'stream' : null;
+      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : v instanceof JStream ? 'stream' : v instanceof JOptional ? 'optional' : null;
       if (group && JDK_METHODS[group].split(' ').includes(name)) return limit(`${typeName(v)}.${name}`, currentLine);
       return new Problem(`cannot find symbol: method ${name}(${args.map(typeName).join(',')}) in ${typeName(v)}`, currentLine);
     };

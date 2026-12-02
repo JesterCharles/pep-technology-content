@@ -25,12 +25,12 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why numbers in collections are objects</h2>
       <div class="pep-context" data-pep-context>
-        <p>Java collections hold objects, not plain values such as an <code>int</code>. So when you put the number 40 into a list or a map, Java quietly wraps it in an <code>Integer</code> object, and unwraps it when you read it back. Most of the time you never notice. You do notice in two places: comparing two wrapped numbers, and reading a value that is not there. Here you fix both in stock-count code.</p>
+        <p>Java collections hold objects, not plain values such as an <code>int</code>. So when you put the number 40 into a list or a map, Java quietly wraps it in an <code>Integer</code> object, and unwraps it when you read it back. Most of the time you never notice. You do notice in two places: comparing two wrapped numbers, and reading a value that is not there. Here you fix both in shop code.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a List&lt;Integer&gt; ids gets add(1000) twice; what does ids.get(0) == ids.get(1) print? Options: true, both hold 1000; false on a standard JDK, and Java promises neither result; a compile error; NullPointerException. Answer: false on a standard JDK, and Java promises neither result. == on two Integer objects asks whether they are the same object; Java promises the same object only for boxed values from -128 to 127, and OpenJDK 25 prints false for 1000. It compiles, and nothing is null.">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a List&lt;Integer&gt; ids gets add(1000) twice; what does ids.get(0) == ids.get(1) print? Options: true, both hold 1000; false, in practice; a compile error; NullPointerException. Answer: false, in practice. == on two Integer objects asks whether they are the same object; Java promises the same object only for boxed values from -128 to 127 and promises neither result for 1000, and OpenJDK 25 prints false. It compiles, and nothing is null.">
           <legend class="pep-task-lead" id="guess-q">A list gets the number 1000 twice. What does the last line print?</legend>
           <pre class="ex"><code>List&lt;Integer&gt; ids = new ArrayList&lt;&gt;();
 ids.add(1000);
@@ -51,27 +51,27 @@ System.out.println(ids.get(0) == ids.get(1));</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Read a missing value without crashing</h2>
       <div data-pep-teaching>
-        <p>Reading counts and prices out of maps is everyday work, and the conversion back to a plain number is where a missing key crashes it.</p>
-        <p>A type argument must be a reference type, so a list of whole numbers is <code>List&lt;Integer&gt;</code>, and each primitive type has a wrapper class, such as <code>Integer</code> for <code>int</code> and <code>Double</code> for <code>double</code>. The compiler converts between them for you:</p>
+        <p>You used <code>int</code>, <code>double</code>, <code>ArrayList</code> and <code>HashMap</code> in Java foundations. A type argument must be a reference type (a class, interface or array type such as <code>String</code> or <code>Integer</code>, never a primitive such as <code>int</code>), so a list of numbers is <code>List&lt;Integer&gt;</code>, using the wrapper class <code>Integer</code>. The compiler converts:</p>
         <div class="pep-table-wrap"><table class="pep-table">
-          <caption class="vh">What the compiler does for each line, on a map called seats that holds A=4 and no key B</caption>
-          <thead><tr><th scope="col">Code on <code>seats</code></th><th scope="col">What happens</th></tr></thead>
+          <caption class="vh">What the compiler does for each line, on a map m that holds A=4 and no key B</caption>
+          <thead><tr><th scope="col">Code on <code>m</code></th><th scope="col">What happens</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>seats.put("A", 4)</code></th><td>Autoboxing: the <code>int</code> 4 is wrapped in an <code>Integer</code></td></tr>
-            <tr><th scope="row"><code>int a = seats.get("A")</code></th><td>Unboxing: the <code>Integer</code> is unwrapped into an <code>int</code>, here 4</td></tr>
-            <tr><th scope="row"><code>int b = seats.get("B")</code></th><td>Unboxing <code>null</code>: <code>get</code> returns <code>null</code> for the missing key, so this throws <code>NullPointerException</code></td></tr>
-            <tr><th scope="row"><code>seats.getOrDefault("B", 0)</code></th><td>No <code>null</code>: returns the default, <code>0</code></td></tr>
+            <tr><th scope="row"><code>m.put("A", 4)</code></th><td>Autoboxing: 4 is wrapped in an <code>Integer</code></td></tr>
+            <tr><th scope="row"><code>int a = m.get("A")</code></th><td>Unboxing: the <code>Integer</code> becomes the <code>int</code> 4</td></tr>
+            <tr><th scope="row"><code>m.get("A") + 1</code></th><td>Unboxing for arithmetic: the <code>int</code> 5</td></tr>
+            <tr><th scope="row"><code>int b = m.get("B")</code></th><td><code>get</code> gives <code>null</code> for B; unboxing it throws <code>NullPointerException</code></td></tr>
+            <tr><th scope="row"><code>m.getOrDefault("B", 0)</code></th><td>No <code>null</code>: returns the default, <code>0</code></td></tr>
           </tbody>
         </table></div>
-        <p>Arithmetic unboxes too, so <code>seats.get("A") + 1</code> is the <code>int</code> 5. A plain <code>Integer</code> variable can hold the <code>null</code> from <code>get</code>, but it still throws the moment you use it as a number.</p>
+        <p>An <code>Integer</code> variable can hold that <code>null</code>, but throws once you use it as a number.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-2-lead">The stock report crashes on <code>tape</code>, which is not in stock yet. Make it read <code>0</code> for <code>tape</code>, then print the total.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="zero"><span><code>tape</code> prints as <code>0</code>, with no exception</span><span class="st"></span></li><li data-goal="total"><span>A last line prints both counts added up: <code>total=40</code></span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Run it and read Output: which line throws, and what does <code>get</code> return for a key that is not there?</span> <span data-pep-hint-step>Use the map method from the left that takes a default value. Then add <code>ink</code> and <code>tape</code> in one more print line.</span></div></details>
+        <p class="pep-task-lead" id="task-2-lead">The stock report crashes on <code>tape</code>, which is not in stock yet. Make it read <code>0</code> for <code>tape</code>, then print the total of the two counts read from the map.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="zero"><span><code>tape</code> prints as <code>0</code>, with no exception</span><span class="st"></span></li><li data-goal="total"><span>The last line adds two <code>Integer</code> map reads, which unbox to <code>int</code>: <code>total=40</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Run it and read Output: which line throws, and what does <code>get</code> return for a key that is not there?</span> <span data-pep-hint-step>Use the map method from the left that takes a default value. Then print <code>total=</code> and the sum, reading <code>ink</code> and <code>tape</code> from <code>stock</code> inside parentheses.</span></div></details>
       </div>
       {{CODER:2}}
       <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
@@ -120,7 +120,7 @@ System.out.println(ids.get(0) == ids.get(1));</code></pre>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Audit a stock count</h2>
       <div data-pep-teaching>
         <p>A stock audit brings both rules together: a missing count must read as a number, and two counts must be compared by value.</p>
-        <p>The shop expects a count for every item, but the count map has nothing for an item nobody has counted yet. Reading that item with <code>get</code> gives <code>null</code>, so give it a default first, then compare the two numbers the way the table in Activity 3 says is right for every value.</p>
+        <p>The shop expects a count for every item, but the count map has nothing for an item nobody has counted yet. Reading that item with <code>get</code> gives <code>null</code>, so give it a default first, then compare the two numbers with <code>equals</code> or <code>Objects.equals</code>.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> <code>==</code> or <code>equals</code> for two numbers read from a collection?</p>
@@ -177,16 +177,15 @@ tape: 0 of 5, recount</code></pre>
       <caption class="vh">Wrapper-type syntax from this topic, with generic examples</caption>
       <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><code>List&lt;Integer&gt;</code></th><td>A list of whole numbers; a type argument is a wrapper type, never <code>int</code></td><td><code>List&lt;Integer&gt; ids</code></td></tr>
+        <tr><th scope="row"><code>List&lt;Integer&gt;</code></th><td>For numbers, use the wrapper type: a type argument must be a reference type, never <code>int</code></td><td><code>List&lt;Integer&gt; ids</code></td></tr>
         <tr><th scope="row"><code><var>list</var>.add(<var>n</var>)</code></th><td>Autoboxing: the <code>int</code> <var>n</var> is wrapped in an <code>Integer</code></td><td><code>ids.add(5)</code></td></tr>
         <tr><th scope="row"><code>int <var>v</var> = <var>list</var>.get(<var>i</var>)</code></th><td>Unboxing: the <code>Integer</code> is unwrapped; throws if it is <code>null</code></td><td><code>int v = ids.get(0);</code></td></tr>
-        <tr><th scope="row"><code><var>map</var>.getOrDefault(<var>k</var>, <var>d</var>)</code></th><td>The value under <var>k</var>, or <var>d</var> instead of <code>null</code></td><td><code>seats.getOrDefault("B", 0)</code></td></tr>
+        <tr><th scope="row"><code><var>map</var>.getOrDefault(<var>k</var>, <var>d</var>)</code></th><td>The value under <var>k</var>, or <var>d</var> instead of <code>null</code></td><td><code>m.getOrDefault("B", 0)</code></td></tr>
         <tr><th scope="row"><code><var>x</var>.equals(<var>y</var>)</code></th><td>Compares two wrappers' values; throws if <var>x</var> is <code>null</code></td><td><code>x.equals(y)</code></td></tr>
         <tr><th scope="row"><code>Objects.equals(<var>x</var>, <var>y</var>)</code></th><td>Compares values; <code>true</code> when both are <code>null</code></td><td><code>Objects.equals(x, y)</code></td></tr>
         <tr><th scope="row"><code><var>x</var> == <var>y</var></code></th><td>On two <code>Integer</code> objects: the same object? Promised only from -128 to 127</td><td><code>x == y</code></td></tr>
       </tbody>
     </table></div>
-    <p class="pep-quickref__note">The practice compiler on this page treats <code>==</code> on two <code>Integer</code> objects as a value comparison, which matches Java only for values from -128 to 127. The tasks keep their numbers in that range and read your code for <code>==</code>. Real <code>javac</code> checks much more.</p>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>

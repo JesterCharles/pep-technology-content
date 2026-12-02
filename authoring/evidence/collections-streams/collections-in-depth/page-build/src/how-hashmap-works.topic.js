@@ -1,5 +1,19 @@
 /* how-hashmap-works: the guess, the Activity 2 and 3 choice checks, and the Activity 4 editor.
-   The add(Visit) checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged. */
+   The add(Visit) checker below is carried over verbatim from the page before the re-author (main f74decd9).
+   Port note, deliberate deviations (all in mapRun, the runner wrapper after the checker; the checker body is untouched):
+   1. nf-edu-hm-04: before the checker reads the source, a local declared on its own line inside add from v.name()
+      (String, var) or v.minutes() (int, Integer, var), never reassigned, redeclared or reused as a lambda parameter, is
+      inlined into its later uses and its declaration line is blanked, so line numbers stay. Main called that form
+      "not supported"; it now runs and is judged like the same code written on v.name() directly.
+   2. nf-edu-hm-01 / CC1: a checker limit "expected ';'" that is a confirmed missing semicolon (the line before ends in
+      ')' and the next line starts a statement) becomes an Error on the line that lacks it, with the checker's own
+      compiler-diagnostic wording (still not assessed, no try); the engine shows "';' expected: add it on line N".
+      Every other "expected 'X'" limit fires on legal Java too (ArrayList::new, new ArrayList<Integer>(), 1 + ...,
+      LinkedList), so it stays Not supported and is reworded to "it stopped reading here" so the engine does not show
+      it as a compile error javac would not raise.
+   3. Wording only: the "bounded Java subset" verdict line becomes a rewrite instruction, and the map names in the
+      "Not yet" line are code-formatted (nf-sme-hash-04).
+   E7 before/after: notes/new-flow-sweep/collections-streams/e7-logs/how-hashmap-works.ported-l1*.txt. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -88,35 +102,70 @@ function mapCheck(src){
     msg:[{c:'verdict no',s:'Every map matches, but '+wrongTool.map(function(m){return '`'+m+'` must use `'+MAP_NEED[m]+'`';}).join(' and ')+'.'},{s:'This activity practises each of the three methods once.'}]};
   return {problems:[],status:'Ran: all three maps match their targets',output:out,ok:true,msg:[{c:'verdict info',s:'All three maps match their targets.'}],done:'getOrDefault counted, merge totalled and computeIfAbsent grouped, each in one line.'};}
 
+/* Runner wrapper (see the port note at the top). */
+function inlineLocals(src){
+  var ls=String(src).split('\n'),open=String(src).indexOf('{'),at=0,TAKEN={count:1,total:1,times:1,v:1,visits:1,add:1};
+  for(var k=0;k<ls.length;k++){
+    var start=at;at+=ls[k].length+1;
+    var m=/^\s*(?:final\s+)?(String|int|Integer|var)\s+([A-Za-z_$][\w$]*)\s*=\s*v\s*\.\s*(name|minutes)\s*\(\s*\)\s*;\s*(?:\/\/.*)?$/.exec(ls[k]);
+    if(!m||open<0||start<open||TAKEN[m[2]])continue;
+    if(m[3]==='name'?!/^(String|var)$/.test(m[1]):!/^(int|Integer|var)$/.test(m[1]))continue;
+    var id=m[2].replace(/\$/g,'\\$'),use='(^|[^\\w$.])'+id+'(?![\\w$])',
+        rest=ls.slice(k+1).join('\n').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
+    /* reassigned, redeclared or reused as a lambda parameter: leave it to the checker, which calls it not supported */
+    if(new RegExp(use+'\\s*(=(?!=)|\\+=|-=|\\+\\+|--|->)').test(rest)||new RegExp('(\\+\\+|--)\\s*'+id+'(?![\\w$])').test(rest)||
+       new RegExp('\\([^()]*'+use+'[^()]*\\)\\s*->').test(rest)||new RegExp('[\\w$>\\]]\\s+'+id+'(?![\\w$])').test(rest))continue;
+    ls[k]='';var re=new RegExp(use,'g'),call='v.'+m[3]+'()';
+    for(var j=k+1;j<ls.length;j++)ls[j]=ls[j].replace(re,function(x,pre){return pre+call;});}
+  return ls.join('\n');}
+/* The checker's "expected 'X'" limit also fires on legal Java it cannot read (ArrayList::new, 1 + count..., LinkedList),
+   so only a confirmed missing semicolon becomes an Error: the statement before line N ends in ')' and line N starts a
+   new statement. javac reports it at the end of that earlier line, so the problem moves there. Every other
+   "expected 'X'" stays Not supported, reworded so it is not shown as a compile error the real compiler might not raise. */
+function semicolonLine(src,n){var T=edLex(src),k=0;while(k<T.length&&T[k].line<n)k++;
+  if(k<1||k>=T.length||T[k].line!==n||T[k-1].v!==')'||!/^([A-Za-z_$][\w$]*|\})$/.test(T[k].v))return 0;return T[k-1].line;}
+function mapRun(src){var code=inlineLocals(src),r=mapCheck(code),p=(r.problems||[])[0],L;
+  if(r.unsupported&&p&&/^not supported in this practice editor: expected ';'$/.test(p.msg)&&(L=semicolonLine(code,p.line)))
+    r={problems:[{kind:'error',file:p.file,line:L,msg:"error: expected ';'"}],status:'1 compiler diagnostic: not assessed',output:null,unassessed:true,
+      msg:[{c:'verdict info',s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}]};
+  else if(r.unsupported&&p&&/^not supported in this practice editor: expected '/.test(p.msg))
+    r.problems=[{kind:'limit',file:p.file,line:p.line,msg:'not supported in this practice editor: it stopped reading here'}];
+  if(r.unsupported)
+    r.msg=[{c:'verdict info',s:'Not assessed. This editor can’t run that form: write each line on `v.name()` and `v.minutes()` directly. Read the Not supported problem under the editor.'}];
+  if(r.msg&&r.msg[0]&&/^Not yet: /.test(r.msg[0].s))
+    r.msg[0].s=r.msg[0].s.replace(/^Not yet: (.*?) (differs?) from/,function(x,names,verb){return 'Not yet: '+names.split(', ').map(function(n){return '`'+n+'`';}).join(', ')+' '+verb+' from';});
+  return r;}
+
 var TOPIC=(function(){
-function line(src,name){var re=new RegExp('^'+name+' = (\{[^\n]*\})$','m'),m=re.exec(src||'');return m?m[1]:null;}
+/* a map's printed line counts only when it has no "   target" tail (nf-sme-hash-01: the old greedy match swallowed the tail) */
+function line(src,name){var re=new RegExp('^'+name+' = (\\{[^\\n]*?\\})(   target .*)?$','m'),m=re.exec(src||'');return m&&!m[2]?m[1]:null;}
 return {
-guess:{correct:'r21',
+guess:{correct:'r12',
  why:{
- r21:'Both keys land in the same bucket, because their hash codes are equal. Inside it, <code>equals</code> finds <code>"Aa"</code> and <code>"BB"</code> different, so both entries stay: size <code>2</code>, and <code>"Aa"</code> still maps to <code>1</code>.',
- r12:'Equal hash codes do not make keys equal. <code>"BB"</code> does not replace <code>"Aa"</code>; it is added beside it in the same bucket.',
- r22:'<code>get("Aa")</code> finds the key equal to <code>"Aa"</code> inside the bucket, and its value is <code>1</code>.',
- ex:'Collisions are normal. A <code>HashMap</code> keeps colliding keys in the same bucket and tells them apart with <code>equals</code>.'}},
+ r12:'The two <code>new String("ana")</code> calls make separate objects, but <code>equals</code> says they are equal, and equal strings have equal hash codes. So the second <code>put</code> finds the first key in its bucket and replaces its value: one entry, and <code>get("ana")</code> returns <code>2</code>.',
+ r21:'A <code>HashMap</code> compares keys with <code>equals</code>, not by asking whether they are the same object. The second key equals the first, so no second entry is added.',
+ r22:'The second <code>put</code> replaces the value under the equal key instead of adding an entry, so the size stays <code>1</code>.',
+ r11:'<code>put</code> on a key that is already there replaces the old value; it does not keep the first one.'}},
 choice:{
- 2:{correct:'lena',
+ 2:{correct:'nul',
   why:{
-  lena:'A record gets <code>equals</code> and <code>hashCode</code> from its components. The new <code>Seat("B", 4)</code> has the same hash code, so it reaches the same bucket, and <code>equals</code> matches the stored key.',
-  nul:'That is what a class without its own <code>equals</code> and <code>hashCode</code> would give: two separate objects would not be equal. A record defines both from its components.',
-  ex:'A lookup never throws for a missing key; it returns <code>null</code>. And here the key is found.',
-  key:'<code>get</code> returns the value stored under the key, not the key itself.'},
-  nudge:{nul:'Look at the Room example on the left: what does a record get from its components?',ex:'What does get do when a key is missing, and is this key missing?',key:'Does get return the key or the value stored under it?'}},
- 3:{correct:'e25',
+  nul:'The new <code>Seat</code> has the same hash code, so <code>get</code> looks in the right bucket. But <code>Seat</code> keeps <code>Object</code>’s <code>equals</code>, which is true only for the very same object, so no stored key matches and <code>get</code> returns <code>null</code>.',
+  lena:'An equal hash code only picks the bucket. Inside it, <code>equals</code> must match the stored key, and <code>Object</code>’s <code>equals</code> compares identity: two <code>new</code> seats are different objects.',
+  ex:'A lookup that finds no equal key returns <code>null</code>; it never throws.',
+  key:'<code>get</code> returns the value stored under a key, never the key itself.'},
+  nudge:{lena:'The hash code picks the bucket. Which method must then match the stored key, and does <code>Seat</code> override it?',ex:'Does <code>get</code> ever throw just because no stored key matches?',key:'Does <code>get</code> return the key, or the value stored under it?'}},
+ 3:{correct:'b64',
   why:{
-  e25:'Capacity 32 × load factor 0.75 = 24. The map rehashes when the number of entries exceeds 24, so on the 25th entry, assuming the hash codes spread well.',
-  e24:'At 24 entries the map is exactly at capacity × load factor. It rehashes only once the count exceeds that, on the next entry.',
-  e32:'The map does not wait until it holds one entry per bucket. The load factor of 0.75 makes it rehash earlier, past 24 entries.',
-  e33:'That would be past a full table. The load factor 0.75 sets the threshold at 32 × 0.75 = 24 entries.'},
-  nudge:{e24:'The rule says the count must exceed capacity × load factor. Is 24 more than 24?',e32:'Multiply the capacity by the load factor first.',e33:'Multiply the capacity by the load factor first.'}}},
+  b64:'Capacity 32 × load factor 0.75 is 24, and 25 entries exceed it, so adding the 25th rehashed the map into about twice as many buckets: 64.',
+  b32:'The map does not wait for one entry per bucket. 25 entries already exceed 32 × 0.75 = 24, so it has grown.',
+  b48:'A rehash does not add half again: it moves the entries into about twice as many buckets.',
+  b128:'Each rehash about doubles the buckets, and 25 entries passed the threshold only once, so the map grew once, from 32.'},
+  nudge:{b32:'Use the Threshold row: do 25 entries go past it for a capacity of 32?',b48:'How much bigger does the sentence under the table say a rehash makes the map?',b128:'How many times have 25 entries passed a threshold, and how much does each rehash grow the map?'}}},
 code:{
  4:{file:'Visits.java',cls:'Visits',goals:['count','total','times'],limit:3,
-  runner:function(src){return mapCheck(src);},
-  goalsFrom:function(r,g,src){var out=r.output||'',code=String(src).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
-   function ok(m){var v=line(out,m);return !!v&&out.indexOf(m+' = '+v+'   target')<0&&!r.unassessed&&!r.unsupported;}
+  runner:function(src){return mapRun(src);},
+  goalsFrom:function(r,g,src){var out=r.output||'',code=inlineLocals(src).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
+   function ok(m){var v=line(out,m);return !!v&&!r.unassessed&&!r.unsupported;}
    g.count=ok('count')&&/\bcount\s*\.\s*put\s*\([^;]*getOrDefault/.test(code)?1:0;
    g.total=ok('total')&&/\btotal\s*\.\s*merge\s*\(/.test(code)?1:0;
    g.times=ok('times')&&/\btimes\s*\.\s*computeIfAbsent\s*\(/.test(code)?1:0;}}}

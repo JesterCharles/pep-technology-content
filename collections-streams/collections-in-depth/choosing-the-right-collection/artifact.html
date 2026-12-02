@@ -7,7 +7,7 @@
 <meta name="pep:module" content="collections-in-depth">
 <meta name="pep:topic" content="Choosing the right collection">
 <meta name="pep:topic-id" content="choosing-the-right-collection">
-<meta name="pep:budget-minutes" content="12">
+<meta name="pep:budget-minutes" content="13">
 <meta name="pep:source" content="authoring/evidence/collections-streams/collections-in-depth/choosing-the-right-collection/sources.json">
 <title>Choosing the right collection · Collections in Depth</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -480,7 +480,13 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
 }
 /* Comparison tables in the reading column: row headers and code wrap at spaces, so code-heavy rows fit a phone. */
 .pep-region--reading .pep-table tbody th { white-space: normal; min-width: 8ch; }
-.pep-region--reading .pep-table code { white-space: normal; }
+/* Loop 1: Output keeps every line inside the panel (wraps instead of running past the frame), the editor frame no
+   longer hides overflow, and code in tables wraps only at spaces, never inside a name. */
+.pep-editor { overflow: visible; }
+.pep-editor__bar { border-radius: var(--pep-radius-md) var(--pep-radius-md) 0 0; }
+.tx { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pep-table code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.pep-table-wrap:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 /* pep:component code-highlight@1 css */
 .pep-ch-host { position: relative; }
 .pep-ch { position: absolute; box-sizing: border-box; margin: 0; border: 0; overflow: hidden; pointer-events: none; user-select: none; background: transparent; }
@@ -515,17 +521,17 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
 </head>
 <body>
 <noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="12">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
 <header class="pep-topicbar">
   <h1>Choosing the right collection</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 12 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 13 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
       <div id="pep-objectives-body"><ul>
         <li>Choose a collection implementation from stated needs for duplicates, order, lookup by key and access pattern, and justify the choice</li>
-        <li>Justify <code>ArrayList</code> over <code>LinkedList</code> for reading by position and for loops, using the costs the Java API documentation states</li>
-        <li>Pick <code>LinkedHashMap</code>, <code>TreeMap</code> or a sorted collection when a result must keep insertion order or sorted order</li>
+        <li>Justify <code>ArrayList</code> over <code>LinkedList</code> for reading by position and for loops, using the costs the Java API documentation and Dev.java state</li>
+        <li>Pick <code>LinkedHashMap</code>, <code>TreeMap</code> or a sorted list when a result must keep insertion order or sorted order</li>
       </ul></div>
     </details>
     <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
@@ -543,16 +549,22 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why the choice matters</h2>
       <div class="pep-context" data-pep-context>
-        <p>Java offers a dozen collection classes, and you pick one every time a program holds a group of data. That pick decides whether repeats are kept, what order things print in, and how much each lookup costs as the data grows. A wrong pick still compiles, so the mistake shows up later as a lost duplicate, a shuffled report or a slow page. Here you match needs to classes, compare <code>ArrayList</code> with <code>LinkedList</code>, and build a small sorted index.</p>
+        <p>You pick a collection class every time a program holds a group of data. That pick decides whether repeats are kept, what order things print in, and how much each lookup costs as the data grows. A wrong pick still compiles, so the mistake shows up later as a lost duplicate, a shuffled report or a slow page. Here you match needs to classes, compare <code>ArrayList</code> with <code>LinkedList</code>, and build a sorted index.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: codes is a LinkedList holding 100,000 part codes; which call is clearly slower than the same call on an ArrayList? Options: codes.get(50_000); codes.add(&quot;z-1&quot;); codes.getFirst(); none, because every List call costs the same. Answer: codes.get(50_000). A LinkedList reaches an index by walking node by node from the nearer end, while ArrayList's get runs in constant time. Adding at the end and reading the first element are quick on both, and the two lists share methods but not costs.">
-          <legend class="pep-task-lead" id="guess-q"><code>codes</code> is a <code>LinkedList</code> of 100,000 part codes. Which call is clearly slower than on an <code>ArrayList</code>?</legend>
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: codes is a LinkedList of part codes, and a loop runs for i from 0 to codes.size() - 1, counting the codes where codes.get(i).isEmpty() is true; when codes grows from 10,000 to 20,000 codes, roughly how much more work does the loop do? Options: about the same; about twice as much; about four times as much; about 10,000 times as much. Answer: about four times as much. Each get(i) on a LinkedList starts at an end and steps toward position i, so each call costs more as the list grows: twice the calls, each about twice as long, is about four times the work, the doubling rule for quadratic code. The loop makes one call per code, so the work cannot stay the same; twice would hold only if each call cost the same at any size, as on an ArrayList; and doubling quadratic work multiplies it by about 4, not by thousands.">
+          <legend class="pep-task-lead" id="guess-q"><code>codes</code> is a <code>LinkedList</code>. When it grows from 10,000 to 20,000 codes, roughly how much more work does this loop do?</legend>
           <pre class="ex"><code>List&lt;String&gt; codes =
-    new LinkedList&lt;&gt;(allCodes);</code></pre>
-          <div class="opts"><label class="opt"><input type="radio" name="predict" value="get"><span class="ot"><code>codes.get(50_000)</code></span></label><label class="opt"><input type="radio" name="predict" value="add"><span class="ot"><code>codes.add("z-1")</code></span></label><label class="opt"><input type="radio" name="predict" value="first"><span class="ot"><code>codes.getFirst()</code></span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">None: every <code>List</code> call costs the same</span></label></div>
+    new LinkedList&lt;&gt;(allCodes);
+int blank = 0;
+for (int i = 0; i &lt; codes.size(); i++) {
+    if (codes.get(i).isEmpty()) {
+        blank++;
+    }
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="same"><span class="ot">About the same</span></label><label class="opt"><input type="radio" name="predict" value="x2"><span class="ot">About twice as much</span></label><label class="opt"><input type="radio" name="predict" value="x4"><span class="ot">About four times as much</span></label><label class="opt"><input type="radio" name="predict" value="x10k"><span class="ot">About 10,000 times as much</span></label></div>
         </fieldset>
       </div>
       <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
@@ -567,8 +579,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Match each need to a collection</h2>
       <div data-pep-teaching>
-        <p>Name the need first, then the class: a code reviewer asks "why this collection?", and the need is the answer.</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <p>Name the need first, then the class.</p>
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="Common needs and the general-purpose collection that meets each"><table class="pep-table">
           <caption class="vh">Common needs and the general-purpose collection that meets each</caption>
           <thead><tr><th scope="col">The need</th><th scope="col">Choose</th></tr></thead>
           <tbody>
@@ -579,8 +591,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
             <tr><th scope="row">Smallest next</th><td><code>PriorityQueue</code></td></tr>
           </tbody>
         </table></div>
-        <p>When the output order matters, swap in the version of the set or map that keeps it:</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <p>When order matters, swap in the set or map that keeps it:</p>
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="The set and map that give each output order"><table class="pep-table">
           <caption class="vh">The set and map that give each output order</caption>
           <thead><tr><th scope="col">Order you need</th><th scope="col">Set</th><th scope="col">Map</th></tr></thead>
           <tbody>
@@ -589,6 +601,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
             <tr><th scope="row">Sorted</th><td><code>TreeSet</code></td><td><code>TreeMap</code></td></tr>
           </tbody>
         </table></div>
+        <p>Sorted with repeats kept is a list job: sort the <code>ArrayList</code> before printing, with <code>names.sort(null)</code> as in Big-O basics. A <code>TreeSet</code> would drop the repeats.</p>
         <p>Declare the interface and name the class only after <code>new</code>, as in <code>Set&lt;String&gt; tags = new HashSet&lt;&gt;();</code>. Then a changed need means changing one word.</p>
       </div>
     </div></div></div>
@@ -665,18 +678,18 @@ public class CheckIn {
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">ArrayList or LinkedList</h2>
       <div data-pep-teaching>
-        <p>Both classes are lists with the same methods, so the choice shows up only in how fast the program runs as the list grows.</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <p>Both classes are lists with the same methods, so the choice shows only in speed as the list grows.</p>
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="What the same list operation costs on ArrayList and on LinkedList"><table class="pep-table">
           <caption class="vh">What the same list operation costs on ArrayList and on LinkedList</caption>
           <thead><tr><th scope="col">Operation</th><th scope="col"><code>ArrayList</code></th><th scope="col"><code>LinkedList</code></th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>get(i)</code></th><td>Constant time</td><td>Walks node by node from the nearer end to index <var>i</var></td></tr>
-            <tr><th scope="row"><code>add(x)</code> at the end</th><td>Amortized constant time</td><td>Links one new last node</td></tr>
+            <tr><th scope="row"><code>add(x)</code> at the end</th><td>Constant time on average (it occasionally copies into a bigger array)</td><td>Links one new last node</td></tr>
             <tr><th scope="row">A loop over all</th><td>Visits <var>n</var> elements</td><td>Visits <var>n</var> elements, usually slower in practice</td></tr>
           </tbody>
         </table></div>
-        <p>The <code>get</code> costs are stated in the Java API documentation. Dev.java explains the slower loop: each step of a <code>LinkedList</code> follows a reference to a node stored elsewhere in memory, called pointer chasing, and it concludes that <code>ArrayList</code> outperforms <code>LinkedList</code> in almost all the classical list operations.</p>
-        <p>So a <code>get(i)</code> inside a loop over a <code>LinkedList</code> walks again on every pass. Where a list only grows and shrinks at its ends, an <code>ArrayDeque</code> usually serves better than either.</p>
+        <p>The Java API documentation states the <code>get</code> costs; Dev.java adds that each <code>LinkedList</code> step follows a reference to a node elsewhere in memory, called pointer chasing, so <code>ArrayList</code> outperforms it in almost all list operations.</p>
+        <p>So a <code>get(i)</code> inside a loop over a <code>LinkedList</code> walks again on every pass.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
@@ -684,7 +697,7 @@ public class CheckIn {
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">The sensor report reads its temperatures by position, and it will grow to thousands. Make those reads cheap, and add the middle reading.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pos"><span>Reading <code>temps</code> by position is constant time, and the total still prints</span><span class="st"></span></li><li data-goal="mid"><span>A second line prints the middle reading, read by its position</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The <code>get(i)</code> row of the table on the left: which list states constant time?</span> <span data-pep-hint-step>Change the class after <code>new</code>; the list's contents stay the same. The middle position is the size divided by 2.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The <code>get(i)</code> row of the table on the left: which list states constant time?</span> <span data-pep-hint-step>Change the class after <code>new</code>; the list's contents stay the same. Seven readings: which position has three on each side?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="3">
         <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice editor. Starter, Readings.java: temps is a LinkedList of 18, 21, 19, 22, 24, 20 and 23, under a TODO asking for constant-time reads by position; a counting loop adds temps.get(i) to total and prints total 147; a second TODO asks for the middle reading. Worked result: List&lt;Integer&gt; temps = new ArrayList&lt;&gt;(List.of(18, 21, 19, 22, 24, 20, 23)); then System.out.println(&quot;middle &quot; + temps.get(temps.size() / 2)); which prints middle 22 under total 147.">
@@ -745,7 +758,7 @@ public class Readings {
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Build a sorted parts index</h2>
       <div data-pep-teaching>
         <p>Most features need a lookup by key and a report in a set order, so the map you pick has to serve both.</p>
-        <div class="pep-table-wrap"><table class="pep-table">
+        <div class="pep-table-wrap" tabindex="0" role="region" aria-label="The three general-purpose maps: their print order and the cost of a lookup"><table class="pep-table">
           <caption class="vh">The three general-purpose maps: their print order and the cost of a lookup</caption>
           <thead><tr><th scope="col">Map</th><th scope="col">Prints in</th><th scope="col"><code>get</code> and <code>put</code> cost</th></tr></thead>
           <tbody>
@@ -754,14 +767,22 @@ public class Readings {
             <tr><th scope="row"><code>TreeMap</code></th><td>Key order, sorted</td><td><code>log(n)</code> time</td></tr>
           </tbody>
         </table></div>
-        <p>A sorted map also loops in key order, so anything you collect while looping over it comes out sorted too. And a key that is not there gives <code>null</code> from <code>get</code>, but the default you choose from <code>getOrDefault</code>.</p>
+        <p>A sorted map also loops in key order, so what you collect in that loop comes out sorted. A missing key gives <code>null</code> from <code>get</code>, but your default from <code>getOrDefault</code>. Here <code>grades</code> is a <code>TreeMap</code> holding ana 81, ben 67 and cy 74:</p>
+        <pre class="ex"><code>grades.getOrDefault("dee", 0); // 0
+List&lt;String&gt; low = new ArrayList&lt;&gt;();
+for (var e : grades.entrySet()) {
+    if (e.getValue() &lt; 75) {
+        low.add(e.getKey());
+    }
+}</code></pre>
+        <p><code>low</code> ends up <code>[ben, cy]</code>, in key order.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Which collection should hold a new feature's data?</p>
-        <p data-pep-fit-good><strong>Use it when:</strong> You can name the need in a few words, such as "unique and fast to check" or "sorted by key": the tables in this topic map each need to one class.</p>
-        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> No single need dominates and the data is small: an <code>ArrayList</code> is the simple default until a need, such as a lookup by key or a set order, says otherwise.</p>
-        <p data-pep-fit-work><strong>At work:</strong> Reviewers ask "why this collection?" A one-line answer that names the need, such as "sorted report, so <code>TreeMap</code>", settles it.</p>
-        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "When would you use a <code>LinkedList</code> instead of an <code>ArrayList</code>?" or "Which map keeps its keys sorted, and what does a lookup cost?"</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> You can name the need in a few words, such as "unique" or "sorted by key": the tables here map each need to one class.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> No need dominates and the data is small: an <code>ArrayList</code> is the simple default until a need says otherwise.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A weekly report built on a <code>HashMap</code> printed its rows in a new order once more customers were added; a <code>TreeMap</code> keyed the same way keeps the order stable.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "Why is <code>ArrayList</code> usually the better list?" or "Which map keeps its keys sorted, and what does a lookup cost?"</p>
       </section>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
@@ -859,7 +880,7 @@ public class Parts {
   <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
   <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
     <h3 id="cheat-h">Cheat sheet</h3>
-    <div class="pep-table-wrap"><table class="pep-table">
+    <div class="pep-table-wrap" tabindex="0" role="region" aria-label="Collection classes from this topic, with the need each meets and generic examples"><table class="pep-table">
       <caption class="vh">Collection classes from this topic, with the need each meets and generic examples</caption>
       <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
       <tbody>
@@ -868,7 +889,7 @@ public class Parts {
         <tr><th scope="row"><code>new HashSet&lt;&gt;()</code></th><td>Each item once, no promised order</td><td><code>new HashSet&lt;&gt;(c)</code></td></tr>
         <tr><th scope="row"><code>new LinkedHashSet&lt;&gt;()</code></th><td>Each item once, insertion order</td><td><code>new LinkedHashSet&lt;&gt;(c)</code></td></tr>
         <tr><th scope="row"><code>new TreeSet&lt;&gt;()</code></th><td>Each item once, sorted</td><td><code>new TreeSet&lt;&gt;(c)</code></td></tr>
-        <tr><th scope="row"><code>new HashMap&lt;&gt;()</code></th><td>Value by key, no promised order; constant-time lookups</td><td><code>m = new HashMap&lt;&gt;();</code></td></tr>
+        <tr><th scope="row"><code>new HashMap&lt;&gt;()</code></th><td>Value by key, no promised order; constant-time lookups when hash codes spread well</td><td><code>m = new HashMap&lt;&gt;();</code></td></tr>
         <tr><th scope="row"><code>new LinkedHashMap&lt;&gt;()</code></th><td>Value by key, insertion order</td><td><code>m = new LinkedHashMap&lt;&gt;();</code></td></tr>
         <tr><th scope="row"><code>new TreeMap&lt;&gt;()</code></th><td>Value by key, sorted by key; <code>log(n)</code> lookups</td><td><code>m = new TreeMap&lt;&gt;();</code></td></tr>
         <tr><th scope="row"><code>new ArrayDeque&lt;&gt;()</code></th><td>A stack or queue: work only at the ends</td><td><code>q.offer(x)</code>, <code>q.poll()</code></td></tr>
@@ -890,12 +911,12 @@ var TOPIC=(function(){
 function news(R,type){var hit=false;R.P.walk(R.program,function(n){if(n.k==='New'&&n.type&&n.type.name===type){hit=true;}});return hit;}
 function calls(R,name){var hit=false;R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name===name){hit=true;}});return hit;}
 return {
-guess:{correct:'get',
+guess:{correct:'x4',
  why:{
- get:'A <code>LinkedList</code> reaches an index by walking node by node from the nearer end, so position 50,000 of 100,000 is about 50,000 steps away. <code>ArrayList</code>\'s <code>get</code> runs in constant time.',
- add:'Adding at the end is quick on both: <code>ArrayList</code>\'s <code>add</code> runs in amortized constant time, and a <code>LinkedList</code> links one new last node without walking.',
- first:'Both reach the first element directly: a <code>LinkedList</code> starts at its first node, and an <code>ArrayList</code> reads position 0.',
- none:'The two classes share the <code>List</code> methods, not the costs. Their documentation states different costs for <code>get</code>.'}},
+ x4:'Each <code>get(i)</code> on a <code>LinkedList</code> starts at an end and steps toward position <code>i</code>, so each call costs more as the list grows. Twice the calls, each about twice as long, is about four times the work: the doubling rule for quadratic code from Big-O basics.',
+ same:'The loop makes one <code>get(i)</code> call per code, so twice the codes already means twice the calls, and each call costs more too.',
+ x2:'Twice the work would hold only if each <code>get(i)</code> cost the same at any size, as on an <code>ArrayList</code>. On a <code>LinkedList</code> each call steps from an end, so it costs more as the list grows.',
+ x10k:'Doubling quadratic work multiplies it by about 4, not by thousands: the size doubled, it did not grow 10,000 times.'}},
 code:{
  2:{file:'CheckIn.java',cls:'CheckIn',goals:['log','roster'],
   check:function(R,g){var C=R.C,L=R.out,wl='[kim, ola, kim, bo, ola, kim]',wr='[bo, kim, ola]';
@@ -904,7 +925,7 @@ code:{
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(!g.log){return 'The first line, '+C('log')+', reads '+C(L[0]||'nothing')+'. '+((L[0]||'').split(', ').length<6?'A repeat is missing: a set keeps each item once, but this need keeps every scan. ':'')+'The needs table names the collection that keeps every item by position, repeats included.';}
    if(L[1]===wr&&!g.roster){return 'The roster prints sorted, but a '+C('HashSet')+' promises no order, so that order is luck. The order table names the set that sorts.';}
-   if(!g.roster){var n=(L[1]||'').split(', ').length;return 'The second line, '+C('roster')+', reads '+C(L[1]||'nothing')+'. '+(n>3?'A name repeats: this need keeps each person once.':'Each person is there once, but not in name order: '+(news(R,'LinkedHashSet')?'a '+C('LinkedHashSet')+' keeps insertion order. ':'')+'the order table names the set that sorts.');}
+   if(!g.roster){var n=(L[1]||'').split(', ').length;return 'The second line, '+C('roster')+', reads '+C(L[1]||'nothing')+'. '+(n>3?'A name repeats: this need keeps each person once.':'Each person is there once, but not in name order: '+(news(R,'LinkedHashSet')?'a '+C('LinkedHashSet')+' keeps insertion order. The order table names the set that sorts.':'the order table names the set that sorts.'));}
    return 'Every scan is logged in order, and the roster lists each person once, sorted.';}},
  3:{file:'Readings.java',cls:'Readings',goals:['pos','mid'],
   check:function(R,g){var C=R.C,L=R.out;
@@ -947,7 +968,12 @@ const PepJava = (() => {
     Long: 'compare max min parseLong sum toString valueOf',
     List: 'copyOf of', Set: 'copyOf of', Map: 'copyOf entry of ofEntries',
     Comparator: 'comparing comparingDouble comparingInt comparingLong naturalOrder nullsFirst nullsLast reverseOrder',
+    Collectors: 'averagingDouble averagingInt averagingLong collectingAndThen counting filtering flatMapping groupingBy groupingByConcurrent joining mapping maxBy minBy partitioningBy reducing summarizingDouble summarizingInt summarizingLong summingDouble summingInt summingLong teeing toCollection toConcurrentMap toList toMap toSet toUnmodifiableList toUnmodifiableMap toUnmodifiableSet',
+    Stream: 'builder concat empty generate iterate of ofNullable', IntStream: 'concat empty generate iterate of range rangeClosed',
   };
+  let CURRENT_IMPORTS = [];
+  /* A capitalised name that a java./javax. import brings in: explicitly, or by a wildcard other than java.util. */
+  const jdkImported = (name) => CURRENT_IMPORTS.some((imp) => !imp.isStatic && /^javax?$/.test(imp.parts[0]) && (imp.star ? imp.parts.join('.') !== 'java.util' && imp.parts.join('.') !== 'java.util.function' && imp.parts.join('.') !== 'java.util.stream' : imp.parts.at(-1) === name));
   const JDK_CLASSES = new Set(['Stack', 'Vector', 'PriorityQueue', 'Hashtable', 'EnumMap', 'EnumSet', 'WeakHashMap', 'IdentityHashMap', 'ConcurrentHashMap', 'ConcurrentLinkedQueue', 'CopyOnWriteArrayList', 'LinkedBlockingQueue', 'ArrayBlockingQueue', 'BitSet', 'Scanner', 'Random', 'StringJoiner', 'Object', 'Thread', 'AtomicInteger', 'BigDecimal', 'BigInteger', 'LocalDate', 'Properties']);
   // A bounded, offline interpreter for the Java subset these practice editors teach, shared by the
   // collections-streams pages. It reads a whole source file holding one top-level class (its static methods,
@@ -1240,6 +1266,7 @@ const PepJava = (() => {
       }
       let dims = 0;
       while (this.isOp('[') && this.isOp(']', 1)) { this.next(); this.next(); dims++; }
+      if (/^javax?./.test(name)) throw limit('a fully qualified name such as ' + name, t.line);
       return { name, args, dims, prim: prim && dims === 0, line: t.line };
     }
     block() {
@@ -1289,6 +1316,7 @@ const PepJava = (() => {
       return { k: 'Local', type, decls, final: mods.includes('final'), line };
     }
     statement() {
+      if ((this.isId('java') || this.isId('javax')) && this.isOp('.', 1)) throw limit('a fully qualified name starting with ' + this.tok.v, this.tok.line);
       const t = this.tok;
       if (this.isOp('{')) return this.block();
       if (this.isOp(';')) { this.next(); return { k: 'Empty', line: t.line }; }
@@ -1481,6 +1509,12 @@ const PepJava = (() => {
         const type = this.next().v;
         this.next();
         return { k: 'Cast', type, e: this.unary(), line: t.line };
+      }
+      if (this.isOp('(') && this.isId(undefined, 1) && /^[A-Z]/.test(this.peek(1).v) && this.isOp('<', 2)) {
+        const save = this.i; this.next();
+        const ok = this.attempt(() => { this.type(); return this.isOp(')'); });
+        if (ok) throw limit('a cast to a generic type', t.line);
+        this.i = save;
       }
       if (this.isOp('(') && this.isId(undefined, 1) && /^[A-Z]/.test(this.peek(1).v) && this.isOp(')', 2)) {
         const after = this.peek(3);
@@ -1882,6 +1916,7 @@ const PepJava = (() => {
           const sym = scopeLookup(scope, e.name);
           if (sym) { if (sym.depth < scope.depth) captures.push({ sym, line: e.line }); return; }
           if (types.has(e.name)) return;
+          if (e.name === 'java' || e.name === 'javax') throw limit('a fully qualified name starting with ' + e.name, e.line);
           fail(`cannot find symbol: variable ${e.name}`, e.line);
           return;
         }
@@ -1893,7 +1928,7 @@ const PepJava = (() => {
           e.args.forEach((a) => expr(a, scope));
           return;
         case 'New':
-          if (!types.has(e.type.name) && JDK_CLASSES.has(e.type.name)) throw limit(`the class ${e.type.name}`, e.line);
+          if (!types.has(e.type.name) && (JDK_CLASSES.has(e.type.name) || jdkImported(e.type.name))) throw limit(`the class ${e.type.name}`, e.line);
           if (!types.has(e.type.name)) fail(`cannot find symbol: class ${e.type.name}`, e.line);
           e.args.forEach((a) => expr(a, scope));
           return;
@@ -2033,7 +2068,7 @@ const PepJava = (() => {
 
   function run(source, options = {}) {
     // options: { prelude, natives, checks, maxSteps }
-    const result = { problems: [], output: [], threw: null, checks: [], stopped: false, env: null, program: null };
+    const result = { problems: [], output: [], threw: null, checks: [], stopped: false, env: null, program: null, boxedEq: [] };
     let program;
     let preludeProgram = { imports: [], members: [], statements: [] };
     try {
@@ -2074,6 +2109,7 @@ const PepJava = (() => {
       if (seen.has(member.name) && member.k === seen.get(member.name)) result.problems.push(new Problem(`${member.k === 'Record' ? 'record' : 'method'} ${member.name} is already defined in class ${program.classFile ? program.classFile.name : 'Practice'}`, member.line));
       seen.set(member.name, member.k);
     }
+    CURRENT_IMPORTS = imports;
     const analysis = analyze(merged, { staticImports, givenNames });
     result.problems.push(...analysis.problems);
     if (result.problems.length) return result;
@@ -2100,7 +2136,18 @@ const PepJava = (() => {
       constructor(parent) { this.parent = parent; this.vars = new Map(); }
       lookup(name) { for (let e = this; e; e = e.parent) if (e.vars.has(name)) return e.vars.get(name); return null; }
       declare(name, value, declared) { this.vars.set(name, { v: value, t: declared }); }
+      markBoxed(name) { const x = this.vars.get(name); if (x) x.boxed = true; }
     }
+    const WRAPPERS = new Set(['Integer', 'Long', 'Short', 'Byte', 'Character', 'Double', 'Float', 'Boolean']);
+    const ELEMENT_READS = new Set(['get', 'getFirst', 'getLast', 'getOrDefault', 'next', 'peek', 'peekFirst', 'peekLast', 'poll', 'pollFirst', 'pollLast', 'pop', 'element', 'getKey', 'getValue', 'orElse', 'orElseThrow', 'first', 'last', 'floor', 'ceiling', 'higher', 'lower', 'firstKey', 'lastKey', 'removeFirst', 'removeLast']);
+    const boxedExpr = (n, env) => {
+      if (!n) return false;
+      if (n.k === 'Paren') return boxedExpr(n.e, env);
+      if (n.k === 'Cast') return WRAPPERS.has(typeof n.type === 'string' ? n.type : n.type && n.type.name);
+      if (n.k === 'Name') { const x = env.lookup(n.name); return !!x && ((x.t && WRAPPERS.has(x.t.name) && !x.t.dims) || x.boxed === true); }
+      if (n.k === 'Call') { if (n.obj && n.obj.k === 'Name' && WRAPPERS.has(n.obj.name) && n.name === 'valueOf') return true; return !!n.obj && ELEMENT_READS.has(n.name); }
+      return false;
+    };
     const callFn = (fn, args, line) => {
       if (!(fn instanceof JFn)) throw new Problem(`${typeName(fn)} is not a functional interface`, line);
       tick(line);
@@ -2209,7 +2256,7 @@ const PepJava = (() => {
           acc.put(key, callFn(merge, [acc.get(key), value], currentLine));
         } else acc.put(key, value, merge ? 'compute' : 'put');
       }, (acc) => acc),
-      reducing: (identityValue, op) => new JCollector(() => ({ v: identityValue }), (acc, x) => { acc.v = callFn(op, [acc.v, x], currentLine); }, (acc) => acc.v),
+      reducing: (identityValue, op, extra) => { if (extra !== undefined) throw limit('Collectors.reducing with three arguments', currentLine); return new JCollector(() => ({ v: identityValue }), (acc, x) => { acc.v = callFn(op, [acc.v, x], currentLine); }, (acc) => acc.v); },
     };
     function reduceCollector(cmp, sign) {
       const compare = comparatorFn(cmp, currentLine);
@@ -2308,10 +2355,12 @@ const PepJava = (() => {
     // ---- method dispatch ----
     const JDK_METHODS = {
       coll: 'add addAll addFirst addLast clear contains containsAll equals forEach get getFirst getLast hashCode indexOf isEmpty iterator lastIndexOf listIterator parallelStream remove removeAll removeFirst removeIf removeLast replaceAll retainAll reversed set size sort spliterator stream subList toArray toString ceiling descendingIterator descendingSet first floor headSet higher last lower pollFirst pollLast subSet tailSet comparator element offer offerFirst offerLast peek peekFirst peekLast poll pop push descendingIterator',
+      optional: 'empty equals filter flatMap get hashCode ifPresent ifPresentOrElse isEmpty isPresent map or orElse orElseGet orElseThrow stream toString',
+      stream: 'allMatch anyMatch asDoubleStream asLongStream average boxed collect count distinct dropWhile filter findAny findFirst flatMap flatMapToInt forEach forEachOrdered iterator limit map mapMulti mapToDouble mapToInt mapToLong mapToObj max min noneMatch parallel peek reduce sequential skip sorted sum summaryStatistics takeWhile toArray toList unordered',
       map: 'clear compute computeIfAbsent computeIfPresent containsKey containsValue entrySet equals forEach get getOrDefault hashCode isEmpty keySet merge put putAll putIfAbsent remove replace replaceAll size values ceilingKey firstKey lastKey floorKey higherKey lowerKey headMap tailMap subMap firstEntry lastEntry pollFirstEntry pollLastEntry descendingMap navigableKeySet sequencedKeySet putFirst putLast reversed',
     };
     const noMethod = (v, name, args) => {
-      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : null;
+      const group = v instanceof JMap ? 'map' : (v instanceof JList || v instanceof JSet || v instanceof JDeque) ? 'coll' : v instanceof JStream ? 'stream' : v instanceof JOptional ? 'optional' : null;
       if (group && JDK_METHODS[group].split(' ').includes(name)) return limit(`${typeName(v)}.${name}`, currentLine);
       return new Problem(`cannot find symbol: method ${name}(${args.map(typeName).join(',')}) in ${typeName(v)}`, currentLine);
     };
@@ -2963,7 +3012,12 @@ const PepJava = (() => {
           currentLine = e.line;
           if (e.op === '==' || e.op === '!=') {
             let same;
-            if (isNum(a) && isNum(b)) same = num(a) === num(b);
+            if (isNum(a) && isNum(b) && boxedExpr(e.l, env) && boxedExpr(e.r, env)) {
+              result.boxedEq.push(e.line);
+              if (num(a) !== num(b)) same = false;
+              else if (isInt(a) && isInt(b) && num(a) >= -128 && num(a) <= 127) same = true;
+              else throw new Problem(`${e.op} on two wrapper objects compares references; outside -128 to 127 the result depends on object identity, which this practice editor does not model; compare values with equals()`, e.line, 'limit');
+            } else if (isNum(a) && isNum(b)) same = num(a) === num(b);
             else if (typeof a === 'string' && typeof b === 'string') {
               throw new Problem('== compares String references in Java, and this practice editor cannot model String identity; compare text with equals()', e.line, 'limit');
             } else if (typeof a === 'string' || typeof b === 'string') same = a === b;
@@ -3013,6 +3067,7 @@ const PepJava = (() => {
               value = coerce(value, s.type.dims ? null : s.type, d.line);
             }
             env.declare(d.name, value, s.type.dims ? null : s.type);
+            if (s.type.name === 'var' && d.init && boxedExpr(d.init, env)) env.markBoxed(d.name);
           }
           return undefined;
         case 'Expr': evaluate(s.expr, env); return undefined;
@@ -3048,6 +3103,7 @@ const PepJava = (() => {
             tick(s.line);
             const local = new Env(env);
             local.declare(s.name, coerce(item, s.type.name === 'var' ? null : s.type, s.line), s.type.name === 'var' ? null : s.type);
+            if (s.type.name === 'var' && !(iterable instanceof JArray)) local.markBoxed(s.name);
             try { exec(s.body, local); } catch (signal) { if (signal instanceof BreakSignal) break; if (!(signal instanceof ContinueSignal)) throw signal; }
           }
           return undefined;
@@ -3313,11 +3369,11 @@ var ED={};
 var PKG={ConcurrentModificationException:'java.util',NoSuchElementException:'java.util',UnsupportedOperationException:'java.lang',IllegalStateException:'java.lang',
   NullPointerException:'java.lang',IndexOutOfBoundsException:'java.lang',ArrayIndexOutOfBoundsException:'java.lang',ClassCastException:'java.lang',
   NumberFormatException:'java.lang',ArithmeticException:'java.lang',IllegalArgumentException:'java.lang',RuntimeException:'java.lang'};
-function problems(E,list){var box=$('prob-'+E.n);box.textContent='';
+function problems(E,list,ported){var box=$('prob-'+E.n);box.textContent='';
   if(!list||!list.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent=list?'No problems: it compiles.':'Not run yet.';box.appendChild(p);return;}
   var ul=d.createElement('ul');list.forEach(function(x){var li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
-    bt.innerHTML=(x.kind==='limit'?'<span class="kind-limit">Not supported here</span>, line '+x.line+': '+esc(x.message)+'. This is a limit of the practice compiler, not a mistake.':'<span class="kind-error">Error</span>, line '+x.line+': '+C(x.message));
-    bt.addEventListener('click',function(){goLine(E,x.line);});li.appendChild(bt);ul.appendChild(li);});
+    bt.innerHTML=(x.kind==='limit'?'<span class="kind-limit">Not supported here</span>, '+(x.file?esc(x.file)+' ':'')+'line '+x.line+': '+esc(x.message)+'. This practice editor cannot run this form; rewrite it the way the examples on the left do.':'<span class="kind-error">Error</span>, '+(x.file?esc(x.file)+' ':'')+'line '+x.line+': '+C(x.message));
+    bt.addEventListener('click',function(){if(!x.file||x.file===E.cfg.file){goLine(E,x.line);}else{E.ta.focus();}});li.appendChild(bt);ul.appendChild(li);});
   box.appendChild(ul);}
 function goLine(E,l){var ls=E.ta.value.split('\n'),pos=0;for(var k=0;k<l-1&&k<ls.length;k++){pos+=ls[k].length+1;}E.ta.focus();E.ta.setSelectionRange(pos,pos+(ls[l-1]||'').length);}
 function tab(E,which){[['prob','tabp-','prob-'],['out','tabo-','out-']].forEach(function(t){var on=t[0]===which,tb=$(t[1]+E.n),pn=$(t[2]+E.n);if(!tb){return;}tb.setAttribute('aria-selected',on?'true':'false');tb.tabIndex=on?0:-1;pn.hidden=!on;});}
@@ -3327,7 +3383,7 @@ function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return null;}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},tok:cfg.runner?null:PepJava.tokensOf(ta.defaultValue)};
   E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,Math.min(18,c));};
   E.reset=function(){ta.value=E.starter;E.g={};E.gutter();problems(E,null);$('out-'+n).textContent='';
-    var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='Press Run to compile and run '+cfg.file+'.';$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';
+    var p=d.createElement('p'),cf=d.createElement('code');p.className='pep-editor__empty';cf.textContent=cfg.file;p.appendChild(d.createTextNode('Press Run to compile and run '));p.appendChild(cf);p.appendChild(d.createTextNode('.'));$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';
     if(ta.pepCodeHighlight){ta.pepCodeHighlight.refresh();}};
   ta.addEventListener('input',E.gutter);
   ta.addEventListener('scroll',function(){$('gut-'+n).scrollTop=ta.scrollTop;});
@@ -3337,10 +3393,13 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
+  if(n===N&&todo.length){return '<p>This task is done. Activity '+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
+  return '<p><strong>All done.</strong></p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
-  if(done){say('<p>'+msg+'</p><p><strong>All done.</strong></p>',n);if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}}
+  if(done){if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
   else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
@@ -3349,11 +3408,24 @@ function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=p
    {problems:[{kind,line,msg}], output, status, msg:[{s}], ok, unsupported, unassessed}; cfg.limit runs that miss settle it. */
 function md(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
 function shape(s){return String(s).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');}
+/* CC1: a ported checker reports "expected 'X'" both for real slips and for legal Java it cannot read (ArrayList::new,
+   new ArrayList<Integer>(), 1 + ...). Only a confirmed missing ';' is shown as an Error, on the line that lacks it (javac's
+   line): the line before ends a statement-like token and line N starts a new statement. Every other "expected 'X'" stays
+   Not supported. Either way the run uses no try. */
+function semiLine(src,n){var ls=String(src).split('\n'),strip=function(x){return x.replace(/\/\/.*$/,'').trim();},cur=strip(ls[n-1]||''),k=n-2;
+  while(k>=0&&!strip(ls[k]))k--;if(k<0)return 0;var prev=strip(ls[k]);
+  if(!/[\w)\]"']$/.test(prev)||/^(\}\s*)?(if|for|while|else|do|switch|try|catch|finally)\b/.test(prev)||/^(public|private|protected|static|class|interface|record|import|package)\b/.test(prev))return 0;
+  return /^[A-Za-z_$}]/.test(cur)?k+1:0;}
+function portedProblem(src,p){var m=String(p.msg).replace(/^(error|not supported in this practice editor): /,''),ex=/^expected '([^']+)'$/.exec(m),L;
+  if(ex&&ex[1]===';'&&(p.kind==='error'||(L=semiLine(src,p.line))))return {kind:'error',line:L||p.line,message:"';' expected: add it at the end of line "+(L||p.line),file:p.file};
+  if(ex)return {kind:'limit',line:p.line,message:'it stopped reading here',file:p.file};
+  return {kind:p.kind==='error'?'error':'limit',line:p.line,message:m,file:p.file};}
 function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1],wasDone=pageDone;
   if(shape(src)===shape(E.starter)){problems(E,[]);transcript(E,[['w','Not run: the starter is unchanged.']]);tab(E,'out');st.textContent='Not assessed: edit the starter first';
     say('<p>That is the starter code: edit it, then run again. This run did not use a try.</p>',n);render();return;}
   var r=cfg.runner(src);
-  problems(E,(r.problems||[]).map(function(p){return {kind:p.kind==='error'?'error':'limit',line:p.line,message:p.msg};}));
+  var P=(r.problems||[]).map(function(p){return portedProblem(src,p);});problems(E,P,true);
+  if(r.unsupported&&P.some(function(p){return p.kind==='error'&&/^';' expected/.test(p.message);})){r.status='1 compiler diagnostic: not assessed';r.msg=[{s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}];}
   if(r.output!=null){transcript(E,String(r.output).replace(/\n$/,'').split('\n').map(function(x){return ['o',x];}));if(!(r.problems||[]).length){tab(E,'out');}else{tab(E,'prob');}}
   else{transcript(E,[['w','No output: it did not run.']]);tab(E,'prob');}
   st.textContent=r.status||'';
@@ -3361,24 +3433,28 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   var html=(r.msg||[]).map(function(m){return '<p>'+md(m.s)+'</p>';}).join('');
   if(r.unsupported||r.unassessed){ticks();say(html+'<p>This run did not use a try.</p>',n);render();return;}
   if(!s.completed){s.attempts++;}
-  if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();say(html+'<p><strong>All done.</strong></p>',n);if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}
+  if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was the last counted run. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more counted run that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was your '+(cfg.limit===3?'third':'last')+' try. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
+  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
+  var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}
   var r=PepJava.run(src,{prelude:cfg.prelude,maxSteps:cfg.maxSteps});
   var L=[['c','javac '+cfg.file]],probs=r.problems.slice();
   if(!probs.length&&r.classFile&&r.classFile.name!==cfg.cls){probs.push({kind:'error',line:1,message:'class '+r.classFile.name+' is public, should be declared in a file named '+r.classFile.name+'.java'});}
   if(!probs.length&&!r.classFile){probs.push({kind:'limit',line:1,message:'code outside a class'});}
   problems(E,probs);
   var errs=probs.filter(function(p){return p.kind!=='limit';}),lims=probs.filter(function(p){return p.kind==='limit';});
+  if(errs.length||lims.length){E.g={};}
   if(errs.length){errs.forEach(function(p){L.push(['e',cfg.file+':'+p.line+': error: '+p.message]);});L.push(['e',errs.length+' error'+(errs.length>1?'s':'')]);transcript(E,L);tab(E,'prob');
     st.textContent=errs.length+' error'+(errs.length>1?'s':'')+': it did not compile, so nothing ran';
     finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
+  if(lims.length&&cfg.boxedEqFails&&/^(==|!=) on two wrapper objects/.test(lims[0].message)){E.g={};problems(E,[]);L.push(['c','java '+cfg.cls]);r.output.forEach(function(x){L.push(['o',x]);});transcript(E,L);tab(E,'out');st.textContent='Compiled and ran';
+    finish(E,cfg.boxedEqFails,true);return;}
   if(lims.length){L.push(['w','Not run: the practice compiler cannot read line '+lims[0].line+'.']);transcript(E,L);tab(E,'prob');st.textContent='Not run: outside what this practice compiler reads';
-    finish(E,'The practice compiler cannot read line '+lims[0].line+' (see Problems). That is its limit, not your mistake: '+(cfg.limitTip||'write it the way the examples on the left do.'),false);return;}
+    finish(E,'Not run: the practice editor cannot run line '+lims[0].line+' (see Problems). '+(cfg.limitTip||'Rewrite it the way the examples on the left do.'),false);return;}
   if(!r.classFile.hasMain){L.push(['c','java '+cfg.cls]);L.push(['e','error: no main method found in class '+cfg.cls]);transcript(E,L);tab(E,'out');st.textContent='Compiled, but did not run';
     finish(E,'It compiled, but there is no '+C('main')+' method to start from.',false);return;}
   L.push(['c','java '+cfg.cls]);

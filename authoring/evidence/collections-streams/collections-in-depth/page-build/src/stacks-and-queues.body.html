@@ -31,13 +31,15 @@
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an ArrayDeque gets push(&quot;a&quot;), push(&quot;b&quot;), push(&quot;c&quot;); what does printing stack.pop() + stack.peek() show? Options: cb; ab; cc; ba. Answer: cb. c was pushed last, so pop removes it first, and peek then reads b without removing it. ab is first-in-first-out order; cc forgets that pop removed c; ba has pop return the oldest element instead of the newest.">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an ArrayDeque gets push(&quot;a&quot;), push(&quot;b&quot;), push(&quot;c&quot;), then String top = stack.pop(); what does printing top + stack.peek() show? Options: cb; ab; cc; ba. Answer: cb. c was pushed last, so pop removes it first, and peek then reads b without removing it. ab is first-in-first-out order; cc forgets that pop removed c; ba has pop return the oldest element instead of the newest.">
           <legend class="pep-task-lead" id="guess-q">Three letters go onto a deque with <code>push</code>. What does the last line print?</legend>
-          <pre class="ex"><code>Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();
+          <pre class="ex"><code>Deque&lt;String&gt; stack =
+    new ArrayDeque&lt;&gt;();
 stack.push("a");
 stack.push("b");
 stack.push("c");
-System.out.println(stack.pop() + stack.peek());</code></pre>
+String top = stack.pop();
+System.out.println(top + stack.peek());</code></pre>
           {{GUESS_OPTIONS}}
         </fieldset>
       </div>
@@ -53,20 +55,20 @@ System.out.println(stack.pop() + stack.peek());</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Print jobs in arrival order</h2>
       <div data-pep-teaching>
-        <p>Whether a deque acts as a stack or a queue depends only on which end you add to, so one wrong method name reverses the order your users see.</p>
-        <p>An <code>ArrayDeque</code> has a head (the front) and a tail (the back). Taking and looking always happen at the head:</p>
+        <p>When you always take from the head, whether a deque acts as a stack or a queue depends on which end you add to, so one wrong method name reverses the order your users see.</p>
+        <p>An <code>ArrayDeque</code> has a head (front) and a tail (back). With these five methods, taking and looking happen at the head:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Deque methods, where each one works, and whether it belongs to a stack or a queue</caption>
           <thead><tr><th scope="col">Method</th><th scope="col">What it does</th><th scope="col">Used for</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>push(e)</code></th><td>Adds <var>e</var> at the head</td><td>A stack</td></tr>
-            <tr><th scope="row"><code>pop()</code></th><td>Removes and returns the head</td><td>A stack</td></tr>
-            <tr><th scope="row"><code>offer(e)</code></th><td>Adds <var>e</var> at the tail</td><td>A queue</td></tr>
-            <tr><th scope="row"><code>poll()</code></th><td>Removes and returns the head</td><td>A queue</td></tr>
+            <tr><th scope="row"><code>push(e)</code></th><td>Adds <var>e</var> at the head</td><td>Stack</td></tr>
+            <tr><th scope="row"><code>pop()</code></th><td>Removes and returns the head</td><td>Stack</td></tr>
+            <tr><th scope="row"><code>offer(e)</code></th><td>Adds <var>e</var> at the tail</td><td>Queue</td></tr>
+            <tr><th scope="row"><code>poll()</code></th><td>Removes and returns the head</td><td>Queue</td></tr>
             <tr><th scope="row"><code>peek()</code></th><td>Returns the head without removing it</td><td>Both</td></tr>
           </tbody>
         </table></div>
-        <p>A stack adds at the head, so the newest element comes out first: last in, first out. A queue adds at the tail, so the oldest comes out first: first in, first out.</p>
+        <p>So a stack gives back the newest element first, and a queue the oldest.</p>
         <p class="ex-cap">A queue of orders, served oldest first:</p>
         <pre class="ex"><code>Deque&lt;String&gt; orders = new ArrayDeque&lt;&gt;();
 orders.offer("o1");
@@ -96,12 +98,12 @@ System.out.println(orders.poll()); // o2</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Serve from an empty queue safely</h2>
       <div data-pep-teaching>
-        <p>Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait.</p>
+        <p>Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Three methods throw <code>NoSuchElementException</code> on an empty deque:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption>What each method does on an empty <code>ArrayDeque</code></caption>
           <thead><tr><th scope="col">Method</th><th scope="col">On an empty deque</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>pop()</code>, <code>remove()</code>, <code>element()</code></th><td>Throws <code>NoSuchElementException</code></td></tr>
+            <tr><th scope="row"><code>pop()</code>, <code>remove()</code>, <code>element()</code></th><td>Throws the exception named above</td></tr>
             <tr><th scope="row"><code>poll()</code></th><td>Returns <code>null</code></td></tr>
             <tr><th scope="row"><code>peek()</code></th><td>Returns <code>null</code></td></tr>
           </tbody>
@@ -135,7 +137,7 @@ if (o == null) {
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Build an undo history</h2>
       <div data-pep-teaching>
         <p>Undo, the browser's Back button and checking nested brackets all need the newest item first, so they are stacks, and you will meet older code that builds them the old way.</p>
-        <p><code>java.util.Stack</code> is a legacy class from Java 1.0 that extends <code>Vector</code>. Its own API documentation says the <code>Deque</code> interface and its implementations give a more complete and consistent set of stack operations and should be used in preference to it. The <code>ArrayDeque</code> documentation adds that it is likely to be faster than <code>Stack</code> when used as a stack.</p>
+        <p><code>java.util.Stack</code> is a legacy class from Java 1.0. Its own API documentation says the <code>Deque</code> interface and its implementations give a more complete and consistent set of stack operations and should be used in preference to it. The <code>ArrayDeque</code> documentation adds that it is likely to be faster than <code>Stack</code> when used as a stack.</p>
         <p>So declare a stack as <code>Deque&lt;String&gt; s = new ArrayDeque&lt;&gt;();</code> and use only <code>push</code>, <code>pop</code> and <code>peek</code> on it, so every call works at the head.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
@@ -166,7 +168,7 @@ Undo italic
 Top: bold
 Left: 1</code></pre>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="decl"><span><code>history</code> is an <code>ArrayDeque</code> used as a stack</span><span class="st"></span></li><li data-goal="push"><span>Each edit in <code>edits</code> goes onto <code>history</code></span><span class="st"></span></li><li data-goal="undo"><span>Two undos print <code>Undo link</code>, then <code>Undo italic</code></span><span class="st"></span></li><li data-goal="top"><span>The edit on top prints without being removed, then the count left</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last paragraph on the left has the declaration, and the table in Activity 2 has the three stack methods.</span> <span data-pep-hint-step>Add each edit at the head inside the loop. Take from the head twice, each time printing <code>"Undo " +</code> what came out. Then read the head without taking it, and print <code>history.size()</code>.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last paragraph on the left has the declaration, and the table in Activity 2 has the three stack methods.</span> <span data-pep-hint-step>A stack adds and takes at the same end. Which method reads that end without taking anything?</span></div></details>
       </div>
       {{CODER:4}}
       <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>

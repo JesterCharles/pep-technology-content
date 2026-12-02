@@ -1,5 +1,19 @@
 /* the-equals-and-hashcode-contract: the guess, two choice checks, and the Activity 4 editor.
-   The Course equals/hashCode checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged. */
+   PORT NOTE. eqCheck below is main's checker (f74decd9), body verbatim. Every deliberate change sits in the runner wrapper
+   (eqRun) and is marked PORT DEVIATION there; E7 before/after in notes e7-logs/the-equals-and-hashcode-contract.ported-l1.txt:
+   1. nf-sme-eq-02: three forms of the topic's core bug no longer get "not supported" with no try. No hashCode method, a
+      hashCode that returns super.hashCode(), and equals(Course) instead of equals(Object) are counted misses with teaching
+      text. For the first two, the equals checks still run (the inherited hash is stood in by a constant before calling
+      eqCheck, and its hash lines are replaced by one inherited-hash line); for the overload, the hash checks still run
+      (the parameter is rewritten to Object plus a cast on the same line, and its equals lines are replaced by one line).
+   2. nf-edu-eq-05: two common correct shapes are rewritten, line numbers kept, to forms eqCheck accepts: o == this becomes
+      this == o, and a positive "if (o instanceof Course c) { return ...; } return false;" becomes the negated guard plus
+      the return.
+   3. nf-sme-eq-03: the == on String explanation now shows when the first failing check is about equal courses (main's
+      test of fails[0] could never match), applied to the returned message, not in eqCheck.
+   4. nf-sme-eq-06 / nf-edu-eq-07 (wording only): identifiers in the failure text are in code font, and the hash-spread
+      failure states the observed count ("only N of 4 different courses get different hash codes").
+   5. nf-edu-eq-02: goalsFrom ticks a third item from eqCheck's existing reflexive, null and other-class lines. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -129,6 +143,60 @@ function eqCheck(src){
     msg:[{c:'verdict no',s:'Not yet: '+fails[0]+'.'},{s:/==/.test(src)&&fails[0].indexOf('must be equal')===0?'`==` asks whether two String references are the very same object; separate strings with the same text need `equals` or `Objects.equals`.':'Read the Output tab: each line shows a check and what it expected.'}]};
   return {problems:[],status:'Ran: every check passes',output:out,ok:true,msg:[{c:'verdict info',s:'Every check passes, and a HashSet finds an equal copy.'}],done:'equals compares code and term null-safely, and hashCode combines the same two fields.'};}
 
+/* Runner wrapper around the verbatim eqCheck. Every change here is a recorded PORT DEVIATION (see the port note). */
+function eqRun(src){
+  /* PORT DEVIATION nf-edu-eq-05: o == this, and a positive instanceof block, rewritten on the same lines. */
+  src=src.replace(/\bo\s*==\s*this\b/g,'this == o');
+  src=src.replace(/if\s*\(\s*o\s+instanceof\s+Course\s+([A-Za-z_$][\w$]*)\s*\)(\s*)(\{?)(\s*)return\s+([^;{}]+);(\s*)(\}?)(\s*)return\s+false\s*;/g,
+    function(all,v,w1,b1,w2,ex,w3,b2,w4){if(!!b1!==!!b2){return all;}
+      var nl=function(w){return (w.match(/\n/g)||[]).join('');};
+      return 'if (!(o instanceof Course '+v+')) return false;'+nl(w1)+nl(w2)+'return '+ex+';'+nl(w3)+nl(w4);});
+  /* PORT DEVIATION nf-sme-eq-02: the core misconception forms become counted misses with teaching text. */
+  var T=edLex(src),k,hcAt=-1,eqParam=null,eqLine=0;
+  for(k=0;k<T.length;k++){
+    if(T[k].v==='int'&&T[k+1]&&T[k+1].v==='hashCode'&&T[k+2]&&T[k+2].v==='('&&T[k+3]&&T[k+3].v===')'){hcAt=k;}
+    if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'&&T[k+2]&&T[k+2].v==='('&&T[k+3]){eqParam=T[k+3].v;eqLine=T[k].line;}}
+  var superHc=hcAt>=0&&T[hcAt+4]&&T[hcAt+4].v==='{'&&['return','super','.','hashCode','(',')',';','}'].every(function(x,j){return T[hcAt+5+j]&&T[hcAt+5+j].v===x;});
+  var noHc=hcAt<0&&eqParam!==null,overload=eqParam==='Course';
+  var r;
+  if(overload){
+    /* @Override on equals(Course) is a real compile error, so it stays an Error with no try. */
+    var bAt=-1;for(k=0;k<T.length;k++){if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'){bAt=k;}}
+    var j2=bAt-1;while(j2>=0&&(T[j2].v==='public'||T[j2].v==='final')){j2--;}
+    if(j2>=1&&T[j2].v==='Override'&&T[j2-1].v==='@'){return {problems:[{kind:'error',file:'Course.java',line:eqLine,msg:'error: method does not override or implement a method from a supertype'}],status:'1 compiler diagnostic: not assessed',output:null,unassessed:true,
+      msg:[{c:'verdict info',s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}]};}
+    var src2=src.replace(/boolean\s+equals\s*\(\s*Course\s+([A-Za-z_$][\w$]*)\s*\)\s*\{/,function(all,v){return 'boolean equals(Object o) { Course '+v+' = (Course) o;';});
+    var r2=eqCheck(noHc?addHash(src2):src2);
+    var hl=r2.output&&!r2.unsupported&&!r2.unassessed?String(r2.output).split('\n').filter(function(x){return /^(a\.hashCode|hash codes|distinct hash codes)/.test(x);}):[];
+    if(noHc){hl=[INHERITED];}
+    r={problems:[],status:'Ran: equals(Course) does not override equals(Object)',output:[OVERLOAD_LINE].concat(hl).join('\n'),
+      msg:[{c:'verdict no',s:'Not yet: line '+eqLine+' declares `equals(Course)`, which does not override `equals(Object)`, so a `HashSet` still calls `Object.equals` and misses an equal copy.'},{s:'Keep the parameter type `Object` and check its class inside, as the guards on the left do.'+(noHc?' `hashCode` is missing too.':'')}]};
+    return r;}
+  if(noHc||superHc){
+    var stand=noHc?addHash(src):src.replace(/super\s*\.\s*hashCode\s*\(\s*\)/,'7');
+    var r3=eqCheck(stand);
+    if(r3.unsupported||r3.unassessed){return wording(r3,src);}
+    var el=String(r3.output).split('\n').filter(function(x){return /^(a\.equals|Course\()/.test(x);});
+    var eqFail=el.some(function(x){return /expected|throws/.test(x);});
+    r={problems:[],status:'Ran: equal courses get different inherited hash codes',output:el.concat([INHERITED]).join('\n'),
+      msg:[{c:'verdict no',s:'Not yet: '+(noHc?'without its own `hashCode`, `Course` inherits `Object.hashCode`':'`super.hashCode()` is `Object.hashCode`, which is based on the object, not its fields')+', so equal courses usually get different hash codes and a `HashSet` misses an equal copy.'},
+        {s:(noHc?'Add `hashCode` and build it':'Build `hashCode`')+' from the fields `equals` compares.'+(eqFail?' Some `equals` checks fail too: read the Output tab.':'')}]};
+    return r;}
+  return wording(eqCheck(src),src);}
+var INHERITED='a.hashCode() == b.hashCode() = usually false: hashCode is inherited from Object   expected true';
+var OVERLOAD_LINE='HashSet with a; contains(b) = usually false: equals(Course) does not override equals(Object)   expected true';
+/* a stand-in hashCode so eqCheck can run the equals checks of a class that has none */
+function addHash(src){var at=src.lastIndexOf('}');return at<0?src:src.slice(0,at)+'    @Override public int hashCode() { return 7; } '+src.slice(at);}
+/* PORT DEVIATION nf-sme-eq-03 / nf-sme-eq-06 / nf-edu-eq-07: string edits to eqCheck's messages (wording only). */
+function wording(r,src){if(!r||!r.msg){return r;}
+  var cf=function(t){return t.split('`').map(function(seg,j){if(j%2){return seg;}
+    return seg.replace(/\bequals\(null\)|(?<!hash )\b(?:equals|hashCode|null|HashSet|true|false|code|term)\b/g,function(w){return '`'+w+'`';});}).join('`');};
+  var m0=r.msg[0]&&r.msg[0].s||'';
+  if(/^Not yet: every course gets nearly the same hash code/.test(m0)){var sp=/distinct hash codes among four different courses: (\d) of 4/.exec(String(r.output||''));
+    r.msg[0].s='Not yet: only '+(sp?sp[1]:'a few')+' of 4 different courses get different hash codes: combine `code` and `term`.';}
+  else if(/^Not yet: /.test(m0)||/^Every check passes/.test(m0)){r.msg[0].s=cf(m0);}
+  if(r.msg[1]&&/must be equal/.test(m0)&&/\b(?:code|term)\s*==|==\s*(?:\w+\s*\.\s*)?(?:code|term)\b/.test(src)&&/^Read the Output tab/.test(r.msg[1].s)){r.msg[1].s='`==` asks whether two String references are the very same object; separate strings with the same text need `equals` or `Objects.equals`.';}
+  return r;}
 var TOPIC={
 guess:{correct:'false',
  why:{
@@ -144,20 +212,23 @@ choice:{
   zero:'A constant hash code keeps the rule: equal objects do get equal hash codes. It is allowed, but every object lands in one bucket, so lookups get slow.',
   record:'A record provides <code>equals</code> and <code>hashCode</code> over all its components, so they always agree. It keeps the contract.'},
   nudge:{both:'Compare the fields each method uses. Which class uses a different set of fields in each?',zero:'A constant hash code is slow, but do equal objects still get equal hash codes?',record:'What does a record provide for you, and from which fields?'}},
- 3:{correct:'note',
+ 3:{correct:'move',
   why:{
-  note:'<code>note</code> is not used by <code>equals</code> or <code>hashCode</code>, so the seat\'s hash code and equality stay the same, and the lookup still finds it.',
-  row:'<code>row</code> is used by <code>hashCode</code>, so the stored seat\'s hash code changes. The Map and Set documentation leaves the behaviour unspecified from then on; on OpenJDK 25 <code>contains(seat)</code> printed <code>false</code>.',
-  drop:'Without its own <code>hashCode</code>, equal seats usually get different inherited hash codes, so lookups with an equal copy fail.',
-  random:'A hash code that changes from call to call breaks the rule that the same object gives the same hash code while its fields do not change, so lookups fail at random.'},
-  nudge:{row:'Is row one of the fields hashCode uses?',drop:'Without hashCode, what hash code does an equal copy get?',random:'Would the same seat give the same hash code twice?'}}},
+  move:'Taking the seat out while its hash code still matches where it is filed, then adding it back, files it again under its new hash code: <code>contains(seat)</code> finds it and the set holds it once. OpenJDK 25 showed this in 10,000 of 10,000 runs.',
+  inplace:'The stored seat stays filed under its old hash code while <code>contains</code> looks under the new one. The <code>Set</code> documentation leaves the behaviour unspecified from then on; on OpenJDK 25 <code>contains(seat)</code> printed <code>false</code> in 10,000 of 10,000 runs.',
+  rehash:'A <code>HashSet</code> never notices that a field of a stored element changed, so nothing refiles the seat, and later lookups under the new hash code miss it.',
+  readd:'After the change, <code>add</code> looks under the new hash code, finds nothing there and stores the seat again, so the same seat is in the set twice (size 2 on OpenJDK 25).'},
+  nudge:{inplace:'When <code>row</code> changes, does the set move the stored seat to match its new hash code?',rehash:'Does a <code>HashSet</code> know when a field of a stored element changes?',readd:'Where does <code>add</code> look for the seat after <code>row</code> changed, and what is still stored under the old hash code?'}}},
 code:{
- 4:{file:'Course.java',cls:'Course',goals:['eq','hash'],limit:3,
-  runner:function(src){return eqCheck(src);},
+ 4:{file:'Course.java',cls:'Course',goals:['rules','eq','hash'],limit:3,
+  runner:function(src){return eqRun(src);},
   goalsFrom:function(r,g){var L=r.output==null||r.unassessed||r.unsupported?[]:String(r.output).split('\n');
    function ok(x){return !/expected|throws/.test(x);}
-   var eq=L.filter(function(x){return /^(a\.equals|Course\()/.test(x);}),hs=L.filter(function(x){return /^(a\.hashCode|hash codes)/.test(x);});
+   /* PORT DEVIATION nf-edu-eq-02: reflexive, null and other-class lines tick 'rules'; the other five tick 'eq'. */
+   var RULES=/^a\.equals\((a|null|"CS101")\)/;
+   var eq=L.filter(function(x){return /^(a\.equals|Course\()/.test(x)&&!RULES.test(x);}),ru=L.filter(function(x){return RULES.test(x);}),hs=L.filter(function(x){return /^(a\.hashCode|hash codes)/.test(x);});
    var sp=L.filter(function(x){return /^distinct hash codes/.test(x);})[0],spread=sp?+(/: (\d) of 4/.exec(sp)||[0,0])[1]:0;
-   g.eq=eq.length===8&&eq.every(ok)?1:0;
+   g.eq=eq.length===5&&eq.every(ok)?1:0;
+   g.rules=ru.length===3&&ru.every(ok)?1:0;
    g.hash=hs.length===3&&hs.every(ok)&&spread>=3?1:0;}}}
 };

@@ -7,18 +7,17 @@
 
 ## Teaching
 
-Reading counts and prices out of maps is everyday work, and the conversion back to a plain number is where a missing key crashes it.
+You used `int`, `double`, `ArrayList` and `HashMap` in Java foundations. A type argument must be a reference type (a class, interface or array type such as `String` or `Integer`, never a primitive such as `int`), so a list of numbers is `List<Integer>`, using the wrapper class `Integer`. The compiler converts:
 
-A type argument must be a reference type, so a list of whole numbers is `List<Integer>`, and each primitive type has a wrapper class, such as `Integer` for `int` and `Double` for `double`. The compiler converts between them for you:
-
-| Code on `seats` | What happens |
+| Code on `m` | What happens |
 | --- | --- |
-| `seats.put("A", 4)` | Autoboxing: the `int` 4 is wrapped in an `Integer` |
-| `int a = seats.get("A")` | Unboxing: the `Integer` is unwrapped into an `int`, here 4 |
-| `int b = seats.get("B")` | Unboxing `null`: `get` returns `null` for the missing key, so this throws `NullPointerException` |
-| `seats.getOrDefault("B", 0)` | No `null`: returns the default, `0` |
+| `m.put("A", 4)` | Autoboxing: 4 is wrapped in an `Integer` |
+| `int a = m.get("A")` | Unboxing: the `Integer` becomes the `int` 4 |
+| `m.get("A") + 1` | Unboxing for arithmetic: the `int` 5 |
+| `int b = m.get("B")` | `get` gives `null` for B; unboxing it throws `NullPointerException` |
+| `m.getOrDefault("B", 0)` | No `null`: returns the default, `0` |
 
-Arithmetic unboxes too, so `seats.get("A") + 1` is the `int` 5. A plain `Integer` variable can hold the `null` from `get`, but it still throws the moment you use it as a number.
+An `Integer` variable can hold that `null`, but throws once you use it as a number.
 
 Comparing two numbers read from collections is common, and `==` gives a check that passes with small test numbers and fails with real ones.
 
@@ -32,7 +31,7 @@ When one side is a plain `int`, `==` unboxes the other side and compares values,
 
 A stock audit brings both rules together: a missing count must read as a number, and two counts must be compared by value.
 
-The shop expects a count for every item, but the count map has nothing for an item nobody has counted yet. Reading that item with `get` gives `null`, so give it a default first, then compare the two numbers the way the table in Activity 3 says is right for every value.
+The shop expects a count for every item, but the count map has nothing for an item nobody has counted yet. Reading that item with `get` gives `null`, so give it a default first, then compare the two numbers with `equals` or `Objects.equals`.
 
 ## Recap
 
@@ -44,13 +43,13 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Run it and read Output: which line throws, and what does `get` return for a key that is not there? Use the map method from the left that takes a default value. Then add `ink` and `tape` in one more print line.
+Run it and read Output: which line throws, and what does `get` return for a key that is not there? Use the map method from the left that takes a default value. Then print `total=` and the sum, reading `ink` and `tape` from `stock` inside parentheses.
 
 The table on the left: which comparison asks about the value and is right for every number? Use it on the line that sets `same`. Inside the loop, add one to `matches` only when `same` is true.
 
 Each TODO sits above the line it is about. Start with the line that reads `got`: which map method from Activity 2 gives a default? Then change the `if` condition to a value comparison, and print `item`, `got`, `want` and `verdict` joined with `": "`, `" of "` and `", "`.
 
-Quick reference Close Cheat sheet Wrapper-type syntax from this topic, with generic examples Command or syntaxWhat it doesExample `List<Integer>`A list of whole numbers; a type argument is a wrapper type, never `int``List<Integer> ids` `list.add(n)`Autoboxing: the `int` n is wrapped in an `Integer``ids.add(5)` `int v = list.get(i)`Unboxing: the `Integer` is unwrapped; throws if it is `null``int v = ids.get(0);` `map.getOrDefault(k, d)`The value under k, or d instead of `null``seats.getOrDefault("B", 0)` `x.equals(y)`Compares two wrappers' values; throws if x is `null``x.equals(y)` `Objects.equals(x, y)`Compares values; `true` when both are `null``Objects.equals(x, y)` `x == y`On two `Integer` objects: the same object? Promised only from -128 to 127`x == y` The practice compiler on this page treats `==` on two `Integer` objects as a value comparison, which matches Java only for values from -128 to 127. The tasks keep their numbers in that range and read your code for `==`. Real `javac` checks much more.
+Quick reference Close Cheat sheet Wrapper-type syntax from this topic, with generic examples Command or syntaxWhat it doesExample `List<Integer>`For numbers, use the wrapper type: a type argument must be a reference type, never `int``List<Integer> ids` `list.add(n)`Autoboxing: the `int` n is wrapped in an `Integer``ids.add(5)` `int v = list.get(i)`Unboxing: the `Integer` is unwrapped; throws if it is `null``int v = ids.get(0);` `map.getOrDefault(k, d)`The value under k, or d instead of `null``m.getOrDefault("B", 0)` `x.equals(y)`Compares two wrappers' values; throws if x is `null``x.equals(y)` `Objects.equals(x, y)`Compares values; `true` when both are `null``Objects.equals(x, y)` `x == y`On two `Integer` objects: the same object? Promised only from -128 to 127`x == y`
 
 ## Sources
 
@@ -61,16 +60,18 @@ Checked against these live sources on 2026-12-02, and every program output on th
 - Dev.java, Generics tutorial: restrictions on generics
 - Integer, Java SE 25 API
 - Java Language Specification, Java SE 25, chapter 5: boxing and unboxing conversion
+- Map, Java SE 25 API
+- Objects, Java SE 25 API
 
 ## Static interaction alternatives
 
 ### predict
 
-Question: a List<Integer> ids gets add(1000) twice; what does ids.get(0) == ids.get(1) print? Options: true, both hold 1000; false on a standard JDK, and Java promises neither result; a compile error; NullPointerException. Answer: false on a standard JDK, and Java promises neither result. == on two Integer objects asks whether they are the same object; Java promises the same object only for boxed values from -128 to 127, and OpenJDK 25 prints false for 1000. It compiles, and nothing is null.
+Question: a List<Integer> ids gets add(1000) twice; what does ids.get(0) == ids.get(1) print? Options: true, both hold 1000; false, in practice; a compile error; NullPointerException. Answer: false, in practice. == on two Integer objects asks whether they are the same object; Java promises the same object only for boxed values from -128 to 127 and promises neither result for 1000, and OpenJDK 25 prints false. It compiles, and nothing is null.
 
 ### explore
 
-Practice editor. Starter, StockReport.java: a HashMap stock gets put("ink", 40); int ink = stock.get("ink"); then int tape = stock.get("tape"); which throws NullPointerException because get returns null for the missing key tape and storing null in an int unboxes it. Worked result: int tape = stock.getOrDefault("tape", 0); prints tape=0, then System.out.println("total=" + (ink + tape)); prints total=40.
+Practice editor. Starter, StockReport.java: a HashMap stock gets put("ink", 40); then int tape = stock.get("tape"); which throws NullPointerException because get returns null for the missing key tape and storing null in an int unboxes it. Worked result: int tape = stock.getOrDefault("tape", 0); prints tape=0, then System.out.println("total=" + (stock.get("ink") + stock.getOrDefault("tape", 0))); unboxes the two Integer reads, adds them as int and prints total=40.
 
 ### explore
 

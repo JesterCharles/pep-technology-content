@@ -8,16 +8,16 @@
 
 ## Teaching
 
-Before you can spot slow code, you need to know which calls are cheap. Big-O ignores fixed costs and asks how the work grows as the number of elements, n, grows. The Java API documentation states these:
+Big-O ignores fixed costs and asks how the work grows as the number of elements, n, grows. The Java API documentation states these costs:
 
 | Call | Stated cost | Why |
 | --- | --- | --- |
 | `ArrayList.get(i)` | Constant, O(1) | The index points at one slot |
 | `ArrayList.contains(x)` | Linear, O(n) | It checks elements one by one |
-| `HashMap.get(k)`, `HashSet.contains(x)` | Constant, O(1), when hash codes spread well | The hash code picks one bucket |
-| `TreeMap.get(k)` | Logarithmic, O(log n), guaranteed | Each step down the sorted tree halves the search |
+| `HashMap.get(k)`, `HashSet.contains(x)` | Constant, O(1), when hash codes spread well | The hash code says where to look |
+| `TreeMap.get(k)` | Logarithmic, O(log n), guaranteed | Each step goes one level down a balanced sorted tree, whose height grows with log n |
 
-`LinkedList.get(i)` walks from the nearer end. The documentation describes that walk; O(n) follows from it, so it is derived rather than stated.
+A hash code is a number computed from a value that tells a hash set or map where to look. O(1) assumes different values usually get different numbers; How HashMap works explains the details.
 
 The quickest way to tell growth classes apart is to double the input and see what the time does.
 
@@ -31,10 +31,11 @@ The quickest way to tell growth classes apart is to double the input and see wha
 
 Measured times are only a hint: small inputs, warm-up and the machine all add noise. Look at the pattern across several sizes, not one number.
 
-Rewriting a loop inside a loop as one pass is one of the most common speed fixes in code review. This is the nested version, which compares every pair:
+Rewriting a loop inside a loop as one pass is one of the most common speed fixes in code review. This nested version uses the `for` loops from Java foundations to compare every pair:
 
 ```
-static boolean hasRepeatSlow(List<Integer> nums) {
+static boolean hasRepeatSlow(
+        List<Integer> nums) {
     for (int i = 0; i < nums.size(); i++)
         for (int j = i + 1; j < nums.size(); j++)
             if (nums.get(i).equals(nums.get(j)))
@@ -47,8 +48,8 @@ A hidden loop counts too: `contains` on a list checks its elements one by one. A
 
 | Way | Growth |
 | --- | --- |
-| `takenList.contains(name)` for each new name | O(n × m): each call scans the list |
-| Build `new HashSet<>(takenList)` once, then `contains` | O(n + m): one copy, then constant-time lookups |
+| `takenList.contains(name)` for each new name | O(n × m), derived: each call scans the list |
+| Build `new HashSet<>(takenList)` once, then `contains` | O(n + m), derived: one copy, then constant-time lookups |
 
 The hash version is expected O(1) per lookup, assuming the hash codes spread well.
 
@@ -62,21 +63,21 @@ The Quick reference keeps these costs handy.
 
 ## Cheat sheet
 
-The Why column of the table on the left. Logarithmic work cuts what is left to search in half at each step. Which row says that?
+The three calls in the loop, one at a time. For each call, ask what it must do to answer: go to one place it can work out at once, or look through elements until it finds a match?
 
-The last column of the table on the left. Divide each time by the one before it, then find the row with that factor.
+The last column of the table on the left. Divide each time by the one before it, then compare that factor with each row's pattern.
 
 Inside `hasRepeat`, where the starter returns straight away. Keep a collection of the values visited so far, then make one decision for each value in `nums`.
 
 Another hint Hint 2 of 2 for Activity 4
 
-The call that both tests and records the current value. Choose the collection whose lookup stays expected constant time; stop when recording a value says it was already there.
+The call that both tests and records the current value. Which collection answers "have I seen this?" in expected constant time, however many values it holds?
 
-Quick reference Close Cheat sheet Growth classes and the calls that have them, with generic examples Command or syntaxWhat it doesExample `list.get(i)`O(1) on an `ArrayList`: one slot`prices.get(3)` `list.contains(x)`O(n): scans the elements`names.contains("ana")` `map.get(k)`, `set.contains(x)`O(1) on hash classes, when hash codes spread well`stock.get("fig")` `treeMap.get(k)`O(log n), guaranteed`index.get(42)` `list.sort(null)`O(n log n)`names.sort(null)` `new HashSet<>(c)`O(n) to build once; then O(1) lookups`new HashSet<>(names)` A loop inside a loopO(n²): every pairTwo `for` loops over one list The practice editor on this page runs one method, `hasRepeat`, on the six listed lists and counts its work at 1,000 and 2,000 values.
+Quick reference Close Cheat sheet Growth classes and the calls that have them, with generic examples Command or syntaxWhat it doesExample `list.get(i)`O(1) on an `ArrayList`: one slot`prices.get(3)` `list.contains(x)`O(n): scans the elements`names.contains("ana")` `map.get(k)`, `set.contains(x)`O(1) on hash classes, when hash codes spread well`stock.get("fig")` `treeMap.get(k)`O(log n), guaranteed`index.get(42)` `list.sort(null)`O(n log n), derived`names.sort(null)` `new HashSet<>(c)`O(n) to build once, derived; then O(1) lookups`new HashSet<>(names)` A loop inside a loopO(n²): every pairTwo `for` loops over one list The practice editor on this page runs one method, `hasRepeat`, on the six listed lists and counts its work at 1,000 and 2,000 values.
 
 ## Sources
 
-Checked against these live sources on 2026-12-02, for Java SE 25. O(n) for `LinkedList.get(i)` and the doubling behaviour of each class follow from the definitions; they are derived, not stated. The timings on this page are illustrative numbers, not measurements.
+Checked against these live sources on 2026-12-02, for Java SE 25. Costs marked derived follow from the stated per-call costs, not from a stated guarantee: O(n log n) for `list.sort`, O(n) to build a `HashSet` from a collection (one constant-time add per element), and the O(n × m) and O(n + m) totals. The doubling behaviour of each class is derived the same way. The timings on this page are illustrative numbers, not measurements.
 
 - ArrayList, Java SE 25 API
 - LinkedList, Java SE 25 API
@@ -94,11 +95,11 @@ Question: a method compares every ID with every other ID, using two nested loops
 
 ### mcq
 
-Question: which call does the Java documentation guarantee runs in O(log n)? Options: ArrayList.get(i); ArrayList.contains(x); HashMap.get(k); TreeMap.get(k). Answer: TreeMap.get(k), guaranteed log(n). ArrayList.get(i) is constant time; ArrayList.contains(x) is linear; HashMap.get is constant time when hash codes spread well.
+Question: a loop over orders calls stock.get(code) on a HashMap, names.get(0) on an ArrayList and names.indexOf(code) on the same ArrayList; which call's work grows with the length of names? Options: stock.get(code); names.indexOf(code); names.get(0); none, all three are constant time. Answer: names.indexOf(code), which compares code with the elements one by one, so it is linear, O(n). stock.get uses the key's hash code and is constant time; names.get(0) reads one slot and is constant time.
 
 ### mcq
 
-Question: a method takes 5 ms on 1,000 values, 20 ms on 2,000 and 80 ms on 4,000; which growth class matches? Options: O(1); O(n); O(n log n); O(n²). Answer: O(n²): each doubling multiplies the time by 4. O(1) would stay flat, O(n) would double, and O(n log n) would grow a little more than 2 times.
+Question: a method takes 10 ms on 1,000 values, 22 ms on 2,000 and 48 ms on 4,000; which growth class matches? Options: O(1); O(n); O(n log n); O(n²). Answer: O(n log n): each doubling multiplies the time by about 2.2, a little more than double. O(1) would stay flat, O(n) would double exactly, and O(n²) would multiply by 4.
 
 ### explore
 

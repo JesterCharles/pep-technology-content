@@ -1,5 +1,16 @@
 /* big-o-basics: the guess, two choice checks, and the Activity 4 editor.
-   The hasRepeat checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged. */
+   PORT NOTE. The hasRepeat checker below is carried over from the page before the re-author (main f74decd9). Deviations, each
+   marked PORT DEVIATION where it sits, with E7 before/after in notes e7-logs/big-o-basics.ported-l1.txt:
+   1. nf-edu-bigo-01 / nf-sme-bigo-05: main's blanket rejection of any collection constructor with an argument is removed, so
+      new HashSet<>(nums) reaches the parser and sizeOf() costs the copy (O(n) for a hash set). Both copy forms now pass; a
+      size argument such as new HashSet<>(nums.size()) stays unsupported with its own message, not "copy constructor".
+   2. nf-edu-bigo-05: if ... else ... is parsed and run; an if/else whose branches both end in return counts as the final return.
+   3. nf-edu-bigo-05 (wrapper): final on a local or loop variable is removed before parsing (same line numbers).
+   4. nf-sme-bigo-06 / nf-edu-bigo-06 (wrapper, wording only): identifiers in the learner messages are in code font, and the
+      O(n log n) miss says "one pass, but each tree lookup costs log n" instead of "not one pass".
+   5. nf-sme-bigo-01: main's "Rewritten version complexity" input is removed, because on this algorithm it repeats GIFT
+      "o3 - finding a repeated value"; the runner always passes 'O(n)', so bigCheck's unassessed (nothing stated) and
+      stated-class-mismatch branches are intentionally unreachable. Code verdicts are unchanged by this. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -27,8 +38,12 @@ function bigCheck(src,stated){
     var v=ident();if(!(v in vars)||vars[v].k!=='elem'&&vars[v].k!=='index')unknownVar(v);
     return {k:'var',n:v};}
   function sizeOf(){ /* nums.size(), name.size() or new HashSet<>(nums).size() */
-    if(pk()==='new'){i++;var t=ident();if(!KINDS[t])throw Lim('only HashSet, LinkedHashSet, TreeSet or ArrayList belong here');eat('<');if(pk()==='Integer')i++;eat('>');eat('(');eat('nums');eat(')');eat('.');eat('size');eat('(');eat(')');if(KINDS[t]==='hash')usedHashCopy=true;return {k:'copySize',kind:KINDS[t]};}
+    if(pk()==='new'){i++;var t=ident();if(!KINDS[t])throw Lim('only HashSet, LinkedHashSet, TreeSet or ArrayList belong here');eat('<');if(pk()==='Integer')i++;eat('>');eat('(');copyArg();eat('nums');eat(')');eat('.');eat('size');eat('(');eat(')');if(KINDS[t]==='hash')usedHashCopy=true;return {k:'copySize',kind:KINDS[t]};}
     var n=ident();eat('.');if(pk()!=='size')throw Lim('this practice editor runs add, contains and size calls only');eat('size');eat('(');eat(')');if(n==='nums')return {k:'numsSize'};if(!vars[n]||!vars[n].coll)throw Lim('this Java form is not supported in this practice editor');return {k:'collSize',n:n};}
+  /* PORT DEVIATION nf-sme-bigo-05: a constructor argument other than nums gets its own not-supported message. */
+  function copyArg(){if(pk()===')'||pk()==='nums'&&pk(1)===')')return;
+    if(/^\d/.test(pk())||pk()==='nums'&&pk(1)==='.')throw Lim('set constructors with a size argument are not supported here');
+    throw Lim('only nums can be copied into a new collection in this practice editor');}
   function cond(){var neg=false;if(pk()==='!'){i++;neg=true;}
     if(/^[A-Za-z_$]/.test(pk())&&pk(1)==='.'&&(pk(2)==='add'||pk(2)==='contains')){var n=ident();if(!vars[n]||!vars[n].coll)throw Lim('this Java form is not supported in this practice editor');i++;var op=ident();eat('(');var e=expr();eat(')');return {k:'call',n:n,op:op,e:e,neg:neg};}
     if(neg)throw Lim('negate only an add or contains call here');
@@ -42,19 +57,24 @@ function bigCheck(src,stated){
         eat(';');if(ident()!==iv)throw Lim('loop over nums with one index');eat('<');eat('nums');eat('.');eat('size');eat('(');eat(')');eat(';');if(ident()!==iv)throw Lim('loop over nums with one index');eat('++');eat(')');
         bindLoop(iv,'index');var ib=block();delete vars[iv];return {k:'fori',v:iv,start:start,body:ib,line:line};}
       if(pk()==='int'||pk()==='Integer'||pk()==='var')i++;else throw Lim('loop over the elements of nums');var ev=ident();eat(':');eat('nums');eat(')');bindLoop(ev,'elem');var eb=block();delete vars[ev];return {k:'each',v:ev,body:eb,line:line};}
-    if(w==='if'){i++;eat('(');var c=cond();eat(')');return {k:'if',c:c,body:block(),line:line};}
+    if(w==='if'){i++;eat('(');var c=cond();eat(')');var ib2=block();
+      /* PORT DEVIATION nf-edu-bigo-05: an else branch. */
+      var els=null;if(pk()==='else'){i++;els=block();}
+      return {k:'if',c:c,body:ib2,els:els,line:line};}
     if(w==='return'){i++;var r;if(pk()==='true'||pk()==='false'){r={k:'lit',v:pk()==='true'};i++;}else r={k:'cond',c:cond()};eat(';');return {k:'ret',r:r,line:line};}
     if(['Set','HashSet','LinkedHashSet','TreeSet','List','ArrayList','var'].indexOf(w)>=0){i++;if(pk()==='<'){i++;eat('Integer');eat('>');}var n=ident();if(blockDepth>1)throw Lim('collection declarations inside a loop or if are not supported in this practice editor');if(n==='nums'||n in vars)throw Lim('redeclared variables are not supported in this practice editor');eat('=');eat('new');var t=ident();if(!KINDS[t])throw Lim('create a HashSet, LinkedHashSet, TreeSet or ArrayList');
-      eat('<');if(pk()==='Integer')i++;eat('>');eat('(');var copy=false;if(pk()==='nums'){i++;copy=true;}eat(')');eat(';');vars[n]={k:'coll',coll:true,kind:KINDS[t]};return {k:'decl',n:n,kind:KINDS[t],copy:copy,line:line};}
+      eat('<');if(pk()==='Integer')i++;eat('>');eat('(');var copy=false;copyArg();if(pk()==='nums'){i++;copy=true;}eat(')');eat(';');vars[n]={k:'coll',coll:true,kind:KINDS[t]};return {k:'decl',n:n,kind:KINDS[t],copy:copy,line:line};}
     if(/^[A-Za-z_$]/.test(w)&&pk(1)==='.'&&pk(2)==='add'){var cn=ident();if(!vars[cn]||!vars[cn].coll)throw Lim('this Java form is not supported in this practice editor');i+=2;eat('(');var e=expr();eat(')');eat(';');return {k:'add',n:cn,e:e,line:line};}
     throw Lim('this practice editor runs loops over nums, if, return, one set or list, and add or contains calls');}
   var prog;
   try{
-    if(/new\s+(?:HashSet|LinkedHashSet|TreeSet|ArrayList)\s*<[^>]*>\s*\(\s*[^)]/.test(src))throw Lim('collection copy constructors are legal Java but are not supported in this practice editor');
+    /* PORT DEVIATION nf-edu-bigo-01: main's blanket copy-constructor rejection was here. */
     while(pk()==='public'||pk()==='private')i++;
     eat('static');eat('boolean');if(ident()!=='hasRepeat')throw Lim('write the method hasRepeat');eat('(');eat('List');eat('<');eat('Integer');eat('>');if(ident()!=='nums')throw Lim('keep the parameter name nums');eat(')');
     prog=block();if(i<Tk.length)throw Lim('only the method hasRepeat belongs here');
-    if(!prog.length||prog[prog.length-1].k!=='ret')throw Err('missing return statement');
+    /* PORT DEVIATION nf-edu-bigo-05: an if/else whose branches both end in return also ends the method. */
+    var ends=function(b){var z=b&&b[b.length-1];return !!z&&(z.k==='ret'||z.k==='if'&&!!z.els&&ends(z.body)&&ends(z.els));};
+    if(!prog.length||!ends(prog))throw Err('missing return statement');
   }catch(e){if(!(e instanceof Error))throw e;
     if(!e.limit)return {problems:[{kind:'error',file:'Repeats.java',line:e.line,msg:'error: '+e.message}],status:'1 compiler diagnostic: not assessed',output:null,unassessed:true,
       msg:[{c:'verdict info',s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}]};
@@ -72,7 +92,7 @@ function bigCheck(src,stated){
     function exec(list){for(var k=0;k<list.length;k++){var s=list[k];
       if(s.k==='decl'){env[s.n]={kind:s.kind,items:[],has:{}};if(s.copy)nums.forEach(function(x){insert(s.n,x);});}
       else if(s.k==='add')insert(s.n,val(s.e));
-      else if(s.k==='if'){if(test(s.c))exec(s.body);}
+      else if(s.k==='if'){if(test(s.c))exec(s.body);else if(s.els)exec(s.els);}
       else if(s.k==='ret')throw {ret:s.r.k==='lit'?s.r.v:test(s.r.c),tag:RET};
       else if(s.k==='each'){for(var j=0;j<nums.length;j++){env[s.v]=nums[j];exec(s.body);}}
       else if(s.k==='fori'){for(var j2=s.start.k==='zero'?0:env[s.start.v]+1;j2<nums.length;j2++){env[s.v]=j2;exec(s.body);}}}}
@@ -100,6 +120,14 @@ function bigCheck(src,stated){
     msg:[{c:'verdict no',s:'The behavior and measured work are ready, but the rewritten complexity statement does not match the observed growth.'},{s:'Doubling n doubled the rewritten work. Which growth class has that pattern?'}]};
   return {problems:[],status:'Ran: right answers, linear work, both complexities stated',output:out,ok:true,msg:[{c:'verdict info',s:'Every list gives the right answer, and doubling n doubled the rewritten work.'}],done:'You stated the nested and rewritten growth classes and replaced repeated scans with one expected-constant-time hash lookup per value.'};}
 
+/* PORT DEVIATION nf-sme-bigo-06 / nf-edu-bigo-06: string edits to bigCheck's learner messages (code font, tree wording). */
+function portWording(s){
+  var t=/^Right answers, but doubling n multiplied the work by ([\d.]+): that is O\(n log n\), not one pass\.$/.exec(s);
+  if(t){return 'Right answers, but doubling n multiplied the work by '+t[1]+': that is O(n log n): one pass, but each tree lookup costs log n.';}
+  return s.replace(/^Wrong answer for (.*)\.$/,function(_,l){return 'Wrong answer for '+l.replace(/\[[^\]]*\]/g,function(x){return '`'+x+'`';})+'.';})
+    .replace('hasRepeat must return true exactly','`hasRepeat` must return `true` exactly')
+    .replace('a path through hasRepeat ends','a path through `hasRepeat` ends')
+    .replace('or contains on a list inside a loop','or `contains` on a list inside a loop');}
 var TOPIC={
 guess:{correct:'4',
  why:{
@@ -108,23 +136,28 @@ guess:{correct:'4',
  '2':'Doubling the time is what one loop over the IDs would do. Two nested loops grow faster than that.',
  '20':'Doubling n multiplies quadratic work by 4, not by 20.'}},
 choice:{
- 2:{correct:'tree',
+ 2:{correct:'idx',
   why:{
-  tree:'The <code>TreeMap</code> documentation guarantees log(n) time for <code>get</code>: each step down the sorted tree halves what is left to search.',
-  alget:'<code>ArrayList.get(i)</code> runs in constant time, O(1): the index points straight at one slot.',
-  alcon:'<code>ArrayList.contains(x)</code> is one of the operations the documentation says run in linear time, O(n): it checks elements one by one.',
-  hm:'<code>HashMap.get</code> is constant time, O(1), assuming the hash codes spread the keys well: the hash code picks the bucket.'},
-  nudge:{alget:'An index goes straight to its slot. Which call has to search, but cuts the search in half at each step?',alcon:'That call checks every element in turn. Which call cuts the search in half at each step?',hm:'A hash code jumps straight to a bucket. Which call cuts the search in half at each step?'}},
- 3:{correct:'n2',
+  idx:'To find <code>code</code>, <code>indexOf</code> compares it with the elements of <code>names</code> one by one, like <code>contains</code>: linear, O(n), so each pass grows with the list.',
+  hm:'The key&#39;s hash code tells <code>stock</code> where to look, so <code>get</code> on a <code>HashMap</code> is constant time, O(1), however many orders there are.',
+  alget:'An index points straight at one slot, so <code>names.get(0)</code> on an <code>ArrayList</code> is constant time, O(1).',
+  none:'One of the three has to search: <code>names.indexOf(code)</code> checks the elements one by one, which is linear, O(n).'},
+  nudge:{hm:'Does <code>stock.get(code)</code> look through the map, or does the key&#39;s hash code tell it where to look?',alget:'Does <code>names.get(0)</code> look at more slots when <code>names</code> grows, or always the same one?',none:'Take each call in turn: does it go to one place, or does it have to look through elements until it finds a match?'}},
+ 3:{correct:'nlog',
   why:{
-  n2:'Each time n doubles, the time multiplies by 4 (5, 20, 80 ms). That is the pattern of comparing every pair: O(n²).',
-  n:'O(n) would double the time each time n doubles: 5, 10, 20 ms. Here it multiplies by 4.',
-  nlog:'O(n log n) grows a little more than 2 times per doubling, not 4 times.',
-  c:'O(1) would stay flat as n grows. Here the time grows quickly.'},
-  nudge:{n:'Divide each time by the one before it. Is that 2, or more?',nlog:'Divide each time by the one before it: is that a little over 2, or 4?',c:'Does the time stay the same as n grows?'}}},
+  nlog:'A little more than doubling at every step (10, 22, 48 ms, about 2.2 times each) is the pattern of O(n log n), such as sorting.',
+  n:'Exact doubling (10, 20, 40 ms) is O(n); here every step is a little more than double.',
+  n2:'Multiplying by 4 (10, 40, 160 ms) is O(n²); here each step is only about 2.2 times.',
+  c:'A flat time is O(1); here the time grows with n.'},
+  nudge:{n:'Divide 22 by 10, then 48 by 22. Is each exactly 2?',n2:'Divide 22 by 10. Is that 4?',c:'Does the time stay the same as n grows?'}}},
 code:{
  4:{file:'Repeats.java',cls:'Repeats',goals:['linear','right'],limit:3,
-  runner:function(src){var r=bigCheck(src,'O(n)');if(r.status){r.status=r.status.replace(', both complexities stated','');}return r;},
+  runner:function(src){
+   /* PORT DEVIATION nf-edu-bigo-05: drop final on locals and loop variables; spaces only, so line numbers stay. */
+   src=src.replace(/\bfinal[ \t]+(?=(?:Set|HashSet|LinkedHashSet|TreeSet|List|ArrayList|var|int|Integer)\b)/g,'');
+   var r=bigCheck(src,'O(n)');if(r.status){r.status=r.status.replace(', both complexities stated','');}
+   if(r.msg){r.msg.forEach(function(m){m.s=portWording(m.s);});}
+   return r;},
   goalsFrom:function(r,g){var ran=r.output!=null&&!r.unassessed&&!r.unsupported;
    g.right=ran&&!/give the wrong answer/.test(r.status||'')?1:0;
    g.linear=r.ok||/behavior is right/.test(r.status||'')?1:0;}}}

@@ -3,12 +3,12 @@ var TOPIC=(function(){
 function news(R,type){var hit=false;R.P.walk(R.program,function(n){if(n.k==='New'&&n.type&&n.type.name===type){hit=true;}});return hit;}
 function calls(R,name){var hit=false;R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name===name){hit=true;}});return hit;}
 return {
-guess:{correct:'get',
+guess:{correct:'x4',
  why:{
- get:'A <code>LinkedList</code> reaches an index by walking node by node from the nearer end, so position 50,000 of 100,000 is about 50,000 steps away. <code>ArrayList</code>\'s <code>get</code> runs in constant time.',
- add:'Adding at the end is quick on both: <code>ArrayList</code>\'s <code>add</code> runs in amortized constant time, and a <code>LinkedList</code> links one new last node without walking.',
- first:'Both reach the first element directly: a <code>LinkedList</code> starts at its first node, and an <code>ArrayList</code> reads position 0.',
- none:'The two classes share the <code>List</code> methods, not the costs. Their documentation states different costs for <code>get</code>.'}},
+ x4:'Each <code>get(i)</code> on a <code>LinkedList</code> starts at an end and steps toward position <code>i</code>, so each call costs more as the list grows. Twice the calls, each about twice as long, is about four times the work: the doubling rule for quadratic code from Big-O basics.',
+ same:'The loop makes one <code>get(i)</code> call per code, so twice the codes already means twice the calls, and each call costs more too.',
+ x2:'Twice the work would hold only if each <code>get(i)</code> cost the same at any size, as on an <code>ArrayList</code>. On a <code>LinkedList</code> each call steps from an end, so it costs more as the list grows.',
+ x10k:'Doubling quadratic work multiplies it by about 4, not by thousands: the size doubled, it did not grow 10,000 times.'}},
 code:{
  2:{file:'CheckIn.java',cls:'CheckIn',goals:['log','roster'],
   check:function(R,g){var C=R.C,L=R.out,wl='[kim, ola, kim, bo, ola, kim]',wr='[bo, kim, ola]';
@@ -17,7 +17,7 @@ code:{
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+'.';}
    if(!g.log){return 'The first line, '+C('log')+', reads '+C(L[0]||'nothing')+'. '+((L[0]||'').split(', ').length<6?'A repeat is missing: a set keeps each item once, but this need keeps every scan. ':'')+'The needs table names the collection that keeps every item by position, repeats included.';}
    if(L[1]===wr&&!g.roster){return 'The roster prints sorted, but a '+C('HashSet')+' promises no order, so that order is luck. The order table names the set that sorts.';}
-   if(!g.roster){var n=(L[1]||'').split(', ').length;return 'The second line, '+C('roster')+', reads '+C(L[1]||'nothing')+'. '+(n>3?'A name repeats: this need keeps each person once.':'Each person is there once, but not in name order: '+(news(R,'LinkedHashSet')?'a '+C('LinkedHashSet')+' keeps insertion order. ':'')+'the order table names the set that sorts.');}
+   if(!g.roster){var n=(L[1]||'').split(', ').length;return 'The second line, '+C('roster')+', reads '+C(L[1]||'nothing')+'. '+(n>3?'A name repeats: this need keeps each person once.':'Each person is there once, but not in name order: '+(news(R,'LinkedHashSet')?'a '+C('LinkedHashSet')+' keeps insertion order. The order table names the set that sorts.':'the order table names the set that sorts.'));}
    return 'Every scan is logged in order, and the roster lists each person once, sorted.';}},
  3:{file:'Readings.java',cls:'Readings',goals:['pos','mid'],
   check:function(R,g){var C=R.C,L=R.out;

@@ -34,12 +34,12 @@ code:{
    g.clean=L[0]===want&&!removesInForEach(R)?1:0;
    g.copy=g.clean&&L[1]===want&&!R.threw?1:0;
    if(threw(R,'ConcurrentModificationException')){return 'It throws '+C('ConcurrentModificationException')+': the loop calls '+C('tags.remove')+' while for-each is scanning '+C('tags')+'. Use one of the two safe ways from the table.';}
-   if(L[0]!==want){return 'The first line reads '+C(L[0]||'nothing')+'. It should read '+C(want)+': every blank tag gone, the rest in order.'+(L[0]&&L[0].indexOf(', ,')>=0?' A blank tag is left: after a removal the next element moves into the removed one\'s place, so a loop that steps forward skips it.':'');}
+   if(L[0]!==want){return 'The first line reads '+C(L[0]||'nothing')+'. It should read '+C(want)+': every '+C('tbd')+' tag gone, the rest in order.'+(L[0]&&/\btbd\b/.test(L[0])?' A '+C('tbd')+' tag is left: after a removal the next element moves into the removed one\'s place, so a loop that steps forward skips it.':'');}
    if(!g.clean){return 'The output is right, but the code still removes through '+C('tags')+' inside the for-each loop, which can throw or skip elements. Use one of the two safe ways from the table.';}
-   if(threw(R,'UnsupportedOperationException')){return 'The blank tags are gone. Now '+C('UnsupportedOperationException')+': a list from '+C('List.of')+' (or '+C('List.copyOf')+') cannot change. Add to a new '+C('ArrayList')+' made from '+C('defaults')+'.';}
-   if(R.threw){return 'The blank tags are gone, then it stopped with '+C(R.threw.cls)+'.';}
-   if(L[1]!==want){return 'The blank tags are gone. The second line reads '+C(L[1]||'nothing')+'; it should print the copy, '+C(want)+'.';}
-   return 'Blank tags removed safely, and the copy of the defaults takes the new tag.';}},
+   if(threw(R,'UnsupportedOperationException')){return 'The '+C('tbd')+' tags are gone. Now '+C('UnsupportedOperationException')+': a list from '+C('List.of')+' (or '+C('List.copyOf')+') cannot change. Add to a new '+C('ArrayList')+' made from '+C('defaults')+'.';}
+   if(R.threw){return 'The '+C('tbd')+' tags are gone, then it stopped with '+C(R.threw.cls)+'.';}
+   if(L[1]!==want){return 'The '+C('tbd')+' tags are gone. The second line reads '+C(L[1]||'nothing')+'; it should print the copy, '+C(want)+'.';}
+   return 'The '+C('tbd')+' tags are removed safely, and the copy of the defaults takes the new tag.';}},
  4:{file:'TagTally.java',cls:'TagTally',goals:['order','count','lines'],
   check:function(R,g){var C=R.C,L=lines(R),text=L.join('\n'),ps=pairs(text),seen=[];
    ps.forEach(function(p){if(seen.indexOf(p[0])<0){seen.push(p[0]);}});

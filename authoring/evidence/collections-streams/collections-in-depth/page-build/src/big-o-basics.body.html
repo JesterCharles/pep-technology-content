@@ -48,30 +48,35 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Know what each call costs</h2>
       <div data-pep-teaching>
-        <p>Before you can spot slow code, you need to know which calls are cheap. Big-O ignores fixed costs and asks how the work grows as the number of elements, <var>n</var>, grows. The Java API documentation states these:</p>
+        <p>Big-O ignores fixed costs and asks how the work grows as the number of elements, <var>n</var>, grows. The Java API documentation states these costs:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">The stated cost of common calls on a collection of n elements</caption>
           <thead><tr><th scope="col">Call</th><th scope="col">Stated cost</th><th scope="col">Why</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>ArrayList.get(i)</code></th><td>Constant, O(1)</td><td>The index points at one slot</td></tr>
             <tr><th scope="row"><code>ArrayList.contains(x)</code></th><td>Linear, O(n)</td><td>It checks elements one by one</td></tr>
-            <tr><th scope="row"><code>HashMap.get(k)</code>, <code>HashSet.contains(x)</code></th><td>Constant, O(1), when hash codes spread well</td><td>The hash code picks one bucket</td></tr>
-            <tr><th scope="row"><code>TreeMap.get(k)</code></th><td>Logarithmic, O(log n), guaranteed</td><td>Each step down the sorted tree halves the search</td></tr>
+            <tr><th scope="row"><code>HashMap.get(k)</code>, <code>HashSet.contains(x)</code></th><td>Constant, O(1), when hash codes spread well</td><td>The hash code says where to look</td></tr>
+            <tr><th scope="row"><code>TreeMap.get(k)</code></th><td>Logarithmic, O(log n), guaranteed</td><td>Each step goes one level down a balanced sorted tree, whose height grows with log n</td></tr>
           </tbody>
         </table></div>
-        <p><code>LinkedList.get(i)</code> walks from the nearer end. The documentation describes that walk; O(n) follows from it, so it is derived rather than stated.</p>
+        <p>A hash code is a number computed from a value that tells a hash set or map where to look. O(1) assumes different values usually get different numbers; How HashMap works explains the details.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-2-lead">A lookup has to stay fast as a sorted index grows. Which call does the documentation guarantee runs in O(log n)?</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the call with a guaranteed logarithmic cost</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The Why column of the table on the left.</span> <span data-pep-hint-step>Logarithmic work cuts what is left to search in half at each step. Which row says that?</span></div></details>
+        <p class="pep-task-lead" id="task-2-lead">This loop makes three calls for each order. <code>stock</code> is a <code>HashMap</code> and <code>names</code> an <code>ArrayList</code>. Which call&#39;s work grows with the length of <code>names</code>?</p>
+        <pre class="ex"><code>for (String code : orders) {
+    Integer qty = stock.get(code);
+    String top = names.get(0);
+    int pos = names.indexOf(code);
+}</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>The call whose work grows with the list is named</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The three calls in the loop, one at a time.</span> <span data-pep-hint-step>For each call, ask what it must do to answer: go to one place it can work out at once, or look through elements until it finds a match?</span></div></details>
       </div>
       <div class="control q" data-restore="2">
-        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: which call does the Java documentation guarantee runs in O(log n)? Options: ArrayList.get(i); ArrayList.contains(x); HashMap.get(k); TreeMap.get(k). Answer: TreeMap.get(k), guaranteed log(n). ArrayList.get(i) is constant time; ArrayList.contains(x) is linear; HashMap.get is constant time when hash codes spread well.">
-          <legend class="vh">Which call runs in O(log n)?</legend>
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a loop over orders calls stock.get(code) on a HashMap, names.get(0) on an ArrayList and names.indexOf(code) on the same ArrayList; which call's work grows with the length of names? Options: stock.get(code); names.indexOf(code); names.get(0); none, all three are constant time. Answer: names.indexOf(code), which compares code with the elements one by one, so it is linear, O(n). stock.get uses the key's hash code and is constant time; names.get(0) reads one slot and is constant time.">
+          <legend class="vh">Which call grows with the length of names?</legend>
           {{CHOICE_OPTIONS:2}}
         </fieldset>
         <div class="row"><button type="button" class="primary" id="check-2">Check</button></div>
@@ -106,13 +111,13 @@
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-3" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-3-lead">A method takes 5 ms on 1,000 values, 20 ms on 2,000 and 80 ms on 4,000. Which growth class matches?</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the class that matches the timings</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last column of the table on the left.</span> <span data-pep-hint-step>Divide each time by the one before it, then find the row with that factor.</span></div></details>
+        <p class="pep-task-lead" id="task-3-lead">A method takes 10 ms on 1,000 values, 22 ms on 2,000 and 48 ms on 4,000. Which growth class matches?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>The class that matches the timings is named</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last column of the table on the left.</span> <span data-pep-hint-step>Divide each time by the one before it, then compare that factor with each row&#39;s pattern.</span></div></details>
       </div>
       <div class="control q" data-restore="3">
-        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a method takes 5 ms on 1,000 values, 20 ms on 2,000 and 80 ms on 4,000; which growth class matches? Options: O(1); O(n); O(n log n); O(n²). Answer: O(n²): each doubling multiplies the time by 4. O(1) would stay flat, O(n) would double, and O(n log n) would grow a little more than 2 times.">
-          <legend class="vh">Which growth class matches 5, 20 and 80 ms?</legend>
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a method takes 10 ms on 1,000 values, 22 ms on 2,000 and 48 ms on 4,000; which growth class matches? Options: O(1); O(n); O(n log n); O(n²). Answer: O(n log n): each doubling multiplies the time by about 2.2, a little more than double. O(1) would stay flat, O(n) would double exactly, and O(n²) would multiply by 4.">
+          <legend class="vh">Which growth class matches 10, 22 and 48 ms?</legend>
           {{CHOICE_OPTIONS:3}}
         </fieldset>
         <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
@@ -129,8 +134,9 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Find a repeat in one pass</h2>
       <div data-pep-teaching>
-        <p>Rewriting a loop inside a loop as one pass is one of the most common speed fixes in code review. This is the nested version, which compares every pair:</p>
-        <pre class="ex"><code>static boolean hasRepeatSlow(List&lt;Integer&gt; nums) {
+        <p>Rewriting a loop inside a loop as one pass is one of the most common speed fixes in code review. This nested version uses the <code>for</code> loops from Java foundations to compare every pair:</p>
+        <pre class="ex"><code>static boolean hasRepeatSlow(
+        List&lt;Integer&gt; nums) {
     for (int i = 0; i &lt; nums.size(); i++)
         for (int j = i + 1; j &lt; nums.size(); j++)
             if (nums.get(i).equals(nums.get(j)))
@@ -142,8 +148,8 @@
           <caption class="vh">Checking n new names against m taken names, two ways</caption>
           <thead><tr><th scope="col">Way</th><th scope="col">Growth</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>takenList.contains(name)</code> for each new name</th><td>O(n × m): each call scans the list</td></tr>
-            <tr><th scope="row">Build <code>new HashSet&lt;&gt;(takenList)</code> once, then <code>contains</code></th><td>O(n + m): one copy, then constant-time lookups</td></tr>
+            <tr><th scope="row"><code>takenList.contains(name)</code> for each new name</th><td>O(n × m), derived: each call scans the list</td></tr>
+            <tr><th scope="row">Build <code>new HashSet&lt;&gt;(takenList)</code> once, then <code>contains</code></th><td>O(n + m), derived: one copy, then constant-time lookups</td></tr>
           </tbody>
         </table></div>
         <p>The hash version is expected O(1) per lookup, assuming the hash codes spread well.</p>
@@ -169,10 +175,10 @@
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">Rewrite <code>hasRepeat</code> so it finds a repeated value in one pass over <code>nums</code>.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="linear"><span>The work grows linearly: doubling <code>nums</code> doubles it</span><span class="st"></span></li><li data-goal="right"><span><code>true</code> for <code>[3, 1, 4, 1]</code>, <code>[5, 5]</code> and <code>[6, 2, 9, 4, 2]</code>; <code>false</code> for <code>[2, 7, 1, 8]</code>, <code>[9]</code> and <code>[]</code></span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-4-lead">Rewrite <code>hasRepeat</code> so it finds a repeated value in one pass over <code>nums</code>, using a set with constant-time lookups.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="linear"><span>One pass: each value in <code>nums</code> is checked against the values seen before it</span><span class="st"></span></li><li data-goal="right"><span><code>true</code> for <code>[3, 1, 4, 1]</code>, <code>[5, 5]</code> and <code>[6, 2, 9, 4, 2]</code>; <code>false</code> for <code>[2, 7, 1, 8]</code>, <code>[9]</code> and <code>[]</code></span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside <code>hasRepeat</code>, where the starter returns straight away.</span> <span data-pep-hint-step>Keep a collection of the values visited so far, then make one decision for each value in <code>nums</code>.</span></div>
-          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The call that both tests and records the current value.</span> <span data-pep-hint-step>Choose the collection whose lookup stays expected constant time; stop when recording a value says it was already there.</span></div></details>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The call that both tests and records the current value.</span> <span data-pep-hint-step>Which collection answers &quot;have I seen this?&quot; in expected constant time, however many values it holds?</span></div></details>
         </details>
       </div>
       {{CODER:4}}
@@ -206,8 +212,8 @@
         <tr><th scope="row"><code><var>list</var>.contains(<var>x</var>)</code></th><td>O(n): scans the elements</td><td><code>names.contains("ana")</code></td></tr>
         <tr><th scope="row"><code><var>map</var>.get(<var>k</var>)</code>, <code><var>set</var>.contains(<var>x</var>)</code></th><td>O(1) on hash classes, when hash codes spread well</td><td><code>stock.get("fig")</code></td></tr>
         <tr><th scope="row"><code><var>treeMap</var>.get(<var>k</var>)</code></th><td>O(log n), guaranteed</td><td><code>index.get(42)</code></td></tr>
-        <tr><th scope="row"><code><var>list</var>.sort(null)</code></th><td>O(n log n)</td><td><code>names.sort(null)</code></td></tr>
-        <tr><th scope="row"><code>new HashSet&lt;&gt;(<var>c</var>)</code></th><td>O(n) to build once; then O(1) lookups</td><td><code>new HashSet&lt;&gt;(names)</code></td></tr>
+        <tr><th scope="row"><code><var>list</var>.sort(null)</code></th><td>O(n log n), derived</td><td><code>names.sort(null)</code></td></tr>
+        <tr><th scope="row"><code>new HashSet&lt;&gt;(<var>c</var>)</code></th><td>O(n) to build once, derived; then O(1) lookups</td><td><code>new HashSet&lt;&gt;(names)</code></td></tr>
         <tr><th scope="row">A loop inside a loop</th><td>O(n²): every pair</td><td>Two <code>for</code> loops over one list</td></tr>
       </tbody>
     </table></div>
@@ -215,7 +221,7 @@
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against these live sources on 2026-12-02, for Java SE 25. O(n) for <code>LinkedList.get(i)</code> and the doubling behaviour of each class follow from the definitions; they are derived, not stated. The timings on this page are illustrative numbers, not measurements.</p><ul>{{SOURCES}}</ul>
+    <p>Checked against these live sources on 2026-12-02, for Java SE 25. Costs marked derived follow from the stated per-call costs, not from a stated guarantee: O(n log n) for <code>list.sort</code>, O(n) to build a <code>HashSet</code> from a collection (one constant-time add per element), and the O(n × m) and O(n + m) totals. The doubling behaviour of each class is derived the same way. The timings on this page are illustrative numbers, not measurements.</p><ul>{{SOURCES}}</ul>
   </section>
 </dialog>
 </main>

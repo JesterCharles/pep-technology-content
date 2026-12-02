@@ -1,10 +1,10 @@
 // Build-only data for choosing-the-right-collection: editor starters and reading versions, guess options, source titles.
 export default {
   guessOptions: [
-    { value: "get", html: "<code>codes.get(50_000)</code>" },
-    { value: "add", html: "<code>codes.add(\"z-1\")</code>" },
-    { value: "first", html: "<code>codes.getFirst()</code>" },
-    { value: "none", html: "None: every <code>List</code> call costs the same" },
+    { value: "same", html: "About the same" },
+    { value: "x2", html: "About twice as much" },
+    { value: "x4", html: "About four times as much" },
+    { value: "x10k", html: "About 10,000 times as much" },
   ],
   editors: {
     2: {

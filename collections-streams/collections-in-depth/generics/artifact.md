@@ -8,21 +8,21 @@
 
 ## Teaching
 
-Old code and some libraries still use raw types, so you need to know exactly what the compiler's check covers and what slips past it.
+Old code and some libraries still use raw types, so know what the compiler's check covers and what slips past it.
 
 | Declaration | Adding a wrong element | Reading an element |
 | --- | --- | --- |
-| `List<String>` | Compile error | Comes back as a `String`, no cast |
+| `List<Integer>` | Compile error | Comes back as an `Integer`, no cast |
 | `List`, raw | Compiles, with an "unchecked" warning | Comes back as an `Object`; a cast is needed |
 
-The type argument is checked when the code compiles. A raw type, a generic type with no type argument, switches that check off, so a wrong element gets in and is caught only later, at run time, when code reads it as the type it expected. That read throws `ClassCastException`.
+The type argument is checked when the code compiles. A raw type, a generic type with no type argument, switches that check off, so a wrong element gets in and is caught only later, at run time, when code reads it as the type it expected. That read throws `ClassCastException`. `javac` reports the unchecked warning as a Note unless you compile with `-Xlint:unchecked`.
 
-A method that takes a list is more useful when it accepts every list it safely can, and wildcards decide that. A `List<Number>` parameter accepts only a `List<Number>`, not a `List<Integer>`.
+A method that takes a list is more useful when it accepts every list it safely can, and wildcards decide that. A `List<CharSequence>` parameter accepts only a `List<CharSequence>`, not a `List<String>`.
 
 | The method | Parameter | Accepts |
 | --- | --- | --- |
-| Only reads elements ("in") | `List<? extends Number>` | A list of `Number` or any subtype, such as `Integer` |
-| Only writes elements ("out") | `List<? super Integer>` | A list of `Integer`, `Number` or `Object` |
+| Only reads elements ("in") | `List<? extends CharSequence>` | A list of `CharSequence` or any subtype, such as `String` or `StringBuilder` |
+| Only writes elements ("out") | `List<? super Long>` | A list of `Long` or any supertype, such as `Number` |
 | Reads and writes | `List<T>`, no wildcard | Exactly one element type |
 
 You can read from a `? extends` list but not add to it, and you can add to a `? super` list but its elements read back only as `Object`.
@@ -44,7 +44,7 @@ static <T> boolean same(T a, T b) {
 | Generic class | After the class name: `Holder<T>` | `Holder<String>` makes `T` mean `String` |
 | Generic method | Before the return type: `static <T>` | The compiler infers `T` from the arguments |
 
-`T` is a type parameter, a placeholder. Every place that carries the same value must use the same `T`, so the compiler can tie what goes in to what comes out. This fixed `Main.java` excerpt uses your class and method:
+`T` is a type parameter, a placeholder. Every place that carries the same value must use the same `T`, so the compiler can tie what goes in to what comes out. Further down the same file, `main` uses your class and method:
 
 ```
 Crate<String> a = new Crate<>();
@@ -55,7 +55,8 @@ b.fill(7);
 Integer k = b.take();
 Integer m = middle(List.of(3, 5, 8));
 String w = middle(List.of("x", "y", "z"));
-System.out.println(s + " " + k + " " + m + " " + w);
+System.out.println(s + " " + k
+    + " " + m + " " + w);
 ```
 
 ## Recap
@@ -69,17 +70,17 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The raw row of the table on the left. The add only gets a warning. Which line then reads the element as a `String`?
+The raw row of the table on the left. What does the list hold after the two adds, and what type does each read expect?
 
-The first column of the table: does `fillBlanks` read, write, or both? Find that row, then put `String` where the table has `Integer`.
+The first column of the table: does `fillBlanks` read, write, or both? `fillBlanks` only adds. Which row is for a method that only writes, and which element types must the list be able to hold?
 
 The declarations right after `Crate` and after `static`, and every `Object` below them. Give each declaration one type-parameter name, then use that same name for every value flowing in and out of it. The bodies stay as given.
 
-Quick reference Close Cheat sheet Generics syntax from this topic, with generic examples Command or syntaxWhat it doesExample `class Name<T>`Declares a generic class with type parameter `T``class Holder<T>` `static <T> R name(…)`Declares a generic method; `T` goes before the return type`static <T> boolean same(T a, T b)` `Name<Type> x = new Name<>()`Supplies the type argument; `<>` infers it on the right`Holder<String> h = new Holder<>();` `List<? extends T>`A parameter the method only reads from`List<? extends Number>` `List<? super T>`A parameter the method only writes into`List<? super Integer>` `List<T>`A parameter read from and written into`List<String>` `List` (raw)No type argument: compiles with an "unchecked" warning, then can fail at run timeAvoid in new code The practice editor on this page checks the class `Crate` and the method `middle` against the fixed `Main.java` excerpt; their bodies stay as given.
+Quick reference Close Cheat sheet Generics syntax from this topic, with generic examples Command or syntaxWhat it doesExample `class Name<T>`Declares a generic class with type parameter `T``class Holder<T>` `static <T> R name(…)`Declares a generic method; `T` goes before the return type`static <T> boolean same(T a, T b)` `Name<Type> x = new Name<>()`Supplies the type argument; `<>` infers it on the right`Holder<String> h = new Holder<>();` `List<? extends T>`A parameter the method only reads from`List<? extends CharSequence>` `List<? super T>`A parameter the method only writes into`List<? super Long>` `List<T>`A parameter read from and written into`List<String>` `List` (raw)No type argument: compiles with an "unchecked" warning, then can fail at run timeAvoid in new code The practice editor on this page checks the class `Crate` and the method `middle` against the `main` code shown on the left; their bodies stay as given.
 
 ## Sources
 
-Checked against these live sources on 2026-12-02, for Java SE 25. Compiler messages and program output on this page were confirmed with a real JDK 25 `javac` and `java`.
+Checked against these live sources on 2026-12-02, for Java SE 25. Program output on this page was confirmed with a real JDK 25 run; the practice editor's error wording is its own.
 
 - Dev.java, Generics tutorial: introducing generics
 - Dev.java, Generics tutorial: wildcards
@@ -91,11 +92,11 @@ Checked against these live sources on 2026-12-02, for Java SE 25. Compiler messa
 
 ### predict
 
-Question: a List<String> gets add("ana") and then add(42); what happens? Options: it does not compile, because 42 is not a String; it runs and the list holds ana and 42; it compiles, then throws ClassCastException at run time; 42 is stored as the text 42. Answer: it does not compile. javac reports incompatible types: int cannot be converted to String, because type-safe generic code is checked when it compiles.
+Question: a Map<String, Integer> stock is created with new HashMap<>(), then runs stock.put("fig", 4), stock.put("kiwi", "ten") and Integer plum = stock.get("plum"); which line does javac reject? Options: new HashMap<>(); stock.put("fig", 4); stock.put("kiwi", "ten"); stock.get("plum"). Answer: stock.put("kiwi", "ten"). The type arguments say every value is an Integer, and "ten" is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.
 
 ### mcq
 
-Question: a List<String> tags is aliased by a raw List loose, loose.add(99) runs, then String first = tags.get(0); this compiles with an unchecked warning, so what happens when it runs? Options: a compile error at loose.add(99); ClassCastException at String first = tags.get(0); it runs and first is "99"; it runs with no error at all. Answer: ClassCastException at String first = tags.get(0). The raw List lets the Integer in with only an unchecked warning, and reading it as a String fails at run time. A raw type compiles, so there is no compile error; nothing converts 99 to text; and the wrong element still fails when it is read.
+Question: a raw List raw gets add(3) and add("4"), is assigned to List<Integer> counts, then int first = counts.get(0) and int second = counts.get(1) run; javac compiles it with a Note about unchecked operations; which line throws when it runs? Options: raw.add("4"); List<Integer> counts = raw; int first = counts.get(0); int second = counts.get(1). Answer: int second = counts.get(1), with ClassCastException: element 1 is the String "4", and reading it as an Integer fails. A raw list checks nothing when an element is added; the assignment is an unchecked conversion that is not checked when it runs; element 0 is the Integer 3, so the first read works.
 
 ### mcq
 
@@ -103,4 +104,4 @@ Question: fillBlanks(list) adds "n/a" to a list; one caller passes a List<String
 
 ### explore
 
-Practice editor for two declarations. Starter, Crate.java: class Crate with an Object field item, fill(Object item) and Object take(), then static Object middle(List<Object> list) returning list.get(list.size() / 2), each under a TODO that asks for a type parameter used wherever the value flows. Run checks them against the fixed Main.java excerpt, which fills a Crate<String> with ana and a Crate<Integer> with 7 and calls middle on List.of(3, 5, 8) and List.of("x", "y", "z"); the goal is that Main compiles with no casts and prints ana 7 5 y. Only types and type parameters change.
+Practice editor for two declarations. Starter, the top of Main.java: class Crate with an Object field item, fill(Object item) and Object take(), then static Object middle(List<Object> list) returning list.get(list.size() / 2), each under a TODO that asks for a type parameter used wherever the value flows. Run checks them against the main code further down the same file, shown on the left, which fills a Crate<String> with ana and a Crate<Integer> with 7 and calls middle on List.of(3, 5, 8) and List.of("x", "y", "z"); the goal is that Main compiles with no casts and prints ana 7 5 y. Only types and type parameters change.

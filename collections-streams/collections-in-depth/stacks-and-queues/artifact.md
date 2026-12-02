@@ -8,19 +8,19 @@
 
 ## Teaching
 
-Whether a deque acts as a stack or a queue depends only on which end you add to, so one wrong method name reverses the order your users see.
+When you always take from the head, whether a deque acts as a stack or a queue depends on which end you add to, so one wrong method name reverses the order your users see.
 
-An `ArrayDeque` has a head (the front) and a tail (the back). Taking and looking always happen at the head:
+An `ArrayDeque` has a head (front) and a tail (back). With these five methods, taking and looking happen at the head:
 
 | Method | What it does | Used for |
 | --- | --- | --- |
-| `push(e)` | Adds e at the head | A stack |
-| `pop()` | Removes and returns the head | A stack |
-| `offer(e)` | Adds e at the tail | A queue |
-| `poll()` | Removes and returns the head | A queue |
+| `push(e)` | Adds e at the head | Stack |
+| `pop()` | Removes and returns the head | Stack |
+| `offer(e)` | Adds e at the tail | Queue |
+| `poll()` | Removes and returns the head | Queue |
 | `peek()` | Returns the head without removing it | Both |
 
-A stack adds at the head, so the newest element comes out first: last in, first out. A queue adds at the tail, so the oldest comes out first: first in, first out.
+So a stack gives back the newest element first, and a queue the oldest.
 
 A queue of orders, served oldest first:
 
@@ -33,11 +33,11 @@ System.out.println(orders.poll()); // o1
 System.out.println(orders.poll()); // o2
 ```
 
-Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait.
+Queues are often empty, so code that takes from one must decide whether empty is an error or just a normal moment to wait. Three methods throw `NoSuchElementException` on an empty deque:
 
 | Method | On an empty deque |
 | --- | --- |
-| `pop()`, `remove()`, `element()` | Throws `NoSuchElementException` |
+| `pop()`, `remove()`, `element()` | Throws the exception named above |
 | `poll()` | Returns `null` |
 | `peek()` | Returns `null` |
 
@@ -54,7 +54,7 @@ if (o == null) {
 
 Undo, the browser's Back button and checking nested brackets all need the newest item first, so they are stacks, and you will meet older code that builds them the old way.
 
-`java.util.Stack` is a legacy class from Java 1.0 that extends `Vector`. Its own API documentation says the `Deque` interface and its implementations give a more complete and consistent set of stack operations and should be used in preference to it. The `ArrayDeque` documentation adds that it is likely to be faster than `Stack` when used as a stack.
+`java.util.Stack` is a legacy class from Java 1.0. Its own API documentation says the `Deque` interface and its implementations give a more complete and consistent set of stack operations and should be used in preference to it. The `ArrayDeque` documentation adds that it is likely to be faster than `Stack` when used as a stack.
 
 So declare a stack as `Deque<String> s = new ArrayDeque<>();` and use only `push`, `pop` and `peek` on it, so every call works at the head.
 
@@ -73,7 +73,7 @@ The table on the left: which add method puts a job at the tail, so the oldest st
 
 Run it first: which exception does the first `serve` call throw, and which row of the table matches it? Take the head with a method from the table that removes it and gives `null` when empty, then return `"No tickets"` when `next` is `null`.
 
-The last paragraph on the left has the declaration, and the table in Activity 2 has the three stack methods. Add each edit at the head inside the loop. Take from the head twice, each time printing `"Undo " +` what came out. Then read the head without taking it, and print `history.size()`.
+The last paragraph on the left has the declaration, and the table in Activity 2 has the three stack methods. A stack adds and takes at the same end. Which method reads that end without taking anything?
 
 Quick reference Close Cheat sheet Deque syntax from this topic, with generic examples Command or syntaxWhat it doesExample `Deque<E> d = new ArrayDeque<>();`An empty deque, usable as a stack or a queue`new ArrayDeque<>()` `d.push(e)`Stack: adds e at the head`tabs.push("home")` `d.pop()`Stack: removes and returns the head; throws when empty`tabs.pop()` `d.offer(e)`Queue: adds e at the tail`calls.offer("c1")` `d.poll()`Removes and returns the head, or `null` when empty`calls.poll()` `d.peek()`Returns the head without removing it, or `null` when empty`calls.peek()` `d.remove()`, `d.element()`Like `poll` and `peek`, but throw `NoSuchElementException` when empty`calls.element()` `d.isEmpty()`, `d.size()`Whether it is empty; how many elements it holds`calls.size()` The practice compiler on this page reads small programs that use lists, sets, maps, deques and lambdas. Real `javac` checks much more.
 
@@ -91,7 +91,7 @@ Checked against these live sources on 2026-12-02, and every program output on th
 
 ### predict
 
-Question: an ArrayDeque gets push("a"), push("b"), push("c"); what does printing stack.pop() + stack.peek() show? Options: cb; ab; cc; ba. Answer: cb. c was pushed last, so pop removes it first, and peek then reads b without removing it. ab is first-in-first-out order; cc forgets that pop removed c; ba has pop return the oldest element instead of the newest.
+Question: an ArrayDeque gets push("a"), push("b"), push("c"), then String top = stack.pop(); what does printing top + stack.peek() show? Options: cb; ab; cc; ba. Answer: cb. c was pushed last, so pop removes it first, and peek then reads b without removing it. ab is first-in-first-out order; cc forgets that pop removed c; ba has pop return the oldest element instead of the newest.
 
 ### explore
 

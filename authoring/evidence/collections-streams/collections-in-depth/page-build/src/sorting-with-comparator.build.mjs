@@ -2,10 +2,10 @@
 // the Activity 4 ported editor (answer-sensitive), and source titles.
 export default {
   guessOptions: [
-    { value: "abc", html: "<code>[apple, Fig, pear]</code>" },
-    { value: "cap", html: "<code>[Fig, apple, pear]</code>" },
-    { value: "same", html: "<code>[pear, Fig, apple]</code>" },
-    { value: "npe", html: "<code>NullPointerException</code>" },
+    { value: "num", html: "<code>[9, 10, 100]</code>" },
+    { value: "chr", html: "<code>[10, 100, 9]</code>" },
+    { value: "same", html: "<code>[10, 9, 100]</code>" },
+    { value: "rev", html: "<code>[100, 10, 9]</code>" },
   ],
   choices: {
     2: [
@@ -50,20 +50,22 @@ export default {
       nojsCompare: "the starter prints the songs least-played first. The goal prints <code>Dusk 340</code>, <code>Kite 120</code>, <code>Bloom 120</code>, <code>Arc 95</code>, a <code>--</code> line, then <code>Arc 95</code>, <code>Bloom 120</code>, <code>Dusk 340</code>, <code>Kite 120</code> and <code>--</code>.",
     },
     4: {
-      file: "Players.java",
-      legend: "Write the comparator in Players.java",
+      file: "Sellers.java",
+      legend: "Write the comparator in Sellers.java",
       ported: true,
       answerSensitive: { language: "java", targets: "sort" },
-      scope: "Run reads one <code>players.sort(…)</code> statement and applies it to List 1 and List 2, offline.",
+      scope: "Run reads one <code>sellers.sort(…)</code> or <code>Collections.sort(sellers, …)</code> statement built from <code>Comparator.comparing</code>, and applies it to List 1 and List 2, offline.",
       starter: [
-        "// record Player(String name, int score) { }",
-        "// TODO: put the highest score first",
-        "// TODO: order tied scores by name A to Z",
-        "players.sort(Comparator.comparing(Player::score));",
+        "// record Seller(String name, int sales) { }",
+        "sellers.sort(Comparator",
+        "    // TODO: put the most sales first",
+        "    .comparing(Seller::sales)",
+        "    // TODO: order tied sales by name A to Z",
+        "    );",
       ],
-      alt: "Practice editor for one statement. Starter, Players.java: a comment naming record Player(String name, int score), two TODOs (put the highest score first; order tied scores by name A to Z), then players.sort(Comparator.comparing(Player::score));. Run sorts List 1 (ben 80, dee 95, ana 80, cy 70) and List 2 (zed 90, al 60, bo 90, cy 60) and compares them with the targets dee 95, ana 80, ben 80, cy 70 and bo 90, zed 90, al 60, cy 60.",
-      nojsTask: "change the <code>players.sort</code> line in <code>Players.java</code> so players sort by score, highest first, with tied scores by name from A to Z.",
-      nojsCompare: "sort each list with your statement and check it position by position. List 1 must become dee 95, ana 80, ben 80, cy 70; List 2 must become bo 90, zed 90, al 60, cy 60. The starter gives cy 70, ben 80, ana 80, dee 95 and al 60, cy 60, zed 90, bo 90: lowest first, with tied players in their starting order.",
+      alt: "Practice editor for one statement. Starter, Sellers.java: a comment naming record Seller(String name, int sales), then sellers.sort(Comparator .comparing(Seller::sales) ); over four lines, with a TODO above .comparing (put the most sales first) and a TODO above the closing ); (order tied sales by name A to Z). Run sorts List 1 (kai 80, rio 95, eve 80, max 70) and List 2 (zed 90, ida 60, jon 90, max 60) and compares them with the targets rio 95, eve 80, kai 80, max 70 and jon 90, zed 90, ida 60, max 60.",
+      nojsTask: "change the <code>sellers.sort</code> statement in <code>Sellers.java</code> so sellers sort by sales, highest first, with tied sales by name from A to Z.",
+      nojsCompare: "sort each list with your statement and check it position by position. List 1 must become rio 95, eve 80, kai 80, max 70; List 2 must become jon 90, zed 90, ida 60, max 60. The starter gives max 70, kai 80, eve 80, rio 95 and ida 60, max 60, zed 90, jon 90: lowest first, with tied sellers in their starting order.",
     },
   },
   sourceTitles: {

@@ -8,7 +8,7 @@
 
 ## Teaching
 
-Every collection, and every library that compares objects, assumes your `equals` follows the same five rules. For non-null references `x`, `y` and `z`:
+Collections assume `equals` follows five rules. For non-null references `x`, `y` and `z`:
 
 | Rule | What it means |
 | --- | --- |
@@ -18,19 +18,19 @@ Every collection, and every library that compares objects, assumes your `equals`
 | Consistent | The same answer on every call, while the compared fields do not change |
 | False for null | `x.equals(null)` returns `false` |
 
-One more rule links the two methods: equal objects must have equal hash codes. Unequal objects may share a hash code; that is allowed, only slower. The safe habit is to build both methods from exactly the same fields. A record does that for you: `record Seat(String row, int number) { }` gets `equals` and `hashCode` over all its components.
+One more rule links the two methods: equal objects must have equal hash codes. Unequal objects may share a hash code; that is only slower. The safe habit is to build both methods from the same fields. A record, as in Records (Java foundations), does that for you: `record Seat(String row, int number) { }` gets `equals` and `hashCode` over all its components.
 
-These bugs throw nothing: a lookup just comes back empty, which makes them hard to trace once they reach a running service.
+These bugs throw nothing: a lookup just comes back empty.
 
 | Situation | What happens |
 | --- | --- |
 | `equals` without `hashCode` | Equal objects usually get different inherited hash codes, so the lookup looks in the wrong place and can fail |
-| A compared field of a stored key changes | Its hash code can change. The `Map` documentation leaves the behaviour unspecified, and a lookup can fail even with the same object |
-| A field both methods ignore changes | Harmless: the hash code and equality stay the same, so the lookup still works |
+| A compared field of a stored element changes | The set does not notice: the element stays where its old hash code filed it. The `Set` and `Map` documentation leaves the behaviour unspecified |
+| `add(x)`, `remove(x)` | Each uses the hash code `x` has at the moment of the call, to decide where to file it or look for it |
 
 The cure for the second bug is to keep the fields that define equality final, as a record does.
 
-When a class cannot be a record, you write the pair yourself, and code review checks both use the same fields. An `equals` method usually begins with two guards:
+When a class cannot be a record, you write the pair yourself. An `equals` method usually begins with two guards:
 
 ```
 // the very same object
@@ -53,7 +53,7 @@ For a `String` field, `==` asks whether two references are the very same object;
 
 - State the `equals` rules: reflexive, symmetric, transitive, consistent, and `false` for `null`; equal objects must have equal hash codes.
 - Build `equals` with guards and `Objects.equals`, and `hashCode` with `Objects.hash`, over the same fields, or declare a record.
-- Spot the two lookup bugs: a missing `hashCode`, and a compared field that changes while the object is stored. Changing an ignored field is harmless.
+- Spot the two lookup bugs: a missing `hashCode`, and a compared field that changes while the object is stored; to change one, remove the object, change it, then add it back.
 
 The Quick reference keeps this syntax handy.
 
@@ -61,7 +61,7 @@ The Quick reference keeps this syntax handy.
 
 The last paragraph on the left: the safe habit. For each class, list the fields `equals` compares and the fields the hash code uses. Where do they differ?
 
-The last row of the table on the left. Which change touches neither the fields both methods use nor the methods themselves?
+The whole table on the left. For each approach, ask whether the stored seat still sits where the set filed it when the next lookup runs.
 
 The top of `equals`, before comparing either field. Handle the same-object case, then reject anything that is not a `Course` before reading its fields.
 
@@ -83,6 +83,7 @@ Checked against these live sources on 2026-12-02, for Java SE 25. Not promised b
 - Dev.java, Collections Framework tutorial: choosing keys
 - Dev.java, inheritance tutorial: Object as a superclass
 - Dev.java, records tutorial
+- Set, Java SE 25 API
 
 ## Static interaction alternatives
 
@@ -96,8 +97,8 @@ Question: which class breaks the rule that equal objects must have equal hash co
 
 ### mcq
 
-Question: Seat builds equals and hashCode from row and number and also has a note field; a seat is in a HashSet; which change keeps contains(seat) working? Options: set seat.row = "B"; set seat.note = "window"; delete the hashCode method; make the hash code a new random number on every call. Answer: setting note, which neither method uses, so the hash code and equality stay the same. Changing row changes the hash code and leaves the behaviour unspecified (OpenJDK 25 printed false); without hashCode equal copies usually get different hash codes; a random hash code breaks the rule that the same object gives the same hash code.
+Question: Seat builds equals and hashCode from row and number; a booked seat is in a HashSet and the team must change its row; which approach keeps the set correct? Options: change row, then keep using contains(seat); remove the seat, change row, then add it back; change row, then call add(seat) again; change row and let the set refile the seat at the next lookup. Answer: remove the seat, change row, then add it back, which files it again under its new hash code. Changing row in place leaves the seat filed under its old hash code and the behaviour unspecified (OpenJDK 25 printed false for contains); adding it again after the change stores the same seat twice; a HashSet never notices a field change, so nothing refiles the seat.
 
 ### explore
 
-Practice editor for one class. Starter, Course.java: final class Course with private final String fields code and term and a constructor that sets them; equals(Object o) returns false and hashCode() returns 0, each under a TODO: equals should return true exactly when code and term both match, either possibly null; hashCode should combine the same two fields. Run checks equality for matching and different courses, the same object, null, an object of another class and null fields, then the hash codes of equal courses and how many of four different courses get distinct hash codes.
+Practice editor for one class. Starter, Course.java: final class Course with private final String fields code and term and a constructor that sets them; equals(Object o) returns false and hashCode() returns 0, each under TODOs: equals should answer for any argument, even one that is not a Course, and a course should equal itself; equals should return true exactly when code and term both match, either possibly null; hashCode should combine the same two fields. Run checks equality for matching and different courses, the same object, null, an object of another class and null fields, then the hash codes of equal courses and how many of four different courses get distinct hash codes.

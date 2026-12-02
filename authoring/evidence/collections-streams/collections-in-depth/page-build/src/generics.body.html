@@ -26,16 +26,18 @@
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why collections carry a type</h2>
       <div class="pep-context" data-pep-context>
-        <p>Every <code>List&lt;String&gt;</code> or <code>Map&lt;String, Integer&gt;</code> you have written uses generics: the type in the angle brackets tells the compiler what the collection holds. That lets <code>javac</code> catch a wrong element while you type, instead of a crash in production, and it removes the casts older Java code needed. Library and service code is full of generic classes and methods. Here you see what the compiler checks, choose wildcards for parameters, and make a class and a method generic yourself.</p>
+        <p>Every <code>List&lt;String&gt;</code> or <code>Map&lt;String, Integer&gt;</code> you have written uses generics: the type in the angle brackets tells the compiler what the collection holds. That lets <code>javac</code> reject a wrong element when the code compiles (your IDE underlines it as you type), instead of a crash in production, and it removes the casts older Java code needed. Library and service code is full of generic classes and methods. Here you see what the compiler checks, choose wildcards for parameters, and make a class and a method generic yourself.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div class="control q pep-guess" data-restore="1">
-        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a List&lt;String&gt; gets add(&quot;ana&quot;) and then add(42); what happens? Options: it does not compile, because 42 is not a String; it runs and the list holds ana and 42; it compiles, then throws ClassCastException at run time; 42 is stored as the text 42. Answer: it does not compile. javac reports incompatible types: int cannot be converted to String, because type-safe generic code is checked when it compiles.">
-          <legend class="pep-task-lead" id="guess-q">A list declared to hold <code>String</code> values gets a number added. What happens?</legend>
-          <pre class="ex"><code>List&lt;String&gt; names = new ArrayList&lt;&gt;();
-names.add("ana");
-names.add(42);</code></pre>
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Map&lt;String, Integer&gt; stock is created with new HashMap&lt;&gt;(), then runs stock.put(&quot;fig&quot;, 4), stock.put(&quot;kiwi&quot;, &quot;ten&quot;) and Integer plum = stock.get(&quot;plum&quot;); which line does javac reject? Options: new HashMap&lt;&gt;(); stock.put(&quot;fig&quot;, 4); stock.put(&quot;kiwi&quot;, &quot;ten&quot;); stock.get(&quot;plum&quot;). Answer: stock.put(&quot;kiwi&quot;, &quot;ten&quot;). The type arguments say every value is an Integer, and &quot;ten&quot; is a String, so javac rejects that put before anything runs. The diamond takes its type arguments from the declaration; 4 is stored as an Integer; asking for a missing key compiles and returns null when it runs.">
+          <legend class="pep-task-lead" id="guess-q">Which of these map calls does <code>javac</code> reject?</legend>
+          <pre class="ex"><code>Map&lt;String, Integer&gt; stock =
+    new HashMap&lt;&gt;();
+stock.put("fig", 4);
+stock.put("kiwi", "ten");
+Integer plum = stock.get("plum");</code></pre>
           {{GUESS_OPTIONS}}
         </fieldset>
       </div>
@@ -51,34 +53,34 @@ names.add(42);</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">See what a raw type lets through</h2>
       <div data-pep-teaching>
-        <p>Old code and some libraries still use raw types, so you need to know exactly what the compiler's check covers and what slips past it.</p>
+        <p>Old code and some libraries still use raw types, so know what the compiler's check covers and what slips past it.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">How a typed list and a raw list treat a wrong element</caption>
           <thead><tr><th scope="col">Declaration</th><th scope="col">Adding a wrong element</th><th scope="col">Reading an element</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>List&lt;String&gt;</code></th><td>Compile error</td><td>Comes back as a <code>String</code>, no cast</td></tr>
+            <tr><th scope="row"><code>List&lt;Integer&gt;</code></th><td>Compile error</td><td>Comes back as an <code>Integer</code>, no cast</td></tr>
             <tr><th scope="row"><code>List</code>, raw</th><td>Compiles, with an "unchecked" warning</td><td>Comes back as an <code>Object</code>; a cast is needed</td></tr>
           </tbody>
         </table></div>
-        <p>The type argument is checked when the code compiles. A raw type, a generic type with no type argument, switches that check off, so a wrong element gets in and is caught only later, at run time, when code reads it as the type it expected. That read throws <code>ClassCastException</code>.</p>
+        <p>The type argument is checked when the code compiles. A raw type, a generic type with no type argument, switches that check off, so a wrong element gets in and is caught only later, at run time, when code reads it as the type it expected. That read throws <code>ClassCastException</code>. <code>javac</code> reports the unchecked warning as a Note unless you compile with <code>-Xlint:unchecked</code>.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-2-lead">This compiles with an unchecked warning. What happens when it runs?</p>
-        <pre class="ex"><code>List&lt;String&gt; tags = new ArrayList&lt;&gt;();
-List loose = tags;   // raw type
-loose.add(99);
-String first = tags.get(0);</code></pre>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick what happens, and where</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The raw row of the table on the left.</span> <span data-pep-hint-step>The add only gets a warning. Which line then reads the element as a <code>String</code>?</span></div></details>
+        <p class="pep-task-lead" id="task-2-lead"><code>javac</code> compiles this with only an unchecked Note. Which line throws when it runs?</p>
+        <pre class="ex"><code>List raw = new ArrayList();
+raw.add(3);
+raw.add("4");
+List&lt;Integer&gt; counts = raw;
+int first = counts.get(0);
+int second = counts.get(1);</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Find the line that fails at run time</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The raw row of the table on the left.</span> <span data-pep-hint-step>What does the list hold after the two adds, and what type does each read expect?</span></div></details>
       </div>
       <div class="control q" data-restore="2">
-        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a List&lt;String&gt; tags is aliased by a raw List loose, loose.add(99) runs, then String first = tags.get(0); this compiles with an unchecked warning, so what happens when it runs? Options: a compile error at loose.add(99); ClassCastException at String first = tags.get(0); it runs and first is &quot;99&quot;; it runs with no error at all. Answer: ClassCastException at String first = tags.get(0). The raw List lets the Integer in with only an unchecked warning, and reading it as a String fails at run time. A raw type compiles, so there is no compile error; nothing converts 99 to text; and the wrong element still fails when it is read.">
-
-
-          <legend class="vh">What happens when the raw-type code runs?</legend>
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a raw List raw gets add(3) and add(&quot;4&quot;), is assigned to List&lt;Integer&gt; counts, then int first = counts.get(0) and int second = counts.get(1) run; javac compiles it with a Note about unchecked operations; which line throws when it runs? Options: raw.add(&quot;4&quot;); List&lt;Integer&gt; counts = raw; int first = counts.get(0); int second = counts.get(1). Answer: int second = counts.get(1), with ClassCastException: element 1 is the String &quot;4&quot;, and reading it as an Integer fails. A raw list checks nothing when an element is added; the assignment is an unchecked conversion that is not checked when it runs; element 0 is the Integer 3, so the first read works.">
+          <legend class="vh">Which line throws when the raw-type code runs?</legend>
           {{CHOICE_OPTIONS:2}}
         </fieldset>
         <div class="row"><button type="button" class="primary" id="check-2">Check</button></div>
@@ -95,13 +97,13 @@ String first = tags.get(0);</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Pick a wildcard for a parameter</h2>
       <div data-pep-teaching>
-        <p>A method that takes a list is more useful when it accepts every list it safely can, and wildcards decide that. A <code>List&lt;Number&gt;</code> parameter accepts only a <code>List&lt;Number&gt;</code>, not a <code>List&lt;Integer&gt;</code>.</p>
+        <p>A method that takes a list is more useful when it accepts every list it safely can, and wildcards decide that. A <code>List&lt;CharSequence&gt;</code> parameter accepts only a <code>List&lt;CharSequence&gt;</code>, not a <code>List&lt;String&gt;</code>.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">Which parameter type fits a method that only reads, only writes, or both</caption>
           <thead><tr><th scope="col">The method</th><th scope="col">Parameter</th><th scope="col">Accepts</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Only reads elements ("in")</th><td><code>List&lt;? extends Number&gt;</code></td><td>A list of <code>Number</code> or any subtype, such as <code>Integer</code></td></tr>
-            <tr><th scope="row">Only writes elements ("out")</th><td><code>List&lt;? super Integer&gt;</code></td><td>A list of <code>Integer</code>, <code>Number</code> or <code>Object</code></td></tr>
+            <tr><th scope="row">Only reads elements ("in")</th><td><code>List&lt;? extends CharSequence&gt;</code></td><td>A list of <code>CharSequence</code> or any subtype, such as <code>String</code> or <code>StringBuilder</code></td></tr>
+            <tr><th scope="row">Only writes elements ("out")</th><td><code>List&lt;? super Long&gt;</code></td><td>A list of <code>Long</code> or any supertype, such as <code>Number</code></td></tr>
             <tr><th scope="row">Reads and writes</th><td><code>List&lt;T&gt;</code>, no wildcard</td><td>Exactly one element type</td></tr>
           </tbody>
         </table></div>
@@ -113,7 +115,7 @@ String first = tags.get(0);</code></pre>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead"><code>fillBlanks(list)</code> adds <code>"n/a"</code> to a list. One caller passes a <code>List&lt;String&gt;</code>, another a <code>List&lt;Object&gt;</code>. Which parameter type accepts both, safely?</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the parameter type that fits both callers</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The first column of the table: does <code>fillBlanks</code> read, write, or both?</span> <span data-pep-hint-step>Find that row, then put <code>String</code> where the table has <code>Integer</code>.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The first column of the table: does <code>fillBlanks</code> read, write, or both?</span> <span data-pep-hint-step><code>fillBlanks</code> only adds. Which row is for a method that only writes, and which element types must the list be able to hold?</span></div></details>
       </div>
       <div class="control q" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: fillBlanks(list) adds &quot;n/a&quot; to a list; one caller passes a List&lt;String&gt; and another a List&lt;Object&gt;; which parameter type accepts both, safely? Options: List&lt;String&gt;; List&lt;? extends String&gt;; List&lt;? super String&gt;; List&lt;Object&gt;. Answer: List&lt;? super String&gt;, because the method only writes String values, so any list that can hold a String works. List&lt;String&gt; rejects the List&lt;Object&gt; caller; ? extends String allows reading but not adding; List&lt;Object&gt; rejects a List&lt;String&gt; argument.">
@@ -151,7 +153,7 @@ static &lt;T&gt; boolean same(T a, T b) {
             <tr><th scope="row">Generic method</th><td>Before the return type: <code>static &lt;T&gt;</code></td><td>The compiler infers <code>T</code> from the arguments</td></tr>
           </tbody>
         </table></div>
-        <p><code>T</code> is a type parameter, a placeholder. Every place that carries the same value must use the same <code>T</code>, so the compiler can tie what goes in to what comes out. This fixed <code>Main.java</code> excerpt uses your class and method:</p>
+        <p><code>T</code> is a type parameter, a placeholder. Every place that carries the same value must use the same <code>T</code>, so the compiler can tie what goes in to what comes out. Further down the same file, <code>main</code> uses your class and method:</p>
         <pre class="ex"><code>Crate&lt;String&gt; a = new Crate&lt;&gt;();
 a.fill("ana");
 String s = a.take();
@@ -160,13 +162,14 @@ b.fill(7);
 Integer k = b.take();
 Integer m = middle(List.of(3, 5, 8));
 String w = middle(List.of("x", "y", "z"));
-System.out.println(s + " " + k + " " + m + " " + w);</code></pre>
+System.out.println(s + " " + k
+    + " " + m + " " + w);</code></pre>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Write a helper generic, or for one fixed type?</p>
         <p data-pep-fit-good><strong>Use it when:</strong> The same logic works for many element types, such as a cache, a result wrapper or a "first match" helper: a type parameter keeps callers free of casts.</p>
-        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The code only ever handles one type, or depends on that type's own methods: a plain type is simpler to read.</p>
-        <p data-pep-fit-work><strong>At work:</strong> You use generic types every day (<code>List&lt;Order&gt;</code>, <code>Optional&lt;User&gt;</code>, <code>ResponseEntity&lt;T&gt;</code>), and a raw-type warning in a build is a bug waiting to surface.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The code only ever handles one specific type: a plain type is simpler to read.</p>
+        <p data-pep-fit-work><strong>At work:</strong> You use generic types every day (<code>List&lt;Order&gt;</code>, <code>Map&lt;String, List&lt;Order&gt;&gt;</code>, <code>Deque&lt;Ticket&gt;</code>), and a raw-type warning in a build is a bug waiting to surface.</p>
         <p data-pep-fit-interview><strong>In interviews:</strong> Expect "What problem do generics solve?" or "When do you use <code>? extends</code> and when <code>? super</code>?"</p>
       </section>
     </div>
@@ -184,7 +187,7 @@ System.out.println(s + " " + k + " " + m + " " + w);</code></pre>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">Make <code>Crate</code> and <code>middle</code> generic, so the fixed <code>Main.java</code> on the left compiles with no casts and prints <code>ana 7 5 y</code>.</p>
+        <p class="pep-task-lead" id="task-4-lead">Make <code>Crate</code> and <code>middle</code> generic, so the <code>main</code> code on the left compiles with no casts and prints <code>ana 7 5 y</code>.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="cls"><span><code>Crate</code> declares one type parameter and uses it wherever its item goes</span><span class="st"></span></li><li data-goal="mid"><span><code>middle</code> declares its own type parameter for the list element and the result</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The declarations right after <code>Crate</code> and after <code>static</code>, and every <code>Object</code> below them.</span> <span data-pep-hint-step>Give each declaration one type-parameter name, then use that same name for every value flowing in and out of it. The bodies stay as given.</span></div></details>
       </div>
@@ -218,17 +221,17 @@ System.out.println(s + " " + k + " " + m + " " + w);</code></pre>
         <tr><th scope="row"><code>class <var>Name</var>&lt;T&gt;</code></th><td>Declares a generic class with type parameter <code>T</code></td><td><code>class Holder&lt;T&gt;</code></td></tr>
         <tr><th scope="row"><code>static &lt;T&gt; <var>R</var> <var>name</var>(…)</code></th><td>Declares a generic method; <code>T</code> goes before the return type</td><td><code>static &lt;T&gt; boolean same(T a, T b)</code></td></tr>
         <tr><th scope="row"><code><var>Name</var>&lt;<var>Type</var>&gt; x = new <var>Name</var>&lt;&gt;()</code></th><td>Supplies the type argument; <code>&lt;&gt;</code> infers it on the right</td><td><code>Holder&lt;String&gt; h = new Holder&lt;&gt;();</code></td></tr>
-        <tr><th scope="row"><code>List&lt;? extends <var>T</var>&gt;</code></th><td>A parameter the method only reads from</td><td><code>List&lt;? extends Number&gt;</code></td></tr>
-        <tr><th scope="row"><code>List&lt;? super <var>T</var>&gt;</code></th><td>A parameter the method only writes into</td><td><code>List&lt;? super Integer&gt;</code></td></tr>
+        <tr><th scope="row"><code>List&lt;? extends <var>T</var>&gt;</code></th><td>A parameter the method only reads from</td><td><code>List&lt;? extends CharSequence&gt;</code></td></tr>
+        <tr><th scope="row"><code>List&lt;? super <var>T</var>&gt;</code></th><td>A parameter the method only writes into</td><td><code>List&lt;? super Long&gt;</code></td></tr>
         <tr><th scope="row"><code>List&lt;<var>T</var>&gt;</code></th><td>A parameter read from and written into</td><td><code>List&lt;String&gt;</code></td></tr>
         <tr><th scope="row"><code>List</code> (raw)</th><td>No type argument: compiles with an "unchecked" warning, then can fail at run time</td><td>Avoid in new code</td></tr>
       </tbody>
     </table></div>
-    <p class="pep-quickref__note">The practice editor on this page checks the class <code>Crate</code> and the method <code>middle</code> against the fixed <code>Main.java</code> excerpt; their bodies stay as given.</p>
+    <p class="pep-quickref__note">The practice editor on this page checks the class <code>Crate</code> and the method <code>middle</code> against the <code>main</code> code shown on the left; their bodies stay as given.</p>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
-    <p>Checked against these live sources on 2026-12-02, for Java SE 25. Compiler messages and program output on this page were confirmed with a real JDK 25 <code>javac</code> and <code>java</code>.</p><ul>{{SOURCES}}</ul>
+    <p>Checked against these live sources on 2026-12-02, for Java SE 25. Program output on this page was confirmed with a real JDK 25 run; the practice editor's error wording is its own.</p><ul>{{SOURCES}}</ul>
   </section>
 </dialog>
 </main>
