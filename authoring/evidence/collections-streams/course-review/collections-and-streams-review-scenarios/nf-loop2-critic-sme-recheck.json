@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-m3l2-b1 (fresh agent, round nf-loop2), reviewed commit 9fe8c090; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+  "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+  "artifactHashes": {
+    "artifact.html": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+    "artifact.md": "cdd0c045707b232f7d41a557204e431c6b7630d93feadb91cf0352edb509011e"
+  },
+  "findings": [
+    {
+      "id": "nf3-l2-sme-crv-01",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/topic.css",
+        "line": 94
+      },
+      "claim": "The new wrap rule shows each three-line program output as four rows on a phone, and nothing marks the wrapped part as a continuation. Real Java prints the first println on one line. At 390 px the wrapped tail ('Ana]}', 'Ben]}', 'Cy]}') sits at the same indent as the second println's 'Ana'. A learner reading Activity 3's outputs as console text can count four printed lines, or read 'Ana]}' and 'Ana' as two outputs. Every distinguishing character stays visible, so the answer is still decidable. The impact is small. Evidence: Playwright on 9fe8c090, #cf-3 .opt pre, with rendered rows measured per character. At 390 px: Output A rows ['{low=[Ana, Cy, Ben], high=[Ben, ', 'Ana]}', 'Ana', 'none'], Output B rows ['{high=[Ben, Ana], low=[Ana, Cy, ', 'Ben]}', 'Ana', 'none']. At 320 px: ['{high=[Ben, Ana], low=', '[Ana, Cy, Ben]}', 'Ana', 'NoSuchElementException']. scrollWidth equals clientWidth at 390 and 320 px (256/256, 186/186), so the clip from nf3-l1-edu-crv-01 is gone. At 1280 px each output stays three rows (540/540). JDK 25.0.5 prints three lines: '{high=[Ben, Ana], low=[Ana, Cy, Ben]}', 'Ana', 'none'. Screenshot: scratchpad sme-m3l2/shots/cf3-390.png.",
+      "evidence": [],
+      "recommendation": "Give wrapped rows a hanging indent, so a continuation reads as part of the line above. For example, render each output line as its own block span with 'padding-left: 2ch; text-indent: -2ch' inside the pre. Alternatively, accept it as is and leave it to the education critic's call. Do not go back to horizontal scrolling.",
+      "reviewedSha256": "ae36ae5415ce29dd35a06ba89da4a4043acb28650bb30fd7a741084cd110e1a0"
+    },
+    {
+      "id": "nf3-l2-sme-crv-02",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/collections-streams/course-review/module.lock.json",
+        "line": 62
+      },
+      "claim": "The loop-2 commit changes artifact.html but does not regenerate the module lock. The m3l1 reconciliation asked for that ('relock the module and rerun npm test and npm run check'). The lock still binds main's page, so T06 ('module lock is stale') fails on 9fe8c090 and the branch cannot pass npm run check as committed. This is not learner-facing, but it is a gate. Evidence: module.lock.json at 9fe8c090 records collections-and-streams-review-scenarios/artifact.html as sha256 6ea25d3d... (92008 bytes). That is main f74decd9's page. The committed page is 340e1df3... The lock was last changed in 534943f6, which is on main. createModuleLock(cs-crv, 'collections-streams', 'course-review') from authoring/tools/lib/locks.mjs differs from the committed lock in 18 file records. They include artifact.html, topic.json, sources.json, reconciliation.json, the nf-*-recheck.json files and every page-build file, which are absent from the lock. I could not run the full npm run check in cs-crv because the worktree has no node_modules ('Cannot find package ajv'), so this comes from the lock library directly.",
+      "evidence": [],
+      "recommendation": "Run authoring/tools/pep lock for the course-review module after the final evidence is in. Commit module.lock.json, and pass npm test and npm run check before merge.",
+      "reviewedSha256": "0b0aa9ffed8fbb34850290ef1cfefc28e428ab18ef2f4393ae33de787392ee64"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/course-review/collections-and-streams-review-scenarios/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf3-sme-crv-01",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "On 9fe8c090 the starter Output reads 'Exception in thread \"main\" java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)' and 'Thrown at line 17 of Longest.java'. This is the same at 1280, 390 and 320 px, and it is byte-for-byte what JDK 25.0.5 prints, with the trace line 'at Longest.main(Longest.java:17)'. A rebuild from the 9fe8c090 page-build (node build.mjs) is identical to the committed artifact.html (cmp)."
+      },
+      {
+        "findingId": "nf3-sme-crv-02",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "The rows are still Ana low 30, Cy low 45, Ben high 10, Ana high 20, Ben low 25. With no sorting, toMap(..., Integer::max) prints {Ana=30, Cy=45, Ben=25} on the page and on the JDK, and it leaves the name-order goal To do. Sorting the rows and then collecting into LinkedHashMap::new completes. Both match JDK 25.0.5."
+      },
+      {
+        "findingId": "nf3-sme-crv-03",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "On the page, (a, b) -> null with a TreeMap copy prints {Cy=45}, and JDK 25.0.5 prints {Cy=45}. This matches Collectors.toMap's mergeFunction 'as supplied to Map.merge', which removes the mapping when the function returns null. The merge goal stays To do."
+      },
+      {
+        "findingId": "nf3-l1-sme-crv-01",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "limitTip now reads: 'Rewrite that line with forms from the Quick reference: a merge is a lambda or a method reference that takes two values and returns one, and a sorted copy of a map is made in one step.' The merge is taught Integer::max in each case below, and the tip no longer blames the merge. I checked it on putAll after new TreeMap<>(Comparator.naturalOrder()) (line 23), putAll after new TreeMap<>() (line 22), Map.Entry.comparingByKey (line 23) and collectingAndThen (line 17). For the BinaryOperator.maxBy and minBy merges (line 21) the merge half applies. Both halves are true for Java SE 25: TreeMap(Map) builds a copy ordered by the keys' natural order in one constructor call, and the Quick reference shows both new TreeMap<>(map) and toMap(key, value, merge). The control (Integer::max with a TreeMap copy) still completes. One residual, too small to report: on an unsupported printf line that already holds new TreeMap<>(longest), the tip names nothing the line lacks. The Problems pane does say 'System.out.printf is not supported', so the learner can still see the next step. The Problems-pane fallback 'rewrite it the way the examples on the left do' is M2-CC1 and is not counted here."
+      },
+      {
+        "findingId": "sme-3",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "Still moot and met: the Activity 4 hint lists no outcome categories, and the guess has no hint."
+      },
+      {
+        "findingId": "sme-4",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "Activity 3 still says the middle argument is 'a map factory that supplies the empty map the groups go into, usually written as a constructor reference such as TreeMap::new'. That is consistent with the Java SE 25 groupingBy mapFactory: 'a supplier providing a new empty Map into which the results will be inserted'."
+      },
+      {
+        "findingId": "sme-5",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "Option B's static alternative and its explanation still say 'each check may scan the whole line, so its cost grows with the number of waiting tickets'. That matches ArrayDeque listing contains among its linear-time operations."
+      },
+      {
+        "findingId": "sme-6",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "o3 reads 'write the merge function that produces the intended per-key result' in topic.json, in the HTML objectives and in artifact.md."
+      },
+      {
+        "findingId": "sme-7",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "340e1df3fc2aa79ebdde495da87bc43e7ca5e223c1712dd2e2f02b663d41fd43",
+        "note": "'counting' is absent from artifact.md, sources.json and the learner text. In artifact.html it appears only inside the PepJava interpreter script (lines 909 and 2207)."
+      }
+    ]
+  }
+}
