@@ -8,83 +8,125 @@
 
 ## Teaching
 
-### Start with a guess
+`git merge` branch brings the named branch into the branch you are on.
 
-While you worked on `feature`, `main` gained a commit. There are two ways to bring that work into your branch. The model shows the starting history.
+| History | What `git merge` does |
+| --- | --- |
+| Only the other moved | Fast-forward: moves your branch up to the other branch's last commit. No new commit. |
+| Both moved (diverged) | Makes a merge commit whose two parents are the two branch tips. |
+| Either, with `--no-ff` | Always makes a merge commit, so the branch stays visible in history. |
 
-### Two ways to take in main
+A fast-forward, on `main`:
 
-Both commands bring `main`'s new work into your branch.
+```
+$ git merge typo-fix
+Updating 2e8c6a1..9f4b7d2
+Fast-forward
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
 
-Merge: `git merge main` keeps every existing commit and adds a merge commit with two parents.
+A merge commit prints `Merge made by the 'ort' strategy.` instead (`ort` is the name of Git's default way of combining the two sides; you do not choose it).
 
-Rebase: `git rebase main` replays your commits on top of `main`'s tip. Each replayed commit is new, with a new ID (C3 becomes C3′); the old ones are abandoned. History becomes a straight line.
+`git rebase` base takes the commits on your branch that base does not have and replays them, one by one, on top of base. A commit's id is computed from everything in it, its parent included, so each replayed commit gets a new id. The old commits stay in the repository for a while, but no branch points at them.
 
-The rule: Because rebase replaces commits, never rebase commits other people already have. Merging is always safe.
+Rebasing the branch `faq`; watch its commit's id:
 
-### Apply it to a shared branch
+```
+$ git log --oneline -1
+5d2e8a1 (HEAD -> faq) Add FAQ page
+$ git rebase main
+Successfully rebased and updated refs/heads/faq.
+$ git log --oneline -2
+b71c4f0 (HEAD -> faq) Add FAQ page
+c93a2d4 (origin/main, main) Add delivery times
+```
 
-Same two tools; now a teammate depends on your commits.
+A name such as `origin/main` marks where that branch was on the shared remote, `origin`, the last time your Git talked to it (a fetch, pull or push). That commit and every commit under it are shared: teammates may have built on them.
+
+Rebasing shared commits gives them new ids on your laptop only, so your history no longer matches everyone else's. Never rebase commits other people already have; merge instead, which keeps every commit and its id.
+
+The `docs` branch is shared, so it gets a merge:
+
+```
+$ git log --oneline --all
+c93a2d4 (origin/main, main) Add delivery times
+d41f9a2 (HEAD -> docs, origin/docs) Write setup guide
+2e8c6a1 Start the shop
+$ git merge main
+Merge made by the 'ort' strategy.
+ index.html | 1 +
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -3
+7e0b5c3 (HEAD -> docs) Merge branch 'main' into docs
+c93a2d4 (origin/main, main) Add delivery times
+d41f9a2 (origin/docs) Write setup guide
+```
+
+You just pulled the latest `main`. Two of your branches, `wishlist` and `sizes`, are behind it. Before you choose for each one, check who else has its commits.
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository (simulated)
 
-1. C4 Fix tax main
-2. C3 Add search HEAD → feature
-3. C2 Add cart
+On branch `main`
 
-Practice repository Simulation: no real Git runs
+Commits on every branch, newest first
 
-1. C4 Fix tax main
-2. C3 Add search HEAD → feature
-3. C2 Add cart
+1. `23e8e18` HEAD -> main Start the shop
 
-New situation: feature is pushed and shared Simulation: no real Git runs
-
-1. C4 Fix tax main
-2. C3 Add search HEAD → feature
-3. C2 Add cart
+Left behind: no branch points at these any more
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- `git merge main` keeps all commits and adds a merge commit with two parents.
-- `git rebase main` replays your commits as new commits on main's tip, making a straight line.
-- Rebased commits get new IDs; the old ones are abandoned.
-- Never rebase commits others already have. When in doubt, merge.
+- `git merge` brings a branch into the one you are on: a fast-forward only moves the branch, and diverged histories get a merge commit with two parents.
+- `git rebase` replays your commits on a new base as new commits with new ids.
+- Never rebase commits other people already have, such as commits under an `origin/` name; merge those instead.
+- `git log --oneline --all` shows every branch, `origin/` ones included, so you can see what is shared.
 
 ## Cheat sheet
 
-Where to act: In the practice terminal on `feature`, then the restore action beside it.
+You are on `main`, the branch that receives the work, so stay there. After the first merge, check the commit list: does the other branch still start from `main`'s last commit?
 
-Next step: Try one way and read the history in the model, then restore the starting history before you try the other way.
+Run the rebase from the branch whose commits should move. Name the branch that should end up underneath your commits, not your own branch.
 
-|  |  |
-| --- | --- |
-| `git merge main` | join main into your branch with a merge commit |
-| `git rebase main` | replay your commits on top of main |
-| `C3 vs C3′` | same change, different commit after a rebase |
+Shared commits sit at or under an `origin/` name. Ask which of the two ways keeps those commits' ids unchanged.
+
+Look at each branch's commits for an `origin/` name before you change it. A branch only you have can take the straight-line option; a shared one cannot.
+
+Quick reference Close Cheat sheet Merge and rebase commands from this topic, with generic examples Command or syntaxWhat it doesExample `git merge` branchBrings branch into the current branch: a fast-forward when possible, otherwise a merge commit`git merge hotfix` `git merge --no-ff` branchAlways makes a merge commit`git merge --no-ff hotfix` `git rebase` baseReplays the current branch's own commits on top of base, as new commits`git rebase release` `git log --oneline --all`Lists the commits on every branch, with branch and `origin/` names`git log --oneline --all` `git switch` branchMoves to another branch`git switch hotfix` `origin/`branchWhere branch was on the remote the last time you fetched, pulled or pushed; commits there are shared`origin/release` Commit ids in this page are simulated. Git's messages differ slightly between versions.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-rebase: description
-- git-rebase: recovering from upstream rebase
-- git-merge: description
+- Git reference: git-merge
+- Git reference: git-rebase
+- Git reference: git-log
+- Pro Git: Rebasing
+- Pro Git: Remote branches
+- Pro Git: Git objects
+
+Not confirmed by these sources: the exact wording of Git's output lines, such as `Successfully rebased and updated`, and how long Git keeps commits that no branch points at.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). Your feature has C3; main gained C4 since you branched. On feature you run git rebase main. What happens to C3? Options: A new commit C3′ with the same change lands on top of C4; C3 itself moves, unchanged, on top of C4; C3 and C4 combine into one merge commit; C3 is deleted and its change lost. Answer: A new commit C3′ with the same change lands on top of C4. A new commit C3′ with the same change lands on top of C4: Rebase replays your change as a brand-new commit on main's tip. The old C3 is abandoned. C3 itself moves, unchanged, on top of C4: Attractive, but a commit's parent is part of its identity, so Git must create a new commit, C3′. C3 and C4 combine into one merge commit: That describes a merge, not a rebase. C3 is deleted and its change lost: The change survives in C3′; only the old commit is left behind.
+Question: Ana's branch receipt has two new commits, and main has not moved since she created it. On main she runs git merge receipt. What happens? Options: Git makes a new merge commit with two parents; main moves forward to receipt's last commit; her two commits are copied onto main with new ids; Git refuses until main has a commit of its own. Answer: main moves forward to receipt's last commit. This is a fast-forward: no new commit is needed.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: Try both from the same starting history and compare the results. Goals: Merge main into feature; find the merge commit; From the same start, rebase; find C3′. One sequence that meets every goal: git merge main, then Restore the starting history (practice only), then git rebase main.
+Terminal activity: on main, run git merge coupon, which fast-forwards main because only coupon had moved, then git merge banner, which makes a merge commit with two parents because main and banner had both moved. Running git merge main from another branch merges the wrong way round.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You pushed feature, and a teammate already built commits on top of it. You need main's new commits in feature. Which do you use? Options: git merge main; git rebase main; Either; both give the same history; git reset --hard main. Answer: git merge main. git merge main: Right: merge keeps every commit your teammate built on, adding one merge commit. git rebase main: Rebase replaces your pushed commits with new ones, so your teammate's work sits on commits that are no longer in your branch. Either; both give the same history: They differ: merge adds a merge commit; rebase creates new copies of your commits. git reset --hard main: That would throw away your feature commits entirely. Retry question: The model shows a history after someone took in main. Which command produced it? Options: git rebase main: C3 was replayed as C3′; git merge main: there is a merge commit; git merge main: C3 was kept as it was; Neither; nothing changed. Answer: git rebase main: C3 was replayed as C3′. git rebase main: C3 was replayed as C3′: Right: C3′ is a new commit on top of C4, and the old C3 is left with no branch. git merge main: there is a merge commit: No commit here has two parents, so no merge happened. git merge main: C3 was kept as it was: The branch now points at C3′, a different commit from C3. Neither; nothing changed: feature moved from C3 to C3′, so something did change.
+Terminal activity: on reviews, run git rebase main, which replays Add reviews list and Show star ratings on top of main's Add store hours as new commits with new ids, then git log --oneline to see the new ids. git merge main would keep the old ids and add a merge commit instead.
+
+### terminal
+
+Terminal activity: on filters, run git log --oneline --all, which shows origin/filters on Add colour filter, so both filter commits are shared; then git merge main, which adds a merge commit and keeps their ids. git rebase main would give them new ids, and the commit list would show each filter commit twice.
+
+### terminal
+
+Terminal activity: you start on wishlist, which is on origin, so it is shared: git merge main. sizes has no origin/sizes, so only you have it: git switch sizes, then git rebase main for a straight history. Rebasing wishlist would rewrite shared commits; merging sizes would add a merge commit where a rebase was safe.
