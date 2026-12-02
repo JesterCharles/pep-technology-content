@@ -5,7 +5,8 @@
    PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, as column or table constraints, optionally named with CONSTRAINT.
    It then runs INSERT ... VALUES and SELECT ... FROM one table against the tables it created and the page's own tables,
    enforcing types, NOT NULL, CHECK, primary key, unique and foreign key rules with PostgreSQL's own messages and default
-   constraint names. Anything else is a lesson limit, never invalid SQL. It reuses the shared shell and LESSON_EDITOR_SQL's
+   constraint names. Dates take whole days added or subtracted (CURRENT_DATE + 14) and compare with timestamps. A table
+   with no columns runs, with a hint. Anything else is a lesson limit, never invalid SQL. It reuses the shared shell and LESSON_EDITOR_SQL's
    psql table formatter; the shared sql-practice@1 adapter bytes are unchanged. No network, no storage. */
 var LESSON_EDITOR_DDL=(function(){
 var BASE=LESSON_EDITOR_SQL;
@@ -33,6 +34,7 @@ function lex(src){var out=[],i=0,line=1,col=1,n=src.length;
     m=/^(<=|>=|<>|!=|\|\||::|[=<>(),;.*+\-\/%])/.exec(src.slice(i,i+2));
     if(m){out.push({t:'op',v:m[1],line:l,col:cc});adv(m[1].length);continue;}
     if(/[~!@#&|^]/.test(c)){out.push({t:'bad',v:c,line:l,col:cc,why:'The operator '+c+' is real PostgreSQL, but it is not available in this practice editor.'});adv(1);continue;}
+    if(c==='['||c===']'){if(c==='['){out.push({t:'bad',v:c,line:l,col:cc,why:'Arrays, such as text[], are real PostgreSQL, but they are not available in this practice editor.'});}adv(1);continue;}
     out.push({t:'bad',syn:true,v:c,line:l,col:cc,why:'The character '+c+' is not part of SQL.'});adv(1);}
   return out;}
 function split(ts){var all=[],cur=[],depth=0;ts.forEach(function(t){if(t.t==='op'&&t.v==='('){depth++;}if(t.t==='op'&&t.v===')'){depth--;}
@@ -50,6 +52,14 @@ P.prototype.fail=function(msg){var t=this.peek(),last=this.ts[this.ts.length-1];
 P.prototype.want=function(v,msg){if(!this.eat(v)){this.fail(msg);}};
 P.prototype.name=function(what){var t=this.peek();if(!t||t.t!=='id'||(!t.q&&RESERVED[t.v])){this.fail('Expected '+(what||'a name')+' here.');}this.i++;return t.v;};
 P.prototype.end=function(){if(this.i<this.ts.length){this.fail();}};
+/* Valid PostgreSQL 18 constraint clauses this editor does not run: a lesson limit, never a syntax error. */
+P.prototype.unsupported=function(){var w=null,t=this.peek();
+  if(this.is('no')&&this.is('inherit',1)){w='NO INHERIT';}
+  else if(this.is('not')&&this.is('enforced',1)){w='NOT ENFORCED';}
+  else if(this.is('enforced')){w='ENFORCED';}
+  else if(this.is('not')&&this.is('valid',1)){w='NOT VALID';}
+  else if(this.is('nulls')){w=this.is('not',1)?'NULLS NOT DISTINCT':'NULLS DISTINCT';}
+  if(w){throw new Limit(w+' is real PostgreSQL, but it is not available in this practice editor.',t.line);}};
 P.prototype.statement=function(){
   if(this.is('create')&&this.is('table',1)){return this.create();}
   if(this.is('insert')){return this.insert();}
@@ -93,16 +103,18 @@ P.prototype.paren=function(){this.want('(');var e=this.expr();this.want(')');ret
 P.prototype.create=function(){var line=this.peek().line;this.i+=2;var ifne=false;
   if(this.eat('if')){this.want('not');this.want('exists');ifne=true;}
   var st={type:'create',line:line,table:this.name('a table name'),ifne:ifne,cols:[],cons:[]};this.want('(','Write the columns inside brackets after the table name.');
-  var firstCol=true;
-  do{if(this.is(')')){this.fail(firstCol?'Write at least one column inside the brackets.':'Remove the comma after the last column.');}firstCol=false;
+  /* A table with no columns is valid PostgreSQL: it runs, and check() adds a hint, never an error. */
+  if(this.is(')')){st.empty=true;}
+  else do{if(this.is(')')){this.fail('Remove the comma after the last column.');}
     var cname=null;if(this.eat('constraint')){cname=this.name('a constraint name');}
+    if(this.is('not')&&this.is('null',1)){throw new Limit('NOT NULL written as a table constraint is real PostgreSQL 18, but it is not available in this practice editor. Write NOT NULL after the column\'s type.',this.peek().line);}
     if(this.is('primary')){this.i++;this.want('key');st.cons.push({kind:'pk',name:cname,cols:this.cols()});}
-    else if(this.is('unique')){this.i++;st.cons.push({kind:'unique',name:cname,cols:this.cols()});}
+    else if(this.is('unique')){this.i++;this.unsupported();st.cons.push({kind:'unique',name:cname,cols:this.cols()});}
     else if(this.is('check')){this.i++;st.cons.push({kind:'check',name:cname,expr:this.paren()});}
     else if(this.is('foreign')){this.i++;this.want('key');var fc=this.cols();this.want('references');st.cons.push({kind:'fk',name:cname,cols:fc,ref:this.refs()});}
     else if(cname){this.fail('Write the kind of constraint after its name: PRIMARY KEY, UNIQUE, CHECK or FOREIGN KEY.');}
     else{var col={name:this.name('a column name'),line:this.near().line};col.type=this.type();col.notnull=false;
-      while(this.peek()&&!this.is(',')&&!this.is(')')){var nm=null;if(this.eat('constraint')){nm=this.name('a constraint name');}
+      while(this.peek()&&!this.is(',')&&!this.is(')')){this.unsupported();var nm=null;if(this.eat('constraint')){nm=this.name('a constraint name');}
         if(this.eat('not')){this.want('null');if(col.nullable){col.conflict=true;}col.notnull=true;}
         else if(this.eat('null')){if(col.notnull){col.conflict=true;}col.nullable=true;}
         else if(this.eat('primary')){this.want('key');st.cons.push({kind:'pk',name:nm,cols:[col.name],col:true});}
@@ -113,7 +125,7 @@ P.prototype.create=function(){var line=this.peek().line;this.i+=2;var ifne=false
         else if(this.is('generated')||this.is('collate')){throw new Limit((this.peek().raw||'').toUpperCase()+' is not available in this practice editor.',this.peek().line);}
         else{this.fail('After a column\'s type, write its constraints (NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT, REFERENCES) or a comma before the next column.');}}
       st.cols.push(col);}
-  }while(this.eat(','));
+  }while((this.unsupported(),this.eat(',')));
   this.want(')','Close the column list with ) before the semicolon.');this.end();return st;};
 P.prototype.insert=function(){var line=this.peek().line;this.i++;this.want('into');var st={type:'insert',line:line,table:this.name('a table name'),cols:null,rows:[]};
   if(this.is('(')){st.cols=this.cols();}
@@ -134,6 +146,8 @@ P.prototype.and=function(){var e=this.not();while(this.eat('and')){e={op:'and',a
 P.prototype.not=function(){if(this.eat('not')){return {op:'not',a:this.not()};}return this.pred();};
 P.prototype.pred=function(){var a=this.add(),neg=false,t;
   if(this.is('is')){this.i++;neg=this.eat('not');this.want('null','This practice editor reads IS NULL and IS NOT NULL.');return {op:neg?'notnull':'isnull',a:a};}
+  var kw=this.is('not')?this.peek(1):this.peek();
+  if(kw&&kw.t==='id'&&!kw.q&&(kw.v==='ilike'||kw.v==='similar')){throw new Limit((kw.v==='similar'?'SIMILAR TO':'ILIKE')+' is real PostgreSQL, but it is not available in this practice editor; LIKE is.',kw.line);}
   if(this.is('not')&&(this.is('between',1)||this.is('in',1)||this.is('like',1))){this.i++;neg=true;}
   if(this.eat('between')){var lo=this.add();this.want('and');var hi=this.add();return {op:'between',a:a,lo:lo,hi:hi,neg:neg};}
   if(this.eat('in')){this.want('(');var l=[];do{l.push(this.add());}while(this.eat(','));this.want(')');return {op:'in',a:a,list:l,neg:neg};}
@@ -152,9 +166,11 @@ P.prototype.prim=function(){var t=this.peek();if(!t){this.fail();}
     if(t.v==='null'){this.i++;return {op:'lit',k:'null'};}
     if(t.v==='current_date'||t.v==='current_timestamp'||t.v==='localtimestamp'){this.i++;return {op:'now',k:t.v==='current_date'?'date':'timestamp'};}}
   if(t.t==='id'){this.i++;
-    if(this.is('(')){var fn=t.v,args=[];this.i++;if(!this.is(')')){do{args.push(this.expr());}while(this.eat(','));}this.want(')');
+    if(this.is('(')){var fn=t.v,args=[];
+      /* checked before the arguments, so a call with its own syntax, such as position('@' in email), is a limit too */
+      if(fn!=='now'&&!/^(length|char_length|lower|upper|trim|abs|coalesce|round)$/.test(fn)){throw new Limit('The function '+fn+'() is not available in this practice editor.',t.line);}
+      this.i++;if(!this.is(')')){do{args.push(this.expr());}while(this.eat(','));}this.want(')');
       if(fn==='now'){return {op:'now',k:'timestamp'};}
-      if(!/^(length|char_length|lower|upper|trim|abs|coalesce|round)$/.test(fn)){throw new Limit('The function '+fn+'() is not available in this practice editor.',t.line);}
       return {op:'call',name:fn,args:args};}
     if(!t.q&&RESERVED[t.v]){this.i--;this.fail();}
     return {op:'col',name:t.v,line:t.line};}
@@ -171,12 +187,21 @@ function fmtNum(x,scale,text){var s=text!=null?String(text):String(x);
     var all=digits.join(''),cut=all.length-scale;ip=all.slice(0,cut)||'0';fp=all.slice(cut);}
   else{fp=fp+new Array(scale-fp.length+1).join('0');}
   var out=ip+(scale?'.'+fp:''),zero=/^[0.]*$/.test(out);return (neg&&!zero?'-':'')+out;}
+/* Dates: an expression is a date when it is CURRENT_DATE, a date column, or a date plus or minus whole days. */
+function dtype(x,tbl){if(!x||typeof x!=='object'){return null;}
+  if(x.op==='now'){return x.k;}
+  if(x.op==='col'){var c=tbl?tbl.cols.filter(function(y){return y.name===x.name;})[0]:null,b=c?c.type.base:null;return b==='date'||b==='timestamp'?b:null;}
+  if(x.op==='+'||x.op==='-'){var a=dtype(x.a,tbl),b2=dtype(x.b,tbl);if(a&&b2){return null;}return a||(x.op==='+'?b2:null);}
+  return null;}
+function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10);}
+var NO_OP='HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.';
 function typeName(v){return v===null?'unknown':typeof v==='number'?(Number.isInteger(v)?'integer':'numeric'):typeof v==='boolean'?'boolean':'text';}
 /* Coerce a constant (from a literal or a default) to a column type: PostgreSQL's assignment rules for these types. */
 function coerce(v,lit,col,isDefault){var ty=col.type,b=ty.base,src=lit;
   if(v===null){return null;}
   var kind=lit&&lit.kind;
   function mismatch(of){pg('column "'+col.name+'" is of type '+ty.label+' but '+(isDefault?'default ':'')+'expression is of type '+of,'HINT:  You will need to rewrite or cast the expression.');}
+  if(kind==='date'){if(b==='date'||b==='timestamp'){kind='str';}else if(b==='text'||b==='varchar'||b==='char'){kind='expr-date';}else{mismatch('date');}} /* a date expression, such as CURRENT_DATE + 14 */
   if(b==='int2'||b==='int4'||b==='int8'){var n;
     if(kind==='str'){if(!/^\s*[+-]?\d+\s*$/.test(v)){pg('invalid input syntax for type '+ty.label+': "'+v+'"');}n=+v;}
     else if(typeof v==='number'){n=Math.round(v);if(n===-0){n=0;}if(Math.abs(v%1)===0.5){n=v<0?Math.ceil(v-0.5):Math.floor(v+0.5);}}
@@ -207,15 +232,27 @@ function coerce(v,lit,col,isDefault){var ty=col.type,b=ty.base,src=lit;
     return b==='date'?d:d+' '+p2(+(m[4]||0))+':'+(m[5]||'00')+':'+(m[6]||'00');}
   pg('type "'+ty.label+'" does not exist');}
 /* Evaluate an expression against a row (for CHECK) or as a constant (VALUES, DEFAULT). Three-valued: null is unknown. */
-function evalE(e,row,cols,tname){
+function evalE(e,row,cols,tbl){
   function num(v){return v&&typeof v==='object'?v.num:v;}
-  function cmp(a,b){a=num(a);b=num(b);if(typeof a==='number'&&typeof b==='string'){b=+b;}if(typeof b==='number'&&typeof a==='string'){a=+a;}return a<b?-1:a>b?1:0;}
+  var DAY=/^\d{4}-\d{2}-\d{2}$/,STAMP=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+  function cmp(a,b){a=num(a);b=num(b);
+    if(typeof a==='string'&&typeof b==='string'){if(DAY.test(a)&&STAMP.test(b)){a+=' 00:00:00';}else if(STAMP.test(a)&&DAY.test(b)){b+=' 00:00:00';}} /* a date compares with a timestamp at midnight */
+    if(typeof a==='number'&&typeof b==='string'){b=+b;}if(typeof b==='number'&&typeof a==='string'){a=+a;}return a<b?-1:a>b?1:0;}
   function ev(x){switch(x.op){
     case 'lit':return x.k==='null'?null:x.k==='num'?+x.v:x.k==='bool'?x.v:x.v;
     case 'now':return x.k==='date'?TODAY:NOW;
     case 'col':{var i=cols?cols.indexOf(x.name):-1;if(!row){pg('cannot use column reference in DEFAULT expression');}if(i<0){pg('column "'+x.name+'" does not exist');}return row[i];}
     case 'neg':{var a=num(ev(x.a));return a===null?null:-a;}
-    case '+':case '-':case '*':case '/':case '%':{var l=num(ev(x.a)),r=num(ev(x.b));if(l===null||r===null){return null;}if(typeof l!=='number'||typeof r!=='number'){l=+l;r=+r;}
+    case '+':case '-':case '*':case '/':case '%':{
+      var da=(x.op==='+'||x.op==='-')?dtype(x.a,tbl):null,dbt=(x.op==='+'||x.op==='-')?dtype(x.b,tbl):null;
+      if(da||dbt){var lv=ev(x.a),rv=ev(x.b);if(lv===null||rv===null){return null;}
+        if(da==='timestamp'||dbt==='timestamp'){throw new Limit('Arithmetic on timestamps is real PostgreSQL, but it is not available in this practice editor.');}
+        if(da&&dbt){if(x.op==='-'){return Math.round((Date.parse(lv+'T00:00:00Z')-Date.parse(rv+'T00:00:00Z'))/864e5);}pg('operator does not exist: date + date',NO_OP);}
+        var days=num(da?rv:lv);if(typeof days==='string'&&/^\s*[+-]?\d+\s*$/.test(days)){days=+days;}
+        if(!da&&x.op==='-'){pg('operator does not exist: '+(typeof days==='number'&&Number.isInteger(days)?'integer':'numeric')+' - date',NO_OP);}
+        if(typeof days!=='number'||!Number.isInteger(days)){pg('operator does not exist: date '+x.op+' '+(typeof days==='number'?'numeric':'text'),NO_OP);}
+        return addDays(da?lv:rv,x.op==='+'?days:-days);}
+      var l=num(ev(x.a)),r=num(ev(x.b));if(l===null||r===null){return null;}if(typeof l!=='number'||typeof r!=='number'){l=+l;r=+r;}
       if((x.op==='/'||x.op==='%')&&r===0){pg('division by zero');}return x.op==='+'?l+r:x.op==='-'?l-r:x.op==='*'?l*r:x.op==='/'?(Number.isInteger(l)&&Number.isInteger(r)?Math.trunc(l/r):l/r):l%r;}
     case '||':{var s1=ev(x.a),s2=ev(x.b);return s1===null||s2===null?null:String(num(s1))+String(num(s2));}
     case 'cmp':{var p=ev(x.a),q=ev(x.b);if(p===null||q===null){return null;}var c=cmp(p,q);return x.f==='='?c===0:x.f==='<>'?c!==0:x.f==='<'?c<0:x.f==='<='?c<=0:x.f==='>'?c>0:c>=0;}
@@ -279,11 +316,12 @@ function checkTypes(e,t){
   function ty(x){if(!x){return {k:'unknown',l:'unknown'};}switch(x.op){
     case 'lit':return x.k==='num'?{k:'num',l:/[.eE]/.test(x.v)?'numeric':'integer'}:x.k==='str'?{k:'unknown',l:'unknown'}:x.k==='bool'?{k:'bool',l:'boolean'}:{k:'unknown',l:'unknown'};
     case 'col':{var c=t.cols.filter(function(y){return y.name===x.name;})[0];if(!c){return {k:'unknown',l:'unknown'};}var b=c.type.base;
-      return {k:group(b)==='int'||b==='numeric'||/^float/.test(b)?'num':group(b)==='text'?'text':b==='bool'?'bool':b,l:plain(c.type)};}
-    case 'neg':case '+':case '-':case '*':case '/':case '%':return {k:'num',l:'numeric'};
+      return {k:group(b)==='int'||b==='numeric'||/^float/.test(b)?'num':group(b)==='text'?'text':b==='bool'?'bool':b==='date'||b==='timestamp'?'time':b,l:plain(c.type)};}
+    case '+':case '-':{var p=ty(x.a),q=ty(x.b);if(p.k==='time'&&q.k==='time'){return {k:'num',l:'integer'};}return p.k==='time'?p:q.k==='time'?q:{k:'num',l:'numeric'};}
+    case 'neg':case '*':case '/':case '%':return {k:'num',l:'numeric'};
     case '||':return {k:'text',l:'text'};
     case 'call':return /^(length|char_length|abs|round)$/.test(x.name)?{k:'num',l:'integer'}:/^(lower|upper|trim)$/.test(x.name)?{k:'text',l:'text'}:{k:'unknown',l:'unknown'};
-    case 'now':return {k:x.k,l:x.k};
+    case 'now':return {k:'time',l:x.k==='date'?'date':'timestamp with time zone'}; /* dates and timestamps compare with each other */
     default:return {k:'bool',l:'boolean'};}}
   function walk(x){if(!x||typeof x!=='object'){return;}
     if(x.op==='cmp'||x.op==='between'||x.op==='in'){var a=ty(x.a),others=x.op==='cmp'?[x.b]:x.op==='between'?[x.lo,x.hi]:x.list;
@@ -293,6 +331,7 @@ function checkTypes(e,t){
 function litOf(e,row,cols){if(e.op==='now'){return {v:e.k==='date'?TODAY:NOW,now:e.k};}
   var v=evalE(e,row,cols);var kind=e.op==='lit'?e.k:(typeof v==='string'?'expr-str':typeof v==='number'?'num':typeof v==='boolean'?'bool':'null');
   if(e.op==='lit'&&e.k==='num'){return {v:+e.v,kind:'num',text:e.v.replace(/^\+/,'')};}
+  if(v!==null&&dtype(e,null)==='date'){return {v:v,kind:'date'};}
   if(kind==='expr-str'){kind='str';}return {v:v,kind:kind};}
 function insertRow(db,t,st,vals,pending){
   var target=st.cols||t.cols.map(function(c){return c.name;});
@@ -305,7 +344,7 @@ function insertRow(db,t,st,vals,pending){
   t.cols.forEach(function(c,j){if(row[j]===undefined||row[j]==='DEFAULT'){if(c.serial){t.seq[c.name]=(t.seq[c.name]||0)+1;row[j]=t.seq[c.name];}else{row[j]=c.def?c.def.v:null;}}});
   t.cols.forEach(function(c,j){if(c.notnull&&row[j]===null){pg('null value in column "'+c.name+'" of relation "'+t.name+'" violates not-null constraint','DETAIL:  Failing row contains '+rowText(row)+'.');}});
   var names=t.cols.map(function(c){return c.name;});
-  t.checks.forEach(function(k){if(evalE(k.expr,row,names)===false){pg('new row for relation "'+t.name+'" violates check constraint "'+k.name+'"','DETAIL:  Failing row contains '+rowText(row)+'.');}});
+  t.checks.forEach(function(k){if(evalE(k.expr,row,names,t)===false){pg('new row for relation "'+t.name+'" violates check constraint "'+k.name+'"','DETAIL:  Failing row contains '+rowText(row)+'.');}});
   var all=t.rows.concat(pending);
   [t.pk].concat(t.uniques).forEach(function(k){if(!k){return;}var idx=k.cols.map(function(n){return names.indexOf(n);}),key=idx.map(function(i){return row[i];});
     if(key.some(function(v){return v===null;})){return;}
@@ -336,7 +375,8 @@ function check(src){var ts=lex(String(src).replace(/\r\n?/g,'\n')),problems=[],p
   ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,t.syn?'error':'limit',t.why));}});
   if(problems.length){return {problems:problems,program:[]};}
   split(ts).forEach(function(stmt){var first=stmt[0];
-    try{var st=new P(stmt).statement();st.line=first.line;if(stmt.open){problems.push(problem(stmt[stmt.length-1].line,1,'error','syntax error at end of input. End this statement with a semicolon.'));return;}program.push(st);}
+    try{var st=new P(stmt).statement();st.line=first.line;if(stmt.open){problems.push(problem(stmt[stmt.length-1].line,1,'error','syntax error at end of input. End this statement with a semicolon.'));return;}program.push(st);
+      if(st.empty){problems.push(problem(st.line,1,'hint','The table '+st.table+' has no columns yet: write its columns inside the brackets.'));}}
     catch(e){if(e instanceof Limit){problems.push(problem(e.line||first.line,1,'limit',e.msg));}
       else if(e instanceof Syntax){problems.push(problem(e.line||first.line,1,'error',(e.near?'syntax error at or near "'+e.near+'". ':'syntax error at end of input. ')+e.msg));}else{throw e;}}});
   if(!program.length&&!problems.length){problems.push(problem(1,1,'limit','Write at least one SQL statement, ending with a semicolon.'));}

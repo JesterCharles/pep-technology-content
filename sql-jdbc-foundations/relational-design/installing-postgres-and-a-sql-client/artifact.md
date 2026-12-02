@@ -37,19 +37,27 @@ Mo is writing a form that saves orders, and asks which fields of the `orders` ta
 
 | System | Install PostgreSQL 18 | Then |
 | --- | --- | --- |
-| macOS | Postgres.app from postgresapp.com, the release with 18: move it into Applications, open it and select Initialize | Put its tools on your path (command below). Your user is your macOS name, with no password |
-| Windows | The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user `postgres` | Add `C:\Program Files\PostgreSQL\18\bin` to Path, and add `-U postgres` to the checks below |
-| Ubuntu or Debian | Add the PostgreSQL Apt Repository as the download page shows, then `sudo apt install postgresql-18` | Create your own database user (command below) |
+| macOS | Postgres.app with PostgreSQL 18, from postgresapp.com: move it into Applications, open it and select Initialize | Put its tools on your path (command below). Your user is your macOS name, with no password |
+| Windows | The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user `postgres` | Add its folder to Path, and add the user to the checks (both below) |
+| Ubuntu or Debian | Add the PostgreSQL Apt Repository as the download page shows, then install `postgresql-18` (command below) | Create your own database user (command below) |
 
 macOS, put the tools on your path:
 
 ```
-sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
+sudo mkdir -p /etc/paths.d &&
+echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
 ```
 
-Ubuntu or Debian, create your database user:
+Windows, add this folder to Path, and add `-U postgres` to each check below:
 
 ```
+C:\Program Files\PostgreSQL\18\bin
+```
+
+Ubuntu or Debian, install the server, then create your database user:
+
+```
+sudo apt install postgresql-18
 sudo -u postgres createuser --createdb --pwprompt "$USER"
 ```
 

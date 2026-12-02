@@ -53,6 +53,8 @@ The library's tables now hold every rule. `members` also gained a library card n
 
 `loans` holds the rules from activity 3. Member 1, Ana, with card `C-1001`, is the only member, and there are no loans yet.
 
+An `INSERT` can name the columns it fills, as in `INSERT INTO t (a, b) VALUES (1, 2);`. A column it leaves out gets its `DEFAULT`, or null if it has none.
+
 A refused insert stores nothing. Its `ERROR` line names the broken rule, and the `DETAIL` line shows the value. PostgreSQL calls these rules constraints. If you do not name one, it chooses a name that joins the table, the column (none for a primary key) and the kind of rule:
 
 | Name ends in | Kind of rule | Example |
@@ -102,7 +104,7 @@ Next step: Write the type between the name and the comma. Match each TODO to a r
 - Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
 - Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
 - Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Anything else is marked Not in this practice editor. A statement the editor cannot read is shown as a syntax error with the line where it stopped, so check that line and the end of the line before it.
 - Run is deterministic and bounded: no network, no files and no real database.
 
 Where to act: The end of the line under each TODO, before its comma.
@@ -112,7 +114,7 @@ Next step: Match each TODO to a row of the constraint table: “identify” is o
 - Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
 - Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
 - Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Anything else is marked Not in this practice editor. A statement the editor cannot read is shown as a syntax error with the line where it stopped, so check that line and the end of the line before it.
 - Run is deterministic and bounded: no network, no files and no real database.
 
 Where to act: The options under each insert.
@@ -132,7 +134,7 @@ Next step: “More than zero” leaves out zero itself, unlike activity 3's “n
 - Runs CREATE TABLE with the types integer, smallint, bigint, numeric(p,s), real, double precision, text, varchar(n), char(n), boolean, date and timestamp, and the constraints NOT NULL, PRIMARY KEY, UNIQUE, CHECK, DEFAULT and REFERENCES, written on a column or as table constraints.
 - Then runs INSERT ... VALUES and SELECT ... FROM one table, with an optional ORDER BY, against the tables it created and the page's own tables, enforcing every type and constraint with PostgreSQL's own error wording and default constraint names.
 - Every Run starts again from the page's own tables. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it.
+- Anything else is marked Not in this practice editor. A statement the editor cannot read is shown as a syntax error with the line where it stopped, so check that line and the end of the line before it.
 - Run is deterministic and bounded: no network, no files and no real database.
 
 Quick reference Close Cheat sheet CREATE TABLE syntax, types and constraints, with generic examples Command or syntaxWhat it doesExample `CREATE TABLE` t `(`column type, …`);`Creates a table; one column per line, commas between them`CREATE TABLE teams (id integer, label text);` `integer`, `numeric(p,s)`Whole numbers; exact decimals, s digits after the point`total numeric(7,2)` `text`, `varchar(n)`Strings of any length; strings of at most n characters`code varchar(4)` `boolean`, `date`, `timestamp`True or false; a day; a day and a time`opened_on date` `PRIMARY KEY`Identifies each row: unique and not null`id integer PRIMARY KEY` `REFERENCES` t `(`c`)`A non-null value must match a row in t`team_id integer REFERENCES teams (id)` `NOT NULL`, `UNIQUE`A value is required; no two rows share it`badge text NOT NULL UNIQUE` `CHECK (`…`)`Refuses a row that makes the condition false`CHECK (stock >= 0)` `DEFAULT` valueUsed when an insert leaves the column out`active boolean DEFAULT true` Without a `DEFAULT`, a column left out of an insert is null.

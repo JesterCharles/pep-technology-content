@@ -10,22 +10,28 @@ function today(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return 
 function created(rep,name){return (rep.outcomes||[]).some(function(o){return o.type==='create'&&o.table===name&&!o.error;});}
 function createErr(rep,name){return (rep.outcomes||[]).filter(function(o){return o.type==='create'&&o.table===name&&o.error;})[0];}
 /* A refused CREATE TABLE, said in plain words for the common beginner mistakes. */
-function refused(ce,parent){var m,e=String(ce.error),at='The <code>CREATE TABLE</code> on line '+ce.line;
-  if((m=/^type "([^"]+)" does not exist/.exec(e))){return at+' was refused: PostgreSQL has no type <code>'+m[1]+'</code>. Strings are <code>text</code> or <code>varchar(n)</code> (Java\'s <code>String</code>), whole numbers are <code>integer</code>, a day is <code>date</code> and a moment is <code>timestamp</code>.';}
-  if(/^cannot use column reference in DEFAULT expression/.test(e)){return at+' was refused: a bare word after <code>DEFAULT</code> is read as a column name. A yes-or-no default is written <code>false</code> or <code>true</code>.';}
-  if((m=/^relation "([^"]+)" does not exist/.exec(e))){return at+' was refused: it names a table, <code>'+m[1]+'</code>, that does not exist. The table to point at is <code>'+parent+'</code>.';}
-  if(/cannot be implemented/.test(e)){return at+' was refused: a foreign key column must have the same kind of type as the key it points at, here <code>integer</code>.';}
-  if(/^operator does not exist/.test(e)){return at+' was refused: a <code>CHECK</code> compares values of different types. To limit the length of text, compare <code>length(</code>…<code>)</code> with a number.';}
-  if(/^multiple primary keys/.test(e)){return at+' was refused: a table has only one <code>PRIMARY KEY</code>.';}
-  return at+' was refused, so there is no table yet. Output shows the <code>ERROR</code>; fix what it names, then run again.';}
+/* The line of the column that caused the refusal, when the error points at one (else the statement's first line). */
+function errLine(ce){var st=ce.st||{},cs=st.cols||[],m,e=String(ce.error),hit=null;
+  if((m=/^type "([^"]+)" does not exist/.exec(e))){hit=cs.filter(function(c){return c.type&&c.type.label===m[1];})[0];}
+  else if(/^cannot use column reference in DEFAULT expression/.test(e)){hit=cs.filter(function(c){return c.def&&c.def.op==='col';})[0];}
+  else if((m=/^relation "([^"]+)" does not exist/.exec(e))){var fk=(st.cons||[]).filter(function(k){return k.kind==='fk'&&k.col&&k.ref&&k.ref.table===m[1];})[0];if(fk){hit=cs.filter(function(c){return c.name===fk.cols[0];})[0];}}
+  return hit&&hit.line?hit.line:ce.line;}
+function refused(ce,parent){var m,e=String(ce.error),n=errLine(ce),at=n!==ce.line?'The <code>CREATE TABLE</code> on line '+ce.line+' was refused because of line '+n:'The <code>CREATE TABLE</code> on line '+ce.line+' was refused';
+  if((m=/^type "([^"]+)" does not exist/.exec(e))){return at+': PostgreSQL has no type <code>'+m[1]+'</code>. Strings are <code>text</code> or <code>varchar(n)</code> (Java\'s <code>String</code>), whole numbers are <code>integer</code>, a day is <code>date</code> and a moment is <code>timestamp</code>.';}
+  if(/^cannot use column reference in DEFAULT expression/.test(e)){return at+': a bare word after <code>DEFAULT</code> is read as a column name. A yes-or-no default is written <code>false</code> or <code>true</code>.';}
+  if((m=/^relation "([^"]+)" does not exist/.exec(e))){return at+': it names a table, <code>'+m[1]+'</code>, that does not exist. The table to point at is <code>'+parent+'</code>.';}
+  if(/cannot be implemented/.test(e)){return at+': a foreign key column must have the same kind of type as the key it points at, here <code>integer</code>.';}
+  if(/^operator does not exist/.test(e)){return at+': a <code>CHECK</code> compares values of different types. To limit the length of text, compare <code>length(</code>…<code>)</code> with a number.';}
+  if(/^multiple primary keys/.test(e)){return at+': a table has only one <code>PRIMARY KEY</code>.';}
+  return at+', so there is no table yet. Output shows the <code>ERROR</code>; fix what it names, then run again.';}
 function col(d,n){return d?d.cols.filter(function(c){return c.name===n;})[0]:null;}
 function uniqueNotNull(d,n){var c=col(d,n);return !!c&&c.notnull&&d.uniques.some(function(u){return u.length===1&&u[0]===n;});}
 var D=function(){return LESSON_EDITOR_DDL;};
 function base(row,over){var r={};Object.keys(row).forEach(function(k){r[k]=row[k];});Object.keys(over||{}).forEach(function(k){if(over[k]===undefined){delete r[k];}else{r[k]=over[k];}});return r;}
 function repeat(ch,n){return new Array(n+1).join(ch);}
 /* Activity 4: the error lines quoted in the feedback follow messages recorded from a real PostgreSQL 18 server. */
-var KIND={stored:'stored',pk:'the primary key',uq:'the UNIQUE rule',nn:'NOT NULL',ck:'a CHECK rule',fk:'a foreign key',ty:'the type'};
-function sorterItem(label,ok,right,wrong){var w={};Object.keys(KIND).forEach(function(k){w[k]=k===ok?right:(wrong[k]||('not '+KIND[k]+': '+wrong._));});return {label:label,ok:ok,why:w};}
+var KIND={stored:'stored',pk:'the primary key',uq:'the <code>UNIQUE</code> rule',nn:'the <code>NOT NULL</code> rule',ck:'a <code>CHECK</code> rule',fk:'a foreign key',ty:'the type'};
+function sorterItem(label,ok,right,wrong){var w={};Object.keys(KIND).forEach(function(k){w[k]=k===ok?right:(wrong[k]||('Not '+KIND[k]+': '+wrong._));});return {label:label,ok:ok,why:w};}
 return {
 ddl:true,
 predict:{correct:'a',why:{

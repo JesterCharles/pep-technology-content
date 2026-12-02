@@ -8,9 +8,6 @@ var SQL_TABLES={tables:[
  rows:[[5,1],[7,2]]}]};
 var TOPIC=(function(){
 function has(rows,id){return rows.some(function(r){return r[0]===id;});}
-/* True when a DELETE's WHERE picks Ben alone: id = 2 or name = 'Ben', in either order. */
-function benOnly(w){if(!w||w.op!=='='){return false;}var a=w.a||{},b=w.b||{},col=a.col?a:b,lit=a.col?b:a;
-  return (col.col==='id'||col.col==='customer_id')&&String(lit.lit)==='2'||col.col==='name'&&lit.lit==='Ben';}
 function dup(tbl,id){return {ok:false,out:[['e','ERROR:  duplicate key value violates unique constraint "'+tbl+'_pkey"'],['e','DETAIL:  Key (id)=('+id+') already exists.']],note:'Id '+id+' is already used, and a primary key value must be unique.'};}
 function insA(id,name){return function(t){
   if(id===null){t.seen.nul=1;return {ok:false,out:[['e','ERROR:  null value in column "id" of relation "authors" violates not-null constraint'],['e','DETAIL:  Failing row contains (null, '+name+').']],note:'A primary key value can never be null.'};}
@@ -89,8 +86,10 @@ sql:{5:{file:'account-changes.sql',goals:['kai','ben'],explain:false,
     if(!done.ben){
       if(!anaKept){notes.push('Ana or her order 5 is gone too. Only Ben and his order should be removed, so each <code>DELETE</code> needs a <code>WHERE</code> that picks just his rows.');}
       else if(fkDel&&!benGone){var bens=or.filter(function(r){return r[1]==='2';}).map(function(r){return r[0];});
+        /* the customer PostgreSQL refused, from the refused DELETE's DETAIL line (only a customers DELETE writes this DETAIL here) */
+        var dk=(rep.lines||[]).map(function(l){return /^DETAIL:  Key \(id\)=\((\d+)\) is still referenced from table "orders"/.exec(l);}).filter(Boolean)[0],fkK=dk?dk[1]:null;
         if(fkDel.st&&!fkDel.st.where){notes.push('The <code>DELETE</code> on line '+fkDel.line+' has no <code>WHERE</code>, so it reached every customer, and their orders still point at them. PostgreSQL refused the whole statement. Its <code>WHERE</code> must pick only Ben.');}
-        else if(fkDel.st&&!benOnly(fkDel.st.where)){notes.push('The <code>DELETE</code> on line '+fkDel.line+' also reached other customers, and their orders still point at them, so PostgreSQL refused the whole statement. Its <code>WHERE</code> must pick only Ben.');}
+        else if(fkK&&fkK!=='2'){notes.push('The <code>DELETE</code> on line '+fkDel.line+' also reached customer '+fkK+', whose orders still point at them, so PostgreSQL refused the whole statement. Its <code>WHERE</code> must pick only Ben.');}
         else if(bens.length){notes.push('Ben was refused on line '+fkDel.line+': order'+(bens.length>1?'s ':' ')+bens.join(' and ')+(bens.length>1?' still point':' still points')+' at him. Remove the child row'+(bens.length>1?'s':'')+' first, then the parent.');}
         else{notes.push('Ben was refused on line '+fkDel.line+': when it ran, his order 7 still pointed at him. Statements run in order, so remove the child row first, then the parent.');}}
       else if(!benGone&&o7Gone){notes.push('Order 7 is gone, but Ben is still in <code>customers</code>. Remove his row too.');}
