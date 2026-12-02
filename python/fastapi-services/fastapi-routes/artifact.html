@@ -658,8 +658,16 @@ def read_parcel(parcel_id: int):
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Send requests to a route</h2>
       <div data-pep-teaching>
-        <p>A decorator binds a method and path to a function. A name in the path is a path parameter. Any other simple parameter is a query parameter, required unless it has a default. A parameter typed as a Pydantic model is the JSON request body.</p>
-        <p>In Spring Boot these were <code>@PathVariable</code>, <code>@RequestParam</code> and <code>@RequestBody</code>, and a failed <code>@Valid</code> check answered 400.</p>
+        <p>A decorator binds a method and path to a function. FastAPI decides where each parameter comes from by how you declare it. In Spring Boot a failed <code>@Valid</code> check answered 400.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where a request value comes from, in FastAPI and in Spring Boot</caption>
+          <thead><tr><th scope="col">Where the value comes from</th><th scope="col">FastAPI form</th><th scope="col">Spring Boot form</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">In the path, such as <code>/parcels/7</code></th><td>A function parameter whose name appears in the path template</td><td><code>@PathVariable</code></td></tr>
+            <tr><th scope="row">After the <code>?</code> in the URL</th><td>Any other simple parameter; required unless it has a default</td><td><code>@RequestParam</code></td></tr>
+            <tr><th scope="row">In the JSON request body</th><td>A parameter typed as a Pydantic model</td><td><code>@RequestBody</code></td></tr>
+          </tbody>
+        </table></div>
         <p>FastAPI validates all of them before your function runs. A failure returns 422 with a <code>detail</code> list, where <code>loc</code> says where the problem is, such as <code>["query", "size"]</code>. Run locally with <code>fastapi dev main.py</code>, then browse the docs at <code>/docs</code>.</p>
         <pre class="code">class ParcelIn(BaseModel):
     sku: str
@@ -783,10 +791,10 @@ def create_user(user: UserIn):
       <p>The Quick reference keeps this syntax handy.</p>
     </section></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">
-      <div id="task-4" class="task" data-pep-task data-pep-may-stall data-pep-answer-sensitive="python-comprehension" data-pep-answer-targets="limit">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall data-pep-answer-sensitive="python-comprehension" data-pep-answer-targets="count">
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-4-lead">API ticket: add a GET route and a POST route for items so clients can read and create them.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="get"><span>A GET route for <code>/items/{item_id}</code> where <code>item_id</code> is an <code>int</code> and <code>limit</code> is an optional <code>int</code> query parameter defaulting to 10</span><span class="st"></span></li><li data-goal="post"><span>A POST route for <code>/items</code> that reads an <code>ItemIn</code> body and returns 201</span><span class="st"></span></li></ul></section>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="get"><span>A GET route for <code>/items/{item_id}</code> where <code>item_id</code> is an <code>int</code> and <code>count</code> is an <code>int</code> that is 20 when the client leaves it out</span><span class="st"></span></li><li data-goal="post"><span>A POST route for <code>/items</code> that reads an <code>ItemIn</code> body and returns 201</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body">
           <p data-pep-hint-target><strong>Where to act:</strong> The first <code>___</code> line, above the return.</p>
           <p data-pep-hint-step><strong>Next step:</strong> Write the decorator with the path template, then the <code>def</code> line with both parameters and their types.</p>
@@ -809,7 +817,7 @@ def create_user(user: UserIn):
       <details class="le-limits" data-section-skip><summary>What this simulator can and cannot do</summary><ul><li>This practice editor reads the @app.get and @app.post decorators with a def line, then simulates four requests with responses recorded from FastAPI; it is not a Python interpreter.</li><li>Code in any other form is not assessed and may be flagged even when it is valid.</li></ul></details>
       </fieldset>
       </div>
-      <noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. Write a GET route for <code>/items/{item_id}</code> with <code>item_id</code> as an <code>int</code> and <code>limit</code> as an <code>int</code> query parameter defaulting to 10, and a POST route for <code>/items</code> that takes <code>item: ItemIn</code> and returns status 201. Run it with <code>fastapi dev</code>, then compare <code>/items/7</code>, <code>/items/abc</code> and a POST in the docs page.</p><pre class="code">from fastapi import FastAPI
+      <noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. Write a GET route for <code>/items/{item_id}</code> with <code>item_id</code> as an <code>int</code> and <code>count</code> as an <code>int</code> that is 20 when the client leaves it out, and a POST route for <code>/items</code> that takes <code>item: ItemIn</code> and returns status 201. Run it with <code>fastapi dev</code>, then compare <code>/items/7</code>, <code>/items/abc</code> and a POST in the docs page.</p><pre class="code">from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -817,9 +825,9 @@ app = FastAPI()
 class ItemIn(BaseModel):
     name: str
 
-# TODO: GET /items/{item_id} with an optional limit, 10.
+# TODO: GET /items/{item_id} with an optional count, 20.
 ___
-    return {"id": item_id, "limit": limit}
+    return {"id": item_id, "count": count}
 
 # TODO: POST /items: read an ItemIn body, answer 201.
 ___
@@ -933,7 +941,7 @@ return {id:'lesson-editor',version:'1',mount:mount};
 })();
 /* /lesson-editor shell.js */
 /* Topic data */
-var TOPIC={"predict":{"correct":"c","why":{"a":"A path mismatch would give 404, but this path matches the route. The value fails validation.","b":"Your function never runs. Validation fails first, so nothing crashes.","c":"FastAPI validates the parameter before your function runs, and reports what failed.","d":"The type hint is enforced, so a non-integer never reaches the function."}},"editors":{},"mcq":{"2":{"correct":"b","why":{"a":"The first item of <code>loc</code> says where to look: here, the request body.","b":"<code>loc</code> gives the location, <code>type</code> gives the failure. Nothing ran in your function.","c":"No data was touched. This is input validation.","d":"The function never ran. A crash would be a 500."},"hint":"Send the requests in the console and compare their <code>loc</code> values with this one."},"3":{"correct":"a","why":{"a":"The status is 201, but Pydantic converted <code>\"2\"</code> to <code>2</code>, so the comparison with the string fails.","b":"The route returns the validated model, whose <code>qty</code> is an int.","c":"Lax mode converts a clean numeric string, so the request succeeds with 201.","d":"<code>TestClient</code> calls the app directly, with no server."},"hint":"Follow <code>\"2\"</code> through validation: what type does <code>qty</code> hold in the response?"}},"custom":{"4":{}},"customEditors":{"4":{"root":"rted","file":"main.py","starter":"from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass ItemIn(BaseModel):\n    name: str\n\n# TODO: GET /items/{item_id} with an optional limit, 10.\n___\n    return {\"id\": item_id, \"limit\": limit}\n\n# TODO: POST /items: read an ItemIn body, answer 201.\n___\n    return item\n","fallback":"Coding activity: finish main.py. Replace the first placeholder with a GET route for /items/{item_id}, where item_id is an int and limit is an optional int query parameter defaulting to 10. Replace the second with a POST route for /items that takes item: ItemIn and returns 201. Keep the two return lines. Run simulates four requests with responses recorded from FastAPI.","passMsg":"Both routes declare their interface, and FastAPI validates it for you.","missMsg":null,"messages":[["^Replace this placeholder with your code\\.$","Fill every ___, then Run to see which requests pass."],["^Add a GET route: @app\\.get\\(\"\\.\\.\\.\"\\) with a def line directly below\\.$","Add a GET route: a decorator with a def line directly below it."],["^Add a POST route: @app\\.post\\(\"\\.\\.\\.\"\\) with a def line directly below\\.$","Add a POST route: a decorator with a def line directly below it."],["^The GET path should be the template /items/\\{item_id\\}\\.$","The GET path should match the template in the task."],["^Declare item_id: int so non-integers get a 422\\.$","Type item_id so FastAPI can reject a non-integer with a 422."],["^Declare limit: int = 10, which makes it optional with a default of 10\\.$","limit should be an optional integer query parameter with the default from the task."],["^This practice editor cannot read this form of the limit parameter; limit: int = 10 is the form it reads\\.$","This simulator doesn't cover this form of limit — try the plain typed form with a default."],["^Set status_code=201 on the POST decorator\\.$","Set the success status for a created resource on the POST decorator."],["^Declare one parameter, item: ItemIn, so FastAPI reads the JSON body\\.$","Give the POST route one parameter typed with the body model, so FastAPI reads the JSON body."]],"language":"python"}}};
+var TOPIC={"predict":{"correct":"c","why":{"a":"A path mismatch would give 404, but this path matches the route. The value fails validation.","b":"Your function never runs. Validation fails first, so nothing crashes.","c":"FastAPI validates the parameter before your function runs, and reports what failed.","d":"The type hint is enforced, so a non-integer never reaches the function."}},"editors":{},"mcq":{"2":{"correct":"b","why":{"a":"The first item of <code>loc</code> says where to look: here, the request body.","b":"<code>loc</code> gives the location, <code>type</code> gives the failure. Nothing ran in your function.","c":"No data was touched. This is input validation.","d":"The function never ran. A crash would be a 500."},"hint":"Send the requests in the console and compare their <code>loc</code> values with this one."},"3":{"correct":"a","why":{"a":"The status is 201, but Pydantic converted <code>\"2\"</code> to <code>2</code>, so the comparison with the string fails.","b":"The route returns the validated model, whose <code>qty</code> is an int.","c":"Lax mode converts a clean numeric string, so the request succeeds with 201.","d":"<code>TestClient</code> calls the app directly, with no server."},"hint":"Follow <code>\"2\"</code> through validation: what type does <code>qty</code> hold in the response?"}},"custom":{"4":{}},"customEditors":{"4":{"root":"rted","file":"main.py","starter":"from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass ItemIn(BaseModel):\n    name: str\n\n# TODO: GET /items/{item_id} with an optional count, 20.\n___\n    return {\"id\": item_id, \"count\": count}\n\n# TODO: POST /items: read an ItemIn body, answer 201.\n___\n    return item\n","fallback":"Coding activity: finish main.py. Replace the first placeholder with a GET route for /items/{item_id}, where item_id is an int and count is an int that is 20 when the client leaves it out. Replace the second with a POST route for /items that takes item: ItemIn and returns 201. Keep the two return lines. Run simulates four requests with responses recorded from FastAPI.","passMsg":"Both routes declare their interface, and FastAPI validates it for you.","missMsg":null,"messages":[["^Replace this placeholder with your code\\.$","Fill every ___, then Run to see which requests pass."],["^Add a GET route: @app\\.get\\(\"\\.\\.\\.\"\\) with a def line directly below\\.$","Add a GET route: a decorator with a def line directly below it."],["^Add a POST route: @app\\.post\\(\"\\.\\.\\.\"\\) with a def line directly below\\.$","Add a POST route: a decorator with a def line directly below it."],["^The GET path should be the template /items/\\{item_id\\}\\.$","The GET path should match the template in the task."],["^Declare item_id: int so non-integers get a 422\\.$","Type item_id so FastAPI can reject a non-integer with a 422."],["^Declare count: int = 20, which makes it optional with a default of 20\\.$","count should be an optional integer query parameter with the default from the task."],["^This practice editor cannot read this form of the count parameter; count: int = 20 is the form it reads\\.$","This simulator doesn't cover this form of count — try the plain typed form with a default."],["^Set status_code=201 on the POST decorator\\.$","Set the success status for a created resource on the POST decorator."],["^Declare one parameter, item: ItemIn, so FastAPI reads the JSON body\\.$","Give the POST route one parameter typed with the body model, so FastAPI reads the JSON body."]],"language":"python"}}};
 /* Editor checker carried from main (dcef09f4): window.PEP_TOOLS and the editor's run(code), verbatim except: run() also returns the booleans it already computes (R_), for the goal checklist.
    It reads the shape of the file; it never runs it. TOPIC.custom[4].adapter and .grade wrap it (runtime.js). */
 var FA_CHECK=(function(){var window={};
@@ -980,30 +988,30 @@ return (code) => {
           const atDef = (msg, kind) => T.problems.push({ kind: kind || 'error', line: defLine, msg });
           const params = splitTop(g[2]);
           const idp = params.find(s => /^item_id\b/.test(s));
-          const lim = params.find(s => /^limit\b/.test(s));
+          const lim = params.find(s => /^count\b/.test(s));
           const TY = '(?:int|int ?\\| ?None|None ?\\| ?int|Optional\\[ ?int ?\\])';
           const limitShape = s => {
-            let m = new RegExp('^limit ?: ?' + TY + ' ?= ?(.+)$').exec(s);
+            let m = new RegExp('^count ?: ?' + TY + ' ?= ?(.+)$').exec(s);
             if (m) {
               const v = m[1].trim();
-              if (/^\d+$/.test(v)) return v === '10' ? 'ok' : 'wrong';
+              if (/^\d+$/.test(v)) return v === '20' ? 'ok' : 'wrong';
               const q = /^Query ?\((.*)\)$/.exec(v);
               if (!q) return /^(?:None|True|False|-?\d+(?:\.\d+)?|"[^"]*"|'[^']*')$/.test(v) ? 'wrong' : 'unknown';
               const a = splitTop(q[1]), kw = a.find(x => /^default ?=/.test(x));
               const d = kw ? kw.replace(/^default ?= ?/, '') : (a[0] && !/=/.test(a[0]) ? a[0] : null);
-              return d === '10' ? 'ok' : 'wrong';
+              return d === '20' ? 'ok' : 'wrong';
             }
-            m = new RegExp('^limit ?: ?Annotated ?\\[ ?' + TY + ' ?, ?Query ?\\(.*\\) ?\\] ?= ?(.+)$').exec(s);
-            if (m) return m[1].trim() === '10' ? 'ok' : 'wrong';
-            if (new RegExp('^limit ?: ?(?:' + TY + '|Annotated ?\\[.*\\])$').test(s)) return 'wrong';
+            m = new RegExp('^count ?: ?Annotated ?\\[ ?' + TY + ' ?, ?Query ?\\(.*\\) ?\\] ?= ?(.+)$').exec(s);
+            if (m) return m[1].trim() === '20' ? 'ok' : 'wrong';
+            if (new RegExp('^count ?: ?(?:' + TY + '|Annotated ?\\[.*\\])$').test(s)) return 'wrong';
             return 'unknown';
           };
           const idOk = !!idp && (/^item_id\s*:\s*int$/.test(idp) || /^item_id\s*:\s*Annotated\s*\[\s*int\s*,\s*Path\s*\(.*\)\s*\]$/.test(idp) || /^item_id\s*:\s*int\s*=\s*Path\s*\(.*\)$/.test(idp));
           if (!idOk) atDef('Declare item_id: int so non-integers get a 422.');
           const shape = lim ? limitShape(lim) : null;
-          if (!lim) atDef('Add the limit query parameter.');
-          else if (shape === 'wrong') atDef('Declare limit: int = 10, which makes it optional with a default of 10.');
-          else if (shape === 'unknown') atDef('This practice editor cannot read this form of the limit parameter; limit: int = 10 is the form it reads.', 'limit');
+          if (!lim) atDef('Add the count query parameter.');
+          else if (shape === 'wrong') atDef('Declare count: int = 20, which makes it optional with a default of 20.');
+          else if (shape === 'unknown') atDef('This practice editor cannot read this form of the count parameter; count: int = 20 is the form it reads.', 'limit');
           getOk = idOk && shape === 'ok' && g[1] === '/items/{item_id}'; R_.idOk = idOk; R_.limOk = shape === 'ok'; R_.gpath = g[1] === '/items/{item_id}';
         }
         if (p) {
@@ -1014,7 +1022,7 @@ return (code) => {
         }
         if (!/return\s+\{\s*["']id["']\s*:\s*item_id/.test(c) || !/return\s+item\b/.test(c)) T.bad('Keep the two return lines from the starter.', /return/);
         if (g && getOk) {
-          lines.push('GET /items/7          -> 200 {"id": 7, "limit": 10}');
+          lines.push('GET /items/7          -> 200 {"id": 7, "count": 20}');
           lines.push('GET /items/abc        -> 422 loc ["path", "item_id"], type int_parsing');
         } else lines.push('GET routes could not be traced.');
         if (p && postOk) {

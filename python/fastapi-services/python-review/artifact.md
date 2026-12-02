@@ -26,7 +26,7 @@ The Quick reference keeps this syntax handy.
 
 Where to act: The Trace output in the simulator.
 
-Next step: Start from the missing validation defect, and look at the first stage where bad data could have been refused.
+Next step: Trace each defect and compare where it shows up with the stage that should have stopped it.
 
 Where to act: The `def` line of `add_record`.
 
@@ -42,7 +42,7 @@ Next step: Test for that default, and only then make a new list.
 - A passing file is traced over two fresh calls and one call that passes its own list.
 - It reads shape, not meaning: code in another valid form may still be flagged.
 
-Quick reference Close Cheat sheet Where a defect likely lives, and which page to revisit Command or syntaxWhat it doesExample Rows change togetherExtract or shared objectMutability and aliasing Bad values reach a tableValidateCleaning and validating records with Pydantic and type hints Duplicates after a rerunLoadLoading into a staging table with upserts Empty second passExtractReading CSV and JSON files with generators Requests hang or give 500Call upstreamCalling the Spring Boot API from FastAPI
+Quick reference Close Cheat sheet Where a defect likely lives, and which page to revisit SymptomStageWhere Rows change togetherExtract or shared objectMutability and aliasing Wrong data shows up in an API responseEarlier than where it showsTrace back through the course pages for each stage Duplicates after a rerunLoadLoading into a staging table with upserts Empty second passExtractReading CSV and JSON files with generators Requests hang or give 500Call upstreamCalling the Spring Boot API from FastAPI
 
 ## Sources
 

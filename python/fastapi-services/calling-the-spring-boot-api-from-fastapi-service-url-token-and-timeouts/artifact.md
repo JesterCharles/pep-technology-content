@@ -10,7 +10,13 @@
 
 Keep the service URL and token out of your code. A settings class reads them from environment variables. Send the token as `Authorization: Bearer ...`, and set timeouts on purpose.
 
-Each failure surfaces differently. A slow upstream raises `httpx.TimeoutException`, and a refused connection raises `httpx.ConnectError`; both are kinds of `httpx.TransportError`, and `TimeoutException` is the more specific one. A non-2xx response raises nothing until you call `raise_for_status()`, which raises `httpx.HTTPStatusError`. Decide what your API says for each: commonly 504 for a timeout and 502 for other upstream failures. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502.
+Each failure surfaces differently, and you decide what your API says for each. The Spring Boot RestClient topic answered 503 whenever the partner could not be reached; both are common, and this module uses 504 and 502. `TimeoutException` and `ConnectError` are both kinds of `httpx.TransportError`, and `TimeoutException` is the more specific one.
+
+| Failure | What httpx raises | What your API answers |
+| --- | --- | --- |
+| Upstream slower than the read timeout | `httpx.TimeoutException` | 504 |
+| Connection refused | `httpx.ConnectError` | 502 |
+| Non-2xx response, after `raise_for_status()` | `httpx.HTTPStatusError`; nothing is raised until you call it | 502 |
 
 ```
 class Settings(BaseSettings):

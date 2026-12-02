@@ -8,9 +8,13 @@
 
 ## Teaching
 
-A decorator binds a method and path to a function. A name in the path is a path parameter. Any other simple parameter is a query parameter, required unless it has a default. A parameter typed as a Pydantic model is the JSON request body.
+A decorator binds a method and path to a function. FastAPI decides where each parameter comes from by how you declare it. In Spring Boot a failed `@Valid` check answered 400.
 
-In Spring Boot these were `@PathVariable`, `@RequestParam` and `@RequestBody`, and a failed `@Valid` check answered 400.
+| Where the value comes from | FastAPI form | Spring Boot form |
+| --- | --- | --- |
+| In the path, such as `/parcels/7` | A function parameter whose name appears in the path template | `@PathVariable` |
+| After the `?` in the URL | Any other simple parameter; required unless it has a default | `@RequestParam` |
+| In the JSON request body | A parameter typed as a Pydantic model | `@RequestBody` |
 
 FastAPI validates all of them before your function runs. A failure returns 422 with a `detail` list, where `loc` says where the problem is, such as `["query", "size"]`. Run locally with `fastapi dev main.py`, then browse the docs at `/docs`.
 
