@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf-loop2), reviewed commit 212eb78f; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+  "artifactHashes": {
+    "artifact.html": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+    "artifact.md": "e8e825e44377b226797b091100c43df85a0103c318269feee9e5d5902f4caa27",
+    "artifact.gift": "4f6f1478e5e9ae8f44a7a2614464d0d8f520fc92f33b0197cf565d21465d2f94",
+    "artifact.pdf": "2362111a8a70c13acd5ee4ecd358f0a78b75832405cf7ada53e0de63f8eb2209",
+    "video-artifact.md": "0b4d584c80b14c686adc6576ae783f1e8eebf287804c15273649d7c2631afdf3"
+  },
+  "findings": [
+    {
+      "id": "nf-l2-sme-wrap-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 47
+      },
+      "claim": "sumOfCounts counts a local as map-derived only when its initialiser is a bare get/getOrDefault call. Two correct programs therefore get the total near-miss, and its reason contradicts what they do. (1) The containsKey crash fix 'int tape = stock.containsKey(\"tape\") ? stock.get(\"tape\") : 0;' followed by 'stock.get(\"ink\") + tape'. (2) A running total, 'int total = 0; total += stock.get(\"ink\"); total += tape;'. Both print tape=0 / total=40 and add the two counts read from the map, which is what the reworded item asks. Each gets 'The total prints 40, but it adds a value that is already an int. Add the two map reads themselves'. The passing L2-02 adds exactly the same kind of value, an int tape read from the map. Evidence: Page runs at 212eb78f. N2-01 (ternary) and N2-03 (+=): zero Done, total To do, with that feedback (390 px screenshot of Activity 2 checked). L2-02, which differs only in using getOrDefault for tape, passes. JDK 25.0.5 (L2Box.java) prints 'tape=0 total=40' for N2-01 and 'total=40' for N2-03. Contract §5 rule 1: a common beginner-correct shape never gets a near-miss. The containsKey ternary is the usual pre-getOrDefault idiom for a missing key. I rate it medium, not high, because the hint and the Activity 2 table steer to getOrDefault and the near-miss text gives a working path.",
+      "evidence": [],
+      "recommendation": "In sumOfCounts, treat a local as map-derived when its initialiser contains a get/getOrDefault call on the map anywhere (a conditional or a cast, not only a bare call), and count compound '+=' of a map-derived value into a local that is printed as total. Otherwise, reword the near-miss so it does not claim the learner's value is not from the map (for example 'Add the two map reads in the printed sum'). Add N2-01 and N2-03 to the E7 set.",
+      "reviewedSha256": "1668ce6ef1db9b1e2ec297f4e79a09f668ba88f67d822e69cac3816d0e24e24e"
+    },
+    {
+      "id": "nf-l2-sme-wrap-02",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 72
+      },
+      "claim": "Two loop-2 strings are technically imprecise. (1) The Activity 2 success text 'the total unboxes the two Integer reads and adds them as int values' is now also shown for L2-02/L2-03/N2-04 ('int ink = stock.get(\"ink\"); ink + tape'), where the + adds two ints and the unboxing happened at the int declarations. (2) The editor 2 note always says 'compares two Integer objects ... outside -128 to 127', also for a Long or Double helper. Double has no cached range at all. Evidence: Page runs: L2-03 and N2-04 show the success text. N2-10 (static Long big() { return 1000L; } ... big() == big()) shows 'Line 12 compares two Integer objects with =='. JDK 25.0.5 prints false for N2-10. Double.valueOf has no caching guarantee, unlike Integer.valueOf (-128..127).",
+      "evidence": [],
+      "recommendation": "Success text: 'the two counts come from the map, unboxed to int, and add up to 40'. Note: 'compares two wrapper objects with ==: real Java compares the objects and usually prints false for values outside the small cached range'.",
+      "reviewedSha256": "1668ce6ef1db9b1e2ec297f4e79a09f668ba88f67d822e69cac3816d0e24e24e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf-sme-wrap-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+        "note": "Rechecked on the 212eb78f bytes. W3-01 (Integer params), W3-02 (Integer for-each), W3-03 (Iterator.next) and W3-08 (!=) give value To do, with the BOXED text naming the line. L3-02/L3-03 (var and Integer locals), L3-10 (Integer.valueOf) and L4-01 also fail. The correct forms L3-05..L3-08 and L4-06 pass."
+      },
+      {
+        "findingId": "nf-sme-wrap-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+        "note": "Editor 2 reports boxed == outside the cache as a limit and does not print true: L2-07 (Integer 1000), L2-08 (the guess snippet) and L2-10 (Double 1.0). Cached values still print true, matching the JDK: L2-09 (100), L2-11 (Long 127) and L2-12 (Integer == int). The method-return shapes that do run now get the loop-2 note; see the next item."
+      },
+      {
+        "findingId": "nf-l1-sme-wrap-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+        "note": "Done at topic level as the fix says. The helper case L3-01 'q(sent, i) == q(got, i)' fails, and so do the record-accessor cases L3-09 'new Q(..).n() == new Q(..).n()' and L4-02 'read(counted, item) == read(expected, item)'. More fail too: N3-01 and N4-01 (qualified OrderCheck.q and Audit.read), N3-02 (!(q(..) != q(..))), N3-09 (sent.get(i).qty() == got.get(i).qty() on record Line(Integer qty)), N3-13 (Integer a = q(..); a == b), N4-02 (record accessor in Audit) and N3-14 (Collections.max(sent) == Collections.max(sent)). Each gives value To do with 'Line N: == on two Integer objects compares the objects' on the right line. These correct forms pass: N3-03 helper .equals, N3-04 Objects.equals(helper, helper), N3-05 helper.intValue() == helper, N3-06 static int helper ==, N3-07 record R(int n) ==, N3-08 helper == (int) helper, N3-12, N4-03, N4-04 (int helper ==) and N4-05 (int locals ==). In editor 2, L2-13 (Integer helper), L2-15 (record accessor) and L2-17 (Collections.max) print true and add the note with the right line. N2-09 (int helper) gets no note, which is correct. A residual is outside the topic fix and belongs to the deferred pepjava root cause (L1-CC4 a): Collections.min(List.of(x)) == Collections.min(List.of(y)) (N3-15, an unnamed argument) still passes. It is a contrived shape and does not reopen this item."
+      },
+      {
+        "findingId": "nf-l1-sme-wrap-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "229ecc11431b0985affa99ed3f87911dcecd45b963084c587913bd576fe7a432",
+        "note": "L1-CC2 holds on the current bytes. These pass with total Done: L2-02 'stock.get(\"ink\") + tape', L2-03 'int ink = stock.get(\"ink\"); ink + tape', L2-04 (Integer locals), L2-05, N2-02 (Integer tape = stock.get(\"tape\"); if (tape == null) tape = 0;), N2-04 (both getOrDefault int locals), N2-05 (Integer total) and N2-06 (var stock = new HashMap<String, Integer>()). These still miss: L2-06 (concatenation, the 400 nudge), N2-07 (40 + tape) and N2-08 (stock.get(\"ink\") + 0). The checklist item, TODO, nojsTask and alt now read 'the two counts read from the map'. Shapes the reconciled rule does not cover are reported as nf-l2-sme-wrap-01."
+      }
+    ]
+  }
+}

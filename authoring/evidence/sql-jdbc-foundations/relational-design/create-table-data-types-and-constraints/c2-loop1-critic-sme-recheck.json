@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r2",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+  "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d",
+  "artifactHashes": {
+    "artifact.html": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d",
+    "artifact.gift": "6f3312d0dc82853c576a88d4f5c8d1d59e526f153200f695bfc4e11ed191a61f",
+    "video-artifact.md": "8be66e2f5c247290f2eba3d0be16f51466c57182c92e4966fa75d679b8f6e903"
+  },
+  "findings": [
+    {
+      "id": "RDS-200",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-5 editor (ddl.js createTable: REFERENCES and CHECK handling)"
+      },
+      "claim": "Contract §5 / E1: ddl.js prints CREATE TABLE for tables that PostgreSQL 18 refuses, and the final then completes. createTable() never compares a foreign-key column's type with the referenced key, and never type-checks a CHECK expression. Probed with e7.cjs and driven headless: 'depot_id text NOT NULL REFERENCES depots (id)' and 'depot_id numeric NOT NULL REFERENCES depots (id)' each print CREATE TABLE and tick every goal. The text version completed the topic in the browser. PostgreSQL refuses both at CREATE TABLE: integer_ops has no text or numeric equality operator, and neither type casts implicitly to integer. The error is 'foreign key constraint \"parcels_depot_id_fkey\" cannot be implemented', with a DETAIL naming the incompatible types. Likewise, 'tracking text NOT NULL UNIQUE CHECK (tracking <= 12)' (length confused with value) prints CREATE TABLE. The probe then reports that a 13-character code 'was stored', but a real server refuses the CREATE (no text <= integer operator). A CHECK whose result is not boolean, such as 'CHECK (n)', is also accepted. The learner leaves the final believing a table is valid when a real server rejects it, and the lab runs on a real server.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/commands/tablecmds.c",
+          "section": "ATAddForeignKeyConstraint: incompatible key column types",
+          "retrievedAt": "2026-12-02T08:49:48Z",
+          "textSha256": "f482962ed513d48d49c187448b12c45c6634a49ef5c5684b7048feebeef7c3b0"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Parameters: CHECK ( expression )",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "ddfc4bf065935b2267a56e0c873ba87b735ec7c8f4f760f051e83ec5edf63335"
+        }
+      ],
+      "recommendation": "In createTable(), compare each FK column's base type with the referenced column's. Allow int2, int4 and int8 among themselves, and equal bases otherwise. For anything else, raise PostgreSQL's error: 'foreign key constraint \"<name>\" cannot be implemented' with 'DETAIL:  Key columns \"<fk>\" of the referencing table and \"<pk>\" of the referenced table are of incompatible types: <fktype> and <pktype>.'. For CHECK, compare a text or varchar operand with a number (and the reverse), and check that the whole expression is a comparison or boolean. Raise PostgreSQL's error ('operator does not exist: ...' or 'argument of CHECK constraint must be type boolean, not type ...'), or report the expression as not available here; never accept it. Add 'depot_id text', 'depot_id numeric', 'CHECK (tracking <= 12)' and 'depot_id bigint' (which must still pass) to ct-variants.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-201",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-3 and #activity-5 editors (TOPIC.sql[3].check and TOPIC.sql[5].check, the id / pk branch)"
+      },
+      "claim": "E1 / E7: a column the PostgreSQL manual calls equivalent to a primary key gets a false reason. With 'id integer NOT NULL UNIQUE', activity 3 says 'id is UNIQUE, which still allows an empty id.', and activity 5 says 'Nothing makes id identify a parcel: it needs PRIMARY KEY.' (probed with e7.cjs and driven headless on activity 3). Both claims are false. NOT NULL forbids an empty id, and the manual's Primary Keys section gives 'integer UNIQUE NOT NULL' and 'integer PRIMARY KEY' as two definitions that 'accept the same data'. The note contradicts the constraint table the learner just read. Asking for PRIMARY KEY is fair, because the design says to identify each row and REFERENCES points at the primary key by default. The reason given is the defect.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/ddl-constraints.html",
+          "section": "5.5.4 Primary Keys",
+          "retrievedAt": "2026-12-02T08:51:10Z",
+          "textSha256": "b807987b42f953115896c94ecac9005e7926da34ccd67490ac4dcdbf40cddc42"
+        }
+      ],
+      "recommendation": "In both checks, before the plain-UNIQUE note, test describe().cols for id: when it is UNIQUE and notnull, give a true note. For example: 'id is UNIQUE and NOT NULL, which keeps out the same rows, but a table names its identity with PRIMARY KEY: there is one per table, and REFERENCES points at it by default.' Keep the current 'still allows an empty id' note for UNIQUE without NOT NULL. Add 'id integer NOT NULL UNIQUE' to ct-variants for activities 3 and 5, with that note expected.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-202",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2 editor (TOPIC.sql[2].check, name branch)"
+      },
+      "claim": "E7 / E1: a correct form is failed with a false reason. Activity 2's goal is 'name holds at most 80 characters'. 'name text CHECK (length(name) <= 80)' meets it: ddl.js refuses an 81-character name, as PostgreSQL would. The check reads only the type and says 'name is text, which has no limit. To cap it at 80 characters, use varchar(80).' (probed with e7.cjs and driven headless). The CHECK is a limit, so the reason is false. Brief r2 lists 'text with a CHECK on length' among the forms to accept. Activity 5's check already handles it correctly with a probe.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Parameters: CHECK ( expression )",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "ddfc4bf065935b2267a56e0c873ba87b735ec7c8f4f760f051e83ec5edf63335"
+        }
+      ],
+      "recommendation": "When name is text or unbounded varchar, probe it the way activity 5 probes tracking: insert an 80-character and an 81-character name. If the 81-character name is refused and the 80-character one stored, tick the name goal. Otherwise keep the varchar(80) note, reworded to say what the test found: 'A test member with an 81-character name was stored.' Add 'text CHECK (length(name) <= 80)' and 'text CHECK (char_length(name) <= 80)' to ct-variants as must-pass.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-204",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-5 editors: Problems panel (ddl.js parser Limit; controller.js kindLabels.limit)"
+      },
+      "claim": "Contract §5 / F5: invalid SQL is presented as a feature the editor lacks. ddl.js turns every parse failure into a 'limit'. The module's controller labels limits 'Not in this practice editor'. So the commonest CREATE TABLE mistakes read as unsupported features. Driven headless: running the activity 2 starter as it is shows 'Ln 3 Not in this practice editor Each column needs a type after its name, such as integer or text.'; a trailing comma shows 'Ln 6 Not in this practice editor Remove the comma after the last column.'; a missing comma shows 'Ln 3 Not in this practice editor After a column's type, write its constraints ... or a comma before the next column.'. PostgreSQL refuses all three with 'ERROR:  syntax error at or near ...' (the synopsis requires a data_type for each column), so the label is false. The advice text is good, and these runs correctly use no try. The same label wraps real syntax errors from the shared engine in tables-keys (for example 'After the table and columns, write VALUES or a SELECT.').",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Parameters: data_type",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "96ecefa135069df2581df8727875cf24804e2905e5cdd464feb985caa01bfb78"
+        }
+      ],
+      "recommendation": "Split ddl.js's parse failures in two. Where the grammar this editor covers is broken (missing type, missing or trailing comma, unclosed bracket, missing semicolon, a keyword out of place), emit kind 'error' with PostgreSQL's wording ('syntax error at or near \"<token>\"') followed by the plain-words advice. Keep kind 'limit' and 'Not in this practice editor' only for valid PostgreSQL the editor does not run (GENERATED, ::, unknown functions, real types such as uuid, MATCH or DEFERRABLE). If syntax errors must keep using no try, keep that rule for the new error kind.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-205",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "ddl.js type(), coerce(), the column-constraint loop and P.name()"
+      },
+      "claim": "Contract §5 rule 2: valid PostgreSQL 18 is reported as an error or as a writing mistake, on uncommon paths (probed with scratch-sme/ddlrun.cjs). (1) Real types are reported as missing: 'smallserial' prints 'ERROR:  type \"smallserial\" does not exist' (driven on activity 2, where it uses a try), and so does 'inet'. 'float(24)' is labelled double precision, but PostgreSQL maps float(1) to float(24) to real. (2) Valid input is refused: the date inputs 'Nov 1 2026', '20261101', '2026/11/01' and 'today' print 'invalid input syntax for type date' (driven on activity 2 after a correct CREATE TABLE); '2026-11-01 10:00:00.5' is refused for timestamp; and 'NaN' is refused for numeric. (3) Valid DDL gets a syntax-style note: 'DEFAULT 2 + 3' and 'REFERENCES depots (id) MATCH FULL' get 'After a column's type, write its constraints ...'; the column names 'key' and 'values' (non-reserved in PostgreSQL) get 'Expected a column name here.'; and a regex CHECK ('~') gets 'The character ~ is not part of SQL here.'.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/datatype-numeric.html",
+          "section": "8.1.4 Serial Types",
+          "retrievedAt": "2026-12-02T08:51:10Z",
+          "textSha256": "f3d2b7d7e9f83e55dd1c3eafe975c38ecb3633100b7a8353507ad1fd91b47c4d"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/datatype-numeric.html",
+          "section": "8.1.3 Floating-Point Types",
+          "retrievedAt": "2026-12-02T08:51:10Z",
+          "textSha256": "fa264f22cb385e49b67ee23c61f8ca01c849891f09674575a310deacf6e4a2c2"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/datatype-datetime.html",
+          "section": "8.5.1.1 Dates, Table 8.10 Date Input",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "ca06d7e55858f3b231b14ac1c4ff9ae2325538106a027d7240aac4ad4cb58609"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/datatype-numeric.html",
+          "section": "8.1.2 Arbitrary Precision Numbers",
+          "retrievedAt": "2026-12-02T08:51:10Z",
+          "textSha256": "2be1057a21335f9cfc485cf7d03a6f2689e546656ebc5e89ce8aeac476e9381a"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Parameters: DEFAULT default_expr",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "82078615093a27b46a2fdf24428075b3b69d608f42bbdd5dad8de42878820a6c"
+        }
+      ],
+      "recommendation": "Keep a list of real PostgreSQL type names the editor does not run (smallserial, serial2, inet, cidr, macaddr, bit, varbit, xml, point, int4range, daterange, tsvector, oid, timetz and others), and raise the existing 'real PostgreSQL type, but it is not available in this practice editor' limit for them. Reserve 'type \"x\" does not exist' for names that are not types. Map float(1-24) to real. For date and timestamp strings that are not ISO yyyy-mm-dd, and for NaN or Infinity, raise a limit ('This practice editor reads dates written as 'YYYY-MM-DD'.'), not invalid input syntax. Parse DEFAULT as a full expression, or report a non-constant DEFAULT as not available. Remove 'key' from the parser's reserved list, accept 'values' as a column name, and word the remaining limits as 'not available here' rather than as a writing mistake.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-206",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "ddl.js createTable nameFor(), coerce() numeric overflow, insertRow() constraint order, run() error lines"
+      },
+      "claim": "Contract §5: on uncommon paths, the printed output differs from PostgreSQL 18's (probed with scratch-sme/ddlrun.cjs). (1) Default CHECK names: a CHECK that uses two columns, whether a column constraint 'b integer CHECK (b > a)' or a table constraint 'CHECK (a < c)', is named t_b_check / t_a_check. PostgreSQL names any CHECK over more than one column t_check (heap.c). The shift also renumbers the single-column ones: t_a_check1 where PostgreSQL gives t_a_check. (2) numeric(2,2) overflow prints 'less than 10^0.'; PostgreSQL prints 'less than 1.'. (3) In a multi-row INSERT, the foreign key is checked per row, before a later row's duplicate key. PostgreSQL checks uniqueness as each row goes in and the foreign key after the command, so 'VALUES (1, 9), (1, 1)' reports the duplicate key there and the foreign key here. (4) Two constraints with the same explicit name, and 'a integer NULL NOT NULL', are accepted; PostgreSQL refuses both. (5) No ERROR printed by the editor carries PostgreSQL's 'LINE n:' and caret lines. The statement buttons (recorded) do show them. The Sources say 'the practice editor uses PostgreSQL's wording and default constraint names', so (1) and (2) also make that sentence inexact.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/catalog/heap.c",
+          "section": "AddRelationNewConstraints: generated CHECK names",
+          "retrievedAt": "2026-12-02T08:49:48Z",
+          "textSha256": "65305b57acccf35620d5f594d5ce0d630da95be547fa8ccd50d53c883e8ec5e0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/utils/adt/numeric.c",
+          "section": "apply_typmod: numeric field overflow DETAIL",
+          "retrievedAt": "2026-12-02T08:49:48Z",
+          "textSha256": "1bd5046427602810d4c7c1fb01ae1b0fa1aea3e1be9ab78e23bfcc4e64060a59"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Parameters: DEFERRABLE / NOT DEFERRABLE",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "47d2eca2660383606d4092b5cbe34a3d185c5f2c60024ccd4b086d0f4f0e20de"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Compatibility: Non-Deferred Uniqueness Constraints",
+          "retrievedAt": "2026-12-02T08:51:11Z",
+          "textSha256": "4e6f80196f62ec5bab234dd977834e973e5de619725f8ce1e31a4146e95ba916"
+        }
+      ],
+      "recommendation": "nameFor: if the CHECK expression uses more than one distinct column (or none), name it <table>_check, whether it is a column or a table constraint. Add explicit names to the names set, and raise 'constraint \"x\" for relation \"t\" already exists' for a duplicate. Print '1' when precision equals scale. In execInsert, run every row's NOT NULL, CHECK and unique tests first, then the foreign keys. Raise 'conflicting NULL/NOT NULL declarations for column \"a\" of table \"t\"'. Either add LINE/caret lines for errors with a known token, or add a short note to the Sources and Output that the editor omits PostgreSQL's LINE lines.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-207",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-4 .pep-region--reading (the default-name sentence) and the Sources"
+      },
+      "claim": "E1 precision: the reading says that without a name, 'PostgreSQL chooses a name that joins the table, the column and the kind of rule', but its own first example, loans_pkey, has no column. A CHECK over two columns gets <table>_check, with no column either. Separately, the Sources list the naming pattern as unverified because 'The manual says only that the system chooses a constraint's name'. The pattern can be confirmed in PostgreSQL 18's own source: heap.c names CHECK constraints tab_col_check or tab_check, and the index and FK naming adds _pkey, _key and _fkey. The runner transcripts recorded on a real 18.3 server show loans_pkey, members_email_key, loans_fine_check and loans_member_id_fkey.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/ddl-constraints.html",
+          "section": "5.5.1 Check Constraints",
+          "retrievedAt": "2026-12-02T08:51:10Z",
+          "textSha256": "402e4a862986c2cc0e74a0ee925c4ea4b373522ba7e8411b8814566482b008e0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/catalog/heap.c",
+          "section": "AddRelationNewConstraints: generated CHECK names",
+          "retrievedAt": "2026-12-02T08:49:48Z",
+          "textSha256": "65305b57acccf35620d5f594d5ce0d630da95be547fa8ccd50d53c883e8ec5e0"
+        }
+      ],
+      "recommendation": "Reword to 'joins the table, the column (none for a primary key) and the kind of rule'. In the topic's review record, cite heap.c (REL_18_STABLE) and the real-server transcripts as the basis for the naming pattern, and say so in the Sources instead of listing it as unverified.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDS-208",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "checkedAt / retrievedAt"
+      },
+      "claim": "Sources honesty, the same defect as RDS-9 on the new page: the Quick ref says 'Checked against the official PostgreSQL 18 documentation on 2026-12-02', but this topic's sources.json records checkedAt and every retrievedAt as 2026-11-09T18:28:55.645Z.",
+      "evidence": [],
+      "recommendation": "Re-fetch the eight /docs/18/ sources, record the real timestamps and hashes, and make the page's date match sources.json.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/critic-sme.json",
+    "items": []
+  }
+}

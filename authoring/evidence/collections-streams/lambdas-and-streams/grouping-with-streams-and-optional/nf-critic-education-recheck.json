@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-b2-m2r1 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist C1, D5, D11, E1, G3",
+  "reviewedPath": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+  "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe",
+  "artifactHashes": {
+    "artifact.html": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe",
+    "artifact.md": "67bc81a464c7075ff2020bda0e67c76ca4c140fdde2d57cc0b2f31792d7bc141",
+    "artifact.gift": "1de8639c6cfaf7b9415a146613e7251472c6b1cc41578739ae28529771aac8bb",
+    "video-artifact.md": "e963c301851a7a8e0d42d32e4a9add0d505f7a37c10f28b4e548cae40e2f7bad"
+  },
+  "findings": [
+    {
+      "id": "nf2-edu-gwso-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table"
+      },
+      "claim": "The page never says that counting() produces a Long, although objective o1 asks the learner to 'predict the shape of the resulting map' and GIFT item 'o1 counting type' asks exactly Long or Integer. The practice editor also accepts the misconception and ticks 'countByTeam maps each team to its ticket count' Done for a declaration javac rejects. Evidence: In the counting row, 'Each group becomes' is 'Its size', with no type. Playwright: Teams.java with 'Map<String, Integer> countByTeam = tickets.stream().collect(Collectors.groupingBy(Ticket::team, Collectors.counting()));' printed {api=1, db=1, web=3}, Problems 'No problems: it compiles', and the count item was Done. Real JDK 25.0.5 (WSL, java Teams.java): 'error: incompatible types: inference variable D has incompatible equality constraints Integer,Long ... 1 error'. GIFT: '::o1 counting type:: ... =Long'. The checker passing a wrong variant is a known limit under contract §5 rule 4 (low on its own). The teaching gap behind the quiz item is the substance of this finding.",
+      "evidence": [],
+      "recommendation": "Change the counting row to 'Its size, as a Long', or add a line under the example: 'counting() counts as a Long, so the map is Map<String, Long>'. If the engine can, have the practice compiler reject a Long collector assigned to a Map<..., Integer>, as javac does. Otherwise leave that check as a recorded limit.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-edu-gwso-02",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] table"
+      },
+      "claim": "The comparison table and the cheat sheet show groupingBy(f, counting()) and mapping(g, toList()) unqualified, but Teams.java imports only java.util.stream.*. A learner who copies the table's form gets 'cannot find symbol: method groupingBy' and 'Fix that line', with nothing saying why. Only the worked example shows the Collectors. prefix, and nothing explains it. Evidence: Playwright: Teams.java with '.collect(groupingBy(Ticket::team, counting()))' gave 'It did not compile. Line 15: cannot find symbol: method groupingBy. Fix that line, then run again.' Checklist E1 says real tool errors are translated into a next step in beginner words. C1/D3 say the task uses the form the page taught.",
+      "evidence": [],
+      "recommendation": "Add one sentence under the table: 'These are static methods of Collectors: write Collectors.groupingBy(...), or add import static java.util.stream.Collectors.*;'. Have the 'cannot find symbol' feedback for groupingBy, counting, mapping or toMap add 'it lives in Collectors: write Collectors.groupingBy'.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-edu-gwso-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] table"
+      },
+      "claim": "The Optional teaching does not fully cover objective o2. The objective lists orElseThrow as a better read than an unchecked get, but the table calls it 'Same as get()', and the page never says when it is the right choice (an empty result means a bug). The map row ('An Optional of f(value)') does not say an empty Optional stays empty. Both points are the keys of GIFT items 'o2 absence is a bug' and 'o2 map on empty'. Evidence: Table rows: 'opt.orElseThrow() | Same as get(); the name warns it can throw' and 'opt.map(f) | An Optional of f(value)'. The Activity 3 task correctly treats orElseThrow as still failing (E7 'orElseThrow still throws on db'), so a learner is left unsure why the objective recommends it. GIFT: '=orElseThrow()#Correct. orElseThrow returns the value, or throws ... when empty' for 'When an empty result would mean a bug'; '=An empty Optional' for map on an empty Optional.",
+      "evidence": [],
+      "recommendation": "Reword two cells and keep the table at five rows: orElseThrow, 'Same as get(), but the name says it can throw: use it when an empty result would be a bug'; map, 'An Optional of f(value); stays empty when empty'. Keep under the 120-word teach budget (the step is at 71 words with the table).",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-edu-gwso-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#pep-objectives-body li"
+      },
+      "claim": "The page objectives (and artifact.md) are reworded from the catalog's topic.json. o3 drops 'instead of a toMap call that throws IllegalStateException on a duplicate key'. o1 drops 'stream elements' and 'Collectors.'. o2 changes 'Handle the Optional returned by findFirst, max or min ... instead of calling get unchecked'. Evidence: topic.json o1-o3 compared with the page's three li elements. Main's page matched topic.json word for word. Module 1 reconciliation ruled that the page must match the catalog (r1/reconciliation.json nf-edu-crc-02).",
+      "evidence": [],
+      "recommendation": "Restore the catalog wording on the page and in artifact.md, or update topic.json in this PR so they match exactly.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-edu-gwso-05",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#task-3 [data-pep-hint-step]"
+      },
+      "claim": "Activity 3's only hint says 'Find the row in the table that gives the value when there is one and a value you choose when there is not'. That paraphrases the orElse row ('The value, or x when empty'), so it points at the answer instead of adding a reasoning step. Evidence: Checklist D5 and contract §4 hints: a hint 'never gives the answer'. The task has one checklist item, and the only edit is replacing get() with orElse(0).",
+      "evidence": [],
+      "recommendation": "Make the hint about the decision, not the row. For example: 'For db, longest is empty. Which of the table's calls never throws, and still gives the print line a number?'",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-edu-gwso-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/grouping-with-streams-and-optional.build.mjs",
+        "line": 99
+      },
+      "claim": "In Hours.java, the TODO 'total the hours per team, instead of failing on a repeat' sits above the 'Map<String, Integer> hoursByTeam =' declaration. The code to add is a third toMap argument four lines lower, after 'Ticket::hours'. Evidence: Contract §4 Editor starters / checklist D11: each TODO sits directly above the exact line the learner must edit, or marks the exact spot new code goes. The starter's line 20 is 'Ticket::hours));'.",
+      "evidence": [],
+      "recommendation": "Move the TODO to just above '                    Ticket::hours));' (for example '// TODO: add a third argument that totals repeats'), or split the toMap arguments so the TODO marks the spot where the merge function goes.",
+      "reviewedSha256": "932d7696d11a5673a9bb5af6e5bfd825ac5f04225c280228a4db36250e4dee57"
+    },
+    {
+      "id": "nf2-edu-gwso-07",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.md",
+        "line": 67
+      },
+      "claim": "In artifact.md, the '## Cheat sheet' section holds the three hints, which refer to 'the table on the left'. The real cheat sheet is flattened into one run-on paragraph starting 'Quick reference Close Cheat sheet ...', so the text alternative has no readable cheat sheet. This is the same shared generator defect as nf2-edu-sodb-04. Evidence: artifact.md lines 67-75. Contract §12 artifact.md.",
+      "evidence": [],
+      "recommendation": "Fix the shared md generator as in nf2-edu-sodb-04 and regenerate.",
+      "reviewedSha256": "67bc81a464c7075ff2020bda0e67c76ca4c140fdde2d57cc0b2f31792d7bc141"
+    },
+    {
+      "id": "nf2-edu-gwso-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/topic.json",
+        "line": 68
+      },
+      "claim": "topic.json freshness.unverifiedItems still says the editor's Java behaviour was checked on a local JDK 17, 'not from a JDK 25 run'. The page now says every output and exception was checked against JDK 25.0.5 on 2026-12-02. Evidence: topic.json freshness; artifact.html Sources: '...every program output and exception on this page against a real JDK 25.0.5 run on 2026-12-02'. The E7 log records the jdk=same runs.",
+      "evidence": [],
+      "recommendation": "Update unverifiedItems (and checkedAt if appropriate) to match the JDK 25.0.5 check, and point to the E7 run as evidence.",
+      "reviewedSha256": "b70fbf33b75ecc8097f373a9804bed8ad746233db56b620b886fa7745b354f17"
+    },
+    {
+      "id": "nf2-edu-gwso-09",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]"
+      },
+      "claim": "Hours.java's second checklist item ('The totals print sorted by team') is graded by requiring a TreeMap. Activity 4's reading never shows how to sort the map: new TreeMap<>(map) is taught only in Activity 2's reading, and the hint points to 'the print line from Teams.java', which is no longer on screen. Evidence: Checklist G3: every worked example the task depends on sits in the reading column. The Activity 4 reading has only the merge table and the biggest example. The checker message says 'print them through a TreeMap'.",
+      "evidence": [],
+      "recommendation": "Add half a line to Activity 4's teaching: 'toMap promises no order either; print new TreeMap<>(map) for a sorted view, as in activity 2.' Then point the hint at that line.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/critic-education.json",
+    "items": []
+  }
+}

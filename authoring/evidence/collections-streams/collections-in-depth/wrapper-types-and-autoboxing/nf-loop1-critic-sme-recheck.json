@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf-loop1), reviewed commit 6caf7908; verdict changes-needed; checklist E7",
+  "reviewedPath": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+  "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+  "artifactHashes": {
+    "artifact.html": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+    "artifact.md": "e8e825e44377b226797b091100c43df85a0103c318269feee9e5d5902f4caa27",
+    "artifact.gift": "4f6f1478e5e9ae8f44a7a2614464d0d8f520fc92f33b0197cf565d21465d2f94",
+    "artifact.pdf": "d06ca9fe0656b3bf5c96c07309707e8841242818c2dd751e257e0960f92d033f",
+    "video-artifact.md": "0b4d584c80b14c686adc6576ae783f1e8eebf287804c15273649d7c2631afdf3"
+  },
+  "findings": [
+    {
+      "id": "nf-l1-sme-wrap-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/pepjava.js",
+        "line": 1189
+      },
+      "claim": "boxedExpr recognises wrapper operands only as declared or var locals and parameters, for-each variables, casts, Integer.valueOf and a fixed list of element-read method names. A wrapper that comes from any other method call is treated as a plain number. Two effects follow. (1) The topic's core misconception still gets full credit in Activities 3 and 4 when the Integer comes from a helper method or a record accessor, and the page says 'Every pair is compared by value ... All done.' (2) Editor 2 prints true for == on two such Integers holding 1000, but its new scope line says '== on two wrapper objects outside -128 to 127 is not run here; real Java usually prints false'. Real Java prints false. I rate this high, not critical, because the common shapes from round 1 are now caught. Evidence: Page runs (l1/wrapper-results.json). L3-01: static Integer q(List<Integer> l, int i) { return l.get(i); } with boolean same = q(sent, i) == q(got, i); gives value:Done, count:Done and 'Every pair is compared by value, and two of the three match. All done.' L3-09 (record Q(Integer n), new Q(...).n() == new Q(...).n()) passes the same way. L4-02 (static Integer read(Map<String,Integer> m, String k), with read(counted, item) == read(expected, item)) passes all three Audit items. Editor 2 runs: L2-13 big() == big() with static Integer big() { return 1000; }, L2-15 record accessor and L2-17 Collections.max(p) == Collections.max(q) each print true. JDK 25.0.5 (l1/jdk/BoxProbe.java) prints false for all three, and false for the L3-01 shape at 1000. JLS 5.1.7 and the Integer.valueOf API: only -128..127 are guaranteed to be cached.",
+      "evidence": [],
+      "recommendation": "Record the declared return type of user methods and record components (and the JDK methods known to return a wrapper, such as Collections.max and min) so that boxedExpr treats an Integer/Long/... return as boxed. Where a call's return type cannot be resolved and both operands hold numbers, report == as not supported, rather than as a value comparison. Add L3-01, L3-09, L4-02 and L2-13 to the E7 set (they must fail or be limits), and keep the five correct forms passing.",
+      "reviewedSha256": "a24235ff965762fcd840c657f7a9565f00c212e55a881081be7694d45cfcc848"
+    },
+    {
+      "id": "nf-l1-sme-wrap-02",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/wrapper-types-and-autoboxing.topic.js",
+        "line": 16
+      },
+      "claim": "The new Activity 2 total check (sumOfReads) requires both operands of the + to be Integer values. It gives a near-miss on two common correct programs. The first is stock.get(\"ink\") + tape, where tape is the int the learner has just fixed in TODO 1; the starter declares int tape. The second is int ink = stock.get(\"ink\"); ... ink + tape, the round-1 starter's own form and the Activity 2 table's int a = m.get(\"A\") shape. Both print total=40, and both unbox Integer map reads for the arithmetic: the first unboxes stock.get(\"ink\") in the +, the second on assignment. The only way to pass with the starter's int tape is to read tape from the map a second time, which is a redundant lookup that code review would flag. Contract §5 rule 1 says a common beginner-correct shape never gets a near-miss verdict. Evidence: Page runs (l1/wrapper-results.json). L2-02 System.out.println(\"total=\" + (stock.get(\"ink\") + tape)); and L2-03 int ink = stock.get(\"ink\"); System.out.println(\"total=\" + (ink + tape)); both print tape=0 / total=40, with total marked To do and the feedback 'The total prints 40, but it adds a value that is already an int. Add the two map reads themselves'. JDK 25.0.5 prints total=40 for L2-02 (l1/jdk/BoxProbe.java). The reconciled fix for nf-edu-wrap-01 allowed 'the map read plus an Integer local'; L2-04 (both Integer locals) and L2-05 pass.",
+      "evidence": [],
+      "recommendation": "Pass the total item when the printed sum is total=40 and at least one + operand is an Integer read: a map get or getOrDefault call, or a local declared Integer or initialised from one. Equivalently, track a local initialised from a map read as an 'unboxed read'. Keep the 400 nudge for concatenation. Reword the checklist item to match, for example 'The last line adds counts read from the map, which unbox to int: total=40'. Ship the E7 cases L2-01..L2-06.",
+      "reviewedSha256": "d4f6b8f5a26c53777cc8dc02db1848d158e6e0efdca732a5c2ffae048dae624c"
+    },
+    {
+      "id": "nf-l1-sme-wrap-03",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/pepjava.js",
+        "line": 2061
+      },
+      "claim": "Patch 17 misclassifies two shapes. (1) ELEMENT_READS includes orElse, so == on two OptionalInt.orElse(...) results, which are primitive ints, is treated as a wrapper ==; editor 2 reports the identity limit for code that prints true. (2) Any boxed Character == Character is a limit whose message says the value is 'outside -128 to 127', even for 'a' (97), which Java caches (true). In editors 3 and 4 either shape would be a counted miss saying 'Real Java usually gives false here', which is false for these inputs. Evidence: L2-19 p.stream().mapToInt(x -> x).max().orElse(0) == ...orElse(0) and L2-20 Character a = 'a', b = 'a'; a == b both give 'Not supported here ... outside -128 to 127 the result depends on object identity'. JDK 25.0.5 prints true for both (l1/jdk/BoxProbe.java). Character.valueOf API: caches '\\u0000' to '\\u007F'.",
+      "evidence": [],
+      "recommendation": "Drop orElse from ELEMENT_READS when the receiver is an OptionalInt/OptionalLong/OptionalDouble (or when the value came from a primitive stream), and treat Character values 0..127 like the cached Integer range.",
+      "reviewedSha256": "a24235ff965762fcd840c657f7a9565f00c212e55a881081be7694d45cfcc848"
+    },
+    {
+      "id": "nf-l1-sme-wrap-04",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 201
+      },
+      "claim": "On the boxedEqFails path, an == outside -128..127 stops the interpreter at that line. The status then reads 'Compiled and ran' and the Output shows 'java OrderCheck' with no lines after it. Real Java prints every line, the == line included (as false), so the transcript shows output the real tool would not. Evidence: W3-10 (Integer big1 = 1000, big2 = 1000; System.out.println(big1 == big2); then an equals loop) and W3-14: status 'Compiled and ran', Output 'javac OrderCheck.java / java OrderCheck' and nothing more, with the counted-miss feedback. JDK prints false, then 0: true / 1: true / 2: false / matches=2.",
+      "evidence": [],
+      "recommendation": "On this path, end the transcript with a note line such as 'Stopped at line N: this practice editor does not run == on two wrapper objects outside -128 to 127', and set the status to 'Stopped at line N', not 'Compiled and ran'.",
+      "reviewedSha256": "2372ca98c21bfd7507312311b8f74abf56c3e0bd1fe68d477cee2f0b092ffc60"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/wrapper-types-and-autoboxing/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf-sme-wrap-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "r.run.boxedEq replaces the name list. W3-01 (Integer parameters), W3-02 (Integer for-each), W3-03 (Iterator.next), W3-08 (!=), W4-05 (helper parameters), W4-06 (getOrDefault inline) and W4-10 (Integer cast) now fail the value item with the BOXED teaching text. var locals, Integer locals and Integer.valueOf both sides also fail. Five correct forms pass. A wrapper from a method return (an Integer helper, a record accessor) still passes: that residual shape was not in the reconciled fix, so it is reported as nf-l1-sme-wrap-01."
+      },
+      {
+        "findingId": "nf-sme-wrap-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "W2-10, W2-11 and W3-14 (L2-07, L2-08, W3-14) no longer print true. Editor 2 reports the patch 17 limit; editors 3 and 4 make it a counted miss. Editor 2's scope line has the == note, and Double 1.0 == 1.0 is also a limit (JDK prints false). The note's claim that this == 'is not run here' is still false for method-return shapes (nf-l1-sme-wrap-01)."
+      },
+      {
+        "findingId": "nf-sme-wrap-03",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "W3-13 and L2-18 (java.util.Objects.equals) now give 'Not supported here ... a fully qualified name starting with java', not cannot find symbol; the imported IntStream (W3-12) runs and passes."
+      },
+      {
+        "findingId": "nf-sme-wrap-04",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "CC2 holds on the current bytes: L2-22 (String.format) and L2-24 (missing ';') after a passing run show zero and total as To do, with no 'All done.'."
+      },
+      {
+        "findingId": "nf-sme-wrap-05",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "artifact.pdf was re-rendered in 757361ea from artifact.md (contract: 'Rendered from artifact.md'); its extracted text matches all 34 substantive artifact.md lines, and no stale timing remains."
+      },
+      {
+        "findingId": "nf-sme-wrap-06",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "sources.json lists the Java SE 25 Map and Objects API pages, all seven receipts are dated 2026-12-02, and the Sources list names both; freshness stays unverified with an honest note, as CC10 requires."
+      },
+      {
+        "findingId": "nf-sme-wrap-07",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "The cheat sheet reads 'For numbers, use the wrapper type: a type argument must be a reference type, never int', and Activity 2 defines reference type."
+      },
+      {
+        "findingId": "nf-sme-wrap-08",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/wrapper-types-and-autoboxing/artifact.html",
+        "reviewedSha256": "783d9d6a5c5c9875cd1eba2aba626719abc4737af014ab25493d75968378eb86",
+        "note": "W4-07 now gives 'counted.get returned null for tape, and unboxing it threw', which matches the JDK message ('because the return value of java.util.Map.get(Object) is null'); Integer-local cases (L4-03, L4-04) keep 'got is null', which is correct there."
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf), reviewed commit 43110cf9; verdict changes-needed; checklist D5, F5",
+  "reviewedPath": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+  "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+  "artifactHashes": {
+    "artifact.html": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+    "artifact.md": "82ea2920e671866a43e8116bdc5fff3cf92965420e2d415d448e85125732faa7"
+  },
+  "findings": [
+    {
+      "id": "nf3-sme-crv-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/engine.js",
+        "line": 221
+      },
+      "claim": "The practice editor never shows an exception's message, so the starter's Output reads only 'Exception in thread \"main\" java.lang.IllegalStateException'. Activity 4's teaching ('the message names the key and both values') and its hint ('The exception in Output: the key and the two values it names. Which one of those two values should that customer keep?') send the learner to information the Output does not contain, and the live Output contradicts the page's own no-JS reading version and data-static-alt, which quote the real JDK line. The sources note also says every program output on the page matches a real JDK 25.0.5 run. Evidence: engine.js:221 appends the message only when r.threw.jmsg is set: '(r.threw.jmsg&&r.threw.exact?': '+r.threw.jmsg:'')'. pepjava.js:2395 builds result.threw as { cls, message: error.jmsg, line, exact, pkg }, with no jmsg field, so the condition is always false (the same at pepjava.js:2431). pepjava.js:1508 does build the correct text 'Duplicate key ${key} (attempted merging values ${old} and ${value})', and IllegalStateException is in EXACT. Drive on artifact.html at 1280 px, starter Run: #out-4 = 'javac Longest.java / java Longest / Exception in thread \"main\" java.lang.IllegalStateException / Thrown at line 17 of Longest.java. Java also prints a stack trace here.' Real JDK 25.0.5 (Temurin 25.0.5+8), the exact starter: 'Exception in thread \"main\" java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)', with 'at Longest.main(Longest.java:17)'. The no-JS block (#activity-4 .pep-expected) says 'the starter stops with IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)'. Probe files: notes/new-flow-sweep/collections-streams/review/probes/sme-b1-crv/{drive.cjs,variants.json,starter/Longest.java}.",
+      "evidence": [],
+      "recommendation": "In engine.js line 221 read the field pepjava actually returns (r.threw.message, or have pepjava also set jmsg on result.threw), rebuild, and confirm the starter Output prints 'java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)'. This is a shared-engine defect carried from lambdas-and-streams, so the same one-field fix should go to every page-build that embeds this engine; re-run E7 after it.",
+      "reviewedSha256": "b46074468def2b656581a88ed334ed8a77b252abd9a2062bd38e66d86c00587d"
+    },
+    {
+      "id": "nf3-sme-crv-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/src/collections-and-streams-review-scenarios.topic.js",
+        "line": 41
+      },
+      "claim": "The 'The map prints with the customers in name order' goal ticks for Collectors.toMap(Ticket::customer, Ticket::minutes, Integer::max, LinkedHashMap::new) with no sorting at all. A LinkedHashMap keeps insertion order, and in these rows the customers first appear as Ana, Ben, Cy, which happens to be name order. The page therefore confirms the insertion-order-means-sorted confusion that the collections module (choosing-the-right-collection: LinkedHashMap versus TreeMap) and this page's Activity 2 ('which order a map promises') exist to remove. The merge goal itself is graded correctly. Evidence: Page drive, variant 'LinkedHashMap::new without sorting': Output '{Ana=30, Ben=25, Cy=45}', both goals Done, feedback 'Each customer keeps the longer ticket, and the sorted map prints the customers in name order. All done.' JDK 25.0.5 gives the same output for that code ('max 4-arg LinkedHashMap -> {Ana=30, Ben=25, Cy=45}'), so this is a data coincidence, not an interpreter error. The check is output-only: g.sorted = keysOf(last line) === 'Ana,Ben,Cy'. Contrast: new LinkedHashMap<>(longest) copied from the HashMap prints {Ana=30, Cy=45, Ben=25} and correctly fails. Rated medium rather than critical because E7 lets non-core wrong variants stay known limits; it is raised because the false message ('the sorted map') names the exact distinction the page reviews.",
+      "evidence": [],
+      "recommendation": "Make the check order-sensitive beyond this data. The cheapest option: in check(), when R.src contains 'LinkedHashMap' and no '.sorted(' call, leave g.sorted at 0 with a nudge such as 'A LinkedHashMap keeps insertion order; here that only happens to match name order. Which map keeps its keys sorted?'. Alternatively, reorder the editor's rows so that first appearance is not alphabetical, but Activity 3 reuses 'the same five rows', so any reorder must re-verify Activity 3's distractor A (keys in row order) and all four merge-policy nudges on a JDK run.",
+      "reviewedSha256": "f47750d3fdad9d240bfa3730935ff92122192df69ae7f2467161e6082a5088c6"
+    },
+    {
+      "id": "nf3-sme-crv-03",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/pepjava.js",
+        "line": 1508
+      },
+      "claim": "The practice interpreter differs from Java when a toMap merge function returns null. Java removes the key (toMap merges through Map.merge, which removes the mapping on a null result); the page keeps the key with a null value, and the feedback states a map Java would never produce. Evidence: Page drive, merge '(a, b) -> null' then new TreeMap<>(longest): Output '{Ana=null, Ben=null, Cy=45}', feedback 'longest: it gives {Ana=null, Cy=45, Ben=null}'. JDK 25.0.5: toMap(Ticket::customer, Ticket::minutes, (a, b) -> null) gives '{Cy=45}'. Collectors.toMap's mergeFunction is documented 'as supplied to Map.merge(Object, Object, BiFunction)', and Map.merge removes the mapping when the remapping function returns null (Java SE 25 API, Collectors and Map pages).",
+      "evidence": [],
+      "recommendation": "In pepjava's toMap accumulation, delete the key when the merge function returns null, as Map.merge does, or report that merge result as Not supported. It is an unlikely learner input, so this can ride along with the next engine sync.",
+      "reviewedSha256": "76b3479a0c23d4a99200f94b391c01c6a1b7c2f92c5ab18aaf70ad696b927e57"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/course-review/collections-and-streams-review-scenarios/critic-sme.json",
+    "items": [
+      {
+        "findingId": "sme-3",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Moot and met: main's Activity 3 toMap choice became the Activity 4 editor, and its only hint ('Which one of those two values should that customer keep? Write a merge function that returns it for any two values.') enumerates no outcome categories; the guess has no hints."
+      },
+      {
+        "findingId": "sme-4",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Activity 3 now says the middle argument 'is a map factory that supplies the empty map the groups go into, usually written as a constructor reference such as TreeMap::new', matching the Java SE 25 mapFactory parameter ('a supplier providing a new empty Map'); artifact.md and module.json say the same, and the cheat sheet names the parameter mapFactory."
+      },
+      {
+        "findingId": "sme-5",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "Option B's explanation, its data-static-alt and artifact.md now say 'Each check may scan the whole line, so its cost grows with the number of waiting tickets', consistent with ArrayDeque's documented linear-time contains."
+      },
+      {
+        "findingId": "sme-6",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "o3 reads 'write the merge function that produces the intended per-key result' identically in topic.json, the HTML objectives list and artifact.md; no word implies a summing policy."
+      },
+      {
+        "findingId": "sme-7",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "22f0a141c8361769d8fa8c3f69a7ee7bd1d8be5fa1a1e0ce686f991aae7d88d9",
+        "note": "'counting' is gone from sources.json (Collectors entry lists groupingBy with a map factory, mapping, toList and toMap) and from all learner text; its remaining occurrences in artifact.html are inside the embedded pepjava interpreter only."
+      }
+    ]
+  }
+}

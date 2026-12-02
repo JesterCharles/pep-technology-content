@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 3 recheck of file-permissions",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+  "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+  "artifactHashes": {
+    "artifact.html": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+    "artifact.gift": "87f7a48a13def04c3b7a33b38f06f20b9ea1a75567c15914b9158f054b23547a",
+    "video-artifact.md": "ff0588797e1f3ba6b775d2d3059b34e3982efc858c8f082799931cf477113813"
+  },
+  "findings": [
+    {
+      "id": "C2E-FP-05",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "#activity-5 [data-pep-feedback] p[data-pep-open-left]; #done-panel; kit openLeft()/complete()"
+      },
+      "claim": "Loop 3 attempt rule, return flow: a statement is untrue, and ★ G12 fails. Input: in activity 2 type xyzzy twice, press Continue, solve activities 3, 4 and 5 (the author's E7 solve path), so activity 5 says 'Activity 2 is still open. Go back to it to finish the topic.'; click the activity 2 path row and solve it. (1) The topic is now complete (topic bar 'Topic complete · 5 of 5 done', every pill filled), but returning to activity 5 shows that same paragraph, still saying 'Activity 2 is still open. Go back to it to finish the topic.', directly above the Topic complete panel. openLeft() appends it once and nothing removes it. With two skipped activities the stale line names both, even after one or both are finished. (2) When the topic completes on activity 2, nothing tells the learner: the Topic complete panel stays hidden (render shows it only when S.step===N), focus stays in #cmd-2, #complete-msg ('All 5 activities finished.') is filled in activity 5's recap, out of view and not live, and Continue is still offered, so the learner walks through finished activities 3 and 4 to find 'Next: take the topic quiz'.",
+      "evidence": [
+        {
+          "input": "xyzzy, xyzzy, Continue; solve 3-5; #step-link-2; solve 2; #step-link-5",
+          "observed": "#fb-5 innerText: '<activity 5 success line> All done. Activity 2 is still open. Go back to it to finish the topic.' with #done-panel visible below it",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12b.mjs"
+        },
+        {
+          "input": "same flow, state read right after activity 2 passes",
+          "observed": "prog 'Topic complete · 5 of 5 done', done-panel hidden, Continue enabled, focus #cmd-2, complete-msg not visible",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12.mjs"
+        },
+        {
+          "screenshot": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/pipes-and-grep-a5-after-return-570.png",
+          "note": "pipes-and-grep at 570 px; the other three pages give the same DOM state (g12b.mjs output)"
+        }
+      ],
+      "recommendation": "Fix once in the shared kit (kit/attempt-rule.cjs) and rebuild every page: in complete(), when pageDone turns true, remove every [data-pep-open-left] paragraph; and when it turns true while S.step!==N, append to that activity's feedback '<p>Topic complete: every activity is done. <a href=\"#activity-N\">Go to the last activity</a> for what comes next.</p>' (or call go(N) so the panel shows and done-h takes focus). Add both checks to ar-probe (C): after passing activity 2 last, activity 5 has no data-pep-open-left and the current activity tells the learner the topic is complete.",
+      "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7"
+    },
+    {
+      "id": "C2E-FP-06",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "#activity-3, #activity-4 (kit attempt rule; TOPIC.run returns no progress)"
+      },
+      "claim": "Loop 3 attempt rule: the 'go on with Continue' note appears on correct routes, which the rule says must never happen. A run counts as failed when it ticks no new checklist item, and this page never marks a correct intermediate step as progress (its copy of the kit also lacks the kit's later '||r.progress' hook). Activity 4: the required chmod ticks nothing, because 'Add x for you only, then run it as ./backup.sh' ticks only on ./backup.sh, so the author's own solve path already spends one failed check. One look before it is enough: ls -l backup.sh (or cat backup.sh), bash backup.sh, chmod 744 backup.sh -> the note 'You can go on with Continue now ... It stays open, with no credit, until it passes.' appears after a correct chmod, one command before the pass. bash backup.sh, chmod u+x backup.sh, then a check with ls -l backup.sh also shows it ('Command run. You can go on ...'). Activity 3, following its own hint ('Check the result with ls -l and the file name'): ls -l, chmod 660 schedule.csv, ls -l schedule.csv -> note. A learner doing the right thing is told, in effect, that they can give up on the task, and may leave it open without credit.",
+      "evidence": [
+        {
+          "input": "a4: ls -l backup.sh; bash backup.sh; chmod 744 backup.sh; ./backup.sh",
+          "observed": "note after chmod 744 (next enabled, done=[viabash]); ./backup.sh then completes",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/fp2.json"
+        },
+        {
+          "input": "a4: bash backup.sh; chmod u+x backup.sh; ls -l backup.sh",
+          "observed": "fb 'Command run. You can go on with Continue now ...'",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/fp1.json"
+        },
+        {
+          "input": "a3: ls -l; chmod 660 schedule.csv; ls -l schedule.csv; chmod 444 handover.md",
+          "observed": "note after ls -l schedule.csv; the next command completes",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/fp1.json"
+        }
+      ],
+      "recommendation": "Rebuild with the current kit patch (which honours r.progress), and have TOPIC.run return {progress:true} for a successful ls/ls -l/cat on this folder and for a chmod that moves a task file toward its target mode (in activity 4, a mode whose owner set is rwx). Add the three inputs above to e7 as must-not-show-note cases (ar-probe A checks only the solve path).",
+      "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7"
+    },
+    {
+      "id": "C2E-FP-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "[data-pep-feedback] p[data-pep-unlocked]"
+      },
+      "claim": "B4: the loop 3 unlock note shows the grader word 'credit' to learners: 'It stays open, with no credit, until it passes.' The note sits in the aria-live feedback, and practice-feedback-policy.md lists 'credit' among the words learner-visible text never uses (it names aria-live announcements as covered). The note is shared kit text on every page, and the user's rule wording says 'no credit', so this needs one decision, not four fixes.",
+      "evidence": [
+        {
+          "input": "any task activity 2-4: two failed runs (e.g. xyzzy twice)",
+          "observed": "note text as quoted",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/narrow.mjs"
+        }
+      ],
+      "recommendation": "Kit NOTE: 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Or close by decision if the user's wording is meant to stand.",
+      "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/file-permissions/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-FP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "r1 high. Still in the r4 bytes: 'the link count (a number you can ignore here)', 'A group is a named set ...', and 'an API key, a secret code the app sends to use another company's service'; the on-call team is glossed in the activity 5 lead."
+      },
+      {
+        "findingId": "C2E-FP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "r1 high. The In interviews row reads 'Why does <code>./script.sh</code> say <code>Permission denied</code>?'."
+      },
+      {
+        "findingId": "C2E-FP-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "r1 low. No simnote repeats the Tab sentence (0 matches); simnotes read 'Each activity starts from the same folder.'"
+      },
+      {
+        "findingId": "C2E-FP-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "r1 low. The context still says a script 'may refuse to run' without naming the outcome; the guess explains every option after Check."
+      }
+    ]
+  }
+}

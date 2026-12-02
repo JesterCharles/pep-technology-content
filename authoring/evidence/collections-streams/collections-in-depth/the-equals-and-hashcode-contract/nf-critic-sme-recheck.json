@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D8, E1, E7, F6",
+  "reviewedPath": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+  "reviewedSha256": "bb7c5256b88bbe97eda2ca686d194a4879c59a73453f03c17fac0d0d36238611",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html": "bb7c5256b88bbe97eda2ca686d194a4879c59a73453f03c17fac0d0d36238611",
+    "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.md": "b35ae252513371603dcc7bfe9e98546625d1abebf6b021cc825d91ba0d21e77b",
+    "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.gift": "9664a90b8c06f8447fb80f7385089ba1743797d7c9f5ddf6212b84110a300e06",
+    "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/video-artifact.md": "d27045987fe7c02f998993dfc0aa87f3de5fde2e9322802fbb7724f48a433861"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-eq-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/the-equals-and-hashcode-contract.build.mjs",
+        "line": 19
+      },
+      "claim": "Activity 3 has two correct answers. The task asks which change keeps contains(seat) working, where seat is the same object that was stored. \"Delete Seat's hashCode method\" also keeps it working: without hashCode the seat uses its identity hash, which stays the same for the same object, and equals is reflexive. The page marks that option wrong. Its explanation and nudge talk about \"an equal copy\", which the question does not involve. Evidence: JDK 25.0.5 (jdk/Seat3.java): for a Seat with equals and no hashCode, set.add(s); set.contains(s) is true in 10000 of 10000 runs. With hashCode present, changing note keeps it true and changing row makes it false. Object.hashCode contract: \"Whenever it is invoked on the same object more than once ... must consistently return the same integer\". topic.js line 151: \"lookups with an equal copy fail\". Nudge: \"Without hashCode, what hash code does an equal copy get?\"",
+      "evidence": [],
+      "recommendation": "Either ask about an equal copy (contains(new Seat(\"A\", 1))) and adjust the row and note options to match, or replace the \"drop\" option with one that breaks lookup of the same object (for example, a hashCode that includes note, after note changes).",
+      "reviewedSha256": "cce14ab37dfc272a2c29fff95b569a3c84cf48650aef41ff111f5373057e7f76"
+    },
+    {
+      "id": "nf-sme-eq-02",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/engine.js",
+        "line": 122
+      },
+      "claim": "The topic's core bug never gets a failing verdict, and the page tells the learner it is not a mistake. Deleting hashCode (equals only), returning super.hashCode(), or writing equals(Course o) as an overload is valid Java and is exactly the bug this page teaches. The ported checker reports it as Not supported, the new engine appends \"This is a limit of the practice compiler, not a mistake.\", and the run uses no attempt. Evidence: Page runs (drv/eq-results.json). E-06, equals only: \"Not supported here, line 15: ... write the method hashCode. This is a limit of the practice compiler, not a mistake.\" E-07, return super.hashCode();: \"... this Java form is not supported ... not a mistake.\" E-08, public boolean equals(Course o): \"... expected 'Object'. ... not a mistake.\" On JDK 25.0.5 all three compile, and HashSet.contains(equal copy) is false for each (jdk/e/CourseProbe.java). Main gave the same Not supported verdict but without the \"not a mistake\" sentence (0 occurrences in main's page). Checklist E7: \"the topic's core misconception fails\".",
+      "evidence": [],
+      "recommendation": "In this editor, recognise these three shapes and fail them with a teaching message. For a missing or identity hashCode: \"equal courses get different inherited hash codes, so a HashSet misses an equal copy\". For the overload: \"equals(Course) does not override equals(Object), so HashSet still calls Object.equals\". At minimum, remove the \"not a mistake\" sentence for ported runners.",
+      "reviewedSha256": "b479319ba8696f757c72ff548c183ca86fa5dcdd3ac6ca332c895fe2c4ab980e"
+    },
+    {
+      "id": "nf-sme-eq-03",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/the-equals-and-hashcode-contract.topic.js",
+        "line": 129
+      },
+      "claim": "The targeted explanation for == on String fields can never appear. Its condition, fails[0].indexOf('must be equal')===0, is never true because fails[0] starts with \"two courses ...\". The == misconception therefore gets the generic \"Read the Output tab\" line. Main behaves the same (the checker is verbatim). Evidence: E-11 (code == c.code && term == c.term) gives \"Not yet: two courses with the same code and term must be equal.\" followed by \"Read the Output tab: each line shows a check and what it expected.\"",
+      "evidence": [],
+      "recommendation": "Change the test to fails[0].indexOf('must be equal')>=0. Only the wording changes, so the verdicts stay the same; record it as a deliberate deviation from the verbatim port.",
+      "reviewedSha256": "ca26d666df4f150433633d3af773856a3346892e825dce1c9e550bdea414f00e"
+    },
+    {
+      "id": "nf-sme-eq-04",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+        "selector": "[data-pep-fit-work]"
+      },
+      "claim": "\"Any object used in a HashSet or as a HashMap key needs both methods\" is too general. Objects meant to compare by identity work correctly with neither method overridden. The actual rule: when equality means equal values, override both, built from the same fields. Evidence: Object.equals and Object.hashCode API: the default implementations are identity-based and consistent with each other, and HashSet only needs the two to agree.",
+      "evidence": [],
+      "recommendation": "Write \"Any value object used in a HashSet or as a HashMap key needs both methods, built from the same fields\".",
+      "reviewedSha256": "bb7c5256b88bbe97eda2ca686d194a4879c59a73453f03c17fac0d0d36238611"
+    },
+    {
+      "id": "nf-sme-eq-05",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/the-equals-and-hashcode-contract/sources.json",
+        "line": 1
+      },
+      "claim": "The row explanation in Activity 3 cites \"The Map and Set documentation\", but the Set API page is not in sources.json (only HashSet and Map are). Also, the page date \"Checked ... on 2026-12-02\" is not recorded in sources.json (retrievedAt 2026-11-06) or in topic.json freshness (unverified, checkedAt null). Evidence: Set API (Java SE 25, fetched 2026-12-02): \"The behavior of a set is not specified if the value of an object is changed in a manner that affects equals comparisons while the object is an element in the set.\" The claim is true; only its source record is missing.",
+      "evidence": [],
+      "recommendation": "Add java/util/Set.html to sources.json and to the Sources list, and refresh retrievedAt.",
+      "reviewedSha256": "7bedcf4421dc406e3ccd1088bcc63e9dcdac36e9737adfd38eb417c8630e9441"
+    },
+    {
+      "id": "nf-sme-eq-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/the-equals-and-hashcode-contract.topic.js",
+        "line": 113
+      },
+      "claim": "The ported checker's failure messages put identifiers in plain text, not code font: \"equals(null) must return false\", \"hashCode must handle a null term ...\", \"a null code must be compared ...\". Evidence: Page feedback for E-09 and E-13 (drv/eq-results.json). Contract §11, checklist F6.",
+      "evidence": [],
+      "recommendation": "Add backticks in the failure strings. Only the wording changes.",
+      "reviewedSha256": "ca26d666df4f150433633d3af773856a3346892e825dce1c9e550bdea414f00e"
+    },
+    {
+      "id": "nf-sme-eq-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+        "selector": "#cf-3"
+      },
+      "claim": "The Activity 3 choice (a field that neither method uses changes, so the lookup still works) closely mirrors the frozen GIFT item \"o3 - a harmless change\" (lastViewed changes, and map.get still finds the value), and its correct option gives that item's answer. Evidence: artifact.gift items \"o3 - a harmless change\" and \"o3 - a key that was not found\", compared with rows 2 and 3 of the Activity 3 table and with choice 3.",
+      "evidence": [],
+      "recommendation": "Education critic to judge. If the overlap stays, change the scenario so the quiz still tests recall, for example by asking which field may change rather than whether the lookup still works.",
+      "reviewedSha256": "bb7c5256b88bbe97eda2ca686d194a4879c59a73453f03c17fac0d0d36238611"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/the-equals-and-hashcode-contract/critic-sme.json",
+    "items": []
+  }
+}

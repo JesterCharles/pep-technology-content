@@ -15,7 +15,7 @@ gaps:
   - Maps are not mentioned, so LinkedHashMap and TreeMap (objective o3) are left to the page
 cautions:
   - First-party source, the official Java channel, question 41 of the "Cracking the Java Coding Interview" series (published 2023-03-31)
-  - At 0:09 it ties "ordered" to access by index and calls a List the model of an ordered collection; LinkedHashSet and LinkedHashMap, which the page uses, also keep insertion order without an index
+  - At 0:09 it ties "ordered" to access by index and calls a List the model of an ordered collection; LinkedHashSet and LinkedHashMap, which the page teaches, also keep insertion order without an index
   - Fit was judged from the description and the auto-generated English caption track read on 2026-12-01; the video was not watched end to end
 alternates:
   - title: What is an ArrayList? - Cracking the Java Coding Interview (Java)

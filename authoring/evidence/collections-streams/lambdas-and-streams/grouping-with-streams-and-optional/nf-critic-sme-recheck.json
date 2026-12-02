@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist E5, E7, F6",
+  "reviewedPath": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+  "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe",
+  "artifactHashes": {
+    "artifact.html": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe",
+    "artifact.md": "67bc81a464c7075ff2020bda0e67c76ca4c140fdde2d57cc0b2f31792d7bc141",
+    "artifact.gift": "1de8639c6cfaf7b9415a146613e7251472c6b1cc41578739ae28529771aac8bb",
+    "video-artifact.md": "e963c301851a7a8e0d42d32e4a9add0d505f7a37c10f28b4e548cae40e2f7bad"
+  },
+  "findings": [
+    {
+      "id": "nf2-sme-grp-01",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#ed-4"
+      },
+      "claim": "Valid Java is reported as a compile error. Giving toMap the merge function Math::addExact (a correct way to total the hours) makes the practice compiler say 'Line 21: int cannot be dereferenced. Fix that line' and treat it as a real compile failure; javac compiles it and it prints the goal. The lambda form (a, b) -> Math.addExact(a, b) is reported as Not supported, so the two spellings disagree. Evidence: Variant G4-01 (jdk/grouping-with-streams-and-optional/4-01/Hours.java): java 25.0.5 prints {api=13, db=3, web=7}. Page: status '1 error: it did not compile, so nothing ran'; Problems 'Error, line 21: int cannot be dereferenced'. G4-09 lambda: 'Not supported here, line 21: Math.addExact is not supported'. Contract §5: valid Java outside the subset is reported as Not supported.",
+      "evidence": [],
+      "recommendation": "In pepjava, report a method reference to an unsupported static method (here Math::addExact) as a limit ('Math.addExact is not supported in this practice editor'), as the lambda form already is, instead of the false 'int cannot be dereferenced' error; or support Math::addExact like Integer::sum. Rerun the Hours E7 set.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-sme-grp-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/grouping-with-streams-and-optional.topic.js",
+        "line": 29
+      },
+      "claim": "The idsByTeam feedback gives a false reason when the group is a set of ids: 'Each team holds whole tickets. Turn each ticket into its id before it is collected.' The learner already turned each ticket into its id; the actual problem is the collection kind (a Set, which loses order). The 'whole' test only checks that the group has three elements. Evidence: Variant G2-05: Collectors.mapping(Ticket::id, Collectors.toSet()); page out {api=[T2], db=[T4], web=[T5, T1, T3]} (= JDK 25.0.5) and fb 'idsByTeam.get(\"web\"): it gives [T5, T1, T3]. Each team holds whole tickets. Turn each ticket into its id before it is collected.'",
+      "evidence": [],
+      "recommendation": "Make 'whole' check what the elements are (for example evaluate idsByTeam.get(\"web\").get(0) instanceof Ticket, or that it does not contain \"T1\"); when the group holds the ids but is not that list, say 'Each team should map to a list of its ids, in stream order; collect them with toList().'",
+      "reviewedSha256": "ba73bbf4553b5a5795c3f27da9fd5ce69b2c6702ccd6972a32cd038216be0ea3"
+    },
+    {
+      "id": "nf2-sme-grp-03",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/catalog/collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/topic.json",
+        "line": 66
+      },
+      "claim": "Recorded provenance contradicts the page. The page says every program output and exception was checked on a real JDK 25.0.5 on 2026-12-02; topic.json freshness says behavior was checked on a local JDK 17 'not from a JDK 25 run' and that JLS, dev.java and PostgreSQL 18 sources were checked, none of which this page links. sources.json reviewedSha256 (7db704b0...) is main's old page, not the current bytes (20fdc209...). Evidence: topic.json freshness (checkedAt 2026-11-04, unverifiedItems); sources.json checkedAt 2026-11-04T17:35Z; sha256 of current artifact.html 20fdc209.... My 2026-12-02 fetch: Collectors, Optional and Stream pages hash exactly as recorded (still within 30 days of 2026-11-04); every page output matches my JDK 25.0.5 runs (jdk/starters/out.txt).",
+      "evidence": [],
+      "recommendation": "Rerun check-links after the last content change (current reviewedSha256) and rewrite topic.json freshness.unverifiedItems to the real record: the three Java SE 25 API pages and the JDK 25.0.5 E7 run, with no PostgreSQL, JLS or dev.java line.",
+      "reviewedSha256": "b70fbf33b75ecc8097f373a9804bed8ad746233db56b620b886fa7745b354f17"
+    },
+    {
+      "id": "nf2-sme-grp-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.md",
+        "line": 67
+      },
+      "claim": "Same Markdown export defect as the streams topic: '## Cheat sheet' holds the three hints (with 'on the left' pointers) and then the Quick reference table flattened into one paragraph ('Quick reference Close Cheat sheet ... Command or syntaxWhat it doesExample `groupingBy(f)`A map from each key...'). Evidence: artifact.md lines 67-75.",
+      "evidence": [],
+      "recommendation": "Fix the page-build Markdown export (see nf2-sme-sdb-03) and rebuild.",
+      "reviewedSha256": "67bc81a464c7075ff2020bda0e67c76ca4c140fdde2d57cc0b2f31792d7bc141"
+    },
+    {
+      "id": "nf2-sme-grp-05",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/grouping-with-streams-and-optional.body.html",
+        "line": 127
+      },
+      "claim": "'A merge function gets the stored and the new value and returns the one to keep' implies it picks one of the two. The merge function returns the value to store for the key, which may be a combination; the activity's own fix (a total) returns neither input. Evidence: Collectors.toMap(keyMapper, valueMapper, mergeFunction): 'a merge function, used to resolve collisions between values associated with the same key, as supplied to Map.merge(Object, Object, BiFunction)' (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html, fetched 2026-12-02, sha256 b2be6605...).",
+      "evidence": [],
+      "recommendation": "Say 'and returns the value to store for that key'. This does not give away the sum.",
+      "reviewedSha256": "0fd3c4671aad2932f4648ca04ac642f99d48ecfe0a5a7e2d37b9f6954880a1ed"
+    },
+    {
+      "id": "nf2-sme-grp-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/grouping-with-streams-and-optional.body.html",
+        "line": 99
+      },
+      "claim": "The Optional table row for opt.map(f) says only 'An Optional of f(value)'; it omits that an empty Optional stays empty (and that a null result gives an empty Optional), which is the case Activity 3 is about. Evidence: Optional.map: 'If a value is present, returns an Optional describing (as if by ofNullable(T)) the result of applying the given mapping function to the value, otherwise returns an empty Optional.' (Optional.html, fetched 2026-12-02, sha256 b42f3158...).",
+      "evidence": [],
+      "recommendation": "Write 'An Optional of f(value); empty stays empty'.",
+      "reviewedSha256": "0fd3c4671aad2932f4648ca04ac642f99d48ecfe0a5a7e2d37b9f6954880a1ed"
+    },
+    {
+      "id": "nf2-sme-grp-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/artifact.html",
+        "selector": "#out-4"
+      },
+      "claim": "For the Hours starter the Output says 'Thrown at line 20 of Hours.java', but java reports the exception at Hours.java:17 (the collect call). Line 20 is a sensible place to edit, but the transcript presents it as where Java threw. Evidence: java 25.0.5 on jdk/starters/grouping-4/Hours.java: 'at Hours.main(Hours.java:17)'. Page Output: 'Exception in thread \"main\" java.lang.IllegalStateException / Thrown at line 20 of Hours.java.'",
+      "evidence": [],
+      "recommendation": "Report the line of the statement's start (17), as java does, and let the feedback point to the toMap arguments for the fix; or word the transcript line as 'Fix near line 20' rather than 'Thrown at'.",
+      "reviewedSha256": "20fdc209231b3419e3ee7ed17471d698d4cd45ed846cb4ce5299e3a420b7bdbe"
+    },
+    {
+      "id": "nf2-sme-grp-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/grouping-with-streams-and-optional.topic.js",
+        "line": 38
+      },
+      "claim": "Two small source/code-font gaps: the Waits success feedback has the literal output 0 outside <code> ('the empty one prints 0 instead of crashing'), and the teaching claim 'new TreeMap<>(map) is a copy sorted by key' (body.html line 67, Quick ref) has no entry in sources.json. Evidence: topic.js line 38; sources.json lists Collectors, Optional and Stream only. TreeMap(Map): 'Constructs a new tree map containing the same mappings as the given map, ordered according to the natural ordering of its keys.' (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html, fetched 2026-12-02, sha256 ad1fa731...).",
+      "evidence": [],
+      "recommendation": "Wrap 0 in <code>; add the TreeMap API page to sources.json (constructor TreeMap(Map)) and to the page's source list.",
+      "reviewedSha256": "ba73bbf4553b5a5795c3f27da9fd5ce69b2c6702ccd6972a32cd038216be0ea3"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/grouping-with-streams-and-optional/critic-sme.json",
+    "items": []
+  }
+}
