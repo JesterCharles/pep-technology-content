@@ -1,0 +1,220 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>depends_on with health checks</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain that <code>depends_on</code> on its own only orders container start and does not wait until the dependency is ready</li>
+        <li>Add a <code>healthcheck</code> to the database service and <code>depends_on</code> with <code>condition: service_healthy</code> to the service that needs it</li>
+        <li>Read the health state in <code>docker compose ps</code> output to tell a starting, healthy and unhealthy service apart</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why the API sometimes fails at start-up</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Compare two start-up timelines</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write the health check and the wait</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Read health in docker compose ps</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a teammate's health check</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why the API sometimes fails at start-up</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Your API connects to PostgreSQL the moment it starts, so in Compose the start-up order matters. <code>depends_on</code> tells Compose which services another one needs, and a health check tells it how to test that a service actually works. Get the pair wrong and CI fails now and then with <code>Connection refused</code>, the flaky kind of failure that eats an afternoon. You will watch two start-ups side by side, write the health check and the wait, then fix a teammate's file.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Start-up timeline after docker compose up (simulated)</figcaption>
+  <div class="log" id="m-log" role="status" aria-label="Start-up timeline">Not started yet.</div>
+  <p class="mnote" id="m-cfg">Configuration: not chosen.</p>
+</figure>
+      </div>
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: api connects to PostgreSQL as it starts, and its only start rule is depends_on: [db]. What happens on a fresh docker compose up -d? Answer: api sometimes exits with Connection refused, because depends_on alone waits only until the db container is running, and PostgreSQL may still be initialising. Not always connecting; Compose does not require a health check; without one it cannot know when db is ready.">
+          <legend class="pep-task-lead" id="guess-q"><code>api</code> connects to PostgreSQL as it starts, and its only start rule is <code>depends_on: [db]</code>. What happens on a fresh <code>docker compose up -d</code>?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot"><code>api</code> always connects: <code>db</code> starts first</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot"><code>api</code> sometimes exits with <code>Connection refused</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Compose refuses the file without a health check</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot"><code>api</code> waits until PostgreSQL answers</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Compare two start-up timelines</h2>
+      <div data-pep-teaching>
+        <p><code>depends_on: [db]</code> makes Compose create and start <code>db</code> before <code>api</code>. It waits only until the <code>db</code> container is <strong>running</strong>.</p>
+        <p>PostgreSQL then needs a few seconds to initialise before it accepts connections. An API that connects at start-up can hit a refused connection and exit. A <code>healthcheck</code> on <code>db</code> plus <code>condition: service_healthy</code> makes Compose wait instead.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A CI run sometimes fails because the API cannot connect at start. Compare two start-ups.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="short"><span>Start with plain <code>depends_on</code></span><span class="st"></span></li><li data-goal="healthy"><span>Start with a health check and <code>service_healthy</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The timeline lines for <code>db</code>: at which second is PostgreSQL ready to accept connections?</p><p data-pep-hint-step><strong>Next step:</strong> Compare that second with the second <code>api</code> starts in each run, and look at what <code>api</code> logs right after it starts.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control" data-restore="2"><div data-interaction="explore" data-pep-explore id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="Activity: compare two start-ups. Choose depends_on: [db] or a health check with service_healthy, then run docker compose up -d. The timeline shows when db and api start and what api logs. Checklist: start with plain depends_on; start with a health check and service_healthy.">
+        <div class="picks"><button type="button" class="ghost" id="m-short" data-act="cfg" data-c="short" aria-pressed="false"><code>depends_on: [db]</code></button><button type="button" class="ghost" id="m-healthy" data-act="cfg" data-c="healthy" aria-pressed="false">Health check + <code>service_healthy</code></button></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="primary" id="m-up" data-act="up">Run <code>docker compose up -d</code></button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Write the health check and the wait</h2>
+      <div data-pep-teaching>
+        <p>A <code>healthcheck</code> runs a test command inside the container, and <code>depends_on</code> with a <code>condition</code> makes Compose wait until the service it names is healthy. In the list form, <code>CMD</code> takes the program and each argument as separate items; <code>CMD-SHELL</code> takes one string that the container's shell splits. Write <code>$$</code> before a variable so the container, not Compose, expands it.</p>
+        <p class="ex-cap">Worked example: <code>worker</code> waits for the database service <code>store</code>.</p>
+        {{ex store}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Is plain <code>depends_on</code> enough, or must this service wait for healthy?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It connects at start-up to a dependency that needs time to get ready, such as a database.</p>
+      </section>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Your ticket: stop the API from starting before PostgreSQL accepts connections.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="hc"><span><code>db</code> reports its health with <code>pg_isready</code></span><span class="st"></span></li><li data-goal="wait"><span><code>api</code> starts only once <code>db</code> is healthy</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The worked example's <code>test</code> line: it names the user and database the container already has.</p><p data-pep-hint-step><strong>Next step:</strong> <code>db</code> sets the same two values; use them in your test, and name <code>db</code> in <code>depends_on</code> with a condition on its health.</p></div></details>
+      </div>
+      {{editor 3}}
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Read health in docker compose ps</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Health words in docker compose ps</caption>
+          <thead><tr><th scope="col">STATUS shows</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>(health: starting)</code></th><td>No check has passed yet</td></tr>
+            <tr><th scope="row"><code>(healthy)</code></th><td>The last check passed</td></tr>
+            <tr><th scope="row"><code>(unhealthy)</code></th><td><code>retries</code> checks failed in a row; the container still runs</td></tr>
+          </tbody>
+        </table></div>
+        <p>If <code>db</code> turns unhealthy, <code>docker compose up</code> stops with <code>dependency failed to start</code>.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead"><code>api</code> waits for a healthy <code>db</code>. Say what Compose does with <code>api</code> at each moment.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="read"><span>Every moment matched</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The words in brackets after <code>Up</code> on each line.</p><p data-pep-hint-step><strong>Next step:</strong> For each line, ask whether a check has passed yet, and whether checks kept failing after that.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control" data-restore="4"><div data-interaction="explore" data-pep-explore id="x4" role="group" aria-labelledby="task-4-lead" data-static-alt="Activity: for each docker compose ps line of db, choose what Compose does with api, which waits for a healthy db. Lines: shop-db-1 Up 3 seconds (health: starting); shop-db-1 Up 25 seconds (healthy); shop-db-1 Up 70 seconds (unhealthy). Options for each: api starts now; api keeps waiting; up stops with an error.">
+        <fieldset><legend><code>shop-db-1   Up 3 seconds (health: starting)</code></legend><div class="opts"><label class="opt"><input type="radio" name="p1" value="start"><span class="ot"><code>api</code> starts now</span></label><label class="opt"><input type="radio" name="p1" value="wait"><span class="ot"><code>api</code> keeps waiting</span></label><label class="opt"><input type="radio" name="p1" value="stop"><span class="ot"><code>up</code> stops with an error</span></label></div></fieldset>
+        <fieldset><legend><code>shop-db-1   Up 25 seconds (healthy)</code></legend><div class="opts"><label class="opt"><input type="radio" name="p2" value="start"><span class="ot"><code>api</code> starts now</span></label><label class="opt"><input type="radio" name="p2" value="wait"><span class="ot"><code>api</code> keeps waiting</span></label><label class="opt"><input type="radio" name="p2" value="stop"><span class="ot"><code>up</code> stops with an error</span></label></div></fieldset>
+        <fieldset><legend><code>shop-db-1   Up 70 seconds (unhealthy)</code></legend><div class="opts"><label class="opt"><input type="radio" name="p3" value="start"><span class="ot"><code>api</code> starts now</span></label><label class="opt"><input type="radio" name="p3" value="wait"><span class="ot"><code>api</code> keeps waiting</span></label><label class="opt"><input type="radio" name="p3" value="stop"><span class="ot"><code>up</code> stops with an error</span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="p-check" data-pep-check="choice">Check moments</button></div>
+      </div></div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a teammate's health check</h2>
+      <div data-pep-teaching>
+        <p>A teammate added a health check so the new import worker waits for the database, but CI still fails now and then. <code>docker compose ps</code> lists the database as unhealthy, though PostgreSQL itself is fine.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>depends_on</code> alone orders start; it does not wait for ready.</li>
+        <li>Add a <code>healthcheck</code> to <code>db</code> and <code>condition: service_healthy</code> to the service that needs it.</li>
+        <li><code>ps</code> shows <code>health: starting</code>, <code>healthy</code> or <code>unhealthy</code>.</li>
+      </ul>
+    </section>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Fix the file so <code>db</code> can turn healthy and the worker waits for it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="hc"><span><code>db</code>'s health test can pass</span><span class="st"></span></li><li data-goal="wait"><span><code>worker</code> starts only once <code>db</code> is healthy</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The Problems tab, then the line under each <code>TODO</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Ask how Compose splits the test into arguments, and what the short <code>depends_on</code> form waits for.</p></div></details>
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote a health check and a wait, read health states and repaired a file that never turned healthy.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Compose start-order and health-check syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax or command</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>depends_on: [</code><var>svc</var><code>]</code></th><td>Starts <var>svc</var> first; waits only until it is running</td><td><code>depends_on: [cache]</code></td></tr>
+        <tr><th scope="row"><code>condition:</code> <var>state</var></th><td>Under a <code>depends_on</code> entry: what Compose waits for. States: <code>service_started</code>, <code>service_healthy</code>, <code>service_completed_successfully</code></td><td><code>condition: service_completed_successfully</code></td></tr>
+        <tr><th scope="row"><code>test: [&quot;CMD&quot;, </code><var>prog</var><code>, </code><var>arg</var><code>]</code></th><td>Runs the program directly; each list item is one argument</td><td><code>test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]</code></td></tr>
+        <tr><th scope="row"><code>test: [&quot;CMD-SHELL&quot;, &quot;</code><var>cmd args</var><code>&quot;]</code></th><td>Runs one string through the container's shell</td><td><code>test: [&quot;CMD-SHELL&quot;, &quot;redis-cli ping&quot;]</code></td></tr>
+        <tr><th scope="row"><code>interval</code>, <code>retries</code>, <code>start_period</code></th><td>Time between checks, failures in a row before unhealthy, and a grace period at start</td><td><code>interval: 10s</code></td></tr>
+        <tr><th scope="row"><code>$$</code><var>VAR</var></th><td>Keeps Compose from filling the variable, so the container does</td><td><code>echo $$HOSTNAME</code></td></tr>
+        <tr><th scope="row"><code>(health: starting)</code></th><td>In <code>docker compose ps</code>: no check has passed yet</td><td><code>web-1   Up 9 seconds (health: starting)</code></td></tr>
+        <tr><th scope="row"><code>(healthy)</code></th><td>The last check passed</td><td><code>web-1   Up 40 seconds (healthy)</code></td></tr>
+        <tr><th scope="row"><code>(unhealthy)</code></th><td><code>retries</code> checks failed in a row; the container still runs</td><td><code>web-1   Up 2 minutes (unhealthy)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Timings and log lines are simulated and shortened.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026.</p><ul><li><a href="https://docs.docker.com/compose/how-tos/startup-order/" rel="noopener">Docker Docs: Control startup and shutdown order in Compose</a></li><li><a href="https://docs.docker.com/reference/compose-file/services/" rel="noopener">Compose file reference: depends_on and healthcheck</a></li><li><a href="https://docs.docker.com/reference/dockerfile/" rel="noopener">Dockerfile reference: HEALTHCHECK (starting, healthy, unhealthy)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/compose/ps/" rel="noopener">Docker CLI reference: docker compose ps</a></li><li><a href="https://www.postgresql.org/docs/current/app-pg-isready.html" rel="noopener">PostgreSQL documentation: pg_isready (exit status 0 when accepting connections)</a></li><li><a href="https://docs.spring.io/spring-boot/reference/actuator/endpoints.html" rel="noopener">Spring Boot reference: Actuator endpoints (health)</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

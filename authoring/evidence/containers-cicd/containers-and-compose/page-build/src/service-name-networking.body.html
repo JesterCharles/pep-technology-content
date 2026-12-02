@@ -1,0 +1,191 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="9">
+<header class="pep-topicbar">
+  <h1>Service-name networking: why localhost fails between containers</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 9 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain why <code>localhost</code> inside a container refers to that container itself, not to the host or to another service</li>
+        <li>Choose the connection URL that reaches another Compose service by its service name and container port</li>
+        <li>Tell the published host port used from a browser on the host apart from the container port one service uses to reach another</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why localhost fails between containers</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Test connections from inside the API container</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Pick the address for each caller</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a teammate's port change</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why localhost fails between containers</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Your API ran fine from the IDE, talking to PostgreSQL at <code>localhost:5432</code>. Now both run in one Compose stack, and the team's setup notes need the right address for every caller. The API, the database, your browser and your database tool don't all see the network the same way. Mixing them up is behind many <code>Connection refused</code> errors in CI. You will test connections from inside the API, pick each caller's address and fix a teammate's port change.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Your laptop and the shop_default network (simulated)</figcaption>
+  <div class="boxes">
+    <div class="box"><h3>Laptop (host)</h3><ul><li><code>localhost:8080</code> to api</li><li><code>localhost:5433</code> to db</li></ul></div>
+    <div class="box"><h3>Network shop_default</h3><ul><li><code>api</code>: <span data-m-own>its own localhost, </span>listens on 8080</li><li><code>db</code>: <span data-m-own>its own localhost, </span>listens on 5432</li></ul></div>
+  </div>
+  <p class="mnote" id="m-last">No connection tried yet.</p>
+</figure>
+      </div>
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: the API and PostgreSQL run in one Compose stack as services api and db; the API datasource URL is jdbc:postgresql://localhost:5432/shop. What happens when the API starts? Answer: the connection is refused, because inside the api container localhost is api itself and nothing listens on 5432 there. Sharing a laptop does not share localhost; publishing a db port only helps the laptop; Compose never rewrites localhost.">
+          <legend class="pep-task-lead" id="guess-q">The same URL, <code>jdbc:postgresql://localhost:5432/shop</code>, now runs inside the <code>api</code> container. What happens when the API starts?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It connects: both containers run on the same laptop</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It connects only if <code>db</code> publishes port 5432</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It connects to <code>db</code>, because Compose rewrites <code>localhost</code></span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Refused: inside <code>api</code>, <code>localhost</code> is <code>api</code> itself</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Test connections from inside the API container</h2>
+      <div data-pep-teaching>
+        <p>Each container has its own network stack. Inside the <code>api</code> container, <code>localhost</code> means <code>api</code> itself, not your laptop.</p>
+        <p>Compose puts every service on one network, <code>shop_default</code>, and registers each <strong>service name</strong> there, so <code>api</code> reaches the database as <code>db</code>.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A teammate's API cannot reach its database. Test what each address reaches from inside <code>api</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="self"><span>See where <code>localhost:5432</code> goes from <code>api</code></span><span class="st"></span></li><li data-goal="name"><span>Reach PostgreSQL from <code>api</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The result line after each test: which container did the connection reach?</p><p data-pep-hint-step><strong>Next step:</strong> Only <code>db</code> runs PostgreSQL. Pick the address that names that service, with the port PostgreSQL listens on inside its container.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control" data-restore="2"><div data-interaction="explore" data-pep-explore id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="Activity: connection tests from inside the api container. Four addresses can be tried: localhost:5432, localhost:8080, db:5432 and db:5433. Each test reports which container the connection reached or that it was refused. Checklist: see where localhost:5432 goes from api; reach PostgreSQL from api.">
+        <div class="picks"><button type="button" class="ghost" id="t-self5432" data-act="try" data-k="self5432"><code>localhost:5432</code></button><button type="button" class="ghost" id="t-self8080" data-act="try" data-k="self8080"><code>localhost:8080</code></button><button type="button" class="ghost" id="t-db5432" data-act="try" data-k="db5432"><code>db:5432</code></button><button type="button" class="ghost" id="t-db5433" data-act="try" data-k="db5433"><code>db:5433</code></button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Pick the address for each caller</h2>
+      <div data-pep-teaching>
+        <p>In a mapping <code>HOST:CONTAINER</code>, the left number faces your laptop and the right one faces the network. Here <code>db</code> publishes <code>"127.0.0.1:5433:5432"</code> and <code>api</code> publishes <code>"127.0.0.1:8080:8080"</code>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Which address each caller uses</caption>
+          <thead><tr><th scope="col">Who calls</th><th scope="col">Uses</th><th scope="col">Form</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Browser or tool on the laptop</th><td>The published host port</td><td><code>localhost:HOST_PORT</code></td></tr>
+            <tr><th scope="row">Another service in the stack</th><td>Service name and container port</td><td><code>SERVICE_NAME:CONTAINER_PORT</code></td></tr>
+            <tr><th scope="row">A container calling itself</th><td>Its own port</td><td><code>localhost:CONTAINER_PORT</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Service name or <code>localhost</code> for this caller?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The caller is another service in the stack.</p>
+      </section>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">For the team's setup notes: which address does each caller use?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="addr"><span>Every caller has a working address</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The mapping <code>HOST:CONTAINER</code>: the left number belongs to the laptop, the right one to the container.</p><p data-pep-hint-step><strong>Next step:</strong> For each caller, first ask whether it runs on the laptop or inside the Compose network, then use the half of the mapping that side sees.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control" data-restore="3"><div data-interaction="explore" data-pep-explore id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="Activity: choose one address for each of three callers. A browser on your laptop opens the API: http://localhost:8080 or http://api:8080. The api container connects to PostgreSQL: jdbc:postgresql://localhost:5432/shop, jdbc:postgresql://db:5432/shop or jdbc:postgresql://db:5433/shop. A database tool on your laptop connects: localhost:5433 or db:5432. The mappings are api 127.0.0.1:8080:8080 and db 127.0.0.1:5433:5432.">
+        <fieldset><legend>A browser on your laptop opens the API</legend><div class="opts"><label class="opt"><input type="radio" name="r-browser" value="a"><span class="ot"><code>http://localhost:8080</code></span></label><label class="opt"><input type="radio" name="r-browser" value="b"><span class="ot"><code>http://api:8080</code></span></label></div></fieldset>
+        <fieldset><legend>The <code>api</code> container connects to PostgreSQL</legend><div class="opts"><label class="opt"><input type="radio" name="r-api" value="a"><span class="ot"><code>jdbc:postgresql://localhost:5432/shop</code></span></label><label class="opt"><input type="radio" name="r-api" value="b"><span class="ot"><code>jdbc:postgresql://db:5432/shop</code></span></label><label class="opt"><input type="radio" name="r-api" value="c"><span class="ot"><code>jdbc:postgresql://db:5433/shop</code></span></label></div></fieldset>
+        <fieldset><legend>A database tool on your laptop connects</legend><div class="opts"><label class="opt"><input type="radio" name="r-tool" value="a"><span class="ot"><code>localhost:5433</code></span></label><label class="opt"><input type="radio" name="r-tool" value="b"><span class="ot"><code>db:5432</code></span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="r-check" data-pep-check="choice">Check addresses</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a teammate's port change</h2>
+      <div data-pep-teaching>
+        <p>Another project on the team's laptops now uses 8080 and 5433, so a pull request moves the API to host port 9090 and the database to 6543. Inside their containers, the API still listens on 8080 and PostgreSQL on 5432.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Inside a container, <code>localhost</code> is that container.</li>
+        <li>Services on one Compose network reach each other by service name and container port.</li>
+        <li>Your laptop uses <code>localhost</code> and the published host port, such as <code>localhost:5433</code>.</li>
+      </ul>
+    </section>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Fix the file so every caller still reaches its target.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="browser"><span>A browser opens the API at <code>localhost:9090</code></span><span class="st"></span></li><li data-goal="tool"><span>Laptop tools reach PostgreSQL at <code>localhost:6543</code></span><span class="st"></span></li><li data-goal="url"><span><code>api</code> still reaches PostgreSQL</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> Each <code>TODO</code> names a caller: is it on the laptop or inside the Compose network?</p><p data-pep-hint-step><strong>Next step:</strong> Use the half of the mapping that side sees, and remember which port each service listens on inside its container.</p></div></details>
+      </div>
+      {{editor 4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You told host ports from container ports and kept every caller connected after a port change.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Addresses and port mappings from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax or command</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>localhost:</code><var>HOST_PORT</var></th><td>From the laptop: the published host port</td><td><code>localhost:5673</code></td></tr>
+        <tr><th scope="row"><var>SERVICE_NAME</var><code>:</code><var>CONTAINER_PORT</var></th><td>From another service: its name and container port</td><td><code>queue:5672</code></td></tr>
+        <tr><th scope="row"><code>localhost:</code><var>CONTAINER_PORT</var></th><td>A container calling itself</td><td><code>localhost:5672</code></td></tr>
+        <tr><th scope="row"><code>&quot;HOST:CONTAINER&quot;</code> under <code>ports:</code></th><td>Left number for the laptop, right number for the container</td><td><code>&quot;127.0.0.1:3000:3000&quot;</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Versions shown: Docker Compose 5.6 and Docker Engine 29 on the project's default network. Connection results are simulated; real error text depends on the client (here the PostgreSQL JDBC driver).</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026.</p><ul><li><a href="https://docs.docker.com/compose/how-tos/networking/" rel="noopener">Docker Docs: Networking in Compose (default network, service discovery, HOST_PORT and CONTAINER_PORT)</a></li><li><a href="https://docs.docker.com/engine/network/" rel="noopener">Docker Docs: Networking overview (each container has its own network stack)</a></li><li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Docker Docs: Port publishing and mapping</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
