@@ -18,7 +18,7 @@ guess:{correct:'list',
 choice:{},
 code:{
  2:{file:'Teams.java',cls:'Teams',
-  errorTip:function(p){if(/incompatible equality constraints Integer,Long/.test(String(p.message))){return C('counting()')+' counts as a '+C('Long')+': declare the map as '+C('Map<String, Long>')+', or use '+C('var')+'.';}var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['count','ids'],
+  errorTip:function(p){if(/incompatible equality constraints Integer,Long/.test(String(p.message))){return C('counting()')+' counts as a '+C('Long')+': declare the map as '+C('Map<String, Long>')+', or use '+C('var')+'.';}var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['count','ids'],
   check:function(R,g){
    var c=all(R,[{label:'countByTeam.get("web")',expr:'countByTeam.get("web")',expect:'3L',needs:['countByTeam']},{label:'countByTeam.get("db")',expr:'countByTeam.get("db")',expect:'1L',needs:['countByTeam']},{label:'countByTeam.size()',expr:'countByTeam.size()',expect:'3',needs:['countByTeam']}]);
    var i=all(R,[{label:'idsByTeam.get("web")',expr:'idsByTeam.get("web")',expect:'List.of("T1", "T3", "T5")',needs:['idsByTeam']},{label:'idsByTeam.get("api")',expr:'idsByTeam.get("api")',expect:'List.of("T2")',needs:['idsByTeam']},{label:'idsByTeam.size()',expr:'idsByTeam.size()',expect:'3',needs:['idsByTeam']}]);
@@ -31,7 +31,7 @@ code:{
     return say(i)+(hasIds?' Each team should map to a list of its ids, in stream order: collect them with '+C('toList()')+'.':three?' Each team holds whole tickets. Turn each ticket into its id before it is collected.':' Each team should map to a list of its ticket ids, in stream order.');}
    return 'Both maps are right: a count and a list of ids for every team.';}},
  3:{file:'Waits.java',cls:'Waits',
-  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['empty'],
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['empty'],
   check:function(R,g){var L=R.out;
    g.empty=!R.threw&&L.join('\n')==='api 9\nweb 5\ndb 0'?1:0;
    if(R.threw&&R.threw.cls==='NoSuchElementException'){return 'It printed '+C(L.join(' / ')||'nothing')+', then stopped with '+C('NoSuchElementException')+' at '+C('db')+', which has no tickets: asking an empty '+C('Optional')+' for its value throws. Give the line a value to use when there is none.';}
@@ -40,7 +40,7 @@ code:{
    if(!g.empty){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('api 9')+', '+C('web 5')+', then '+C('db 0')+', one per line.';}
    return 'Every team gets a line now, and the empty one prints '+C('0')+' instead of crashing.';}},
  4:{file:'Hours.java',cls:'Hours',
-  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['merge','sorted'],
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['merge','sorted'],
   check:function(R,g){var L=R.out;
    var m=all(R,[{label:'hoursByTeam.get("api")',expr:'hoursByTeam.get("api")',expect:'13',needs:['hoursByTeam']},{label:'hoursByTeam.get("web")',expr:'hoursByTeam.get("web")',expect:'7',needs:['hoursByTeam']},{label:'hoursByTeam.get("db")',expr:'hoursByTeam.get("db")',expect:'3',needs:['hoursByTeam']},{label:'hoursByTeam.size()',expr:'hoursByTeam.size()',expect:'3',needs:['hoursByTeam']}]);
    /* Sorted means printed through a TreeMap: a HashMap's order is not promised, so the printed order alone is not enough. */

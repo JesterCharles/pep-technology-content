@@ -21,9 +21,10 @@ function refMsg(R,name,tip){var d=decl(R,name),l=d&&d.init;
  if(n>=2){return 'This lambda calls '+(n===2?'two':'more than two')+' methods, so it cannot become one reference as written. '+tip;}
  return C(name)+' works, but its lambda does more than pass '+C(p||'its parameter')+' to one method, so it cannot become a reference as written. '+tip;}
 /* m2l2 (nf2-edu-mref-02): hashed forced into a reference (String::startsWith, "#"::startsWith) is told to keep the lambda;
-   a reference to the learner's own helper (Tags::isHashed) is a fair way to name it, so it gets no such nudge. */
+   a reference to the learner's own helper (Tags::isHashed) is a fair way to name it, so it gets no such nudge.
+   m2l3 (nf2-l2-edu-mref-01): the interpreter renames the learner's class to Practice, so ownRef accepts both names. */
 var KEEP='<code>hashed</code> adds its own value, <code>"#"</code>, so it cannot become a reference: keep the lambda.';
-function ownRef(R,name){var d=decl(R,name),q=d&&d.init&&d.init.k==='MRef'&&d.init.qual;return !!(q&&q.k==='Name'&&q.name==='Tags');}
+function ownRef(R,name){var d=decl(R,name),q=d&&d.init&&d.init.k==='MRef'&&d.init.qual;return !!(q&&q.k==='Name'&&(q.name==='Practice'||q.name==='Tags'));}
 function isLambda(R,name){var d=decl(R,name);return !!(d&&d.init&&d.init.k==='Lambda');}
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
 function say(bad){return C(bad.c.label)+': '+bad.o.detail+'.';}

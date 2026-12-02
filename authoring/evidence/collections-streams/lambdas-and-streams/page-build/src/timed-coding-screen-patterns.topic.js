@@ -16,6 +16,10 @@ function text(k,s,e){var o='';for(var i=s;i<e;i++){if(i>s&&(k[i-1].v===','||k[i-
 /* The index of the bracket that closes the one at i. */
 function close(k,i){var d=0;for(var m=i;m<k.length;m++){var v=k[m].t==='op'?k[m].v:'';if(v==='('||v==='['||v==='{'){d++;}else if(v===')'||v===']'||v==='}'){d--;if(!d){return m;}}}return k.length-1;}
 var KW={'return':1,'new':1,'else':1,'do':1,'case':1,'throw':1,'yield':1,'assert':1};
+/* Java's reserved words and literals: never a local name. */
+var JKW={};('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if '+
+ 'implements import instanceof int interface long native new package private protected public return short static strictfp super switch '+
+ 'synchronized this throw throws transient try void volatile while true false null var yield record').split(' ').forEach(function(w){JKW[w]=1;});
 var SETS={'=':1,'+=':1,'-=':1,'*=':1,'/=':1,'%=':1,'++':1,'--':1};
 var MUT={add:1,addAll:1,addFirst:1,addLast:1,remove:1,removeIf:1,removeFirst:1,removeLast:1,removeAll:1,clear:1,set:1,sort:1,replaceAll:1,retainAll:1,iterator:1,listIterator:1,subList:1};
 /* True when token q ends a type, as in int, var, int[] or List<Integer>: the token before a declared name. */
@@ -33,9 +37,12 @@ function makerStart(k,o){var a=k[o-1],b=k[o-2],c=k[o-3];if(!a||!b){return -1;}
    Arrays.asList, new ArrayList<>(...), Collections.emptyList()) whose local names are all stable, or a stable name.
    A name is stable when main declares it once, at main's top level, with an initializer whose local names are
    stable; it is never assigned again; no mutating method (add, remove, clear, set, sort...) is called on it; and
-   it is passed nowhere but into firstRepeat, println or a for-each, or copied into a list built in place. Every
-   other argument is unread: loop and block names, reassigned, mutated or aliased lists, and any firstRepeat call
-   or method reference outside main (a helper's test cannot be read back). */
+   it is passed nowhere but into firstRepeat, println or a for-each, or copied into a list built in place (a list
+   name only through new ArrayList<>(name): List.of(name) and Arrays.asList(name) keep the list itself). Every
+   other argument is unread: loop and block names, reassigned, mutated or aliased lists, names main does not
+   declare that are not the program's fields, classes or methods, and any firstRepeat call or method reference
+   outside main (a helper's test cannot be read back). m2l3 (nf2-l2-sme-tcsp-01): every name of a multi-name
+   declaration (int a = 0, x = 3;) is recorded, each with its own initializer. */
 function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e){return res;}
  var M=null,F=null,i,j;
  for(i=1;i<k.length;i++){if(k[i].t!=='id'||!k[i+1]||k[i+1].v!=='('){continue;}
@@ -49,13 +56,33 @@ function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e)
   res.args.push({s:i+2,e:e});}
  /* Main's local declarations: name -> [{p, top, init:[s, e] or null}]. */
  var decls={},depth=0,par=0;
+ /* The end of an initializer that starts at s: the "," or ";" at its own bracket depth. */
+ function initEnd(s){var m=s,dd=0;for(;m<M[1];m++){var w=k[m].t==='op'?k[m].v:'';if(w==='('||w==='['||w==='{'){dd++;}else if(w===')'||w===']'||w==='}'){dd--;}
+   if(dd<0||!dd&&(w===';'||w===',')){break;}}return m;}
+ function record(p,top,n){var d={p:p,top:top,init:null},m=p+1;if(n.v==='='){m=initEnd(p+2);d.init=[p+2,m];}
+  (decls[k[p].v]=decls[k[p].v]||[]).push(d);return m;}
  for(i=M[0]+1;i<M[1];i++){var v=k[i].t==='op'?k[i].v:'',n=k[i+1];
   if(v==='{'){depth++;}else if(v==='}'){depth--;}else if(v==='('){par++;}else if(v===')'){par--;}
   if(k[i].t!=='id'||KW[k[i].v]||!n||n.t!=='op'||!/^(=|;|,|:|\))$/.test(n.v)||!typeEnd(k,i-1)){continue;}
-  var d={p:i,top:!depth&&!par,init:null};
-  if(n.v==='='){var m=i+2,dd=0;for(;m<M[1];m++){var w=k[m].t==='op'?k[m].v:'';if(w==='('||w==='['||w==='{'){dd++;}else if(w===')'||w===']'||w==='}'){dd--;}
-    if(dd<0||!dd&&(w===';'||w===',')){break;}}d.init=[i+2,m];}
-  (decls[k[i].v]=decls[k[i].v]||[]).push(d);}
+  var top=!depth&&!par,m=record(i,top,n);
+  /* Later names of the same declaration: each follows a "," at the declaration's depth. */
+  if(/^(=|;|,)$/.test(n.v)){while(k[m]&&k[m].v===','&&k[m+1]&&k[m+1].t==='id'&&!JKW[k[m+1].v]&&k[m+2]&&/^(=|;|,)$/.test(k[m+2].v)){m=record(m+1,top,k[m+2]);}}}
+ /* Names main may use without declaring them: Java words, lambda parameters, type names, and the program's
+    fields, classes and methods (declared outside main's body, at class level). */
+ var LP={},PROG={},bd=0;
+ for(i=M[0]+1;i<M[1];i++){if(k[i].v!=='->'){continue;}if(k[i-1].t==='id'){LP[k[i-1].v]=1;}
+  else if(k[i-1].v===')'){for(j=i-2;j>M[0]&&k[j].v!=='(';j--){if(k[j].t==='id'){LP[k[j].v]=1;}}}}
+ for(i=1;i<k.length;i++){var u=k[i].t==='op'?k[i].v:'';if(u==='{'){bd++;continue;}if(u==='}'){bd--;continue;}
+  if(k[i].t!=='id'||i>M[0]&&i<M[1]){continue;}
+  if(/^(class|interface|enum|record)$/.test(k[i-1].v)||bd===1&&typeEnd(k,i-1)&&k[i+1]&&/^(=|;|,|\()$/.test(k[i+1].v)){PROG[k[i].v]=1;}}
+ function known(nm){return !!(JKW[nm]||LP[nm]||PROG[nm]||/^[A-Z]/.test(nm));}
+ /* True when name nm is declared with a List type (or var of a list), so List.of(nm) keeps the list itself. */
+ function isList(nm,seen){var ds=decls[nm];if(!ds||!ds.length||seen[nm]){return false;}seen[nm]=1;var d=ds[0],t=k[d.p-1],base=t.v;
+  if(t.v==='>'){var dd=0;for(var m=d.p-1;m>0;m--){if(k[m].v==='>'){dd++;}else if(k[m].v==='<'){dd--;if(!dd){base=k[m-1].v;break;}}}}
+  if(base==='var'&&d.init){var s=d.init[0];if(k[s].v==='new'){base=k[s+1].v;}
+   else if(d.init[1]-s===1&&k[s].t==='id'){return isList(k[s].v,seen);}
+   else{for(var o=s;o<d.init[1]&&k[o].v!=='(';o++){}return o<d.init[1]&&makerStart(k,o)===s;}}
+  return /^(List|ArrayList|LinkedList|Collection|Iterable|Vector|Stack|CopyOnWriteArrayList)$/.test(base);}
  /* A value use of a name at p: through lists built in place, into firstRepeat, println or a for-each, or an initializer. */
  function valueUseOk(p){var q=p,made=false;
   for(;;){var dd=0,o=-1;for(var m=q-1;m>M[0];m--){var w=k[m].t==='op'?k[m].v:'';
@@ -64,7 +91,10 @@ function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e)
    var f=k[o-1]?k[o-1].v:'';
    if(f==='firstRepeat'||f==='println'||f==='print'){return true;}
    if(f==='for'&&!made){return k[p-1].v===':';}
-   var st=makerStart(k,o);if(st<0){return false;}made=true;q=st;}}
+   var st=makerStart(k,o);if(st<0){return false;}
+   /* List.of(xs) and Arrays.asList(xs) hold the list xs itself, which can then change through them: not a copy. */
+   if(!made&&st===o-3&&isList(k[p].v,{})){return false;}
+   made=true;q=st;}}
  function useOk(p){var b=k[p-1].v,a=k[p+1]?k[p+1].v:'';
   if(b==='.'||b==='::'||a==='('){return true;}
   if(SETS[a]||b==='++'||b==='--'){return false;}
@@ -77,7 +107,8 @@ function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e)
   for(var x=M[0]+1;ok&&x<M[1];x++){if(x!==ds[0].p&&k[x].t==='id'&&k[x].v===nm&&!useOk(x)){ok=false;}}
   ok=ok&&localsStable(ds[0].init[0],ds[0].init[1],seen);memo[nm]=ok;return ok;}
  function localsStable(s,e,seen){for(var x=s;x<e;x++){var t=k[x];
-   if(t.t==='id'&&decls[t.v]&&k[x-1].v!=='.'&&k[x-1].v!=='::'&&!(k[x+1]&&k[x+1].v==='(')&&!stable(t.v,seen)){return false;}}return true;}
+   if(t.t!=='id'||k[x-1].v==='.'||k[x-1].v==='::'||k[x+1]&&k[x+1].v==='('){continue;}
+   if(decls[t.v]?!stable(t.v,seen):!known(t.v)){return false;}}return true;}
  function readable(s,e){if(e-s===1&&k[s].t==='id'){return !!decls[k[s].v]&&stable(k[s].v,{});}
   for(var o=s;o<e&&k[o].v!=='(';o++){}return o<e&&close(k,o)===e-1&&makerStart(k,o)===s&&localsStable(o+1,e-1,{});}
  res.args=res.args.map(function(x){return {text:text(k,x.s,x.e),ok:readable(x.s,x.e)};});
@@ -86,7 +117,7 @@ function analyse(R){var res={args:[],unread:[]},k;try{k=R.P.lex(R.src);}catch(e)
 function val(R,text){var r=R.run;try{var o=r.settle(function(){return r.evaluate(text);});return o.ok?r.jStr(o.value):null;}catch(e){return null;}}
 /* What main tested: an empty list, a non-empty list with no repeat, and any argument this page cannot read back. */
 function tested(R){var res={empty:false,noRep:false,unread:[]};if(R.threw||R.stopped){return res;}
- var an=analyse(R);res.unread=an.unread.slice();
+ var an=analyse(R);res.unread=an.unread.slice();res.outside=an.unread.length>0;
  an.args.forEach(function(a){var x='('+a.text+')';
   if(!a.ok||val(R,x+'.size()')===null){res.unread.push('firstRepeat('+a.text+')');return;}
   if(val(R,x+'.isEmpty()')==='true'){res.empty=true;}
@@ -136,6 +167,8 @@ code:{
    if(w){return C(w.c.label)+': '+w.o.detail+'.'+(w.c.expect==='Optional.empty()'?' When nothing repeats, return '+C('Optional.empty()')+'.':' It should be the first value that appears a second time, reading left to right.');}
    if(!onePass){return 'The answers are right, but a loop inside a loop (or a scan of '+C('values')+' such as '+C('contains')+' or '+C('Collections.frequency')+' inside the loop) compares every pair. Keep what you have seen in a set instead.';}
    if(!hasSet){return 'The answers are right. Keep the values seen so far in a '+C('HashSet')+', so each check is expected constant time.';}
+   /* m2l3 (nf2-l2-sme-tcsp-03): a call outside main, or a ::firstRepeat reference, is unread because of where it is. */
+   if(!g.tests&&t.outside){return C('firstRepeat')+' works. This page reads only the '+C('firstRepeat')+' calls written in '+C('main')+': call '+C('firstRepeat')+' from '+C('main')+' with each test list.';}
    if(!g.tests&&t.unread.length){return C('firstRepeat')+' works. This page cannot read back '+C(t.unread[0])+' after the run, so it cannot tell which cases it tested: pass each test list written in the call, or in a variable declared once in '+C('main')+' and not changed.';}
    if(!g.tests){var miss=[];if(!t.empty){miss.push('an empty list');}if(!t.noRep){miss.push('a list where nothing repeats');}
     return C('firstRepeat')+' works. Still to test in '+C('main')+': '+miss.join(' and ')+'.';}

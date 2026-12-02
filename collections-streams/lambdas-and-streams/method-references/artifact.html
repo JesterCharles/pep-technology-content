@@ -838,9 +838,10 @@ function refMsg(R,name,tip){var d=decl(R,name),l=d&&d.init;
  if(n>=2){return 'This lambda calls '+(n===2?'two':'more than two')+' methods, so it cannot become one reference as written. '+tip;}
  return C(name)+' works, but its lambda does more than pass '+C(p||'its parameter')+' to one method, so it cannot become a reference as written. '+tip;}
 /* m2l2 (nf2-edu-mref-02): hashed forced into a reference (String::startsWith, "#"::startsWith) is told to keep the lambda;
-   a reference to the learner's own helper (Tags::isHashed) is a fair way to name it, so it gets no such nudge. */
+   a reference to the learner's own helper (Tags::isHashed) is a fair way to name it, so it gets no such nudge.
+   m2l3 (nf2-l2-edu-mref-01): the interpreter renames the learner's class to Practice, so ownRef accepts both names. */
 var KEEP='<code>hashed</code> adds its own value, <code>"#"</code>, so it cannot become a reference: keep the lambda.';
-function ownRef(R,name){var d=decl(R,name),q=d&&d.init&&d.init.k==='MRef'&&d.init.qual;return !!(q&&q.k==='Name'&&q.name==='Tags');}
+function ownRef(R,name){var d=decl(R,name),q=d&&d.init&&d.init.k==='MRef'&&d.init.qual;return !!(q&&q.k==='Name'&&(q.name==='Practice'||q.name==='Tags'));}
 function isLambda(R,name){var d=decl(R,name);return !!(d&&d.init&&d.init.k==='Lambda');}
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
 function say(bad){return C(bad.c.label)+': '+bad.o.detail+'.';}
@@ -3495,8 +3496,10 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;$('complete-msg').textContent='All '+N+' activities finished.';}
   render();}
-/* Two checked tries that miss settle the activity: the next one opens, and this one stays to do until a try meets it. */
+/* A choice check settles after its retry: the answer shows and locks, and the next activity opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+/* An editor task never settles or locks: after two failed checks the next activity opens and the task stays open, with no credit, until a run passes. */
+function openPast(n){var s=A[n-1];if(s.completed){return;}s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
@@ -3573,14 +3576,17 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
-function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activit'+(todo.length>1?'ies ':'y ')+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
-  return '<p><strong>All done.</strong></p>';}
+function doneLine(n){var groups={},order=[];
+  A.forEach(function(x,i){var k=i+1;if(k===n||x.completed||!(k<n||x.missed||x.settled)){return;}
+    var how=ED[k]?'edit':(x.settled?'restart':'answer');if(!groups[how]){groups[how]=[];order.push(how);}groups[how].push(k);});
+  if(!order.length){return pageDone&&n<N?'<p><strong>All done.</strong> Every activity is finished: open Activity '+N+' from the lesson path for the Topic complete panel.</p>':'<p><strong>All done.</strong></p>';}
+  var WHAT={edit:', edit the code and run it again',restart:' and press Restart activity to answer again',answer:' and answer it'};
+  return '<p>This task is done. '+order.map(function(h){var g=groups[h],many=g.length>1;return (many?'Activities ':'Activity ')+g.join(' and ')+' '+(many?'are':'is')+' still to do: open '+(many?'them':'it')+' from the lesson path'+WHAT[h]+'.';}).join(' ')+'</p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
   if(done){msg+=tbStop(n,'passed');if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
-  else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
+  else if(counted&&!s.completed&&s.attempts>=2&&!s.missed){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
   return false;}
@@ -3616,8 +3622,8 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was your '+(cfg.limit===3?'third':'last')+' try. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.missed&&s.attempts>=cfg.limit){say(html+'<p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);return;}
+  if(!s.completed&&!s.missed&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
   var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}

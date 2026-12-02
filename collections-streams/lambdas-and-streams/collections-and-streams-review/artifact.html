@@ -7,7 +7,7 @@
 <meta name="pep:module" content="lambdas-and-streams">
 <meta name="pep:topic" content="Review: collections and streams">
 <meta name="pep:topic-id" content="collections-and-streams-review">
-<meta name="pep:budget-minutes" content="14">
+<meta name="pep:budget-minutes" content="15">
 <meta name="pep:source" content="authoring/evidence/collections-streams/lambdas-and-streams/collections-and-streams-review/sources.json">
 <title>Review: collections and streams · Lambdas and Streams</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -528,10 +528,10 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
 </head>
 <body>
 <noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
 <header class="pep-topicbar">
   <h1>Review: collections and streams</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">6 activities · about 14 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">6 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
@@ -562,6 +562,12 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a program keeps club members unique and checks membership often; order does not matter. Which collection fits? Options: ArrayList; HashSet; ArrayDeque; TreeMap. Answer: HashSet, which keeps each member once and checks membership in expected constant time. A list keeps duplicates and scans; an ArrayDeque works at its ends; a TreeMap stores values under sorted keys, which this need does not ask for.">
+          <legend class="pep-task-lead" id="guess-q">A program keeps club members unique and checks membership often; order does not matter. Which collection fits?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="list"><span class="ot"><code>ArrayList</code></span></label><label class="opt"><input type="radio" name="predict" value="set"><span class="ot"><code>HashSet</code></span></label><label class="opt"><input type="radio" name="predict" value="deque"><span class="ot"><code>ArrayDeque</code></span></label><label class="opt"><input type="radio" name="predict" value="tree"><span class="ot"><code>TreeMap</code></span></label></div>
+        </fieldset>
+      </div>
       <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
       <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
@@ -984,6 +990,12 @@ function pipelineOk(R,e){var calls={},names={};R.P.walk(e,function(n){if(n.k==='
  return !!(calls.stream&&calls.filter&&calls.groupingBy&&calls.counting&&names.accounts);}
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
 return {
+guess:{correct:'set',
+ why:{
+ set:'A <code>HashSet</code> keeps each member once and checks membership by hash code, in expected constant time. Order does not matter here, so nothing better is needed.',
+ list:'A list keeps duplicates, and <code>contains</code> on an <code>ArrayList</code> scans every element.',
+ deque:'An <code>ArrayDeque</code> works at its ends, as a stack or queue; it does not keep elements unique, and <code>contains</code> scans.',
+ tree:'A <code>TreeMap</code> stores values under sorted keys. You could use its keys, but sorting costs a log n lookup that this need does not ask for, and there is no value to store.'}},
 choice:{
  4:{correct:'hash',
   why:{
@@ -3634,8 +3646,10 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;$('complete-msg').textContent='All '+N+' activities finished.';}
   render();}
-/* Two checked tries that miss settle the activity: the next one opens, and this one stays to do until a try meets it. */
+/* A choice check settles after its retry: the answer shows and locks, and the next activity opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+/* An editor task never settles or locks: after two failed checks the next activity opens and the task stays open, with no credit, until a run passes. */
+function openPast(n){var s=A[n-1];if(s.completed){return;}s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
@@ -3712,14 +3726,17 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
-function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activit'+(todo.length>1?'ies ':'y ')+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
-  return '<p><strong>All done.</strong></p>';}
+function doneLine(n){var groups={},order=[];
+  A.forEach(function(x,i){var k=i+1;if(k===n||x.completed||!(k<n||x.missed||x.settled)){return;}
+    var how=ED[k]?'edit':(x.settled?'restart':'answer');if(!groups[how]){groups[how]=[];order.push(how);}groups[how].push(k);});
+  if(!order.length){return pageDone&&n<N?'<p><strong>All done.</strong> Every activity is finished: open Activity '+N+' from the lesson path for the Topic complete panel.</p>':'<p><strong>All done.</strong></p>';}
+  var WHAT={edit:', edit the code and run it again',restart:' and press Restart activity to answer again',answer:' and answer it'};
+  return '<p>This task is done. '+order.map(function(h){var g=groups[h],many=g.length>1;return (many?'Activities ':'Activity ')+g.join(' and ')+' '+(many?'are':'is')+' still to do: open '+(many?'them':'it')+' from the lesson path'+WHAT[h]+'.';}).join(' ')+'</p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
   if(done){msg+=tbStop(n,'passed');if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
-  else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
+  else if(counted&&!s.completed&&s.attempts>=2&&!s.missed){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
   return false;}
@@ -3755,8 +3772,8 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was your '+(cfg.limit===3?'third':'last')+' try. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.missed&&s.attempts>=cfg.limit){say(html+'<p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);return;}
+  if(!s.completed&&!s.missed&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
   var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}

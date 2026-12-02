@@ -8,6 +8,13 @@ const accounts = [
   "            new Account(\"Cy\", \"data\", true));",
 ];
 export default {
+  timingNote: "Budget 15 by user decision (2026-12-02): the optional opening guess was restored next to the graded Activity 5 that round 1 required, so the context workspace stays labelled; F28 then holds 117.5 of its 120 minutes (the course-review scenarios page keeps 14).",
+  guessOptions: [
+    { value: "list", html: "<code>ArrayList</code>" },
+    { value: "set", html: "<code>HashSet</code>" },
+    { value: "deque", html: "<code>ArrayDeque</code>" },
+    { value: "tree", html: "<code>TreeMap</code>" },
+  ],
   choices: {
     4: [
       { value: "hash", html: "<code>Member</code> overrides <code>equals</code> but not <code>hashCode</code>" },

@@ -935,7 +935,7 @@ guess:{correct:'list',
 choice:{},
 code:{
  2:{file:'Teams.java',cls:'Teams',
-  errorTip:function(p){if(/incompatible equality constraints Integer,Long/.test(String(p.message))){return C('counting()')+' counts as a '+C('Long')+': declare the map as '+C('Map<String, Long>')+', or use '+C('var')+'.';}var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['count','ids'],
+  errorTip:function(p){if(/incompatible equality constraints Integer,Long/.test(String(p.message))){return C('counting()')+' counts as a '+C('Long')+': declare the map as '+C('Map<String, Long>')+', or use '+C('var')+'.';}var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['count','ids'],
   check:function(R,g){
    var c=all(R,[{label:'countByTeam.get("web")',expr:'countByTeam.get("web")',expect:'3L',needs:['countByTeam']},{label:'countByTeam.get("db")',expr:'countByTeam.get("db")',expect:'1L',needs:['countByTeam']},{label:'countByTeam.size()',expr:'countByTeam.size()',expect:'3',needs:['countByTeam']}]);
    var i=all(R,[{label:'idsByTeam.get("web")',expr:'idsByTeam.get("web")',expect:'List.of("T1", "T3", "T5")',needs:['idsByTeam']},{label:'idsByTeam.get("api")',expr:'idsByTeam.get("api")',expect:'List.of("T2")',needs:['idsByTeam']},{label:'idsByTeam.size()',expr:'idsByTeam.size()',expect:'3',needs:['idsByTeam']}]);
@@ -948,7 +948,7 @@ code:{
     return say(i)+(hasIds?' Each team should map to a list of its ids, in stream order: collect them with '+C('toList()')+'.':three?' Each team holds whole tickets. Turn each ticket into its id before it is collected.':' Each team should map to a list of its ticket ids, in stream order.');}
    return 'Both maps are right: a count and a list of ids for every team.';}},
  3:{file:'Waits.java',cls:'Waits',
-  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['empty'],
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['empty'],
   check:function(R,g){var L=R.out;
    g.empty=!R.threw&&L.join('\n')==='api 9\nweb 5\ndb 0'?1:0;
    if(R.threw&&R.threw.cls==='NoSuchElementException'){return 'It printed '+C(L.join(' / ')||'nothing')+', then stopped with '+C('NoSuchElementException')+' at '+C('db')+', which has no tickets: asking an empty '+C('Optional')+' for its value throws. Give the line a value to use when there is none.';}
@@ -957,7 +957,7 @@ code:{
    if(!g.empty){return 'It prints '+C(L.join(' / ')||'nothing')+'. It should print '+C('api 9')+', '+C('web 5')+', then '+C('db 0')+', one per line.';}
    return 'Every team gets a line now, and the empty one prints '+C('0')+' instead of crashing.';}},
  4:{file:'Hours.java',cls:'Hours',
-  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in Collectors: write Collectors.'+m[1]+'(...), or add import static java.util.stream.Collectors.*;':'';},goals:['merge','sorted'],
+  errorTip:function(p){var m=/cannot find symbol: method (groupingBy|counting|mapping|toMap|toList|summingInt|averagingInt)\b/.exec(String(p.message));return m?'It lives in '+C('Collectors')+': write '+C('Collectors.'+m[1]+'(...)')+', or add '+C('import static java.util.stream.Collectors.*;')+' at the top.':'';},goals:['merge','sorted'],
   check:function(R,g){var L=R.out;
    var m=all(R,[{label:'hoursByTeam.get("api")',expr:'hoursByTeam.get("api")',expect:'13',needs:['hoursByTeam']},{label:'hoursByTeam.get("web")',expr:'hoursByTeam.get("web")',expect:'7',needs:['hoursByTeam']},{label:'hoursByTeam.get("db")',expr:'hoursByTeam.get("db")',expect:'3',needs:['hoursByTeam']},{label:'hoursByTeam.size()',expr:'hoursByTeam.size()',expect:'3',needs:['hoursByTeam']}]);
    /* Sorted means printed through a TreeMap: a HashMap's order is not promised, so the printed order alone is not enough. */
@@ -3562,8 +3562,10 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;$('complete-msg').textContent='All '+N+' activities finished.';}
   render();}
-/* Two checked tries that miss settle the activity: the next one opens, and this one stays to do until a try meets it. */
+/* A choice check settles after its retry: the answer shows and locks, and the next activity opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+/* An editor task never settles or locks: after two failed checks the next activity opens and the task stays open, with no credit, until a run passes. */
+function openPast(n){var s=A[n-1];if(s.completed){return;}s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
@@ -3640,14 +3642,17 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
-function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activit'+(todo.length>1?'ies ':'y ')+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
-  return '<p><strong>All done.</strong></p>';}
+function doneLine(n){var groups={},order=[];
+  A.forEach(function(x,i){var k=i+1;if(k===n||x.completed||!(k<n||x.missed||x.settled)){return;}
+    var how=ED[k]?'edit':(x.settled?'restart':'answer');if(!groups[how]){groups[how]=[];order.push(how);}groups[how].push(k);});
+  if(!order.length){return pageDone&&n<N?'<p><strong>All done.</strong> Every activity is finished: open Activity '+N+' from the lesson path for the Topic complete panel.</p>':'<p><strong>All done.</strong></p>';}
+  var WHAT={edit:', edit the code and run it again',restart:' and press Restart activity to answer again',answer:' and answer it'};
+  return '<p>This task is done. '+order.map(function(h){var g=groups[h],many=g.length>1;return (many?'Activities ':'Activity ')+g.join(' and ')+' '+(many?'are':'is')+' still to do: open '+(many?'them':'it')+' from the lesson path'+WHAT[h]+'.';}).join(' ')+'</p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
   if(done){msg+=tbStop(n,'passed');if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
-  else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
+  else if(counted&&!s.completed&&s.attempts>=2&&!s.missed){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
   return false;}
@@ -3683,8 +3688,8 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>That was your '+(cfg.limit===3?'third':'last')+' try. '+(n<N?'The next activity is open; this':'This')+' task stays to do until a run meets every item, and you can keep editing.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.missed&&s.attempts>=cfg.limit){say(html+'<p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);return;}
+  if(!s.completed&&!s.missed&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
   var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}

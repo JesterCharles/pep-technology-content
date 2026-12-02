@@ -14,6 +14,12 @@ function pipelineOk(R,e){var calls={},names={};R.P.walk(e,function(n){if(n.k==='
  return !!(calls.stream&&calls.filter&&calls.groupingBy&&calls.counting&&names.accounts);}
 function all(R,list){var bad=null;list.forEach(function(c){if(bad){return;}var o=R.check(c);if(!o.ok){bad={c:c,o:o};}});return bad;}
 return {
+guess:{correct:'set',
+ why:{
+ set:'A <code>HashSet</code> keeps each member once and checks membership by hash code, in expected constant time. Order does not matter here, so nothing better is needed.',
+ list:'A list keeps duplicates, and <code>contains</code> on an <code>ArrayList</code> scans every element.',
+ deque:'An <code>ArrayDeque</code> works at its ends, as a stack or queue; it does not keep elements unique, and <code>contains</code> scans.',
+ tree:'A <code>TreeMap</code> stores values under sorted keys. You could use its keys, but sorting costs a log n lookup that this need does not ask for, and there is no value to store.'}},
 choice:{
  4:{correct:'hash',
   why:{

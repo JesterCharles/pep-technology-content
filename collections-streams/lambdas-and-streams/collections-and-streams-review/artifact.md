@@ -72,6 +72,10 @@ Checked against these live sources for Java SE 25 on 2026-12-02, and every progr
 
 ## Static interaction alternatives
 
+### predict
+
+Question: a program keeps club members unique and checks membership often; order does not matter. Which collection fits? Options: ArrayList; HashSet; ArrayDeque; TreeMap. Answer: HashSet, which keeps each member once and checks membership in expected constant time. A list keeps duplicates and scans; an ArrayDeque works at its ends; a TreeMap stores values under sorted keys, which this need does not ask for.
+
 ### terminal
 
 Practice editor. Starter, Teams.java: a record Account(name, team, active), five accounts (Rae web active, Di ops inactive, Ali data inactive, Bo web active, Cy data active), and a loop that counts active accounts per team into totals with merge. A TODO asks for the same counts as one stream pipeline in streamTotals, which starts as Map.of(); the program prints streamTotals.equals(totals), false at first. Worked result: accounts.stream().filter(Account::active).collect(Collectors.groupingBy(Account::team, Collectors.counting())), which equals {web=2, data=1}, so it prints true.
