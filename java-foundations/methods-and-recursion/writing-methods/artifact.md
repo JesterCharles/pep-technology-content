@@ -41,6 +41,8 @@ The Quick reference keeps this syntax handy.
 
 Compare each candidate's header with the call `computeTotal(2)`. Rule out any candidate whose parameter list or return type cannot accept one `int` and give back a printable value.
 
+Another hint Hint 2 of 2 for Activity 2
+
 Now read the body of each remaining candidate. Check two things: the body computes quantity × 3 + 5, and no path can reach the end of the body without a `return`.
 
 A café keeps one recipe card called “flat white”. A barista follows the card each time an order arrives, using the milk and beans handed over for that order, and passes a finished cup back across the counter.

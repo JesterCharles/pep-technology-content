@@ -9,7 +9,7 @@
 <meta name="pep:topic-id" content="static-members-and-methods">
 <meta name="pep:budget-minutes" content="12">
 <meta name="pep:source" content="authoring/evidence/java-foundations/methods-and-recursion/static-members-and-methods/sources.json">
-<meta name="jm-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
+<meta name="jm-engine" content="base.css sha256:7c36fed89355f78265d2c8b4774c6967d8dbfcfc7aeb5ccc7f0ab13c8d73a293">
 <meta name="jm-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jm-engine" content="pepjava.js sha256:e9a9a20707e2e90b7d964af80902a6852c8d9254a23bfa260abdbb62ac29dabb">
 <meta name="jm-engine" content="pj-shell.js sha256:9a8f2a6a6e6a0cef21526c8d3f63cc0c9e0e0c990337d5ff7ed8dbcfc6c66b3e">
@@ -226,6 +226,16 @@ button:disabled, .primary:disabled, .ghost:disabled { cursor: not-allowed; backg
 details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; }
 details[data-pep-hint] > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
 details[data-pep-hint] > summary::marker { color: var(--pep-accent-text); }
+/* Optional anecdote and challenge disclosures (as the arrays-lists-and-maps engine.css): a 4px top rail and a labelled summary. */
+.pep-optional { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
+.pep-optional--challenge { border-color: var(--pep-line-strong); background: var(--pep-control); }
+.pep-optional > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; cursor: pointer; color: var(--pep-text-strong); font-weight: 600; }
+.pep-optional > summary::marker { color: var(--pep-accent-text); }
+.pep-optional__cue, [data-pep-optional-time] { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
+.pep-optional__body { padding: 4px 0 16px; }
+.pep-optional__body p { margin: 0 0 8px; }
+.pep-optional__body > :first-child { margin-top: 0; }
+.pep-optional__body > :last-child { margin-bottom: 0; }
 .pep-hint__ordinal { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
 .pep-hint__body { padding: 4px 0 12px; font: 400 14px/22px var(--pep-font-sans); }
 .pep-hint__body p { margin: 0 0 8px; font: 400 14px/20px var(--pep-font-sans); }
@@ -318,7 +328,7 @@ html.pep-js .recap.is-pending { display: none; }
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-objectives > summary { border-color: CanvasText; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-objectives > summary, .pep-optional { border-color: CanvasText; }
   .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
   .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
 }
@@ -327,9 +337,11 @@ html.pep-js .recap.is-pending { display: none; }
   .pep-path-rail { border-inline-start: 0; padding-left: 0; }
   .pep-activity, .pep-activity[hidden], html.pep-js .recap.is-pending { display: block !important; }
   .pep-objectives > div { display: block !important; position: static; width: auto; }
-  .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .feedback { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+  .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-optional, .feedback { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
   .model, .term, .recap details, .ex { break-inside: avoid; }
   .log { max-height: none; overflow: visible; }
+  .pep-optional > summary { list-style: none; }
+  .pep-optional > summary::-webkit-details-marker { display: none; }
 }
 
 /* Readability pass: one weight for emphasis, more air, flatter panels (tokens only). */
@@ -598,8 +610,7 @@ static void ping() {
     }
 }</code></pre>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You chose what javac reports for <code>score</code>, and why</span><span class="st"></span></li><li data-goal="whymain"><span>A correct reason why a traditional <code>main</code> can be <code>static</code></span><span class="st"></span></li><li data-goal="local"><span>A correct contrast between the shared <code>static</code> field and the per-call parameter</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the declaration <code>int score = 10;</code>.</span> <span data-pep-hint-step>Note whether it says <code>static</code>, and so whether it belongs to the class or to each object.</span></div></details>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Now look at the header of <code>main</code>.</span> <span data-pep-hint-step>Ask which object <code>score</code> would belong to while <code>main</code> runs, given that no <code>new Main()</code> appears.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the declaration <code>int score = 10;</code>.</span> <span data-pep-hint-step>Note whether it says <code>static</code>, and so whether it belongs to the class or to each object.</span> <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Now look at the header of <code>main</code>.</span> <span data-pep-hint-step>Ask which object <code>score</code> would belong to while <code>main</code> runs, given that no <code>new Main()</code> appears.</span></div></details></div></details>
       </div>
       <fieldset class="pep-mcq" data-interaction="mcq" id="q-2" data-static-alt="Question: What happens, and why? Options: it prints 10; javac reports non-static variable score cannot be referenced from a static context; it prints 0, the default value; it compiles but throws NullPointerException when run.">
         <legend>What happens, and why?</legend>
@@ -637,7 +648,7 @@ static void ping() {
         <p>A <code>static</code> field belongs to the class itself: there is exactly one copy, shared by every call and every object. A local variable belongs to one call of a method and disappears when that call returns.</p>
         <p>A <code>static</code> method also belongs to the class, so you call it through the class name, such as <code>Math.max(3, 7)</code> or <code>Temperature.toFahrenheit(20)</code>; inside the same class the name may be left out. That is why <code>main</code> is classically <code>static</code>: no <code>Main</code> object is required, so the launcher calls <code>Main.main</code> through the class. (Since Java 25 a <code>main</code> method may also be an instance method; the launcher then first creates an object with a no-argument constructor. This course uses the <code>static</code> form.)</p>
       </div>
-        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span> <span class="pep-optional__cue">(optional example)</span></summary><div class="pep-optional__body">
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span> <span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body">
           <p data-pep-anecdote-story>An office keeps one whiteboard on the wall where everyone tallies finished orders. During each meeting people also scribble on sticky notes, which go in the bin when the meeting ends. The next meeting starts with fresh notes, but the whiteboard still shows every tally so far.</p>
           <p data-pep-anecdote-map>A static field is the shared whiteboard; local variables are each call’s sticky notes.</p>
         </div></details>

@@ -28,6 +28,8 @@ The Quick reference keeps this syntax handy.
 
 Write out the signature of each method: its name plus its parameter types. Compare the two signatures you wrote, ignoring the return types.
 
+Another hint Hint 2 of 2 for Activity 2
+
 Now think about a call such as `size("hi")`. Ask what javac could use to choose between the two methods when only the name and argument type are known.
 
 A post office has one counter labelled “Send”. Hand over a letter and the clerk weighs it and adds a stamp; hand over a parcel and the clerk measures it and prints a label. You say the same word each time, and what you hand over decides which routine the clerk follows.

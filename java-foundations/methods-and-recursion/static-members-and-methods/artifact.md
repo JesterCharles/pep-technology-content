@@ -26,6 +26,8 @@ The Quick reference keeps this syntax handy.
 
 Look at the declaration `int score = 10;`. Note whether it says `static`, and so whether it belongs to the class or to each object.
 
+Another hint Hint 2 of 2 for Activity 2
+
 Now look at the header of `main`. Ask which object `score` would belong to while `main` runs, given that no `new Main()` appears.
 
 An office keeps one whiteboard on the wall where everyone tallies finished orders. During each meeting people also scribble on sticky notes, which go in the bin when the meeting ends. The next meeting starts with fresh notes, but the whiteboard still shows every tally so far.
