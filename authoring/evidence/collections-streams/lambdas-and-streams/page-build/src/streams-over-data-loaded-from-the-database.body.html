@@ -1,0 +1,228 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Streams over data loaded from the database</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Load rows from a JDBC <code>ResultSet</code> into a list of records, then process that list with a stream pipeline of <code>filter</code>, <code>map</code>, <code>sorted</code> and a collecting step</li>
+        <li>Distinguish lazy intermediate operations from terminal operations, and predict the error when a stream is reused after its terminal operation</li>
+        <li>Decide whether a given filter or aggregation belongs in the SQL query (<code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>) or in the stream, using the rule: reduce rows in SQL when the program needs only the reduced result; process in the stream when the rows are already loaded for another use or the logic exists only in Java</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why stream rows you loaded</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Turn loaded tickets into a work queue</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Choose the SQL query or the stream</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Use each stream once</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why stream rows you loaded</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Most data a Java service shows comes out of a database. A JDBC query hands you rows one at a time, so the usual move is to copy each row into a record and keep them in a list. Once the rows are a list, a stream filters, sorts and reshapes them in a few readable lines. Here you build that pipeline, see when a stream actually runs, and decide which work belongs in the SQL query instead.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: rows holds three loaded tickets, one with priority 1, and only this statement runs: Stream&lt;Ticket&gt; s = rows.stream().filter(t -&gt; { System.out.println(&quot;check&quot;); return t.priority() == 1; }); How many check lines print? Options: three, one per ticket; none; one, for the ticket that matches. Answer: none. filter is an intermediate operation, so it only adds a step; with no terminal operation, no ticket is read. When a terminal operation does run it, all three tickets print check, because the lambda prints before it decides.">
+          <legend class="pep-task-lead" id="guess-q"><code>rows</code> holds three tickets, one with priority <code>1</code>, and only this statement runs. How many <code>check</code> lines print?</legend>
+          <pre class="ex pep-code"><code>Stream&lt;Ticket&gt; s = rows.stream()
+    .filter(t -&gt; {
+        System.out.println("check");
+        return t.priority() == 1;
+    });</code></pre>
+          {{GUESS_OPTIONS}}
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Turn loaded tickets into a work queue</h2>
+      <div data-pep-teaching>
+        <p>Copying rows into records keeps JDBC in one loop; the rest works with plain objects.</p>
+        <p class="ex-cap">Loading <code>SELECT id, team, priority FROM tickets</code>, where <code>rs</code> is the <code>ResultSet</code> it returned:</p>
+        <pre class="ex"><code>record Ticket(String id, String team,
+              int priority) {}
+
+List&lt;Ticket&gt; rows = new ArrayList&lt;&gt;();
+while (rs.next()) {
+    rows.add(new Ticket(
+        rs.getString("id"),
+        rs.getString("team"),
+        rs.getInt("priority")));
+}</code></pre>
+        <p>This is the <code>while (rs.next())</code> loop from SQL and JDBC Foundations; <code>getString</code> and <code>getInt</code> read a column by name. The editor has no database; its starter uses <code>List.of</code>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Stream steps used on the loaded list, with their kind</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>filter(t -&gt; …)</code></th><td>Intermediate</td><td>Keeps the elements the test accepts</td></tr>
+            <tr><th scope="row"><code>sorted((a, b) -&gt; …)</code></th><td>Intermediate</td><td>Orders elements; negative means <code>a</code> first</td></tr>
+            <tr><th scope="row"><code>map(t -&gt; …)</code></th><td>Intermediate</td><td>Turns each element into another value</td></tr>
+            <tr><th scope="row"><code>toList()</code></th><td>Terminal</td><td>Runs the pipeline and returns a list</td></tr>
+          </tbody>
+        </table></div>
+        <p>Intermediate steps are lazy: they only describe the work. Nothing is read until a terminal step runs the pipeline.</p>
+        <p class="ex-cap">Over the same rows:</p>
+        <pre class="ex"><code>List&lt;String&gt; teams = rows.stream()
+    .filter(t -&gt; t.priority() &gt; 1)
+    .sorted((a, b) -&gt;
+        a.id().compareTo(b.id()))
+    .map(t -&gt; t.team())
+    .toList();</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The billing team works its tickets most urgent first. Replace the three placeholder lambdas in <code>Triage.java</code> so <code>queue</code> lists them.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="billing"><span><code>queue</code> keeps only the <code>billing</code> tickets</span><span class="st"></span></li><li data-goal="order"><span>They are in <code>priority</code> order, <code>1</code> first</span><span class="st"></span></li><li data-goal="ids"><span>Each one is turned into its <code>id</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The steps table and the <code>teams</code> example in the reading.</span> <span data-pep-hint-step>Keep each step and change only its lambda. A <code>String</code> compares with <code>equals</code>. The comparator gets two tickets and should come out negative when the first one's priority is smaller.</span></div></details>
+      </div>
+      {{CODER:2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Choose the SQL query or the stream</h2>
+      <div data-pep-teaching>
+        <p>Every row you load crosses the network and takes memory, so where a filter runs matters as much as how it is written.</p>
+        <p>Reduce rows in SQL when the program needs only the reduced result. Use the stream when the rows are already loaded for another use, or when the rule exists only in Java, such as a method SQL cannot call.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">SQL clauses that reduce rows before they reach Java</caption>
+          <thead><tr><th scope="col">Clause</th><th scope="col">What it reduces</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>WHERE</code></th><td>Single rows, before any grouping</td></tr>
+            <tr><th scope="row"><code>GROUP BY</code></th><td>Rows into one row per group, with aggregates such as <code>COUNT(*)</code> or <code>AVG(priority)</code></td></tr>
+            <tr><th scope="row"><code>HAVING</code></th><td>The groups that <code>GROUP BY</code> formed</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Filter in the SQL query, or in the stream?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The rows are already loaded for another use, or the rule exists only in Java.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The program needs only the reduced result: put <code>WHERE</code>, <code>GROUP BY</code> or <code>HAVING</code> in the query, so fewer rows travel.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Repository code loads rows into records, and service code streams over them to build screens and reports; reviewers ask why a stream filters rows the query could have skipped.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "Would you filter these rows in the SQL query or in Java, and why?"</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Three requests reach the ticket service. Which one should the Java stream handle, not the SQL query?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>Pick the request that belongs in the stream</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The rule above the table in the reading.</span> <span data-pep-hint-step>For each request, ask whether the rows are loaded anyway for something else. If not, ask whether one of the clauses in the table could return just what it needs.</span></div></details>
+      </div>
+      <div class="control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: three requests reach the ticket service; which one should the Java stream handle, not the SQL query? Options: a nightly export that needs only the priority-1 tickets, with nothing else reading the rows; the queue page, which loaded every ticket for its table, with a badge that counts the urgent ones; a team chart that needs only the average priority of each team. Answer: the queue page badge. Its rows are already loaded for the table, so counting them in a stream avoids a second query. The export needs only some rows, so WHERE belongs in its query; the chart needs only one number per team, so GROUP BY with AVG belongs in its query.">
+          <legend class="vh">Which request belongs in the stream?</legend>
+          {{CHOICE_OPTIONS:3}}
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Use each stream once</h2>
+      <div data-pep-teaching>
+        <p>Reusing a stream is an easy slip when one screen needs two results, and the compiler does not catch it: it fails only when the code runs.</p>
+        <p>A stream object takes one operation. Each <code>map</code>, <code>filter</code> or terminal call, such as <code>toList()</code> or <code>count()</code>, gives a new stream or a result, and the old stream cannot be used again. A second call on it may throw an exception, and the JDK does:</p>
+        <pre class="ex"><code>Exception in thread "main"
+java.lang.IllegalStateException:
+stream has already been operated
+upon or closed</code></pre>
+        <p>The list the stream came from is not used up; only the stream is.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Copy each <code>ResultSet</code> row into a record, then process the list with <code>filter</code>, <code>sorted</code>, <code>map</code> and <code>toList</code>.</li>
+        <li>Tell intermediate steps, which only describe work, from the terminal step that runs the pipeline.</li>
+        <li>Expect <code>IllegalStateException</code> when a stream is used again after its terminal step.</li>
+        <li>Reduce rows in SQL when only the reduced result is needed; stream rows already loaded, or rules that exist only in Java.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">The queue page's badge needs the urgent tickets' ids and their count. Finish <code>Badge.java</code> so it prints exactly this:</p>
+        <pre class="ex pep-expected-out" aria-label="Expected output"><code>[T5, T8]
+2</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ids"><span>The urgent tickets' ids print as one list</span><span class="st"></span></li><li data-goal="count"><span>How many are urgent prints under it, with no exception</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The two TODO lines both need the urgent tickets, but <code>urgent</code> can run only one terminal operation.</span> <span data-pep-hint-step>Let one terminal operation give you a result you can use twice, such as a list of the urgent tickets, then print from that.</span></div></details>
+      </div>
+      {{CODER:4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You turned loaded rows into a sorted queue, placed work in SQL or the stream, and used a stream once.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Loading and stream syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>rs.next()</code></th><td>Moves the <code>ResultSet</code> to its following row</td><td><code>while (rs.next()) { … }</code></td></tr>
+        <tr><th scope="row"><code>rs.getString("<var>col</var>")</code>, <code>getInt</code></th><td>Reads a column of the current row by name</td><td><code>rs.getInt("qty")</code></td></tr>
+        <tr><th scope="row"><code><var>list</var>.stream()</code></th><td>Starts a new stream over a list</td><td><code>items.stream()</code></td></tr>
+        <tr><th scope="row"><code>filter(<var>test</var>)</code></th><td>Keeps elements the test accepts</td><td><code>filter(x -&gt; x.status().equals("open"))</code></td></tr>
+        <tr><th scope="row"><code>sorted(<var>comparator</var>)</code></th><td>Orders elements; negative means <code>a</code> first</td><td><code>sorted((a, b) -&gt; a.qty() - b.qty())</code></td></tr>
+        <tr><th scope="row"><code>map(<var>function</var>)</code></th><td>Turns each element into another value</td><td><code>map(x -&gt; x.name())</code></td></tr>
+        <tr><th scope="row"><code>toList()</code></th><td>Terminal: runs the pipeline, returns a list</td><td><code>names = s.toList();</code></td></tr>
+        <tr><th scope="row"><code>IllegalStateException</code></th><td>Thrown when a stream object is used a second time: each <code>map</code>, <code>filter</code> or terminal call gives a new stream or a result, and the old one cannot be used again</td><td><code>stream has already been operated upon or closed</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice compiler on this page reads small programs with collections, records, lambdas and streams. It has no database; real JDBC code needs a driver and a connection.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-12-02, and every program output on this page against a real JDK 25.0.5 run on the same day.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 3 recheck of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+  "artifactHashes": {
+    "artifact.html": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2E-PG-06",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "#activity-5 [data-pep-feedback] p[data-pep-open-left]; #done-panel; kit openLeft()/complete()"
+      },
+      "claim": "Loop 3 attempt rule, return flow: a statement is untrue, and ★ G12 fails. Input: in activity 2 type xyzzy twice, press Continue, solve activities 3, 4 and 5 (the author's E7 solve path), so activity 5 says 'Activity 2 is still open. Go back to it to finish the topic.'; click the activity 2 path row and solve it. (1) The topic is now complete (topic bar 'Topic complete · 5 of 5 done', every pill filled), but returning to activity 5 shows that same paragraph, still saying 'Activity 2 is still open. Go back to it to finish the topic.', directly above the Topic complete panel. openLeft() appends it once and nothing removes it. With two skipped activities the stale line names both, even after one or both are finished. (2) When the topic completes on activity 2, nothing tells the learner: the Topic complete panel stays hidden (render shows it only when S.step===N), focus stays in #cmd-2, #complete-msg ('All 5 activities finished.') is filled in activity 5's recap, out of view and not live, and Continue is still offered, so the learner walks through finished activities 3 and 4 to find 'Next: take the topic quiz'.",
+      "evidence": [
+        {
+          "input": "xyzzy, xyzzy, Continue; solve 3-5; #step-link-2; solve 2; #step-link-5",
+          "observed": "#fb-5 innerText: '<activity 5 success line> All done. Activity 2 is still open. Go back to it to finish the topic.' with #done-panel visible below it",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12b.mjs"
+        },
+        {
+          "input": "same flow, state read right after activity 2 passes",
+          "observed": "prog 'Topic complete · 5 of 5 done', done-panel hidden, Continue enabled, focus #cmd-2, complete-msg not visible",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/g12.mjs"
+        },
+        {
+          "screenshot": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/pipes-and-grep-a5-after-return-570.png",
+          "note": "pipes-and-grep at 570 px; the other three pages give the same DOM state (g12b.mjs output)"
+        }
+      ],
+      "recommendation": "Fix once in the shared kit (kit/attempt-rule.cjs) and rebuild every page: in complete(), when pageDone turns true, remove every [data-pep-open-left] paragraph; and when it turns true while S.step!==N, append to that activity's feedback '<p>Topic complete: every activity is done. <a href=\"#activity-N\">Go to the last activity</a> for what comes next.</p>' (or call go(N) so the panel shows and done-h takes focus). Add both checks to ar-probe (C): after passing activity 2 last, activity 5 has no data-pep-open-left and the current activity tells the learner the topic is complete.",
+      "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33"
+    },
+    {
+      "id": "C2E-PG-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "#activity-5 TOPIC.run step 5, okCount&&cs===ERRC"
+      },
+      "claim": "E1, feedback-diff NEW line: grep ERROR app.log | grep -v INFO | wc -l (prints 2) gets 'That counted the two ERROR lines in capitals, one of them about the database.' It is true but gives no next step. The learner made two slips (exact case, and filtering INFO instead of the database line), and the message names the result without saying what to change. Its sibling for the three-line count ends with 'drop it with another filter stage before you count'.",
+      "evidence": [
+        {
+          "input": "activity 5: grep ERROR app.log | grep -v INFO | wc -l",
+          "observed": "feedback as quoted; Continue disabled",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/pg1.json"
+        }
+      ],
+      "recommendation": "'That counted the two ERROR lines in capitals, one of them about the database. Match the error lines in any case, and drop the database one before you count.' (no command given, so no answer is revealed).",
+      "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33"
+    },
+    {
+      "id": "C2E-PG-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "[data-pep-feedback] p[data-pep-unlocked]"
+      },
+      "claim": "B4: the loop 3 unlock note shows the grader word 'credit' to learners: 'It stays open, with no credit, until it passes.' The note sits in the aria-live feedback, and practice-feedback-policy.md lists 'credit' among the words learner-visible text never uses (it names aria-live announcements as covered). The note is shared kit text on every page, and the user's rule wording says 'no credit', so this needs one decision, not four fixes.",
+      "evidence": [
+        {
+          "input": "any task activity 2-4: two failed runs (e.g. xyzzy twice)",
+          "observed": "note text as quoted",
+          "file": "C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-education-A/narrow.mjs"
+        }
+      ],
+      "recommendation": "Kit NOTE: 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Or close by decision if the user's wording is meant to stand.",
+      "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-PG-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+        "note": "r1 low. The guess still asks 'What does grep error app.log print?' (correct: only the lowercase line at 09:04), and task 2 still wants the ERROR lines, so the learner builds grep ERROR app.log rather than retyping the guess."
+      },
+      {
+        "findingId": "C2E-PG-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+        "note": "r1 medium, decided under C2S-PG-02. Reran: grep -v info app.log in activity 3 gets the exact-case message with 'or add -i'; grep -v INFO app.log | grep -v database | wc -l in activity 5 gets 'That counted 4 lines, which is not one of the two numbers. Run the filters without | wc -l first and check ...'."
+      },
+      {
+        "findingId": "C2E-PG-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+        "note": "r1 low. The Quick ref note still reads '... plain words like the ones here match exactly', and the operator line still says only plain words work."
+      },
+      {
+        "findingId": "C2E-PG-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+        "note": "r2 low. grep \"a*\" app.log and grep \"\\w\" app.log both log 'grep: patterns with special characters such as \\ | * or [ are not available in this practice terminal.' with one backslash."
+      },
+      {
+        "findingId": "C2E-PG-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
+        "note": "r3 high (loop 3 fix). The ka builder now tests case against the lines the -v stage received. Reran every input from the finding on the r4 bytes: grep error app.log | grep -v database | wc -l -> 'That counted only the lowercase error line: grep matches exact case, and the line at 09:06 counts too.' (true: prints 1); grep -i error app.log | grep -v INFO / WARN / server / info / xyz / signed | wc -l -> 'That counted all three error lines. One is about the database: drop it with another filter stage before you count.' (true: prints 3); grep ERROR app.log | grep -v INFO | wc -l -> 'That counted the two ERROR lines in capitals, one of them about the database.' (true: 09:03, 09:06); grep -i error app.log | grep -v INFO -> 'That printed lines ... count them in a last stage.'. The exact-case message is kept where it is true: grep -i error app.log | grep -v DATABASE | wc -l, grep -v Database app.log | grep -i error | wc -l, activity 3 grep -v info app.log; grep -v xyz app.log gets 'No line contains xyz, so -v kept every line. Compare your pattern with the log.'. Author E7 rerun: 94 cases, 0 mismatches."
+      }
+    ]
+  }
+}

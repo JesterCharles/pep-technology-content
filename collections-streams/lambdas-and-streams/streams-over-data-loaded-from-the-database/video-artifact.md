@@ -17,7 +17,7 @@ gaps:
 cautions:
   - Third-party channel (Java Guides), published 2025-06-12; narrated slides with no code run
   - At 1:05, 3:30 and 4:00 it says the stream is "closed" after the terminal operation; the stream is consumed, which is different from calling close on it
-  - At 1:05 and 2:31 it says the terminal operation runs the entire pipeline, pulling the data through every intermediate step; a terminal operation reads only the elements it needs, and count may skip the steps entirely, as the page shows
+  - At 1:05 and 2:31 it says the terminal operation runs the entire pipeline, pulling the data through every intermediate step; a terminal operation reads only the elements it needs; the Stream.count() API note says count may skip the steps entirely when it can compute the count from the source
   - Fit was judged from the chapter markers and the auto-generated English caption track read on 2026-12-01; the video was not watched end to end
 alternates:
   - title: What is the difference between a Collection and a Stream? - Cracking the Java Coding Interview (Java)

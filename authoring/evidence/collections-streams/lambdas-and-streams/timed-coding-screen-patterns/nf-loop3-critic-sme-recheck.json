@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf-loop3), reviewed commit 31dbd114; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+  "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+  "artifactHashes": {
+    "artifact.html": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+    "artifact.md": "35cabc425d4a607b84469b4c224afbe8e10bd2e3c1d5b50a21d5c8095ece3d44"
+  },
+  "findings": [
+    {
+      "id": "nf2-l3-sme-tcsp-01",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "line": 95
+      },
+      "claim": "Regression from the tcsp-02 fix. valueUseOk now marks any List name inside List.of(...) or Arrays.asList(...) as unstable, even when the container is not stored and nothing can change the list through it. Correct, stable tests are now blocked with advice the learner has already followed. Three examples, each completed at c9a924a4: (a) List<Integer> empty = List.of(); List<Integer> distinct = List.of(3, 1, 4); System.out.println(List.of(empty, distinct)); then firstRepeat(empty) and firstRepeat(distinct). (b) The same with System.out.println(Arrays.asList(empty, empty)). (c) List<List<Integer>> cases = List.of(empty, distinct); System.out.println(cases.size()); then both direct calls. Each gets 'This page cannot read back firstRepeat(empty) after the run ... pass each test list written in the call, or in a variable declared once in main and not changed.' and tests stays To do. CHECKS.md's m2l3 entry does not list this as a known limit. Evidence: m2l3.txt 'AL println(List.of(empty, distinct)) then both tested (correct)' -> partial:works+pass, jdk=same (JDK prints Optional[5] / [[], [3, 1, 4]] / Optional.empty / Optional.empty). m2l3b.txt: (b) and (c) -> partial:works+pass, jdk=same. The same cases on the c9a924a4 checker -> PASS (prev-m2l3.txt, prev-m2l3b.txt). Built page at 1280 px (drive-1280.txt 'T probe [println(List.of(empty, distinct)) correct]'): tests To do with the message above. Low because the form is uncommon: a learner who builds a list of test lists usually loops over it, which was already unread. The verdict errs on the safe side (no false completion).",
+      "evidence": [],
+      "recommendation": "In valueUseOk, keep a List name inside List.of(...) / Arrays.asList(...) safe when that container call is itself the direct argument of println/print, so it is never stored. Otherwise add this case to CHECKS.md beside the unreachable-call limit: 'a list name passed into List.of or Arrays.asList anywhere in main, even only for printing, makes that name unread'. Add case (a) to the E7 set either way.",
+      "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/timed-coding-screen-patterns/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf2-sme-tcsp-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+        "note": "High from round 1. On 31dbd114 the tests goal recognises literal lists, stable named locals (one per line or several per declaration), copies built with new ArrayList<>(...), and ints inside List.of; reassigned, mutated, aliased, loop-, block- and helper-scoped arguments are unread and never complete. Checked on the checker (now.txt, m2l3.txt) and the built page (drive-1280.txt), every compiled case jdk=same."
+      },
+      {
+        "findingId": "nf2-l2-sme-tcsp-01",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+        "note": "List<Integer> empty = List.of(), distinct = List.of(3, 1, 4); with firstRepeat(empty) and firstRepeat(distinct) now completes on the built page ('One pass with a set, and both edge cases tested.'). int a = 0, x = 3; ... x = 4 and the e/xs declaration with xs.clear() now get the unread lead and tests stays To do (also with x += 1, x++, removeIf, reassignment, b = a either side). The same programs at c9a924a4: the first blocked, the others completed (prev-m2l3.txt)."
+      },
+      {
+        "findingId": "nf2-l2-sme-tcsp-02",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+        "note": "all = List.of(xs); all.get(0).clear() no longer completes (built page: tests To do, unread lead); Arrays.asList(xs), var and Collection-typed names behave the same; new ArrayList<>(xs) still counts as a copy. CHECKS.md m2l3 corrects the m2l2 rule text. A side effect on correct code is filed as nf2-l3-sme-tcsp-01."
+      },
+      {
+        "findingId": "nf2-l2-sme-tcsp-03",
+        "status": "resolved",
+        "file": "collections-streams/lambdas-and-streams/timed-coding-screen-patterns/artifact.html",
+        "reviewedSha256": "37be1c1143a1e5d41337964bf9ab86b8faff78eb10e827ae059c293f3100bf3c",
+        "note": "The helper with literal tests now gets 'This page reads only the firstRepeat calls written in main: call firstRepeat from main with each test list.' (checker and built page); unread arguments in main keep the m2l2 text."
+      }
+    ]
+  }
+}

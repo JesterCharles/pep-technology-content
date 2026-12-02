@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b1 (fresh agent, round nf-loop1), reviewed commit c22458c4; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+  "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+  "artifactHashes": {
+    "artifact.html": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+    "artifact.md": "cdd0c045707b232f7d41a557204e431c6b7630d93feadb91cf0352edb509011e"
+  },
+  "findings": [
+    {
+      "id": "nf3-l1-sme-crv-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/course-review/page-build/src/collections-and-streams-review-scenarios.topic.js",
+        "line": 35
+      },
+      "claim": "The new limitTip is shown for every unsupported line, not only for an unsupported merge. A learner whose merge is already correct, but who writes the name-order print with a form the practice editor does not run, is told 'Write the merge as a lambda or a method reference that takes two values and returns one.' That points to a merge that is not the problem. The Problems pane beside it still says 'rewrite it the way the examples on the left do', and Activity 4's reading column has no code example. That wording is the part of nf3-edu-crv-07 the fix did not reach. Evidence: engine.js line 216 uses cfg.limitTip for any lims[0], whatever its line. On the page, with merge Integer::max and a correct name-order print, all three forms run on JDK 25.0.5 and print {Ana=30, Ben=25, Cy=45}. (1) Map<String, Integer> byName = new TreeMap<>(Comparator.naturalOrder()); byName.putAll(longest): Problems says 'Not supported here, line 24: TreeMap.putAll is not supported in this practice editor... rewrite it the way the examples on the left do.' Feedback says 'Not run: the practice editor cannot run line 24 (see Problems). Write the merge as a lambda or a method reference that takes two values and returns one.' (2) longest.entrySet().stream().sorted(Map.Entry.comparingByKey()).collect(toMap(..., LinkedHashMap::new)): the same tip, for line 24 (comparingByKey). (3) Collectors.collectingAndThen(toMap(..., Integer::max), TreeMap::new): the same tip, for line 17. Only the BinaryOperator.maxBy merge case (line 21) is one the tip fits. The putAll case is the most likely: putAll is a basic Map method, and the merge in it is already the taught Integer::max. Not supported is allowed by E7; the misleading next step is new in this loop.",
+      "evidence": [],
+      "recommendation": "Make the tip depend on the unsupported line. The simplest way: let engine.js accept cfg.limitTip as a function (lim, src) and, in topic.js, return the merge sentence only when the line holds the third toMap argument. Otherwise return something like 'For the name-order print, copy the map into a new TreeMap<>(...) or pass TreeMap::new, as Activity 3 does.' Alternatively, use one neutral tip that names both taught forms. Also replace 'the way the examples on the left do' in engine.js line 124 for this page, or carry it under M2-CC1. Add the putAll print to the E7 cases as a Not supported case that checks the tip text.",
+      "reviewedSha256": "0f9431cc3db3352e23c131cd512afa08eee7f6677b358320074f771fc4e60627"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/course-review/collections-and-streams-review-scenarios/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf3-sme-crv-01",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "engine.js line 221 now reads r.threw.message, and a rebuild from c22458c4's sources is byte-identical to the committed artifact.html. Driven at 1280 and 390 px, the starter Output reads 'Exception in thread \"main\" java.lang.IllegalStateException: Duplicate key Ana (attempted merging values 30 and 20)' and 'Thrown at line 17 of Longest.java', exactly as JDK 25.0.5 prints for the committed starter. The teaching sentence, the hint, the no-JS block, the editor alt and artifact.md now agree with it."
+      },
+      {
+        "findingId": "nf3-sme-crv-02",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "The rows are now Ana low 30, Cy low 45, Ben high 10, Ana high 20, Ben low 25, in the same order in the Activity 3 table, the #cf-3 data-static-alt, the Longest.java starter, the editor alt and artifact.md. toMap(..., Integer::max, LinkedHashMap::new) with no sorting now prints {Ana=30, Cy=45, Ben=25} (the same on JDK 25.0.5), leaves the name-order goal To do and gets the unsorted-print nudge. The correct forms still complete. Activity 3's keyed Output B, the four options, their explanations and nudges, the target {Ana=30, Ben=25, Cy=45} and every merge nudge are unchanged and still true (JDK-checked)."
+      },
+      {
+        "findingId": "nf3-sme-crv-03",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "pepjava's toMap now removes the key when the merge returns null, as the Java SE 25 docs specify. Collectors.toMap's mergeFunction is 'as supplied to Map.merge', and Map.merge says 'If the remapping function returns null, the mapping is removed'. Page and JDK 25.0.5 agree: (a, b) -> null with a TreeMap copy, a plain print or LinkedHashMap::new gives {Cy=45}; (a, b) -> a > b ? a : null gives {Ana=30, Cy=45}; and a third Ana row after the removal re-inserts it at the end, {Cy=45, Ana=99}. The merge goal stays To do."
+      },
+      {
+        "findingId": "sme-3",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "Still moot and met on c22458c4: the Activity 4 hint enumerates no outcome categories, and the guess has no hints."
+      },
+      {
+        "findingId": "sme-4",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "The Activity 3 teaching still calls the middle argument a map factory that supplies the empty map, usually written as a constructor reference such as TreeMap::new. That matches the Java SE 25 mapFactory parameter: 'a supplier providing a new empty Map into which the results will be inserted'."
+      },
+      {
+        "findingId": "sme-5",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "Option B's explanation, the static alternative and artifact.md still say 'each check may scan the whole line, so its cost grows with the number of waiting tickets'. The needs clause now adds the scale ('thousands waiting and a check many times a second'), which is consistent with that."
+      },
+      {
+        "findingId": "sme-6",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "o3 still reads 'write the merge function that produces the intended per-key result' in topic.json, the HTML objectives and artifact.md."
+      },
+      {
+        "findingId": "sme-7",
+        "status": "resolved",
+        "file": "collections-streams/course-review/collections-and-streams-review-scenarios/artifact.html",
+        "reviewedSha256": "e48d46e42dca8d9865d08a71cc89769bbd973db6f760d2e30d7b1aeb38c577e5",
+        "note": "'counting' is still absent from sources.json, artifact.md and the learner text."
+      }
+    ]
+  }
+}
