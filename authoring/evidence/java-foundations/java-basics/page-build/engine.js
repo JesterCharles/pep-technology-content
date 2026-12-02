@@ -121,12 +121,11 @@ function transcript(E,lines){var box=$('out-'+E.n);box.textContent='';var pre=d.
 function outLines(out){var t=(out||'').replace(/\n$/,'');return t===''?[]:t.split('\n');}
 function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return null;}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},fs:{files:{},classes:{}},hist:{l:[],i:0}};
-  E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,Math.min(16,c));};
+  E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,c);};
   E.reset=function(){ta.value=E.starter;E.g={};E.fs={files:{},classes:{}};E.hist={l:[],i:0};E.gutter();
-    if($('log-'+n)){$('log-'+n).textContent='';}
+    if($('log-'+n)){$('log-'+n).textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
     if($('prob-'+n)){problems(E,null);$('out-'+n).textContent='';var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='Press Run to compile and run '+cfg.file+'.';$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';}};
   ta.addEventListener('input',E.gutter);
-  ta.addEventListener('scroll',function(){$('gut-'+n).scrollTop=ta.scrollTop;});
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 

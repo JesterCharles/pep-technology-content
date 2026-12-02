@@ -1,5 +1,5 @@
 var TOPIC={
-acts:['warmup','hello','badge','report','banner'],
+acts:['warmup','hello','badge','invoice','banner'],
 predict:{correct:'nothing',
  why:{
  nothing:'When <code>javac</code> succeeds it prints nothing and quietly writes <code>Hello.class</code>. Silence means it worked: you see messages only when something is wrong.',
@@ -28,10 +28,10 @@ code:{
     var l=x.left();if(l.length){msg+=' Next: '+(l[0]==='one'?'run the source file in one step.':'compile with '+C('javac')+', then run the class with '+C('java')+'.');}}}
   return msg;}},
  3:{file:'Badge.java',cls:'Badge',goals:['l1','l2'],lines:['Name: Ana','Team: Payments'],check:function(x){return x.stage==='ran'?twoLines(x,'the table on the left says which statement ends the line.'):null;}},
- 4:{file:'Report.java',cls:'Report',goals:['first','next','both'],lines:['Report ready','Report sent'],plain:false,check:function(x){var C=x.C,g=x.g,want=x.cfg.lines,got=x.got;
+ 4:{file:'Invoice.java',cls:'Invoice',goals:['first','both'],lines:['Invoice ready','Invoice sent'],plain:false,check:function(x){var C=x.C,g=x.g,want=x.cfg.lines,got=x.got;
   if(x.stage==='error'){if(!g.first&&!x.parse){g.first=1;}
    return g.first?'One error fixed. '+C('javac')+' found the next one: read its first line in Output, then fix that line.':'Read the first line of the error in Output: the file, the line number, then the cause. The table on the left says what the cause means.';}
-  if(x.stage==='norun'||x.stage==='ran'){g.first=1;g.next=1;}
+  if(x.stage==='norun'||x.stage==='ran'){g.first=1;}
   if(x.stage!=='ran'){return null;}
   g.both=(got.length===2&&got[0]===want[0]&&got[1]===want[1])?1:0;
   return g.both?'It compiles and prints both lines.':'It compiles now, but it prints '+(got.length?C(got.join(' / ')):'nothing')+'. The program should still print '+C(want[0])+' and then '+C(want[1])+'.';}},

@@ -8,101 +8,133 @@
 
 ## Teaching
 
-### Start with a guess
-
-Practice prediction, not scored.
-
-### Compile, then run
-
-`javac Hello.java` compiles your source file into bytecode, `Hello.class`. `java Hello` then runs that class: give the class name, with no `.class` ending. The file name matches the public class inside it, and the program starts in its `main` method.
-
-Shortcut: `java Hello.java` compiles the file in memory and runs it at once, writing no `.class` file. It is enough for trying out a small program. A real project with several files, libraries and tests uses a build tool such as Maven, which runs `javac` for you.
-
-### Read a compiler error
-
-An error starts with `File.java:line: error: message`. The next lines repeat that source line, and a caret `^` marks where the compiler noticed the problem.
-
-The caret can sit just after the real mistake: a missing `;` is reported at the end of the statement that needs it. Fix the first error, compile again, and repeat; one mistake can cause several messages.
-
-### Apply it to a new error
-
-Same reading order: file, line, message, then the caret.
-
-## Model
-
-From source to output. A fictional folder; the terminal is a simulation.
-
-Compile, then run
-
-1. Hello.java
-2. javac →
-3. Hello.class
-4. java →
-5. output
-
-Source-file shortcut
-
-1. Hello.java
-2. java, compiled in memory →
-3. output
-
-Files in the folder
-
-Greet.java Hello.java
-
-## Recap
-
-- `javac Hello.java` writes `Hello.class`; `java Hello` runs it by class name.
-- `java Hello.java` compiles in memory and runs one small program; projects use a build tool.
-- Read an error as file, line, message, caret; fix the first error, then compile again.
-
-Next topic: Primitive types and variables
-
-## Cheat sheet
+Every Java program has the same frame. This whole program is in a file named `Welcome.java`:
 
 ```
-public class Hello {
+public class Welcome {
     public static void main(String[] args) {
-        System.out.println("Hello, Java!");
+        System.out.println("Welcome to the team!");
     }
 }
 ```
 
-|  |  |
+| Part | What it does |
 | --- | --- |
-| `javac Hello.java` | compile; writes Hello.class |
-| `java Hello` | run the compiled class |
-| `java Hello.java` | compile in memory and run |
-| `Greet.java:3: error: ';' expected` | file Greet.java, line 3, the message |
+| `class Welcome` | Names the program. With `public`, the name must match the file name, capitals included. |
+| `main` | The method where Java starts running. Copy its first line exactly for now. |
+| `System.out.println` | Prints the text in quotes. The statement ends with `;`. |
 
-JDK 25 also accepts a shorter compact source file such as `void main() { IO.println("Hi"); }`. This course uses the classic class with `public static void main`, which every Java version accepts.
+Each `{` opens a block and needs a matching `}`. Then you run it in two steps, or one:
+
+| Command | What it does |
+| --- | --- |
+| `javac Welcome.java` | Compiles: checks the code and writes `Welcome.class`. It prints nothing when it works. |
+| `java Welcome` | Runs the compiled class. Give the class name, without `.class`. |
+| `java Welcome.java` | Compiles in memory and runs, in one step. It writes no `.class` file. Enough for one small file. |
+
+Java 25 also accepts a shorter `void main()`. Most team code still uses the full line above.
+
+Two statements print text. One ends the line after printing, the other does not.
+
+| Statement | Prints | The next print starts |
+| --- | --- | --- |
+| `System.out.println("Hi");` | `Hi` | on a new line |
+| `System.out.print("Hi");` | `Hi` | on the same line, right after it |
+| `System.out.println();` | nothing | on a new line, so this makes an empty line |
+
+Text goes in double quotes. `+` joins text to more text or to a number: `"Week " + 1` prints `Week 1`.
+
+Java is case-sensitive: `System` starts with a capital S, and `println` is all lowercase.
+
+Three statements and what they print:
+
+```
+System.out.print("Ready");
+System.out.println("!");
+System.out.println("Go");
+```
+
+```
+Ready!
+Go
+```
+
+When `javac` finds a mistake, it writes no `.class` file and prints an error instead:
+
+```
+$ javac Score.java
+Score.java:3: error: cannot find symbol
+        System.out.printn("Score: 10");
+                  ^
+  symbol:   method printn(String)
+  location: variable out of type PrintStream
+1 error
+```
+
+Read it in order: `Score.java` is the file, `3` is the line, and `cannot find symbol` is the cause. The `^` marks where on the line Java noticed it, and `symbol:` names what it could not find.
+
+| Message | Usual cause |
+| --- | --- |
+| `';' expected` | The statement on that line is missing its `;` at the end. |
+| `cannot find symbol` | A name is misspelled or has the wrong capitals. |
+| `package system does not exist` | `System` was typed with a small `s`. |
+| `unclosed string literal` | Text is missing its closing `"`. |
+
+`javac` checks the code's shape, like a missing `;`, before it checks names. So fix the first error and compile again: the next one may appear only then.
+
+This time only the class line is there: you add `main` and everything inside it.
+
+## Recap
+
+- Write a class named after its file, with a `main` method where Java starts.
+- Print with `println`, which ends the line, or `print`, which leaves the next print on the same line.
+- Compile with `javac Hello.java` and run the class with `java Hello`, or run one file in one step with `java Hello.java`.
+- Read a compile error by its file, line and cause, and fix the first one before you compile again.
+
+The Quick reference keeps this syntax handy.
+
+## Cheat sheet
+
+Compare `Hello.java` with `Welcome.java` on the left. The class line is already there; what goes inside its braces in `Welcome`? Then type the commands from the table, with `Hello` in place of `Welcome`.
+
+Run it first and read Output: where do the two texts meet? The table says which statement leaves the next print on the same line. Change that statement on the line that should end.
+
+In Output, read only the first line of the error: the number after the file name is the line to edit. Find its message in the table on the left, change that one thing, then run again and repeat.
+
+Quick ref, in the topic bar, has the class and `main` lines. The class name comes from the file name. Then one print statement per line of the banner, each one ending its line.
+
+Quick reference Close Cheat sheet Java syntax, commands and compile errors from this topic, with generic examples Command or syntaxWhat it doesExample `public class Name { … }`A class; with `public`, its name matches the file name`public class Greeter` in `Greeter.java` `public static void main(String[] args) { … }`The method where Java starts runningInside the class braces `System.out.println(x);`Prints x, then ends the line`System.out.println("Ready");` `System.out.print(x);`Prints x and stays on the same line`System.out.print("Total: ");` `System.out.println();`Ends the line, or prints an empty line`System.out.println();` `"text" + value`Joins text with more text or a number`"Week " + 1` prints `Week 1` `javac Name.java`Compiles; writes `Name.class` and prints nothing when it works`javac Greeter.java` `java Name`Runs a compiled class; no `.class` ending`java Greeter` `java Name.java`Compiles in memory and runs one file, in one step`java Greeter.java` `File.java:line: error: cause`A compile error: the file, the line, then the cause`Score.java:3: error: cannot find symbol` `';' expected`The statement on that line is missing its `;``System.out.println("Hi")` `cannot find symbol`A name is misspelled or has the wrong capitals`System.out.printn("Hi");` `package system does not exist``System` was typed with a small `s``system.out.println("Hi");` `unclosed string literal`Text is missing its closing `"``System.out.println("Hi);` The practice compiler on this page reads small programs that print. Real `javac` checks much more, and can report several errors in one run.
 
 ## Sources
 
-Checked against these live official sources on 2026-10-13. Terminal output was checked against a real JDK 25.0.4.1 run.
+Checked against these live sources on 2026-12-01, and every compiler and launcher message on this page against a real JDK 25.0.5 run on the same day.
 
-- Dev.java: Getting started with Java
-- Dev.java: Launching single-file source-code programs
+- Dev.java: Getting Started with Java
+- Dev.java: Launching Simple Source-Code Programs
 - JEP 330: Launch Single-File Source-Code Programs
-- JEP 512: Compact Source Files and Instance Main Methods
-- The java command (JDK 25)
-- The javac command (JDK 25)
-- IntelliJ IDEA: Create your first Java application
+- JEP 512: Compact Source Files and Instance Main Methods (JDK 25)
+- The java command, JDK 25
+- The javac command, JDK 25
+- PrintStream (print and println), Java SE 25 API
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): after javac Hello.java prints nothing, what is in the folder? Options: Hello.java and Hello.class; only Hello.java, because the program already ran; Hello.java and Hello.exe; Hello.java and Hello.jar. Answer: Hello.java and Hello.class. javac compiles the source into a bytecode file, Hello.class, and prints nothing when it succeeds. It does not run the program, does not make a native .exe, and does not build a .jar.
+Question: when javac Hello.java works, what does it print? Options: the program's output; a message such as Compiled successfully; nothing at all; a list of the files it made. Answer: nothing at all. When javac succeeds it prints nothing and quietly writes Hello.class. It only compiles, so nothing runs until the java command. It has no success message, and it does not list the file it wrote; ls shows it.
 
 ### terminal
 
-Terminal activity, worked example. javac Hello.java prints nothing and creates Hello.class (ls now shows Greet.java Hello.class Hello.java). java Hello prints Hello, Java!. java Hello.java also prints Hello, Java! by compiling the source in memory. Common slips: java Hello.class fails with Error: Could not find or load main class Hello.class, because java wants the class name; javac Hello fails because javac needs the .java file name.
+Editor and practice terminal. Starter, Hello.java: public class Hello { // TODO: add main, so the program prints Hello, Java! } Worked result: inside the class, write public static void main(String[] args) { System.out.println("Hello, Java!"); }. In the terminal, javac Hello.java prints nothing and creates Hello.class; java Hello prints Hello, Java!; java Hello.java also prints Hello, Java! and writes no class file. java Hello.class fails with Error: Could not find or load main class Hello.class, because java takes the class name.
 
 ### explore
 
-Fix activity, worked example. javac Greet.java prints: Greet.java:3: error: ';' expected, then the line System.out.println("Hi, Ana") with a caret just after its closing parenthesis, then 1 error. The file is Greet.java, the line is 3, and the cause is the missing semicolon at the end of that statement. Adding ; at the end of line 3 fixes it: javac Greet.java then prints nothing and java Greet prints Hi, Ana.
+Practice editor. Starter, Badge.java: a main method with System.out.print("Name: Ana"); and System.out.print("Team: Payments");, each under a TODO that names the line it should print, which prints Name: AnaTeam: Payments on one line. Worked result: use System.out.println for the first statement (or both), so the output is Name: Ana on the first line and Team: Payments on the second.
 
-### mcq
+### explore
 
-Apply question: Score.java:4: error: cannot find symbol, symbol: variable scor. Options: line 4 uses scor, a name that was never declared (probably a typo for score) (correct); line 3 is missing a semicolon; the class must be renamed; the program crashed while running. Retry: in Score.java:4, Score.java is the file and 4 is the line; error names what kind of message follows.
+Practice editor. Starter, Invoice.java: a main method with system.out.println("Invoice ready"); on line 4 and System.out.println("Invoice sent") without a semicolon on line 6, each under a TODO that asks to fix the error javac reports on that line. javac first reports Invoice.java:6: error: ';' expected. After adding the semicolon at the end of line 6, it reports Invoice.java:4: error: package system does not exist, because system needs a capital S. With both fixed, it compiles and prints Invoice ready, then Invoice sent.
+
+### explore
+
+Practice editor. Starter, Banner.java: public class Banner { // TODO: add the main method, so it compiles and runs // TODO: inside main, print the banner's first line // TODO: then print its second line, and nothing after it }. Worked result: public class Banner { public static void main(String[] args) { System.out.println("== Payments build =="); System.out.println("Status: passing"); } }. javac Banner.java prints nothing, and java Banner prints the two lines.

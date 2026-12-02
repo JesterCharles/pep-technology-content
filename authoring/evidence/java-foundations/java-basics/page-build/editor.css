@@ -1,11 +1,11 @@
 /* Code editor (DESIGN.md standalone Monaco-style shell), shared by Activities 2 to 5 */
 .pep-coder { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.pep-editor { border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-sunken); overflow: hidden; min-width: 0; }
-.pep-editor__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--pep-card); border-bottom: 1px solid var(--pep-line-strong); }
+.pep-editor { border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-sunken); min-width: 0; }
+.pep-editor__bar { border-radius: var(--pep-radius-md) var(--pep-radius-md) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--pep-card); border-bottom: 1px solid var(--pep-line-strong); }
 .pep-editor__file { min-width: 0; overflow-wrap: anywhere; font: 400 13px/20px var(--pep-font-mono); color: var(--pep-text-strong); padding: 4px 8px; border-bottom: 2px solid var(--pep-accent); margin-inline-end: auto; }
 .pep-editor__code { display: grid; grid-template-columns: auto minmax(0, 1fr); max-height: 400px; overflow: auto; overscroll-behavior: contain auto; font: 400 14px/20px var(--pep-font-mono); }
-.pep-editor__gutter { padding: 12px 8px 12px 12px; text-align: right; color: var(--pep-text-muted); user-select: none; font-variant-numeric: tabular-nums; white-space: pre; max-height: 400px; overflow: hidden; }
-.pep-editor__input { margin: 0; padding: 12px; border: 0; resize: vertical; min-width: 0; width: 100%; min-height: 140px; max-height: 400px; scroll-margin-block: 16px; background: transparent; color: var(--pep-text-strong); font: inherit; caret-color: var(--pep-accent-text); white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; }
+.pep-editor__gutter { padding: 12px 8px 12px 12px; text-align: right; color: var(--pep-text-muted); user-select: none; font-variant-numeric: tabular-nums; white-space: pre; }
+.pep-editor__input { margin: 0; padding: 12px; border: 0; resize: none; min-width: 0; width: 100%; min-height: 140px; overflow-y: hidden; scroll-margin-block: 16px; background: transparent; color: var(--pep-text-strong); font: inherit; caret-color: var(--pep-accent-text); white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; }
 .pep-editor__input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: -2px; }
 .pep-editor__scope { margin: 0; padding: 8px 12px; font: 400 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); background: var(--pep-card); border-top: 1px solid var(--pep-line-strong); max-width: none; }
 .pep-editor__tabs { display: flex; gap: 4px; padding: 0 12px; background: var(--pep-card); border-top: 1px solid var(--pep-line-strong); }
@@ -18,7 +18,7 @@
 .pep-editor__problem:hover { background: var(--pep-control); }
 .kind-error { color: var(--pep-danger); font-weight: 600; }
 .kind-limit { color: var(--pep-warning); font-weight: 600; }
-.pep-editor__status { margin: 0; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); max-width: none; }
+.pep-editor__status { border-radius: 0 0 var(--pep-radius-md) var(--pep-radius-md); margin: 0; padding: 8px 12px; background: var(--pep-control); color: var(--pep-text); font: 400 13px/20px var(--pep-font-sans); max-width: none; }
 .pep-editor__status:empty { display: none; }
 /* The Output panel is a terminal transcript: commands, then what javac and java print. */
 .tx { margin: 0; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--pep-text-strong); }
@@ -38,7 +38,7 @@
   .pep-editor__bar { align-items: stretch; }
   .pep-editor__file { flex: 1 1 100%; margin-inline-end: 0; }
   .pep-editor__bar button { flex: 1 1 calc(50% - 4px); }
-  .pep-editor__code, .pep-editor__input, .pep-editor__gutter { max-height: 240px; }
+  .pep-editor__code { max-height: 240px; }
   .pep-editor__code { font-size: 16px; line-height: 24px; }
   .pep-editor__input { min-height: 140px; font-size: 16px; line-height: 24px; }
   .pep-editor__tabs { flex-wrap: wrap; }
@@ -46,7 +46,7 @@
   .pep-editor__panel { max-height: 180px; }
 }
 @media print {
-  .pep-editor__code, .pep-editor__input, .pep-editor__gutter, .pep-editor__panel { max-height: none; overflow: visible; }
+  .pep-editor__code, .pep-editor__panel { max-height: none; overflow: visible; }
 }
 @media (forced-colors: active) {
   .pep-editor__tabs [role="tab"][aria-selected="true"] { border-bottom-color: Highlight; }
@@ -55,6 +55,8 @@
 .ex { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
 .tx { white-space: pre; overflow-wrap: normal; }
 .log { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+/* Output and the terminal log keep their spaces and columns, and only a line wider than the panel wraps: an unwrapped line would run past a narrow screen or 200% zoom, which T13 counts as clipped. A wrapped caret line may sit off its column; Problems names the line either way. */
+.tx, .log { white-space: break-spaces; overflow-wrap: anywhere; }
 /* Quick reference: each syntax stays one unbroken code run; the first column gets the room it needs. */
 .pep-quickref .pep-table th[scope="row"] { width: 40%; }
 .pep-quickref .pep-table code { overflow-wrap: normal; }
