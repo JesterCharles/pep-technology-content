@@ -1,7 +1,7 @@
 // Build-only data for collections-and-streams-review-scenarios.
 const C = (s) => `<code>${s}</code>`;
 export default {
-  timingNote: "F28 fit (approved option-A schedule, authoring/evidence/collections-streams/course-schedule.md section 3): F28 holds the Cumulative quiz block (13.5), timed-coding-screen-patterns (15), collections-and-streams-review (14), this page (14) and the 60-minute final MCQ last, 116.5 of 120 minutes; the 90-minute graded practical is delivered on F27.",
+  timingNote: "F28 fit (approved option-A schedule, authoring/evidence/collections-streams/course-schedule.md section 3): F28 holds the Cumulative quiz block (13.5), timed-coding-screen-patterns (15), collections-and-streams-review (15, raised by user decision on 2026-12-02), this page (14) and the 60-minute final MCQ last, 117.5 of 120 minutes; the 90-minute graded practical is delivered on F27.",
   guessOptions: [
     { value: "first", html: "It keeps Ana's first value" },
     { value: "last", html: "It keeps Ana's last value" },
@@ -16,10 +16,10 @@ export default {
       { value: "d", name: "Option D", html: `Undo: an ${C("ArrayDeque")} with ${C("push")} and ${C("pop")}. Waiting: an ${C("ArrayDeque")} with ${C("push")} and ${C("pop")}, plus a ${C("HashSet")} of waiting ids kept in step. Report: a ${C("TreeMap")}.` },
     ],
     3: [
-      { value: "a", name: "Output A", html: `<pre class="ex"><code>{low=[Ana, Cy, Ben], high=[Ben, Ana]}\nAna\nnone</code></pre>` },
-      { value: "b", name: "Output B", html: `<pre class="ex"><code>{high=[Ben, Ana], low=[Ana, Cy, Ben]}\nAna\nnone</code></pre>` },
-      { value: "c", name: "Output C", html: `<pre class="ex"><code>{high=[Ana, Ben], low=[Ana, Ben, Cy]}\nAna\nnone</code></pre>` },
-      { value: "d", name: "Output D", html: `<pre class="ex"><code>{high=[Ben, Ana], low=[Ana, Cy, Ben]}\nAna\nNoSuchElementException</code></pre>` },
+      { value: "a", name: "Output A", html: `<pre class="ex"><code><span class="ol">{low=[Ana, Cy, Ben], high=[Ben, Ana]}</span><span class="ol">Ana</span><span class="ol">none</span></code></pre>` },
+      { value: "b", name: "Output B", html: `<pre class="ex"><code><span class="ol">{high=[Ben, Ana], low=[Ana, Cy, Ben]}</span><span class="ol">Ana</span><span class="ol">none</span></code></pre>` },
+      { value: "c", name: "Output C", html: `<pre class="ex"><code><span class="ol">{high=[Ana, Ben], low=[Ana, Ben, Cy]}</span><span class="ol">Ana</span><span class="ol">none</span></code></pre>` },
+      { value: "d", name: "Output D", html: `<pre class="ex"><code><span class="ol">{high=[Ben, Ana], low=[Ana, Cy, Ben]}</span><span class="ol">Ana</span><span class="ol">NoSuchElementException</span></code></pre>` },
     ],
   },
   editors: {
