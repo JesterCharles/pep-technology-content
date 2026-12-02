@@ -157,4 +157,4 @@ Terminal activity: run the two acceptance tests, for example python -m pytest te
 
 ### terminal
 
-Review activity: choose a decision, Approve or Request changes, and write a review comment on the gift-wrap change. A good review chooses Request changes, names the failed check (AC2, test_ac2_no_fee: gift_wrap_fee(False) returns 3.0 where 0.0 is expected) and points to the added line return 3.00, which dropped the if chosen else 0.00 part, so every order pays for gift wrap.
+Review activity: choose a decision, Approve or Request changes, and write a review comment of at least 40 characters, not counting spaces, on the gift-wrap change; Check then shows a model answer to compare with. The model answer chooses Request changes, names the failed check (AC2, test_ac2_no_fee: gift_wrap_fee(False) returns 3.0 where 0.0 is expected) and points to the added line return 3.00, which dropped the if chosen else 0.00 part, so every order pays for gift wrap.

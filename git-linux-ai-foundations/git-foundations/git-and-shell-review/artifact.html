@@ -982,14 +982,15 @@ G.status=function(R,args,o,ev){var S=R.status(),short=opt(args,['-s','--short'])
  if(ev){var bo=args.filter(function(x){return isopt(x)&&['-s','--short','--long'].indexOf(x)<0;});
   if(bo.length){badopt(o,ev,'git status: only -s and --short are available in this practice terminal.',bo[0]);return;}
   if(nonopt(args).length){o('w','git status with file names is not available in this practice terminal.');ev.failed=true;ev.kind='badopt';return;}}
- /* Short format: tracked changes in path order, then untracked files. */
- if(short){S.forEach(function(s){if(!s.untracked){o('o',(s.u?'UU':s.x+s.y)+' '+s.p);}});S.forEach(function(s){if(s.untracked&&!s.ign){o('o','?? '+s.p);}});return;}
+ /* Short format: tracked changes in path order, then untracked files. A staged deletion (git rm --cached) whose file is
+    still on disk is listed under both, "D  .env" and then "?? .env" unless ignored, as Git 2.56 does (FC-12). */
+ if(short){S.forEach(function(s){if(!s.untracked||s.x!==' '){o('o',(s.u?'UU':s.x+s.y)+' '+s.p);}});S.forEach(function(s){if(s.untracked&&!s.ign){o('o','?? '+s.p);}});return;}
  o('o',R.head.branch?'On branch '+R.head.branch:'HEAD detached at '+R.head.id);
  var tk=R.head.branch?R.tracking(R.head.branch).lines:[];if(tk.length){tk.forEach(function(l){o('o',l);});o('o','');}
  if(R.merge){var un=S.filter(function(s){return s.u;});
   if(un.length){o('o','You have unmerged paths.');o('o','  (fix conflicts and run "git commit")');o('o','  (use "git merge --abort" to abort the merge)');}
   else{o('o','All conflicts fixed but you are still merging.');o('o','  (use "git commit" to conclude merge)');}o('o','');}
- var stg=S.filter(function(s){return !s.untracked&&!s.u&&s.x!==' ';}),un2=S.filter(function(s){return s.u;}),uns=S.filter(function(s){return !s.untracked&&!s.u&&s.y!==' ';}),ut=S.filter(function(s){return s.untracked&&!s.ign;});
+ var stg=S.filter(function(s){return !s.u&&s.x!==' ';}),un2=S.filter(function(s){return s.u;}),uns=S.filter(function(s){return !s.untracked&&!s.u&&s.y!==' ';}),ut=S.filter(function(s){return s.untracked&&!s.ign;});
  var W={M:'modified:   ',A:'new file:   ',D:'deleted:    '};
  /* During a merge Git leaves out the "to unstage" hint: the next commit is not made from HEAD alone. */
  if(stg.length){o('o','Changes to be committed:');if(!R.merge){o('o','  (use "git restore --staged <file>..." to unstage)');}stg.forEach(function(s){o('s','\t'+W[s.x]+s.p);});o('o','');}
@@ -1027,14 +1028,36 @@ G.commit=function(R,args,o,ev,cfg){var msg=null,all=false,noEdit=false,bad=null,
  var am=args.indexOf('-am')>=0,quote=function(C){return (am?C('-am')+' is '+C('-a')+' plus '+C('-m')+': Git took only the next word as the message and read the rest as file names, which it refuses together with '+C('-a')+'.':(all?'Git took only the word after '+C('-m')+' as the message and read the rest as file names, which it refuses together with '+C('-a')+'.':'Git took only the first word after '+C('-m')+' as the message and read the rest as file names.'))+' Put the whole message in quotes: '+C('git commit '+(am?'-am':(all?'-a -m':'-m'))+' "'+[msg].concat(paths).join(' ')+'"')+'.';};
  /* K1: advise quoting only when some extra word is not a tracked file; when every extra word is a tracked file the
     learner may have meant files, so the kind is 'pathcommit' and a page's own file-name reply takes over. */
- var H0=R.headId()?R.tree(R.headId()):{},tracked=paths.filter(function(p){var q=p.replace(/^\.\//,'');return q in R.index||q in H0;}),
+ /* Loop 4: '.', a folder or a quoted glob is a pathspec that names every path Git knows (index or HEAD) under it, as
+    Git 2.56 reads it ('*' also crosses '/'). Such a word is never a pathspec error and never gets the quote advice. */
+ var H0=R.headId()?R.tree(R.headId()):{},known=uniq(keys(R.index).concat(keys(H0))).sort(),
+  norm=function(p){return p.replace(/^(\.\/)+/,'').replace(/\/+$/,'');},
+  hit=function(p,f){var q=norm(p);if(q===''||q==='.'){return true;}if(f===q||f.indexOf(q+'/')===0){return true;}
+   /* An unusable bracket pattern matches nothing, so the word gets Git's pathspec error. */
+   try{return /[*?[]/.test(q)&&new RegExp('^'+q.replace(/[.+^${}()|\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$').test(f);}catch(e){return false;}},
+  pathish=function(p){var q=norm(p);return known.indexOf(q)<0&&known.some(function(f){return hit(p,f);});},
+  wide=paths.length>0&&paths.every(pathish),
+  tracked=paths.filter(function(p){var q=p.replace(/^\.\//,'');return q in R.index||q in H0||pathish(p);}),
   allTracked=paths.length>0&&tracked.length===paths.length,
-  refuse=function(){if(allTracked){ev.kind='pathcommit';if(msg!==null){ev.msg=function(C){var one=paths.length===1;return 'Git read '+paths.map(function(p){return C(p);}).join(' and ')+(one?' as a file name':' as file names')+', and with '+(all?C('-a'):'a merge in progress')+' it refuses file names, so nothing changed. If '+(one?'it was':'they were')+' meant as part of the message, put the whole message in quotes; if not, leave '+(one?'it':'them')+' out. '+C('git status')+' shows what the commit would hold.';};}}
+  shown=function(C){return paths.map(function(p){return C(p);}).join(' and ');},
+  refuse=function(){if(wide){ev.kind='pathcommit';ev.wide=true;if(msg!==null){ev.msg=function(C){return 'Git read '+shown(C)+' as a path that names files, and '+(all?'it refuses a path together with '+C('-a')+', so nothing changed. Use one or the other: '+C('git commit -m "'+msg+'" '+paths.join(' '))+' commits the changes to the tracked files there, and '+C('git commit -am "'+msg+'"')+' commits every tracked change.':'during a merge it refuses a partial commit, so nothing changed. Leave the path out: '+C('git status')+' shows what the merge commit would hold.');};}}
+   else if(allTracked){ev.kind='pathcommit';if(msg!==null){ev.msg=function(C){var one=paths.length===1;return 'Git read '+paths.map(function(p){return C(p);}).join(' and ')+(one?' as a file name':' as file names')+', and with '+(all?C('-a'):'a merge in progress')+' it refuses file names, so nothing changed. If '+(one?'it was':'they were')+' meant as part of the message, put the whole message in quotes; if not, leave '+(one?'it':'them')+' out. '+C('git status')+' shows what the commit would hold.';};}}
    else{ev.kind='pathspec';if(msg!==null){ev.msg=quote;}}};
  if(paths.length&&all){o('e',"fatal: paths '"+paths[0]+" ...' with -a does not make sense");ev.failed=true;refuse();return;}
  if(paths.length&&R.merge){o('e','fatal: cannot do a partial commit during a merge.');ev.failed=true;refuse();return;}
  var unk=paths.filter(function(p){return tracked.indexOf(p)<0;});
  if(unk.length&&msg!==null){unk.forEach(function(p){o('e',"error: pathspec '"+p+"' did not match any file(s) known to git");});ev.failed=true;ev.kind='pathspec';ev.msg=quote;return;}
+ /* A partial commit with '.', a folder or a glob (git commit --only): the commit is HEAD plus the working-tree state of
+    every known path the words name, whatever is staged; other staged paths stay staged. A path removed from the index
+    with git rm --cached but still on disk comes back with its working copy, as in Git 2.56. */
+ if(wide){var sel=known.filter(function(f){return paths.some(function(p){return hit(p,f);});}),T=clone(H0),ovl=function(X){sel.forEach(function(f){if(f in R.work){X[f]=R.work[f];}else{delete X[f];}});};ovl(T);
+  if(msg===null){o('w','A commit without -m would open your text editor for the message; that is not available in this practice terminal.');ev.failed=true;ev.kind='editor';ev.msg=function(C){return 'Give the message on the command line: '+C('git commit -m "Your message" '+paths.join(' '))+'.';};return;}
+  if(!changed(H0,T).length){var keep=R.index;R.index=T;G.status(R,[],o);R.index=keep;ev.failed=true;ev.kind='nothing';ev.wide=true;
+   var newf=R.status().some(function(s){return s.untracked&&!s.ign&&!(s.p in H0);});
+   ev.msg=function(C){return 'No tracked file that '+shown(C)+' names has changed since the last commit, so Git made no commit.'+(newf?' A new file needs '+C('git add')+' before Git tracks it.':'');};return;}
+  var pid=R.headId(),wid=R.mk(msg,T,pid?[pid]:[]);R.setHead(wid);ovl(R.index);
+  o('o','['+(R.head.branch||'detached HEAD')+(pid?'':' (root-commit)')+' '+wid+'] '+msg);summary(H0,T,o);
+  ev.commit=wid;ev.committedFiles=changed(H0,T);ev.wasMerge=false;ev.wide=true;return;}
  /* git commit -m "..." <file> commits that file's working copy and nothing else staged; not modelled here. */
  if(paths.length){o('w','git commit with file names is not available in this practice terminal.');ev.failed=true;ev.kind='pathcommit';
   ev.msg=function(C){return 'Committing named files is not available in this practice terminal, so nothing changed. If those words belong to the message, put the whole message in quotes; if you meant files, leave the names out: '+C('git commit -m "Your message"')+' commits what is staged, and '+C('git status')+' shows what that is.';};return;}
@@ -1042,7 +1065,7 @@ G.commit=function(R,args,o,ev,cfg){var msg=null,all=false,noEdit=false,bad=null,
   if(all){o('w','git commit -a while files are unmerged is not available in this practice terminal.');ev.failed=true;ev.kind='commitall';ev.msg=function(C){return 'Stage the fixed file with '+C('git add')+', then commit.';};return;}
   unmergedError(R,o);ev.failed=true;ev.kind='unmerged';return;}
  if(all){R.status().forEach(function(s){if(!s.untracked){R.stage(s.p);}});}
- var staged=R.status().filter(function(s){return !s.untracked&&s.x!==' ';});
+ var staged=R.status().filter(function(s){return s.x!==' ';});
  if(!staged.length&&!R.merge){G.status(R,[],o);ev.failed=true;ev.kind='nothing';
   var pend=R.status().some(function(s){return !s.ign;});
   ev.msg=function(C){return pend?'Nothing is staged, so Git made no commit. Stage your changes with '+C('git add')+' first, then commit.':'There is nothing to commit: no file has changed since the last commit, so Git made no commit.';};return;}
@@ -1328,8 +1351,12 @@ G.rebase=function(R,args,o,ev){var names=nonopt(args);if(args.some(function(x){r
  if(R.dirtyTracked().length){o('e','error: cannot rebase: You have unstaged changes.');o('e','error: Please commit or stash them.');ev.failed=true;return;}
  var M=R.tree(me);
  if(R.isAncestor(me,onto)&&me!==onto){R.setHead(onto);R.applyTree(M,R.tree(onto));o('o','Successfully rebased and updated refs/heads/'+R.head.branch+'.');ev.rebased=true;ev.ff=true;return;}
- if(R.isAncestor(onto,me)){o('o','Current branch '+R.head.branch+' is up to date.');ev.uptodate=true;return;}
- var mb=R.mergeBase(me,onto),mine=R.log([me]).filter(function(c){return !R.isAncestor(c.id,mb)&&c.id!==mb;}).reverse(),base=onto,cur=clone(R.tree(onto));
+ ev.upstream=names[0];
+ /* Loop 4 (MR-07): up to date only when HEAD already contains onto and onto..HEAD is linear. Otherwise Git replays the
+    branch's own non-merge commits of onto..HEAD, oldest first, onto onto and drops the merges (Git 2.56). */
+ var inOnto=R.ancestors(onto),own=R.log([me]).filter(function(c){return !inOnto[c.id];}).reverse();
+ if(R.isAncestor(onto,me)&&own.every(function(c){return c.parents.length===1;})){o('o','Current branch '+R.head.branch+' is up to date.');ev.uptodate=true;return;}
+ var mine=own.filter(function(c){return c.parents.length===1;}),base=onto,cur=clone(R.tree(onto));
  for(var k=0;k<mine.length;k++){var c=mine[k],P=R.tree(c.parents[0]);var clash=false;keys(P).concat(keys(c.tree)).filter(function(x,i,a){return a.indexOf(x)===i;}).forEach(function(p){if(P[p]===c.tree[p]){return;}if(cur[p]!==P[p]){var mm=mergeText(P[p],c.tree[p],cur[p],'x','y');if(mm.conflict){clash=true;}else{cur[p]=mm.text;}}else{if(p in c.tree){cur[p]=c.tree[p];}else{delete cur[p];}}});
   if(clash){o('w','This rebase would stop with a conflict; resolving a rebase conflict is not available in this practice terminal.');ev.failed=true;ev.kind='conflict';return;}
   base=R.mk(c.msg,cur,[base]);}
@@ -1429,6 +1456,41 @@ var GSR_FIX='export function shipping(total) {\n  return total >= 50 ? 0 : 4.99;
 var GSR_OLD='export function shipping(total) {\n  return total > 50 ? 0 : 4.99;\n}\n';
 var GSR_TAX_OLD='export const TAX = 0.2;\n';
 var GSR_TAX_FIX='export const TAX = 0.21;\n';
+/* Loop 5 (C2S-GR-11, C2E-GR-12): activity 3's status and unstage replies are read from the repository state:
+   what the commits since the start hold (HEAD against the start), then what git status lists now, then the next step. */
+function gsr3State(R,C){
+ var T=R.tree(R.headId()),B=R.tree(R.startMain),S=R.status(),all={},k;for(k in T){all[k]=1;}for(k in B){all[k]=1;}
+ var ch=Object.keys(all).filter(function(p){return T[p]!==B[p];}).sort();
+ /* Every commit since the start counts, not only the net change: a later commit cannot take debug.txt out of history. */
+ var n=0,id=R.headId(),histDebug=false,histDel=false;
+ while(id&&id!==R.startMain&&n<99){var Ti=R.tree(id);if('debug.txt' in Ti){histDebug=true;}if(!('tax.js' in Ti)){histDel=true;}n++;id=R.objects[id].parents[0];}
+ var good=ch.length===1&&ch[0]==='tax.js'&&T['tax.js']===GSR_TAX_FIX&&!histDebug&&!histDel;
+ var held=ch.filter(function(p){return p in T;}).map(function(p){return p==='tax.js'&&T[p]===GSR_TAX_FIX?'the tax fix':C(p);}),
+  del=ch.filter(function(p){return !(p in T);}).map(function(p){return C(p);}),verbs=[];
+ if(held.length){verbs.push((n>1?'hold ':'holds ')+(good?'only ':'')+held.join(' and '));}
+ if(del.length){verbs.push((n>1?'delete ':'deletes ')+del.join(' and '));}
+ var head=(ch.length?'Your '+(n>1?'commits':'commit')+' '+verbs.join(' and ')+'. ':'')+
+  (histDebug&&!('debug.txt' in T)?'An earlier commit holds '+C('debug.txt')+', so it is in history. ':'')+(histDel&&('tax.js' in T)?'An earlier commit deletes '+C('tax.js')+'. ':''),
+  bad=(ch.length&&!good)||histDebug||histDel;
+ var st=S.filter(function(s){return s.x!==' ';}),un=S.filter(function(s){return !s.untracked&&s.y!==' ';}).map(function(s){return C(s.p);}),
+  ut=S.filter(function(s){return s.untracked&&!s.ign;}).map(function(s){return C(s.p);});
+ var lab=function(s){return s.x==='D'?'the deletion of '+C(s.p):C(s.p);},where;
+ if(!st.length&&!un.length&&!ut.length){where='Nothing is staged or changed now.';}
+ else{var ex=[];where=(st.length?(st.length===1?'Only '+lab(st[0])+' is':st.map(lab).join(' and ')+' are'):'Nothing is')+' under Changes to be committed';
+  if(un.length){ex.push(un.join(' and ')+(un.length>1?' are':' is')+' under Changes not staged for commit');}
+  if(ut.length){ex.push(ut.join(' and ')+(ut.length>1?' are':' is')+' untracked');}
+  where+=(ex.length?'; '+ex.join(', and '):'')+'.';}
+ var debugStaged=('debug.txt' in R.index)&&!('debug.txt' in T),next='';
+ var fixOn=Object.keys(R.heads).filter(function(b){return R.tree(R.heads[b])['tax.js']===GSR_TAX_FIX;});
+ if(bad){next=' Press Restart activity, take <code>debug.txt</code> out of the staging area first, then commit.';}
+ else if(good){if(debugStaged){next=' Leave <code>debug.txt</code> out of your next commit: take it back out with '+C('git restore --staged debug.txt')+'.';}}
+ else if(R.work['tax.js']!==GSR_TAX_FIX&&R.index['tax.js']!==GSR_TAX_FIX){next=fixOn.length?' The tax fix is committed on '+C(fixOn[0])+(R.head.branch?', and you are on '+C(R.head.branch):'')+'.':' The tax fix is no longer in your working copy: press Restart activity to get it back.';}
+ else if(R.index['tax.js']!==GSR_TAX_FIX){next=' Stage '+C('tax.js')+' again with '+C('git add')+(debugStaged?' and take '+C('debug.txt')+' back out of the staging area':'')+', then commit.';}
+ else if(debugStaged){next=' Take '+C('debug.txt')+' back out of the staging area, then commit.';}
+ /* The two starting-route states keep their earlier wording. */
+ var canon=!ch.length&&!histDebug&&!histDel&&!un.length&&R.index['tax.js']===GSR_TAX_FIX&&st.length===1&&st[0].p==='tax.js'&&ut.length===1&&!('debug.txt' in R.index)&&('debug.txt' in R.work),
+  both=!ch.length&&!histDebug&&!histDel&&!un.length&&!ut.length&&st.length===2&&debugStaged&&R.index['tax.js']===GSR_TAX_FIX;
+ return {canon:canon,both:both,moved:ch.length>0,histDebug:histDebug,histDel:histDel,text:head+where+next};}
 var GSR_CFG={
 acts:['warmup','find','place','ship'],
 allow:['status','add','commit','diff','log','restore','reset','rm','branch','switch','checkout','push','remote'],
@@ -1461,18 +1523,30 @@ check:function(step,ev,R,g,C){
   return '';}
  if(step===3){
   var unst=!('debug.txt' in R.index)&&('debug.txt' in R.work);
+  /* Loop 4: git rm --cached tax.js stages tax.js as deleted (Git 2.56 commits that deletion), so the pass checks content. */
+  var taxGone=R.status().some(function(s){return s.p==='tax.js'&&s.x==='D';});
+  if(ev.sub==='commit'&&ev.commit&&!('tax.js' in R.tree(ev.commit))){return 'That commit deletes '+C('tax.js')+': '+C('git rm --cached')+' took it out of tracking, so the commit removes the file from the project instead of fixing it. Press Restart activity, take <code>debug.txt</code> out of the staging area first, then commit.';}
+  if(taxGone&&(ev.sub==='rm'||ev.sub==='status')){return C('git rm --cached')+' took '+C('tax.js')+' out of tracking: the next commit would delete it from the project, and your fixed file is now untracked. Press Restart activity to start again.';}
   if(ev.sub==='commit'&&ev.commit){var cf=ev.committedFiles.slice().sort().join(',');
-   if(cf==='tax.js'){g.unstage=1;g.commit=1;return 'Committed: the commit holds only the tax fix, and <code>debug.txt</code> is still in your working copy, untracked.';}
-   return 'That commit holds '+ev.committedFiles.map(function(x){return C(x);}).join(' and ')+'. Press Restart activity, take <code>debug.txt</code> out of the staging area first, then commit.';}
-  if(ev.kind==='pathcommit'){var withA=ev.argv.some(function(x){return x==='-a'||x==='-am'||x==='--all';}),lead=withA?'Git refuses file names together with '+C('-a')+', so nothing changed.':'Committing named files is not available here.';
+   /* Loop 5 follow-up: every commit since the start counts, so a fix committed after a debug.txt commit or a tax.js deletion does not pass. */
+   var h3=gsr3State(R,C),Tc=R.tree(ev.commit),past=(h3.histDebug&&!('debug.txt' in Tc)?' An earlier commit holds '+C('debug.txt')+', so it is in history.':'')+(h3.histDel?' An earlier commit deletes '+C('tax.js')+', so the deletion is in history.':'');
+   if(cf==='tax.js'&&Tc['tax.js']===GSR_TAX_FIX&&past){return 'That commit holds only the tax fix.'+past+' Press Restart activity, take <code>debug.txt</code> out of the staging area first, then commit.';}
+   if(cf==='tax.js'&&Tc['tax.js']===GSR_TAX_FIX){g.unstage=1;g.commit=1;return 'Committed: the commit holds only the tax fix, and <code>debug.txt</code> is still in your working copy, untracked.';}
+   var hl=ev.committedFiles.filter(function(x){return x in Tc;}).map(function(x){return C(x);}),dl=ev.committedFiles.filter(function(x){return !(x in Tc);}).map(function(x){return C(x);});
+   return 'That commit '+(hl.length?'holds '+hl.join(' and '):'')+(hl.length&&dl.length?' and ':'')+(dl.length?'deletes '+dl.join(' and '):'')+(ev.wide?': a path such as '+C('.')+' takes every file Git tracks under it, staged new files included':'')+'.'+past+' Press Restart activity, take <code>debug.txt</code> out of the staging area first, then commit.';}
+  if(ev.kind==='pathcommit'){var withA=ev.argv.some(function(x){return x==='-a'||x==='-am'||x==='--all';}),lead=withA?'Git refuses '+(ev.wide?'a path such as '+C('.'):'file names')+' together with '+C('-a')+', so nothing changed.':'Committing named files is not available here.';
    if(unst&&!R.status().some(function(s){return s.p==='tax.js'&&!s.untracked&&s.x!==' ';})){return lead+' Nothing is staged now: stage '+C('tax.js')+' with '+C('git add')+', then commit with '+C('git commit -m')+' and your message.';}
-   if(unst){return lead+' Only '+C('tax.js')+' is staged now, so leave the file names out: commit with '+C('git commit -m')+' and your message.';}
+   if(unst){return lead+' Only '+C('tax.js')+' is staged now, so leave '+(ev.wide?'the path':'the file names')+' out: commit with '+C('git commit -m')+' and your message.';}
    return lead+' Take '+C('debug.txt')+' back out of the staging area instead: the hint under Changes to be committed in '+C('git status')+' names the command. Then commit with '+C('git commit -m')+' and your message.';}
+  if(ev.sub==='commit'&&ev.kind==='nothing'&&ev.wide){return 'No tracked file has changed, so there is nothing to commit: the tax fix is no longer in your working copy. Press Restart activity to get it back.';}
   if(ev.sub==='commit'&&ev.kind==='nothing'){return 'Nothing is staged, so there is nothing to commit. Stage <code>tax.js</code> again with '+C('git add')+'.';}
   if(unst&&!g.commit){g.unstage=1;}
-  if((ev.sub==='restore'&&ev.staged)||ev.sub==='reset'||ev.sub==='rm'){if(unst){return C('debug.txt')+' is back out of the staging area, and the file is still in your working copy. Only the tax fix is staged now.';}}
+  if(((ev.sub==='restore'&&ev.staged)||ev.sub==='reset'||ev.sub==='rm')&&!ev.failed){var s3=gsr3State(R,C),back=C('debug.txt')+' is back out of the staging area, and the file is still in your working copy.';
+   if(s3.canon){return back+' Only the tax fix is staged now.';}
+   if(s3.both){return 'Both files are still under Changes to be committed, so both would go into the next commit.';}
+   return (unst&&!s3.moved?back+' ':'')+s3.text;}
   if(ev.sub==='restore'&&ev.ok&&!ev.staged){return 'Without '+C('--staged')+', '+C('git restore')+' copies the staged version over your working copy and leaves the staging area as it was. <code>debug.txt</code> is still staged.';}
-  if(ev.sub==='status'&&ev.ok){return unst?'Only <code>tax.js</code> is under Changes to be committed; <code>debug.txt</code> is untracked.':'Both files are under Changes to be committed, so both would go into the next commit.';}
+  if(ev.sub==='status'&&ev.ok){var s4=gsr3State(R,C);return s4.both?'Both files are under Changes to be committed, so both would go into the next commit.':s4.text;}
   if(ev.sub==='add'&&ev.ok){return 'The staging area now holds: '+R.status().filter(function(s){return !s.untracked&&s.x!==' ';}).map(function(s){return C(s.p);}).join(', ')+'.';}
   return '';}
  if(step===4){
@@ -1645,13 +1719,13 @@ function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
 addEventListener('popstate',historyChanged);
 addEventListener('hashchange',historyChanged);
-function complete(n,grade,missed,unsettled){var s=A[n-1];
+function complete(n,grade,missed,unsettled){var s=A[n-1],was0=pageDone;
   if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
   S.done[nameOf(n)]=true;
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
     $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' The last question did not come out right on either try: reread its explanation before you move on.':'');}
-  render();}
+  render();afterComplete(n,was0);}
 function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
 
 /* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
@@ -1689,12 +1763,16 @@ function goalsDone(n){return qa('.goals li.done',section(n)).length;}
 function freeAfterTwo(n,count){var s=A[n-1];
   if(count<2||s.completed||s.canContinue||n>=N){return false;}
   s.canContinue=true;unlocked=Math.max(unlocked,n+1);
-  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.</p>');}
+  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>');}
   render();return true;}
-/* The final activity passed while an earlier one is still open: name it, because the topic is not complete yet. */
-function openLeft(n){if(pageDone||n!==N){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
-  if(!open.length){return;}var f=fbFor(n);
+/* The final activity has passed while an earlier one is still open: its feedback names the open ones, because the topic
+   is not complete yet. Every completion rewrites that line, and it goes once nothing is open. */
+function openLeft(){qa('[data-pep-open-left]').forEach(function(x){x.parentNode.removeChild(x);});
+  if(pageDone||!A[N-1].completed){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
+  if(!open.length){return;}var f=fbFor(N);
   if(f){f.insertAdjacentHTML('beforeend','<p data-pep-open-left>'+(open.length===1?'Activity '+open[0]+' is':'Activities '+open.join(' and ')+' are')+' still open. Go back to '+(open.length===1?'it':'them')+' to finish the topic.</p>');}}
+/* The topic just completed on an activity before the last: show the Topic complete panel on the final activity. */
+function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){go(N,'push',false);var dh=$('done-h');if(dh){dh.focus();}}}
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}

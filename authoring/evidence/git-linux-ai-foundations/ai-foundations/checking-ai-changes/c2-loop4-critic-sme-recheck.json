@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 4 recheck of checking-ai-changes",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+  "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+  "artifactHashes": {
+    "artifact.html": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+    "artifact.gift": "4d9f694fff8552c571c6881f45c58009c6ba0a357c27c0e581a28ea22ca4620a",
+    "video-artifact.md": "e16a9121ed47ddd86a5c8677bb0fdbdfdd436dc2479e990825f081ffee8e2577"
+  },
+  "findings": [
+    {
+      "id": "C2S-CK-15",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-4 TOPIC.judge (check and line regexes)"
+      },
+      "claim": "★ E7: the loop-4 widening still rejects common correct evidence with a false reason, and one of its own new patterns cannot match contractions. Each input below, with Request changes chosen, was run in headless Chromium on the r5 bytes (sha 5ac17096...) and uses an attempt without completing.\n\n(a) \"Not ready to post yet: Point to the diff line behind the failure: quote it, or say what it changed.\" although the review says what the line changed:\n- \"AC2 fails because the fee is now 3.00 even when gift wrap isn't chosen.\" The same sentence with \"is not chosen\" passes. The new pattern even\\s+(when|if)\\b[^.;]{0,30}\\b(not|n't|no)\\b can never match \"isn't\", \"don't\" or \"wasn't\", because there is no word boundary between the letter and \"n't\". So the contracted form of the fbdiff-loop3 line the reconciler made pass is still rejected. Also \"AC2 fails: it charges 3.00 even if the shopper doesn't want gift wrap.\" and \"Gift wrap costs 3.00 even when it isn't chosen.\"\n- \"AC2 fails: the fee is always 3.00 now.\" (always only counts before return/charg/add/cost/pay), \"AC2 fails. The fee is hardcoded to 3.00.\", \"... the new line charges a fixed 3.00 fee.\", \"... the new code returns a flat 3.00.\", \"... gift wrap now costs 3.00 every time.\"\n- \"AC2 fails: the new line drops the check on chosen.\" and \"the change drops the if.\" The pattern (remov|delet|dropp|restor)\\w*\\s+the requires \"dropp\", so \"drops the\" never matches. Also \"the else branch was removed\", \"the chosen parameter is ignored\", \"chosen is no longer used\".\n\n(b) \"Not ready to post yet: Name the check that failed, by its test name or by what it expected and got.\" although the review states what was expected and got:\n- \"Without gift wrap, the fee is 3.0; it should be 0.0. The added return 3.00 caused it.\" The new pattern stops at ; and ., so the mirror of the passing \"the fee should be 0.0 but it is 3.0\" fails.\n- \"Expected 0.0, actual 3.0 for gift_wrap_fee(False). The new return 3.00 always charges.\" and \"expected: 0.0, got: 3.0. ...\" The hint asks \"what did it expect and get?\", and this is that answer.\n\nThe author's regression covered only the 13 quoted inputs. The class C2S-CK-13 described is not closed: a learner who wrote a correct review is told they did not name the check or the line. They can still finish by adding \"AC2\" or quoting return 3.00, which is why this is high and not critical. Separately, the new generic words now accept wrong evidence. \"AC2 passes, regardless of the summary.\" and \"I think the no gift wrap check might fail, no matter what.\" pass with \"That review holds up.\" This is not the core misconception (Approve still always fails), so it is listed here for the fix, not raised on its own.",
+      "evidence": [
+        {
+          "url": "file: review\\ai-foundations\\r5\\scratch-sme-A\\ck-a.out.json (browser) and ckl.json / ckl2.json via ckjudge.cjs (node extraction of the pinned judge())",
+          "section": "headless Chromium and node on artifact.html sha 5ac17096...",
+          "retrievedAt": "2026-12-02T21:40:00Z"
+        }
+      ],
+      "recommendation": "In specs/checking-ai-changes.engine.js judge(): (1) Contractions: change the even-pattern to /even\\s+(when|if|though)\\b[^.;]{0,30}(\\bnot\\b|n't\\b|\\bno\\b)/i. (2) dropp: use (remov|delet|drop|restor)\\w*\\s+the\\s+(check|if|ternary|condition\\w*|else). (3) Line: also accept /always\\s+(is\\s+|be\\s+)?3\\.0|\\b(flat|fixed|hard-?coded|constant)\\b[^.;]{0,20}3\\.0|hard-?cod|3\\.00?\\s+every\\s+time|else\\s+(branch|part|case)|\\bchosen\\b[^.;]{0,25}\\b(ignored|unused|no\\s+longer\\s+used)/i. (4) Check: let the either-order patterns cross one ; or . within about 40 characters (for example [^.;]{0,40}([.;]\\s*[^.;]{0,30})?), and accept /expect\\w*\\W{0,3}0(\\.0+)?\\W{1,3}(actual|got|but\\s+got)\\W{0,3}3(\\.0+)?/i. (5) Do not let regardless or no matter what pass alone; require it with a fee, 3.00 or charge word in the same sentence, and make a leading \"AC2 passes\" or \"passes\" with no fail word fail the check item. Add every input above as an E7 case (pass, or fail for the two wrong ones) and rerun ckcmp over the full case corpus.",
+      "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/checking-ai-changes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CK-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Spot-checked. The page-digest text of r5 is identical to r4 (only the script changed in loop 4), and artifact.gift, video-artifact.md, topic.json, sources.json and artifact.md are byte-identical to r4. Rerun of r4 SME-B's 77 regression cases on r5: 0 mismatches."
+      },
+      {
+        "findingId": "C2S-CK-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Rerun: with Request changes chosen, the quoted \"Needs changes ...\" and \"Changes needed ...\" reviews still pass and complete."
+      },
+      {
+        "findingId": "C2S-CK-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Use it when row unchanged."
+      },
+      {
+        "findingId": "C2S-CK-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Unchanged in the regression rerun: git diff on a missing file prints the Git 2.56 fatal plus a true next step."
+      },
+      {
+        "findingId": "C2S-CK-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "The Not confirmed sentence is unchanged."
+      },
+      {
+        "findingId": "C2S-CK-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "The Quick reference note still names Comment as feedback without a decision."
+      },
+      {
+        "findingId": "C2S-CK-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Regression rerun: ls with several paths and cat tests/ keep their honest lines and next steps."
+      },
+      {
+        "findingId": "C2S-CK-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Regression rerun: every Approve review with Approve chosen fails with \"Approve does not fit the evidence ...\" and does not complete."
+      },
+      {
+        "findingId": "C2S-CK-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Regression rerun: git diff HEAD / main keep the honest not-available line."
+      },
+      {
+        "findingId": "C2S-CK-10",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Rejected in the r2 reconciliation; behaviour unchanged."
+      },
+      {
+        "findingId": "C2S-CK-11",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Text unchanged (\"pytest, a widely used test runner for Python, ...\")."
+      },
+      {
+        "findingId": "C2S-CK-12",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "r4 SME-B's 49 new activity-4 cases rerun on r5: 0 mismatches (select-based decision, nudge with no decision, Restart clears the select)."
+      },
+      {
+        "findingId": "C2S-CK-13",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Fix verified with its quoted inputs. In headless Chromium on r5 (author E7 145 cases, 0 mismatches, rerun by me) and by node extraction of the pinned judge(), all 11 quoted inputs and both fbdiff-loop3 lines now pass with check and line true and \"That review holds up.\"; \"this looks wrong.\", \"because an AI assistant wrote it.\", \"the tests pass and the code looks fine.\" and \"I did not run the checks.\" still fail both. Probing the class further found more common correct phrasings that still get a false reason, including the contracted form of an accepted line; raised as new finding C2S-CK-15."
+      },
+      {
+        "findingId": "C2S-CK-14",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "5ac17096ed81e8d3aad6ca64e0d689786fa86be3e157eb4212b5501cf4f8c4ff",
+        "note": "Resolved by the kit change. ck14.mjs on r5: a3 left open (\"ls\", \"ls\"), a4 passed: a4 shows \"Activity 3 is still open. Go back to it to finish the topic.\" and progress 3 of 4. Back on a3, \"python -m pytest\" completes the topic: the learner is moved to a4, no [data-pep-open-left] remains anywhere, the Topic complete panel shows and focus is #done-h. Reopening a4 by its step link still shows no open-left line."
+      }
+    ]
+  }
+}

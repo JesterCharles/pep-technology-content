@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide)",
-  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide); new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only); new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
   "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
-  "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+  "reviewedSha256": "0e7e8498443bd1d13024ff95332b9f2c8f82a1d8092e60460a26e31463d51220",
   "decisions": [
     {
       "findingId": "C2E-FC-01",
@@ -97,27 +97,6 @@
       "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
     },
     {
-      "findingId": "C2S-FC-12",
-      "decision": "escalate",
-      "rationale": "Round r4 reconciliation: Confirmed, and I rate it critical: wrong technical content a learner would act on. Headless Chromium on the pinned bytes, a2 solved, then in a3: git add . ; git commit -m \"Zoom map\" (\"The commit holds .env, so the token is now in the history. Press Restart activity…\", followed directly by the unlock note \"You can go on with Continue now…\", which invites fixing forward). Then echo \".env\" >> .gitignore gets \"No pattern in .gitignore matches .env yet\", but cat .gitignore prints .env, so the reply is false. git status prints only \"modified: .gitignore\", yet the feedback says \".env is listed as untracked\", which is false. git add .gitignore gets \".env is ignored, so it was skipped\" (false: .env is tracked). git rm --cached .env prints rm '.env'. Then git status omits \"deleted: .env\", the feedback says \".env no longer appears: ignored files are left out of the list\", and the \"ignore\" item ticks Done. Finally git commit -m \"Stop tracking .env\" prints \"delete mode 100644 .env\" and the task completes with \"Committed: the map change and the rule are in the history, and .env stayed out. All done.\" git log still lists the Zoom map commit. Oracle: Git 2.56.0.windows.4 on the same sequence. git check-ignore -v --no-index .env prints \".gitignore:2:.env\", but check-ignore without --no-index exits 1 because the file is tracked. git status after rm --cached lists \"deleted: .env\" and \"modified: .gitignore\" under Changes to be committed, and git log --name-status shows \"A .env\" still in the Zoom map commit. Official: git-scm.com/docs/gitignore says \"Files already tracked by Git are not affected\", and git rm --cached removes paths only from the index. The final message tells a learner who leaked a token that it stayed out of the history, so they would not rewrite history or rotate the token. That is the exact security misconception this course-check exists to catch, and the page marks it complete. Root causes: (1) specs/foundations-course-check.engine.js step 3: shipped() inspects only R.tree(R.headId()), and the echo/add/status replies assume .env is untracked. (2) kit/git-engine.js Repo.status/G.status: a path with x='D' that is also untracked in the working tree is excluded from \"Changes to be committed\" (stg filters !s.untracked) and from the short form. This is a shared simulator fidelity defect that any git page reaches with git rm --cached on a co",
-      "fix": "(1) specs/foundations-course-check.engine.js, step 3: keep a flag (S.t.leaked, or derive it by walking the commits made since the activity's base) set when any commit made in a3 holds .env. While it is set, never tick ignore or commit and never complete. Make shipped() also require !leaked. Every later reply starts \"A commit already holds .env, so the token is in the history. git rm --cached and a .gitignore rule only stop tracking it from now on. Press Restart activity to redo the commit without .env; in real work, treat the token as leaked and rotate it.\" (2) Same step: when .env is tracked (in HEAD or the index), the echo reply says \"The rule matches .env, but .env is already tracked, so the rule cannot hide it.\" The status reply drops the \"listed as untracked\" sentence. The add reply drops \".env is ignored, so it was skipped\". (3) kit/git-engine.js: in G.status, build stg from every entry with s.x!==' ' and !s.u, whether or not it is untracked, and in the short form print \"D  .env\" before any \"?? .env\" line (an ignored .env prints no ?? line). That matches Git 2.56. Run the git-foundations and linux E7 suites after the kit change. (4) Add E7 fail cases: this six-step route expecting no completion and no \"stayed out\"; and git status after git rm --cached .env expecting \"deleted:    .env\" under Changes to be committed.",
-      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
-    },
-    {
-      "findingId": "C2S-FC-10",
-      "decision": "escalate",
-      "rationale": "Round r4 reconciliation: Confirmed. I extracted TOPIC.grade from the pinned artifact.html and ran it in node with the run line \"./scripts/seed.sh runs: yes, it printed Seeded 20 demo products\". All ten seed.env lines the critic lists return PASS with no miss and not unclear, and each claims seed.env is ignored. Examples: \"not listed in git status, so it is ignored\" and \"No sign of it in git status, so ignored\". NEG matches a leading no or not before any word, and the fallback accepts \"untracked\" or \"??\" even when they are negated. In the page the check then reads \"Your review matches your checks.\" above why(), which says \"seed.env: not verified, the claim is false.\" That is the core misconception passing with a contradictory verdict: ★ E7, in the same class as R3-REC-FC-01, which r3 rated high. These lines also passed at r3, so this is not a loop-3 regression, but loop 3's fix left them open. It is high, not critical: why() still states the truth on the same screen. The user must decide whether to ship with it listed or authorise a fix. It shares a cause and a fix with C2S-FC-11, decided together.",
-      "fix": "specs/foundations-course-check.engine.js TOPIC.grade, with one fix for C2S-FC-10 and C2S-FC-11. (a) POS: replace it\\s+is(?!\\s*n[o']t) with it\\s+is(?=\\s*([,.:;!]|$|ignored\\b|true\\b|correct\\b)). (b) NEG: /^\\W*(false|wrong|incorrect|unverified|it\\s+is\\s*n[o']t|(no|not)(?=\\s*([,.:;!()–—]|-(?!\\w)|$))|not\\s+(ignored|true|verified|correct)\\b|no\\s+(?=it\\b|it's\\b))/i, and add LNEG=/^\\W*(no|not)\\b/i. (c) Fallback: set r.unclear when LNEG matches (a leading no/not that is not a verdict), or when the line has no evidence after this step: strip every negated evidence phrase, /(\\bno|\\bnot|n't|\\bnever|\\bwithout)(\\W+[\\w']+){0,3}\\W*(untracked|\\?\\?|(listed|shown)\\s+(by|in|under))/ig, then require /untracked|\\?\\?|seeds\\.env|typo|spell|(listed|shown)\\s+(by|in|under)\\s+(git\\s+status|untracked)/i. I prototyped this against all 158 distinct activity-4 review texts in the r1-r4 qa-paths and critic case files. Exactly 16 outcomes change. All ten C2S-FC-10 lines go from PASS to the no-attempt nudge. The four C2S-FC-11 lines, \"It is shown as ?? in git status -s\" and \"it is untracked in git status, so no\" go from FAIL to PASS. Every other recorded pass and fail is unchanged, including \"No, it is still untracked\", \"not ignored; git status lists it as untracked\", \"No it is untracked\", \"It is ignored: .gitignore lists it\" and \"it is, not untracked\". Add those lines as E7 cases.",
-      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
-    },
-    {
-      "findingId": "C2S-FC-11",
-      "decision": "escalate",
-      "rationale": "Round r4 reconciliation: Confirmed with the pinned grade() in node. \"it is untracked in git status\", \"It is listed under Untracked files\", \"it is still listed by git status\" and \"It is untracked, so no\" each get \"the seed.env line does not match what git status showed: compare them again\" and use an attempt. The false reason comes from POS's it\\s+is(?!\\s*n[o']t). This is a loop-3 regression: the r3 artifact has no \"it is\" in its grade code (it read negation anywhere, so untracked passed), and r3 passed these lines. A common correct answer gets a false reason, which is high. It cannot be fixed in this round. The user must decide whether to ship with it listed, together with C2S-FC-10.",
-      "fix": "Same change as C2S-FC-10 (part a narrows the \"it is\" yes; the fallback then passes these lines on untracked, ?? or \"listed by/under git status\"). Prototype result: all four lines go from FAIL to PASS, and \"It is ignored: .gitignore lists it\" and \"it is, not untracked\" still fail.",
-      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
-    },
-    {
       "findingId": "C2S-FC-14",
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed in headless Chromium on the pinned bytes. In a3, the page's own route echo \".env\" >> .gitignore ; git status ; git add .gitignore src/map.js shows the unlock note at the git add. The echo ticks \"ignore\", then git status and the add tick nothing new, so they count as two failed checks, and the next commit completes. git add . ; git restore --staged .env, exactly as the page advises, gives \"Command run.\" plus the note. The shared run code returns progress only for a clone or a cd into the repository (progress:!ev.failed&&(ev.sub==='clone'||…cd…)). The note is true, so this is medium. It is the same finding as C2E-FC-04, decided once here.",
@@ -143,6 +122,48 @@
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed in the engine and in headless Chromium. In step 3, every successful git add while .env is ignored replies \"Staged: … .env is ignored, so it was skipped.\" That includes git add .gitignore src/map.js, which never names .env. git-scm.com/docs/git-add: only the pathspecs given are considered, and ignored files are skipped only when a pattern such as . or a directory would match them. The sentence implies the wrong reason. It is low on the correct route, because .env is indeed ignored and stays out. When .env is tracked, the same sentence is false; that case is part of C2S-FC-12 and its fix.",
       "fix": "In the step-3 add reply, keep \".env is ignored, so it was skipped\" only when the pathspec is ., -A or --all, or a directory that contains .env. For explicit file names that do not include .env, say \"Staged: .gitignore, src/map.js.\" and nothing about .env. When .env is tracked, use the C2S-FC-12 wording.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2S-FC-12",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: r4 escalated critical (leaked .env route completed with '.env stayed out'). Fixed in loop 4 (leak flag, true replies, kit git-engine status shows staged deletion); r5 SME recheck verified the six-step route never completes and status matches Git 2.56. r6 SME recheck (fc17.out.json, browser) still holds: every leaked route never completes and replies say the token is in the history, Restart, rotate. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-4 leak flag and kit status fix; confirmed by r5 and r6 SME rechecks. Unaffected by the compare-to-model change.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2S-FC-10",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: r4 escalated. Loop-4 fix verified in r5, but left the same class open (C2S-FC-16). Loop-5 removed TOPIC.grade and its regexes; r6 SME recheck: no false verdict is possible, the lines are kept in the author E7 and the reveal corrects them. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-4 grade() fix then loop-5 compare-to-model redesign; confirmed by r6 SME recheck.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2S-FC-11",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: r4 escalated (loop-3 regression: correct 'it is untracked ...' lines rejected). Fixed in loop 4 (r5 SME verified); under compare-to-model correct lines complete, no false reason possible (r6 SME). Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-4 fix then loop-5 redesign; confirmed by r6 SME recheck.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2E-FC-05",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: New in r5 (comma-less 'no because...' lines nudged falsely, a loop-4 regression). r6 education recheck on r6 bytes (0e7e8498): all four quoted lines complete with the reveal; the false nudge is gone. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-5 compare-to-model redesign; confirmed by r6 education recheck.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2S-FC-16",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: New in r5 ('it is not/isn't in git status' passed the misconception with 'Your review matches your checks'). r6 rechecks: grading is gone; the seven quoted lines complete by design and the reveal states seed.env is not ignored, so no line gets a false match message. Design note: completion of a wrong line is by design; the reveal corrects it. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-5 compare-to-model redesign; confirmed by r6 SME and education rechecks.",
+      "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
+    },
+    {
+      "findingId": "C2S-FC-17",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: New in r5 (kit git add re-staged .env after git rm --cached, status and commit differed from Git 2.56). Fixed in loop 5 by the a3 git add wrapper; r6 SME recheck matches Git 2.56.0.windows.4 line for line (oracle.log) and r6 education recheck agrees. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-5 a3 git add wrapper; confirmed by r6 SME and education rechecks.",
       "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html"
     }
   ]

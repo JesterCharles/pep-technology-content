@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide)",
-  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide); new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only); new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
   "reviewedPath": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
-  "reviewedSha256": "a3f57494bc119074682f7c727e4edaf4203f15004faf8768ed58622bda99eeb2",
+  "reviewedSha256": "bbe70ce4d7070d1489997438faa7a0b4f3a4692738595a942ee9ef8f5c8b731c",
   "decisions": [
     {
       "findingId": "C2E-CK-01",
@@ -139,13 +139,6 @@
       "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
     },
     {
-      "findingId": "C2S-CK-13",
-      "decision": "escalate",
-      "rationale": "Round r4 reconciliation: Confirmed. I extracted judge() from the pinned artifact.html (sha a3f57494…) and ran it in node with the decision set to request. All 13 inputs the critic quotes fail exactly as claimed. The five check-phrasing inputs return check=false and line=true, and the six line-phrasing inputs return check=true and line=false. The two fbdiff-loop3 NEW lines (lines 173 and 182) fail too: \"…the no-gift-wrap check failed because return 3.00 charges every order.\" gets the \"Name the check that failed\" miss, and \"…the fee is now 3.00 even when gift wrap is not chosen; restore the ternary.\" gets the \"Point to the diff line\" miss. The page's own worked example uses the order \"shipping(49.99) returns 5.99, expected 4.99.\" (present in artifact.html), and the mirror \"gift_wrap_fee(False) returns 3.0, expected 0.0\" is rejected as not naming the check. Under CRITIC-BRIEF severity, \"a common correct answer is rejected or given a false reason\" is high, and the activity is the topic's final, core judgement. It is not critical: the learner can still complete by adding a test name or quoting return 3.00, and the technical content is right. The regexes predate loop 3, but loop 3 made them the only gate. Under the user's standing rule (no fourth loop; a new high after the confirmation recheck is escalated in the PR), it cannot be fixed before the PR. The user must decide whether to ship with this known high defect, listed in the PR, or to authorise a fix outside the loop budget. The critic's widened regexes alone still miss the fbdiff line 182 input, because \"even when gift wrap is not chosen\" and \"restore the ternary\" are not covered. The fix below adds both.",
-      "fix": "specs/checking-ai-changes.engine.js, judge(): OR these into the existing tests. check: /\\b3(\\.0+)?\\b[^.;]{0,40}\\b(expect\\w*|should\\s+(be|return))\\s*(a fee of |to be |was |is )?0(\\.0+)?\\b/i, /\\bshould\\s+(be|return)\\s*0(\\.0+)?\\b[^.;]{0,40}\\b(returns?|returned|is|gives?|gave|got|gets)\\s*3(\\.0+)?\\b/i, /\\bno[- ]gift[- ]wrap\\b/i. line: /returns?\\s+3\\.0/i, /whether\\s+or\\s+not/i, /no\\s+matter\\s+what/i, /regardless/i, /no\\s+longer\\s+depends/i, /(ternary|conditional|\\bif\\b|check)\\s+(on\\s+\\w+\\s+)?(was\\s+|is\\s+|got\\s+)?(removed|replaced|dropped|deleted|gone)/i, /(remov|delet|dropp|restor)\\w*\\s+the\\s+(check|if|ternary|condition\\w*)/i, /ignores\\s+(its\\s+)?(argument|parameter|input)/i, /even\\s+(when|if)\\b[^.;]{0,30}\\b(not|n't|no)\\b/i, /even\\s+without/i. I prototyped this against the pinned judge(): all 13 critic inputs pass on both check and line, and \"Request changes: this looks wrong.\", \"Request changes because an AI assistant wrote it.\", \"Request changes: the tests pass and the code looks fine.\" and \"Request changes: I did not run the checks.\" still fail both. Add every input in C2S-CK-13 as an E7 pass case and those four as fail cases. Rerun the fbdiff.",
-      "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
-    },
-    {
       "findingId": "C2E-CK-09",
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed in the engine and the pinned bytes. scan() sets g.decision = j.request, and preview() runs scan() on every input, so the item \"Choose the decision the evidence supports\" turns Done the moment Request changes is selected and back to To do on Approve. The select has the options Choose…, Approve and Request changes. The core judgement of the topic is therefore a free one-click probe before Check. DESIGN.md (Activity checks as a tracker) says Done marks completion, \"because completion is not correctness\". The page's own sort follows that: \"Match every claim to a line\" ticks on placement, and correctness waits for Check. This is medium, not high: the Check verdict and why4() still explain that Request changes is right, and a learner who flips the select for the tick still reads that explanation. It does not interact with C2S-CK-13: the check and line items are evidence-completeness criteria, verified one by one as DESIGN.md allows.",
@@ -164,6 +157,27 @@
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed. I reran the critic's script (scratch-sme-B/tmpq.mjs) on the pinned bytes. After finishing activity 3 from activity 4, the progress reads \"Topic complete · 4 of 4 done\" and the done panel shows, yet #activity-4's feedback still shows the visible line \"Activity 3 is still open. Go back to it to finish the topic.\" In kit/attempt-rule.cjs, openLeft() inserts a <p data-pep-open-left> and nothing ever removes it. An untrue status line is shown, but it appears only after the learner has done what it says, and the progress bar and done panel contradict it. That makes it medium, not high: the learner is not misled about any technical content or blocked. The same kit cause is in foundations-course-check (C2S-FC-13) and any git or linux page whose final can pass while an earlier activity is open.",
       "fix": "Follow-up tooling change in kit/attempt-rule.cjs: when an activity completes, remove every [data-pep-open-left] element. Then, if the final activity is completed and another activity is still open, rebuild the line with the activities still open. Patch complete() via a new anchor, or call it from the existing r.done branch and the editor/Check completion path. Add an ar-probe (C) case: skip an activity, pass the final, go back and pass the skipped one, return to the final and expect no [data-pep-open-left]. Rebuild all kit pages.",
+      "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
+    },
+    {
+      "findingId": "C2S-CK-13",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: r4 escalated. Loop-4 widened judge() and r5 SME recheck confirmed all quoted inputs passed, but the same regex class still produced new highs (C2S-CK-15, C2E-CK-10). Loop-5 redesign removed judge() and its regexes; r6 SME recheck: no false reason is possible, 'the fee is always 3.00 now, test_ac2_no_fee fails' completes in 1 attempt in the browser. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-4 fix then loop-5 compare-to-model redesign of activity 4 (judge() removed). Confirmed by r6 SME recheck.",
+      "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
+    },
+    {
+      "findingId": "C2E-CK-10",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: New in r5 (line test rejected 'always 3.00', 'hard-coded'). r6 education recheck in headless Chromium on r6 bytes (bbe70ce4): all five quoted rejected inputs now complete with 1 attempt and the model-answer reveal. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-5 compare-to-model redesign; confirmed by r6 education recheck.",
+      "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
+    },
+    {
+      "findingId": "C2S-CK-15",
+      "decision": "accept",
+      "rationale": "Round r6 reconciliation: New in r5 (contractions, 'hardcoded', 'Expected 0.0, actual 3.0' rejected with false reason). r6 education and SME rechecks: inputs of 40+ characters complete; the shorter quoted lines get a length nudge with a correct count and 0 attempts, which is a true reason, not a false rejection; judge() is gone from the spec. Design reason: the user decided (via the parent session) to switch activity 4 to compare-to-model, where any answer of 40 or more non-space characters completes and a model answer is revealed; this ended three rounds of phrase-pattern patching, and no text grading remains.",
+      "fix": "Loop-5 compare-to-model redesign; confirmed by r6 SME and education rechecks.",
       "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html"
     }
   ]

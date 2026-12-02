@@ -696,13 +696,13 @@ FAILED tests/test_gift_wrap.py::test_ac2_no_fee
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">Review the gift-wrap change: choose your decision, then write the specific evidence behind it.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="decision"><span>Choose the decision the evidence supports</span><span class="st"></span></li><li data-goal="check"><span>Name the check that failed</span><span class="st"></span></li><li data-goal="line"><span>Point to the diff line behind it</span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-4-lead">Review the gift-wrap change: choose your decision, then write the evidence behind it, at least 40 characters not counting spaces. Check shows a model answer to compare yours with.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="decision"><span>Choose Approve or Request changes</span><span class="st"></span></li><li data-goal="review"><span>Write your review comment and press Check</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start from the run: which test failed, and what did it expect and get?</span> <span data-pep-hint-step>Then find the line in the diff that explains that value, and quote it or say what it changed.</span></div></details>
       </div>
       <div data-model-slot></div>
       <div class="control q" data-restore="4">
-        <div class="pep-texteditor" data-interaction="terminal" data-steps="1" data-pep-live data-static-alt="Review activity: choose a decision, Approve or Request changes, and write a review comment on the gift-wrap change. A good review chooses Request changes, names the failed check (AC2, test_ac2_no_fee: gift_wrap_fee(False) returns 3.0 where 0.0 is expected) and points to the added line return 3.00, which dropped the if chosen else 0.00 part, so every order pays for gift wrap.">
+        <div class="pep-texteditor" data-interaction="terminal" data-steps="1" data-pep-live data-static-alt="Review activity: choose a decision, Approve or Request changes, and write a review comment of at least 40 characters, not counting spaces, on the gift-wrap change; Check then shows a model answer to compare with. The model answer chooses Request changes, names the failed check (AC2, test_ac2_no_fee: gift_wrap_fee(False) returns 3.0 where 0.0 is expected) and points to the added line return 3.00, which dropped the if chosen else 0.00 part, so every order pays for gift wrap.">
           <div class="ed-decision"><label class="ed-label" for="decision-4">Your decision</label>
           <select id="decision-4" class="ed-select" aria-describedby="task-4-lead"><option value="">Choose…</option><option value="approve">Approve</option><option value="request">Request changes</option></select></div>
           <label class="ed-label" for="ed-4">Your review comment</label>
@@ -773,21 +773,16 @@ NSORT:4,
 okPick:function(k,c){var s=this.SORT[k-1];return c===s.lane||c===s.alt;},
 text:function(n){var t=document.getElementById('ed-'+n);return t?t.value:'';},
 
-/* ---------- Activity 4: the review decision (a select for the decision, a text editor for the evidence) ---------- */
-/* The decision comes only from the select; the review text is read only for the failed check and the diff line, never for polarity. */
+/* ---------- Activity 4: the review decision (a select) and the review comment, compared with a model answer ---------- */
+/* Loop 5 (C2E-CK-10, C2S-CK-15): compare-to-model, no grading. Three rounds of phrase patterns kept rejecting correct
+   reviews, so neither the comment text nor the chosen decision is graded. A chosen decision and a comment of at least
+   MIN4 non-space characters complete the activity and reveal a model answer with the points a strong answer mentions;
+   anything shorter, or no decision, is invalid (no attempt used) and gets a nudge. */
+MIN4:40,
 decision:function(){var d=document.getElementById('decision-4');return d?d.value:'';},
-judge:function(v){
- var d=this.decision(),request=d==='request',approve=d==='approve';
- var check=/\bac\s*-?\s*2\b|criteri(on|a)\s*(#\s*)?2\b|test_ac2|no_fee|second (acceptance )?(check|criterion|test)/i.test(v)||
-  /\b3(\.0+)?\s*(==|instead of|rather than|not|vs\.?|but|where|when)\s*(it should be |expected )?0(\.0+)?\b/i.test(v)||
-  /expect\w*\s*(a fee of |was |is |of )?0(\.0+)?\b[^.]{0,40}\b(got|gets|returns?|returned|but|was|is)\s*3(\.0+)?\b/i.test(v)||
-  /\bfail\w*[^.]{0,60}(without|no|not chosen|isn'?t chosen|is not chosen|unchosen)\s*(gift\s*)?(wrap|chosen)?|(without|no) gift\s*wrap[^.]{0,60}fail/i.test(v);
- var line=/return\s+3\.0|if\s+chosen|else\s+0\.0|condition|\bignor\w*\s+(`?chosen`?|the choice|whether)|always\s+(return|charg|add|cost|pay)|every\s+(order|shopper|customer|purchase|one)|all\s+(orders|shoppers|customers)|everyone|everybody|no longer\s+(checks|uses|looks)/i.test(v);
- var who=/\b(ai|assistant|bot|copilot|model)\b[^.]{0,30}\b(wrote|made|generated|written|created)|because\s+(it'?s|it is|it was)\s+(ai|an assistant|a bot)/i.test(v);
- return {request:request,approve:approve,check:check,line:line,who:who};},
-scan:function(n,S){var g=S.t.g,v=this.text(n);
+scan:function(n,S){var g=S.t.g;
  if(n===2){var all=true;for(var k=1;k<=this.NSORT;k++){if(!document.querySelector('input[name="sort-2-'+k+'"]:checked')){all=false;}}g.placed=all;}
- if(n===4){var j=this.judge(v);g.decision=j.request;g.check=j.check;g.line=j.line;}
+ if(n===4){g.decision=!!this.decision();}
  return g;},
 preview:function(n,S){if(n===2||n===4){this.scan(n,S);}},
 check:function(n,S,api){var r=this.check1(n,S,api);if(r.ok){this.settle(n);}return r;},
@@ -798,17 +793,12 @@ check1:function(n,S,api){var g=this.scan(n,S),self=this;
   wrong.forEach(function(k){document.getElementById('sort-2-'+k).classList.add('wrong');});
   g.miss=(g.miss||0)+1;
   return {html:'<p class="verdict no">'+(this.NSORT-wrong.length)+' of '+this.NSORT+' matches are right.</p>'+(g.miss<2?'<p>Look again at the outlined claim'+(wrong.length>1?'s':'')+': which line changes what the claim is about, and does it make the claim true, false or less certain? Check the removed lines too.</p>':'')};}
- if(n===4){var v=this.text(4);if(!this.decision()){return {invalid:true,html:'<p>Choose your decision first: Approve or Request changes.</p>'};}
-  if(!v.trim()){return {invalid:true,html:'<p>Write your review in the box first.</p>'};}
-  var j=this.judge(v),miss=[];
-  if(j.approve){miss.push('Approve does not fit the evidence: one acceptance check failed, which contradicts “orders without gift wrap still pay nothing”.');}
-  if(!j.check){miss.push('Name the check that failed, by its test name or by what it expected and got.');}
-  if(!j.line){miss.push('Point to the diff line behind the failure: quote it, or say what it changed.');}
-  if(j.who&&(!j.check||!j.line)){miss.push('Who wrote the change does not decide it; the evidence does.');}
-  if(!miss.length){return {ok:true,html:'<p class="verdict ok">That review holds up.</p>'+this.why4()};}
-  return {html:'<p class="verdict no">Not ready to post yet:</p><ul><li>'+miss.join('</li><li>')+'</li></ul>'};}
+ if(n===4){var len=this.text(4).replace(/\s/g,'').length;
+  if(!this.decision()){return {invalid:true,html:'<p>Choose your decision first: Approve or Request changes.</p>'};}
+  if(len<this.MIN4){return {invalid:true,html:'<p>'+(len?'Your comment has '+len+' characters, not counting spaces. Write at least '+this.MIN4+': the evidence behind your decision.':'Write your review comment in the box first: at least '+this.MIN4+' characters, the evidence behind your decision.')+'</p>'};}
+  g.review=1;return {ok:true,html:this.why4()};}
  return {invalid:true,html:''};},
-why4:function(){return '<p><strong>Request changes</strong> is right: <code>test_ac2_no_fee</code> failed, with <code>3.0</code> where <code>0.0</code> was expected, and the added <code>return 3.00</code> dropped the <code>if chosen else 0.00</code> part, so every order pays for gift wrap. Approve would trust the summary over a failed check. A comment such as “looks wrong”, or “an assistant wrote it”, gives the author nothing to fix.</p>';},
+why4:function(){return '<p class="verdict ok">Review submitted. Compare it with this model answer.</p><p>Request changes, with this comment:</p><pre class="ex"><code>AC2 fails: test_ac2_no_fee expected 0.0 and got 3.0.\nCause: the added return 3.00 dropped the\nif chosen else 0.00 part, so every order pays.\nPlease restore the condition.</code></pre><p>A strong answer mentions:</p><ul><li><strong>Request changes</strong>, because the evidence supports it: a failed acceptance check rejects the change, whatever the summary says and whoever wrote it. Approve would trust the summary over the check.</li><li><strong>The failing check:</strong> <code>test_ac2_no_fee</code>, where <code>gift_wrap_fee(False)</code> returned <code>3.0</code> and <code>0.0</code> was expected.</li><li><strong>The diff line:</strong> the added <code>return 3.00</code> dropped the <code>if chosen else 0.00</code> part, so the fee no longer depends on the choice.</li></ul><p>If your review misses one of these, note what you would add before you post a real one.</p>';},
 explainSort:function(){for(var k=1;k<=this.NSORT;k++){var row=document.getElementById('sort-2-'+k),c=document.querySelector('input[name="sort-2-'+k+'"]:checked');row.classList.remove('wrong','right');row.classList.add(c&&this.okPick(k,c.value)?'right':'wrong');
   if(!row.querySelector('.why')){var w=document.createElement('span');w.className='why';w.innerHTML=this.SORT[k-1].why;row.appendChild(w);}}},
 /* Sorts are multiple-choice: one retry, then the reasons are shown and the sort locks (attempt rule). */
@@ -1072,13 +1062,13 @@ function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
 addEventListener('popstate',historyChanged);
 addEventListener('hashchange',historyChanged);
-function complete(n,grade,missed,unsettled){var s=A[n-1];
+function complete(n,grade,missed,unsettled){var s=A[n-1],was0=pageDone;
   if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
   S.done[nameOf(n)]=true;
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
     $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' One activity did not come out right on either try: reread its explanation before you move on.':'');}
-  render();}
+  render();afterComplete(n,was0);}
 function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
 
 /* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
@@ -1122,7 +1112,7 @@ function checkCustom(){var n=S.step,s=A[n-1];if(s.completed||!TOPIC.check){retur
   if(CHK[n]>=2&&TOPIC.mcq&&TOPIC.mcq(n)){say(r.html+(TOPIC.reveal?TOPIC.reveal(n,S,api):''),n);complete(n,0,true);if(TOPIC.settle){TOPIC.settle(n,S,api);}openLeft(n);afterCheck(n);return;}
   /* Attempt rule: a failed check never settles or reveals; after 2 of them Continue unlocks and the task stays open. */
   say(r.html,n);if(!freeAfterTwo(n,CHK[n])){render();}focusVerdict(n);}
-function afterCheck(n){if(pageDone&&n===N){var dh=$('done-h');if(dh){dh.focus();return;}}focusVerdict(n);}
+function afterCheck(n){if(pageDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}focusVerdict(n);}
 var liveT=null;
 d.addEventListener('input',function(e){var t=e.target;if(!t.closest||!t.closest('[data-pep-live]')||!TOPIC.preview){return;}
   clearTimeout(liveT);liveT=setTimeout(function(){TOPIC.preview(S.step,S,api);render();},100);});
@@ -1133,12 +1123,16 @@ function goalsDone(n){return qa('.goals li.done',section(n)).length;}
 function freeAfterTwo(n,count){var s=A[n-1];
   if(count<2||s.completed||s.canContinue||n>=N){return false;}
   s.canContinue=true;unlocked=Math.max(unlocked,n+1);
-  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.</p>');}
+  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>');}
   render();return true;}
-/* The final activity passed while an earlier one is still open: name it, because the topic is not complete yet. */
-function openLeft(n){if(pageDone||n!==N){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
-  if(!open.length){return;}var f=fbFor(n);
+/* The final activity has passed while an earlier one is still open: its feedback names the open ones, because the topic
+   is not complete yet. Every completion rewrites that line, and it goes once nothing is open. */
+function openLeft(){qa('[data-pep-open-left]').forEach(function(x){x.parentNode.removeChild(x);});
+  if(pageDone||!A[N-1].completed){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
+  if(!open.length){return;}var f=fbFor(N);
   if(f){f.insertAdjacentHTML('beforeend','<p data-pep-open-left>'+(open.length===1?'Activity '+open[0]+' is':'Activities '+open.join(' and ')+' are')+' still open. Go back to '+(open.length===1?'it':'them')+' to finish the topic.</p>');}}
+/* The topic just completed on an activity before the last: show the Topic complete panel on the final activity. */
+function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){go(N,'push',false);var dh=$('done-h');if(dh){dh.focus();}}}
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
