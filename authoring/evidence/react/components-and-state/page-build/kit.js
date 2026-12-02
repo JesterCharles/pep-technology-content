@@ -29,6 +29,16 @@ window.PEP_KIT = (() => {
       }
       throw syntax('A { in your JSX has no matching }.', src, i);
     };
+    /* JSX braces take one expression. A statement there (if, for, const…) is a JavaScript syntax error; name it. */
+    const statement = (inner, at) => {
+      const m = /^\s*(if|for|while|do|switch|const|let|var|return)\b/.exec(inner);
+      if (!m) return;
+      const kw = m[1];
+      const fix = kw === 'if' || kw === 'switch' ? 'Use a ternary (condition ? a : b) or &&, or move the ' + kw + ' above the return.'
+        : kw === 'for' || kw === 'while' || kw === 'do' ? 'Use map to build the list, or move the loop above the return.'
+        : 'Move it above the return and use the result in the braces.';
+      throw syntax(`${kw} is a statement, and braces in JSX take only an expression. ${fix}`, src, at);
+    };
     const token = before => {
       const c = src[i];
       if (c === '"' || c === "'") return readString(c);
@@ -65,7 +75,7 @@ window.PEP_KIT = (() => {
         if (src[i] === '=') {
           i++; ws();
           if (src[i] === '"' || src[i] === "'") { const q = src[i]; const s = i + 1; const e = src.indexOf(q, s); if (e < 0) throw syntax('An attribute string is not closed.', src, i); attrs.push(`${JSON.stringify(an[0])}: ${JSON.stringify(src.slice(s, e))}`); i = e + 1; }
-          else if (src[i] === '{') { i++; attrs.push(`${JSON.stringify(an[0])}: (${expr()})`); }
+          else if (src[i] === '{') { const at = i; i++; const inner = expr(); statement(inner, at); attrs.push(`${JSON.stringify(an[0])}: (${inner})`); }
           else throw syntax(`The ${an[0]} attribute needs "text" or {an expression}.`, src, i);
         } else attrs.push(`${JSON.stringify(an[0])}: true`);
       }
@@ -81,7 +91,8 @@ window.PEP_KIT = (() => {
         }
         if (c === '<') { kids.push(element()); continue; }
         if (c === '{') {
-          i++; const inner = expr();
+          const at = i; i++; const inner = expr();
+          statement(inner, at);
           if (inner.trim()) kids.push(`(${inner})`);
           continue;
         }
@@ -114,16 +125,37 @@ window.PEP_KIT = (() => {
     let queue = false, renderCount = {}, root = null, top = null, seen = new Set(), batching = 0;
     const contexts = [];
     let cursorKey = null, cursor = 0;
-    const flush = () => { if (!batching && queue) { queue = false; rerender(); } };
+    /* Queued updates render in one loop per flush. A setter called while rendering (or by an effect) only queues,
+       and the loop picks it up; more than 25 passes in one flush is a render loop, reported like React's error. */
+    let rendering = 0, flushing = false;
+    const flush = () => {
+      if (batching || rendering || flushing || !queue) return;
+      flushing = true; let passes = 0;
+      try {
+        while (queue) {
+          queue = false;
+          if (++passes > 25) throw new Error('Too many re-renders: rendering looped because state is set on every render.');
+          rerender();
+        }
+      } catch (e) { queue = false; throw e; } finally { flushing = false; }
+    };
     const useState = init => {
       const key = `${cursorKey}#${cursor++}`;
       if (!hooks.has(key)) hooks.set(key, { value: typeof init === 'function' ? init() : init, pending: [] });
       const hook = hooks.get(key);
       if (hook.pending.length) {
-        for (const p of hook.pending) hook.value = typeof p === 'function' ? p(hook.value) : p;
+        hook.value = hook.pending[hook.pending.length - 1];
         hook.pending = [];
       }
-      hook.set = hook.set || (next => { hook.pending.push(next); queue = true; if (!batching) flush(); });
+      /* Like React, a setter resolves the next value (an updater gets the latest queued value) and skips the
+         re-render when it is Object.is-equal to that value, so mutating state and passing the same object or
+         array back changes nothing on screen. Pending entries are resolved values, never updaters. */
+      hook.set = hook.set || (next => {
+        const base = hook.pending.length ? hook.pending[hook.pending.length - 1] : hook.value;
+        const value = typeof next === 'function' ? next(base) : next;
+        if (Object.is(value, base)) return;
+        hook.pending.push(value); queue = true; if (!batching) flush();
+      });
       return [hook.value, hook.set];
     };
     const createContext = def => { const ctx = { def, stack: [] }; ctx.Provider = { ctx }; contexts.push(ctx); return ctx; };
@@ -137,7 +169,6 @@ window.PEP_KIT = (() => {
       hook.deps = deps;
       if (changed) effects.push(() => { if (hook.cleanup) hook.cleanup(); hook.cleanup = fn() || null; });
     };
-    let renderGuard = 0;
     const unsupported = name => () => { const e = new Error(`${name} is outside this practice runtime.`); e.limit = true; throw e; };
     const scope = { useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
     scope.React = { ...scope, Fragment, createElement: h };
@@ -208,7 +239,15 @@ window.PEP_KIT = (() => {
       parent.append(el);
     };
     const kids = (c, path, parent) => toDom(c, `${path}.0`, parent);
-    const run = (handler, event) => { batching++; try { handler && handler(event); } finally { batching--; } flush(); };
+    /* An error thrown by an event handler, or by the re-render it causes (a render loop, for example), is caught
+       and recorded in api.errors, then passed to api.onError, so a check can report it as a Problem and the page
+       logs no uncaught error. Errors while mounting still throw to the caller. */
+    const handlerError = e => { api.errors.push(e); if (typeof api.onError === 'function') api.onError(e); };
+    const run = (handler, event) => {
+      batching++;
+      try { handler && handler(event); } catch (e) { handlerError(e); } finally { batching--; }
+      try { flush(); } catch (e) { queue = false; handlerError(e); }
+    };
     const wire = (el, type, props) => {
       if (props.onClick) el.addEventListener('click', e => { run(props.onClick, e); });
       if (type === 'button' && (props.type || 'submit') === 'submit') el.addEventListener('click', e => {
@@ -246,15 +285,15 @@ window.PEP_KIT = (() => {
       const focusPath = active && top.contains(active) ? active.dataset.kitPath : null;
       top.innerHTML = '';
       seen = new Set();
-      root(top);
-      if (++renderGuard > 200) { const e = new Error('Rendering looped too many times. Check for state set on every render.'); throw e; }
+      rendering++;
+      try { root(top); } finally { rendering--; }
       for (const key of [...hooks.keys()]) if (!seen.has(key.split('#')[0])) { const dead = hooks.get(key); if (dead.cleanup) dead.cleanup(); hooks.delete(key); }
       if (focusPath) top.querySelector(`[data-kit-path="${focusPath}"]`)?.focus();
       effects.splice(0).forEach(run => run());
     };
     const api = {
-      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null,
-      mount(el, element) { top = el; root = t => toDom(element, '0', t); rerender(); return api; },
+      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null, errors: [], onError: null,
+      mount(el, element) { top = el; root = t => toDom(element, '0', t); rerender(); flush(); return api; },
       click(sel) { const t = top.querySelector(sel); if (!t) return false; t.click(); return true; },
       buttons() { return [...top.querySelectorAll('button')]; },
       type(sel, value) { const t = typeof sel === 'string' ? top.querySelector(sel) : sel; if (!t) return false; t.value = value; t.dispatchEvent(new Event(t.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); return true; },

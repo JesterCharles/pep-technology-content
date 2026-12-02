@@ -29,7 +29,7 @@ window.PEP_ACTIVITIES = [
         let app;
         try { app = kit.app(src, ['App', 'Badge']); } catch (e) { return shift(kit.compileError(e)); }
         try { app.mount(preview, app.el(app.exports.App, {})); } catch (e) {
-          if (bareName) return { ok: false, goals, problems: [{ kind: 'error', msg: `ReferenceError: ${e.message}` }], msg: 'Grace is text, so it needs quotes: <code>name="Grace"</code>. In braces, <code>Grace</code> is read as a variable, and none exists.' };
+          if (bareName) return { ok: false, goals, problems: [{ kind: 'error', msg: `ReferenceError: ${e.message}` }], msg: 'Grace is text, so it needs quotes, not braces. In braces, <code>Grace</code> is read as a variable, and none exists.' };
           if (parentDefault) return { ok: false, goals, problems: [{ kind: 'error', msg: `${e.name || 'Error'}: ${e.message}` }], msg: 'A default lives in the component\'s own parameter list (<code>level = \'learner\'</code> in Badge). The parent can only pass a value or leave the prop out.' };
           return shift(kit.compileError(e));
         }
@@ -43,7 +43,7 @@ window.PEP_ACTIVITIES = [
         goals.level = !levelPassed && out.endsWith('(learner)');
         const problems = [];
         let msg; let near = false;
-        if (!goals.name) msg = `The badge reads "${out}". Pass the name Grace, in quotes: <code>name="Grace"</code>.`;
+        if (!goals.name) msg = `The badge reads "${out}". Pass the name Grace as text: a text value goes in quotes.`;
         else if (extra.length) msg = `Badge reads only <code>name</code> and <code>level</code>, so <code>${extra.join(', ')}</code> does nothing. A default lives inside Badge; the parent can only pass a value or leave the prop out.`;
         else if (levelPassed && out === 'Grace (learner)') {
           near = true;
@@ -102,7 +102,7 @@ window.PEP_ACTIVITIES = [
       if (items[1] === 'Grace: NaN') problems.push({ kind: 'error', msg: 'Grace shows NaN: her Score has no bonus prop, so points + bonus adds undefined. Give bonus a default of 0.' });
       else if (!goals.bonus) problems.push({ kind: 'error', msg: `The second score reads "${items[1] ?? ''}". It should read Grace: 8.` });
       if (items[0] !== 'Ada: 15') problems.push({ kind: 'error', msg: `The first score reads "${items[0] ?? ''}". It should read Ada: 15 (10 points plus a 5 bonus).` });
-      if (reassigns) problems.push({ kind: 'error', msg: 'Score reassigns a name it read from its props. The output is right, but readers expect that name to keep the value the parent passed: keep the sum in a new constant, such as total.' });
+      if (reassigns) problems.push({ kind: 'error', msg: 'Score reassigns a name it read from its props. The output is right, but readers expect that name to keep the value the parent passed: keep the sum in a new constant.' });
       if (fixedTitle) problems.push({ kind: 'error', msg: 'Board types Week 1 itself. Read the title prop, so the same Board works for any week.' });
       else if (h3 !== 'Week 1') problems.push({ kind: 'error', msg: `Board's heading reads "${h3 ?? ''}". Read the title prop and show it in the h3.` });
       if (items.length !== 2) problems.unshift({ kind: 'error', msg: 'Board should show the two nested scores in its list: place children inside the ul.' });

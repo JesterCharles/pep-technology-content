@@ -20,7 +20,7 @@ function Badge({ name, level = 'learner' }) {
 <Badge name="Ada" level="mentor" />
 ```
 
-String values use quotes, and anything else uses braces, such as `count={3}`.
+String values use quotes, and any other value, such as a number or a variable, uses braces.
 
 JSX you nest inside a tag arrives in a special prop called children. That lets you build wrappers that do not need to know what they contain.
 

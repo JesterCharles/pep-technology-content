@@ -192,20 +192,44 @@
         problems.append(b);
       }
     };
+    /* Build and mount the learner's code. def.source(code) may wrap it (return null for "nothing to run yet"),
+       def.root names the component to mount (default App), and def.env(getApp, log) returns extra names for the
+       runtime's scope, such as a useState shim that records setter calls into log. */
+    const ROOT = def.root || 'App';
+    const build = (code, { into = preview, root = ROOT, names = def.names || [ROOT], env = def.env, wrap = true } = {}) => {
+      const src = wrap && def.source ? def.source(code) : code;
+      if (src === null) throw new Error('write one tag under the TODO lines.');
+      const log = [];
+      let app;
+      app = window.PEP_KIT.app(src, names.includes(root) ? names : [...names, root], env ? env(() => app, log) : {});
+      app.log = log;
+      if (!app.exports[root]) throw new Error(`Keep the ${root} function.`);
+      into.replaceChildren();
+      app.mount(into, app.el(app.exports[root], {}));
+      return app;
+    };
+    /* Click a button (by its visible text) or any element (by selector) in a mounted app. Returns
+       { found, error }: error is the first error its handler or the re-render threw, or null. */
+    const click = (app, target) => {
+      const scope = app.root();
+      const el = [...scope.querySelectorAll('button')].find((b) => b.textContent.trim() === target) || (() => { try { return scope.querySelector(target); } catch (e) { return null; } })();
+      if (!el) return { found: false, error: null };
+      const before = app.errors.length;
+      el.click();
+      return { found: true, error: app.errors[before] || null };
+    };
+    const isLoop = (e) => /Maximum call stack|Too many re-renders|Rendering looped/.test(String(e && e.message));
     /* Live preview: every edit re-renders the component after a 90 ms pause. It never grades, never counts as a check
-       and never ticks the checklist; Check does that. A compile or render error pauses the preview with its message. */
+       and never ticks the checklist; Check does that. A compile or render error pauses the preview with its message;
+       an error thrown by a click in the preview is shown under it. */
     let ptimer = 0;
     const livePreview = () => {
       clearTimeout(ptimer);
       if (a.dataset.pepRunning === 'true') return;
       let note;
       try {
-        const src = def.source ? def.source(input.value) : input.value;
-        if (src === null) throw new Error('write one tag under the TODO lines.');
-        const app = window.PEP_KIT.app(src, def.names);
-        if (!app.exports.App) throw new Error('Keep the App function.');
-        preview.replaceChildren();
-        app.mount(preview, app.el(app.exports.App, {}));
+        const app = build(input.value);
+        app.onError = (e) => { log.textContent = `Preview: ${isLoop(e) ? 'rendering looped' : 'a handler threw'}: ${e.message}`; };
         note = 'Live preview of your code. Press Check to check it against the task.';
       } catch (e) { preview.replaceChildren(); note = `Preview paused: ${e.message}`; }
       if (log.textContent !== note) log.textContent = note;
@@ -227,7 +251,7 @@
       a.dataset.pepRunning = 'true';
       clearTimeout(ptimer);
       status.textContent = 'Checking.';
-      try { r = await def.evaluate(code, { kit: window.PEP_KIT, preview }); } catch (e) { r = { problems: [{ kind: 'error', msg: e.message || String(e), line: e.line }], ok: false }; }
+      try { r = await def.evaluate(code, { kit: window.PEP_KIT, preview, root: ROOT, mount: (c = code, opts) => build(c, opts), click, isLoop }); } catch (e) { r = { problems: [{ kind: 'error', msg: e.message || String(e), line: e.line }], ok: false }; }
       a.dataset.pepRunning = 'false';
       r.problems = r.problems || [];
       log.textContent = r.output || (r.ok ? 'All checks passed.' : 'Nothing rendered.');
