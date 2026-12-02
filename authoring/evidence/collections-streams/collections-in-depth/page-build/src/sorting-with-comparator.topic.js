@@ -1,5 +1,5 @@
 /* sorting-with-comparator: the guess, the Activity 2 choice check, the Activity 3 PepJava editor, and the Activity 4 editor.
-   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. This editor is the final activity, so no next activity opens; after two failed checks the task stays open, never settled, with no credit and no solution shown, until a run passes.
    The sort checker inside SORTCHECK is carried over from the page before the re-author (main f74decd9); the runner below it
    repeats that page's run decisions without its page plumbing.
    Port note, deliberate deviations (string edits only; no parse, sort or verdict logic changed):
@@ -139,7 +139,9 @@ code:{
    if(!g.top){var plays=b1.slice(0,4).map(function(x){return +String(x).split(' ')[1];});
      var desc=plays.length===4&&plays.every(function(p,k){return k===0||plays[k-1]>=p;});
      if(desc&&b1[1]==='Bloom 120'&&!reversesList(R)&&thenInChart(R)){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. The chart keeps tied songs in their starting order, so there is no title tie-break here.';}
-     if(desc&&b1[1]==='Bloom 120'){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. Reversing the whole list flips the tie too; '+C('reversed()')+' on the comparator keeps tied songs in their order.';}
+     if(desc&&b1[1]==='Bloom 120'&&reversesList(R)){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. Reversing the whole list flips the tie too; '+C('reversed()')+' on the comparator keeps tied songs in their order.';}
+     /* L2-CC3: no list reversal and no thenComparing in the chart, so the message names the rule, not a cause */
+     if(desc&&b1[1]==='Bloom 120'){return 'Most-played is first now, but '+C('Bloom')+' comes before '+C('Kite')+'. Tied songs must keep their starting order, and '+C('Kite')+' was listed first: sort only by plays, highest first, before the first show.';}
      if(!desc){return 'The first listing reads '+C(b1.slice(0,4).join(', '))+'. '+C('comparing')+' sorts its key lowest first: flip it so the most-played song comes first.';}
      return 'The first listing should read '+C(want1.slice(0,4).join(', '))+'.';}
    if(L.length<=5){return 'The chart is right. Now sort by title A to Z and show the list again.';}

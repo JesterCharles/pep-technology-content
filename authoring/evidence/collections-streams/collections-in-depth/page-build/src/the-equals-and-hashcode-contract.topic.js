@@ -1,5 +1,5 @@
 /* the-equals-and-hashcode-contract: the guess, two choice checks, and the Activity 4 editor.
-   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. This editor is the final activity, so no next activity opens; after two failed checks the task stays open, never settled, with no credit and no solution shown, until a run passes.
    PORT NOTE. eqCheck below is main's checker (f74decd9), body verbatim. Every deliberate change sits in the runner wrapper
    (eqRun) and is marked PORT DEVIATION there; E7 before/after in notes e7-logs/the-equals-and-hashcode-contract.ported-l1.txt:
    1. nf-sme-eq-02: three forms of the topic's core bug no longer get "not supported" with no try. No hashCode method, a
@@ -18,7 +18,13 @@
    6. nf-l1-sme-eq-01: the equals(Course) overload branch of deviation 1 is taken only when the class has no equals(Object);
       a class with both (equals(Object) delegating to an equals(Course) helper) is passed to eqCheck, which reports it as not
       supported instead of a counted miss with a false reason. E7 before/after in notes
-      e7-logs/the-equals-and-hashcode-contract.ported-l2-before.txt and .ported-l2.txt. */
+      e7-logs/the-equals-and-hashcode-contract.ported-l2-before.txt and .ported-l2.txt.
+   7. nf-l2-sme-eq-01 (narrows 6): equals(Course) and equals(Object) are found in either order, and equals(Object) counts
+      as present only when its body calls equals( other than super.equals( (it delegates). So the starter's
+      equals(Object) returning false, or one returning super.equals(o), plus an equals(Course) overload is the overload
+      miss again; a delegating equals(Object) is still not supported. The overload miss names the equals(Course) line and
+      says that equals(Object) does not compare code and term. E7 before/after in notes
+      e7-logs/the-equals-and-hashcode-contract.ported-l3-before.txt and .ported-l3.txt. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -157,18 +163,26 @@ function eqRun(src){
       var nl=function(w){return (w.match(/\n/g)||[]).join('');};
       return 'if (!(o instanceof Course '+v+')) return false;'+nl(w1)+nl(w2)+'return '+ex+';'+nl(w3)+nl(w4);});
   /* PORT DEVIATION nf-sme-eq-02: the core misconception forms become counted misses with teaching text. */
-  var T=edLex(src),k,hcAt=-1,eqParam=null,eqLine=0,eqObject=false;
+  /* PORT DEVIATION nf-l2-sme-eq-01: equals(Course) and equals(Object) are recorded independently of their order. */
+  var T=edLex(src),k,hcAt=-1,eqParam=null,eqLine=0,eqObject=false,courseAt=-1,objAt=-1;
   for(k=0;k<T.length;k++){
     if(T[k].v==='int'&&T[k+1]&&T[k+1].v==='hashCode'&&T[k+2]&&T[k+2].v==='('&&T[k+3]&&T[k+3].v===')'){hcAt=k;}
-    if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'&&T[k+2]&&T[k+2].v==='('&&T[k+3]){eqParam=T[k+3].v;eqLine=T[k].line;if(eqParam==='Object'){eqObject=true;}}}
+    if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'&&T[k+2]&&T[k+2].v==='('&&T[k+3]){eqParam=T[k+3].v;
+      if(eqParam==='Course'&&courseAt<0){courseAt=k;eqLine=T[k].line;}if(eqParam==='Object'&&objAt<0){objAt=k;}}}
+  /* PORT DEVIATION nf-l2-sme-eq-01: eqObject is set only when the equals(Object) body, from its '{' to the matching '}',
+     calls equals( (it delegates, say to a typed helper); super.equals( is Object.equals and does not delegate. */
+  if(objAt>=0){var ob=objAt;while(ob<T.length&&T[ob].v!=='{'){ob++;}
+    for(var dp=0,q=ob;q<T.length;q++){if(T[q].v==='{'){dp++;}else if(T[q].v==='}'){dp--;if(dp===0){break;}}
+      else if(T[q].v==='equals'&&T[q+1]&&T[q+1].v==='('&&!(T[q-1].v==='.'&&T[q-2]&&T[q-2].v==='super')){eqObject=true;}}}
   var superHc=hcAt>=0&&T[hcAt+4]&&T[hcAt+4].v==='{'&&['return','super','.','hashCode','(',')',';','}'].every(function(x,j){return T[hcAt+5+j]&&T[hcAt+5+j].v===x;});
-  /* PORT DEVIATION nf-l1-sme-eq-01: the overload branch only when no equals method takes an Object parameter; a class that
-     also overrides equals(Object), say delegating to a typed helper, goes on to eqCheck, which reports what it cannot read. */
-  var noHc=hcAt<0&&eqParam!==null,overload=eqParam==='Course'&&!eqObject;
+  /* PORT DEVIATION nf-l1-sme-eq-01 / nf-l2-sme-eq-01: the overload branch when equals(Course) is declared and no
+     equals(Object) delegates; a class whose equals(Object) delegates to a typed helper goes on to eqCheck, which reports
+     what it cannot read. */
+  var noHc=hcAt<0&&eqParam!==null,overload=courseAt>=0&&!eqObject;
   var r;
   if(overload){
     /* @Override on equals(Course) is a real compile error, so it stays an Error with no try. */
-    var bAt=-1;for(k=0;k<T.length;k++){if(T[k].v==='boolean'&&T[k+1]&&T[k+1].v==='equals'){bAt=k;}}
+    var bAt=courseAt;
     var j2=bAt-1;while(j2>=0&&(T[j2].v==='public'||T[j2].v==='final')){j2--;}
     if(j2>=1&&T[j2].v==='Override'&&T[j2-1].v==='@'){return {problems:[{kind:'error',file:'Course.java',line:eqLine,msg:'error: method does not override or implement a method from a supertype'}],status:'1 compiler diagnostic: not assessed',output:null,unassessed:true,
       msg:[{c:'verdict info',s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}]};}
@@ -177,7 +191,7 @@ function eqRun(src){
     var hl=r2.output&&!r2.unsupported&&!r2.unassessed?String(r2.output).split('\n').filter(function(x){return /^(a\.hashCode|hash codes|distinct hash codes)/.test(x);}):[];
     if(noHc){hl=[INHERITED];}
     r={problems:[],status:'Ran: equals(Course) does not override equals(Object)',output:[OVERLOAD_LINE].concat(hl).join('\n'),
-      msg:[{c:'verdict no',s:'Not yet: line '+eqLine+' declares `equals(Course)`, which does not override `equals(Object)`, so a `HashSet` still calls `Object.equals` and misses an equal copy.'},{s:'Keep the parameter type `Object` and check its class inside, as the guards on the left do.'+(noHc?' `hashCode` is missing too.':'')}]};
+      msg:[{c:'verdict no',s:'Not yet: line '+eqLine+' declares `equals(Course)`, but a `HashSet` calls `equals(Object)`, and that method does not compare `code` and `term`, so it misses an equal copy.'},{s:'Keep the parameter type `Object` and check its class inside, as the guards on the left do.'+(noHc?' `hashCode` is missing too.':'')}]};
     return r;}
   if(noHc||superHc){
     var stand=noHc?addHash(src):src.replace(/super\s*\.\s*hashCode\s*\(\s*\)/,'7');

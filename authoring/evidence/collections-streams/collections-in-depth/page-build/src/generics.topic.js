@@ -1,5 +1,5 @@
 /* generics: the guess, two choice checks, and the Activity 4 editor.
-   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. This editor is the final activity, so no next activity opens; after two failed checks the task stays open, never settled, with no credit and no solution shown, until a run passes.
    The Crate and middle checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged.
    Port note: every deliberate change sits in the runner wrapper at the end of this file (code[4].runner), never in the checker body:
    1. Line mapping (nf-edu-gen-07, nf-sme-gen-03): the checker numbers main's problems for main's old 4-line excerpt; the wrapper

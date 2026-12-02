@@ -1,5 +1,5 @@
 /* how-hashmap-works: the guess, the Activity 2 and 3 choice checks, and the Activity 4 editor.
-   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. This editor is the final activity, so no next activity opens; after two failed checks the task stays open, never settled, with no credit and no solution shown, until a run passes.
    The add(Visit) checker below is carried over verbatim from the page before the re-author (main f74decd9).
    Port note, deliberate deviations (all in mapRun, the runner wrapper after the checker; the checker body is untouched):
    1. nf-edu-hm-04: before the checker reads the source, a local declared on its own line inside add from v.name()
@@ -21,7 +21,10 @@
       matches; the "it stopped reading here" limit reads "Not run: the editor stopped reading line N. Check its
       brackets, ..."; every other limit reads "This editor can't run that form; rewrite it the way the examples on the
       left do."
-   E7 before/after: notes/new-flow-sweep/collections-streams/e7-logs/how-hashmap-works.ported-l1*.txt and .ported-l2*.txt. */
+   5. nf-l2-sme-hm-01 (loop 3): mapRun blanks comment text (keeping newlines, so line numbers hold) before mapCheck and
+      localLine, as goalsFrom already does, so a commented-out local declaration no longer trips the local-declaration
+      limit; a real local the wrapper does not inline still does, on its own declaration line.
+   E7 before/after: notes/new-flow-sweep/collections-streams/e7-logs/how-hashmap-works.ported-l1*.txt, .ported-l2*.txt and .ported-l3*.txt. */
 /* tokenizer shared by the bounded checkers: identifiers, numbers, strings, two-char operators, single symbols; line numbers kept */
 function edLex(src){var t=[],re=/[ \t\r]+|\n|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(::|->|==|!=|<=|>=|&&|\|\||\+\+|\+=|[A-Za-z_$][\w$]*|\d+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|.)/g,m,line=1;
   while((m=re.exec(src))){if(m[1]!==undefined)t.push({v:m[1],line:line});line+=(m[0].match(/\n/g)||[]).length;}return t;}
@@ -137,7 +140,8 @@ function semicolonLine(src,n){var T=edLex(src),k=0;while(k<T.length&&T[k].line<n
 function localLine(code){var re=/\b(?:String|Integer|Visit|Object|List(?:\s*<[^>]+>)?|Map(?:\s*<[^>]+>)?|var)\s+[A-Za-z_$][\w$]*\s*=/g,open=code.indexOf('{'),m,first=null;
   while((m=re.exec(code))){if(first===null)first=m.index;if(m.index>open){first=m.index;break;}}
   return first===null?0:code.slice(0,first).split('\n').length;}
-function mapRun(src){var code=inlineLocals(src),r=mapCheck(code),p=(r.problems||[])[0],L,form='';
+/* port deviation 5 (nf-l2-sme-hm-01): comment text is blanked, newlines kept, before mapCheck and localLine */
+function mapRun(src){var code=inlineLocals(src).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,function(c){return c.replace(/[^\n]/g,' ');}),r=mapCheck(code),p=(r.problems||[])[0],L,form='';
   /* string edit (L1-CC3 4): a confirmed missing ';' in plain words */
   if(r.unsupported&&p&&/^not supported in this practice editor: expected ';'$/.test(p.msg)&&(L=semicolonLine(code,p.line)))
     r={problems:[{kind:'error',file:p.file,line:L,msg:"error: expected ';'"}],status:'Did not compile: nothing ran',output:null,unassessed:true,

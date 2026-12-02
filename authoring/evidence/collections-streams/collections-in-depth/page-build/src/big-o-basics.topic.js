@@ -1,5 +1,5 @@
 /* big-o-basics: the guess, two choice checks, and the Activity 4 editor.
-   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. This editor is the final activity, so no next activity opens; after two failed checks the task stays open, never settled, with no credit and no solution shown, until a run passes.
    PORT NOTE. The hasRepeat checker below is carried over from the page before the re-author (main f74decd9). Deviations, each
    marked PORT DEVIATION where it sits, with E7 before/after in notes e7-logs/big-o-basics.ported-l1.txt:
    1. nf-edu-bigo-01 / nf-sme-bigo-05: main's blanket rejection of any collection constructor with an argument is removed, so

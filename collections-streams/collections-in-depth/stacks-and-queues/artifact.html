@@ -933,8 +933,11 @@ code:{
    return 'An empty desk is reported, and each ticket is served once.';}},
  4:{file:'Undo.java',cls:'Undo',goals:['decl','push','undo','top'],
   /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running.
-     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1). */
-  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){if(P.run(src,{}).problems.some(function(p){return p.kind!=='limit';})){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
+     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1).
+     PepJava reports only the Stack limit for a Stack program, so a copy with Stack replaced by ArrayDeque is run too: a
+     type error or an unknown name there also returns '' (nf-l2-sme-snq-01); the engine then reports a Problems line and
+     uses no try. Stack's own empty() becomes isEmpty() in the copy, so a Stack loop on empty() keeps the Stack message. */
+  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){var bad=function(s){return P.run(s,{}).problems.some(function(p){return p.kind!=='limit';});};if(bad(src)||bad(src.replace(/\bStack\b/g,'ArrayDeque').replace(/\.\s*empty\s*\(\s*\)/g,'.isEmpty()'))){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
   check:function(R,g){var C=R.C,L=R.out;
    g.decl=declNew(R,'history','ArrayDeque')?1:0;
    g.push=(calls(R,'history',HEAD)||refs(R,'history',HEAD))&&!calls(R,'history',TAIL)&&!refs(R,'history',TAIL)?1:0;
@@ -3326,8 +3329,10 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;$('complete-msg').textContent='All '+N+' activities finished.';}
   render();}
-/* Two checked tries that miss settle the activity: the next one opens, and this one stays to do until a try meets it. */
+/* A choice check settles after its retry: the answer shows and locks, and the next activity opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+/* An editor task never settles or locks: after two failed checks the next activity opens and the task stays open, with no credit, until a run passes. */
+function openPast(n){var s=A[n-1];if(s.completed){return;}s.canContinue=true;s.missed=true;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
 
 /* Option rows shared by the guess and by choice checks: once the answer settles, the correct answer and why each other option is wrong. */
 function optLabel(inp){return inp.closest('label');}
@@ -3392,14 +3397,17 @@ function ticks(){Object.keys(CH).forEach(function(k){qa('#activity-'+k+' .goals 
   Object.keys(TOPIC.choice||{}).forEach(function(k){if(!CH[k]){qa('#activity-'+k+' .goals li').forEach(function(li){li.classList.remove('done');li.querySelector('.st').textContent='To do';});}});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
-function doneLine(n){var todo=A.map(function(x,i){return x.completed?0:i+1;}).filter(Boolean);
-  if(n===N&&todo.length){return '<p>This task is done. Activity '+todo.join(' and ')+' '+(todo.length>1?'are':'is')+' still to do: open '+(todo.length>1?'them':'it')+' from the lesson path and press Restart activity to answer again.</p>';}
-  return '<p><strong>All done.</strong></p>';}
+function doneLine(n){var groups={},order=[];
+  A.forEach(function(x,i){var k=i+1;if(k===n||x.completed||!(k<n||x.missed||x.settled)){return;}
+    var how=ED[k]?'edit':(x.settled?'restart':'answer');if(!groups[how]){groups[how]=[];order.push(how);}groups[how].push(k);});
+  if(!order.length){return pageDone&&n<N?'<p><strong>All done.</strong> Every activity is finished: open Activity '+N+' from the lesson path for the Topic complete panel.</p>':'<p><strong>All done.</strong></p>';}
+  var WHAT={edit:', edit the code and run it again',restart:' and press Restart activity to answer again',answer:' and answer it'};
+  return '<p>This task is done. '+order.map(function(h){var g=groups[h],many=g.length>1;return (many?'Activities ':'Activity ')+g.join(' and ')+' '+(many?'are':'is')+' still to do: open '+(many?'them':'it')+' from the lesson path'+WHAT[h]+'.';}).join(' ')+'</p>';}
 function finish(E,msg,counted){var n=E.n,s=A[n-1],done=!left(E).length,wasDone=pageDone;
   if(counted&&!s.completed){s.attempts++;}
   ticks();
   if(done){if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say('<p>'+msg+'</p>'+doneLine(n),n);}
-  else if(counted&&!s.completed&&s.attempts>=2&&!s.settled){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open. ':'')+'This task stays to do until a run meets every item; you can keep editing.</p>',n);settle(n);}
+  else if(counted&&!s.completed&&s.attempts>=2&&!s.missed){say('<p>'+msg+'</p><p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);}
   else{say('<p>'+msg+'</p>',n);render();}
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
   return false;}
@@ -3435,8 +3443,8 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
   ticks();
-  if(!s.completed&&!s.settled&&s.attempts>=cfg.limit){say(html+'<p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);settle(n);return;}
-  if(!s.completed&&!s.settled&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
+  if(!s.completed&&!s.missed&&s.attempts>=cfg.limit){say(html+'<p>'+(n<N?'The next activity is open now. This':'This')+' task stays open until a run meets every item: keep editing and run again.</p>',n);openPast(n);return;}
+  if(!s.completed&&!s.missed&&s.attempts===cfg.limit-1&&n<N){html+='<p>One more try that misses opens the next activity, with this task still to do.</p>';}
   say(html,n);render();}
 function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n);
   var pre=cfg.precheck&&cfg.precheck(src,PepJava,C);if(pre){E.g={};problems(E,[]);transcript(E,[['w','Not run.']]);tab(E,'out');st.textContent='Not run';finish(E,pre,true);return;}

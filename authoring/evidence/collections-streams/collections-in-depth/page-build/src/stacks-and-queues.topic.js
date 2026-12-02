@@ -45,8 +45,11 @@ code:{
    return 'An empty desk is reported, and each ticket is served once.';}},
  4:{file:'Undo.java',cls:'Undo',goals:['decl','push','undo','top'],
   /* The practice compiler cannot run java.util.Stack, and Stack is the class this activity replaces: say so before running.
-     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1). */
-  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){if(P.run(src,{}).problems.some(function(p){return p.kind!=='limit';})){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
+     A real compile error comes first: return '' so the engine's compile-error path reports it with no try (L1-CC1).
+     PepJava reports only the Stack limit for a Stack program, so a copy with Stack replaced by ArrayDeque is run too: a
+     type error or an unknown name there also returns '' (nf-l2-sme-snq-01); the engine then reports a Problems line and
+     uses no try. Stack's own empty() becomes isEmpty() in the copy, so a Stack loop on empty() keeps the Stack message. */
+  precheck:function(src,P,C){if(/\bStack\b/.test(codeOnly(src))){var bad=function(s){return P.run(s,{}).problems.some(function(p){return p.kind!=='limit';});};if(bad(src)||bad(src.replace(/\bStack\b/g,'ArrayDeque').replace(/\.\s*empty\s*\(\s*\)/g,'.isEmpty()'))){return '';}return 'Not run: '+C('Stack')+' is the legacy class this activity replaces: declare '+C('history')+' as a '+C('Deque')+' backed by '+C('new ArrayDeque<>()')+'.';}return '';},
   check:function(R,g){var C=R.C,L=R.out;
    g.decl=declNew(R,'history','ArrayDeque')?1:0;
    g.push=(calls(R,'history',HEAD)||refs(R,'history',HEAD))&&!calls(R,'history',TAIL)&&!refs(R,'history',TAIL)?1:0;

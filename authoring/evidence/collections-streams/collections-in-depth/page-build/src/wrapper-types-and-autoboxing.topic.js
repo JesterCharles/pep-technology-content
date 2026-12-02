@@ -5,18 +5,32 @@ function isWrap(t){return !!t&&!t.prim&&!t.dims&&WRAP[t.name]===1;}
 /* What the program declares: user methods and record components by name (true only when every declaration of that
    name has a wrapper type), names holding a collection of wrappers, and locals declared with a wrapper type or with
    var from a wrapper-valued initializer. */
-function wrapCtx(R){var d={ret:{},comp:{},coll:{},names:{},cls:R.program&&R.program.classFile?R.program.classFile.name:''};
+function wrapCtx(R){var d={ret:{},comp:{},coll:{},names:{},cls:R.program&&R.program.classFile?R.program.classFile.name:'',T:{ret:{},comp:{},coll:{},names:{}}};
   function mark(m,k,ok){m[k]=(m[k]===undefined||m[k])&&ok;}
-  function coll(t,name){if(t&&t.args&&t.args.length===1&&isWrap(t.args[0])){d.coll[name]=1;}}
+  /* d.T keeps the wrapper type name of each, for the editor-2 note (L2-CC2); it does not change what counts as a wrapper. */
+  function typ(m,k,t){if(isWrap(t)){m[k]=m[k]===undefined||m[k]===t.name?t.name:'';}}
+  function coll(t,name){if(t&&t.args&&t.args.length===1&&isWrap(t.args[0])){d.coll[name]=1;}if(t&&t.args&&t.args.length){typ(d.T.coll,name,t.args[t.args.length-1]);}}
   R.P.walk(R.program,function(n){
-    if(n.k==='Method'){mark(d.ret,n.name,isWrap(n.ret));(n.params||[]).forEach(function(p){coll(p.type,p.name);});}
-    else if(n.k==='Record'){(n.fields||[]).forEach(function(f){mark(d.comp,f.name,isWrap(f.type));});}
+    if(n.k==='Method'){mark(d.ret,n.name,isWrap(n.ret));typ(d.T.ret,n.name,n.ret);(n.params||[]).forEach(function(p){coll(p.type,p.name);});}
+    else if(n.k==='Record'){(n.fields||[]).forEach(function(f){mark(d.comp,f.name,isWrap(f.type));typ(d.T.comp,f.name,f.type);});}
     else if(n.k==='Local'){n.decls.forEach(function(dc){coll(n.type,dc.name);});}});
   R.P.walk(R.program,function(n){
     if(n.k!=='Local'){return;}n.decls.forEach(function(dc){
-    if(n.type&&(n.type.name==='Integer'||n.type.name==='Double'||n.type.name==='Long')&&!n.type.dims){d.names[dc.name]=1;}
-    else if(n.type&&n.type.name==='var'&&dc.init&&wrapperExpr(dc.init,d)){d.names[dc.name]=1;}});});
+    if(n.type&&(n.type.name==='Integer'||n.type.name==='Double'||n.type.name==='Long')&&!n.type.dims){d.names[dc.name]=1;d.T.names[dc.name]=n.type.name;}
+    else if(n.type&&n.type.name==='var'&&dc.init&&wrapperExpr(dc.init,d)){d.names[dc.name]=1;d.T.names[dc.name]=wrapperType(dc.init,d);}});});
   return d;}
+/* The wrapper type name of an expression wrapperExpr accepts, or '' when the source does not say. */
+function wrapperType(e,d){
+  if(!e){return '';}
+  if(e.k==='Paren'){return wrapperType(e.e,d);}
+  if(e.k==='Name'){return d.T.names[e.name]||'';}
+  if(e.k==='Call'){
+    if(e.name==='valueOf'&&e.obj&&e.obj.k==='Name'&&e.obj.name==='Integer'){return 'Integer';}
+    if(e.name==='max'||e.name==='min'){return e.args&&e.args[0]&&e.args[0].k==='Name'?d.T.coll[e.args[0].name]||'':'';}
+    if(e.obj&&e.obj.k==='Name'&&d.T.coll[e.obj.name]&&/^get/.test(e.name)){return d.T.coll[e.obj.name];}
+    if(d.ret[e.name]===true){return d.T.ret[e.name]||'';}
+    if(d.comp[e.name]===true){return d.T.comp[e.name]||'';}}
+  return '';}
 /* An expression whose static type is a wrapper object: a collection read, valueOf, a wrapper-typed local, a call to a
    user method that returns a wrapper, a record accessor for a wrapper component, or Collections.max/min of wrappers. */
 function wrapperExpr(e,d){
@@ -38,14 +52,36 @@ function wrapperEqLines(R){var d=wrapCtx(R),lines={};R.P.walk(R.program,function
 /* Activity 2: a get or getOrDefault call on the map. */
 function mapRead(e,maps){while(e&&e.k==='Paren'){e=e.e;}
   return !!e&&e.k==='Call'&&(e.name==='get'||e.name==='getOrDefault')&&!!e.obj&&e.obj.k==='Name'&&!!maps[e.obj.name];}
-/* Activity 2: a + whose two operands are map-derived: a map read, or a local (int, Integer or var) initialised
-   directly from one. */
-function sumOfCounts(R){var maps={},locals={},hit=false;
+/* Activity 2 (L2-CC1): the total adds two counts read from the map. A local (int, Integer or var) is map-derived when its
+   initializer contains a get or getOrDefault call on the map, or a map-derived local, anywhere (found to a fixed point),
+   and it carries the keys it reads. The total counts when a + adds two map-derived operands (a map read, a map-derived
+   local, or a ternary between them and 0), or when a printed local starts at 0 or at a map-derived value, then gets only
+   += of map-derived values, and together they read two different keys. A typed number on either side never counts. */
+function sumOfCounts(R){var maps={},locals={},decls=[],hit=false;
   function each(f){R.P.walk(R.program,function(n){if(n.k==='Local'&&n.type&&!n.type.dims){n.decls.forEach(function(dc){f(n.type.name,dc);});}});}
   each(function(t,dc){var i=dc.init;if(/Map$/.test(t)||t==='var'&&i&&i.k==='New'&&i.type&&/Map$/.test(i.type.name)){maps[dc.name]=1;}});
-  each(function(t,dc){if((t==='int'||t==='Integer'||t==='var')&&mapRead(dc.init,maps)){locals[dc.name]=1;}});
-  function derived(e){while(e&&e.k==='Paren'){e=e.e;}return mapRead(e,maps)||!!e&&e.k==='Name'&&!!locals[e.name];}
-  R.P.walk(R.program,function(n){if(n.k==='Bin'&&n.op==='+'&&derived(n.l)&&derived(n.r)){hit=true;}});return hit;}
+  each(function(t,dc){if((t==='int'||t==='Integer'||t==='var')&&dc.init){decls.push(dc);}});
+  function keysOf(e){var ks={},any=false;R.P.walk(e,function(n){
+    if(mapRead(n,maps)){var a=n.args&&n.args[0];any=true;ks[a&&a.k==='Lit'?'"'+a.v:'@'+n.line]=1;}
+    else if(n.k==='Name'&&locals[n.name]){any=true;Object.keys(locals[n.name]).forEach(function(k){ks[k]=1;});}});return any?ks:null;}
+  for(var grew=true;grew;){grew=false;decls.forEach(function(dc){if(!locals[dc.name]){var ks=keysOf(dc.init);if(ks){locals[dc.name]=ks;grew=true;}}});}
+  function zero(e){while(e&&e.k==='Paren'){e=e.e;}return !!e&&e.k==='Lit'&&e.kind!=='String'&&Number(e.v)===0;}
+  function derived(e){while(e&&e.k==='Paren'){e=e.e;}if(!e){return false;}
+    if(e.k==='Cond'){return (derived(e.a)||zero(e.a))&&(derived(e.b)||zero(e.b))&&(derived(e.a)||derived(e.b));}
+    return mapRead(e,maps)||e.k==='Name'&&!!locals[e.name];}
+  R.P.walk(R.program,function(n){if(n.k==='Bin'&&n.op==='+'&&derived(n.l)&&derived(n.r)){hit=true;}});
+  if(hit){return true;}
+  var printed={};R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name==='println'){R.P.walk(n.args,function(x){if(x.k==='Name'){printed[x.name]=1;}});}});
+  decls.forEach(function(dc){if(hit||!printed[dc.name]||!(zero(dc.init)||derived(dc.init))){return;}
+    var parts=derived(dc.init)?[dc.init]:[],only=true;
+    R.P.walk(R.program,function(n){if(n.k==='Assign'&&n.target&&n.target.k==='Name'&&n.target.name===dc.name){if(n.op==='+='&&derived(n.value)){parts.push(n.value);}else{only=false;}}});
+    var ks={};parts.forEach(function(p){Object.keys(keysOf(p)||{}).forEach(function(k){ks[k]=1;});});
+    if(only&&parts.length>=2&&Object.keys(ks).length>=2){hit=true;}});
+  return hit;}
+/* Activity 2: a + or += with a typed number on one side (the literal near-miss). */
+function typedOperand(R){var hit=false;R.P.walk(R.program,function(n){
+  if(n.k==='Bin'&&n.op==='+'){[n.l,n.r].forEach(function(e){while(e&&e.k==='Paren'){e=e.e;}if(e&&e.k==='Lit'&&e.kind!=='String'){hit=true;}});}
+  if(n.k==='Assign'&&n.op==='+='&&n.value&&n.value.k==='Lit'&&n.value.kind!=='String'){hit=true;}});return hit;}
 /* Activities 3 and 4: the first == or != between two wrapper objects, as the practice compiler recorded it when it
    ran (patch 17), or else as the topic finds it in the source. */
 function boxedEqLine(R){var b=R.run&&R.run.boxedEq;if(b&&b.length){return b[0];}var w=wrapperEqLines(R);return w.length?w[0]:0;}
@@ -68,8 +104,9 @@ function stockVerdict(R,g){var C=R.C,L=R.out;
    if(L.length<2){return C('tape')+' reads 0 now. Add the last line: '+C('total=')+' and the sum of the two map reads, for '+C('ink')+' and for '+C('tape')+'.';}
    if(L[1]==='total=400'&&L.length===2){return 'The last line reads '+C('total=400')+': Java joined the numbers as text. Put the sum in parentheses so it adds first.';}
    if(L[1]!=='total=40'||L.length!==2){return 'The last line reads '+C(L[L.length-1])+'. It should be '+C('total=40')+', with nothing after it. Change the line that prints it so it prints exactly that.';}
-   if(!sum){return 'The total prints 40, but it adds a value that is already an '+C('int')+'. Add the two map reads themselves, so both '+C('Integer')+' values unbox for the sum.';}
-   return C('tape')+' reads 0 with no exception, and the total unboxes the two '+C('Integer')+' reads and adds them as '+C('int')+' values.';}
+   if(!sum&&typedOperand(R)){return 'The total prints 40, but one side of the '+C('+')+' is a number you typed, not a count read from '+C('stock')+'. Add the two counts read from the map, for '+C('ink')+' and for '+C('tape')+'.';}
+   if(!sum){return 'The total prints 40, but it is not a sum of the two counts read from '+C('stock')+'. Add the count for '+C('ink')+' and the count for '+C('tape')+'.';}
+   return C('tape')+' reads 0 with no exception, and the two '+C('Integer')+' counts from the map unbox to '+C('int')+' for the sum: '+C('total=40')+'.';}
 return {
 guess:{correct:'f',
  why:{
@@ -80,7 +117,12 @@ guess:{correct:'f',
 code:{
  2:{file:'StockReport.java',cls:'StockReport',goals:['zero','total'],
   check:function(R,g){var eq=unrecordedEqLine(R),m=stockVerdict(R,g);
-   return eq?m+' Line '+eq+' compares two <code>Integer</code> objects with <code>==</code>: real Java compares the objects and usually prints <code>false</code> outside -128 to 127, so that line of the output can differ here.':m;}},
+   if(!eq){return m;}
+   /* L2-CC2: name the wrapper type compared; the -128 to 127 range only for the types Java caches over that range. */
+   var d=wrapCtx(R),t='';R.P.walk(R.program,function(n){if(!t&&n.line===eq&&n.k==='Bin'&&(n.op==='=='||n.op==='!=')&&wrapperExpr(n.l,d)&&wrapperExpr(n.r,d)){var a=wrapperType(n.l,d),b=wrapperType(n.r,d);t=a&&b&&a!==b?'?':a||b||'?';}});
+   var what=t&&t!=='?'?'two <code>'+t+'</code> objects':'two wrapper objects';
+   var why=/^(Integer|Long|Short|Byte)$/.test(t)?'real Java compares the objects and usually prints <code>false</code> outside -128 to 127, so':'real Java compares the objects, so it can print <code>false</code> even when the values are equal, and';
+   return m+' Line '+eq+' compares '+what+' with <code>==</code>: '+why+' that line of the output can differ here.';}},
  3:{file:'OrderCheck.java',cls:'OrderCheck',goals:['value','count'],boxedEqFails:BOXED+' Real Java usually gives <code>false</code> here even when the two quantities are equal.',
   check:function(R,g){var C=R.C,L=R.out,want=['0: true','1: true','2: false'];
    var lines=want.every(function(w,i){return L[i]===w;});

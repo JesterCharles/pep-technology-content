@@ -36,9 +36,10 @@ Rewriting a loop inside a loop as one pass is one of the most common speed fixes
 ```
 static boolean hasRepeatSlow(
         List<Integer> nums) {
-    int n = nums.size();
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
+    for (int i = 0;
+            i < nums.size(); i++)
+        for (int j = i + 1;
+            j < nums.size(); j++)
             if (nums.get(i)
                 .equals(nums.get(j)))
                 return true;
@@ -106,4 +107,4 @@ Question: a method takes 10 ms on 1,000 values, 22 ms on 2,000 and 48 ms on 4,00
 
 ### explore
 
-Practice editor for one method. Starter, Repeats.java: static boolean hasRepeat(List<Integer> nums) returns false, under two TODOs: one pass, and each "seen before?" check takes the same time however many values are stored; then loop once over nums and return true at the first value already seen. Run checks the six lists in the task and counts the work at 1,000 and 2,000 values; the goal is right answers for every list and work that doubles when nums doubles.
+Practice editor for one method. Starter, Repeats.java: static boolean hasRepeat(List<Integer> nums) returns false, under two TODOs: keep the values seen so far in a set, so each "seen before?" check takes the same time however many it holds; then loop once over nums and return true at the first value already seen. Run checks the six lists in the task and counts the work at 1,000 and 2,000 values; the goal is right answers for every list and work that doubles when nums doubles.
