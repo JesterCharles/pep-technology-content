@@ -18,15 +18,15 @@ function machineState(id){var M=MACHINES[id];return {m:id,path:M.path.slice(),jh
 function findCmd(st,cmd){var M=MACHINES[st.m];for(var i=0;i<st.path.length;i++){var l=M.LOC[st.path[i]];if(l&&l.indexOf(cmd)>=0){return st.path[i];}}return null;}
 /* Runs one command line on a simulated machine: returns {lines:[[cls,text]], msg}. Unsupported commands say so plainly. */
 function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=x.line.trim(),m;function o(c,t){out.push([c,t]);}
- function expand(v){var bad=null;var r=v.replace(/\$\{?([A-Za-z_]+)\}?/g,function(mm,n){if(n==='PATH'){return st.path.join(':');}if(n==='HOME'){return M.home;}if(n==='JAVA_HOME'){return st.jhome||'';}bad=n;return '';});
-  if(bad){return {err:'$'+bad+' is not available in this practice terminal (only $PATH, $HOME and $JAVA_HOME are).'};}return {v:r.replace(/^~(?=\/|$)/,M.home)};}
+ function expand(v,quoted){var bad=null;var r=v.replace(/\$\{?([A-Za-z_]+)\}?/g,function(mm,n){if(n==='PATH'){return st.path.join(':');}if(n==='HOME'){return M.home;}if(n==='JAVA_HOME'){return st.jhome||'';}bad=n;return '';});
+  if(bad){return {err:'$'+bad+' is not available in this practice terminal (only $PATH, $HOME and $JAVA_HOME are).'};}return {v:quoted?r:r.replace(/(^|:)~(?=\/|:|$)/g,function(mm,p){return p+M.home;})};}
  if(!s){return {lines:[],msg:'Nothing to run: type a command, then press <kbd>Enter</kbd>.'};}
  if(/[;|&<>`]/.test(s)){o('e','Operators such as ; | & and redirection are not available in this practice terminal.');}
  else if((m=s.match(/^export\s+(PATH|JAVA_HOME)=(.*)$/))){var raw=m[2].trim(),single=false;
-  if(/^"[^"]*"$/.test(raw)){raw=raw.slice(1,-1);}else if(/^'[^']*'$/.test(raw)){raw=raw.slice(1,-1);single=true;}
+  var dq=false;if(/^"[^"]*"$/.test(raw)){raw=raw.slice(1,-1);dq=true;}else if(/^'[^']*'$/.test(raw)){raw=raw.slice(1,-1);single=true;}
   else if(/\s/.test(raw)){o('e','Spaces split the value here; quote it, for example export PATH="/opt/tool/bin:$PATH".');raw=null;}
   if(raw!==null){if(single&&raw.indexOf('$')>=0){o('e','Single quotes keep $PATH as plain text, so the old folders would be lost. Use double quotes so $PATH expands.');}
-   else{var ex=expand(raw);if(ex.err){o('e',ex.err);}
+   else{var ex=expand(raw,dq);if(ex.err){o('e',ex.err);}
     else if(m[1]==='PATH'){var parts=ex.v.split(':').filter(function(p){return p;}).map(function(p){return p.replace(/\/+$/,'');});
      if(parts.indexOf('/usr/bin')<0){o('e','That PATH would drop /usr/bin and /bin, the folders that hold ls and echo. Include $PATH to keep the old folders.');}
      else{st.path=parts;msg='PATH updated for this terminal session. The panel shows the new order.';
