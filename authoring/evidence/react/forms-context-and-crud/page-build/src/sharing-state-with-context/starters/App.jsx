@@ -1,11 +1,11 @@
 // TODO: Create ThemeContext here.
 function ThemeLabel({ theme }) {
-  // TODO: Read the theme from the context.
+  // TODO: Read the theme from the context, and drop the theme prop.
   return <p>Theme: {theme}</p>;
 }
 
+// TODO: Stop passing theme through here: drop the prop and the theme= below.
 function Toolbar({ theme }) {
-  // TODO: Stop passing theme through here.
   return (
     <div>
       <ThemeLabel theme={theme} />

@@ -5,6 +5,7 @@ async function saveTask(fetch, tasks, title, setSaving) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title }),
   });
-  // TODO: check res.ok, then return a new list with the task
+  // TODO: throw an Error when res.ok is false
+  // TODO: return a new list with the task from the reply
   return tasks;
 }

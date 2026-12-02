@@ -61,10 +61,10 @@ window.PEP_GUESS = { correct: 'throws', why: {
   const queriesCheck = async (code, ctx) => {
     const r = await runTest(code, ctx, { html: '<div><label for="su-email">Email</label> <input id="su-email" type="text"> <button type="button">Join</button></div>', wire: () => ({}) });
     if (r.early) return r.early;
-    if (!r.log.length && r.ran) return fail({ found: false }, ['No query ran yet. Write the two queries under the TODO comments.'], 'No query ran yet.');
-    const label = r.log.some((e) => /LabelText/.test(e.fn) && e.el && e.el.id === 'su-email');
+    if (!r.log.length && r.ran) return fail({ label: false, role: false }, ['No query ran yet. Write the two queries under the TODO comments.'], 'No query ran yet.');
+    const label = r.log.some((e) => (/LabelText/.test(e.fn) || (/Role$/.test(e.fn) && e.args[0] === 'textbox' && e.args[1] && e.args[1].name !== undefined)) && e.el && e.el.id === 'su-email');
     const role = r.log.some((e) => /Role$/.test(e.fn) && e.args[0] === 'button' && e.args[1] && e.args[1].name !== undefined && e.el && e.el.tagName === 'BUTTON' && e.el.textContent.trim() === 'Join');
-    const goals = { found: label && role };
+    const goals = { label, role };
     const output = `Found by label: ${label ? 'the Email field' : 'nothing yet'}\nFound by role and name: ${role ? 'the Join button' : 'nothing yet'}`;
     if (!r.ran) return fail(goals, [threwProblem(r, false)], output);
     const problems = [];
@@ -76,22 +76,24 @@ window.PEP_GUESS = { correct: 'throws', why: {
   /* Activity 3: subscribe form; the thanks message replaces the form 20 ms after the click. */
   const subscribeCheck = async (code, ctx) => {
     const r = await runTest(code, ctx, { html: '<div><label for="sub-email">Email</label> <input id="sub-email" type="text"> <button type="button">Subscribe</button></div>', wire: (host) => {
-      const st = { clickedWith: null };
+      const st = { clickedWith: null, typed: null };
+      host.querySelector('input').addEventListener('input', (ev) => { st.typed = ev.target.value; });
       host.querySelector('button').addEventListener('click', () => { st.clickedWith = host.querySelector('input').value; setTimeout(() => { host.innerHTML = `<p>Thanks, ${st.clickedWith}</p>`; }, 20); });
       return { st };
     } });
     if (r.early) return r.early;
-    const st = r.fx.st; const problems = []; const goals = { filled: false, waits: false };
+    const st = r.fx.st; const problems = []; const goals = { typed: false, clicked: false, waits: false, absent: false };
     if (!r.ran) problems.push(threwProblem(r, true));
     else {
       if (st.clickedWith !== 'ada@example.com') problems.push(`The button was ${st.clickedWith === null ? 'never clicked' : `clicked with "${st.clickedWith}"`}. Type the email first, then click.`);
-      else goals.filled = true;
-      goals.filled = goals.filled && r.ran;
+      goals.typed = st.typed === 'ada@example.com';
+      goals.clicked = st.clickedWith === 'ada@example.com';
       const waited = /\bawait\b[\s\S]*findBy|findBy[\s\S]*\bawait\b/.test(r.bare);
       if (!waited) problems.push('The test does not wait for the message with a findBy query.');
       const absent = /queryBy|\.not\s*\.\s*toBeInTheDocument\s*\(/.test(r.bare);
       if (!absent) problems.push('The test does not check that the button has gone, using a query that can return null.');
-      goals.waits = waited && absent;
+      goals.waits = waited;
+      goals.absent = absent;
     }
     const output = r.ran ? `Test finished.\nThe form now shows: ${r.host.textContent.trim()}` : `Test threw: ${r.failure}`;
     return problems.length ? fail(goals, problems, output) : { ok: true, goals, output };
@@ -101,7 +103,8 @@ window.PEP_GUESS = { correct: 'throws', why: {
   const LOADING = 'Loading…';
   const profileCheck = async (code, ctx) => {
     const r = await runTest(code, ctx, { html: '<div><label for="pf-id">User ID</label> <input id="pf-id" type="text"> <button type="button">Load</button></div>', wire: (host) => {
-      const st = { id: null, loaded: false };
+      const st = { id: null, typed: null, loaded: false };
+      host.querySelector('input').addEventListener('input', (ev) => { st.typed = ev.target.value; });
       host.querySelector('button').addEventListener('click', () => {
         st.id = host.querySelector('input').value;
         host.innerHTML = `<p>${LOADING}</p>`;
@@ -110,21 +113,23 @@ window.PEP_GUESS = { correct: 'throws', why: {
       return { st, seen: () => ({ loaded: st.loaded, loading: /Loading/.test(host.textContent) }) };
     } });
     if (r.early) return r.early;
-    const st = r.fx.st; const problems = []; const goals = { steps: false, wait: false, loading: false };
+    const st = r.fx.st; const problems = []; const goals = { typed: false, clicked: false, present: false, wait: false, gone: false };
     const asLoading = (e) => /Text$/.test(e.fn) && (e.args[0] instanceof RegExp || typeof e.args[0] === 'string') && hit(e.args[0], LOADING);
     const present = r.log.some((e) => asLoading(e) && /^(get|query)/.test(e.fn) && e.el && !e.seen.loaded);
     const gone = r.log.some((e) => asLoading(e) && /^query/.test(e.fn) && e.el === null && e.seen.loaded);
     const waited = r.log.some((e) => /^findBy/.test(e.fn) && e.el && e.el.tagName === 'H2') && /\bawait\b[\s\S]*findBy|findBy[\s\S]*\bawait\b/.test(r.bare);
     if (!r.ran) problems.push(threwProblem(r, false));
     if (st.id !== '7') problems.push(`The Load button was ${st.id === null ? 'never clicked' : `clicked with "${st.id}"`}. Type 7 into the User ID field first, then click.`);
-    else goals.steps = true;
+    goals.typed = st.typed === '7';
+    goals.clicked = st.id === '7';
     if (r.ran || waited) goals.wait = waited;
     if (r.ran) {
       if (!waited) problems.push('The test does not wait for the Ada Lovelace heading with an awaited findBy query.');
       if (!present) problems.push('The test never checks that Loading… is on the page right after the click: that element is there now, so a getBy query can find it.');
       if (!gone) problems.push('The test never checks that Loading… has gone once the heading is there: for something that should be absent, use the query that returns null.');
     }
-    goals.loading = present && gone;
+    goals.present = present;
+    goals.gone = gone;
     const output = r.ran ? `Test finished.\nThe page now shows: ${r.host.textContent.trim()}` : `Test threw: ${r.failure}`;
     return problems.length ? fail(goals, problems, output) : { ok: true, goals, output };
   };

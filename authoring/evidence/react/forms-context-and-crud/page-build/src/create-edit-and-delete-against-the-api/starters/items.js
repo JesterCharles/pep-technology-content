@@ -1,7 +1,7 @@
 async function addItem(fetch, items, name) {
-  // TODO: send a JSON body, and tell the server it is JSON
   const res = await fetch('/api/items', {
     method: 'POST',
+    // TODO: send a JSON body, and tell the server it is JSON
     body: { name },
   });
   // TODO: check res.ok, then return a new list with the item

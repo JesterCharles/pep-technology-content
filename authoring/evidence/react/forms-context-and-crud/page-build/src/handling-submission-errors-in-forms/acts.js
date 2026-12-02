@@ -65,7 +65,7 @@ window.PEP_GUESS = { correct: 'gone', why: {
     await scenario('500', '500', DOWN, mk('ada@example.com', { email: 'Old' }, ''), (r) => kept(r) && r.formError && empty(r.fieldErrors), 'a form message, the typed text kept and no field errors', 'Any other failure is form-level: return a formError, keep email and name, and clear the old field errors.');
     await scenario('net', 'network failure', OFFLINE, mk('ada@example.com', {}, ''), (r) => kept(r) && r.formError && empty(r.fieldErrors), 'a form message and the typed text kept', 'fetch rejects when the network fails: catch it and return a formError, keeping email and name.');
     await scenario('ok', 'success', OK, mk('ada@example.com', { email: 'Old' }, 'Old problem'), (r) => r.email === '' && r.name === '' && empty(r.fieldErrors) && !r.formError, 'empty fields and no messages', 'Only a successful submit clears the form: return empty email and name and clear both kinds of message.');
-    const goals = { kept: !bad.empty && !bad['400'] && !bad['500'] && !bad.net, clear: !bad.ok };
+    const goals = { empty: !bad.empty, failed: !bad.net, reply: !bad['400'] && !bad['500'] && !bad.ok };
     return { ok: !problems.length, goals, problems, output: lines.join('\n') };
   };
 

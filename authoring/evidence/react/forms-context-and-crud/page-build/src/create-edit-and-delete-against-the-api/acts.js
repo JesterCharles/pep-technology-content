@@ -45,7 +45,7 @@ window.PEP_GUESS = { correct: 'text', why: {
     if (!s.fetch.calls.length) return fail({ done: false }, 'No request was sent yet. Write the three requests under the TODO comments.', out);
     const names = s.items.map((i) => i.name);
     const part = { rename: s.items.some((i) => i.id === 1 && i.name === 'Desk lamp'), remove: !s.items.some((i) => i.id === 2), add: names.filter((n) => n === 'Mouse').length === 1 };
-    const goals = { done: part.rename && part.remove && part.add && s.items.length === 2 };
+    const goals = { rename: part.rename, remove: part.remove, add: part.add };
     if (threw) return fail(goals, `syncItems threw: ${threw.message}`, out);
     const bad = s.bad[0];
     if (bad) return fail(goals, `${bad.m} ${bad.url} was refused with ${bad.st}: ${bad.why}.`, out);
@@ -68,12 +68,12 @@ window.PEP_GUESS = { correct: 'text', why: {
       const c = addF.calls[0];
       lines.push(`addItem request: ${c ? `${method(c.init)} ${c.url}` : 'none'}`);
       lines.push(`addItem result: ${JSON.stringify(r)}`);
-      if (!c || c.url !== '/api/items' || method(c.init) !== 'POST') add.push({ msg: 'addItem should POST to /api/items.' });
+      if (!c || c.url !== '/api/items' || method(c.init) !== 'POST') add.push({ j: true, msg: 'addItem should POST to /api/items.' });
       if (c) {
-        if (!jsonHeader(c.init)) add.push({ near: true, msg: 'addItem is missing the Content-Type header. Add a headers object to its fetch options that says the body is JSON.' });
+        if (!jsonHeader(c.init)) add.push({ j: true, near: true, msg: 'addItem is missing the Content-Type header. Add a headers object to its fetch options that says the body is JSON.' });
         let parsed = null;
-        try { parsed = JSON.parse(c.init.body); } catch (e) { add.push({ msg: 'The body is not valid JSON. Use JSON.stringify.' }); }
-        if (parsed && parsed.name !== 'Mouse') add.push({ msg: 'The JSON body should hold the name.' });
+        try { parsed = JSON.parse(c.init.body); } catch (e) { add.push({ j: true, msg: 'The body is not valid JSON. Use JSON.stringify.' }); }
+        if (parsed && parsed.name !== 'Mouse') add.push({ j: true, msg: 'The JSON body should hold the name.' });
       }
       if (r === list || !Array.isArray(r) || r.length !== 2 || !r.some((i) => i.serverStamp)) add.push({ msg: 'addItem should return a new list that includes the item from the response.' });
     } catch (e) { add.push({ msg: `addItem threw: ${e.message}. The input list is frozen here, so push throws: return a new array instead, for example with spread.` }); }
@@ -94,7 +94,7 @@ window.PEP_GUESS = { correct: 'text', why: {
     if (!threw) bad.push({ of: 'remove', msg: 'A 403 response to removeItem should throw an Error. After the fetch, check res.ok and throw when it is false.' });
     const all = [...add, ...rem, ...bad];
     const near = all.length === 1 && Boolean(all[0].near);
-    const goals = { add: !add.length && !bad.some((b) => b.of === 'add'), remove: !rem.length && !bad.some((b) => b.of === 'remove') };
+    const goals = { json: !add.some((a) => a.j), add: !add.some((a) => !a.j) && !bad.some((b) => b.of === 'add'), remove: !rem.length && !bad.some((b) => b.of === 'remove') };
     return { ok: !all.length, near, goals, msg: near ? all[0].msg : undefined, problems: all.map((p) => ({ kind: 'error', msg: p.msg })), output: lines.join('\n') };
   };
 
@@ -138,7 +138,7 @@ window.PEP_GUESS = { correct: 'text', why: {
     else if (!ok.atCall || ok.atCall[0] !== true) s.saving.push('Saving must be turned on before the request goes out, not after it.');
     else if (ok.sets[ok.sets.length - 1] !== false) s.saving.push('After a good reply, saving is still on. Turn it off when the request is done.');
     if (ok.sets.length && (bad.sets[bad.sets.length - 1] !== false || net.sets[net.sets.length - 1] !== false)) s.saving.push(`After a failed ${bad.sets[bad.sets.length - 1] !== false ? 'reply' : 'request'}, saving is still on, so Save would stay disabled. Clear it in a finally block.`);
-    const goals = { sent: !s.sent.length && !s.fail.length, saving: !s.saving.length };
+    const goals = { sent: !s.sent.length, fail: !s.fail.length, saving: !s.saving.length };
     const problems = [...s.sent, ...s.fail, ...s.saving].map((msg) => ({ kind: 'error', msg }));
     return { ok: !problems.length, goals, problems, output: lines.join('\n') };
   };
