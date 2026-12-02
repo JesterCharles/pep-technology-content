@@ -9,8 +9,8 @@
 <meta name="pep:topic-id" content="mutability-and-aliasing">
 <meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/python/python-fundamentals/mutability-and-aliasing/sources.json">
-<meta name="py-engine" content="controller.js sha256:ac9cc1dfd1ef285b43bb7daf469fae59992b3bf3f37875d26d862d9bf252133d">
-<meta name="py-engine" content="engine.css sha256:db3ef2038f4cf07d15b7cc7bf94d5f68ac2ae812590919d11e7e4466d52552a3">
+<meta name="py-engine" content="controller.js sha256:664950ad9f97b8f0af09850a4fd32103d310f1331b53ce3ff8a7b117dcaabd45">
+<meta name="py-engine" content="engine.css sha256:3bb7042ec81f293e6a4e33a172845d2a4c25c73b8e712566e8fe3b5f268301ae">
 <meta name="py-engine" content="base.css sha256:0612a2fae1a7a90626bb094a896f6055a1b764af9cfbf75df366c4e48742d55f">
 <meta name="py-engine" content="py.css sha256:a8d9872d18a65e441155c5349cd66cdc0cd6e7dfe14edd43add2bfc792a08a8a">
 <title>Mutability and aliasing · Python Fundamentals for Java Developers</title>
@@ -515,6 +515,9 @@ pre.code .cm { color: var(--pep-text-muted); }
   #lesson .le .le-output[role=tabpanel] { max-height: 260px; }
   #lesson .le .le-output pre { font-size: 13px; line-height: 18px; }
 }
+
+/* Print: the MCQ retry form is a required static alternative (harness print check), so print shows it too. */
+@media print { fieldset[data-mcq-retry][hidden] { display: block !important; } }
 /* mutability-and-aliasing: topic-only rules (carried from main 76d6f840) */
 .model svg { display: block; width: 100%; max-width: 100%; height: auto; }
 .model svg text { font-family: var(--pep-font-mono); font-size: 14px; fill: var(--pep-text-strong); }
@@ -660,7 +663,7 @@ print(a)</code></legend>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
-      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+      <div id="task-3" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">Put each operation in its group.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>Every operation in its right group</span><span class="st"></span></li></ul></section>
@@ -715,7 +718,7 @@ print(a)</code></legend>
       <p>The Quick reference keeps this syntax handy.</p>
     </section></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
-      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+      <div id="task-4" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-4-lead">A bug report says <code>add_tag</code> keeps tags from earlier calls. Pick the fix.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>The fix that gives each call its own new list</span><span class="st"></span></li></ul></section>
@@ -966,6 +969,12 @@ function checkGuess(){var P=TOPIC.predict,ch=checked('predict');if(!ch||S.guesse
   S.guessed=true;A[0].attempts=1;complete(1,0);reveal('predict',P,ch);
   say(1,'<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p>'+explain('predict',P,ch));render();}
 
+/* XT-01: the final activity is complete but an earlier one is not (an MCQ settled without credit, or a hands-on task
+   left open), so there is no Topic complete yet. One plain line names it and points to Restart; no answers. */
+function unfinished(){if(S.done||!A[N-1].completed){return '';}
+  var left=[];A.forEach(function(s,i){if(!s.completed){var t=rows[i]&&rows[i].querySelector('.pep-path__title');left.push('Activity '+(i+1)+(t?' ('+esc(t.textContent)+')':''));}});
+  if(!left.length){return '';}
+  return '<p data-pep-unfinished>'+left.join(' and ')+(left.length===1?' is':' are')+' not finished yet, so the topic is not complete. Go back to '+(left.length===1?'it':'each one')+' and choose Restart activity to try again.</p>';}
 /* A counted hands-on check, shared by editors and topic-owned tasks. r = {goals, msgs, pass}. */
 function counted(n,r,E){var s=A[n-1],m=(r.msgs||[]).slice(),lead='',fresh=false;
   if(r.goals&&!s.completed){s.g={};}
@@ -977,7 +986,7 @@ function counted(n,r,E){var s=A[n-1],m=(r.msgs||[]).slice(),lead='',fresh=false;
     else{render();}}
   else{if(r.pass&&E.againMsg!==null){lead='<p class="verdict ok">'+(E.againMsg||'Every check is met again.')+'</p>';m=E.keepOnPass?m:[];}render();}
   if(fresh&&n===N){lead='';}
-  say(n,lead+(m.length?'<p>'+m.join(' ')+'</p>':''));
+  say(n,lead+(m.length?'<p>'+m.join(' ')+'</p>':'')+(n===N&&r.pass?unfinished():''));
   if(fresh&&n===N){var dh=$('done-h');if(dh){dh.focus();}}
   return fresh;}
 
@@ -1024,7 +1033,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   if(!ch||s.settled){return;}
   s.attempts++;var first=s.attempts===1,sec=section(n);
   if(ch===P.correct){s.g.answer=1;reveal(name,P,ch);complete(n,1);
-    say(n,'<p class="verdict ok">'+(first?'Correct.':'Correct on the second try.')+'</p>'+(P.okNote||'')+explain(name,P,ch));}
+    say(n,'<p class="verdict ok">'+(first?'Correct.':'Correct on the second try.')+'</p>'+(P.okNote||'')+explain(name,P,ch)+(n===N?unfinished():''));}
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
