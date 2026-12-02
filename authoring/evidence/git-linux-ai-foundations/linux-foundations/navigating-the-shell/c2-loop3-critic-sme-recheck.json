@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), loop3 recheck of the C2 pilot re-authoring",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+  "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+  "artifactHashes": {
+    "artifact.html": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+    "artifact.gift": "dde92816b8ccf83f629c5df16f8f3ff23e4a9e4b63582040f971451253e5e37a",
+    "video-artifact.md": "03c11230d2251c863f28063b87fa706bedcaaf8cefd1c8b83e0378ce88e76195"
+  },
+  "findings": [
+    {
+      "id": "C2S-L3-01",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#activity-5 [data-pep-teaching] p:nth-child(2) ('Use an absolute or relative path. ~ cannot reach it: ...'); #activity-5 [data-pep-hint-step] ('... ~ only helps for the way home.'); artifact.md lines 67 and 116"
+      },
+      "claim": "New in draft 9: activity 5's teaching says '~ cannot reach it' (Lee's notes) and the hint says '~ only helps for the way home'. That is false. ~ is only the start of a path, and .. composes after it, so cd ~/../lee/notes reaches /home/lee/notes; real bash 5.2.21 in WSL lands in /home/lee/notes (scratch-sme/real-out.txt), and the page's own terminal accepts it too: 'cd ~/../lee/notes' ticks 'Move into Lee's notes folder' with 'You are in /home/lee/notes, Lee's shared notes.' and 'ls -a ~/../lee/notes' ticks the list goal (scratch-sme/probe-out.txt). (In real bash ~lee/notes also reaches it; the page honestly marks ~name unsupported, which is fine.) So a learner who tries the ~-based route is told it cannot work, then sees it work. It also teaches a wrong rule: that a ~ path cannot leave your home, when activity 3 teaches that .. climbs from wherever the path has got to. The thing that is true, and what the misconception is about, is narrower: ~/notes (or ~/lee/notes) starts inside Ana's home, so it cannot name Lee's notes. Verdicts and terminal output are correct, and avoiding ~ does the learner no harm, so this is medium rather than high.",
+      "evidence": [
+        {
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html",
+          "section": "Tilde Expansion: an unquoted tilde-prefix (up to the first unquoted slash) is replaced by HOME; the rest of the word, here /../lee/notes, is kept and resolved as an ordinary path. Retrieval as recorded in the topic's sources.json (sha256 67e545b3...), not re-fetched in this recheck.",
+          "retrievedAt": "2026-12-01T19:22:50.768Z"
+        },
+        {
+          "url": "WSL Ubuntu 24.04, GNU bash 5.2.21, coreutils 9.4 (local real system, scratch-sme/real.sh, real-out.txt)",
+          "section": "HOME=/home/ana mirror: 'cd ~/../lee/notes && pwd' prints /home/lee/notes; 'ls -a' there prints '.  ..  .todo  standup.md'",
+          "retrievedAt": "2026-12-01T20:57:05Z"
+        }
+      ],
+      "recommendation": "Teaching, second sentence: replace 'Use an absolute or relative path. ~ cannot reach it: ~/notes is Ana's own /home/ana/notes.' with 'Use an absolute or relative path. A path that starts with ~ starts in Ana's home, so ~/notes is her own /home/ana/notes, not Lee's.' Hint: replace '; ~ only helps for the way home.' with '. ~/notes leads to Ana's own notes, not Lee's.' Regenerate artifact.md (lines 67 and 116). No script change: the simulator already treats cd ~/../lee/notes correctly.",
+      "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-L2-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "'laptop' no longer appears in artifact.html or artifact.md. Activity 2 now reads 'The folder tree shows the team's shared Linux machine in Ana's first week as a junior developer', the model caption is 'The team's shared Linux machine (simulated)', activity 1 dropped 'on your laptop', and the activity 5 lead says Lee asks you to check 'the shared notes in Lee's home folder'. Two users' home folders side by side under /home is now a plausible setting, and the page still does not claim anything about permissions. The real-world caveat (private home folders on Ubuntu 21.04+) is covered well enough by 'shared notes'."
+      },
+      {
+        "findingId": "C2E-L2-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "Technical check only (education owns the pedagogy). Probed in headless Chromium from /home/ana/projects/pep and compared with real bash 5.2.21 / coreutils 9.4 in WSL (scratch-sme/probe-out.txt, real-out.txt). cd ~/lee/notes: log 'bash: cd: /home/ana/lee/notes: No such file or directory' (real bash prints the same expanded path); feedback 'You stay in /home/ana/projects/pep. ~ is Ana's own home, /home/ana, and lee is not inside it. Lee's home sits beside hers, in /home.' True; same for cd ~/lee and ls -a ~/lee/notes ('Nothing changed. ...', real 'ls: cannot access '/home/ana/lee/notes''). cd ../../lee/notes: 'Your .. steps reached /home/ana, and lee is not inside it. Count the folders up to the one that holds lee in the tree.' True; the reached folder is also right for cd ../lee/notes (/home/ana/projects), cd ../../../../lee/notes (/) and ls -a ../../lee/notes. cd /lee/notes: 'A path that starts with / is read from the top folder: name each folder from there down to lee.' True (also shown, still true though less pointed, for cd /home/ana/lee/notes and ls /lee/notes). cd ~ then cd notes: first 'You are in your own home folder, /home/ana. Visit Lee's notes and list them first, then co"
+      }
+    ]
+  }
+}
