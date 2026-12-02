@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of environment-variables-and-secrets",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+  "reviewedSha256": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6",
+  "artifactHashes": {
+    "artifact.html": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6",
+    "artifact.gift": "cdfa8a3e33358383cc5971d7ecf41aa9ddb9d4e151c100b06683553413da7786",
+    "video-artifact.md": "413eecae75b32d465123555b89db6ac73fab461e7b9f84527e17412fe90e00bd"
+  },
+  "findings": [
+    {
+      "id": "C2S-EV-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "selector": "TOPIC.run gen chain: E.child message (C('bash '+E.child)) and activity 5 childTried message (C('bash .env')); declare NA hint"
+      },
+      "claim": "Feedback names a command the learner did not type (E1 polish). (a) After sh .env then ./payments.sh, the panel says '`bash .env` ran in a separate program, so this shell still has no PAYMENTS_KEY'; the immediate child-shell message also hard-codes bash (C('bash '+E.child)). The learner typed sh, so the reason quotes the wrong command. The lesson itself is true: in WSL, sh .env leaves PAYMENTS_KEY empty in the calling shell. (b) Plain declare LOG_LEVEL=warn in activity 2, a correct way to set a shell variable in real bash, gets 'declare -x works in real bash; here use export.', which talks about an option the learner did not use and steers a shell-variable step to export.",
+      "evidence": [
+        {
+          "url": "wsl.exe -d Ubuntu (Ubuntu 24.04, bash 5.2.21): printf 'PAYMENTS_KEY=demo\\n' > .env; sh .env; echo \"[$PAYMENTS_KEY]\"",
+          "section": "Real output: [] (sh ran the file in a child process; nothing set in the calling shell)",
+          "retrievedAt": "2026-12-02T08:48:00Z"
+        },
+        {
+          "url": "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+          "section": "bashref.texi, Bash Builtins: declare (without -x sets a shell variable; -x marks it for export)",
+          "retrievedAt": "2026-12-02T08:20:31Z"
+        }
+      ],
+      "recommendation": "Quote the command actually typed: record the interpreter with the child file (for example E.child={cmd:'sh',file:'.env'}) and build both messages from it ('<code>sh .env</code> ran in a separate program…'). For declare, branch on -x: with -x keep the current hint; without it say '<code>declare</code> works in real bash; here set it with <code>NAME=value</code>.'",
+      "reviewedSha256": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-EV-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6",
+        "note": "Activity 3 worked example and the cheat-sheet rows now use GREETING/hello (NAME=value, $NAME, export NAME, export NAME=value, env | grep GREETING); no COLOR left in artifact.html or artifact.md. Rerun in WSL Ubuntu 24.04 in an interactive bash (bash -i, stock ~/.bashrc with LS_COLORS): GREETING=hello; env | grep GREETING prints nothing (exit 1); after export GREETING it prints GREETING=hello, exactly as the example shows."
+      },
+      {
+        "findingId": "C2S-EV-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6",
+        "note": "Hint-less not-available paths now end with a per-step next step instead of 'That command was not run.'. Driven in Chromium: step 2 cd /tmp and echo ... || echo none -> 'Here, read it with echo \"$LOG_LEVEL\".'; step 3 ls -l -> 'Here, use export and check with env | grep.'; step 4 echo .env >> .gitignore & -> 'Here, add the line with echo and >>.'; step 5 source .env < /dev/null -> 'Here, load it with source .env.'. Specific hints now fire: printf (steps 2, 3, 4) -> 'Works in real bash; here use echo.'; set | grep (steps 2, 3) -> 'Works in real bash; here use env or echo.'; declare -x (steps 2, 3, 5) -> 'declare -x works in real bash; here use export.' printf, set and declare -x were confirmed correct in real bash 5.2 (WSL), so 'works in real bash' is true. All are reported as unsupported, never failed. See C2S-EV-04 for one wording nit on plain declare."
+      },
+      {
+        "findingId": "C2S-EV-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/environment-variables-and-secrets/artifact.html",
+        "reviewedSha256": "ebd3541970ac9ee106ce0e2c36267c697b9063c5675d8c311ffd78b549f2dbf6",
+        "note": "The notConfirmed sentence now lists 'that variable names are case-sensitive', and the GitHub clause reads 'GitHub's guide says to revoke or rotate a secret that is in a project's git history as the first step.' Re-fetched the live GitHub guide at 2026-12-02T08:48:57Z: 'as a first step you need to revoke and/or rotate that secret' supports it. sources.json sectionsUsed for Shell Parameters no longer claims the manual states case sensitivity, and the GitHub line no longer says 'compromised'. topic.json notConfirmed matches the page."
+      }
+    ]
+  }
+}

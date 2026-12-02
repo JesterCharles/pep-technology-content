@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of file-permissions",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+  "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+  "artifactHashes": {
+    "artifact.html": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+    "artifact.gift": "87f7a48a13def04c3b7a33b38f06f20b9ea1a75567c15914b9158f054b23547a",
+    "video-artifact.md": "ff0588797e1f3ba6b775d2d3059b34e3982efc858c8f082799931cf477113813"
+  },
+  "findings": [
+    {
+      "id": "C2S-FP-05",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "#activity-4 (TOPIC.run chmod reply; attempt-rule counter at line 1061)"
+      },
+      "claim": "Attempt rule: 'a correct route never shows the note' fails in activity 4. The task says 'Try it as it is, then let yourself run it directly', and the worked example runs ./stats.sh (denied) before bash stats.sh. A learner who does exactly that types ./backup.sh (Permission denied, ticks nothing: failed run 1), bash backup.sh (ticks viabash), chmod 744 backup.sh (or chmod u+x backup.sh), which is the required correct step but ticks nothing because 'direct' ticks only when ./backup.sh runs: failed run 2. The feedback then reads 'backup.sh is now -rwxr--r--: only your set has x. You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.' The note appears right after a correct chmod, so it reads as if the chmod failed. The same happens on the hint's route (ls -l backup.sh, bash backup.sh, chmod u+x backup.sh) and when a learner checks the mode before running (bash backup.sh, chmod u+x backup.sh, ls -l backup.sh). Every one then completes with ./backup.sh. The ar-probe solve path (bash, chmod 744, ./backup.sh) has only one non-ticking run, so it did not catch this. The cause is that the required chmod step is never counted as progress: TOPIC.run returns no progress flag, and the four linux pages' runtime (line 1061: if(gd>(GHI[n0]||0)){...}else{FAIL...}) lacks the '||r.progress' clause that kit/attempt-rule.cjs and the 14 git and AI pages have.",
+      "evidence": [
+        {
+          "url": "file:///C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/review/linux-foundations/r4/scratch-sme-A/fp-routes.out.json",
+          "section": "headless Chromium on r4 bytes: routes 'task says try it as it is first', 'hint: start from the current string', 'verify with ls -l before running' all show data-pep-unlocked before completion; 'minimal' (bash, chmod 744, ./backup.sh) does not",
+          "retrievedAt": "2026-12-02T14:05:00Z"
+        },
+        {
+          "url": "file:///C:/Users/Charles/pcw/notes/new-flow-sweep/git-linux-ai-foundations/kit/attempt-rule.cjs",
+          "section": "the kit's rule counts a run as progress when TOPIC.run returns {progress:true}; the linux pages were built without that clause",
+          "retrievedAt": "2026-12-02T14:10:00Z"
+        }
+      ],
+      "recommendation": "Rebuild the linux pages with the current attempt-rule patch (with '||r.progress'), and have file-permissions TOPIC.run return {progress:true} in activity 4 when a chmod leaves backup.sh at -rwxr--r-- (the target mode). Optionally also return progress for the first ./backup.sh Permission denied run when backup.sh is still -rw-r--r--, since the task asks the learner to try it as it is. Add the three routes above to the ar-probe cases as must-not-show-the-note routes.",
+      "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/file-permissions/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "Unchanged since r3: the guess feedback says 'Linux refuses to run it and bash reports Permission denied'; activity 4 ./backup.sh at 644 prints 'bash: ./backup.sh: Permission denied'."
+      },
+      {
+        "findingId": "C2S-FP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "Rerun: ~/ops/backup.sh at 644 prints 'bash: /home/ana/ops/backup.sh: Permission denied'; ~/ops/nofile.sh and bash ~/ops/nofile.sh print 'bash: /home/ana/ops/nofile.sh: No such file or directory'; chmod 600 ~/ops/api.env ticks key in activity 5."
+      },
+      {
+        "findingId": "C2S-FP-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "Rerun: ls -l ./, ls -l ., ls -l ~/ops, ls -l ~/ops/ and ls -l /home/ana/ops print the folder listing with the 'That lists every entry' next step; ls ./ prints the names."
+      },
+      {
+        "findingId": "C2S-FP-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "841851c358ae729068f235bba78aef935d16058e543b3d4f2c4ddfc6f7d2f7c7",
+        "note": "Activity 2 and artifact.md still read 'the group set covers its members other than the file's owner.' (unchanged since r3)."
+      }
+    ]
+  }
+}

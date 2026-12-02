@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of file-permissions",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+  "reviewedSha256": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55",
+  "artifactHashes": {
+    "artifact.html": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55",
+    "artifact.gift": "87f7a48a13def04c3b7a33b38f06f20b9ea1a75567c15914b9158f054b23547a",
+    "video-artifact.md": "ff0588797e1f3ba6b775d2d3059b34e3982efc858c8f082799931cf477113813"
+  },
+  "findings": [
+    {
+      "id": "C2S-FP-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "script TOPIC.run > res() and the ls branch: an argument that names the folder itself"
+      },
+      "claim": "Contract §5 fidelity: naming the current folder as an ls argument is mishandled. ls -l ./ and ls -l ~/ops/ print an invented error, \"ls: cannot access './': No such file or directory\" and \"ls: cannot access '/home/ana/ops/': No such file or directory\", with the false feedback 'There is no ./ in this folder.' ls -l ., ls -l ~/ops and ls -l /home/ana/ops print 'ls: paths outside this folder are not available', but each names this folder, so the reason is wrong. Real ls lists the folder for all five, the same as ls -l. navigating-the-shell teaches . as 'this folder', and activity 2 asks the learner to look at the folder, so a learner may well try one of these. This was already in r1 for ./ (missed then); loop 1's ~ expansion now routes ~/ops/ into the same invented error. Off the tick path, since a bare listing does not tick.",
+      "evidence": [
+        {
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ls.html",
+          "section": "DESCRIPTION: 'For each operand that names a file of type directory, ls writes the names of files contained within the directory'",
+          "retrievedAt": "2026-12-02T08:22:17Z"
+        },
+        {
+          "url": "wsl://Ubuntu (GNU bash 5.2.21, grep 3.11, coreutils 9.4, LANG=C.UTF-8)",
+          "retrievedAt": "2026-12-02T08:50:00Z",
+          "section": "cd $HOME/ops; ls -l ., ls -l ./, ls -l ~/ops, ls -l ~/ops/ and ls -l $HOME/ops/ each print 'total 20' and the folder's entries (scratch-sme/fp.sh, fp-wsl.txt). Headless r2 and r1 outputs in scratch-sme/fp-extra.mjs runs."
+        }
+      ],
+      "recommendation": "In res(), treat ., ./, ~/ops, ~/ops/, /home/ana/ops and /home/ana/ops/ as this folder and print the same listing as ls -l (or ls). If that is out of scope, report them as 'ls: listing a folder by name is not available in this practice terminal; ls -l on its own lists this folder.' Never print cannot access for them.",
+      "reviewedSha256": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55"
+    },
+    {
+      "id": "C2S-FP-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] p 'A group is a named set of accounts, such as ops for Ana's team; the group set covers everyone in it.' (also artifact.md)"
+      },
+      "claim": "Imprecise statement added in loop 1: the group set does not cover everyone in the group. If you own the file, Linux uses the owner set even when you are in the file's group, and the group set applies only to other members. Ana owns every file and is in ops, so on this page the sentence is wrong for the learner's own account. Activity 4 states the rule correctly ('the owner set for your own files, the group set if you are in the file's group'), and the activity 5 chmod 077 feedback depends on it, so the activity 2 sentence sets up the confusion that activity 5 has to undo.",
+      "evidence": [
+        {
+          "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html",
+          "section": "Permissions: 'The first group of three is used when the effective user ID of the calling process equals the owner ID of the file. The second group of three is used when the group ID of the file … equals the effective group ID … When neither holds, the third group is used.'",
+          "retrievedAt": "2026-12-02T08:50:43Z"
+        }
+      ],
+      "recommendation": "'A group is a named set of accounts, such as ops for Ana's team; the group set covers the members other than the file's owner.' Mirror the change in artifact.md.",
+      "reviewedSha256": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/file-permissions/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55",
+        "note": "predict.why.denied now says '… so Linux refuses to run it and bash reports Permission denied', and why.pass says 'Linux checks the permission and refuses straight away'. Driven in Chromium (scratch-sme/guess.mjs) for all four options: the feedback is the same for each, and it matches execve(2) EACCES and the page's activity 4 model. The new option text 'It refuses with Permission denied' and the static alternative ('bash prints bash: ./stats.sh: Permission denied') match real bash 5.2.21 output for a 644 script."
+      },
+      {
+        "findingId": "C2S-FP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/file-permissions/artifact.html",
+        "reviewedSha256": "20758beb518151a1637dd3ad8740d0b6b028b19b127829d1531f96142fcdfb55",
+        "note": "parse() expands an unquoted leading ~ to /home/ana. Headless: ~/ops/backup.sh at 644 prints 'bash: /home/ana/ops/backup.sh: Permission denied'; ~/ops/nofile.sh and bash ~/ops/nofile.sh print 'bash: /home/ana/ops/nofile.sh: No such file or directory'. Both match WSL with HOME set to a folder holding ops/. ~ routes still pass (bash ~/ops/backup.sh, chmod u+x ~/ops/backup.sh, ~/ops/backup.sh; chmod 600 ~/ops/api.env, chmod 770 ~/ops/rotate-logs.sh, ~/ops/rotate-logs.sh). Related ls change checked: ls -l prints each argument as given (/home/ana/ops/roster.csv, ./schedule.csv) and sorts the arguments in byte order. That matches real ls in WSL's C.UTF-8 locale for ./schedule.csv roster.csv, schedule.csv ./roster.csv, ~/ops/api.env ./roster.csv, ls schedule.csv ./roster.csv and ls -l archive schedule.csv (blank line, 'archive:', 'total 0'). A quoted '~/…' is reported as not available (honest; real ls prints cannot access)."
+      }
+    ]
+  }
+}

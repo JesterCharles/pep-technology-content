@@ -8,121 +8,137 @@
 
 ## Teaching
 
-### Start with a guess
+A variable is a name that holds a value in your shell. Names are case-sensitive; environment ones are usually in capitals. Set one with no spaces around `=`; read it with `$` before the name.
 
-Practice prediction, not scored. `./app` is a small program that prints the `API_KEY` it receives.
+| You type | What bash does |
+| --- | --- |
+| `TEAM=orders` | Sets `TEAM`; prints nothing |
+| `echo "$TEAM"` | Prints `orders`, the value |
+| `echo TEAM` | Prints the word `TEAM` |
+| `TEAM = orders` | Looks for a command named `TEAM`: `bash: TEAM: command not found` |
 
-### Shell variables and exported ones
+Quotes keep a value with spaces as one word.
 
-`NAME=value` sets a variable in your shell; no spaces around `=`. `echo "$NAME"` prints it.
+A shell variable stays inside this shell. An environment variable is one you exported: every program you start, such as a script, gets a copy of the environment. `env` lists it.
 
-A program you start gets a copy of the environment, which holds only exported variables. `export NAME` marks an existing variable; `export NAME=value` sets and exports in one step.
+| You type | Effect |
+| --- | --- |
+| `NAME=value` | Sets a shell variable only |
+| `export NAME` | Exports a variable that is already set |
+| `export NAME=value` | Sets and exports in one step |
 
-### Keep secrets out of code
+Exporting `GREETING`, checked with `env` and `grep`:
 
-The risk: a key typed into a source file gets committed; anyone with the repository can read it in the history, even after you delete the line.
+```
+$ GREETING=hello
+$ env | grep GREETING
+$ export GREETING
+$ env | grep GREETING
+GREETING=hello
+```
 
-- Code: reads `API_KEY` from the environment.
-- Real value: in a local `.env` file, listed in `.gitignore` so git ignores it.
-- Teammates: by convention, commit a `.env.example` with a placeholder.
-- Ever committed? It counts as leaked: revoke or rotate it.
+Variables last only as long as their shell: a new terminal starts without them, and each activity here opens a new one.
 
-### Apply it to a new case
+A key typed into code ends up in a commit, a snapshot git keeps even after you delete the line. A key that was ever committed counts as leaked: revoke (cancel) or rotate (replace) it with the service that issued it.
 
-A teammate's script, a different secret, the same rules.
+So code reads the key from an environment variable, and the value sits in a local `.env` file. List `.env` in `.gitignore` before git starts tracking (recording) it: `.gitignore` has no effect on tracked files.
+
+| File | Holds | Committed? |
+| --- | --- | --- |
+| `payments.sh` | Code that reads `$PAYMENTS_KEY` | Yes |
+| `.env` | The real value | No: `.gitignore` lists it |
+| `.env.example` | A placeholder teammates copy | Yes |
+| `.gitignore` | Names git leaves out | Yes |
+
+In another project, Ana adds `tmp/` to its `.gitignore`. `>>` adds a line to the end of a file; `>` would replace the whole file:
+
+```
+$ echo "tmp/" >> .gitignore
+$ cat .gitignore
+*.log
+tmp/
+```
+
+`source` file (or `.` file) runs a file's lines in this shell as if you typed them, so `NAME=value` lines become shell variables. Many tools and libraries load `.env` for you.
+
+Loading a teammate's `colors.env`:
+
+```
+$ cat colors.env
+THEME=dark
+$ source colors.env
+$ echo "$THEME"
+dark
+```
 
 ## Model
 
-Where values live. Fictional project; the terminal and git are simulated.
+This terminal, in `~/orders-api` (simulated)
 
-Your shell
+Shell variables
 
-- API_KEY=demo-123 shell only
+- None yet.
 
-Program started from it: `./app`
+Environment variables
 
-Not run yet.
+- None yet.
 
-Repository: what gets committed
+Lines in `.gitignore`
 
-- ```
-  app.sh
-  ```
-  Not decided
-  `echo "calling weather API with $API_KEY"`
-- ```
-  .env
-  ```
-  Not decided
-  `API_KEY=not-real-42`
-- ```
-  .env.example
-  ```
-  Not decided
-  `API_KEY=replace-me`
-- ```
-  .gitignore
-  ```
-  Not decided
-  `.env`
+- *.log
 
 ## Recap
 
-- `NAME=value` sets a shell variable; `echo "$NAME"` prints it.
-- Programs you start only receive exported variables: `export NAME=value`.
-- Code reads secrets from the environment; the real values sit in a `.env` listed in `.gitignore`.
-- A secret that was committed stays in history, so change it.
+- `NAME=value` sets a shell variable; `$NAME` reads it.
+- Programs you start get only exported variables (`export`, checked with `env`). A new terminal starts without them.
+- Code reads a secret from the environment; its `.env` file is git-ignored before git tracks it, and a committed key is revoked or rotated.
 
 ## Cheat sheet
 
-Where to act: In the terminal command line, at the prompt.
+Setting and reading are two lines: one stores the value, the next asks for it. If you see `command not found`, look for spaces around `=`.
 
-Next step: Mark the variable that already exists for export, then start the program and read what it received.
+Ask whether `./app.sh` is part of this shell or a separate program it starts. If `env | grep` prints nothing, the variable is not in the environment yet.
 
-Where to act: The button beside each file name in the repository list.
+You are adding a line, not replacing the file. Print the file after each change to see which lines it holds.
 
-Next step: For each file, ask whether it holds a real value or only reads, ignores or describes one.
+Ask which of this shell's variables a program you start receives. If the job says the key is not set, check the environment with `env | grep`.
 
-|  |  |
-| --- | --- |
-| `NAME=value` | shell variable |
-| `export NAME=value` | passed to programs you start |
-| `echo "$NAME"` | print a value |
-| `env` | list exported variables |
-| `.gitignore` with `.env` | git ignores the file |
-
-A .env file is not read by the shell automatically; your tools or framework load it. .gitignore only affects files git is not already tracking.
+Quick reference Close Cheat sheet Commands and syntax from this topic, with generic examples Command or syntaxWhat it doesExample NAME`=`valueSets a shell variable`GREETING=hello` `$`NAMEIs replaced by the variable's value`echo "$GREETING"` `export` NAMEPasses a variable that is set to the programs you start`export GREETING` `export` NAME`=`valueSets it and passes it on in one step`export GREETING=hello` `env`Lists the environment`env | grep GREETING` `source` fileRuns a file's lines in this shell`source colors.env` command `>>` fileAdds the output to the end of a file; `>` replaces it`echo "tmp/" >> .gitignore` `.env` and `.env.example` are a common convention, not part of bash or git. A real `env` lists more variables, in an order that varies.
 
 ## Sources
 
-Partly checked against these live sources on 2026-10-12. Commands and messages follow GNU/Linux (bash, coreutils, grep); macOS and other systems can differ.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.
 
-- GNU Bash 5.3 Reference Manual: shell parameters and assignment
-- GNU Bash 5.3 Reference Manual: environment and export
+- GNU Bash 5.3 Reference Manual: shell parameters
+- GNU Bash 5.3 Reference Manual: environment
+- GNU Bash 5.3 Reference Manual: export, source and other builtins
+- GNU Bash 5.3 Reference Manual: redirections
+- GNU Bash 5.3 Reference Manual: history
 - GNU Coreutils manual: env invocation
+- GNU Coreutils manual: printenv invocation
 - Git documentation: gitignore
 - GitHub Docs: removing sensitive data from a repository
 
-The .env and .env.example files are a common convention, not a feature of bash or git; no official source defines them.
+Not confirmed by these sources: the `.env` and `.env.example` convention, which no official bash or git source defines; that many tools and libraries load `.env` for you; that variable names are case-sensitive; that environment variable names are usually in capitals; and the exact wording of bash's error messages. GitHub's guide says to revoke or rotate a secret that is in a project's git history as the first step.
 
 ## Static interaction alternatives
 
-### explore
-
-Repository activity: set each file to Commit or Keep out. Commit app.sh (it reads $API_KEY and holds no value), .env.example (placeholder value replace-me, shows teammates which variables to set) and .gitignore (it lists .env). Keep out .env, which holds the real value. Add .env to .gitignore before it is ever added; .gitignore does not untrack a file git already tracks.
-
 ### predict
 
-Prediction (practice, not scored): you type API_KEY=demo-123, then ./app. Options: app: API_KEY is not set (correct: the variable exists only in the shell; a program you start receives only exported variables); app: using API_KEY=demo-123 (would need export); the shell closes with an error (setting a variable is valid); it depends on the folder (export status, not the folder, decides).
+Question: hello.sh holds echo "Hi, $FRIEND". You type FRIEND=Sam, then ./hello.sh. What does it print? Options: Hi, Sam; Hi, $FRIEND; Hi, with nothing after it; bash: FRIEND: command not found. Answer: Hi, with nothing after it. FRIEND=Sam set a shell variable only, and the script runs as a separate program that receives only exported variables, so $FRIEND is empty inside it.
 
 ### terminal
 
-Terminal activity: API_KEY is set but not exported. Export it, then run ./app. Worked example: export API_KEY, then ./app prints app: using API_KEY=demo-123. echo "$API_KEY" reads the value in the shell itself.
+Terminal activity: set LOG_LEVEL with LOG_LEVEL=warn (no spaces around =), then print it with echo "$LOG_LEVEL", which prints warn. LOG_LEVEL = warn prints bash: LOG_LEVEL: command not found, and echo LOG_LEVEL prints the word LOG_LEVEL.
 
-### explore
+### terminal
 
-Commit check: checking the commit confirms the decision. Correct state: app.sh, .env.example and .gitignore are committed; .env is kept out because it holds the value.
+Terminal activity: export LOG_LEVEL=debug (or LOG_LEVEL=debug, then export LOG_LEVEL). env | grep LOG_LEVEL prints LOG_LEVEL=debug. ./app.sh then prints log level: debug. Without export, ./app.sh prints log level: with nothing after it, because a program you start receives only exported variables.
 
-### mcq
+### terminal
 
-Apply question: a teammate committed db.sh with DB_PASSWORD=hunter2 inside. The right fix: read it from the environment, keep the value in an ignored .env and change the password. Deleting the line in a new commit leaves the password in history; renaming the variable keeps the same password in code and history; adding db.sh to .gitignore does not affect a tracked file, and history keeps the password. Retry as setups: .env listed in .gitignore with db.sh reading $DB_PASSWORD is correct.
+Terminal activity: cat .gitignore prints *.log. echo ".env" >> .gitignore adds .env as a new last line, and cat .gitignore then prints *.log and .env. Using > instead of >> replaces the file, so the *.log line is lost.
+
+### terminal
+
+Terminal activity: source .env sets PAYMENTS_KEY as a shell variable, so ./payments.sh still prints payments: PAYMENTS_KEY is not set. export PAYMENTS_KEY, then ./payments.sh prints payments: key loaded. set -a before source .env also exports what it sets.

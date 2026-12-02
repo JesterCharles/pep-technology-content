@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of localhost-and-ports",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+  "reviewedSha256": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a",
+  "artifactHashes": {
+    "artifact.html": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a",
+    "artifact.gift": "335e7726d579db8ad16c87856959fa351682c8da07c14192339d8fb568c3f1ea",
+    "video-artifact.md": "30566be252b4daff671b8a55f79487608686f3918cd7452d72dbe14e4f285c85"
+  },
+  "findings": [
+    {
+      "id": "C2S-LP-04",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "selector": "#activity-3 reading column first paragraph ('curl 7 ends the line with Connection refused'); same sentence in artifact.md and artifact.pdf; sources.json curl-8_9_0 and curl-7_81_0 sectionsUsed"
+      },
+      "claim": "Untrue statement (from the loop-1 fix, which followed my own round-1 wording). The page says curl 8 prints 'Couldn't connect to server' and curl 7 ends the line with Connection refused. curl's source shows the switch came in 7.86.0, not 8.0: up to curl-7_85_0, lib/connect.c builds the 'Failed to connect to %s port %u after … ms: %s' line from Curl_strerror(error), the OS text Connection refused; from curl-7_86_0 on, the same failf uses curl_easy_strerror(result), and strerror.c maps CURLE_COULDNT_CONNECT to \"Couldn't connect to server\". So curl 7.86 to 7.88.1, still widely installed (for example Debian 12's 7.88.1), prints Couldn't connect to server, not Connection refused. sources.json repeats the error: 'curl 8.0 to 8.8 print Couldn't connect to server'. Learner impact is small, because the recap and cheat sheet teach 'Couldn't (or Could not) connect to server' too, but the version boundary the page states is false.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-7_85_0/lib/connect.c",
+          "section": "failf(\"Failed to connect to %s port %u after … ms: %s\", …, Curl_strerror(error, …)) for TCP: the OS error text (Connection refused)",
+          "retrievedAt": "2026-12-02T08:46:59Z"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-7_86_0/lib/connect.c",
+          "section": "same failf now passes curl_easy_strerror(result) (lines 1064-1068)",
+          "retrievedAt": "2026-12-02T08:46:59Z"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-7_88_1/lib/connect.c",
+          "section": "result = CURLE_COULDNT_CONNECT when all attempts fail; failf(… curl_easy_strerror(result)) (lines 684-714)",
+          "retrievedAt": "2026-12-02T08:46:59Z"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/curl/curl/curl-7_86_0/lib/strerror.c",
+          "section": "case CURLE_COULDNT_CONNECT: return \"Couldn't connect to server\" (also at curl-7_88_1 and curl-8_8_0; \"Could not connect to server\" at curl-8_9_0)",
+          "retrievedAt": "2026-12-02T08:46:59Z"
+        }
+      ],
+      "recommendation": "Activity 3 (and artifact.md, then regenerate the PDF): '<code>curl</code> 7.86 and later report it as <code>Failed to connect</code> … <code>Couldn't connect to server</code> (<code>Could not connect to server</code> from 8.9); older versions end the line with <code>Connection refused</code>.' If words are tight: '…most <code>curl</code> versions report it as … <code>Couldn't</code> (from 8.9 <code>Could not</code>) <code>connect to server</code>; older ones end with <code>Connection refused</code>.' In sources.json, change '8.0 to 8.8' to '7.86 to 8.8' and add curl-7_86_0 lib/connect.c as the source for the change; keep curl-7_81_0 as the 'older versions' example.",
+      "reviewedSha256": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/localhost-and-ports/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-LP-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a",
+        "note": "Activity 3 now says curl 8 prints Couldn't connect to server and from 8.9 Could not connect to server; the recap and cheat-sheet row say 'Couldn't (or Could not) connect to server'; a curl-8_9_0 lib/strerror.c source is linked. Re-fetched strerror.c at curl-8_8_0 ('Couldn't connect to server') and curl-8_9_0 ('Could not connect to server'), both confirm the 8.9 change. artifact.md and artifact.pdf match. The terminal keeps curl 8.5.0's real line, as decided. The accepted fix also added 'curl 7 ends the line with Connection refused', which is only true up to 7.85: see new finding C2S-LP-04."
+      },
+      {
+        "findingId": "C2S-LP-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a",
+        "note": "Driven in Chromium: ss -tulpn, ss -tulnp | grep LISTEN and ss -ltn sport = :9000 -> 'That form works in real ss; here use ss -ltn (add -p to see the program).'; python3 -m http.server -b localhost 8100 -> 'Here use -b 127.0.0.1, or leave -b out.'; -d help -> 'Leave out -d: the server serves the folder you are in.'; port 70000 -> 'Choose a port number from 1024 to 65535.'; bare python3 and python3 --version -> 'Here use python3 -m http.server and a port number.'; ls -la -> 'Here use plain ls.'; curl ftp://… -> 'Here use an http:// URL.'; ss -ltn | sort -> 'That line was not run, so nothing changed. Here use | grep with one word, or leave the pipe out.'; cat README -> the command list including pwd. 'Command run.' no longer follows any not-available line. The forms that are correct in real tools (ss -tulpn, -b localhost) are reported as unsupported with a next step, not failed."
+      },
+      {
+        "findingId": "C2S-LP-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
+        "reviewedSha256": "1c52f7aea524a3e07b1ac44a72603751ecce55d78babf0622e06644e3cbd3c6a",
+        "note": "Under the ss example: 'A real machine also lists system ports, such as 53 for name lookups; look for your app's port.' Matches what ss -ltn showed in WSL Ubuntu 24.04 in round 1 (127.0.0.53%lo:53 and 127.0.0.54:53 from systemd-resolved). Also in artifact.md and the PDF."
+      }
+    ]
+  }
+}
