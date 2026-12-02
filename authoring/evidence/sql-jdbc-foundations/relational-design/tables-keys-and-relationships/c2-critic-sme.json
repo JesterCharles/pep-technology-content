@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r1",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+  "reviewedSha256": "c9beabc58bea22b1de7560d939fe1362f1a466dd7a2bc225cba6301174554fb2",
+  "artifactHashes": {
+    "artifact.html": "c9beabc58bea22b1de7560d939fe1362f1a466dd7a2bc225cba6301174554fb2",
+    "artifact.gift": "1721b42074196da8997f29208ec57ca098428f717440caf8ad9f798caaa89941",
+    "video-artifact.md": "f553d9d0376f04ab78f41606a1a9c633ee42286cd3a3297a3d51b8291890cbbb"
+  },
+  "findings": [
+    {
+      "id": "RDS-3",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "selector": "#activity-5 (TOPIC.sql[5].check, branch `fkDel&&!benGone`)"
+      },
+      "claim": "E1/E7: two misconception variants fail, but the note gives a false reason. The note always says `Ben was refused on line N: order 7 still points at him. Remove the child row first, then the parent.`, even after order 7 has been deleted. (a) A `DELETE` with no `WHERE`: `DELETE FROM orders WHERE id = 7; DELETE FROM customers;`. The DELETE is refused because Ana's order 5 and Kai's order 8 still reference their customers (Output shows `DETAIL:  Key (id)=(1) is still referenced from table \"orders\".`). Yet the note blames order 7 and tells the learner to do what they already did, instead of naming the missing WHERE. (b) Order 8 pointing at Ben, with the child-first deletes: order 8 is what blocks Ben, but the note again names order 7. Both were driven in the browser and through e7.cjs. The brief requires that a DELETE with no WHERE fails with a note naming that mistake.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/dml-delete.html",
+          "section": "6.3 Deleting Data",
+          "retrievedAt": "2026-12-02T08:13:48Z",
+          "textSha256": "ec17037ede1779f3ef91679669902ec212e7be3c5b7dd19e1941c2e341890107"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+          "section": "5.5.5 Foreign Keys (ON DELETE)",
+          "retrievedAt": "2026-12-02T08:13:47Z",
+          "textSha256": "97d83e39c7e258c27b800d67d3badae4880bcf01dc2342e2ee1eba7ca04614a4"
+        }
+      ],
+      "recommendation": "Base the note on the final orders table and the error's key. If the refused DELETE's DETAIL key is not 2 (Key (id)=(1)), say the DELETE on line N reached other customers too, so it needs a WHERE that picks only Ben. If orders that still point at customer 2 remain, name them (for example, order 8 still points at Ben). Say \"order 7\" only when order 7 is still present. Add both variants to the probe set with the expected note.",
+      "reviewedSha256": "c9beabc58bea22b1de7560d939fe1362f1a466dd7a2bc225cba6301174554fb2"
+    },
+    {
+      "id": "RDS-4",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "selector": "#activity-5 (TOPIC.sql[5].check; explain:false)"
+      },
+      "claim": "E1: a real error is not translated. A learner coming from Java who writes `INSERT INTO customers VALUES (3, \"Kai\");` gets `ERROR:  column \"Kai\" does not exist` in Output, then a cascading foreign key error for order 8. The note says only `Kai is not in customers yet. Add one row for him under the first TODO.`, but the learner did add the row. The note never says why it failed: double quotes make an identifier, and text needs single quotes. This is a common slip for this course's learners, who have just finished Java.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-syntax-lexical.html",
+          "section": "4.1.1 Identifiers and Key Words",
+          "retrievedAt": "2026-12-02T08:18:33Z",
+          "textSha256": "f0945b7846bc6ed298a1d2a79b41c716338a3c661ea92e5dbaa34f4564c98396"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-syntax-lexical.html",
+          "section": "4.1.2.1 String Constants",
+          "retrievedAt": "2026-12-02T08:18:33Z",
+          "textSha256": "e707bcbfeaf285c64e82b4666a9e1c934c2168d46daf37bbcb50f2579398f48e"
+        }
+      ],
+      "recommendation": "In check(), before the `!kai` fallback, look for an error matching /^column \"([^\"]+)\" does not exist/ and add: `Line N wrote \"Kai\" in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: 'Kai'.` Add this variant to the probe set.",
+      "reviewedSha256": "c9beabc58bea22b1de7560d939fe1362f1a466dd7a2bc225cba6301174554fb2"
+    },
+    {
+      "id": "RDS-10",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "selector": "#activity-5 #ed5 (shared sql-practice@1 parser)"
+      },
+      "claim": "Contract §5 rule 2: a valid but uncommon form gets a syntax-style reason instead of an honest \"unsupported\" report. `INSERT INTO public.customers VALUES (3, 'Kai');` gets the Problem `After the table and columns, write VALUES or a SELECT.` and the feedback `a missing comma or semicolon is often at the end of the line before it`. The statement is valid PostgreSQL, and the previous topic shows the `public` schema in `\\dt` output and accepts `\\d public.orders`. No attempt is used. Rated low because it is uncommon for this learner and comes from the shared engine. (`BEGIN;`/`COMMIT;` is reported honestly as `Transactions are outside this practice editor`.)",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/current/sql-insert.html",
+          "section": "Parameters: table_name",
+          "retrievedAt": "2026-12-02T08:18:33Z",
+          "textSha256": "eb24ad7a2355e94f596ff254fe47e1b90456d25a600540684a7572fde243a257"
+        }
+      ],
+      "recommendation": "In the shared SQL engine, accept a `public.` prefix on table names. If it stays unsupported, report it as a limit: `Schema-qualified names such as public.customers are not in this practice editor; write customers.`",
+      "reviewedSha256": "c9beabc58bea22b1de7560d939fe1362f1a466dd7a2bc225cba6301174554fb2"
+    }
+  ]
+}

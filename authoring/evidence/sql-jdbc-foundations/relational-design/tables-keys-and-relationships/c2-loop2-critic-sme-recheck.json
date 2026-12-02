@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r3",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+  "reviewedSha256": "9b1d31cdbb115056eb8904dd89f18e4d88be785b9a9d73d0622a411306f16c2b",
+  "artifactHashes": {
+    "artifact.html": "9b1d31cdbb115056eb8904dd89f18e4d88be785b9a9d73d0622a411306f16c2b",
+    "artifact.gift": "1721b42074196da8997f29208ec57ca098428f717440caf8ad9f798caaa89941",
+    "video-artifact.md": "f553d9d0376f04ab78f41606a1a9c633ee42286cd3a3297a3d51b8291890cbbb"
+  },
+  "findings": [
+    {
+      "id": "RDS-300",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "selector": "#activity-5 (TOPIC.sql[5].check, benOnly() and the fkDel branch)"
+      },
+      "claim": "★E1 and contract §5, a regression from the RDS-3 fix, in the same defect class as round-1 RDS-3 (accepted at high): a false reason on the core misconception. The core misconception (parent deleted before child) gets a false reason when its WHERE picks only Ben but benOnly() does not recognise how it is written. benOnly() accepts only '<id|customer_id> = 2' or \"name = 'Ben'\". So 'DELETE FROM customers WHERE id IN (2);', \"WHERE id = 2 AND name = 'Ben'\", or 'WHERE id >= 2' run before Kai is added, each run before order 7 is deleted, are told: 'The DELETE on line N also reached other customers, and their orders still point at them, so PostgreSQL refused the whole statement. Its WHERE must pick only Ben.' Each DELETE reached only Ben. The page's own Output in the same run shows 'DETAIL:  Key (id)=(2) is still referenced from table \"orders\".' (driven headless, scratch-sme/drive3.cjs; e7.cjs with scratch-sme/tkr-sme.cjs). The r2 bytes gave all three the true order-7 note. The learner is told to fix a WHERE that is right, and the real mistake (statement order) is not named.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/utils/adt/ri_triggers.c",
+          "section": "ri_ReportViolation: DETAIL names the referenced key",
+          "retrievedAt": "2026-12-02T09:24:12Z",
+          "textSha256": "d5e36690c35514f734c271368d234beec20e69554116d83e8da3fc3ed4595e6d"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-delete.html",
+          "section": "Description",
+          "retrievedAt": "2026-12-02T09:24:16Z",
+          "textSha256": "0d6e9a83c0a7c289020c32d34f3ee2d5e33a3db0b0dc6b6cf5b4c3edf7bbe2e3"
+        }
+      ],
+      "recommendation": "Use the accepted r2 mechanism. Read K from the refused DELETE's DETAIL ('Key (id)=(K) is still referenced'). Give the 'also reached other customers' note only when K is not 2. When K is 2 (orders still point at Ben), keep the order-7 / order-8 notes. Drop benOnly(), or keep it only as a fallback when no DETAIL is available. Add the three variants above to tkr-variants as must-fail with the order-7 note, and rerun the full set before and after.",
+      "reviewedSha256": "9b1d31cdbb115056eb8904dd89f18e4d88be785b9a9d73d0622a411306f16c2b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/tables-keys-and-relationships/c2-critic-sme.json",
+    "items": [
+      {
+        "findingId": "RDS-3",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "reviewedSha256": "9b1d31cdbb115056eb8904dd89f18e4d88be785b9a9d73d0622a411306f16c2b",
+        "note": "Round-1 high, plus the r2 openItem. The claim (the note blames order 7 when order 7 is gone, or when a DELETE has no WHERE) no longer holds. r3/tkr-variants.cjs, 22/22 as expected: 'DELETE FROM customers;' gets the no-WHERE note; 'WHERE id > 1' after order 7 is removed and 'WHERE id IN (1, 2)' get 'The DELETE on line N also reached other customers ...', which is true for those inputs; order 8 pointing at Ben names order 8. Common correct forms pass: canonical, pairs swapped, column lists, DELETE by customer_id, by name, lower case, public. prefix. The accepted mechanism was not used, though: the stillToDo said to read the key in the refusal's DETAIL. The new benOnly() reads the spelling of the WHERE instead, and it gives a false reason on the core misconception for some WHERE forms that pick only Ben. Filed separately as RDS-300, because r2 gave those inputs a true note."
+      }
+    ]
+  }
+}

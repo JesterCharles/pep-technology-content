@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "author": "page author (main session)",
+  "decidedBy": "independent reconciler subagent (fresh context, non-author), round r3",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+  "reviewedSha256": "9b1d31cdbb115056eb8904dd89f18e4d88be785b9a9d73d0622a411306f16c2b",
+  "decisions": [
+    {
+      "findingId": "RDS-300",
+      "decision": "accept",
+      "rationale": "Reproduced with r3/e7.cjs and my own variants. A customers DELETE that picks only Ben, run before order 7 is deleted, gets the false note 'The DELETE on line N also reached other customers ... Its WHERE must pick only Ben.' This happens for WHERE id IN (2), WHERE id = 2 AND name = 'Ben', and WHERE id >= 2 written before Kai is inserted. The engine's own DETAIL says 'Key (id)=(2) is still referenced from table \"orders\".' The cause is topic.js lines 12-13 and 93: benOnly() is a whitelist on how the WHERE is spelled, and only '<id|customer_id> = 2' and name = 'Ben' pass it. Controls behave correctly: WHERE id = 2 and WHERE name = 'Ben' get the true order-7 note. The r2 open item RDS-3 asked for a behaviour probe, reading K from the refused DELETE's DETAIL. Contract §5 rule 3 also prefers a behaviour probe, and a rule on the code's text needs a reason tied to the misconception. The author used a text rule instead, so this is a regression inside the RDS-3 fix, and RDS-3 itself is not fully done. Severity: I lower high to medium, departing from the r1 RDS-3 precedent. The r1 cases were the brief-named misconception routes (no WHERE, order 8 pointing at Ben). Here the misconception is still refused, and the common spellings get the true note. The page teaches only WHERE id = N (body.html: DELETE FROM authors WHERE id = 11, books WHERE id = 31, tags and teams WHERE id = 4). The Output tab shows the true DETAIL beside the false note. It is still a false reason on the core misconception (§5 rule 3), so it needs a fix rather than a known-limit close. Fix feasibility: engine.js line 564 stores only e.msg on the outcome, and the DETAIL goes only into rep.lines. Controller.js line 202 passes the full report to cfg.check, so topic.js can read rep.lines without touching the shared engine. I prototyped the fix below on a scratch copy of page-build. All 8 of my variants and all 22 r3/tkr-variants.cjs cases are as expected, and the notes read: IN (2), AND name, and >= 2 before Kai give the order-7 note; IN (1, 2) after order 7 gives 'also reached customer 1'; id > 1 gives 'also reached customer 3'; no WHERE keeps its note; and the correct IN (2) form passes.",
+      "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html"
+    }
+  ]
+}

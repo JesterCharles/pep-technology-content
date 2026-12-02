@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), review round r2",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+  "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d",
+  "artifactHashes": {
+    "artifact.html": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d",
+    "artifact.gift": "6f3312d0dc82853c576a88d4f5c8d1d59e526f153200f695bfc4e11ed191a61f",
+    "video-artifact.md": "8be66e2f5c247290f2eba3d0be16f51466c57182c92e4966fa75d679b8f6e903"
+  },
+  "findings": [
+    {
+      "id": "RDE-204",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-1 #predict-fs legend and why-text a; #activity-3 (fine goal)"
+      },
+      "claim": "Answer safety: the guess shows the finished activity 3 answer for the fine column. Its legend reads \"loans.fine is declared numeric(6,2) CHECK (fine >= 0)\", and why-text a repeats CHECK (fine >= 0). Activity 3 (answer-sensitive, target loans) asks the learner to keep loans.fine from going below zero. Its starter already has fine numeric(6,2) NOT NULL DEFAULT 0, so the learner only has to append the text from the guess. That also takes away the activity's core misconception (fine > 0), which the check is built to catch, because the exact >= form was handed over two activities earlier. The reading uses a generic CHECK (stock >= 0) precisely to avoid this.",
+      "evidence": [],
+      "recommendation": "Base the guess on a different table and rule from the same library, for example: \"members.name is declared varchar(80) NOT NULL. You insert a member with no name. What happens?\", with the same four outcome options. Or keep the fine story but word it without code: \"The library's loans table refuses negative fines. You insert a fine of -2.50 ...\". Update the static alternative and why-texts, and re-plan the option order with answer-order.mjs (see RDE-205).",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-205",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-1 #predict-fs (option a)"
+      },
+      "claim": "D7: the correct guess option \"It rejects the row with an error\" (32 characters) is the longest; the distractors are 30, 22 and 14 characters.",
+      "evidence": [],
+      "recommendation": "Shorten the correct option (for example \"It refuses the row\") or lengthen a distractor (for example \"It stores 0.00 in place of the value\"). Re-plan the positions with authoring/tools/html/answer-order.mjs and update the static alternative.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-206",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-4 [data-runner=ins] statement uq; #pep-quickref cheat sheet rows \"NOT NULL, UNIQUE\" and \"integer, numeric(p,s)\"; #activity-2 worked example"
+      },
+      "claim": "D8 and the answer-safety rule (names must not clash with the frozen GIFT bank) fail in four places. (1) The frozen GIFT item \"::o3 predict the rejection::\" uses \"members has email text NOT NULL UNIQUE\", an existing email and an insert that repeats it. That is exactly the activity 4 uq button: members, email UNIQUE and NOT NULL, Ana's address inserted again, refused by members_email_key. The quiz item becomes recall of the button. (2) The cheat sheet example for NOT NULL, UNIQUE is literally email text NOT NULL UNIQUE, the GIFT stem's own declaration. (3) The cheat sheet example for numeric is price numeric(8,2), the keyed answer of GIFT \"::o1 money type::\" (a price such as 19.99 stored exactly). (4) The activity 2 worked example is named products, the table in GIFT \"::o3 name the rule::\" (products_price_check). The bank is frozen, so, as for RDE-7 and RDE-9, the page changes.",
+      "evidence": [],
+      "recommendation": "Change the page, not the bank. Demonstrate UNIQUE in activity 4 on a column the GIFT does not use: for example a library card number, card_no varchar(10) NOT NULL UNIQUE, added to members in activities 2 and 4, with members_card_no_key. Or keep email but drop NOT NULL UNIQUE from the cheat sheet. Change the cheat sheet examples to names outside the bank, for example badge text NOT NULL UNIQUE and total numeric(7,2). Rename the activity 2 worked example from products to another generic table, such as kits. Update the static alternatives, notes, goals and qa-paths together.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-207",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-4 #task-4 (lead, checklist, runner notes)"
+      },
+      "claim": "The learner never practises objective o3 (\"predict which INSERT a constraint rejects and identify the violated constraint from the error message\"). Activity 4, titled \"Read each error to find its rule\", completes by clicking all six buttons. Its goals are \"See a UNIQUE refusal\", \"See a NOT NULL refusal\", \"See a CHECK refusal\", \"See a foreign key refusal\" and \"Loan 100 is stored\", and each refusal's note names the rule for the learner (\"members_email_key is the UNIQUE rule on email\"). No step makes the learner predict a refusal or match an ERROR line to its rule, so the page's only practice of o3 is the activity 1 guess. The lead is also two sentences, and the second restates the checklist as mechanics (\"Run the inserts, see each kind of refusal, and store one loan that uses the defaults\"), which fails D1, G2 and F4.",
+      "evidence": [],
+      "recommendation": "Make the learner do the identifying. Before a refusal is explained, ask which kind of rule refused it, read from the ending of the constraint name: primary key, UNIQUE, NOT NULL, CHECK, foreign key or the type. Tick that goal on a right choice, and show the explanatory note after the choice. Alternatively, keep the runner as exploration and add a short sorter that matches four ERROR lines to kinds of rule as the checked part. Rewrite the lead as one sentence about the job, for example: \"Find which rule refuses each bad insert, then store loan 100 with its defaults.\"",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-208",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching]; runner statements nn and uq"
+      },
+      "claim": "C2 and B2: the activity 4 runner refuses inserts because of rules the learner never saw. Activity 2 created members with types only, and nothing on the page says members.email is NOT NULL and UNIQUE or that joined_on has a default. Yet the uq refusal depends on email being UNIQUE, and the nn note says \"joined_on got its default, today\", with a DETAIL line showing today's date for a default the learner never wrote or read. The lead says \"The library's tables now hold every rule\" without showing them. The buttons also use the column-list INSERT form (INSERT INTO members (id, name) VALUES ...), which the course has not taught yet: tables-keys taught only VALUES in column order. The point of the nn and ok statements depends on knowing that a column left out of an INSERT gets its DEFAULT, or null.",
+      "evidence": [],
+      "recommendation": "In the activity 4 reading, show the members table as it now stands, for example CREATE TABLE members (id integer PRIMARY KEY, email text NOT NULL UNIQUE, name varchar(80) NOT NULL, joined_on date NOT NULL DEFAULT CURRENT_DATE); (adjusted for RDE-206). Say in one clause that loans has the rules from activity 3, without reprinting the activity 3 answer. Add one sentence before the buttons: \"An INSERT can name the columns it fills; a column it leaves out gets its DEFAULT, or null if it has none.\"",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-209",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-5 feedback (TOPIC.sql[5].check)"
+      },
+      "claim": "E1: when one column name differs from the design, the final's notes blame correct columns. Writing depot instead of depot_id, with everything else correct, gives three notes. The first is right: \"The table has no column named depot_id. Use the column names from the reading column.\" The other two are not: \"A test parcel with a 12-character tracking code was refused: column \"depot_id\" of relation \"parcels\" does not exist. \"At most 12\" allows exactly 12.\" and \"A test parcel weighing 0.25 kg was refused: column \"depot_id\" of relation \"parcels\" does not exist.\" The probe rows insert every design column, so every later probe fails on the missing name, and the notes tell the learner to change a correct varchar(12) and a correct weight CHECK. The tracking and weight ticks also stay off. The same happens for any misnamed column (tracking_code, weight), a common slip because the TODOs do not name the columns.",
+      "evidence": [],
+      "recommendation": "In TOPIC.sql[5].check, when miss.length is non-zero, return after the missing-column note and keep the ticks that describe() gives (such as id). Or skip every probe note whose error matches /^column \"[^\"]+\" of relation \"parcels\" does not exist/. Add a misnamed-column variant to the probe set; it must fail with only that note. Run the section 2.3 variant set before and after the change.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-210",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-5 feedback (createErr branch); #activity-5 design table row delivered and checklist goal delivered"
+      },
+      "claim": "E1 and E5: when the CREATE TABLE itself is refused, every editor says only \"The CREATE TABLE on line 1 was refused, so there is no table yet. Fix what the ERROR names, then run again.\" Problems meanwhile says \"No problems found by the lesson checker\", and the untranslated error is on the Output tab. Common beginner inputs land here. email String (a Java habit) gives type \"string\" does not exist; joined_on datetime gives type \"datetime\" does not exist; and delivered boolean DEFAULT no gives cannot use column reference in DEFAULT expression. The page's own words invite the last one: the design says \"Yes or no, and no unless the insert says otherwise\" and the checklist says \"delivered is no unless the insert says otherwise\", while the TODO says \"false unless stated\". The note also points at line 1, the statement's start, rather than the column line the learner must change.",
+      "evidence": [],
+      "recommendation": "(1) In the createErr branch of all three checks, translate the common errors. For type \"X\" does not exist: \"Line N: PostgreSQL has no type X. Strings are text or varchar(n), like Java's String; a day is date.\" For cannot use column reference in DEFAULT expression: \"Line N: a bare word after DEFAULT is read as a column name. Write false.\" For relation \"X\" does not exist in a REFERENCES: \"Line N names a table that does not exist: use members\" (or depots). Report the line of the offending column if the engine can give it. (2) Use one word for the value in activity 5: \"true or false, and false unless the insert says otherwise\" in the design row, and \"delivered is false unless the insert says otherwise\" in the checklist. Add the three inputs to the probe set as variants that must fail with these notes.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-211",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-5 editor Problems on the untouched starter (ddl.js create())"
+      },
+      "claim": "Running the untouched parcels starter shows the Problem \"Ln 13 Not in this practice editor: Remove the comma after the last column.\", but the starter has no comma. ddl.js create() reports that message whenever \")\" follows \"(\" or a comma, so an empty column list gets a false instruction. The feedback line (\"That is still the starting file...\") is right, but the false Problem is the first thing on the Problems tab.",
+      "evidence": [],
+      "recommendation": "In ddl.js create(), give the trailing-comma message only when a comma came before the \")\". For an empty list, say \"Write at least one column inside the brackets.\"",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-212",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] type table row varchar(80); #task-2 goal name"
+      },
+      "claim": "The type table's example row is varchar(80), \"Strings of at most 80 characters\", and the task goal is \"name holds at most 80 characters\". So one of the four answers is copied from the reading rather than composed, unlike text, integer and date, which still need a match. The final then asks for varchar(12), so composing the length is the skill to practise.",
+      "evidence": [],
+      "recommendation": "Make the reading row generic, varchar(n) for \"Strings of at most n characters\", or use a different length, such as varchar(40). Keep the activity 2 goal at 80.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-213",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-3 editor starter (loans.sql)"
+      },
+      "claim": "D11: the activity 3 TODO \"-- TODO: count a loan as not returned unless the insert says otherwise\" is 74 characters with its indent. D11 asks for about 60, with a longer TODO continued on an indented comment line.",
+      "evidence": [],
+      "recommendation": "Split the TODO into \"-- TODO: count a loan as not returned,\" and \"--       unless the insert says otherwise\", as activity 5 already does for tracking.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-214",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-4 checklist and [data-pep-teaching]; #recap; #activity-5 [data-pep-fit-interview]"
+      },
+      "claim": "F6: in several places, SQL keywords and literal output words in prose are not in code font. They are the activity 4 goals \"See a UNIQUE refusal\", \"See a NOT NULL refusal\" and \"See a CHECK refusal\"; the activity 4 reading (\"A NOT NULL refusal\", \"The ERROR line ... the DETAIL line\"); the hint (\"its ERROR line\"); the recap (\"the ERROR line ... the DETAIL line\"); and the interview row (\"UNIQUE and PRIMARY KEY\"). Elsewhere on the page the same words are in code, so the difference is visible. Low because it is incidental, as for RDE-10.",
+      "evidence": [],
+      "recommendation": "Wrap UNIQUE, NOT NULL, CHECK, PRIMARY KEY, ERROR and DETAIL in <code> in those places.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    },
+    {
+      "id": "RDE-215",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] type table"
+      },
+      "claim": "A5: the learner has just finished Java foundations, and this is the page where Java habits produce errors (String, double). Yet the page never connects the SQL types to the Java types the learner knows. The only bridge is the interview row about floating-point money.",
+      "evidence": [],
+      "recommendation": "Add one sentence, or a column in the type table, relating them: integer is like int, numeric like BigDecimal, text and varchar like String, boolean like boolean, and date like LocalDate. Pair it with the type \"string\" translation in RDE-210.",
+      "reviewedSha256": "48f3ba02f27d1ecfbacb28e5154ced18023ca65d4e7347a13147f5faf5e5135d"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r2",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+  "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+  "artifactHashes": {
+    "artifact.html": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+    "artifact.gift": "61dcbb8888e787259f51223cd3a632e4d3d03ef431a666dc20f4e129fdb5230c",
+    "video-artifact.md": "382d16705c3b0ed6ab4941a3620c1fe0e33fe799b5050a7c5f58802cadef60a9"
+  },
+  "findings": [
+    {
+      "id": "RDS-203",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "selector": "#activity-3 .term, #activity-4 .term (TOPIC term().run, backslash branch)"
+      },
+      "claim": "Contract §5: '\\d courses ;' (a space before the semicolon) prints 'Did not find any relation named \"courses \".' with the note 'There is no table by that name in practice.' (driven headless on activity 3). arg is trimmed before the semicolon is stripped, so the trailing space survives. Real psql reads 'courses' as the pattern and the ';' as a second argument, describes the table, and warns '\\d: extra argument \";\" ignored' (command.c). The learner is told an existing table does not exist.",
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/bin/psql/command.c",
+          "section": "HandleSlashCmds: eat remaining arguments",
+          "retrievedAt": "2026-12-02T08:54:15Z",
+          "textSha256": "16a9f22c09883be5493761d46cf438ee68beb2dce9ecb6ace0defdb96fc70c3b"
+        }
+      ],
+      "recommendation": "Strip the trailing semicolons, then trim again (arg = arg.replace(/;+\\s*$/,'').trim()). Better, split the argument on whitespace: use the first word as the pattern, and print psql's warning '\\d: extra argument \"<x>\" ignored' for each extra word. Add '\\d courses ;' and '\\d orders ;' to ip-e7b as must-pass.",
+      "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/c2-critic-sme.json",
+    "items": [
+      {
+        "findingId": "RDS-1",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "Verified in topic.js (arg.trim().replace(/;+\\s*$/,'') before lookup, a trailing ; also stripped from the command name) and driven headless: '\\d courses;' (activity 3) and '\\d orders;', '\\d ORDERS;' (activity 4) describe the table and tick the d goal; '\\d public.courses;', '\\dt;', '\\l;' and '\\q;' work; the activity 4 final completes through '\\d ORDERS;' then 'quit'. ip-e7.cjs (15/15) and ip-e7b.cjs as expected. One whitespace edge remains and is filed separately as RDS-203: '\\d courses ;' (space before the semicolon)."
+      },
+      {
+        "findingId": "RDS-2",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "exit and quit are fixed: 'exit', 'quit' and 'EXIT;' on an empty buffer leave psql and tick the q goal (activity 3 and the activity 4 final both complete that way); with a statement pending, 'exit' prints 'Use \\q to quit.'. Still wrong: (1) 'help' is not handled. Driven on activity 2: after 'psql -d practice' the banner says Type \"help\" for help., but 'help' is buffered with the note 'No semicolon yet, so psql waits for more of the statement'. Typing ';' then, or 'help;' directly, prints 'ERROR:  syntax error at or near \"help\"' and the note 'PostgreSQL did not recognise “help”. Check the spelling.' Real psql 18 prints its five-line help text for 'help' or 'help;' on an empty buffer (mainloop.c), so the learner gets an invented error and a false reason for the command the banner suggests. The accepted fix asked for psql's help text or a not-available line. (2) Minor: with a statement pending, psql adds the 'exit' line to the query buffer, but the simulator drops it (mainloop.c: 'The text is still added to the query buffer in that case.')."
+      },
+      {
+        "findingId": "RDS-5",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "Unquoted backslash arguments are lower-cased and quoted ones keep their case ('\\d COURSES' and '\\d ORDERS;' describe the table; '\\d \"orders\"' works; '\\d \"Courses\"' gives psql's own 'Did not find any relation named \"\"Courses\"\".'). '\\dt courses' and '\\l practice' print an honest '... is a real psql command, but this practice terminal runs it only without one.', not 'invalid command'. Driven headless and with ip-e7b.cjs."
+      },
+      {
+        "findingId": "RDS-6",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "At the shell prompt, 'SELECT version();', 'select version();', 'INSERT INTO t VALUES (1);' and 'CREATE TABLE t (a int);' now print 'bash: syntax error near unexpected token `('', which matches GNU bash. 'SELECT * FROM orders;' prints 'bash: SELECT: command not found'. A lowercase 'select ...' without brackets gets an honest note, not invented bash output ('select is a keyword of the shell itself ...'); local bash prints 'syntax error near unexpected token `from'' for it. The accepted fix allowed a note. The teaching note is kept on every branch."
+      },
+      {
+        "findingId": "RDS-7",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "The routes table now says to install PostgreSQL 18 on every system. Linux: add the PostgreSQL Apt Repository, then 'sudo apt install postgresql-18'. Windows: choose 18. macOS: 'the release with 18'. A troubleshooting sentence covers a different major version. Checked on postgresapp.com (downloads page, 2026-12-02): 'Postgres.app with PostgreSQL 18' is a separate single-version release (18.7), so its Versions/latest/bin is 18 and the kept 'latest' path works. One residual risk: the site's main 'Latest Release' and its all-versions bundle default to PostgreSQL 19. Naming the download exactly ('Postgres.app with PostgreSQL 18') would remove the ambiguity, and the new troubleshooting sentence catches it meanwhile."
+      },
+      {
+        "findingId": "RDS-8",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "(a) Fixed: 'psql -d' prints 'psql: option requires an argument -- 'd'' then 'psql: hint: Try \"psql --help\" for more information.'. (c) Fixed: '\\dt' in postgres prints 'Did not find any tables.'. (d) Fixed: other SQL gets 'This practice terminal runs only SELECT version(); as SQL. Other SQL is not available here.'. (b) Not fixed: 'psql -h 127.0.0.1 -p 5433 practice' still prints 'connection to server at \"127.0.0.1\" (127.0.0.1), port 5433 failed'. The code now echoes the host but always appends '(127.0.0.1)'. libpq (fe-connect.c, emitHostIdentityInfo) adds the looked-up address only when it differs from the host as given, so real psql prints 'connection to server at \"127.0.0.1\", port 5433 failed: Connection refused'. Fix: drop the bracketed address when host is a literal address."
+      },
+      {
+        "findingId": "RDS-9",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "Done: all four pages link /docs/18/; the simulator says 18.7 (psql (18.7), psql (PostgreSQL) 18.7, PostgreSQL 18.7 on ...); the Sources say 'adapted from the PostgreSQL 18 tutorial's example'. Not done: the re-retrieval. sources.json for installing-postgres, designing-tables and normalization-basics still has checkedAt and retrievedAt 2026-11-09, but each page says 'Checked ... on 2026-12-02'. In installing-postgres, the URLs were rewritten from /docs/current/ to /docs/18/ while keeping the 2026-11-09 retrievedAt and the sha256 of the /current/ fetch. The record therefore claims a /docs/18/ retrieval that never happened. Its sectionsUsed still cites \"greeting 'psql (18.6)'\". The activity 2 terminal's data-static-alt (also in artifact.md) still says 'psql (18.6)' and 'PostgreSQL 18.6', while the simulator prints 18.7. Fix: re-fetch every source, record the real timestamps and hashes, update sectionsUsed and the static alt to 18.7, and make each page's date match sources.json."
+      },
+      {
+        "findingId": "RDS-12",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/installing-postgres-and-a-sql-client/artifact.html",
+        "reviewedSha256": "657299723178f2a788dce5b0ce9030de6ab902110eb5db49fe82050f7a428052",
+        "note": "artifact.gift is unchanged, as decided; the item '::o2 missing semicolon::' still says the prompt 'ended in an equals sign before, now ends in a minus sign'. The accepted action was to record a GIFT erratum, with the proposed stem, in the topic's review record (evidence). No such record exists in the r2 bytes or in the repository evidence: authoring/evidence/.../installing-postgres-and-a-sql-client/ has no erratum entry, and a grep for the proposed wording finds nothing. It is resolved once the reconciliation decision, or an erratum entry carrying its wording, is committed to that topic's evidence."
+      }
+    ]
+  }
+}

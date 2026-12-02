@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r2",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+  "reviewedSha256": "48666174fd7d8ee2d1090fa4b81971ff2d9aa0a1c33f14d164c99e0f0b059587",
+  "artifactHashes": {
+    "artifact.html": "48666174fd7d8ee2d1090fa4b81971ff2d9aa0a1c33f14d164c99e0f0b059587",
+    "artifact.gift": "1721b42074196da8997f29208ec57ca098428f717440caf8ad9f798caaa89941",
+    "video-artifact.md": "f553d9d0376f04ab78f41606a1a9c633ee42286cd3a3297a3d51b8291890cbbb"
+  },
+  "findings": [],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/tables-keys-and-relationships/c2-critic-sme.json",
+    "items": [
+      {
+        "findingId": "RDS-3",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "reviewedSha256": "48666174fd7d8ee2d1090fa4b81971ff2d9aa0a1c33f14d164c99e0f0b059587",
+        "note": "Fixed for the two variants named in round 1 (e7.cjs on tkr-variants: a DELETE FROM customers with no WHERE now gets 'has no WHERE, so it reached every customer'; order 8 pointing at Ben now names order 8). But the accepted fix also said: if a customers DELETE was refused and no order still references customer 2, the refusal came from other customers' orders. That branch is not built: check() falls back to 'Ben was refused on line N: when it ran, his order 7 still pointed at him' whenever the refused DELETE has a WHERE and no order 2 remains. Driven headless on activity 5: (a) canonical Kai lines, 'DELETE FROM orders WHERE id = 7;' then 'DELETE FROM customers WHERE id > 1;' prints 'DETAIL:  Key (id)=(3) is still referenced' (Kai's order 8), yet the note blames order 7, which the previous line deleted; (b) 'DELETE FROM orders WHERE customer_id = 2;' then 'DELETE FROM customers WHERE id IN (1, 2);' prints 'Key (id)=(1)' (Ana's order 5), and gets the same false order-7 note. Remaining weight is lower than in round 1, because these WHERE clauses are less common than a missing WHERE. Fix: read the key in the refusal's DETAIL. If it is not 2, say 'The DELETE on line N also reached customer K, whose order still points at them; its WHERE must pick only Ben.'"
+      },
+      {
+        "findingId": "RDS-4",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "reviewedSha256": "48666174fd7d8ee2d1090fa4b81971ff2d9aa0a1c33f14d164c99e0f0b059587",
+        "note": "The 'double-quoted text (RDS-4)' variant in tkr-variants, and the round-1 SME variant, now get: 'Line 5 wrote \"Kai\" in double quotes, which PostgreSQL reads as a column name. Text values go in single quotes: 'Kai'.' The integer-order note ('put text where a number goes') is also present in check(). This matches the lexical-structure rule cited in round 1."
+      },
+      {
+        "findingId": "RDS-10",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/tables-keys-and-relationships/artifact.html",
+        "reviewedSha256": "48666174fd7d8ee2d1090fa4b81971ff2d9aa0a1c33f14d164c99e0f0b059587",
+        "note": "controller.js now drops a 'public.' prefix outside quotes before the engine reads the file. Driven headless on activity 5: INSERT INTO public.customers / public.orders and DELETE FROM public.orders / public.customers run and complete the topic. The same wrapper serves the create-table editors: 'REFERENCES public.members (id)' completes activity 3. One edge remains: the prefix scanner tracks quotes but not comments. A line comment containing an apostrophe (\"-- Kai's row first\") before a public. name stops the stripping, and the old syntax-style note returns ('After the table and columns, write VALUES or a SELECT.'). This is rare; skipping -- and /* */ comments in the scanner would fix it."
+      }
+    ]
+  }
+}

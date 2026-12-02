@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), review round r3",
+  "reviewedPath": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+  "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+  "artifactHashes": {
+    "artifact.html": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+    "artifact.gift": "6f3312d0dc82853c576a88d4f5c8d1d59e526f153200f695bfc4e11ed191a61f",
+    "video-artifact.md": "8be66e2f5c247290f2eba3d0be16f51466c57182c92e4966fa75d679b8f6e903"
+  },
+  "findings": [
+    {
+      "id": "RDS-301",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-5 editors (ddl.js P.prototype.fail / lex 'bad' tokens; build.mjs LIMITS_DDL)"
+      },
+      "claim": "Contract §5 rule 2 and F5, a side effect of the RDS-204 split. Every parse failure now becomes PostgreSQL's 'syntax error', including valid PostgreSQL 18 that the grammar does not cover. Probed with scratch-sme/ddlrun.cjs (cases3, cases4) and driven on activity 5. These get 'Error: syntax error at or near ...' or 'The character [ is not part of SQL.': 'tags text[]'; 'CHECK (a > 0) NO INHERIT'; 'UNIQUE NULLS NOT DISTINCT'; the PG 18 table constraint 'NOT NULL a'; the PG 18 'CHECK (...) NOT ENFORCED'; ILIKE; SIMILAR TO; position('@' in s); and 'CREATE TABLE t ();', a zero-column table that PostgreSQL accepts. r2 labelled these 'Not in this practice editor'. Separately, the editor's 'What this practice editor can and cannot do' panel (3 times in the built page and in artifact.md) still says 'The same mark appears when the editor cannot read a statement'. Unreadable statements are now marked 'Error', so the disclosure contradicts Problems. Most of these are uncommon paths, and none uses a try. The zero-column case is not uncommon: it is the untouched activity 5 starter (TODO comments inside an empty column list). Driven headless (scratch-sme/drive4.cjs), the first Run on the final shows 'Ln 13 Error syntax error at or near \")\". Write at least one column inside the brackets.'. PostgreSQL 18 would print CREATE TABLE. The feedback beside it ('That is still the starting file ...') is true. The r2 decision for RDS-204 had itself listed 'empty column list' as a grammar break, so the author followed it.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Compatibility: Zero-Column Tables",
+          "retrievedAt": "2026-12-02T09:24:13Z",
+          "textSha256": "d050cdd06979c0c0198829afbabeb1f1866ddab385c075edc91370a9935bbd63"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+          "section": "Synopsis: column_constraint and table_constraint",
+          "retrievedAt": "2026-12-02T09:24:13Z",
+          "textSha256": "394a9b651efd3f5e7275706755753e379de701ab9855205e06c67992d13e2011"
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/arrays.html",
+          "section": "8.15.1 Declaration of Array Types",
+          "retrievedAt": "2026-12-02T09:24:17Z",
+          "textSha256": "0e828770240dc52d2625b8a3690487edc4f703845d87ef902a2209514244f236"
+        }
+      ],
+      "recommendation": "In ddl.js, raise the existing limit (kind 'limit', 'Not in this practice editor') when the parser stops at a token that begins valid PostgreSQL syntax it does not run: '[' after a type, NO INHERIT, NULLS [NOT] DISTINCT, NOT ENFORCED or ENFORCED, a table-level NOT NULL, ILIKE, SIMILAR, and a function call it does not know. For an empty column list, do not print a PostgreSQL error. Show a lesson hint instead (kind 'hint', for example 'The table has no columns yet: write one column under each TODO.'), or run it as PostgreSQL does and let the page check say what is missing. Keep 'syntax error' for the grammar breaks named in RDS-204. In build.mjs LIMITS_DDL, replace the last sentence of the fourth bullet with one that matches the new labels, for example 'A statement the editor cannot read is shown as a syntax error, with the line where it stopped.' Add these forms to the SME probe set, each expected as a limit.",
+      "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb"
+    },
+    {
+      "id": "RDS-302",
+      "severity": "low",
+      "location": {
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "selector": "#activity-3 and the other create-table editors (ddl.js evalE/litOf for date arithmetic; checkTypes)"
+      },
+      "claim": "Contract §5: valid PostgreSQL gets an invented ERROR. ddl.js types date arithmetic as numeric. (1) Regression from the RDS-205 DEFAULT change: activity 3 with every TODO right plus 'due_on date NOT NULL DEFAULT CURRENT_DATE + 14' prints 'ERROR:  column \"due_on\" is of type date but default expression is of type numeric' and 'The CREATE TABLE on line 1 was refused' (e7.cjs, scratch-sme/ct-sme2.cjs: a correct table fails). In r2 this was a limit. (2) Already in r2: 'INSERT INTO t VALUES (1, CURRENT_DATE + 14)' into a date column prints 'column \"d\" is of type date but expression is of type numeric'. (3) The new checkTypes refuses 'CHECK (d > CURRENT_DATE - 1)' with 'operator does not exist: date > numeric', and a timestamp-to-date comparison with 'operator does not exist: timestamp without time zone >= date'. PostgreSQL 18 defines date + integer → date, date - integer → date, and cross-type date/timestamp comparison operators. Not a common form for these tasks, which never ask for date arithmetic.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/functions-datetime.html",
+          "section": "Table 9.33 Date/Time Operators",
+          "retrievedAt": "2026-12-02T09:26:34Z",
+          "textSha256": "253e9dfd419703af75bc254c9e6129093395f378ee8fb316d182575d2c1e7248"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/utils/adt/date.c",
+          "section": "cross-type comparison functions",
+          "retrievedAt": "2026-12-02T09:31:47Z",
+          "textSha256": "95a45b9c930ee81e91834dbe598e96fad0b55baf09c1c95a6887f15384855037"
+        }
+      ],
+      "recommendation": "In ddl.js, when an expression adds or subtracts a number and a date (CURRENT_DATE or a date column or literal), either evaluate it as a date (add the days), or raise the limit 'Date arithmetic is real PostgreSQL, but it is not available in this practice editor.' Never type it as numeric. In checkTypes, treat date, timestamp and date arithmetic as one comparable group (k 'datetime'), so these comparisons are not refused. Add 'DEFAULT CURRENT_DATE + 14' on loans.due_on (activity 3, expected pass or limit) and 'CHECK (d > CURRENT_DATE - 1)' to the probe set.",
+      "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/c2-critic-sme.json",
+    "items": [
+      {
+        "findingId": "RDS-201",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "With 'id integer NOT NULL UNIQUE' (and 'UNIQUE NOT NULL'), activities 3 and 5 now say: 'id is UNIQUE and NOT NULL, which keeps out the same rows, but a table names its identity with PRIMARY KEY: there is one per table, and REFERENCES points at it by default.' This is true. Checked with e7.cjs (ct-variants and scratch-sme/ct-sme.cjs) and driven headless on activity 3. Plain UNIQUE in activity 3 keeps the true 'still allows an empty id' note. Residual, not a false reason: in activity 5, plain 'id integer UNIQUE' still gets 'Nothing makes id identify a parcel: it needs PRIMARY KEY.' The accepted fix asked to make that note conditional on neither key being present."
+      },
+      {
+        "findingId": "RDS-202",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "Activity 2 now probes the name length with an 80- and an 81-character row. These pass: 'text CHECK (length(name) <= 80)', 'text CHECK (char_length(name) <= 80)', 'text CHECK (length(name) < 81)' and unbounded 'varchar CHECK (length(name) <= 80)' (e7.cjs and driven headless). 'text' alone and 'text CHECK (length(name) <= 81)' fail with the true note 'A test member with an 81-character name was stored.'"
+      },
+      {
+        "findingId": "RDS-204",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "Grammar breaks are now kind 'error', labelled 'Error' in Problems, with PostgreSQL's wording and the plain advice. A trailing comma gives 'syntax error at or near \")\". Remove the comma after the last column.'; a missing comma gives 'syntax error at or near \"email\"'; a missing type gives 'syntax error at or near \",\"'; a missing semicolon gives 'syntax error at end of input'. Driven headless on activity 2: the run still says 'This run did not use up a try' (attempts stay 0), as the decision kept. Valid features keep 'Not in this practice editor' (GENERATED, ::, COLLATE, nextval(), the ~ operator, real but unsupported types). Side effects of this split are filed as RDS-301. The untouched activity 5 starter, an empty column list that PostgreSQL accepts, now shows a syntax error on the first Run; the r2 decision had itself listed 'empty column list' as a grammar break. Also, some valid PostgreSQL 18 forms now get 'syntax error', and the editor's own limits panel still says unreadable statements get the 'Not in this practice editor' mark."
+      },
+      {
+        "findingId": "RDS-205",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "Checked with scratch-sme/ddlrun.cjs (cases1 and cases3). smallserial and serial2 run (and smallserial numbers rows 1, 2 ...). float(10) maps to real and float(30) to double precision. inet, cidr, xml and the like are 'a real PostgreSQL type, but it is not available'. 'Nov 1 2026', 'today', '20261101' and '2026/11/01' give the honest date limit; NaN and Infinity give the honest limit. DEFAULT 2 + 3 runs and stores 5. MATCH FULL is accepted. A regex CHECK gives 'The operator ~ is real PostgreSQL, but it is not available'. 'key' and 'values' work as column names. Residual, honest under contract §5 rule 2: a timestamp with fractional seconds ('2026-11-01 10:00:00.5') gets the date-format limit instead of being accepted, as the fix had asked. Regression from the DEFAULT change (unary() to add()): date arithmetic in a DEFAULT now parses and gets an invented error. Filed as RDS-302."
+      },
+      {
+        "findingId": "RDS-206",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "(1) A CHECK over two columns, as a column or a table constraint, is now named t_check, then t_check1, and single-column CHECKs keep t_a_check, t_a_check1. This matches heap.c, which passes colname NULL unless the expression has exactly one Var. (2) numeric(2,2) overflow now says 'must round to an absolute value less than 1.' (3) In a multi-row INSERT, each row's NOT NULL, CHECK and unique tests run as it goes in, and FKs run after the last row. '(1, 9), (1, 1)' now reports p_pkey, not the FK, and a self-reference to a later row in the same statement is stored. This matches unique checks at index insertion (nbtinsert.c) and RI checks in after-row triggers. (5) The Sources say the editor leaves out psql's LINE and caret lines. (4) is a known limit by decision, and the editor now also refuses duplicate explicit constraint names with heap.c's wording (constraint \"x\" for relation \"t\" already exists). I did not fetch the source of the NULL/NOT NULL conflict message."
+      },
+      {
+        "findingId": "RDS-207",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "Activity 4 now reads 'chooses a name that joins the table, the column (none for a primary key) and the kind of rule'. The pattern stays listed as unverified: the Sources say 'the naming pattern is listed as unverified in this topic's review record', and topic.json freshness.unverifiedItems lists it. Both options were allowed by the decision. I confirmed the four suffixes against REL_18_STABLE source: indexcmds.c ChooseIndexName uses 'pkey' with no column for a primary key and 'key' plus the column names for UNIQUE; heap.c uses 'check'; tablecmds.c uses 'fkey'. Minor, not a page defect: topic.json unverifiedItems still cites members_email_key as an example, and the page no longer uses it."
+      },
+      {
+        "findingId": "RDS-208",
+        "status": "open",
+        "file": "sql-jdbc-foundations/relational-design/create-table-data-types-and-constraints/artifact.html",
+        "reviewedSha256": "de261dd85fa15dd6bc69034d17f6f8079eb420d1f0c6ccf7b5525978cb790ddb",
+        "note": "This is a finalization step, deferred by decision, and not done on the pinned bytes. The Quick ref says 'Checked against the official PostgreSQL 18 documentation on 2026-12-02', while r3 sources.json still records checkedAt and every retrievedAt as 2026-11-09T18:28:55.645Z. The sql-rd working tree has an uncommitted edit to this sources.json that I did not review."
+      }
+    ]
+  }
+}
