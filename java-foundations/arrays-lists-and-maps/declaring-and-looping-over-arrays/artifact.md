@@ -49,6 +49,8 @@ An array is that row: a fixed count of numbered slots, starting at zero, and a s
 
 The + 1 button beside the index value. The array has five elements, so its last index is one less than five; step one past that index and read again to see the exception.
 
+Each loop's first index, its last index, and what its body changes. Trace each option on a three-element array: it must visit index 0 and index `length - 1` but never index `length`, and when the array itself must change, the body must assign to an array element, not to a loop variable that only holds a copy.
+
 The placeholder after `int right =`. The last valid index is one less than the number of elements. Express it with the array's length field, so it works for an array of any size.
 
 Another hint Another hint, 2 of 3 for Activity 4

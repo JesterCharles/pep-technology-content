@@ -56,6 +56,8 @@ An ArrayList behaves like that queue: it grows, and positions shift when someone
 
 The + 1 button, then `get(i)`. Press `size()` first. The last valid index is one less than that size, so set `i` equal to the size itself before you press `get(i)`.
 
+The options, one at a time. For each one, ask whether the number of items is known when the collection is created or changes while the program runs; a fixed count suits an array, and a count that changes suits an `ArrayList`.
+
 The angle brackets on the first line. Type arguments may be reference types or wildcards, not primitives. Here, use `Integer`, a reference type, instead of the primitive `int`; the right-hand side can stay as it is.
 
 Another hint Another hint, 2 of 2 for Activity 4
