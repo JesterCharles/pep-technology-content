@@ -8,122 +8,92 @@
 
 ## Teaching
 
-Most screens load data from a server with `fetch`, as in the HTML, CSS and JavaScript course. In React, that code goes in an Effect: a function you pass to `useEffect`. Effects are new here, so guess; Activity 2 explains.
+An Effect runs after React updates the screen. Call `fetch` there and pass the parsed JSON to a state setter; storing it renders the component again with the data. The first render has no data yet, so show `Loading` until it arrives.
 
-An Effect runs code after React has updated the screen, keeping a component in sync with something outside React. Rendering should only work out what to show, never change anything outside the component, so fetching belongs in an Effect or an event handler, not in the render itself.
+The second argument to `useEffect`, the dependency array, decides when the Effect runs again:
 
-The dependency array says when to re-run:
+| Second argument | When the Effect runs |
+| --- | --- |
+| none | After every render |
+| `[]` | Once, after the component first appears (mounts) |
+| `[ticketId]` | After mount, and again when `ticketId` changes |
 
-- No array: after every render.
-- `[]`: only once, after the component first appears on screen. React calls that first appearance mounting.
-- `[userId]`: after mount, and whenever `userId` changes.
+List every prop and state value the Effect reads. A value it does not read only adds runs. This practice editor uses a fake `fetch`, so nothing leaves the browser.
 
-List every prop or state value the Effect reads.
+An Effect can return a cleanup function. React runs it before the Effect runs again, and when the component leaves the screen (unmounts):
 
-Responses can arrive out of order. If you open user 1 and quickly switch to user 2, a slow response for user 1 can land last and overwrite the screen.
+```
+useEffect(() => {
+  const id = setInterval(poll, 5000);
+  return () => clearInterval(id);
+}, []);
+```
 
-An Effect can return a cleanup function. React runs it before the next Effect run and when the component leaves the screen (unmounts). Use it to ignore a stale result, as below, or to cancel it with an `AbortController` (a browser object whose `abort()` stops a fetch):
+In development, Strict Mode (the app wrapped in `<StrictMode>`) runs one extra setup and cleanup cycle before the real setup, to expose Effects that have no cleanup. It does not happen in production. A correct Effect with a cleanup looks the same to the user either way.
+
+Replies can arrive in any order. Open person 1, switch to person 2, and a slow reply for person 1 can land last and overwrite the screen. Fix it in the cleanup, which runs before the next run:
 
 ```
 let ignore = false;
-fetchUser(id).then(u => { if (!ignore) setUser(u); });
+fetchResults(query).then(json => {
+  if (!ignore) setResults(json);
+});
 return () => { ignore = true; };
 ```
 
-Here is a complete fetching Effect for a different component, a search box with a `query` prop:
-
-```
-useEffect(() => {
-  let ignore = false;
-  fetch('/api/search?q=' + query)
-    .then(r => r.json())
-    .then(data => { if (!ignore) setResults(data); });
-  return () => { ignore = true; };
-}, [query]);
-```
-
-The first render happens before any data exists, so show something sensible, such as `Loading`. This practice editor uses a fake `fetch`, so nothing leaves your browser; an `AbortController` cleanup works too.
-
-In development, Strict Mode (turned on by wrapping the app in `<StrictMode>`) mounts each component, runs its cleanup, then runs the Effect again. It does this on purpose, to expose Effects with missing cleanup. It does not happen in production.
-
-So seeing two requests in development is not a bug by itself. A correct Effect with a cleanup behaves the same to the user either way.
+An `AbortController` cleanup works too: `abort()` makes the old `fetch` reject with an `AbortError`, so catch it and ignore it.
 
 ## Recap
 
-An Effect runs after render to synchronize with something outside React, such as a server. The dependency array controls re-runs: none means every render, `[]` means once on mount, and `[id]` means when `id` changes. Return a cleanup to ignore or abort a stale request, so a slow response cannot overwrite newer data. In development, Strict Mode runs an extra mount and cleanup cycle on purpose to expose missing cleanups.
+- Fetch in an Effect and store the parsed JSON in state.
+- List in the dependency array what the Effect reads.
+- Return a cleanup so a stale reply is ignored, which Strict Mode tests in development.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: a component calls useEffect with a fetch and no second argument, then stores the result in state. Trace what happens after the first response arrives, then compare with Activity 2.
+Press Next ticket and Theme in the preview and watch the Requests line.
 
-A pharmacist checks a prescription whenever the patient or the dose changes, not each time someone walks past the counter.
+Which value is the URL built from?
 
-The array names the only changes that should cause the work to run again.
+import { useState } from 'react'; // requests() counts this page's practice requests. function App() { const [id, setId] = useState(7); const [theme, setTheme] = useState('light'); function nextTicket() { setId(id + 1); } function flipTheme() { setTheme(theme === 'light' ? 'dark' : 'light'); } return ( <div> <button onClick={nextTicket}> Next ticket </button> <button onClick={flipTheme}> Theme </button> <Ticket ticketId={id} theme={theme} /> <p>Requests: {requests()}</p> </div> ); }
 
-Where to act: The log after each button press.
+import { useState, useEffect } from 'react'; function Ticket({ ticketId, theme }) { const [ticket, setTicket] = useState(null); useEffect(() => { // TODO: Load /api/tickets/ plus the id into state. // TODO: Load again only when the ticket shown changes. }); if (!ticket) { return <p>Loading</p>; } return ( <article className={theme}> {ticket.title} </article> ); }
 
-Next step: Look at which value the fetch URL is built from. Only a change to that value should add a fetch line to the log.
+Press Show person 2 right after the card appears, and watch who ends on screen.
 
-Without JavaScript the lab cannot run. On paper: for no array, an empty array, and an array with userId, say whether the Effect runs on mount, after userId changes, and after an unrelated theme change.
+Then let each run of the Effect know when it is out of date.
 
-Where to act: The Cleanup checkbox and the deliver button.
+import { useState } from 'react'; function App() { const [id, setId] = useState(1); function showSecond() { setId(2); } return ( <div> <button onClick={showSecond}> Show person 2 </button> <Assignee personId={id} /> </div> ); }
 
-Next step: User 1 is the slower request, so its response is delivered last. Watch what the screen does when that happens with and without cleanup.
+import { useState, useEffect } from 'react'; function Assignee({ personId }) { const [person, setPerson] = useState(null); useEffect(() => { // TODO: Load /api/people/ plus the id into state. // TODO: Make a late reply for an old person do nothing. // TODO: Load again when another person must show. }, []); if (!person) { return <p>Loading</p>; } return <p>{person.name}</p>; }
 
-Without JavaScript the lab cannot run. On paper: user 1 is slow and user 2 is fast. Open user 1 and then user 2. Trace which response arrives last, what the screen ends on without cleanup, and what changes when cleanup sets an ignore flag.
-
-Where to act: Inside `useEffect`, and the array after it.
-
-Next step: Start with the fetch chain from Activity 1, but pass the JSON to the setter you already have. Then ask which prop the URL is built from.
-
-Another hint Hint 2 of 2 for Activity 4
-
-Where to act: The end of the Effect function.
-
-Next step: Return a function that marks this run as stale, and test that mark before calling the setter.
-
-Without JavaScript the editor cannot run. Starter: Profile has user state and an empty Effect with no array. On paper, write the fetch, the dependency array and a cleanup that ignores a stale response. The ignore-flag snippet in Activity 3 shows that shape.
-
-Static version: two requests appear on load in development only. Compare keeping Strict Mode and writing a proper cleanup, blocking the second request with a flag, removing the array, and blaming a React bug. Choose, then check against the teaching text.
-
-```
-useEffect(() => {
-  let cancelled = false;
-  loadPage(page).then(rows => {
-    if (!cancelled) setRows(rows);
-  });
-  return () => { cancelled = true; };
-}, [page]);
-```
+Quick reference Close Cheat sheet useEffect syntax from this topic, with generic examples Command or syntaxWhat it doesExample `useEffect(`fn`, [a, b])`Runs fn after render, and again when `a` or `b` changes`useEffect(() => { … }, [query]);` `useEffect(`fn`, [])`Runs once, after the component first appears`useEffect(() => { … }, []);` `return () => { … };`Cleanup: runs before the next run and on unmount`return () => clearInterval(id);` `await res.json()`Reads the reply body as JSON`const data = await res.json();` `<StrictMode>`In development, runs each Effect's setup and cleanup one extra time`<StrictMode><App /></StrictMode>`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/API/AbortController: Instance methods
-- developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Making a request; Canceling a request
-- react.dev/learn/synchronizing-with-effects: How to write an Effect; How to handle the Effect firing twice in development
-- react.dev/learn/you-might-not-need-an-effect: How to remove unnecessary Effects
-- react.dev/reference/react/useEffect: Reference; Usage (fetching data with Effects)
+- react.dev: useEffect (parameters: dependencies; fetching data with Effects; "My Effect runs twice when the component mounts"; "My Effect keeps re-running in an infinite cycle")
+- react.dev: Synchronizing with Effects (specify the Effect dependencies; add cleanup if needed; how to handle the Effect firing twice in development; don't use refs to prevent Effects from firing; fetching data)
+- react.dev: StrictMode (fixing bugs found by re-running Effects in development)
+- MDN: AbortController (instance methods: abort)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: a component calls useEffect with a fetch and no second argument, then stores the result in state. Trace what happens after the first response arrives, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper: for no array, an empty array, and an array with userId, say whether the Effect runs on mount, after userId changes, and after an unrelated theme change.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper: user 1 is slow and user 2 is fast. Open user 1 and then user 2. Trace which response arrives last, what the screen ends on without cleanup, and what changes when cleanup sets an ignore flag.
+Question: inside a teammate's Alerts component, an Effect with no dependency array fetches /api/alerts and stores the parsed list with setList; the component shows the list's length. What happens once it is on screen? Options: it never fetches, because an Effect needs an array to start; it fetches once and shows the count; it fetches again after every render, without end; React rejects it as a syntax error. Answer: it fetches again after every render, without end. No array means it runs after each render, and storing a new array renders again.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: Profile has user state and an empty Effect with no array. On paper, write the fetch, the dependency array and a cleanup that ignores a stale response. The ignore-flag snippet in Activity 3 shows that shape.
+Editor activity: Ticket.jsx holds ticket state that starts as null and shows Loading until a ticket is stored, then the ticket's title in an article styled by the theme prop. Its Effect is empty and has no second argument. App.jsx, shown read-only, renders Ticket with ticketId 7 and a theme, a Next ticket button that adds 1 to the id, a Theme button, and a line counting the practice requests. The task is to load /api/tickets/ plus the id into state inside the Effect, so the card shows ticket 7's title after its reply, and to make the Effect run again only when the ticket shown changes: Next ticket loads the new ticket and Theme sends no request.
 
 ### mcq
 
-Static version: two requests appear on load in development only. Compare keeping Strict Mode and writing a proper cleanup, blocking the second request with a flag, removing the array, and blaming a React bug. Choose, then check against the teaching text.
+Question: the Network tab shows each ticket request twice, only in development. What should the Effect have so this is harmless? Options: a ref flag that skips the second run; remove StrictMode; a cleanup that ignores or cancels the earlier request; remove the dependency array. Work it out from what a cleanup does in the reading.
+
+### terminal
+
+Editor activity: Assignee.jsx holds person state that starts as null and shows Loading until a person is stored, then the person's name. Its Effect is empty and has an empty dependency array. App.jsx, shown read-only, renders Assignee with personId 1 and a Show person 2 button. In the preview, person 1's reply is slow and person 2's is quick. The task is to load /api/people/ plus the id into state, so the card replaces Loading with the person's name; to make a late reply for an old person do nothing, so person 1's late reply changes nothing after a switch; and to make Show person 2 send a new request.
