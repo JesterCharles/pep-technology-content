@@ -8,107 +8,100 @@
 
 ## Teaching
 
-Real React projects keep each component in its own file, called a module, and connect the files with `export` and `import`. This page has not shown how that works in React yet, so make a guess from what you remember of JavaScript modules; Activity 3 explains.
-
-`npm create vite@latest my-app -- --template react` creates a starter React project, like the plain JavaScript one from the npm and Vite setup topic. Four files matter first:
-
-- `index.html` is the page the browser loads, with an empty `<div id="root">`.
-- `src/main.jsx` is the entry script, the first of your scripts to run: it finds that div and renders your app into it.
-- `src/App.jsx` is the root component, the top component that holds all the others, where your own UI starts.
-- `package.json` lists the dependencies and the npm scripts, such as `dev` and `build`.
-
-A file can have one default export and many named exports, and the import must match.
+`npm create vite@latest my-app -- --template react` scaffolds a starter React project. These files matter first (other files trimmed):
 
 ```
-export default function Page() {}   // default
-export function Footer() {}         // named
-
-import Page from './Page.jsx';      // no braces
-import { Footer } from './Page.jsx'; // braces, same name
+my-app/
+├── index.html
+├── package.json
+└── src/
+    ├── main.jsx
+    └── App.jsx
 ```
 
-A default import can use any local name. A named import uses the exported name in the braces, or renames it with `as`. Use `./` for your own files.
+- my-app (folder)
+    - index.html
+    - package.json
+    - src (folder)
+          - main.jsx
+          - App.jsx
 
-`npm run dev` starts a development server for coding, with hot reload, meaning the page updates as soon as you save: it serves your source live and writes nothing to `dist/`. `npm run build` creates production files, the small, fast files real users load, in `dist/`. Those are what you deploy, meaning copy to a server that users reach.
+| File | Job |
+| --- | --- |
+| `index.html` | The page; holds the empty root div |
+| `src/main.jsx` | Entry script; renders the root component into that div |
+| `src/App.jsx` | The root component, where your own UI starts |
+| `package.json` | Dependencies and npm scripts; runs no page code |
 
-So dev is for working, and build is for shipping. Neither command deploys anything by itself.
+A file can have one default export and many named exports, and each import must match. A default import takes no braces and any local name. A named import takes braces and the exported name, or renames it with `as`. A path to one of your own files starts with `./`.
+
+```
+export default function Gallery() {}
+export function Profile() {}
+import Gallery from './Gallery.jsx';
+import { Profile } from './Gallery.jsx';
+```
+
+`npm run dev` starts a development server with hot module replacement: it serves your source while you work. `npm run build` writes production files to `dist/` and finishes; those are what you deploy. `npm run preview` serves the files already in `dist/` so you can check a build locally. None of these commands deploys anything.
 
 Everything ties together at start-up: the browser loads `index.html`, its script runs `src/main.jsx`, that renders `App` into the root div, and `App` uses components imported from other modules. If the screen is blank, follow that chain from the top.
 
 ## Recap
 
-A Vite project starts from `index.html`, whose script runs `src/main.jsx`, which renders `src/App.jsx` into the root div; `package.json` lists dependencies and scripts. Import form must match export form: default takes no braces and any local name; named takes braces and the exported name. `npm run dev` serves your source while you work, and `npm run build` writes production files to `dist/`.
+- The browser loads `index.html`; its script runs `src/main.jsx`, which renders `App` into the root div; `package.json` lists dependencies and scripts.
+- An import matches its export: default takes no braces and any local name; named takes braces and the exported name; own files start with `./`.
+- `npm run dev` serves your source while you work; `npm run build` writes production files to `dist/`.
+
+The Quick reference keeps these commands and forms handy.
 
 ## Cheat sheet
 
-Static version: Header.jsx uses export function Header. App.jsx writes import Header from './Header.jsx' without braces. Decide what happens, then check against Activity 3.
+Work on the two import lines under the TODOs; leave `src/Header.jsx` as it is.
 
-Where to act: The list next to `src/main.jsx`.
+Look at the export keyword in front of each function: `default` decides whether braces belong.
 
-Next step: Trace what happens at start-up: the browser loads one page, and something then has to connect React to the empty div in it.
+// --- src/Header.jsx --- export default function Header() { return <h1>Shop</h1>; } export function Nav() { return <nav>Menu</nav>; } // --- src/App.jsx --- // TODO: Import Header the way it is exported. import { Header } from './Header.jsx'; // TODO: Import Nav as exported, from your own file. import Nav from 'Header.jsx'; export default function App() { return ( <> <Header /> <Nav /> </> ); }
 
-Without JavaScript the explorer cannot run. On paper, match index.html, src/main.jsx, src/App.jsx and package.json to these roles: the page the browser loads, the entry script, the root component, and the list of dependencies and scripts. Check against the teaching text.
+Start with `index.html` above the editor, then follow the chain down the three files.
 
-Where to act: The first import line in `src/App.jsx`.
+Compare the id in `index.html` with the one `main.jsx` looks up, then compare `App`'s import of `Card` with what `Card.jsx` exports.
 
-Next step: Look at the export keyword on Header in the other file: does it say default? That decides whether braces belong.
+<body> <div id="root"></div> <script type="module" src="/src/main.jsx"></script> </body>
 
-Another hint Hint 2 of 2 for Activity 3
+// --- src/main.jsx --- import { createRoot } from 'react-dom/client'; import App from './App.jsx'; const el = // TODO: Render into the page's root div. document.getElementById('app'); createRoot(el).render(<App />); // --- src/App.jsx --- import Card from './Card.jsx'; export default function App() { return <Card />; } // --- src/Card.jsx --- // TODO: Export Card so App's import finds it. function Card() { return <p>Mug</p>; }
 
-Where to act: The second import line in `src/App.jsx`.
-
-Next step: Now do the same for Nav, and notice that this path also needs to say where your own file lives.
-
-Without JavaScript the editor cannot run. Header.jsx has a default export Header and a named export Nav. App.jsx wrongly writes import { Header } and import Nav from 'Header.jsx'. On paper, rewrite both import lines to match the export forms. Check against the example.
-
-Where to act: The output panel after each command.
-
-Next step: Look for a file listing in one output and a local address in the other, and ask which one leaves files behind.
-
-Without JavaScript the terminal cannot run. npm run dev starts a local server at a localhost address and writes no output folder; npm run build writes index.html and assets into dist/. On paper, say which one you would hand to a deployment.
-
-Static version: a file defines function ProductCard without exporting it, and App imports it as a default. Decide on the fix, then check against the export rules in Activity 3.
-
-```
-npm create vite@latest my-app -- --template react
-npm install
-npm run dev     # local server, no output files
-npm run build   # production files in dist/
-
-export default function Page() {}
-export function Footer() {}
-import Page from './Page.jsx';
-import { Footer } from './Page.jsx';
-```
+Quick reference Close Cheat sheet Project commands and module syntax from this topic, with generic examples Command or syntaxWhat it doesExample `npm create vite@latest` app `-- --template react`Scaffolds a React project— `npm run dev`Starts the development server`Local: http://localhost:5173/` `npm run build`Writes production files`dist/index.html` `export default function` XThe file's one default export`export default function Gallery() {}` `import` X `from './`x`.jsx'`Default import, any local name`import Gallery from './Gallery.jsx';` `import {` X `} from './`x`.jsx'`Named import, exported name`import { Profile } from './Gallery.jsx';` `createRoot(`el`).render(<App />)`Renders the root component into a page element`createRoot(container).render(<App />);`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules: Default exports versus named exports
-- react.dev/learn/build-a-react-app-from-scratch: Step 1: Install a build tool
-- react.dev/learn/importing-and-exporting-components: The root component file; Exporting and importing a component
-- registry.npmjs.org/vite/latest: version 8.4.0 (npm registry metadata)
-- vite.dev/guide/: Scaffolding Your First Vite Project; index.html and Project Root; Command Line Interface
+- vite.dev: Getting started (scaffolding a project, `index.html` and the project root, the command line interface)
+- vite.dev: Deploying a static site (build output in `dist`, `vite preview` serves the build locally)
+- react.dev: Importing and exporting components (the root component file, default and named exports)
+- react.dev: createRoot (rendering an app into the root div)
+- react.dev: Build a React app from scratch (installing a build tool)
+- MDN: JavaScript modules (default exports versus named exports)
+- npm registry: vite (current version)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: Header.jsx uses export function Header. App.jsx writes import Header from './Header.jsx' without braces. Decide what happens, then check against Activity 3.
-
-### explore
-
-Without JavaScript the explorer cannot run. On paper, match index.html, src/main.jsx, src/App.jsx and package.json to these roles: the page the browser loads, the entry script, the root component, and the list of dependencies and scripts. Check against the teaching text.
-
-### terminal
-
-Without JavaScript the editor cannot run. Header.jsx has a default export Header and a named export Nav. App.jsx wrongly writes import { Header } and import Nav from 'Header.jsx'. On paper, rewrite both import lines to match the export forms. Check against the example.
-
-### explore
-
-Without JavaScript the terminal cannot run. npm run dev starts a local server at a localhost address and writes no output folder; npm run build writes index.html and assets into dist/. On paper, say which one you would hand to a deployment.
+Question: src/Logo.jsx has export function Logo, a named export, and src/App.jsx has import Logo from './Logo.jsx', with no braces. What happens when the app is built? Options: it fails because Logo.jsx has no default export; it works because the names match; it works but Logo renders nothing; it fails because .jsx files cannot be imported. Answer: it fails. Without braces, an import asks for the default export, and Logo.jsx does not have one.
 
 ### mcq
 
-Static version: a file defines function ProductCard without exporting it, and App imports it as a default. Decide on the fix, then check against the export rules in Activity 3.
+Question: a browser opens the app's local URL. In which order do the starter files take part in drawing the first screen? Options: src/App.jsx, then src/main.jsx, then index.html; index.html, then src/main.jsx, then src/App.jsx; src/main.jsx, then index.html, then src/App.jsx; package.json, then index.html, then src/App.jsx. Work it out from the job of each file in the table.
+
+### terminal
+
+Practice editor holding two files. src/Header.jsx has export default function Header and export function Nav. src/App.jsx starts with two import lines under TODO comments: one imports Header in braces from './Header.jsx', and one imports Nav without braces from 'Header.jsx'; App then renders Header and Nav. Task: fix the two imports so each matches its export, from your own file. Use the default and named import rules in the reading.
+
+### mcq
+
+Question: while you edit components, which command gives you a local URL that shows each change as you save? Options: npm run build; npm run preview; npm run dev; npm install. Work it out from what each command does in the reading.
+
+### terminal
+
+Practice editor holding three files. src/main.jsx imports createRoot and App, looks up the element with id app and renders App into it. src/App.jsx imports Card without braces from './Card.jsx' and renders it. src/Card.jsx defines function Card with no export. The read-only index.html above holds a div with id root. Task: make main.jsx render into the page's root div, and export Card the way App imports it.
