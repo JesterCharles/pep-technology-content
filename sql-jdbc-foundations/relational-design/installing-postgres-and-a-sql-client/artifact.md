@@ -10,7 +10,7 @@
 
 | Part | What it is |
 | --- | --- |
-| Server | A program that keeps running in the background. One server manages many databases and listens for connections, usually on port 5432. |
+| Server | A background program that manages many databases and listens for connections, usually on port 5432. |
 | Database | A named set of tables inside the server, often one per project. |
 | Client | A program that connects to one database. `psql practice` connects psql to the database named `practice`. |
 
@@ -29,27 +29,26 @@ Commands that start with a backslash belong to psql itself, not to SQL, and need
 | `\d` name | Describes one table: its columns, their types, whether each may be empty, and its keys |
 | `\q` | Quits psql and returns you to the shell |
 
-Mo is writing a form that saves orders, and asks which fields of the `orders` table can be left blank. The table lives in the database `shop` on the same server.
+Mo is writing a form that saves orders, and asks which fields of the `orders` table, in the database `shop`, can be left blank.
 
-The practice terminal was a simulation. Once you have a real server, the same commands work there.
+The terminal on this page is a simulation; the same commands work on a real server.
 
 ### Now on your own computer
 
-Install a real server: open the steps for your system.
+Open the install steps for your system.
 
 macOS: Postgres.app
 
-1. Where: postgresapp.com, linked from the PostgreSQL download page for macOS.
+1. Where: postgresapp.com.
 2. What: move Postgres.app into Applications, open it and select Initialize. Then put its tools on your path:
    ```
    sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
    ```
-3. Expect: the app shows a running server on port 5432. Your PostgreSQL user is your macOS user name, with no password. If macOS asks whether Terminal may connect, allow it.
-4. Done: in a new terminal, the checks below pass.
+3. Expect: the app shows a running server on port 5432. Your PostgreSQL user is your macOS user name, with no password.
 
 Windows: the installer
 
-1. Where: the Windows installer linked from the PostgreSQL download page for Windows.
+1. Where: the installer on the PostgreSQL download page for Windows.
 2. What: run it with the default components and port 5432. Choose a password for the superuser `postgres` and keep it. Then add `C:\Program Files\PostgreSQL\18\bin` to your Path environment variable.
 3. Expect: the server runs as a Windows service that starts with Windows.
 4. Done: in a new terminal, the checks below pass with `-U postgres` added and that password.
@@ -63,7 +62,6 @@ Linux: Ubuntu or Debian
    sudo -u postgres createuser --createdb --pwprompt "$USER"
    ```
 3. Expect: the server starts after installing; `createuser` asks for your new password twice.
-4. Done: the checks below pass with that password.
 
 Check the client, the server and the connection. In a new terminal, run:
 
@@ -73,7 +71,7 @@ pg_isready -h localhost -p 5432
 psql -h localhost -d postgres -c "SELECT version();"
 ```
 
-`psql (PostgreSQL) 18.x` proves only that the client exists. `accepting connections` proves the server runs. The last command prints one row starting `PostgreSQL 18`: your first real connection.
+`psql (PostgreSQL) 18.x` proves only that the client exists, `accepting connections` that the server runs, and a row starting `PostgreSQL 18` that you are connected.
 
 | You see | What to do |
 | --- | --- |
