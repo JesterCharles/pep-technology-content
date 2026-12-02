@@ -3,7 +3,10 @@
    'methods', and cfg.main, the page-supplied main body for 'methods'); (2) a compile problem shows its note, JMINI's
    explanation, after javac's message; (3) the check api's helpers run on JMINI: x.probe(name, args) calls one of the
    compiled file's methods, x.varOf(name) reads a main variable after a statements run, x.J is JMINI; (4) buttons with
-   data-pep-act inside a widget activity call the topic's cfg.act(x) (x.act, x.btn, x.st), as main's explorers did. */
+   data-pep-act inside a widget activity call the topic's cfg.act(x) (x.act, x.btn, x.st), as main's explorers did;
+   (5) main's multiple-choice checks (TOPIC.mcq[n] = {A, B}, main's question and its "same idea, new form" retry, no
+   confidence step): a right answer completes (grade 1 first time, 0 on the retry); a second miss reveals the answer,
+   locks the activity and settles it with no credit (settled, not completed, Continue open); Restart reopens it. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -21,7 +24,7 @@ function free(n){var k=kindOf(n);return k==='context'||k==='guess';}
 function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:free(n),missed:false};}
 var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false;
 var S={step:1,guessed:false};
-var SNAP={};qa('[data-restore="1"]').forEach(function(n){SNAP['1']=n.innerHTML;});
+var SNAP={};qa('[data-restore]').forEach(function(n){var k=n.getAttribute('data-restore');if(k==='1'||(TOPIC.mcq&&TOPIC.mcq[k])){SNAP[k]=n.innerHTML;}});
 function section(n){return acts[n-1];}
 function nameOf(n){return NAMES[n-1];}
 function fbFor(n){return section(n).querySelector('[data-pep-feedback]');}
@@ -37,7 +40,7 @@ function reflect(){
     sec.setAttribute('data-pep-grade',String(s.grade));sec.setAttribute('data-pep-continue',String(s.canContinue));});}
 function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
-    segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
+    segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):s.settled?' is-settled':(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
   /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
@@ -107,6 +110,34 @@ function checkPredict(){var P=TOPIC.predict,ch=checked('predict');
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   say(html+'</ul>',1);reflect();syncNext();}
 
+/* Multiple-choice checks (main's): one retry as a second question on the same idea, then the answer shows and locks.
+   A settled miss gets no credit and leaves the activity incomplete, with Continue open, until Restart and a right answer. */
+var MQ={};
+function mqState(n){if(!MQ[n]){MQ[n]={tries:0,done:false};}return MQ[n];}
+function mqLines(name,P,ch){var html='',ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
+  html+='<p><strong>Correct answer:</strong> <span class="on">'+optHtml(right)+'</span>'+(ch===P.correct?' (your answer)':'')+': '+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  return html+'</ul>';}
+function mqMark(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);
+  if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
+  if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
+function settle(n){var s=A[n-1];if(s.completed){return;}s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;unlocked=Math.max(unlocked,Math.min(n+1,N));render();}
+function checkMcq(n){var Q=TOPIC.mcq[n],st=mqState(n),sec=section(n),q=st.tries?Q.B:Q.A,name='mcq-'+n+(st.tries?'b':'a'),ch=checked(name),b=$('check-'+n);
+  if(st.done){return;}
+  if(!ch){say('<p>Pick an option first.</p>',n);return;}
+  st.tries++;A[n-1].attempts++;
+  if(st.tries===1){
+    if(ch===Q.A.correct){st.done=true;mqMark(name,q,ch);b.disabled=true;say('<p class="verdict ok">Right.</p>'+mqLines(name,q,ch),n);complete(n,1);return;}
+    qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;});
+    var pick=optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
+    say('<p class="verdict">Not this one.</p><p>Your answer, <span class="on">'+pick+'</span>: '+Q.A.miss[ch]+'</p><p>'+Q.A.hint+' Try once more: the same idea, asked a different way.</p>',n);
+    qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});
+    render();var lb=$('task-'+n+'-lead-b');if(lb){lb.focus();}return;}
+  st.done=true;mqMark(name,q,ch);b.disabled=true;
+  var first='<details><summary>First question: every option explained</summary>'+mqLines('mcq-'+n+'a',Q.A,null)+'</details>';
+  if(ch===q.correct){say('<p class="verdict ok">Right on the second try.</p>'+mqLines(name,q,ch)+first,n);complete(n,0);return;}
+  say('<p class="verdict">Not this time.</p>'+mqLines(name,q,ch)+first+'<p>'+(n<N?'The next activity is open. ':'')+'Restart activity to try this one again.</p>',n);settle(n);}
+
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
 var ED={};
 /* A plain-language line for a javac message, as HTML: code tokens in C(), anything taken from the code escaped. */
@@ -150,7 +181,8 @@ function makeOther(n,cfg){var E={n:n,cfg:cfg,g:{},st:null,hist:{l:[],i:0},ta:{va
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+function ticks(){Object.keys(TOPIC.mcq||{}).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=A[k-1].completed;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
+  Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
@@ -219,6 +251,8 @@ function restart(){var n=S.step,sec=section(n);
     S.guessed=false;A[n-1].attempts=0;say('',n);render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
   A[n-1]=blank(n);pageDone=false;
   if(ED[n]){ED[n].reset();}
+  if(TOPIC.mcq&&TOPIC.mcq[n]){delete MQ[n];qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+    qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=false;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=true;});}
   say('',n);render();
   var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
 
@@ -236,6 +270,7 @@ d.addEventListener('click',function(e){
   var act=b.getAttribute('data-pep-act'),actSec=b.closest('[data-pep-activity]');
   if(act&&actSec){var EW=ED[acts.indexOf(actSec)+1];if(EW&&EW.cfg.act){var before=left(EW).length,xw=api(EW,{act:act,btn:b,st:EW.st}),msgW=EW.cfg.act(xw);
     if(msgW===null||msgW===undefined){render();return;}if(left(EW).length>=before&&!xw.ok){attempt(EW.n);}finish(EW,msgW);return;}}
+  var mc=/^check-(\d+)$/.exec(b.id||'');if(mc&&TOPIC.mcq&&TOPIC.mcq[mc[1]]){checkMcq(+mc[1]);return;}
   var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
     if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];

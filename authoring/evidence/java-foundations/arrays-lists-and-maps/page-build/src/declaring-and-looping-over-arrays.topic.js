@@ -1,11 +1,18 @@
 var TOPIC={
-acts:['context','explore','reverse'],
+acts:['context','explore','loop','reverse'],
 predict:{correct:'a',
  why:{
  a:'<code>new int[3]</code> gives every element the <code>int</code> default 0, and index 1 is the second element, which was set to 7.',
  b:'<code>null</code> is the default only for object elements such as <code>String</code>; <code>int</code> elements start at 0.',
  c:'Index 1 is the second element, not the first, because indexes start at 0.',
  d:'Every element gets a default value when the array is created, so reading <code>scores[0]</code> compiles and runs.'}},
+/* Main's multiple-choice check (Activity 4 on main), without the confidence step: one retry as a second question, then reveal. */
+mcq:{3:{A:{correct:'b',
+  why:{a:'<code>s</code> is a copy of each value; adding to it leaves the array unchanged.',b:'it writes through every index from 0 to <code>length - 1</code>, so each element changes.',c:'the last pass uses index <code>scores.length</code>, which throws <code>ArrayIndexOutOfBoundsException</code>.',d:'it starts at index 1, so the first element never changes.'},
+  miss:{a:'The enhanced for loop gives you a copy of each value, so the array never changes.',c:'With <code>&lt;=</code>, the last pass uses index <code>scores.length</code>, one past the end, and throws <code>ArrayIndexOutOfBoundsException</code>.',d:'Starting at 1 skips the first element, index 0.'},
+  hint:'Look for the loop that writes through an index and visits exactly 0 to <code>length - 1</code>.'},
+ B:{correct:'b',
+  why:{a:'it starts at index <code>names.length</code>, one past the end, so the first pass throws <code>ArrayIndexOutOfBoundsException</code>.',b:'it reads every name once, in order, with no index to get wrong.',c:'a step of 2 prints only every second name.',d:'<code>i</code> never changes, so the loop prints the first name forever.'}}}},
 code:{
  /* The index explorer, ported from main's runtime: every printed result is the real JDK result. */
  2:{goals:['first','last','write','oob'],
@@ -27,7 +34,7 @@ code:{
    if(!ok){g.oob=1;}
    return msg;}},
  /* Reverse.java holds the method only; the page's main (below, shown on the page in words) calls it on four examples. */
- 3:{file:'Reverse.java',cls:'Reverse',mode:'methods',
+ 4:{file:'Reverse.java',cls:'Reverse',mode:'methods',
   main:'int[] a = {1, 2, 3, 4, 5};\nreverse(a);\nSystem.out.println(Arrays.toString(a));\nint[] b = {7, 8};\nreverse(b);\nSystem.out.println(Arrays.toString(b));\nint[] c = {9};\nreverse(c);\nSystem.out.println(Arrays.toString(c));\nint[] d = {};\nreverse(d);\nSystem.out.println(Arrays.toString(d));\n',
   goals:['odd','even','edge'],check:function(x){var C=x.C,g=x.g;
   if(x.stage==='error'||x.stage==='limit'){return null;}

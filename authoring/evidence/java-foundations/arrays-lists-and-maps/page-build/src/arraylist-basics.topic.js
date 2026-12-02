@@ -1,5 +1,5 @@
 var TOPIC={
-acts:['context','explore','scores'],
+acts:['context','explore','choose','scores'],
 predict:{correct:'a',
  why:{
  a:'With an <code>int</code> argument, <code>remove(1)</code> removes the element at index 1, which is 20; 30 shifts left into its place.',
@@ -9,6 +9,13 @@ predict:{correct:'a',
 plain:function(msg){
  if(/^unexpected type/.test(msg))return 'A type argument must be a reference type: use <code>Integer</code>, not the primitive <code>int</code>.';
  return '';},
+/* Main's multiple-choice check (Activity 4 on main), without the confidence step: one retry as a second question, then reveal. */
+mcq:{3:{A:{correct:'b',
+  why:{a:'there are always exactly 7 day names, so a fixed-size array fits.',b:'the number of guests changes as replies arrive, which is what an <code>ArrayList</code> is for.',c:'a year always has 12 monthly totals, so a fixed-size array of <code>int</code> fits.',d:'a tic-tac-toe board always has 9 squares, so a fixed-size array fits.'},
+  miss:{a:'A week always has 7 days, so the count never changes; an array fits.',c:'There are always 12 months, so an array of 12 totals fits.',d:'The board always has 9 squares, so an array fits.'},
+  hint:'Look for the collection whose number of items you cannot know when the program starts.'},
+ B:{correct:'c',
+  why:{a:'a playlist grows and shrinks as songs are added and removed: an <code>ArrayList</code>.',b:'results that grow as pages load change size: an <code>ArrayList</code>.',c:'there are always exactly 4 seasons, so a fixed-size array fits.',d:'a cart gains and loses items: an <code>ArrayList</code>.'}}}},
 code:{
  /* The list explorer, ported from main's runtime: every printed result is the real JDK result. */
  2:{goals:['grow','shift','set','oob'],
@@ -37,7 +44,7 @@ code:{
    s.log=call+'\n'+res+(/^(add|insert|remove|set)$/.test(x.act)?'\nnames is now ['+a.join(', ')+']':'');
    if(s.i>=a.length+2){s.i=a.length;}
    return msg;}},
- 3:{file:'Scores.java',cls:'Scores',mode:'statements',goals:['type','add','ops','output'],check:function(x){var C=x.C,g=x.g;
+ 4:{file:'Scores.java',cls:'Scores',mode:'statements',goals:['type','add','ops','output'],check:function(x){var C=x.C,g=x.g;
   if(x.stage==='error'){if(/^unexpected type/.test(x.first.msg)){g.type=0;return 'It did not compile: '+C('List<int>')+' uses the primitive '+C('int')+' as a type argument, and javac rejects it with “unexpected type”. A list of whole numbers is a '+C('List<Integer>')+'.';}return null;}
   if(x.stage==='limit'){return null;}
   var L=x.varOf('scores');

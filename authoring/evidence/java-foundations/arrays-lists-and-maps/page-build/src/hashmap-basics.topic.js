@@ -1,11 +1,18 @@
 var TOPIC={
-acts:['context','explore','count'],
+acts:['context','explore','missing','count'],
 predict:{correct:'a',
  why:{
  a:'The second <code>put</code> replaces the value for <code>"apple"</code>, and <code>get</code> returns <code>null</code> for <code>"pear"</code>, which was never stored.',
  b:'A map keeps one value per key, so the second <code>put</code> replaced 3 with 5.',
  c:'<code>put</code> does not add to the old value; it replaces it.',
  d:'<code>get</code> returns <code>null</code>, not 0, for a missing key; there is no default unless you ask for one with <code>getOrDefault</code>.'}},
+/* Main's multiple-choice check (Activity 4 on main), without the confidence step: one retry as a second question, then reveal. */
+mcq:{3:{A:{correct:'b',
+  why:{a:'<code>get</code> returns <code>null</code>, and assigning <code>null</code> to an <code>int</code> unboxes it: <code>NullPointerException</code>.',b:'the key is missing, so the fallback 0 is returned and stored in <code>n</code>.',c:'<code>get</code> returns <code>null</code>, and the addition unboxes it: <code>NullPointerException</code>.',d:'no exception, but <code>n</code> holds <code>null</code>, not 0, and the surprise moves to wherever <code>n</code> is used next.'},
+  miss:{a:'Assigning the <code>null</code> from <code>get</code> to an <code>int</code> unboxes it and throws <code>NullPointerException</code>.',c:'The <code>+ 0</code> still unboxes the <code>null</code> from <code>get</code> first, so it throws <code>NullPointerException</code>.',d:'This avoids the exception, but <code>n</code> is <code>null</code>, not 0.'},
+  hint:'Look for the lookup that lets you say what a missing key should mean.'},
+ B:{correct:'b',
+  why:{a:'it prints <code>null</code> when kiwi is missing, not the words <code>no kiwi</code>.',b:'<code>containsKey</code> picks the branch, so <code>get</code> runs only when the key is stored.',c:'comparing the <code>null</code> from <code>get</code> with 0 unboxes it and throws <code>NullPointerException</code>.',d:'it prints 0 for a missing kiwi, which is safe but not the words the task asks for.'}}}},
 code:{
  /* The map explorer, ported from main's runtime: every printed result, map order and exception matches a real JDK run. */
  2:{goals:['put','replace','missing','safe'],
@@ -33,7 +40,7 @@ code:{
    s.log=call+'\n'+res;
    return msg;}},
  /* WordCount.java holds the method only; the page's main (described on the page) calls it on the three examples. */
- 3:{file:'WordCount.java',cls:'WordCount',mode:'methods',
+ 4:{file:'WordCount.java',cls:'WordCount',mode:'methods',
   main:'String[] a = {"red", "blue", "red"};\nSystem.out.println(countWords(a));\nString[] b = {"to", "be", "or", "not", "to", "be"};\nSystem.out.println(countWords(b));\nString[] c = {};\nSystem.out.println(countWords(c));\n',
   goals:['repeat','many','empty'],check:function(x){var C=x.C,g=x.g;
   if(x.stage==='error'||x.stage==='limit'){return null;}

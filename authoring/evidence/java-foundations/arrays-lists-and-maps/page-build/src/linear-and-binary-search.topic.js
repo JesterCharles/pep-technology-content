@@ -1,11 +1,18 @@
 var TOPIC={
-acts:['context','linear','binary'],
+acts:['context','linear','why','binary'],
 predict:{correct:'a',
  why:{
  a:'Each look halves what is left (1,000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1), so about ten looks find the name or rule it out.',
  b:'Halving shrinks the range far faster than that: after 10 looks fewer than one name is left.',
  c:'About 500 is the typical cost of checking names one by one from the start, not of halving.',
  d:'1,000 is the worst case of checking every name one by one; halving never needs that many.'}},
+/* Main's multiple-choice check (Activity 4 on main), without the confidence step: one retry as a second question, then reveal. */
+mcq:{3:{A:{correct:'c',
+  why:{a:'on unsorted input it can discard the half that holds the target and report a present value as missing.',b:'each check halves the range, so doubling the length adds about one check.',c:'the comparison with <code>a[mid]</code> decides which half to throw away, which is safe only for sorted input.',d:'a target at index 0 takes linear search one check, while binary search starts in the middle.'},
+  miss:{a:'On unsorted input, binary search can throw away the half that holds the target and wrongly report it missing.',b:'Halving means doubling the array adds only about one extra check.',d:'Not always: if the target is the first element, linear search finds it with a single check.'},
+  hint:'Ask what the comparison with the middle value relies on.'},
+ B:{correct:'b',
+  why:{a:'11 would fit only one doubling; a thousand times more data is about ten doublings.',b:'2 to the power 20 is about a million, so about 20 halvings reach one element.',c:'10,000 would mean the checks grew a thousand times, like linear search; halving grows far slower.',d:'1,000,000 is linear search checking every element.'}}}},
 code:{
  /* Search.java holds the method only; the page's main (described on the page) calls it on six examples. */
  2:{file:'Search.java',cls:'Search',mode:'methods',
@@ -27,10 +34,10 @@ code:{
   if(g.found&&g.missing){return 'Every call returns the first matching index, or '+C('-1')+' after checking every element.';}
   return fb.slice(0,2).join(' ');}},
  /* The binary search tracer, ported from main's runtime: every trace matches a real JDK run of the same search. */
- 3:{goals:['present','missing'],
+ 4:{goals:['present','missing'],
   A:[3,7,11,15,19,23,27,31,36,41,45,52,58,63,70,77],
   init:function(){return {t:null,low:0,high:15,checks:0,done:false,log:[]};},
-  render:function(x){var s=x.st,A=TOPIC.code[3].A,el=document.getElementById('bs-cells');if(!s||!el){return;}
+  render:function(x){var s=x.st,A=TOPIC.code[4].A,el=document.getElementById('bs-cells');if(!s||!el){return;}
    var live=s.low<=s.high,m=live?Math.floor((s.low+s.high)/2):-1;
    var h=A.map(function(v,k){var cls=[],tags=[];
     if(s.t!==null&&(k<s.low||k>s.high)){cls.push('is-out');}
@@ -42,7 +49,7 @@ code:{
    document.getElementById('bs-bounds').textContent=s.t===null?'Choose a target to start.':(s.done?('Target '+s.t+(s.done==='found'?' found at index '+m:' is missing')+' after '+s.checks+' check'+(s.checks===1?'':'s')+'.'):(live?'Target '+s.t+': low = '+s.low+', high = '+s.high+', mid = '+m+', and a[mid] is '+A[m]+'.':'Target '+s.t+': low = '+s.low+' is now greater than high = '+s.high+'.'));
    Array.prototype.forEach.call(document.querySelectorAll('#bs-targets button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-pep-act').slice(1)===s.t));});
    var out=document.getElementById('out-bs'),txt=s.t===null?'':'target = '+s.t+'\n'+(s.log.length?s.log.join('\n'):'low = 0, high = 15');if(out.textContent!==txt){out.textContent=txt;}},
-  act:function(x){var s=x.st,A=TOPIC.code[3].A,C=x.C,g=x.g;
+  act:function(x){var s=x.st,A=TOPIC.code[4].A,C=x.C,g=x.g;
    if(/^t\d+$/.test(x.act)){s.t=+x.act.slice(1);s.low=0;s.high=15;s.checks=0;s.done=false;s.log=[];return null;}
    if(s.t===null){x.ok=true;return 'Choose a target first.';}
    if(s.done){x.ok=true;return 'This trace is finished. Choose another target to trace again.';}
