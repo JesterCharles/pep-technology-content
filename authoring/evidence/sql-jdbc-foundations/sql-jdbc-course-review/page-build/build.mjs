@@ -3,7 +3,7 @@
 // names its engine set in PAGES below: sql-review-joins-grouping-window-functions uses the SQL set, jdbc-review the JDBC set.
 // The SQL set (page-build root), copied byte-identical from reporting-indexes-and-review's page-build:
 //   shell.css       the page stylesheet (crud-aggregates-and-joins' context-first path page, lesson-editor skin; byte-identical
-//                   to jdbc-data-access's shell.css, so a JDBC page can share it);
+//                   to jdbc-data-access's shell.css plus the optional Anecdote/Challenge rules, so a JDBC page can share it);
 //   controller.js   crud-aggregates-and-joins' page controller (predict, sorter, runner, terminal and SQL editor tasks);
 //   engine.js       the lesson-editor@3 shell.js block and the sql-practice@1 adapter with WITH queries, subqueries in FROM,
 //                   window functions, LIMIT/OFFSET, a date type, CREATE/DROP INDEX, EXPLAIN and transactions (engine-usage.md);

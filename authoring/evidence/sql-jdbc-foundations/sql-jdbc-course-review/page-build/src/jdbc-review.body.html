@@ -90,7 +90,7 @@ String name = rs.getString("name");</pre>
           <legend class="vh">Which order queries the database correctly?</legend>
           <div class="opts one"><label class="opt"><input type="radio" name="mcq-2a" value="a"><span class="ot">Prepare the statement · get a connection · set parameters · execute · read rows · close</span></label><label class="opt"><input type="radio" name="mcq-2a" value="b"><span class="ot">Get a connection · prepare the statement · set parameters · execute · move with <code>next()</code> and read · close</span></label><label class="opt"><input type="radio" name="mcq-2a" value="c"><span class="ot">Get a connection · prepare the statement · execute · set parameters · read rows · close</span></label><label class="opt"><input type="radio" name="mcq-2a" value="d"><span class="ot">Get a connection · prepare the statement · set parameters · execute · read columns, then call <code>next()</code> · close</span></label></div>
         </fieldset>
-        <fieldset data-interaction="mcq" id="mcq-2b" aria-labelledby="task-2-lead-b" data-mcq-retry hidden>
+        <fieldset data-interaction="mcq" id="mcq-2b" aria-labelledby="task-2-lead-b" data-mcq-retry data-static-alt="Retry question, shown only after one wrong answer: a second form of the same question, with its own options and an explanation for each option." hidden>
           <legend class="vh">What is missing?</legend>
           <div class="opts one"><label class="opt"><input type="radio" name="mcq-2b" value="a"><span class="ot">A call to <code>rs.close()</code> before reading</span></label><label class="opt"><input type="radio" name="mcq-2b" value="b"><span class="ot">A call to <code>rs.next()</code> to move to the first row</span></label><label class="opt"><input type="radio" name="mcq-2b" value="c"><span class="ot"><code>executeUpdate()</code> instead of <code>executeQuery()</code></span></label><label class="opt"><input type="radio" name="mcq-2b" value="d"><span class="ot">A call to <code>conn.commit()</code> before reading</span></label></div>
         </fieldset>
@@ -161,13 +161,14 @@ ps.setString(1, city);</pre>
         <p class="pep-task-lead" id="task-4-lead" data-mcq-first>Why can a value bound to <code>?</code> not change the query?</p>
         <p class="pep-task-lead" id="task-4-lead-b" tabindex="-1" data-mcq-retry hidden>Same idea, new form: which of these is still open to SQL injection?</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the explanation that holds, and see why the others do not</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options of the question.</p><p data-pep-hint-step><strong>Next step:</strong> Follow the order in the reading: when is the SQL text with its <code>?</code> fixed, and when does the value reach the database? Keep only the option that follows from that order.</p></div></details>
       </div>
       <div class="pep-js-only control q" data-restore="4">
         <fieldset data-interaction="mcq" id="mcq-4a" aria-labelledby="task-4-lead" data-mcq-first data-static-alt="Apply question: why a bound ? value cannot change the query. Correct: the SQL text is fixed with its placeholders, and the value is sent separately and treated only as data. Wrong: the driver deletes quote characters from values (it keeps the value exactly); it rejects values that contain SQL keywords (it does not inspect values); it is safe because prepared statements run faster (speed has nothing to do with it). Retry form: conn.prepareStatement with the city concatenated into the SQL text is still open to injection, because the value is part of the text before preparing.">
           <legend class="vh">Why can a value bound to ? not change the query?</legend>
           <div class="opts one"><label class="opt"><input type="radio" name="mcq-4a" value="a"><span class="ot">The driver deletes quote characters from every value</span></label><label class="opt"><input type="radio" name="mcq-4a" value="b"><span class="ot">The driver rejects values that contain SQL keywords such as <code>OR</code></span></label><label class="opt"><input type="radio" name="mcq-4a" value="c"><span class="ot">The SQL text is fixed with its placeholders, and the value is sent separately and treated only as data</span></label><label class="opt"><input type="radio" name="mcq-4a" value="d"><span class="ot">Prepared statements run faster, so there is no time to inject anything</span></label></div>
         </fieldset>
-        <fieldset data-interaction="mcq" id="mcq-4b" aria-labelledby="task-4-lead-b" data-mcq-retry hidden>
+        <fieldset data-interaction="mcq" id="mcq-4b" aria-labelledby="task-4-lead-b" data-mcq-retry data-static-alt="Retry question, shown only after one wrong answer: a second form of the same question, with its own options and an explanation for each option." hidden>
           <legend class="vh">Which is still open to SQL injection?</legend>
           <div class="opts one"><label class="opt"><input type="radio" name="mcq-4b" value="a"><span class="ot"><code>conn.prepareStatement("… WHERE city = ?")</code>, then <code>ps.setString(1, city)</code></span></label><label class="opt"><input type="radio" name="mcq-4b" value="b"><span class="ot"><code>conn.prepareStatement("… WHERE city = '" + city + "'")</code></span></label><label class="opt"><input type="radio" name="mcq-4b" value="c"><span class="ot"><code>conn.prepareStatement("… WHERE id = ?")</code>, then <code>ps.setInt(1, id)</code></span></label><label class="opt"><input type="radio" name="mcq-4b" value="d"><span class="ot"><code>conn.prepareStatement("… WHERE city = 'Lyon'")</code>, with no user input</span></label></div>
         </fieldset>
@@ -207,10 +208,12 @@ try {
           </tbody>
         </table></div>
       </div>
-      <section data-pep-where-fits aria-labelledby="where-fits-5"><h3 id="where-fits-5">Where this fits</h3>
-        <p data-pep-fit-decision><strong>Decision:</strong> group statements in one transaction, or let auto-commit commit each one?</p>
-        <p data-pep-fit-good><strong>Good fit:</strong> several changes that only make sense together, such as an order row and its item rows, or a debit and its matching credit.</p>
-        <p data-pep-fit-boundary><strong>Choose something else when:</strong> the work is a single statement, or a read: auto-commit already makes one statement all or nothing, and holding a transaction open longer than needed only delays other work.</p>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Group statements in one transaction, or let auto-commit commit each one?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Several changes that only make sense together, such as an order row and its item rows, or a debit and its matching credit.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The work is a single statement, or a read: auto-commit already makes one statement all or nothing, and holding a transaction open longer than needed only delays other work.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Saving an order with its item rows, or moving points or money between two records, is everyday transaction work, and a code review will check that a failure part-way leaves nothing half done.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked what atomicity means or when you would turn off auto-commit: explain that the statements of one unit of work commit together or roll back together.</p>
       </section>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
