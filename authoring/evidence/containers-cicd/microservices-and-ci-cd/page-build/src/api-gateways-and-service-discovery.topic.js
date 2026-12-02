@@ -35,10 +35,10 @@ choice:{
    {name:'a3-r1',label:'Caller fetches from the registry and picks',want:'client',why:{client:'The caller does the lookup and the choice.',server:'No router is involved here: the caller itself asks the registry.'}},
    {name:'a3-r2',label:'Caller sends to a load balancer',want:'server',why:{server:'The router looks it up.',client:'The caller never asks the registry; the load balancer does.'}},
    {name:'a3-r3',label:'Proxy on each machine',want:'server',why:{server:'The proxy finds it.',client:'The caller does no lookup; the proxy forwards the call.'}}]},
- 4:{goal:['picked'],retry:'Think about what stays the same when a container is recreated.',
-  groups:[{name:'a4-choice',label:'Best explanation',want:'b',why:{
-   a:'Your code talks to no registry here.',
-   b:'The name stays; DNS maps it to the new address.',
-   c:'Compose DNS resolves names; it does not route by path.',
-   d:'Addresses are not kept across recreation.'}}]}}
+ 4:{goal:['picked'],retry:'Think about which calls the gateway carries.',
+  groups:[{name:'a4-choice',label:'What still works',want:'b',why:{
+   a:'Only outside requests enter through the gateway; calls between services do not.',
+   b:'Outside traffic stops at the gateway; inside, the Compose name still works.',
+   c:'Clients know only the gateway address, so they have no other address to use.',
+   d:'A registry tracks service addresses; it does not stand in for the gateway.'}}]}}
 };

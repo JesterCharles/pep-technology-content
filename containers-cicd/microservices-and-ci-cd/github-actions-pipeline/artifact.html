@@ -691,8 +691,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Build only after tests pass</h2>
       <div data-pep-teaching>
         <p><code>needs</code> makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so <code>actions/checkout</code> copies your repository first.</p>
-        <p class="ex-cap">A build that waits for <code>lint</code> and does not push.</p>
-        <pre class="ex"><code><span class="ln">package:</span><span class="ln" style="--i:2">  needs: lint</span><span class="ln" style="--i:2">  runs-on: ubuntu-latest</span><span class="ln" style="--i:2">  steps:</span><span class="ln" style="--i:4">    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1<span class="com"> # v7.0.1</span></span><span class="ln" style="--i:4">    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc<span class="com"> # v7.4.0</span></span><span class="ln" style="--i:6">      with:</span><span class="ln" style="--i:8">        context: ./web</span><span class="ln" style="--i:8">        push: false</span></code></pre>
+        <p class="ex-cap">A job that waits for <code>lint</code>.</p>
+        <pre class="ex"><code><span class="ln">package:</span><span class="ln" style="--i:2">  needs: lint</span><span class="ln" style="--i:2">  runs-on: ubuntu-latest</span><span class="ln" style="--i:2">  steps:</span><span class="ln" style="--i:4">    - run: ./package.sh</span></code></pre>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Should this job wait for another?</p>
@@ -726,7 +726,7 @@ jobs:
       # TODO: get the repository onto the runner first
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          # TODO: build from . and do not push
+          # TODO: build the repository files without publishing
 </textarea></div>
     <div class="pep-editor__tabs" role="tablist" aria-label="Results"><button type="button" role="tab" id="ed-3-tab-problems" aria-selected="true" aria-controls="ed-3-problems" data-act="edtab" data-ed="3" data-tab="problems">Problems</button><button type="button" role="tab" id="ed-3-tab-output" aria-selected="false" tabindex="-1" aria-controls="ed-3-output" data-act="edtab" data-ed="3" data-tab="output">Output</button></div>
     <div class="pep-editor__panel" role="tabpanel" id="ed-3-problems" aria-labelledby="ed-3-tab-problems" tabindex="0">Not run yet.</div>
@@ -747,7 +747,7 @@ jobs:
       # TODO: get the repository onto the runner first
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          # TODO: build from . and do not push
+          # TODO: build the repository files without publishing
 </pre></div></noscript>
 </div></div>
       <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
@@ -761,8 +761,7 @@ jobs:
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Push images only from main</h2>
       <div data-pep-teaching>
-        <p>The build action publishes the image to a registry (an image server) only when <code>push</code> is true. A common setting:</p>
-        <pre class="ex"><code><span class="ln">push: $&#123;&#123; github.event_name != 'pull_request' }}</span></code></pre>
+        <p>The build action publishes the image to a registry (an image server) only when <code>push</code> is true. <code>github.event_name</code> is <code>pull_request</code> on a pull request.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -1687,7 +1686,7 @@ choice:{
       },
   goal:function (s) { return s.push === 'expr'; }}},
 editors:{
- 3:{file:'.github/workflows/ci.yml',starter:"on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - run: ./mvnw test\n  build:\n    runs-on: ubuntu-latest\n    # TODO: run this job only after test succeeds\n    steps:\n      # TODO: get the repository onto the runner first\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          # TODO: build from . and do not push\n",check:ghBuild,ticks:ghTicks},
+ 3:{file:'.github/workflows/ci.yml',starter:"on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - run: ./mvnw test\n  build:\n    runs-on: ubuntu-latest\n    # TODO: run this job only after test succeeds\n    steps:\n      # TODO: get the repository onto the runner first\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          # TODO: build the repository files without publishing\n",check:ghBuild,ticks:ghTicks},
  5:{file:'.github/workflows/images.yml',starter:"on:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      # TODO: the build cannot see the repository\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          context: .\n          # TODO: publish only from main\n          push: true\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",check:ghImages,ticks:ghTicks}}
 };
 /* Page behaviour: the approved draft-10 path engine (one section per activity, lesson-path rows that move between the
