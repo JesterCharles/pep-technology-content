@@ -8,88 +8,81 @@
 
 ## Teaching
 
-Screens change with data: a badge appears only when there are unread messages. In JavaScript, `0`, `''`, `null`, `undefined` and `false` are falsy, meaning a condition treats them as false.
+Three forms cover most conditions in JSX:
 
-This page has not shown conditions inside JSX yet, so make a guess; Activity 2 explains.
+| Form | Shows | Example |
+| --- | --- | --- |
+| `if` before the return | A different whole output | `if (!ready) return <Spinner />;` |
+| `a ? b : c` | Exactly one of two | `{done ? <Check /> : <Retry />}` |
+| `a && b` | Something or nothing | `{isNew && <Tag />}` |
 
-Because JSX is JavaScript, you choose what to show with ordinary logic.
+When `a` is falsy, `a && b` gives you `a` back. React draws nothing for `false`, `null` and `undefined`, but it draws numbers. Braces hold expressions, so `if` cannot go inside them.
 
-- if before the return: `if (count === 0) return <p>Empty</p>;`
-- Ternary, `condition ? a : b`, which gives `a` when the condition is true and `b` otherwise, in JSX: `{count > 0 ? <Badge /> : <p>None</p>}`
-- Logical && in JSX: `{isNew && <Badge />}`. When the left side is falsy, `&&` gives back that left side; otherwise it gives the right side.
+Make the left side of `&&` a real boolean: `{tasks.length > 0 && <TaskList />}`. A comparison gives `true` or `false`, and React draws neither.
 
-React renders nothing for `false`, `null` and `undefined`, but it does render numbers.
-
-The fix is to make the left side of `&&` a real boolean: `{tasks.length > 0 && <TaskList />}`. A comparison gives `true` or `false`, like `===` in the let, const and === topic, and React renders neither.
-
-To render nothing at all from a component, return null:
+To render nothing at all, a component returns `null`:
 
 ```
-function Warning({ show }) {
-  if (!show) return null;
-  return <p>Careful</p>;
+function Notice({ text }) {
+  if (!text) return null;
+  return <p>{text}</p>;
 }
 ```
 
-The component still ran; it just produced no output.
+The component still ran; it produced no output.
 
-One model covers all of this: a component returns a description, and JavaScript chooses it. `if` picks before the return, `? :` picks one of two inside JSX, `&&` adds something or nothing, and `null` means no output at all.
+One model covers all of this: a component returns a description, and JavaScript chooses it. `if` picks before the return, `? :` picks one of two, `&&` adds something or nothing, and `null` means no output at all.
 
 ## Recap
 
-Choose JSX with ordinary JavaScript: `if` before the return, a ternary for one of two, and `&&` for something or nothing. React ignores `false`, `null` and `undefined` but renders numbers, so `count && ...` can show `0`; write `count > 0 && ...` instead. A component that returns `null` renders nothing.
+- Choose JSX with ordinary JavaScript: `if` before the return, `? :` for one of two, `&&` for something or nothing.
+- React skips `false`, `null` and `undefined` but draws numbers, so keep the left side of `&&` a true/false test.
+- Return `null` when a component should render nothing.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: Inbox returns a div containing count && a paragraph. count is 0. Decide what shows on screen, then compare with Activity 2 and the recap.
+Work in `Stock`, at the two TODO lines; the preview shows the card at `left = 0` and `left = 4`.
 
-Where to act: The Decrease and Increase buttons.
+One output replaces the other, so reach for `? :` or an `if` before the return.
 
-Next step: Try each value and compare the && panel with what the same data shows in the other two panels.
+function Stock({ left }) { // TODO: Show Sold out when none are left. return ( <div className="stock"> {/* TODO: Show how many are left. */} <p>In stock</p> </div> ); }
 
-Without JavaScript the stepper cannot run. On paper, work out each form for count 0, 1 and 2, given the if and ternary show Empty when count is 0, and the && form is count && a message. Note where the && form differs.
+Start above the `return`, then the `&&` inside the div.
 
-Where to act: The expression inside the div.
+`hidden` applies to the whole output, so handle it before any JSX is returned. For the count, ask which test on `unread` gives true or false rather than a number.
 
-Next step: Decide what test on count produces a true or false value rather than a number.
+function Inbox({ unread, hidden }) { // TODO: Render nothing at all when hidden. return ( <div> {/* TODO: Show no text for 0 unread. */} {unread && <p>New messages</p>} </div> ); }
 
-Another hint Hint 2 of 2 for Activity 3
+Work through the three TODOs in `Cart`, top to bottom; `App` below them renders three carts in the preview.
 
-Where to act: Before the return statement.
+Each TODO matches one form from this page: render nothing, one of two outputs, or something or nothing.
 
-Next step: The hidden case applies to the entire output, so handle it before any JSX is returned.
+function Cart({ lines, discount, closed, }) { // TODO: Render nothing while the shop is closed. return ( <footer> {/* TODO: Show Empty cart when there are no lines. */} <button>Checkout</button> {/* TODO: Show the discount only when above 0. */} {discount && ( <p>Discount: {discount}</p> )} </footer> ); } function App() { return ( <> <Cart lines={0} discount={0} /> <Cart lines={2} discount={5} /> <Cart lines={2} closed /> </> ); }
 
-Without JavaScript the editor cannot run. Starter: Inbox returns a div containing count && a paragraph. On paper, change it so count 0 shows nothing, count 2 shows the paragraph, and hidden makes the whole component output nothing. Check against the Warning example.
-
-Static version: an empty cart must show a message and a full cart must show a Checkout button. Compare a ternary, a bare length with &&, an if inside braces, and a comparison with &&. Decide which meets both requirements.
-
-```
-if (!user) return <Login />;          // early return
-{ok ? <Done /> : <Retry />}           // one of two
-{tasks.length > 0 && <TaskList />}   // boolean left side
-if (!show) return null;               // render nothing
-```
+Quick reference Close Cheat sheet Conditional display syntax from this topic, with generic examples Command or syntaxWhat it doesExample `if (`cond`) return` …`;`Returns a different output early`if (!ready) return <Spinner />;` cond `?` a `:` bShows exactly one of two`{done ? <Check /> : <Retry />}` cond `&&` aShows a or nothing; keep cond a true/false test`{tasks.length > 0 && <TaskList />}` `return null;`Renders nothing`if (!text) return null;`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 30 November and 2 December 2026.
 
-- react.dev/learn/conditional-rendering: Conditionally returning JSX; Conditionally including JSX
+- react.dev: Conditional rendering (conditionally returning JSX, returning `null`, the conditional `? :` operator, logical `&&` and why `0` renders)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: Inbox returns a div containing count && a paragraph. count is 0. Decide what shows on screen, then compare with Activity 2 and the recap.
-
-### slider
-
-Without JavaScript the stepper cannot run. On paper, work out each form for count 0, 1 and 2, given the if and ternary show Empty when count is 0, and the && form is count && a message. Note where the && form differs.
+Question: Inbox returns a div holding unread && a New mail paragraph, rendered with unread 0. What appears inside the div? Options: nothing at all; the text false; the text 0; the paragraph. Answer: the text 0. 0 && anything evaluates to 0, and React draws numbers.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: Inbox returns a div containing count && a paragraph. On paper, change it so count 0 shows nothing, count 2 shows the paragraph, and hidden makes the whole component output nothing. Check against the Warning example.
+Editor activity: Stock.jsx renders a stock card that always says In stock, whatever the left prop is. The preview shows the card with left 0 and left 4. The task is to make the card show Sold out when none are left and how many are left otherwise.
 
-### mcq
+### terminal
 
-Static version: an empty cart must show a message and a full cart must show a Checkout button. Compare a ternary, a bare length with &&, an if inside braces, and a comparison with &&. Decide which meets both requirements.
+Editor activity: Inbox.jsx renders a div holding unread && a New messages paragraph, so 0 unread shows a stray 0, and a hidden prop is ignored. The preview shows the inbox with 2 unread. The task is to show no text for 0 unread and to render nothing at all when hidden.
+
+### terminal
+
+Editor activity: Cart.jsx renders a footer that always shows a Checkout button and shows the discount with discount && a paragraph; App renders an empty cart, a cart with a discount of 5 and a closed shop. The task is to show Empty cart instead of the button for an empty cart, show the discount only when it is above 0, and render nothing while the shop is closed.
