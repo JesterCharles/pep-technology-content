@@ -1,24 +1,3 @@
-/* Main's multiple-choice question as a topic widget (main's MCQ rule: one retry, then the explained answer and the
-   lock; Restart activity reopens it). The engine hosts it through init/apply with an #apply-<n> Check button. */
-var MQ=(function(){var d=document;
-function qa(s){return Array.prototype.slice.call(d.querySelectorAll(s));}
-function opt(name,v){var i=d.querySelector('input[name="'+name+'"][value="'+v+'"]');return i?i.closest('label').querySelector('.ot').innerHTML:v;}
-function clear(name){qa('input[name="'+name+'"]').forEach(function(i){var l=i.closest('label');l.classList.remove('right','wrong');Array.prototype.slice.call(l.querySelectorAll('.why')).forEach(function(w){w.remove();});});}
-function lock(name,key,v,why){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=i.closest('label');
-  if(i.value===key){l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
-  if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';
-   w.innerHTML='<span class="badges">'+(i.value===v?'<span class="badge me">Your answer</span>':'')+(i.value===key?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>'+why[i.value];l.appendChild(w);}});}
-function make(name,key,why,goal){return {goals:[goal],
-  init:function(){clear(name);return {mcq:null,tries:0};},
-  apply:function(x){var st=x.E.st;
-   if(st.mcq){return st.msg;}
-   var v=x.val(name);if(!v){return 'Choose an answer to the question, then press Check.';}
-   st.tries++;
-   if(v===key){st.mcq='right';lock(name,key,v,why);x.g[goal]=1;return (st.msg='Correct. '+why[key]);}
-   if(st.tries<2){return 'Not yet: one more try before the explanation appears.';}
-   st.mcq='revealed';lock(name,key,v,why);x.g[goal]=1;
-   var o=opt(name,key);return (st.msg='Not quite. <strong>The answer is'+(/pep-optcode/.test(o)?' the option marked “✓ Correct answer”.</strong> ':':</strong> '+o+'. ')+why[key]);}};}
-return {make:make};})();
 
 /* Main's request tracer (Activity 2), ported from its page runtime: Send request traces the chosen method and path through
    the two routes shown on the page and ticks the status it reached; Check my trace settles the activity. Not Javalin. */
@@ -65,10 +44,11 @@ predict:{correct:'a',
  d:'That would need <code>countOdd(5)</code> to be 4 or 5. The loop stops before 5 and counts only 1 and 3, giving 2, and <code>2 / 2</code> is 1.'}},
 code:{
  2:TR,
- /* Main's Activity 3 question, kept as the final (a purely conceptual page: no editor on main). */
- 3:MQ.make('a3','a',{
+ /* Main's Activity 3 question, kept as the final (a purely conceptual page: no editor on main), in the engine's
+    one multiple-choice widget. */
+ 3:{mcq:{name:'a3',key:'a',why:{
   a:'An unstubbed mock returns <code>null</code> for <code>find</code>, which is exactly the unknown-code case, and <code>assertThrows</code> checks that the call is refused.',
   b:'With no repository, <code>coupons.find</code> throws a <code>NullPointerException</code>; and the method never returns 0 for an unknown code, it throws.',
   c:'The <code>discount</code> line throws before <code>verify</code> runs, so the test errors; and <code>verify</code> would only check the lookup, not the refusal.',
-  d:'<code>discount</code> throws for an unknown code, so the comparison never runs and the test errors with the exception.'},'answer')}
+  d:'<code>discount</code> throws for an unknown code, so the comparison never runs and the test errors with the exception.'}}}}
 };

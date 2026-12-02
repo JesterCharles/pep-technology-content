@@ -1,24 +1,3 @@
-/* Main's multiple-choice question as a topic widget (main's MCQ rule: one retry, then the explained answer and the
-   lock; Restart activity reopens it). The engine hosts it through init/apply with an #apply-<n> Check button. */
-var MQ=(function(){var d=document;
-function qa(s){return Array.prototype.slice.call(d.querySelectorAll(s));}
-function opt(name,v){var i=d.querySelector('input[name="'+name+'"][value="'+v+'"]');return i?i.closest('label').querySelector('.ot').innerHTML:v;}
-function clear(name){qa('input[name="'+name+'"]').forEach(function(i){var l=i.closest('label');l.classList.remove('right','wrong');Array.prototype.slice.call(l.querySelectorAll('.why')).forEach(function(w){w.remove();});});}
-function lock(name,key,v,why){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=i.closest('label');
-  if(i.value===key){l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
-  if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';
-   w.innerHTML='<span class="badges">'+(i.value===v?'<span class="badge me">Your answer</span>':'')+(i.value===key?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>'+why[i.value];l.appendChild(w);}});}
-function make(name,key,why,goal){return {goals:[goal],
-  init:function(){clear(name);return {mcq:null,tries:0};},
-  apply:function(x){var st=x.E.st;
-   if(st.mcq){return st.msg;}
-   var v=x.val(name);if(!v){return 'Choose an answer to the question, then press Check.';}
-   st.tries++;
-   if(v===key){st.mcq='right';lock(name,key,v,why);x.g[goal]=1;return (st.msg='Correct. '+why[key]);}
-   if(st.tries<2){return 'Not yet: one more try before the explanation appears.';}
-   st.mcq='revealed';lock(name,key,v,why);x.g[goal]=1;
-   var o=opt(name,key);return (st.msg='Not quite. <strong>The answer is'+(/pep-optcode/.test(o)?' the option marked “✓ Correct answer”.</strong> ':':</strong> '+o+'. ')+why[key]);}};}
-return {make:make};})();
 var TOPIC={
 acts:['context','compile','lambda'],
 predict:{correct:'c',
@@ -28,12 +7,12 @@ predict:{correct:'c',
  c:'<code>var</code> arrived in Java 10, and switch expressions with arrow labels became standard in Java 14, so Java 14 is the oldest release with both.',
  d:'Java 17 accepts it, but so did Java 14 and 15, so 17 is not the oldest.'}},
 code:{
- /* Main's Activity 3 question, now before the final editor. */
- 2:MQ.make('a2','b',{
+ /* Main's Activity 3 question, now before the final editor, in the engine's one multiple-choice widget. */
+ 2:{mcq:{name:'a2',key:'b',why:{
   a:'Most old source compiles, but some APIs and modules have been removed; this import is one of them.',
   b:'JAXB left the JDK in JDK 11. The fix is to add a JAXB library as a dependency, or to use an API that is still in the JDK.',
   c:'Array initializers are still ordinary Java; the problem is the import.',
-  d:'The JDK never fetches libraries; a build tool such as Maven does that once you declare a dependency.'},'answer'),
+  d:'The JDK never fetches libraries; a build tool such as Maven does that once you declare a dependency.'}}},
  /* Main's checker intent: byLength() is a single return of a lambda; the provided test passes; NamesTest is unchanged
     apart from comments and spacing; the checker's own comparisons of other names hold. */
  3:{file:'NamesTest.java',cls:'NamesTest',goals:['lambda','same'],check:function(x){var C=x.C,g=x.g;

@@ -1,5 +1,5 @@
 var TOPIC={
-acts:['context','stub','fake'],
+acts:['context','stub','testable','fake'],
 predict:{correct:'b',
  why:{
  a:'JUnit does not change the clock; <code>LocalTime.now()</code> reads the real time.',
@@ -36,8 +36,15 @@ code:{
   if(!ok){return C('greetsInTheMorning')+' is red: Output shows why.';}
   if(!red){return 'The test passes, but it would also pass if '+C('greet()')+' were broken. Assert that '+C('greet()')+' returns '+C('"Good morning"')+'.';}
   return 'Your stub answers hour '+C(String(lits.filter(function(v){return v>=0&&v<=11;})[0]))+' every time, so the test gives the same result at any time of day, and it fails if '+C('greet()')+' is broken.';}},
+ /* Main's Activity 4 question, restored before the final editor in the engine's one multiple-choice widget; explanations
+    are main's without their Correct / Not quite lead. */
+ 3:{mcq:{name:'a-3',key:'a',why:{
+  a:'The service only calls the interface, so any implementation works, including an in-memory fake.',
+  b:'JUnit does not swap dependencies; the test passed in the fake itself.',
+  c:'Private fields still run. What matters is that the field’s type is an interface supplied from outside.',
+  d:'The test used no database; a real one needs setup and can make tests slow or flaky.'}}},
  /* Main's checker intent: every test passes, and a checker-owned test on a fresh store signs up two names, then each again. */
- 3:{file:'SignupServiceTest.java',cls:'SignupServiceTest',goals:['save','exists'],check:function(x){var C=x.C,g=x.g;
+ 4:{file:'SignupServiceTest.java',cls:'SignupServiceTest',goals:['save','exists'],check:function(x){var C=x.C,g=x.g;
   if(x.stage!=='ran'){return null;}
   var green=x.allPass(),o=x.own('class FakeRemembersCheck {\n    @Test\n    void namesAreRemembered() {\n        SignupService service = new SignupService(new InMemoryUserStore());\n        assertEquals("welcome", service.signup("ada"));\n        assertEquals("welcome", service.signup("bo"));\n        assertEquals("taken", service.signup("ada"));\n        assertEquals("taken", service.signup("bo"));\n    }\n}'),
    t2=x.test('FakeRemembersCheck','namesAreRemembered',o),p2=!!t2&&t2.status==='pass';

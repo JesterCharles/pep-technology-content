@@ -1,32 +1,3 @@
-/* Main's single-question choice (its Activity 3), hosted by the engine's apply hook: a wrong first answer is marked
-   and leaves one more try on the same options; a second miss shows the answer and locks, with no credit, until
-   Restart activity (the sweep's rule for multiple-choice questions). Check stays disabled until an option is chosen. */
-function pepChoice(n,cfg){var S=null,d=document,bound=false;
- function $(id){return d.getElementById(id);}
- function radios(){return Array.prototype.slice.call(d.querySelectorAll('input[name="a-'+n+'"]'));}
- function lab(i){return i.closest('label');}
- function text(i){var s=lab(i).querySelector('.ot');return s?s.innerHTML:i.value;}
- function badges(l,arr){var w=l.querySelector('.why');if(!w){w=d.createElement('span');w.className='why';w.innerHTML='<span class="badges"></span>';l.appendChild(w);}
-  var b=w.querySelector('.badges');arr.forEach(function(a){var s=d.createElement('span');s.className='badge '+a[1];s.textContent=a[0];b.appendChild(s);});}
- function sync(){var b=$('apply-'+n);if(!b||!S){return;}b.disabled=S.locked||S.done||!radios().some(function(i){return i.checked&&!i.disabled;});}
- function list(){return '</p><ul>'+radios().map(function(i){return '<li><span class="on">'+text(i)+'</span>: '+cfg.expl[i.value]+'</li>';}).join('')+'</ul><p>';}
- function init(){S={att:0,locked:false,done:false,msg:''};
-  radios().forEach(function(i){var l=lab(i);l.classList.remove('right','wrong');var w=l.querySelector('.why');if(w){w.remove();}});
-  if(!bound){bound=true;d.addEventListener('change',function(e){if(e.target&&e.target.name==='a-'+n){sync();}});}
-  return S;}
- function apply(x){var c=radios().filter(function(i){return i.checked&&!i.disabled;})[0];
-  if(S.locked||S.done||!c){x.ok=true;return S.msg||'Choose an answer first.';}
-  var ok=c.value===cfg.ok,l=lab(c);l.classList.add(ok?'right':'wrong');badges(l,[['Your answer','me'],ok?['✓ Correct','ok']:['✗ Not this one','no']]);
-  if(ok){x.g.answer=1;S.done=true;S.msg='<strong>'+(S.att?'Correct on your second try.':'Correct.')+'</strong> '+cfg.expl[c.value]+list();}
-  else if(!S.att){S.att=1;c.checked=false;c.disabled=true;S.msg='<strong>Not yet.</strong> '+cfg.expl[c.value]+' Choose again from the other options.';}
-  else{S.locked=true;var r=radios().filter(function(i){return i.value===cfg.ok;})[0];radios().forEach(function(i){i.disabled=true;});
-   if(r){lab(r).classList.add('right');badges(lab(r),[['✓ Correct answer','ok']]);}
-   S.msg='<strong>Not this time.</strong> '+cfg.expl[c.value]+'</p><p><strong>The answer:</strong> '+(r?text(r):'')+'. '+cfg.expl[cfg.ok]+list()+'To try this question again, use Restart activity.';}
-  sync();return S.msg;}
- /* The engine's generic "stays open until it passes" line does not fit a locked question; say only what is true. */
- function render(){sync();var fb=$('fb-'+n);if(fb&&S&&S.locked){var t='You can go on with Continue now and come back to this task later. It stays open until it passes.';if(fb.innerHTML.indexOf(t)>=0){fb.innerHTML=fb.innerHTML.replace(t,'You can go on with Continue now.');}}}
- return {goals:['answer'],init:init,render:render,apply:apply};}
-
 /* Main's coverage view (PepJunit.statementLines + renderCoverage), ported: PepTest records the Shipping lines and
    if-branches each run executed; every statement line is marked fully, partly or not covered, with the branch
    count on if lines. Like main, it marks statement lines and if-branches only, not bytecode instructions. */
@@ -65,12 +36,13 @@ predict:{correct:'b',
  c:'Every call to <code>cost</code> evaluates this condition, so the line is reached.',
  d:'Decision lines are exactly where branch coverage is measured.'}},
 code:{
- /* Main's Activity 3 question, unchanged; explanations are main's without their Correct / Not quite lead. */
- 2:pepChoice(2,{ok:'b',expl:{
+ /* Main's Activity 3 question, unchanged; explanations are main's without their Correct / Not quite lead. The engine's
+    one multiple-choice widget hosts it (engine.js header). */
+ 2:{mcq:{name:'a-2',key:'b',why:{
   a:'Coverage only shows that the lines ran; nothing compares a result with an expected value.',
   b:'With no assertion, the test passes whatever the method returns, so full coverage proves nothing about correctness.',
   c:'JUnit passes a test that finishes without an exception, with or without assertions.',
-  d:'Coverage counts executed code, and both branches of both <code>if</code>s run here.'}}),
+  d:'Coverage counts executed code, and both branches of both <code>if</code>s run here.'}}},
  /* Main's checker intent: largeOrderShipsFree and expressOrderAddsTen each pass and each fails when its branch is broken
     on purpose (free shipping dropped; express adding nothing); every branch is taken and every statement line runs;
     every test passes and runs at least one assertion. Grouped by the starter's two TODOs. */
