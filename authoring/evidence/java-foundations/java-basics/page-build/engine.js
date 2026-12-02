@@ -47,7 +47,8 @@ function render(){
   syncNext();
   $('recap').classList.toggle('is-pending',!pageDone);
   ticks();progress();reflect();
-  var E=ED[S.step];if(E){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}}
+  var E=ED[S.step];if(E&&E.gutter){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}
+  Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});}
 function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
   function fill(list,want){if(!list){return;}var same=list.children.length===want.length&&want.every(function(r,k){return list.children[k]===r;});
     if(!same){want.forEach(function(r){list.appendChild(r);});}}
@@ -119,13 +120,18 @@ function tab(E,which){[['prob','tabp-','prob-'],['out','tabo-','out-']].forEach(
 function transcript(E,lines){var box=$('out-'+E.n);box.textContent='';var pre=d.createElement('pre');pre.className='tx';
   lines.forEach(function(x){var s=d.createElement('div');s.className=x[0];s.textContent=x[1];pre.appendChild(s);});box.appendChild(pre);}
 function outLines(out){var t=(out||'').replace(/\n$/,'');return t===''?[]:t.split('\n');}
-function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return null;}
+function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return makeOther(n,cfg);}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},fs:{files:{},classes:{}},hist:{l:[],i:0}};
   E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,c);};
   E.reset=function(){ta.value=E.starter;E.g={};E.fs={files:{},classes:{}};E.hist={l:[],i:0};E.gutter();
     if($('log-'+n)){$('log-'+n).textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
     if($('prob-'+n)){problems(E,null);$('out-'+n).textContent='';var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='Press Run to compile and run '+cfg.file+'.';$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';}};
   ta.addEventListener('input',E.gutter);
+  ED[n]=E;E.reset();return E;}
+/* A simulator terminal (cfg.sim) or a settings choice with Apply (cfg.apply): no editor; the topic keeps its own state in E.st. */
+function makeOther(n,cfg){var E={n:n,cfg:cfg,g:{},st:null,hist:{l:[],i:0},ta:{value:''}};
+  E.reset=function(){E.g={};E.st=cfg.init?cfg.init():{};E.hist={l:[],i:0};var lg=$('log-'+n);if(lg){lg.textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
+    qa('#activity-'+n+' input[type=radio]').forEach(function(i){i.checked=i.defaultChecked;i.disabled=false;});var ap=$('apply-'+n);if(ap){ap.disabled=false;}};
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
@@ -141,15 +147,21 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone;ticks();
 /* A practice terminal runs commands on the editor's current text; the topic's term() turns the result into feedback. */
 function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.querySelector('input'),line=inp.value,H=E.hist;
   if(line.trim()){H.l.push(line);attempt(n);}H.i=H.l.length;inp.value='';
+  var log=$('log-'+n);
+  if(E.cfg.sim){if(line.trim()){var c0=d.createElement('div');c0.className='c';c0.setAttribute('data-p','$');c0.textContent=line.trim();log.appendChild(c0);}
+    var res=E.cfg.sim(api(E,{line:line,cmd:line.trim().split(/\s+/)}));(res.lines||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+    if(!finish(E,res.msg)){inp.focus();}return;}
   E.fs.files[E.cfg.file]=E.ta.value;
-  var r=MJ.shell(line,E.fs),log=$('log-'+n);
+  var r=MJ.shell(line,E.fs);
   if(line.trim()){var cl=d.createElement('div');cl.className='c';cl.setAttribute('data-p','$');cl.textContent=line.trim();log.appendChild(cl);}
   r.lines.forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
-  var msg=E.cfg.term(api(E,{r:r,line:line,cmd:line.trim().split(/s+/)}));
+  var msg=E.cfg.term(api(E,{r:r,line:line,cmd:line.trim().split(/\s+/)}));
   if(!finish(E,msg)){inp.focus();}}
 
 /* Shared helpers a topic's checks receive. */
-function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.plain=plain;x.MJ=MJ;x.left=function(){return left(E);};x.lineOf=function(pos){return MJ.lineCol(E.ta.value,pos).line;};return x;}
+function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.plain=plain;x.MJ=MJ;x.left=function(){return left(E);};x.lineOf=function(pos){return MJ.lineCol(E.ta.value,pos).line;};
+  /* A behaviour probe: compile the same source again and run it with other starting values for named variables in main. */
+  x.probe=function(ov){var f2={files:{},classes:{}};f2.files[E.cfg.file]=E.ta.value;var a=MJ.shell('javac '+E.cfg.file,f2);if(!a.compiled){return null;}var b=MJ.shell('java '+E.cfg.cls,f2,{overrides:ov});return {ran:!!b.ran,thrown:!!b.thrown,stopped:!!b.stopped,out:b.out||'',got:outLines(b.out)};};return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
 function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
@@ -189,6 +201,8 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
+  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
+    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}
