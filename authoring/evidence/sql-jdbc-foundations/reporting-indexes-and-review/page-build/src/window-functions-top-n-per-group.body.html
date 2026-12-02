@@ -1,0 +1,215 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks and its SQL practice editor. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Window functions: top N per group</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Compute a per-row value over a group without collapsing rows, using OVER (PARTITION BY ... ORDER BY ...)</li>
+        <li>Return the top N rows per group by filtering ROW_NUMBER in an outer query or CTE</li>
+        <li>Explain how ROW_NUMBER, RANK and DENSE_RANK differ when rows tie</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">A team value on every row</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Numbering rows that tie</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Top two per team</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">When the top two tie</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">A team value on every row</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Leaderboards often need a group's answer beside each row: every player's score next to their team's best, or only the top two of each team. <code>GROUP BY</code> cannot do that, because it folds each team into one row. A window function is SQL's other way to compute across related rows. A table <code>scores(player, team, points)</code> holds seven rows: team red has ana 30, ben 25, cy 25 and dee 10; team blue has eli 40, fay 35 and gus 20.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: scores holds team red ana 30, ben 25, cy 25, dee 10 and team blue eli 40, fay 35, gus 20. What does SELECT team, player, points, MAX(points) OVER (PARTITION BY team) AS team_best FROM scores; return? Options: 2 rows, one per team; 7 rows, red rows show 30 and blue rows show 40; 7 rows, all showing 40; an error, because player must appear in GROUP BY. Answer: 7 rows, red rows show 30 and blue rows show 40. OVER keeps every input row, and PARTITION BY team computes the maximum within each team.">
+          <legend class="pep-task-lead" id="guess-q">What does this query return?</legend>
+          <pre class="code">SELECT team, player, points,
+       MAX(points) OVER (PARTITION BY team) AS team_best
+FROM scores;</pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">2 rows, one per team</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">7 rows; red rows show 30, blue rows show 40</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">7 rows, all showing 40</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">An error: <code>player</code> must appear in <code>GROUP BY</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Numbering rows that tie</h2>
+      <div data-pep-teaching>
+        <p>The model: <code>GROUP BY</code> folds each group into one row; a window function looks across a group of related rows, its window, and writes one answer onto every row.</p>
+        <p><code>OVER (PARTITION BY team ORDER BY points DESC)</code> splits the rows by team and orders each team, highest first. Ranking functions then number each row in its partition:</p>
+        <pre class="code">SELECT team, player, points,
+       ROW_NUMBER() OVER w AS rn,
+       RANK()       OVER w AS rnk,
+       DENSE_RANK() OVER w AS drnk
+FROM scores
+WINDOW w AS (PARTITION BY team ORDER BY points DESC);</pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">How the three ranking functions number tied rows</caption>
+          <thead><tr><th scope="col">Function</th><th scope="col">Tied rows</th><th scope="col">The row after a tie</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ROW_NUMBER</code></th><td>Different numbers, in an order PostgreSQL does not promise</td><td>Counts on 1, 2, 3 and never repeats</td></tr>
+            <tr><th scope="row"><code>RANK</code></th><td>The same rank</td><td>Skips, then continues</td></tr>
+            <tr><th scope="row"><code>DENSE_RANK</code></th><td>The same rank</td><td>Continues without a gap</td></tr>
+          </tbody>
+        </table></div>
+        <p>In red, ben and cy tie on 25.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>Two runners cross the line together in second place. The results board lists both as second, and the next runner is listed as fourth because three people finished ahead of her. A cloakroom attendant, though, gives every coat its own ticket number, even for two coats handed over at the same moment.</p>
+          <p data-pep-anecdote-map>Shared places with a gap, shared places without a gap, or one unique number each: the three ways to number tied rows.</p>
+        </div>
+      </details>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">For each value, choose the number the query writes on that red row.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="tie"><span>The two values for cy, inside the tie, are right</span><span class="st"></span></li><li data-goal="after"><span>The three values for dee, after the tie, are right</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The function name at the top of each card, then the red rows in points order: 30, 25, 25, 10.</p><p data-pep-hint-step><strong>Next step:</strong> For a tie, ask whether the function shares one number, and if so, whether the next number counts the rows before it or the distinct scores before it.</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="2" data-interaction="explore" data-static-alt="Sorting activity with answers on team red ordered by points DESC (ana 30, ben 25, cy 25, dee 10). RANK() for cy is 2, because cy ties with ben in second place. DENSE_RANK() for cy is 2. RANK() for dee is 4, because three rows come before dee. DENSE_RANK() for dee is 3, because two distinct scores come before dee. ROW_NUMBER() for dee is 4, because dee is the fourth row however ben and cy are ordered.">
+        <fieldset class="sitem" data-item="cyr"><legend><span class="vh">Value 1 of 5: </span><code>RANK()</code> for cy</legend><div class="chips"><label><input type="radio" name="2-cyr" value="n2"> <span class="ot">2</span></label><label><input type="radio" name="2-cyr" value="n3"> <span class="ot">3</span></label><label><input type="radio" name="2-cyr" value="n4"> <span class="ot">4</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="cyd"><legend><span class="vh">Value 2 of 5: </span><code>DENSE_RANK()</code> for cy</legend><div class="chips"><label><input type="radio" name="2-cyd" value="n2"> <span class="ot">2</span></label><label><input type="radio" name="2-cyd" value="n3"> <span class="ot">3</span></label><label><input type="radio" name="2-cyd" value="n4"> <span class="ot">4</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="deer"><legend><span class="vh">Value 3 of 5: </span><code>RANK()</code> for dee</legend><div class="chips"><label><input type="radio" name="2-deer" value="n2"> <span class="ot">2</span></label><label><input type="radio" name="2-deer" value="n3"> <span class="ot">3</span></label><label><input type="radio" name="2-deer" value="n4"> <span class="ot">4</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="deed"><legend><span class="vh">Value 4 of 5: </span><code>DENSE_RANK()</code> for dee</legend><div class="chips"><label><input type="radio" name="2-deed" value="n2"> <span class="ot">2</span></label><label><input type="radio" name="2-deed" value="n3"> <span class="ot">3</span></label><label><input type="radio" name="2-deed" value="n4"> <span class="ot">4</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="deen"><legend><span class="vh">Value 5 of 5: </span><code>ROW_NUMBER()</code> for dee</legend><div class="chips"><label><input type="radio" name="2-deen" value="n2"> <span class="ot">2</span></label><label><input type="radio" name="2-deen" value="n3"> <span class="ot">3</span></label><label><input type="radio" name="2-deen" value="n4"> <span class="ot">4</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-2-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Top two per team</h2>
+      <div data-pep-teaching>
+        <p>PostgreSQL computes window functions after <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>. A window function therefore cannot be used in <code>WHERE</code>, and the alias <code>rn</code> does not exist there yet. To keep the top N rows per group, number the rows in one step, then filter in an outer query: a <code>WITH</code> query or a subquery in <code>FROM</code>.</p>
+        <figure class="datafig" aria-labelledby="a3-scores"><figcaption id="a3-scores">Rows of <code>scores</code> in the practice editor</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-scores"><table class="mtable data"><thead><tr><th scope="col">player</th><th scope="col">team</th><th scope="col">points</th></tr></thead><tbody><tr><td>ana</td><td>red</td><td>30</td></tr><tr><td>ben</td><td>red</td><td>25</td></tr><tr><td>cy</td><td>red</td><td>25</td></tr><tr><td>dee</td><td>red</td><td>10</td></tr><tr><td>eli</td><td>blue</td><td>40</td></tr><tr><td>fay</td><td>blue</td><td>35</td></tr><tr><td>gus</td><td>blue</td><td>20</td></tr></tbody></table></div></figure>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which numbering to filter for a top N per group?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A report needs exactly N rows per group, such as the latest two orders per customer: filter <code>ROW_NUMBER</code>, and add a tie-breaking column to <code>ORDER BY</code> when the choice between tied rows must be repeatable.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Tied rows must all be kept, such as everyone who shares second place: filter <code>RANK</code> or <code>DENSE_RANK</code> instead.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead" data-mcq-first>Which query returns two players per team?</p>
+        <p class="pep-task-lead" id="task-3-lead-b" tabindex="-1" data-mcq-retry hidden>Same idea, new form: which query returns the single top scorer per team?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the query that returns the top two scorers of each team, and see why each other option fails</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>WHERE</code> clause of each option.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether the row number already exists as a column when that <code>WHERE</code> runs; it only does in a query wrapped around the step that computed it.</p></div></details>
+      </div>
+      <div class="pep-js-only control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="mcq-3a" aria-labelledby="task-3-lead" data-mcq-first data-static-alt="Apply question: top two scorers per team. Correct: WITH ranked AS (SELECT team, player, points, ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) AS rn FROM scores) SELECT team, player, points FROM ranked WHERE rn &lt;= 2, returning eli and fay for blue and ana and one of ben or cy for red. Wrong: ROW_NUMBER in WHERE (ERROR: window functions are not allowed in WHERE); WHERE rn &lt;= 2 in the same SELECT that defines rn (ERROR: column rn does not exist); ORDER BY points DESC LIMIT 2 (two rows in total, eli and fay, not two per team). Retry form: the single top scorer per team filters rn = 1 in a subquery in FROM.">
+          <legend class="vh">Which query returns two players per team?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3a" value="a"><span class="ot"><code>SELECT team, player, points FROM scores WHERE ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) &lt;= 2;</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="b"><span class="ot"><code>SELECT team, player, points, ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) AS rn FROM scores WHERE rn &lt;= 2;</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="c"><span class="ot"><code>WITH ranked AS (SELECT team, player, points, ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) AS rn FROM scores) SELECT team, player, points FROM ranked WHERE rn &lt;= 2;</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="d"><span class="ot"><code>SELECT team, player, points FROM scores ORDER BY points DESC LIMIT 2;</code></span></label></div>
+        </fieldset>
+        <fieldset data-interaction="mcq" id="mcq-3b" aria-labelledby="task-3-lead-b" data-mcq-retry hidden>
+          <legend class="vh">Which query returns the single top scorer per team?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3b" value="a"><span class="ot"><code>SELECT team, player FROM (SELECT team, player, ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) AS rn FROM scores) AS t WHERE rn = 1;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="b"><span class="ot"><code>SELECT team, player, ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC) AS rn FROM scores WHERE rn = 1;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="c"><span class="ot"><code>SELECT team, player FROM (SELECT team, player, ROW_NUMBER() OVER (ORDER BY points DESC) AS rn FROM scores) AS t WHERE rn = 1;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="d"><span class="ot"><code>SELECT team, player FROM scores ORDER BY points DESC LIMIT 1;</code></span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, with its answer.</strong> The working query numbers the rows in a <code>WITH</code> step and filters <code>rn &lt;= 2</code> in the main query.</p><ul><li><code>ROW_NUMBER()</code> in <code>WHERE</code>: <code>ERROR: window functions are not allowed in WHERE</code>.</li><li><code>WHERE rn &lt;= 2</code> beside the definition of <code>rn</code>: <code>ERROR: column "rn" does not exist</code>.</li><li><code>ORDER BY points DESC LIMIT 2</code>: two rows in total, eli and fay, not two per team.</li></ul><p><strong>Retry form:</strong> the top scorer per team filters <code>rn = 1</code> around a subquery in <code>FROM</code>; without <code>PARTITION BY team</code> only eli would be number 1.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="keep_ties">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">When the top two tie</h2>
+      <div data-pep-teaching>
+        <p>A coach wants the top two of team red, and nobody who ties for a place should be left out. <code>ROW_NUMBER</code> splits the tie between ben and cy, so one of them would be dropped.</p>
+        <p><code>RANK</code> and <code>DENSE_RANK</code> both give tied rows the same number, and they differ only after a tie: in red, dee's <code>RANK</code> is 4 but its <code>DENSE_RANK</code> is 3. A cutoff that reaches past a tie therefore keeps different rows with each.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A function followed by <code>OVER (PARTITION BY … ORDER BY …)</code> computes across related rows and keeps every row.</li>
+        <li>For ties, <code>ROW_NUMBER</code> gives unique numbers, <code>RANK</code> shares a place and leaves a gap, <code>DENSE_RANK</code> shares a place without a gap.</li>
+        <li>Top N per group: number the rows in a <code>WITH</code> step or a subquery in <code>FROM</code>, then filter in the outer query.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Return team red's top two places so that no player who ties for a place is left out.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="shared"><span>Red's rows are numbered in a step so that tied players share a number, and an outer query filters it</span><span class="st"></span></li><li data-goal="three"><span>The result is the top two places of team red, with both tied players</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The select list of the starter, then a query wrapped around it.</p><p data-pep-hint-step><strong>Next step:</strong> Add a numbering column ordered by points, highest first, then filter it in an outer query, as in Activity 3.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The function name in the numbering column.</p><p data-pep-hint-step><strong>Next step:</strong> Choose a function that gives ben and cy the same number, then keep the numbers up to the second place.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="keep-ties.sql" alt="Typed final activity. keep-ties.sql starts with a comment listing scores: red ana 30, ben 25, cy 25, dee 10; blue eli 40, fay 35, gus 20. Then two TODO comments: number team red's rows, highest points first, so that players who tie share a number; keep the top two places in an outer query, ties included. The query below them is SELECT player, points FROM scores WHERE team = 'red';. A correct run lists three red players: the highest scorer and both players tied on 25." task="Following the two TODO comments in this starter, number team red's rows so that ties share a number, and keep the top two places in an outer query:" expect="you should see three rows: ana, ben and cy."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>On your own PostgreSQL database, create the seven-row <code>scores</code> table from this page. Write one query that returns, for every player, their team, their points and how far they are behind their team's best score, without collapsing any rows.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> the result has 7 rows; ana and eli show 0 behind, ben and cy show 5, dee shows 20, fay 5 and gus 20.</p>
+        </div>
+      </details>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You numbered tied rows three ways, kept the top two rows per team by filtering <code>ROW_NUMBER</code> in an outer query, and kept tied players with a numbering that shares a place.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Window function syntax from this topic</caption>
+      <thead><tr><th scope="col">Task</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Per-group value</th><td>Adds the group's value to every row</td><td><code>MAX(points) OVER (PARTITION BY team)</code></td></tr>
+        <tr><th scope="row">Number rows</th><td>Numbers each row within its group</td><td><code>ROW_NUMBER() OVER (PARTITION BY team ORDER BY points DESC)</code></td></tr>
+        <tr><th scope="row">Keep ties</th><td>Gives tied rows the same number</td><td><code>RANK()</code> or <code>DENSE_RANK()</code></td></tr>
+        <tr><th scope="row">Top N per group</th><td>Filters the number in an outer query</td><td><code>WITH ranked AS (… AS rn …) SELECT … FROM ranked WHERE rn &lt;= N;</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against the live official PostgreSQL 18 documentation below on 7 November 2026 (UTC). Every query result and error message was confirmed on PostgreSQL 17.5. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html" rel="noopener">3.5 Window Functions</a>: rows are not grouped into one output row; window functions run after <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>, so filtering needs a sub-select.</li><li><a href="https://www.postgresql.org/docs/current/functions-window.html" rel="noopener">9.22 Window Functions</a>: <code>row_number</code>, <code>rank</code> and <code>dense_rank</code>.</li><li><a href="https://www.postgresql.org/docs/current/sql-expressions.html" rel="noopener">4.2.8 Window Function Calls</a>: <code>PARTITION BY</code>, <code>ORDER BY</code> and the <code>WINDOW</code> clause.</li><li><a href="https://www.postgresql.org/docs/current/sql-select.html" rel="noopener">SELECT: ORDER BY Clause</a>: rows equal on every ordering expression come in an implementation-dependent order.</li><li><a href="https://www.postgresql.org/docs/current/queries-with.html" rel="noopener">7.8.1 SELECT in WITH</a>.</li></ul>
+  </section>
+</dialog>
+</main>

@@ -1,0 +1,165 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks and its SQL practice editor. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Reading: Query plans with EXPLAIN</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read an <code>EXPLAIN</code> plan to tell a sequential scan from an index scan</li>
+        <li>Explain how <code>EXPLAIN</code> differs from <code>EXPLAIN ANALYZE</code>, including that <code>EXPLAIN ANALYZE</code> actually executes the statement</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What EXPLAIN shows</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Sequential scan or index scan</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">EXPLAIN ANALYZE runs the statement</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What EXPLAIN shows</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a query is slow, guessing at the cause wastes time, because PostgreSQL will tell you how it plans to run it. Put <code>EXPLAIN</code> in front of a statement and it prints the plan: which tables it reads, and whether it uses an index to find the rows. <code>EXPLAIN ANALYZE</code> goes further and really runs the statement to measure it. In this topic you read the scan nodes in real plans, then measure a <code>DELETE</code> without losing its rows.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a sessions table has 500 rows whose expired column is true. What happens to them when you run EXPLAIN DELETE FROM sessions WHERE expired; ? Options: the rows stay and a plan is shown; the rows are deleted and a plan is shown; the rows are deleted and nothing is shown; an error, because EXPLAIN only works on SELECT. Answer: the rows stay and a plan is shown. Plain EXPLAIN only plans the statement.">
+          <legend class="pep-task-lead" id="guess-q">A <code>sessions</code> table has 500 rows whose <code>expired</code> column is true. What happens to them when you run <code>EXPLAIN DELETE FROM sessions WHERE expired;</code>?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">The rows stay; a plan is shown</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">The rows are deleted, and a plan is shown</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">The rows are deleted; nothing is shown</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">An error: <code>EXPLAIN</code> only works on <code>SELECT</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Sequential scan or index scan</h2>
+      <div data-pep-teaching>
+        <p>A plan is a tree of nodes, printed one node per line, with child nodes indented under an arrow. The bottom nodes read a table; the first word of each says how.</p>
+        <p>These plans come from the PostgreSQL manual's sample table <code>tenk1</code>, 10,000 rows with an index <code>tenk1_unique1</code>:</p>
+        <pre class="code">EXPLAIN SELECT * FROM tenk1 WHERE unique1 &lt; 7000;
+ Seq Scan on tenk1  (cost=0.00..470.00 rows=7000 width=244)
+   Filter: (unique1 &lt; 7000)
+EXPLAIN SELECT * FROM tenk1 WHERE unique1 = 42;
+ Index Scan using tenk1_unique1 on tenk1  (cost=0.29..8.30 rows=1 width=244)
+   Index Cond: (unique1 = 42)</pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">How each scan node finds its rows</caption>
+          <thead><tr><th scope="col">Node</th><th scope="col">How it finds rows</th><th scope="col">Condition line</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Seq Scan</code></th><td>Reads every row and tests a filter on each</td><td><code>Filter</code></td></tr>
+            <tr><th scope="row"><code>Index Scan using</code> an index</th><td>Looks up matching entries in the index first, then fetches those rows</td><td><code>Index Cond</code></td></tr>
+            <tr><th scope="row"><code>Index Only Scan</code></th><td>Can return needed values from the index when visibility information permits, without fetching each table row</td><td><code>Index Cond</code></td></tr>
+            <tr><th scope="row"><code>Bitmap Index Scan</code></th><td>Collects matching row locations; the <code>Bitmap Heap Scan</code> above it fetches those table pages</td><td><code>Index Cond</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>The <code>cost</code> and <code>rows</code> values are planner estimates, not measured work.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Each line below comes from a plan in the PostgreSQL manual. Decide how each node finds its rows.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="seq"><span>The two nodes that read every row are matched correctly</span><span class="st"></span></li><li data-goal="idx"><span>The three nodes that use an index are matched correctly</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The words before <code>on</code> in each plan line.</p><p data-pep-hint-step><strong>Next step:</strong> <code>Seq Scan</code> reads every table row. <code>Index Scan</code>, <code>Index Only Scan</code>, and a <code>Bitmap Heap Scan</code> fed by <code>Bitmap Index Scan</code> all use an index.</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="2" data-interaction="explore" data-static-alt="Sorting activity with answers, on plan lines from the PostgreSQL manual. Seq Scan on tenk1 reads every row of the table. Index Scan using tenk1_unique1 on tenk1 uses an index. Bitmap Index Scan on tenk1_unique1 uses an index. Seq Scan on tenk1 with Filter: (unique1 &lt; 7000) reads every row; the filter is tested on each one. Index Only Scan using onek_unique1 on onek uses an index and can answer from the index alone.">
+        <fieldset class="sitem" data-item="s1"><legend><span class="vh">Plan line 1 of 5: </span><code>Seq Scan on tenk1</code></legend><div class="chips"><label><input type="radio" name="2-s1" value="seq"> <span class="ot">Reads every row</span></label><label><input type="radio" name="2-s1" value="idx"> <span class="ot">Uses an index</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="i2"><legend><span class="vh">Plan line 2 of 5: </span><code>Index Scan using tenk1_unique1 on tenk1</code></legend><div class="chips"><label><input type="radio" name="2-i2" value="seq"> <span class="ot">Reads every row</span></label><label><input type="radio" name="2-i2" value="idx"> <span class="ot">Uses an index</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="i3"><legend><span class="vh">Plan line 3 of 5: </span><code>Bitmap Index Scan on tenk1_unique1</code></legend><div class="chips"><label><input type="radio" name="2-i3" value="seq"> <span class="ot">Reads every row</span></label><label><input type="radio" name="2-i3" value="idx"> <span class="ot">Uses an index</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="s4"><legend><span class="vh">Plan line 4 of 5: </span><code>Seq Scan on tenk1</code> above <code>Filter: (unique1 &lt; 7000)</code></legend><div class="chips"><label><input type="radio" name="2-s4" value="seq"> <span class="ot">Reads every row</span></label><label><input type="radio" name="2-s4" value="idx"> <span class="ot">Uses an index</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="i5"><legend><span class="vh">Plan line 5 of 5: </span><code>Index Only Scan using onek_unique1 on onek</code></legend><div class="chips"><label><input type="radio" name="2-i5" value="seq"> <span class="ot">Reads every row</span></label><label><input type="radio" name="2-i5" value="idx"> <span class="ot">Uses an index</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-2-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="measure_cleanup">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">EXPLAIN ANALYZE runs the statement</h2>
+      <div data-pep-teaching>
+        <p><code>EXPLAIN ANALYZE</code> actually executes the statement, then prints the plan with measured times and actual row counts beside the estimates. Its output is discarded for a <code>SELECT</code>, but the side effects of an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> happen as usual. To measure a change without keeping it, roll it back:</p>
+        <pre class="code">BEGIN;
+EXPLAIN ANALYZE UPDATE tenk1 SET hundred = hundred + 1 WHERE unique1 &lt; 100;
+ROLLBACK;</pre>
+        <p>The practice editor prints its plans without costs or timings, as <code>EXPLAIN (COSTS OFF)</code> would, and with <code>ANALYZE</code> it adds the actual row count of each node.</p>
+        <figure class="datafig" aria-labelledby="a3-data"><figcaption id="a3-data">Starting rows of <code>sessions</code> in the practice editor</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-data"><table class="mtable data"><thead><tr><th scope="col">id</th><th scope="col">user_id</th><th scope="col">expired</th></tr></thead><tbody><tr><td>1</td><td>11</td><td>t</td></tr><tr><td>2</td><td>12</td><td>f</td></tr><tr><td>3</td><td>11</td><td>t</td></tr><tr><td>4</td><td>13</td><td>t</td></tr><tr><td>5</td><td>14</td><td>f</td></tr><tr><td>6</td><td>12</td><td>t</td></tr></tbody></table></div></figure>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Plain <code>EXPLAIN</code>, or <code>EXPLAIN ANALYZE</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Plain <code>EXPLAIN</code> to check which plan a slow or risky statement would get without running it; <code>EXPLAIN ANALYZE</code> to compare the estimates with what really happens on a query you can afford to run.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The statement changes data you must keep unchanged: wrap <code>EXPLAIN ANALYZE</code> in <code>BEGIN</code> and <code>ROLLBACK</code>, or use plain <code>EXPLAIN</code>.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>EXPLAIN</code> shows the planned tree of nodes with estimated costs and rows, without running the statement.</li>
+        <li><code>Seq Scan</code> reads every row; <code>Index Scan</code>, <code>Index Only Scan</code> and <code>Bitmap Index Scan</code> use an index.</li>
+        <li><code>EXPLAIN ANALYZE</code> runs the statement and adds actual times and row counts; wrap data changes in <code>BEGIN</code> and <code>ROLLBACK</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Before the nightly clean-up job goes live, measure its <code>DELETE</code> on the <code>sessions</code> table, without losing any of the rows it would remove.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="measure"><span>The clean-up <code>DELETE</code> runs under <code>EXPLAIN ANALYZE</code>, so its plan shows actual row counts</span><span class="st"></span></li><li data-goal="kept"><span>Every expired row is still in <code>sessions</code> afterwards</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Plain <code>EXPLAIN</code> only plans. Put the word that makes it run and measure the statement after <code>EXPLAIN</code>, and run that inside a transaction you start first.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO, before the count.</p><p data-pep-hint-step><strong>Next step:</strong> End the transaction with the statement that undoes everything since it began, as in the example in the reading column. The count after it should show 4.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="3" file="measure-cleanup.sql" alt="Typed final activity. measure-cleanup.sql starts with comments describing sessions(id PRIMARY KEY, user_id, expired), 6 rows of which 4 are expired, and the clean-up job DELETE FROM sessions WHERE expired;. Under the first TODO, measure that DELETE so its plan shows actual row counts; under the second, make sure every expired row is still in sessions afterwards. The file ends with SELECT count(*) AS expired_left FROM sessions WHERE expired;. A correct run prints a plan with actual rows, ROLLBACK, then expired_left 4." task="Under the first TODO comment in this starter, measure the clean-up DELETE so its plan shows actual row counts; under the second, make sure every expired row is still in sessions afterwards:" expect="you should see a plan for the DELETE with actual row counts, then ROLLBACK, then expired_left 4."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read how scan nodes find their rows and measured a <code>DELETE</code> with <code>EXPLAIN ANALYZE</code> without keeping its changes.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">EXPLAIN syntax and plan nodes from this topic</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Plan only</th><td>Prints the plan with estimates; runs nothing</td><td><code>EXPLAIN SELECT …;</code></td></tr>
+        <tr><th scope="row">Run and measure</th><td>Runs the statement and adds actual times and row counts</td><td><code>EXPLAIN ANALYZE SELECT …;</code></td></tr>
+        <tr><th scope="row">Measure a change safely</th><td>Runs and measures the change, then undoes it</td><td><code>BEGIN; EXPLAIN ANALYZE UPDATE …; ROLLBACK;</code></td></tr>
+        <tr><th scope="row">Reads every row</th><td>A sequential scan, with a <code>Filter</code> line tested on each row</td><td><code>Seq Scan on table</code></td></tr>
+        <tr><th scope="row">Uses an index</th><td>Looks rows up through the index, shown with an <code>Index Cond</code> line</td><td><code>Index Scan using index on table</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against the live official PostgreSQL 18 documentation below on 7 November 2026 (UTC). The plan lines are quoted from the manual's examples. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener">14.1 Using EXPLAIN</a>: 14.1.1 EXPLAIN Basics and 14.1.2 EXPLAIN ANALYZE, including the <code>BEGIN</code> and <code>ROLLBACK</code> example.</li><li><a href="https://www.postgresql.org/docs/current/sql-explain.html" rel="noopener">EXPLAIN</a>: the statement is actually executed when <code>ANALYZE</code> is used.</li><li><a href="https://www.postgresql.org/docs/current/indexes-index-only-scans.html" rel="noopener">11.9 Index-Only Scans</a>: index-only scans avoid heap access when the needed columns are in the index and the visibility map shows the heap page is all-visible.</li></ul>
+  </section>
+</dialog>
+</main>
