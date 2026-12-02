@@ -3,10 +3,7 @@ import { useState } from 'react';
 function Team() {
   const [team, setTeam] = useState({
     lead: 'Ada',
-    office: {
-      city: 'Leeds',
-      zip: 'LS1',
-    },
+    office: { city: 'Leeds', zip: 'LS1' },
   });
 
   function newLead() {
@@ -24,15 +21,9 @@ function Team() {
   const { city, zip } = team.office;
   return (
     <div>
-      <p>
-        {team.lead}: {city} {zip}
-      </p>
-      <button onClick={newLead}>
-        New lead
-      </button>
-      <button onClick={move}>
-        Move to York
-      </button>
+      <p>{team.lead}: {city} {zip}</p>
+      <button onClick={newLead}>New lead</button>
+      <button onClick={move}>Move to York</button>
     </div>
   );
 }

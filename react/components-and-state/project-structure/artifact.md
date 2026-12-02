@@ -66,7 +66,13 @@ Start with `index.html` above the editor, then follow the chain down the three f
 
 Compare the id in `index.html` with the one `main.jsx` looks up, then compare `App`'s import of `Card` with what `Card.jsx` exports.
 
-<body> <div id="root"></div> <script type="module" src="/src/main.jsx"></script> </body>
+```
+<body>
+  <div id="root"></div>
+  <script type="module"
+    src="/src/main.jsx"></script>
+</body>
+```
 
 // --- src/main.jsx --- import { createRoot } from 'react-dom/client'; import App from './App.jsx'; const el = // TODO: Render into the page's root div. document.getElementById('app'); createRoot(el).render(<App />); // --- src/App.jsx --- import Card from './Card.jsx'; export default function App() { return <Card />; } // --- src/Card.jsx --- // TODO: Export Card so App's import finds it. function Card() { return <p>Mug</p>; }
 

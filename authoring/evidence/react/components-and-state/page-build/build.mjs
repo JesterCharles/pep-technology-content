@@ -86,11 +86,11 @@ const editor = ({ n, file, dataFile = file, code, steps, staticAlt, language = "
       </div>`;
 
 // Read-only companion file shown above an editable one: same frame, no Check, tabs or status.
-const readonlyFile = ({ id, file, code, language = "jsx" }) => {
+const readonlyFile = ({ id, file, code, language = "jsx", codeBlock = false }) => {
   const count = code.split("\n").length;
   return `      <div class="pep-editor pep-editor--readonly">
         <div class="pep-editor__bar"><div class="pep-editor__files"><span class="pep-editor__file">${file}</span></div><span class="pep-editor__ro">Read-only</span></div>
-        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">${Array.from({ length: count }, (_, i) => i + 1).join("\n")}</div><textarea class="pep-editor__input" id="${id}" readonly rows="${count + 1}" spellcheck="false" aria-label="${file}, read-only" data-section-skip data-pep-highlight="${language}">${escH(code)}</textarea></div>
+        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">${Array.from({ length: count }, (_, i) => i + 1).join("\n")}</div><textarea class="pep-editor__input" id="${id}" readonly rows="${count + 1}" spellcheck="false" aria-label="${file}, read-only" data-section-skip data-pep-highlight="${language}"${codeBlock ? " data-code-block" : ""}>${escH(code)}</textarea></div>
       </div>
 `;
 };
