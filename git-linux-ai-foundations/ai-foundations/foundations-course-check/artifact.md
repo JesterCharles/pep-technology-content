@@ -107,4 +107,4 @@ Terminal activity: check the assistant's two claims. git status lists seed.env u
 
 ### terminal
 
-Editing activity: write one review line per claim. seed.env ignored: no, git status lists it as untracked. ./scripts/seed.sh runs: yes, it printed Seeded 20 demo products.
+Editing activity: after each label, write whether the claim is true and what your check showed, at least 40 characters in all, not counting spaces; Check then shows a model answer to compare with. The model answer: seed.env ignored: no, git status lists it as untracked. ./scripts/seed.sh runs: yes, it printed Seeded 20 demo products.
