@@ -1,4 +1,5 @@
 /* big-o-basics: the guess, two choice checks, and the Activity 4 editor.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
    PORT NOTE. The hasRepeat checker below is carried over from the page before the re-author (main f74decd9). Deviations, each
    marked PORT DEVIATION where it sits, with E7 before/after in notes e7-logs/big-o-basics.ported-l1.txt:
    1. nf-edu-bigo-01 / nf-sme-bigo-05: main's blanket rejection of any collection constructor with an argument is removed, so
@@ -158,7 +159,7 @@ choice:{
   c:'A flat time is O(1); here the time grows with n.'},
   nudge:{n:'Divide 22 by 10, then 48 by 22. Is each exactly 2?',n2:'Divide 22 by 10. Is that 4?',c:'Does the time stay the same as n grows?'}}},
 code:{
- 4:{file:'Repeats.java',cls:'Repeats',goals:['linear','right'],limit:3,
+ 4:{file:'Repeats.java',cls:'Repeats',goals:['linear','right'],limit:2,
   runner:function(src){
    /* PORT DEVIATION nf-edu-bigo-05: drop final on locals and loop variables; spaces only, so line numbers stay. */
    src=src.replace(/\bfinal[ \t]+(?=(?:Set|HashSet|LinkedHashSet|TreeSet|List|ArrayList|var|int|Integer)\b)/g,'');

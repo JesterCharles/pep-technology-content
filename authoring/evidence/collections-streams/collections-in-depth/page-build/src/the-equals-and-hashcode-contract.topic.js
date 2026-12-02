@@ -1,4 +1,5 @@
 /* the-equals-and-hashcode-contract: the guess, two choice checks, and the Activity 4 editor.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
    PORT NOTE. eqCheck below is main's checker (f74decd9), body verbatim. Every deliberate change sits in the runner wrapper
    (eqRun) and is marked PORT DEVIATION there; E7 before/after in notes e7-logs/the-equals-and-hashcode-contract.ported-l1.txt:
    1. nf-sme-eq-02: three forms of the topic's core bug no longer get "not supported" with no try. No hashCode method, a
@@ -226,7 +227,7 @@ choice:{
   readd:'After the change, <code>add</code> looks under the new hash code, finds nothing there and stores the seat again, so the same seat is in the set twice (size 2 on OpenJDK 25).'},
   nudge:{inplace:'When <code>row</code> changes, does the set move the stored seat to match its new hash code?',rehash:'Does a <code>HashSet</code> know when a field of a stored element changes?',readd:'Where does <code>add</code> look for the seat after <code>row</code> changed, and what is still stored under the old hash code?'}}},
 code:{
- 4:{file:'Course.java',cls:'Course',goals:['rules','eq','hash'],limit:3,
+ 4:{file:'Course.java',cls:'Course',goals:['rules','eq','hash'],limit:2,
   runner:function(src){return eqRun(src);},
   goalsFrom:function(r,g){var L=r.output==null||r.unassessed||r.unsupported?[]:String(r.output).split('\n');
    function ok(x){return !/expected|throws/.test(x);}

@@ -1,4 +1,5 @@
 /* how-hashmap-works: the guess, the Activity 2 and 3 choice checks, and the Activity 4 editor.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
    The add(Visit) checker below is carried over verbatim from the page before the re-author (main f74decd9).
    Port note, deliberate deviations (all in mapRun, the runner wrapper after the checker; the checker body is untouched):
    1. nf-edu-hm-04: before the checker reads the source, a local declared on its own line inside add from v.name()
@@ -180,7 +181,7 @@ choice:{
   b128:'Each rehash about doubles the buckets, and 25 entries passed the threshold only once, so the map grew once, from 32.'},
   nudge:{b32:'Use the Threshold row: do 25 entries go past it for a capacity of 32?',b48:'How much bigger does the sentence under the table say a rehash makes the map?',b128:'How many times have 25 entries passed a threshold, and how much does each rehash grow the map?'}}},
 code:{
- 4:{file:'Visits.java',cls:'Visits',goals:['count','total','times'],limit:3,
+ 4:{file:'Visits.java',cls:'Visits',goals:['count','total','times'],limit:2,
   runner:function(src){return mapRun(src);},
   goalsFrom:function(r,g,src){var out=r.output||'',code=inlineLocals(src).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
    function ok(m){var v=line(out,m);return !!v&&!r.unassessed&&!r.unsupported;}

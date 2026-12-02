@@ -1,4 +1,5 @@
 /* sorting-with-comparator: the guess, the Activity 2 choice check, the Activity 3 PepJava editor, and the Activity 4 editor.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
    The sort checker inside SORTCHECK is carried over from the page before the re-author (main f74decd9); the runner below it
    repeats that page's run decisions without its page plumbing.
    Port note, deliberate deviations (string edits only; no parse, sort or verdict logic changed):
@@ -144,7 +145,7 @@ code:{
    if(L.length<=5){return 'The chart is right. Now sort by title A to Z and show the list again.';}
    if(!g.title){return 'The second listing reads '+C(b2.slice(0,4).join(', '))+'. It should list the titles A to Z: '+C(want2.slice(0,4).join(', '))+'.';}
    return 'Most-played first, with tied songs in their order, then titles A to Z.';}},
- 4:{file:'Sellers.java',cls:'Sellers',goals:['high','ties'],limit:3,
+ 4:{file:'Sellers.java',cls:'Sellers',goals:['high','ties'],limit:2,
   runner:runSort,
   goalsFrom:function(r,g){g.high=r.outs&&highFirst(r.outs)?1:0;g.ties=r.ok?1:0;}}}
 };

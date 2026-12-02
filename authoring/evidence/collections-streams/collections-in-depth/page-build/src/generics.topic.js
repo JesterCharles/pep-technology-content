@@ -1,4 +1,5 @@
 /* generics: the guess, two choice checks, and the Activity 4 editor.
+   ATTEMPT RULE (user decision 2026-12-02): the editor limit is 2, not main's 3. After two failed checks Continue opens; the task stays open, with no credit and no solution shown, until a run passes.
    The Crate and middle checker below is carried over verbatim from the page before the re-author (main f74decd9), so its E7 verdicts are unchanged.
    Port note: every deliberate change sits in the runner wrapper at the end of this file (code[4].runner), never in the checker body:
    1. Line mapping (nf-edu-gen-07, nf-sme-gen-03): the checker numbers main's problems for main's old 4-line excerpt; the wrapper
@@ -136,7 +137,7 @@ choice:{
   object:'<code>List&lt;Object&gt;</code> rejects a <code>List&lt;String&gt;</code> argument: a list of a subtype is not a list of its supertype.'},
   nudge:{exact:'Which of the two callers would that reject?',extends:'This method puts values into the list. Which wildcard is for a list you write into?',object:'Can a <code>List&lt;String&gt;</code> be passed where a <code>List&lt;Object&gt;</code> is expected?'}}},
 code:{
- 4:{file:'Main.java',cls:'Main',goals:['cls','mid'],limit:3,
+ 4:{file:'Main.java',cls:'Main',goals:['cls','mid'],limit:2,
   /* Runner wrapper: the port note at the top lists each change. Verdicts come from genCheck unchanged. */
   runner:function(src){var r=genCheck(src);
    if(r.problems){r.problems=r.problems.map(function(p){var msg=p.msg,line=p.line;
