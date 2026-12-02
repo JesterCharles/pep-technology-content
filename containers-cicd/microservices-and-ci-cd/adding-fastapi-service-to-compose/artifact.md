@@ -63,6 +63,10 @@ Where to act: Read each TODO and the line under it.
 
 Next step: One line changes how the server starts; the other changes which host the URL names.
 
+Optional time: about 4 minutes
+
+Success criteria: Add a health check to `reports-db`, and make `reports` wait for it with `depends_on` and `condition: service_healthy`, using what you learned in the health-check topic.
+
 ### Quick reference
 
 Close
@@ -79,12 +83,6 @@ Close
 | `ports:` `- "127.0.0.1:`host`:`container`"` | Publishes a container port on that laptop address | `- "127.0.0.1:3000:3000"` |
 
 Indent with spaces, never tabs. PostgreSQL 18 images keep their data under `/var/lib/postgresql`. Versions shown: Docker Compose 5.6, PostgreSQL 18, FastAPI CLI.
-
-Challenge (optional)
-
-Optional time: about 4 minutes
-
-Success criteria: Add a health check to `reports-db`, and make `reports` wait for it with `depends_on` and `condition: service_healthy`, using what you learned in the health-check topic.
 
 ## Static interaction alternatives
 
