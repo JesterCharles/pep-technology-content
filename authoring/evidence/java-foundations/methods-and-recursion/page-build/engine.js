@@ -1,3 +1,10 @@
+/* jm-engine changes to the shared java-basics engine (methods-and-recursion), each marked "jm:" below:
+   1. Checks get x.probe(probeClassSrc) and x.pj (PepJava) instead of the java-basics probe (module STATUS.md, Engine).
+   2. Multiple-choice questions use one implementation, x.mcq(name, key, why): one retry, then the answer is revealed and
+      the options lock. A right answer settles the question; a revealed one sets x.settled, and the activity then settles
+      without credit (settled, completed, credit 0, grade 0, Continue open). Feedback marks the correct answer and explains
+      why each other option is wrong. Restart unlocks the options of the current activity again.
+   3. Feedback that is already block HTML (<p>, <ul>) is not wrapped in another <p>. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -82,6 +89,9 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
+/* jm: a revealed multiple-choice answer settles its activity without credit; Continue opens. */
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -129,17 +139,20 @@ function tab(E,which){[['prob','tabp-','prob-'],['out','tabo-','out-']].forEach(
 function transcript(E,lines){var box=$('out-'+E.n);box.textContent='';var pre=d.createElement('pre');pre.className='tx';
   lines.forEach(function(x){var s=d.createElement('div');s.className=x[0];s.textContent=x[1];pre.appendChild(s);});box.appendChild(pre);}
 function outLines(out){var t=(out||'').replace(/\n$/,'');return t===''?[]:t.split('\n');}
+/* jm: Restart returns an activity's multiple-choice options to their authored, unlocked state. */
+function clearPicks(n){var E=ED[n];if(E){E.q={};}qa('#activity-'+n+' .opts input[type=radio]').forEach(function(i){i.checked=i.defaultChecked;i.disabled=false;
+  var l=optLabel(i);l.classList.remove('right','wrong');qa('.why',l).forEach(function(w){w.remove();});});var ap=$('apply-'+n);if(ap){ap.disabled=false;}}
 function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return makeOther(n,cfg);}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},fs:{files:{},classes:{}},hist:{l:[],i:0}};
   E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,c);};
-  E.reset=function(){ta.value=E.starter;E.g={};E.fs={files:{},classes:{}};E.hist={l:[],i:0};E.gutter();
+  E.reset=function(){ta.value=E.starter;E.g={};clearPicks(n);E.fs={files:{},classes:{}};E.hist={l:[],i:0};E.gutter();
     if($('log-'+n)){$('log-'+n).textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
     if($('prob-'+n)){problems(E,null);$('out-'+n).textContent='';var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='Press Run to compile and run '+cfg.file+'.';$('out-'+n).appendChild(p);tab(E,'out');$('st-'+n).textContent='';}};
   ta.addEventListener('input',E.gutter);
   ED[n]=E;E.reset();return E;}
 /* A simulator terminal (cfg.sim) or a settings choice with Apply (cfg.apply): no editor; the topic keeps its own state in E.st. */
 function makeOther(n,cfg){var E={n:n,cfg:cfg,g:{},st:null,hist:{l:[],i:0},ta:{value:''}};
-  E.reset=function(){E.g={};E.st=cfg.init?cfg.init():{};E.hist={l:[],i:0};var lg=$('log-'+n);if(lg){lg.textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
+  E.reset=function(){E.g={};clearPicks(n);E.st=cfg.init?cfg.init():{};E.hist={l:[],i:0};var lg=$('log-'+n);if(lg){lg.textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
     qa('#activity-'+n+' input[type=radio]').forEach(function(i){i.checked=i.defaultChecked;i.disabled=false;});var ap=$('apply-'+n);if(ap){ap.disabled=false;}};
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
@@ -151,7 +164,7 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
-  say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
+  say((/^<(p|ul|div)[ >]/.test(msg)?msg:'<p>'+msg+'</p>')+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
@@ -180,7 +193,23 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
      sees what the methods return for inputs the starter never uses. Null when it does not compile with the probe. */
   x.probe=function(probeSrc){var r=PepJava.run(probeSrc+'\n'+E.ta.value,{maxDepth:1000});if(!r.compiled){return null;}var all=r.out||"",at=r.exception?all.lastIndexOf("Exception in thread"):-1,out=at>=0?all.slice(0,at):all;
     return {ran:!r.exception&&!r.stopped,thrown:r.exception||null,stopped:!!r.stopped,out:out,got:outLines(out),res:r};};
-  x.pj=PepJava;return x;}
+  x.pj=PepJava;
+  /* jm: the module's one multiple-choice rule. Returns {state:null|'right'|'revealed', html}; html is empty once settled. */
+  x.mcq=function(name,key,why){var q=E.q||(E.q={}),st=q[name]||(q[name]={state:null,tries:0});
+    if(st.state){return {state:st.state,html:''};}
+    var ins=qa('#activity-'+E.n+' input[name="'+name+'"]'),v=x.val(name);
+    if(!v){return {state:null,html:'<p>Choose an answer to the question, then press Check.</p>'};}
+    st.tries++;
+    if(v!==key&&st.tries<2){return {state:null,html:'<p>Not yet: one more try before the answer and the explanation appear.</p>'};}
+    st.state=v===key?'right':'revealed';if(st.state==='revealed'){x.settled=true;}
+    var right=ins.filter(function(i){return i.value===key;})[0];
+    ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===key){l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
+      if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===key,i.value===v);l.appendChild(w);}});
+    var plainWhy=function(k){return String(why[k]||'').replace(/^Not quite.s*/,'');};
+    var html='<p class="verdict">'+(v===key?'Correct.':'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':'. ')+plainWhy(key)+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+    ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+': '+plainWhy(i.value)+'</li>';});
+    return {state:st.state,html:html+'</ul>'};};
+  return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
 function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
@@ -224,8 +253,10 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
-    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
+  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var xa=api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);
+    /* jm: a revealed answer settles the activity without credit. */
+    if(xa.settled){settle(EA.n);msgA+='<p>The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+'</p>';}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}

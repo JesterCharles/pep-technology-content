@@ -23,8 +23,17 @@ var MJ = (function () {
       return { compiled: false, limit: { pos: lp, msg: lim.message }, lines: lines, compile: { ok: false, diags: [], limit: { pos: lp, msg: lim.message }, unit: c.unit } };
     }
     var hard = errs.filter(function (e) { return e.kind === 'error'; });
-    /* After a duplicate method, the practice checker also reports its calls as ambiguous; javac does not, so keep only the first. */
-    if (hard.some(function (e) { return /is already defined in/.test(e.message); })) { hard = hard.filter(function (e) { return !/^reference to \S+ is ambiguous|^no suitable method found/.test(e.message); }); }
+    /* After a duplicate method javac keeps only the first declaration, so its calls are never ambiguous: drop those follow-ons.
+       A call that fits no declaration stays; with one declaration left javac words it "cannot be applied to given types;". */
+    if (hard.some(function (e) { return /is already defined in/.test(e.message); })) {
+      hard = hard.filter(function (e) { return !/^reference to \S+ is ambiguous/.test(e.message); }).map(function (e) {
+        var m = /^no suitable method found for (\w+)\(/.exec(e.message), own = [];
+        if (!m || !c.unit) { return e; }
+        c.unit.classes.forEach(function (k) { (k.methods || []).forEach(function (d) { if (d.name !== m[1]) { return; }
+          var sig = k.name + '.' + (d.params || []).map(function (p) { return p.type; }).join(','); if (own.indexOf(sig) < 0) { own.push(sig); } }); });
+        return own.length === 1 ? { line: e.line, kind: e.kind, message: 'method ' + m[1] + ' in class ' + own[0].split('.')[0] + ' cannot be applied to given types;' } : e;
+      });
+    }
     /* A JDK class outside the practice subset shows up as "cannot find symbol"; javac would find it, so report a limit. */
     var JDK = /^(StringBuilder|StringBuffer|Arrays|ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|Set|Scanner|Collections|Objects|Optional|Random|LocalDate|Character|Integer|Long|Double|Boolean|java)$/;
     var sym = hard[0] && /^cannot find symbol/.test(hard[0].message) ? String((hard[0].extra || []).join(' ')).match(/symbol:\s+(?:class|variable)\s+(\w+)/) : null;

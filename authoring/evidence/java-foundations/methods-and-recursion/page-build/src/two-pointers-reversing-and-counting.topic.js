@@ -23,7 +23,8 @@ function setup(){if(TR.events){return;}
  on('trstart-2',function(){TR.st.k=0;drawTrace();});}
 /* The step where reverse is about to run its return on line 13. */
 function returnIndex(){for(var k=0;k<TR.events.length;k++){var ev=TR.events[k],t=ev.frames[ev.frames.length-1];if(t.name==='Main.reverse'&&ev.line===13){return k;}}return -1;}
-var WHY={a:'With an even length the indexes never sit on the same character: after (2, 3) they move to (3, 2).',
+var WHY={b:'The swaps use (0, 5), (1, 4) and (2, 3). Then <code>i</code> becomes 3 and <code>j</code> becomes 2; they have crossed, so <code>i &lt; j</code> is false.',
+ a:'With an even length the indexes never sit on the same character: after (2, 3) they move to (3, 2).',
  c:'That is where indexes would end if each walked the whole word; this loop stops in the middle.',
  d:'At (2, 3) the condition is still true, so that pair is swapped and both indexes move once more.'};
 /* Practice-run helpers for Activity 3. */
@@ -50,13 +51,11 @@ code:{
  2:{goals:['traced','pick'],
   init:function(){setup();TR.st={k:0,seen:0};return TR.st;},
   render:function(){drawTrace();},
-  apply:function(x){var g=x.g,pick=x.val('ij');
+  apply:function(x){var g=x.g;
    g.traced=TR.st.seen>=returnIndex()?1:0;
-   if(!pick){g.pick=0;return 'Choose a pair of values first.';}
-   g.pick=pick==='b'?1:0;
-   if(!g.pick){return 'Not quite. '+WHY[pick];}
-   if(!g.traced){return 'Right: <code>i = 3</code>, <code>j = 2</code>. Now step the tracer to line 13 and read them in the Variables pane.';}
-   return 'Correct. The swaps use (0, 5), (1, 4) and (2, 3). Then <code>i</code> becomes 3 and <code>j</code> becomes 2; they have crossed, so <code>i &lt; j</code> is false.';}},
+   var m=x.mcq('ij','b',WHY);g.pick=m.state==='right'?1:0;
+   var more=g.pick&&!g.traced?'Now step the tracer to line 13 and read <code>i</code> and <code>j</code> in the Variables pane.':'';
+   return m.html+(more?'<p>'+more+'</p>':'');}},
  3:{file:'Main.java',cls:'Main',goals:['reverse','count','calls'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage==='error'||x.stage==='limit'||!x.r2||!x.r2.res){return null;}
   g.reverse=g.count=g.calls=0;

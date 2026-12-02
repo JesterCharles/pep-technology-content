@@ -23,7 +23,8 @@ function setup(){if(TR.events){return;}
  on('trstart-2',function(){TR.st.k=0;drawTrace();});}
 /* The step where sum(1) is about to return 1. */
 function stopIndex(){for(var k=0;k<TR.events.length;k++){var ev=TR.events[k],t=ev.frames[ev.frames.length-1];if(ev.kind==='return'&&t.name==='Main.sum'&&t.vars[0]&&t.vars[0].value==='1'){return k;}}return -1;}
-var WHY={'1':'<code>sum(3)</code> and <code>sum(2)</code> are still waiting below <code>sum(1)</code> for their calls to return.',
+var WHY={'3':'<code>sum(3)</code>, <code>sum(2)</code> and <code>sum(1)</code> are on the stack; <code>sum(0)</code> already returned 0 and its frame was popped.',
+ '1':'<code>sum(3)</code> and <code>sum(2)</code> are still waiting below <code>sum(1)</code> for their calls to return.',
  '2':'Count <code>sum(1)</code> itself as well: it is still on the stack until its return finishes.',
  '4':'The <code>sum(0)</code> frame was popped when it returned 0, just before this step.'};
 var NUM=/^(int|long|short|byte)$/;
@@ -40,13 +41,11 @@ code:{
  2:{goals:['traced','frames'],
   init:function(){setup();TR.st={k:0,seen:0};return TR.st;},
   render:function(){drawTrace();},
-  apply:function(x){var g=x.g,pick=x.val('frames'),s=stopIndex();
+  apply:function(x){var g=x.g,s=stopIndex();
    g.traced=TR.st.seen>=s?1:0;
-   if(!pick){g.frames=0;return 'Choose a number of frames first.';}
-   g.frames=pick==='3'?1:0;
-   if(!g.frames){return 'Not quite. '+WHY[pick];}
-   if(!g.traced){return 'Right: 3. Now step the tracer to where <code>sum</code> returns 1 and read the three <code>sum</code> rows in Call stack.';}
-   return 'Correct. <code>sum(3)</code>, <code>sum(2)</code> and <code>sum(1)</code> are on the stack; <code>sum(0)</code> already returned 0 and its frame was popped.';}},
+   var m=x.mcq('frames','3',WHY);g.frames=m.state==='right'?1:0;
+   var more=g.frames&&!g.traced?'Now step the tracer to where <code>sum</code> returns 1 and read the three <code>sum</code> rows in Call stack.':'';
+   return m.html+(more?'<p>'+more+'</p>':'');}},
  3:{file:'Main.java',cls:'Main',goals:['method','call'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage==='error'||x.stage==='limit'||!x.r2||!x.r2.res){return null;}
   g.method=g.call=0;

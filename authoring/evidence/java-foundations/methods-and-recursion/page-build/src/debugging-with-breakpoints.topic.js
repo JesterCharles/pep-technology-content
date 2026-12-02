@@ -10,7 +10,7 @@ function trace(n){if(cache[n]){return cache[n];}
   (res.trace||[]).forEach(function(e){if(!debug||e.kind==='line'||e.kind==='loop'||e.kind==='exception'){ev.push(e);}});
   return (cache[n]={ev:ev,out:res.out||'',debug:debug});}
 function init(n){var t=trace(n),bps={};qa('input[data-bp]',box(n)).forEach(function(i){if(i.defaultChecked){bps[i.getAttribute('data-bp')]=true;}});
-  return {pos:t.debug?-1:0,bps:bps,debugBps:{},did:{},seen:t.debug?[]:[{k:0,via:'start',from:-1}],msg:'',mcq:null,tries:0};}
+  return {pos:t.debug?-1:0,bps:bps,debugBps:{},did:{},seen:t.debug?[]:[{k:0,via:'start',from:-1}],msg:''};}
 function land(st,k,via){st.seen.push({k:k,via:via,from:st.pos});st.pos=k;}
 function dbgMove(n,st,ok,toBreakpoint,via){var ev=trace(n).ev;
   for(var k=st.pos+1;k<ev.length;k++){if(toBreakpoint?st.bps[ev[k].line]:ok(ev[k])){land(st,k,via);return;}}
@@ -47,20 +47,6 @@ function draw(n,st){var t=trace(n),b=box(n),ev=t.ev[st.pos];
       ev.kind==='exception'?'An exception was thrown on line '+ev.line+'.':(t.debug?'Paused before line '+ev.line+' runs.':'About to run line '+ev.line+'.');
     text=what+' '+own.map(function(v){return v.name+' = '+v.value;}).join(', ');}
   status.textContent=st.msg||text;}
-/* One retry, then the explanation and the lock (main's MCQ rule). Returns {done, html}; done once right or revealed. */
-function opt(name,v){var i=d.querySelector('input[name="'+name+'"][value="'+v+'"]');return i?i.closest('label').querySelector('.ot').innerHTML:esc(v);}
-function lock(name,key,v,why){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=i.closest('label');
-  if(i.value===key){l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
-  if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';w.innerHTML=why[i.value];l.appendChild(w);}});}
-function unlock(name){qa('input[name="'+name+'"]').forEach(function(i){var l=i.closest('label');l.classList.remove('right','wrong');qa('.why',l).forEach(function(w){w.remove();});});}
-function mcq(x,name,key,why,st){
-  if(st.mcq){return {done:true,html:''};}
-  var v=x.val(name);if(!v){return {done:false,html:'Choose an answer to the question, then press Check.'};}
-  st.tries++;
-  if(v===key){st.mcq='right';lock(name,key,v,why);return {done:true,html:'Correct. '+why[key]};}
-  if(st.tries<2){return {done:false,html:'Not yet: one more try before the explanation appears.'};}
-  st.mcq='revealed';lock(name,key,v,why);
-  return {done:true,html:'Not quite. <strong>The answer is:</strong> '+opt(name,key)+'. '+why[key]};}
 d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dbg],[data-step]');if(!b){return;}
   var f=b.closest('[id^="cf-"]'),n=f?+f.id.slice(3):0,E=EDS[n];if(!E){return;}
   act(n,E.st,b.getAttribute('data-dbg')||b.getAttribute('data-step'));draw(n,E.st);});
@@ -68,8 +54,8 @@ d.addEventListener('change',function(e){var i=e.target;if(!i.matches||!i.matches
   var f=i.closest('[id^="cf-"]'),n=f?+f.id.slice(3):0,E=EDS[n];if(!E){return;}var ln=i.getAttribute('data-bp');
   if(i.checked){E.st.bps[ln]=true;}else{delete E.st.bps[ln];}
   E.st.msg=(i.checked?'Breakpoint set on line ':'Breakpoint removed from line ')+ln+'.';draw(n,E.st);});
-return {init:init,trace:trace,mcq:mcq,unlock:unlock,
-  render:function(name){return function(x){var n=x.E.n;EDS[n]=x.E;if(!x.E.st.mcq){unlock(name);}draw(n,x.E.st);};}};
+return {init:init,trace:trace,
+  render:function(){return function(x){var n=x.E.n;EDS[n]=x.E;draw(n,x.E.st);};}};
 })();
 var TOPIC={
 acts:['why','step','locate'],
@@ -80,26 +66,26 @@ predict:{correct:'a',
  c:'Step Over runs one line. The call to <code>withFee</code> on line 17 has not run yet.',
  d:'The debugger pauses before a line runs, and line 16 has now run, so it does not pause there again.'}},
 code:{
- 2:{goals:['bp','steps','sum'],init:function(){return TW.init(2);},render:TW.render('a2'),apply:function(x){var st=x.E.st,g=x.g;
+ 2:{goals:['bp','steps','sum'],init:function(){return TW.init(2);},render:TW.render(),apply:function(x){var st=x.E.st,g=x.g;
   g.bp=st.debugBps['16']?1:0;
   g.steps=st.did.into&&st.did.over&&st.did.out?1:0;
-  if(!g.bp||!g.steps){g.sum=st.mcq?1:0;return 'Practice not complete yet. Set the requested breakpoint and use Debug, Step Into, Step Over and Step Out before checking your answer.';}
-  var m=TW.mcq(x,'a2','b',{
+  if(!g.bp||!g.steps){return 'Practice not complete yet. Set the requested breakpoint and use Debug, Step Into, Step Over and Step Out before checking your answer.';}
+  var m=x.mcq('a2','b',{
    a:'Not quite. 20 is the correct total of 4, 6 and 10, but the program prints 21 = 16 + 5, so the loop did not add all three.',
    b:'Only 6 and 10 were added; the price at index 0, 4, was skipped. Activity 3 finds where that goes wrong.',
    c:'Not quite. 0 is the value before the loop; by line 7 the loop has finished adding.',
-   d:'Not quite. 21 is what the program prints after <code>withFee</code> adds 5; inside <code>total</code>, <code>sum</code> has not had the fee added.'},st);
-  g.sum=st.mcq?1:0;
+   d:'Not quite. 21 is what the program prints after <code>withFee</code> adds 5; inside <code>total</code>, <code>sum</code> has not had the fee added.'});
+  g.sum=m.state==='right'?1:0;
   return m.html||'All three done.';}},
- 3:{goals:['stepped','line'],init:function(){return TW.init(3);},render:TW.render('a3'),apply:function(x){var st=x.E.st,g=x.g,C=x.C;
+ 3:{goals:['stepped','line'],init:function(){return TW.init(3);},render:TW.render(),apply:function(x){var st=x.E.st,g=x.g,C=x.C;
   /* Stepped: the debugger paused inside total after line 5 had run at least once (sum differs from a correct total from there on). */
   g.stepped=st.seen.some(function(s){return s.k>=5&&s.k<=8;})?1:0;
-  var m=TW.mcq(x,'a3','c',{
+  var m=x.mcq('a3','c',{
    a:'Not quite. Starting at 0 is correct; a correct total also starts from 0.',
    b:'Not quite. The <code>for</code> header sets <code>i</code>, not <code>sum</code>. It is where the cause lives, because <code>i</code> starts at 1, but <code>sum</code> is unchanged by that line.',
    c:'The first time line 5 runs, <code>i</code> is 1, so <code>sum</code> becomes 6 instead of 4. Line 5 reads <code>i</code>, which leads to the cause: the loop starts at 1 instead of 0.',
-   d:'Not quite. <code>withFee</code> adds 5 correctly; <code>t</code> was already 16 when it arrived.'},st);
-  g.line=st.mcq?1:0;
+   d:'Not quite. <code>withFee</code> adds 5 correctly; <code>t</code> was already 16 when it arrived.'});
+  g.line=m.state==='right'?1:0;
   var more=g.stepped?'':'Now step through '+C('total')+' in the debugger: press Debug, then Step Over, and compare '+C('sum')+' with 4, 10 and 20 at each pause.';
-  return [m.html,more].filter(Boolean).join(' ');}}}
+  return m.html+(more?'<p>'+more+'</p>':'');}}}
 };
