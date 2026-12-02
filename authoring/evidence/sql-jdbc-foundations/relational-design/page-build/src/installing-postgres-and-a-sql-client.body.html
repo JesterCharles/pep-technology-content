@@ -1,0 +1,276 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static description of each terminal activity, the steps for installing a real server and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Installing Postgres and a SQL client</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Identify the parts of a PostgreSQL setup: the database server, a database inside it, and a client such as psql that connects to it</li>
+        <li>Connect to a local database with psql and confirm the server version with <code>SELECT version();</code></li>
+        <li>Use the psql meta-commands <code>\l</code>, <code>\dt</code>, <code>\d</code> and <code>\q</code> to list databases, list tables, describe a table and quit</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Where your SQL goes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Connect and ask the server</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Look around with backslash commands</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Inspect a teammate's table</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Where your SQL goes</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every SQL statement you write runs on a database server: a program that runs in the background and holds your databases. You never type into the server itself. You use a client, a program that connects to the server, sends your SQL and shows the answer. psql is PostgreSQL's terminal client, the one you reach for to check a table or try a query (a SQL statement that asks for data). In this topic you connect psql to a practice server, look around with its commands, then set up a real server of your own.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: you want to type SQL. Which part of a PostgreSQL setup do you type it into? Options: into psql, a client program; straight into the server program; into the database's files on disk; into the PostgreSQL download page. Answer: into psql. A client connects to the server and sends what you type.">
+          <legend class="pep-task-lead" id="guess-q">You want to type SQL. Which part of a PostgreSQL setup do you type it into?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Into psql, a client program</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Straight into the server program</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Into the database's files on disk</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Into the PostgreSQL download page</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Connect and ask the server</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three parts of a PostgreSQL setup</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it is</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Server</th><td>A background program that manages many databases and listens for connections on a port of this computer, called <code>localhost</code>: a numbered door on the machine, usually 5432.</td></tr>
+            <tr><th scope="row">Database</th><td>A named set of tables inside the server, often one per project.</td></tr>
+            <tr><th scope="row">Client</th><td>A program that connects to one database. <code>psql practice</code> connects psql to the database named <code>practice</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The prompt <code>practice=&gt;</code> means psql is ready. A statement runs when you end it with a semicolon; without one, psql waits for more and shows <code>practice-&gt;</code>.</p>
+        <p><code>SELECT version();</code> is a SQL statement that asks the server you are connected to which version it runs. The answer is a one-row table under the heading <code>version</code>, starting <code>PostgreSQL 18.7 on</code>.</p>
+        <figure class="model" aria-labelledby="model-2-cap">
+          <figcaption id="model-2-cap">The practice server, its databases and the psql client</figcaption>
+          <svg viewBox="0 0 300 330" width="100%" role="img" aria-labelledby="pgsvg-t pgsvg-d">
+            <title id="pgsvg-t">psql, the server and its databases</title>
+            <desc id="pgsvg-d">At the top, the psql client. An arrow labelled localhost port 5432 goes down to the PostgreSQL server below it. Inside the server are databases, including postgres and practice; the practice database holds one table, courses.</desc>
+            <rect x="90" y="6" width="120" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="150" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">psql</text>
+            <text x="150" y="52" text-anchor="middle" font-size="16" fill="currentColor">client</text>
+            <line x1="150" y1="64" x2="150" y2="110" stroke="currentColor" stroke-width="2"/>
+            <polygon points="144,110 150,120 156,110" fill="currentColor"/>
+            <text x="162" y="86" font-size="16" fill="currentColor">localhost</text>
+            <text x="162" y="106" font-size="16" fill="currentColor">port 5432</text>
+            <rect x="6" y="122" width="288" height="202" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="18" y="146" font-size="16" font-weight="700" fill="currentColor">PostgreSQL server</text>
+            <g font-size="16" fill="currentColor">
+              <rect x="18" y="158" width="130" height="36" rx="6" fill="none" stroke="currentColor"/><text x="30" y="182">postgres</text>
+              <rect x="18" y="202" width="264" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="30" y="224" font-weight="700">practice</text>
+              <rect x="30" y="232" width="160" height="32" rx="6" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><text x="42" y="254">table: courses</text>
+              <rect x="18" y="280" width="264" height="36" rx="6" fill="none" stroke="currentColor"/><text x="30" y="304">other databases</text>
+            </g>
+          </svg>
+        </figure>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Connect psql to the database <code>practice</code>, then ask the server which version it runs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="conn"><span>psql is connected to <code>practice</code></span><span class="st"></span></li><li data-goal="ver"><span>The server has reported its version</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> At the shell prompt, type <code>psql</code> and the database name. At the <code>practice=&gt;</code> prompt, ask for the version with a statement that ends in a semicolon.</p></div></details>
+      </div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: connect with psql practice, then run SELECT version();. Worked result: psql prints psql (18.7) and Type &quot;help&quot; for help., the prompt becomes practice=&gt;, and SELECT version(); prints a one-row table whose value starts PostgreSQL 18.7.">
+          <p class="term-top"><span>Practice terminal (simulated psql 18)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>psql</code> with a database name, <code>psql --version</code> and <code>SELECT version();</code>.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Look around with backslash commands</h2>
+      <div data-pep-teaching>
+        <p>Commands that start with a backslash belong to psql itself, not to SQL, and need no semicolon.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">psql backslash commands</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it shows or does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>\l</code></th><td>Lists the databases in the server</td></tr>
+            <tr><th scope="row"><code>\dt</code></th><td>Lists the tables in the database you are connected to</td></tr>
+            <tr><th scope="row"><code>\d</code> <var>name</var></th><td>Describes one table: its columns, their types and its keys (the columns that identify and link rows, taught in the next topic). Its Nullable column reads <code>not null</code> when a value is required, and is empty when the column may be left empty</td></tr>
+            <tr><th scope="row"><code>\q</code></th><td>Quits psql and returns you to the shell</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">You are connected to <code>practice</code>. Look around the server and its <code>courses</code> table, then leave psql.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="l"><span>The databases are listed</span><span class="st"></span></li><li data-goal="dt"><span>The tables in <code>practice</code> are listed</span><span class="st"></span></li><li data-goal="d"><span>The <code>courses</code> table is described</span><span class="st"></span></li><li data-goal="q"><span>psql is closed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line after the <code>practice=&gt;</code> prompt.</p><p data-pep-hint-step><strong>Next step:</strong> Run each backslash command from the reading column, one at a time. The one that quits goes last, because after it you are back at the shell.</p></div></details>
+      </div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="4" data-static-alt="Terminal activity, already connected to practice: run \l, \dt, \d courses, then \q. Worked result: \l lists the databases postgres, practice, shop, template0 and template1. \dt lists one table, courses. \d courses shows id integer not null, title text not null and credits integer not null, and the primary key courses_pkey. \q returns to the shell prompt.">
+          <p class="term-top"><span>Practice terminal (simulated psql 18)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"><div class="h">(Already connected to practice.)</div></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">practice=&gt;</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>\l</code>, <code>\dt</code>, <code>\d</code> with or without a table name, <code>\q</code>, <code>psql</code> and <code>SELECT version();</code>. The output is wide, so scroll the terminal sideways.</p>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Inspect a teammate's table</h2>
+      <div data-pep-teaching>
+        <p>Mo is writing a form that saves orders, and asks which fields of the <code>orders</code> table, in the database <code>shop</code>, can be left blank.</p>
+        <div class="real-setup">
+          <h3>Now on your own computer</h3>
+          <div class="pep-table-wrap"><table class="pep-table">
+            <caption class="vh">How to install PostgreSQL 18 on each system</caption>
+            <thead><tr><th scope="col">System</th><th scope="col">Install PostgreSQL 18</th><th scope="col">Then</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">macOS</th><td>Postgres.app with PostgreSQL 18, from postgresapp.com: move it into Applications, open it and select <strong>Initialize</strong></td><td>Put its tools on your path (command below). Your user is your macOS name, with no password</td></tr>
+              <tr><th scope="row">Windows</th><td>The installer on the PostgreSQL download page for Windows: choose 18, keep port 5432 and note the password you give the user <code>postgres</code></td><td>Add its folder to Path, and add the user to the checks (both below)</td></tr>
+              <tr><th scope="row">Ubuntu or Debian</th><td>Add the PostgreSQL Apt Repository as the download page shows, then install <code class="nw">postgresql-18</code> (command below)</td><td>Create your own database user (command below)</td></tr>
+            </tbody>
+          </table></div>
+          <p>macOS, put the tools on your path:</p>
+          <pre class="code">sudo mkdir -p /etc/paths.d &amp;&amp;
+echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</pre>
+          <p>Windows, add this folder to Path, and add <code>-U postgres</code> to each check below:</p>
+          <pre class="code">C:\Program Files\PostgreSQL\18\bin</pre>
+          <p>Ubuntu or Debian, install the server, then create your database user:</p>
+          <pre class="code">sudo apt install postgresql-18
+sudo -u postgres createuser --createdb --pwprompt "$USER"</pre>
+          <p><strong>Check the client, the server and the connection.</strong> In a new terminal, run:</p>
+          <pre class="code">psql --version
+pg_isready -h localhost -p 5432
+psql -h localhost -d postgres -c "SELECT version();"</pre>
+          <p><code>psql (PostgreSQL) 18.x</code> proves only that the client exists, <code>accepting connections</code> that the server runs, and a row starting <code>PostgreSQL 18</code> that you are connected. A different major version, such as 16, means another installation answered: install 18 as above.</p>
+          <div class="pep-table-wrap"><table class="pep-table">
+            <caption class="vh">What to do when a check fails</caption>
+            <thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>Connection refused</code> or <code>no response</code></th><td>The server is not running. Open Postgres.app and select Start; on Windows, start the <code>postgresql</code> service in Services; on Linux, run <code>sudo systemctl start postgresql</code>.</td></tr>
+              <tr><th scope="row"><code>role "ana" does not exist</code> or <code>database "ana" does not exist</code></th><td>Name a user and database that exist, such as <code>-U postgres -d postgres</code>.</td></tr>
+              <tr><th scope="row"><code>password authentication failed</code></th><td>Retype the password you chose and check the user name. On Linux, <code>Peer authentication failed</code> means <code>-h localhost</code> is missing.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Check a table's columns in psql, or read the application code that created it?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> You need what the database holds right now; <code>\d</code> shows the live columns and keys.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need to know why a column exists; read the project's migration files, the scripts that created and changed the tables.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Running <code>\d</code> on a table before you write a query or a form against it is a quick first check.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you see the columns of a table?” or “what is the difference between the PostgreSQL server and psql?”</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>The server runs in the background and manages many databases; psql is a client that connects to one of them.</li>
+        <li><code>psql practice</code> connects, and <code>SELECT version();</code> asks the server which version it runs. SQL runs at the semicolon.</li>
+        <li><code>\l</code> lists databases, <code>\dt</code> tables, <code>\d</code> <var>name</var> describes one table, and <code>\q</code> quits.</li>
+      </ul>
+      <p>The Quick reference keeps these commands handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Describe <code>orders</code> in the database <code>shop</code>, read which of its columns may be left empty, then leave psql.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="conn"><span>psql is connected to <code>shop</code></span><span class="st"></span></li><li data-goal="d"><span>The <code>orders</code> table is described</span><span class="st"></span></li><li data-goal="q"><span>psql is closed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The input line at the foot of the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> Connect to the database by name, as in activity 2, then use the backslash command that takes a table name and look at the column that says whether a value is required.</p></div></details>
+      </div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: connect with psql shop, describe the table with \d orders, then quit with \q. Worked result: \d orders lists id integer not null, customer_id integer not null, total numeric(8,2) not null and note text with an empty Nullable cell, so note is the column that may be left empty; then it lists the primary key orders_pkey and the foreign key orders_customer_id_fkey.">
+          <p class="term-top"><span>Practice terminal (simulated psql 18)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>psql</code>, <code>\l</code>, <code>\dt</code>, <code>\d</code>, <code>\q</code> and <code>SELECT version();</code>, on the databases <code>practice</code> and <code>shop</code>.</p>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You connected psql to a server, asked for its version, and used backslash commands to list and describe tables in two databases.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">psql commands from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>psql --version</code></th><td>Prints the version of the psql client program</td><td><code>psql --version</code></td></tr>
+        <tr><th scope="row"><code>psql</code> <var>database</var></th><td>Connects psql to that database</td><td><code>psql inventory</code></td></tr>
+        <tr><th scope="row"><code>psql -h</code> <var>host</var> <code>-p</code> <var>port</var> <code>-U</code> <var>user</var> <code>-d</code> <var>database</var></th><td>Connects with the host, port and user named</td><td><code>psql -h localhost -U app -d inventory</code></td></tr>
+        <tr><th scope="row"><code>SELECT version();</code></th><td>Asks the server you are connected to for its version</td><td><code>SELECT version();</code></td></tr>
+        <tr><th scope="row"><code>\l</code></th><td>Lists the databases in the server</td><td><code>\l</code></td></tr>
+        <tr><th scope="row"><code>\dt</code></th><td>Lists the tables in the connected database</td><td><code>\dt</code></td></tr>
+        <tr><th scope="row"><code>\d</code> <var>table</var></th><td>Describes one table: columns, types, Nullable and keys</td><td><code>\d products</code></td></tr>
+        <tr><th scope="row"><code>\q</code></th><td>Quits psql</td><td><code>\q</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Without a database name, psql tries a database named after your user name.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live PostgreSQL pages, with the manual pinned to version 18, on 2026-12-02.</p><ul><li><a href="https://www.postgresql.org/download/" rel="noopener">PostgreSQL: Downloads</a></li><li><a href="https://www.postgresql.org/download/macosx/" rel="noopener">PostgreSQL: macOS packages (Postgres.app)</a></li><li><a href="https://www.postgresql.org/download/windows/" rel="noopener">PostgreSQL: Windows installers</a></li><li><a href="https://www.postgresql.org/download/linux/ubuntu/" rel="noopener">PostgreSQL: Linux downloads (Ubuntu)</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-install.html" rel="noopener">PostgreSQL tutorial: Installation</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-createdb.html" rel="noopener">PostgreSQL tutorial: Creating a Database</a></li><li><a href="https://www.postgresql.org/docs/18/tutorial-accessdb.html" rel="noopener">PostgreSQL tutorial: Accessing a Database</a></li><li><a href="https://www.postgresql.org/docs/18/app-psql.html" rel="noopener">PostgreSQL reference: psql</a></li><li><a href="https://www.postgresql.org/docs/18/app-pg-isready.html" rel="noopener">PostgreSQL reference: pg_isready</a></li><li><a href="https://www.postgresql.org/docs/18/server-start.html" rel="noopener">PostgreSQL: Starting the Database Server</a></li><li><a href="https://www.postgresql.org/docs/18/client-authentication-problems.html" rel="noopener">PostgreSQL: Authentication Problems</a></li></ul>
+    <p>The installer steps (button names, paths, the service and the first-connection prompt) describe the current installers and packages, which can change; their download pages are the reference. The practice terminal is a simulation: its version text is adapted from the PostgreSQL 18 tutorial's example, and its <code>shop</code> tables follow psql's output format; your own server prints its own version and platform. The <code>\l</code> locale columns depend on how your server was set up.</p>
+  </section>
+</dialog>
+</main>

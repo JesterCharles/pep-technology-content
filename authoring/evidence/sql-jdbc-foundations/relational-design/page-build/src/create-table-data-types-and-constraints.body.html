@@ -1,0 +1,276 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its SQL practice editors, prediction activity and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">CREATE TABLE: data types and constraints</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a <code>CREATE TABLE</code> statement that chooses a suitable data type for each column (integer, numeric, text or varchar, boolean, date or timestamp)</li>
+        <li>Enforce a design's rules with <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> and <code>DEFAULT</code></li>
+        <li>Predict which <code>INSERT</code> a constraint rejects and identify the violated constraint from the error message</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Rules the database keeps</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Give each column a type</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Write the rules into loans</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Predict which rule refuses each insert</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Create the parcels table</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Rules the database keeps</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A design on paper does not stop anyone storing a negative fine, or a loan for a member who does not exist. <code>CREATE TABLE</code> is where the database itself takes on those rules. Each column gets a data type, and constraints spell out what every row must satisfy. From then on PostgreSQL refuses any insert that breaks a rule, whichever program sends it. In this topic you choose types, write constraints into the library's tables, read the errors they raise, then create a table of your own.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: the library's loans table has a rule that a fine can never be below zero. You insert a loan with a fine of -2.50. What happens? Options: it refuses the row; it stores 0.00 in place of -2.50; it stores -2.50 with a warning; it stores 2.50 without the sign. Answer: it refuses the row. The rule is false for -2.50, so PostgreSQL refuses the whole row and stores nothing.">
+          <legend class="pep-task-lead" id="guess-q">The library's <code>loans</code> table has a rule that a fine can never be below zero. You insert a loan with a fine of -2.50. What happens?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It refuses the row</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It stores 0.00 in place of -2.50</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It stores -2.50 with a warning</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It stores 2.50 without the sign</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="members">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Give each column a type</h2>
+      <div data-pep-teaching>
+        <p><code>CREATE TABLE</code> names the table, then lists each column with a data type, separated by commas. PostgreSQL refuses a value its type cannot hold.</p>
+        <pre class="code">CREATE TABLE kits (
+    sku      integer,
+    label    text
+);</pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Common PostgreSQL data types and what each holds</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Holds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>integer</code></th><td>Whole numbers, such as ids and counts</td></tr>
+            <tr><th scope="row"><code>numeric(6,2)</code></th><td>Exact decimals: up to 6 digits, 2 after the point. Use it for money</td></tr>
+            <tr><th scope="row"><code>text</code></th><td>Strings of any length</td></tr>
+            <tr><th scope="row"><code>varchar(n)</code></th><td>Strings of at most n characters</td></tr>
+            <tr><th scope="row"><code>boolean</code></th><td><code>true</code> or <code>false</code></td></tr>
+            <tr><th scope="row"><code>date</code></th><td>A calendar day, such as <code class="nw">'2026-09-01'</code></td></tr>
+            <tr><th scope="row"><code>timestamp</code></th><td>A day plus a time of day</td></tr>
+          </tbody>
+        </table></div>
+        <p>From Java: <code>integer</code> is like <code>int</code>, <code>numeric</code> like <code>BigDecimal</code>, <code>text</code> and <code>varchar</code> like <code>String</code>, <code>boolean</code> like <code>boolean</code>, and <code>date</code> like <code>LocalDate</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Give each column of the library's <code>members</code> table a type that fits what it stores.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="id"><span><code>id</code> holds whole numbers</span><span class="st"></span></li><li data-goal="email"><span><code>email</code> holds a string of any length</span><span class="st"></span></li><li data-goal="name"><span><code>name</code> holds at most 80 characters</span><span class="st"></span></li><li data-goal="joined"><span><code>joined_on</code> holds a calendar day</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The line under each TODO, after the column's name.</p><p data-pep-hint-step><strong>Next step:</strong> Write the type between the name and the comma. Match each TODO to a row of the type table: whole number, any length, at most 80, a day.</p></div></details>
+      </div>
+      <!--pep:editor n="2" file="members.sql" limits="ddl" alt="Typed CREATE TABLE activity. members.sql starts as CREATE TABLE members with the columns id, email, name and joined_on, each under a TODO and with no type. Give id a whole-number type, email a type for strings of any length, name a type for at most 80 characters and joined_on a type for a calendar day. A correct run prints CREATE TABLE." task="Give each column in this starter a type:" expect="it prints CREATE TABLE, and \d members lists integer, text, character varying(80) and date."-->
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="loans">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Write the rules into loans</h2>
+      <div data-pep-teaching>
+        <p>Constraints go after a column's type, and a column can have several. Each one turns a rule from the design into a rule PostgreSQL enforces.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Constraints and the rule each one enforces, with generic examples</caption>
+          <thead><tr><th scope="col">Constraint</th><th scope="col">Enforces</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>PRIMARY KEY</code></th><td>The column identifies each row: unique and never null</td><td><code>sku integer PRIMARY KEY</code></td></tr>
+            <tr><th scope="row"><code>REFERENCES</code> <var>t</var> <code>(</code><var>c</var><code>)</code></th><td>A non-null value must match a row in another table</td><td><code>REFERENCES teams (id)</code></td></tr>
+            <tr><th scope="row"><code>NOT NULL</code></th><td>A value is required</td><td><code>label text NOT NULL</code></td></tr>
+            <tr><th scope="row"><code>UNIQUE</code></th><td>No two rows share the value; empty values are allowed</td><td><code>code text UNIQUE</code></td></tr>
+            <tr><th scope="row"><code>CHECK (</code>…<code>)</code></th><td>The condition must not be false</td><td><code>CHECK (stock &gt;= 0)</code></td></tr>
+            <tr><th scope="row"><code>DEFAULT</code> <var>value</var></th><td>Fills in the value when an insert leaves the column out</td><td><code>DEFAULT true</code></td></tr>
+          </tbody>
+        </table></div>
+        <p><code>members</code> already exists, with Ana as member 1. A foreign key checks only a value that is there, so a link that must always be given needs <code>NOT NULL</code> as well.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Add the library's rules to the <code>loans</code> table, so PostgreSQL refuses any loan that breaks one.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pk"><span><code>id</code> identifies each loan</span><span class="st"></span></li><li data-goal="member"><span>Every loan names a member who exists</span><span class="st"></span></li><li data-goal="returned"><span>A new loan counts as not returned unless the insert says otherwise</span><span class="st"></span></li><li data-goal="fine"><span>A fine is never below zero</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The end of the line under each TODO, before its comma.</p><p data-pep-hint-step><strong>Next step:</strong> Match each TODO to a row of the constraint table: “identify” is one constraint, “must exist and always be given” is two, “unless the insert says otherwise” fills in a value, and “never below zero” is a condition.</p></div></details>
+      </div>
+      <!--pep:editor n="3" file="loans.sql" limits="ddl" alt="Typed constraints activity. loans.sql starts as CREATE TABLE loans with id integer, member_id integer, due_on date NOT NULL, returned boolean NOT NULL and fine numeric(6,2) NOT NULL DEFAULT 0, with a TODO above id, member_id, returned and fine. Make id identify each loan, require a member who exists, make returned false unless stated, and keep fine from going below zero. The practice editor then tries test rows against your table." task="Add a constraint to each column under a TODO in this starter:" expect="it prints CREATE TABLE; a loan for member 7, a loan with no member and a fine of -2.50 are then refused, and a loan that leaves returned out stores false."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Predict which rule refuses each insert</h2>
+      <div data-pep-teaching>
+        <p>The library's tables now hold every rule. <code>members</code> also gained a library card number, which no two members share:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The rules the members table now holds</caption>
+          <thead><tr><th scope="col">Column of members</th><th scope="col">Rule</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>id</code></th><td>Identifies each member</td></tr>
+            <tr><th scope="row"><code>email</code>, <code>name</code></th><td>Always given</td></tr>
+            <tr><th scope="row"><code>card_no</code></th><td>Always given, and no two members share it</td></tr>
+            <tr><th scope="row"><code>joined_on</code></th><td>Today's date, unless the insert gives one</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>loans</code> holds the rules from activity 3. Member 1, Ana, with card <code>C-1001</code>, is the only member, and there are no loans yet.</p>
+        <p>An <code>INSERT</code> can name the columns it fills, as in <code>INSERT INTO t (a, b) VALUES (1, 2);</code>. A column it leaves out gets its <code>DEFAULT</code>, or null if it has none.</p>
+        <p>A refused insert stores nothing. Its <code>ERROR</code> line names the broken rule, and the <code>DETAIL</code> line shows the value. PostgreSQL calls these rules constraints. If you do not name one, it chooses a name that joins the table, the column (none for a primary key) and the kind of rule:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">How a default constraint name shows the kind of rule</caption>
+          <thead><tr><th scope="col">Name ends in</th><th scope="col">Kind of rule</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>_pkey</code></th><td>Primary key</td><td><code>loans_pkey</code></td></tr>
+            <tr><th scope="row"><code>_key</code></th><td><code>UNIQUE</code></td><td><code>members_card_no_key</code></td></tr>
+            <tr><th scope="row"><code>_check</code></th><td><code>CHECK</code></td><td><code>loans_fine_check</code></td></tr>
+            <tr><th scope="row"><code>_fkey</code></th><td>Foreign key</td><td><code>loans_member_id_fkey</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A <code>NOT NULL</code> refusal names the column instead, and a value the type cannot hold is refused by the type itself. In an error, “relation” means a table.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Predict which rule refuses each insert, or whether it is stored, before it runs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="members"><span>The three inserts into <code>members</code> are matched correctly</span><span class="st"></span></li><li data-goal="loans"><span>The four inserts into <code>loans</code> are matched correctly</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The options under each insert.</p><p data-pep-hint-step><strong>Next step:</strong> Compare each insert with the rules: is an identity or a card number repeated, a required column left out, a value outside a condition, a link to a missing row, or a value its type cannot hold?</p></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="4" data-interaction="explore" data-static-alt="Prediction activity with answers. Member 1 is Ana with card C-1001; loans is empty. Inserting member 1 again (Kai) is refused by members_pkey, the primary key. Inserting Ben with card C-1001 is refused by members_card_no_key, the UNIQUE rule on card_no. Inserting Chen with no email is refused by NOT NULL on email. A loan with a fine of -2.50 is refused by loans_fine_check, the CHECK rule on fine. A loan for member 7 is refused by loans_member_id_fkey, the foreign key. A loan due 'soon' is refused by the date type. Loan 100 for member 1 is stored, and its defaults fill in returned (false) and fine (0.00).">
+        <fieldset class="sitem" data-item="pk"><legend><span class="vh">Insert 1 of 7: </span><pre class="code">INSERT INTO members (id, email, name, card_no)
+    VALUES (1, 'dev@example.com', 'Kai', 'C-1009');</pre></legend><div class="chips"><label><input type="radio" name="4-pk" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-pk" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-pk" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-pk" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-pk" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-pk" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-pk" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="uq"><legend><span class="vh">Insert 2 of 7: </span><pre class="code">INSERT INTO members (id, email, name, card_no)
+    VALUES (2, 'ben@example.com', 'Ben', 'C-1001');</pre></legend><div class="chips"><label><input type="radio" name="4-uq" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-uq" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-uq" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-uq" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-uq" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-uq" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-uq" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="nn"><legend><span class="vh">Insert 3 of 7: </span><pre class="code">INSERT INTO members (id, name, card_no)
+    VALUES (3, 'Chen', 'C-1003');</pre></legend><div class="chips"><label><input type="radio" name="4-nn" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-nn" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-nn" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-nn" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-nn" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-nn" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-nn" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="ck"><legend><span class="vh">Insert 4 of 7: </span><pre class="code">INSERT INTO loans (id, member_id, due_on, fine)
+    VALUES (101, 1, '2026-11-01', -2.50);</pre></legend><div class="chips"><label><input type="radio" name="4-ck" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-ck" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-ck" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-ck" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-ck" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-ck" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-ck" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="fk"><legend><span class="vh">Insert 5 of 7: </span><pre class="code">INSERT INTO loans (id, member_id, due_on)
+    VALUES (102, 7, '2026-11-01');</pre></legend><div class="chips"><label><input type="radio" name="4-fk" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-fk" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-fk" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-fk" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-fk" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-fk" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-fk" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="ty"><legend><span class="vh">Insert 6 of 7: </span><pre class="code">INSERT INTO loans (id, member_id, due_on)
+    VALUES (103, 1, 'soon');</pre></legend><div class="chips"><label><input type="radio" name="4-ty" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-ty" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-ty" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-ty" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-ty" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-ty" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-ty" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="ok"><legend><span class="vh">Insert 7 of 7: </span><pre class="code">INSERT INTO loans (id, member_id, due_on)
+    VALUES (100, 1, '2026-11-01');</pre></legend><div class="chips"><label><input type="radio" name="4-ok" value="stored"> <span class="ot">Stored</span></label><label><input type="radio" name="4-ok" value="pk"> <span class="ot">Primary key</span></label><label><input type="radio" name="4-ok" value="uq"> <span class="ot"><code>UNIQUE</code></span></label><label><input type="radio" name="4-ok" value="nn"> <span class="ot"><code>NOT NULL</code></span></label><label><input type="radio" name="4-ok" value="ck"> <span class="ot"><code>CHECK</code></span></label><label><input type="radio" name="4-ok" value="fk"> <span class="ot">Foreign key</span></label><label><input type="radio" name="4-ok" value="ty"> <span class="ot">The type</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-4-lead">Check my predictions</button></div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="parcels">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Create the parcels table</h2>
+      <div data-pep-teaching>
+        <p>A delivery app needs a table for parcels. Its depots already exist:</p>
+        <figure class="datafig" aria-labelledby="a5-depots"><figcaption id="a5-depots">Rows of <code>depots</code> (<code>id</code> is its primary key)</figcaption><table class="mtable data"><thead><tr><th scope="col">id</th><th scope="col">city</th></tr></thead><tbody><tr><td>1</td><td>Leeds</td></tr><tr><td>2</td><td>York</td></tr></tbody></table></figure>
+        <p>The design for <code>parcels</code>, column by column:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The columns of parcels and the rule for each</caption>
+          <thead><tr><th scope="col">Column</th><th scope="col">Rule</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>id</code></th><td>A whole number that identifies each parcel</td></tr>
+            <tr><th scope="row"><code>depot_id</code></th><td>The depot the parcel is at; always given, and it must exist</td></tr>
+            <tr><th scope="row"><code>tracking</code></th><td>At most 12 characters, always given, and never shared by two parcels</td></tr>
+            <tr><th scope="row"><code>weight_kg</code></th><td>An exact weight with two decimal places, more than zero</td></tr>
+            <tr><th scope="row"><code>delivered</code></th><td><code>true</code> or <code>false</code>, and <code>false</code> unless the insert says otherwise</td></tr>
+          </tbody>
+        </table></div>
+        <p>When you run your file, the practice editor also tries a few test parcels against your table and tells you which rule let one through.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Enforce a rule with a constraint, or only check it in the application code?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The rule must hold for every row whichever program writes it, such as “never negative” or “must exist”; a constraint refuses bad rows even from a script or a colleague's tool.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The rule needs a friendly message on a form, or depends on things outside the row; check it in code too, and keep the constraint as the last guard.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Table changes usually ship as reviewed SQL scripts, so a reviewer reads each column's type and constraints the way you just wrote them.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the difference between UNIQUE and PRIMARY KEY?” or “why use numeric rather than a floating-point type for money?”</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Choose a type per column: <code>integer</code>, <code>numeric</code> for exact money, <code>text</code> or <code>varchar(n)</code>, <code>boolean</code>, <code>date</code> or <code>timestamp</code>.</li>
+        <li><code>PRIMARY KEY</code>, <code>REFERENCES</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> and <code>DEFAULT</code> turn a design's rules into rules the database enforces.</li>
+        <li>A refused insert stores nothing; the <code>ERROR</code> line names the rule and the <code>DETAIL</code> line shows the value.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy. Next, practise it for real in the module's coding lab.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Create the <code>parcels</code> table so PostgreSQL enforces every rule in its design.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="id"><span><code>id</code> is a whole number that identifies each parcel</span><span class="st"></span></li><li data-goal="depot"><span>Every parcel names a depot that exists</span><span class="st"></span></li><li data-goal="tracking"><span><code>tracking</code> is at most 12 characters, always given and never shared</span><span class="st"></span></li><li data-goal="weight"><span><code>weight_kg</code> is exact and more than zero</span><span class="st"></span></li><li data-goal="delivered"><span><code>delivered</code> is <code>false</code> unless the insert says otherwise</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under each TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Write one column per line: its name, its type, then its constraints, and a comma after every column but the last.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>weight_kg</code> line.</p><p data-pep-hint-step><strong>Next step:</strong> “More than zero” leaves out zero itself, unlike activity 3's “never below zero”.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="5" file="parcels.sql" limits="ddl" alt="Typed CREATE TABLE activity. parcels.sql starts as CREATE TABLE parcels with five TODO comments and an empty line under each. Under them, write the columns id, depot_id, tracking, weight_kg and delivered with the types and constraints the design in the reading column asks for. The practice editor then tries test parcels against your table: a missing depot, an unknown depot, a long, empty or shared tracking code, a zero or negative weight, and a parcel that leaves delivered out." task="Under each TODO in this starter, write one column of parcels with its type and constraints:" expect="it prints CREATE TABLE. A parcel at depot 9, with no tracking code, with a tracking code already used, with a 13-character code or weighing 0 kg should then be refused, and one that leaves delivered out should store false."-->
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You chose a type for each column, wrote a design's rules as constraints, read the errors they raise and created a table that enforces its own rules.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">CREATE TABLE syntax, types and constraints, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>CREATE TABLE</code> <var>t</var> <code>(</code><var>column type</var>, …<code>);</code></th><td>Creates a table; one column per line, commas between them</td><td><code>CREATE TABLE teams (id integer, label text);</code></td></tr>
+        <tr><th scope="row"><code>integer</code>, <code>numeric(p,s)</code></th><td>Whole numbers; exact decimals, s digits after the point</td><td><code>total numeric(7,2)</code></td></tr>
+        <tr><th scope="row"><code>text</code>, <code>varchar(n)</code></th><td>Strings of any length; strings of at most n characters</td><td><code>code varchar(4)</code></td></tr>
+        <tr><th scope="row"><code>boolean</code>, <code>date</code>, <code>timestamp</code></th><td>True or false; a day; a day and a time</td><td><code>opened_on date</code></td></tr>
+        <tr><th scope="row"><code>PRIMARY KEY</code></th><td>Identifies each row: unique and not null</td><td><code>id integer PRIMARY KEY</code></td></tr>
+        <tr><th scope="row"><code>REFERENCES</code> <var>t</var> <code>(</code><var>c</var><code>)</code></th><td>A non-null value must match a row in t</td><td><code>team_id integer REFERENCES teams (id)</code></td></tr>
+        <tr><th scope="row"><code>NOT NULL</code>, <code>UNIQUE</code></th><td>A value is required; no two rows share it</td><td><code>badge text NOT NULL UNIQUE</code></td></tr>
+        <tr><th scope="row"><code>CHECK (</code>…<code>)</code></th><td>Refuses a row that makes the condition false</td><td><code>CHECK (stock &gt;= 0)</code></td></tr>
+        <tr><th scope="row"><code>DEFAULT</code> <var>value</var></th><td>Used when an insert leaves the column out</td><td><code>active boolean DEFAULT true</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Without a <code>DEFAULT</code>, a column left out of an insert is null.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against the official PostgreSQL 18 documentation on 2026-12-02. The error lines quoted in activity 4 follow messages recorded from a real PostgreSQL 18 server; the card-number line uses the same wording for its own column. The practice editor uses PostgreSQL's wording and default constraint names, and leaves out psql's LINE and caret lines. The manual says only that the system chooses a constraint's name, so the naming pattern is listed as unverified in this topic's review record.</p><ul><li><a href="https://www.postgresql.org/docs/18/sql-createtable.html" rel="noopener">PostgreSQL reference: CREATE TABLE</a></li><li><a href="https://www.postgresql.org/docs/18/datatype.html" rel="noopener">PostgreSQL: Data Types</a></li><li><a href="https://www.postgresql.org/docs/18/datatype-numeric.html" rel="noopener">PostgreSQL: Numeric Types</a></li><li><a href="https://www.postgresql.org/docs/18/datatype-character.html" rel="noopener">PostgreSQL: Character Types</a></li><li><a href="https://www.postgresql.org/docs/18/datatype-datetime.html" rel="noopener">PostgreSQL: Date/Time Types</a></li><li><a href="https://www.postgresql.org/docs/18/datatype-boolean.html" rel="noopener">PostgreSQL: Boolean Type</a></li><li><a href="https://www.postgresql.org/docs/18/ddl-default.html" rel="noopener">PostgreSQL: Default Values</a></li><li><a href="https://www.postgresql.org/docs/18/ddl-constraints.html" rel="noopener">PostgreSQL: Constraints</a></li></ul>
+  </section>
+</dialog>
+</main>

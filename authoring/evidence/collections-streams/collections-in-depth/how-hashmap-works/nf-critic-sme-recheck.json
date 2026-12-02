@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b3 (fresh agent, round nf), reviewed commit aa28e80c; verdict changes-needed; checklist D8, D13, F6",
+  "reviewedPath": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+  "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e",
+  "artifactHashes": {
+    "collections-streams/collections-in-depth/how-hashmap-works/artifact.html": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e",
+    "collections-streams/collections-in-depth/how-hashmap-works/artifact.md": "4dcb2a1791c4c58a0e1468dee7b231d6865df8864be06b316cc21b760bef6f76",
+    "collections-streams/collections-in-depth/how-hashmap-works/artifact.gift": "c8c486d86f55640c334d1570fe8a1756957c82801bb8e551fc1a557a233d5110",
+    "collections-streams/collections-in-depth/how-hashmap-works/video-artifact.md": "dcd396ed55ea3edb445ce4972d304079bbb9eb67705dc3900008463a3e8743c2"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-hash-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/how-hashmap-works.topic.js",
+        "line": 92
+      },
+      "claim": "The Activity 4 checklist ticks a map's goal as Done even when that map differs from its target. line() reads 'count = {...}   target {...}' greedily, so v includes the '   target ...' tail and ok() never sees the 'target' marker. The ported verdict is right (Not yet), but the checklist shows all three items Done on a failing run, so the editor displays something false. Evidence: Page probe h05 (count.put(v.name(), count.getOrDefault(v.name(), 1) + 1)): status 'Ran: 1 of 3 maps differ from the target', output 'count = {ana=4, cy=2, ben=3}   target {ana=3, cy=1, ben=2}', yet goals count:Done, total:Done, times:Done. Same for h10 (merge (a, b) -> b), h14 (Integer::max) and h20 (merge with 1): total ticked Done while 'total ... target ...'. JDK 25.0.5 prints the same wrong maps (probes/sme-b3/java-hash.txt). Rule: html-artifact-contract.md §5 'A simulator never shows behavior the real tool would not show'; c2-sweep-checklist D13 'checklist items tick from the latest run'. This plumbing is new; main had no per-goal ticks for this editor.",
+      "evidence": [],
+      "recommendation": "Anchor the value: new RegExp('^'+name+' = (\\{[^\\n]*?\\})(   target .*)?$','m') and treat a present group 2 as not ok, or simply test that the line does not contain '   target'. Rerun h05, h10, h14, h20 and h01.",
+      "reviewedSha256": "a8fea5c3643ef3e68c47c8e719f06826ee75c0a28804f27c65c37c21b45dd845"
+    },
+    {
+      "id": "nf-sme-hash-02",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+        "selector": "#predict-fs"
+      },
+      "claim": "The guess (two colliding keys Aa/BB, put 1 then 2, print size and get(\"Aa\")) is a concrete instance of GIFT 'o1 - a collision' (two different keys with the same hash code, put a then b, what does get(k1) return), with the same option set (the second value, the first value, a replaced/missing value, an exception). Its feedback states the GIFT answer: 'Aa still maps to 1'. Carried over from main, still a page/GIFT clash. Evidence: Page guess options 1 2 / 2 1 / 2 2 / exception; GIFT options b / a / null / throws, key a. CRITIC-BRIEF: 'the page must not reuse its examples or give its answers'.",
+      "evidence": [],
+      "recommendation": "Make the guess probe a different consequence the GIFT does not test, e.g. a key class without equals/hashCode looked up with a new equal-looking key (prints null), or a put with an equal key replacing the value; keep Aa/BB as a teaching example only if the GIFT item is changed.",
+      "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e"
+    },
+    {
+      "id": "nf-sme-hash-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+        "selector": "#pep-quickref [data-pep-cheat-sheet] tbody tr:first-child, #recap li:nth-child(2)"
+      },
+      "claim": "The cheat sheet ('rehashes past 12 well-spread entries') and recap ('12 for a default map') precompute the default threshold; GIFT 'o2 - when a default HashMap rehashes' asks exactly which entry first rehashes a new HashMap() (key: the 13th). Activity 3 deliberately uses 32 to avoid this, but the cheat-sheet wording hands the quiz answer over. Evidence: Cheat sheet row 1 and recap bullet 2 vs artifact.gift o2. API: 'When the number of entries ... exceeds the product of the load factor and the current capacity, the hash table is rehashed' (HashMap.html class description).",
+      "evidence": [],
+      "recommendation": "State the rule generically in the cheat sheet and recap ('rehashes once entries exceed capacity × load factor; default 16 × 0.75') without computing 12 or 'past 12'.",
+      "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e"
+    },
+    {
+      "id": "nf-sme-hash-04",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/how-hashmap-works.topic.js",
+        "line": 107
+      },
+      "claim": "Activity 2 retry nudges set identifiers in plain text: 'Look at the Room example on the left', 'What does get do when a key is missing', 'Does get return the key or the value'. Room and get are identifiers and must be in <code>. The ported checker's 'Not yet: count differs from the target.' also prints the map names without code font (main's text, low). Evidence: topic.js line 107 nudge strings; c2-sweep-checklist F6; contract §11.",
+      "evidence": [],
+      "recommendation": "Wrap Room and get in <code> in the three nudges; optionally backtick the map names in the Not yet line.",
+      "reviewedSha256": "a8fea5c3643ef3e68c47c8e719f06826ee75c0a28804f27c65c37c21b45dd845"
+    },
+    {
+      "id": "nf-sme-hash-05",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The page says the sources were checked on 2026-12-02 and every output against JDK 25.0.5 that day, but the recorded evidence says otherwise: sources.json retrievedAt is 2026-11-08, and topic.json freshness says sources retrieved 2026-10-13/14 and outputs confirmed on OpenJDK 25.0.4. No receipt records a 2026-12-02 source check. (My own 2026-12-02 fetch confirms the Oracle pages are unchanged, sha256 equal to sources.json, and the outputs on the page are what JDK 25.0.5 prints.) Evidence: authoring/evidence/.../how-hashmap-works/sources.json retrievedAt 2026-11-08T01:22:18Z; authoring/catalog/.../how-hashmap-works/topic.json freshness.unverifiedItems[0]. AGENTS.md: 'Never badge an unverified claim as verified'.",
+      "evidence": [],
+      "recommendation": "Refresh sources.json (retrievedAt, sha256) and the topic.json freshness note to the dates and JDK actually used, or make the page line match the recorded evidence.",
+      "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e"
+    },
+    {
+      "id": "nf-sme-hash-06",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+        "selector": "#prob-4"
+      },
+      "claim": "Code javac rejects is labelled 'Not supported here ... a limit of the practice compiler, not a mistake': a missing semicolon (h12), add without static (h15, javac: non-static method add(Visit) cannot be referenced from a static context), and computeIfAbsent(v.name(), ArrayList::new) (h16, javac: invalid constructor reference, no ArrayList(String)). 'Not a mistake' is false for these. Identical in main's checker. Evidence: probes/sme-b3/java-hash.txt h12, h15, h16 vs page-hash.json.",
+      "evidence": [],
+      "recommendation": "Known limit; optionally make eat(';') and the 'static' check raise Err instead of Lim, and special-case ArrayList::new as an error.",
+      "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e"
+    },
+    {
+      "id": "nf-sme-hash-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/collections-in-depth/how-hashmap-works/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p:last-child"
+      },
+      "claim": "'the bucket table is created on the first put' is narrower than OpenJDK: the first insertion by any method creates it, including merge and computeIfAbsent, which Activity 4 uses. Evidence: JDK 25.0.5 probe HashFacts: 'table after first merge: 16'; HashMap.java resize() is called from putVal, computeIfAbsent, compute and merge when table is null.",
+      "evidence": [],
+      "recommendation": "Say 'on the first insertion (put, merge, computeIfAbsent and similar)'.",
+      "reviewedSha256": "6a2ac250aad3a9ba7cd06f036f875ff7fb7e1f7a377cbfe2c0cadc452e8f8f1e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/how-hashmap-works/critic-sme.json",
+    "items": []
+  }
+}

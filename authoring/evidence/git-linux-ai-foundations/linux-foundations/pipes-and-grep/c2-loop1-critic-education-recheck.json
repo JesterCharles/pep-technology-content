@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 1 recheck of pipes-and-grep",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+  "artifactHashes": {
+    "artifact.html": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+    "artifact.gift": "2d8e2735c9ee491180c57a30d8368225d8163793d2a6039f3240b369bb754fda",
+    "video-artifact.md": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace"
+  },
+  "findings": [
+    {
+      "id": "C2E-PG-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "selector": "TOPIC.run stage() grep special-character check"
+      },
+      "claim": "Loop 1 regression. The r1 source had the regex /[\\\\|*+?...]/ and the message '...such as \\\\ | * or [...'. In r2 both lost one backslash: the regex is /[\\|*+?...]/, so a backslash in a pattern is no longer caught, and the JavaScript string '\\ ' is just a space. grep \"a*\" app.log now prints 'grep: patterns with special characters such as  | * or [ are not available in this practice terminal.' with a double space where the backslash should be. A pattern with a backslash, such as grep \"\\.\" app.log, now runs as a plain word and gets 'grep matches exact case', which is not the reason. Off the task path.",
+      "evidence": [
+        {
+          "section": "probe-pipes-and-grep.json a2 [grep \"a*\" app.log] log; a2 [grep \"\\.\" app.log] fb; diff of r1 and r2 artifact.html at the grep special-character check",
+          "retrievedAt": "2026-12-02T10:30:00Z"
+        }
+      ],
+      "recommendation": "Restore the escaped backslash in both places: the regex /[\\\\|*+?\\[\\]{}()$]/ and the message string '...such as \\\\ | * or [...', so the log reads 'such as \\ | * or ['.",
+      "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/pipes-and-grep/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-PG-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "The guess legend now asks 'What does grep error app.log print?'; options: All three error lines, whatever their case / Only the lowercase error line at 09:04 (correct, 38 chars, not the longest) / The number 1 / Nothing, because grep needs a pipe. Every why text and the static alt match, and 'The next activity runs it.' is gone. Task 2 still asks for the ERROR lines, so the learner has to build grep ERROR app.log from the grep WARN app.log worked example. No GIFT name or pattern is used."
+      },
+      {
+        "findingId": "C2E-PG-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "Fixed once under C2S-PG-02, as reconciled. Activity 3: grep -v info app.log and grep -v Info app.log now get 'No line contains info in that case, so -v kept every line. grep matches exact case: compare your pattern with the log, or add -i.'; grep -v xyz app.log gets the no-case variant; the generic fallback (for example grep -i warn app.log) ends with a next step. Activity 5: grep -v INFO app.log | grep -v database | wc -l now ends 'Run the filters without | wc -l first and check that the printed lines are the ones your lead means.' All commands in the generated feedback are in <code>."
+      },
+      {
+        "findingId": "C2E-PG-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+        "reviewedSha256": "6de718d8f115373987c9297f71264fdcf979b1f308a2575c3674e4acc2b8c5fb",
+        "note": "Quick ref note now reads 'grep treats some characters, such as . and *, as special; plain words like the ones here match exactly.' Typing grep ERROR app.log > out.txt or ...; ls prints '\">\" is not available in this practice terminal: only plain words, quotes and | work here.' No undefined jargon remains in either place."
+      }
+    ]
+  }
+}

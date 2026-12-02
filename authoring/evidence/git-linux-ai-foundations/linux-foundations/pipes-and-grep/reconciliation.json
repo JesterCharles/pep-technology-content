@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "author": "Video sweep author (Claude session for the SQL & JDBC and Git/Linux video sweep, with author subagents)",
-  "decidedBy": "Independent non-author reconciler (Claude subagent, fresh context, read-only), video sweep 2026-12-01",
-  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/video-artifact.md",
-  "reviewedSha256": "9781c23750a85aee0802ca49d2c3227433eaa6f3a902d043ad8b4e8219c35ace",
+  "author": "Video sweep author (Claude session for the SQL & JDBC and Git/Linux video sweep, with author subagents); new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "Independent non-author reconciler (Claude subagent, fresh context, read-only), video sweep 2026-12-01; new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html",
+  "reviewedSha256": "c1cb523b171e53e6800dc7789c448770790217d02905ef7711b2459f215c2c33",
   "decisions": [
     {
       "findingId": "video-loop1-edu-pipes-and-grep-1",
@@ -22,6 +22,118 @@
       "decision": "accept",
       "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/video-artifact.md",
       "rationale": "[video sweep 2026-12-01; decided by Independent non-author reconciler (Claude subagent, fresh context, read-only), video sweep 2026-12-01] Verified in lUd_rxHCiNI.txt: at 1:34 it filters 'for the root user specifically' and at 2:09-2:25 grep -v is 'effectively hiding the root user and displaying all other system accounts'. grep matches anywhere in a line (learner page artifact.md line 24), so other lines containing 'root' are also matched or hidden. A loose description, not a wrong statement, so the AI-video rule is not tripped; the SME recheck agrees the transcript is accurate and notes this nuance as minor. Fix: append to the AI caution (front matter line 16 and body line 51): \"; at 1:34 and 2:09 to 2:25, 'the root user' loosely means every line that contains root anywhere, which can include other accounts whose home directory is /root\"."
+    },
+    {
+      "findingId": "C2E-PG-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed on the page: the guess legend asks 'What does grep ERROR app.log print?', predict.why.caps ends 'The next activity runs it.', and #task-2 item err is 'Show only the lines with ERROR' on the same app.log, so the learner can retype the guess instead of building the command from the worked example (grep WARN app.log). The reference's guess never shows a task's command. Changing the guess to the lowercase pattern keeps the exact-case trap and does not touch the frozen GIFT: GIFT o2's keyed answer is grep -i todo notes.txt, and the page still uses no GIFT name or pattern.",
+      "fix": "Change the guess command to grep error app.log. Options: 'Only the lowercase error line at 09:04' (correct), 'All three error lines, whatever their case', 'The number 1', 'Nothing, because grep needs a pipe'; keep the correct option from being the longest (D7). Rewrite predict.correct/answer, every why text and the fieldset data-static-alt to match, and drop 'The next activity runs it.' Leave #task-2 asking for the ERROR lines.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Duplicate of C2S-PG-02 (same two fallbacks in TOPIC.run: step 3 'That printed N lines, not one of the two views.' and step 5 'That counted N lines, which is not one of the two numbers.'). E1 is a ★ item, so it is decided once under C2S-PG-02 at high; the single fix there covers both findings.",
+      "fix": "Apply the fix recorded under C2S-PG-02; no separate change.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: the Quick ref note says 'grep patterns are regular expressions' and parse() prints '(no wildcards, variables, redirection or other operators here)'. None of these terms is defined on this page or in navigating-the-shell, and B1 covers terminal messages. Low because neither sits on a task path.",
+      "fix": "Quick ref note: 'grep treats some characters, such as . and *, as special; plain words like the ones here match exactly.' parse() not-available line: '\"X\" is not available in this practice terminal: only plain words, quotes and | work here.' (keep the separate ||/&& line as it is).",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-01",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in stage(): cat, grep and wc test f==='app.log' only, so ./app.log hits noFile() and the feedback 'There is no file named ./app.log in this folder.' Real bash with GNU grep/cat reads the same file (SME's WSL probe), and navigating-the-shell teaches '.' and relative paths, so this is an invented error with a false reason on a task path (★ E7, contract §5).",
+      "fix": "Add one resolver used by the cat, grep and wc branches that accepts app.log and ./app.log (and the absolute or ~/ form if the page names its folder), keeping the name as typed in output (for example a multi-file grep prefix ./app.log:). Add grep ERROR ./app.log and cat ./app.log | grep -v INFO | wc -l to the E7 cases as must-pass.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-02",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in TOPIC.run: the step 3 fallback ('That printed '+n+' lines, not one of the two views.') and the step 5 fallback ('That counted '+n+' lines, which is not one of the two numbers.') state the miss with no next step, and grep -v info app.log (the exact-case misconception) lands in the step 3 fallback with all 8 lines kept. ★ E1 fails. This also decides C2E-PG-02, which is the same finding.",
+      "fix": "Step 3: before the generic fallback, add a branch for an inverted, case-sensitive match that kept every line: 'No line contains <code>info</code> in that case, so <code>-v</code> kept every line. <code>grep</code> matches exact case: compare your pattern with the log, or add <code>-i</code>.' End the step 3 generic fallback with 'Decide whether the view keeps or drops the matching lines, and check the case of your pattern against the log.' End the step 5 generic fallback with 'Run the filters without <code>| wc -l</code> first and check that the printed lines are the ones your lead means.' Keep all existing specific messages.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-03",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed: #activity-5 teaching says 'every stage sees only what the stage before it printed, so the order of the stages decides the answer.' Two grep filters commute (grep -i error | grep -v database and the reverse keep the same lines), and the page's own checker ticks nodb for both orders, so the sentence contradicts what the learner sees. Order matters only around the counting stage. The rewrite states a general rule and hands over no GIFT answer.",
+      "fix": "Replace the sentence with: 'Each <code>grep</code> keeps or drops lines from what it receives, and every stage sees only what the stage before it printed. So count last: once <code>wc -l</code> has run, the next stage receives only the number.'",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-04",
+      "decision": "accept",
+      "rationale": "Round r1 reconciliation: Confirmed in the code: wc with several files pushes '8 app.log' per file with no padding or total; errors are emitted before matches regardless of file order; grep's option scan skips quoted words (!a.q), so \"-v\" is read as a pattern although bash strips the quotes; and usedMulti triggers 'The space split the pattern…' for any multi-file grep, a false reason for grep ERROR app.log nofile. None is on a task path, so low.",
+      "fix": "wc -l with more than one file: print 'wc with more than one file is not available in this practice terminal' (or emulate the right-aligned counts and the total line). Emit each source's error in file order after the preceding file's matches. In grep's and wc's option scans, treat a quoted word starting with - as an option, as bash removes the quotes. Show the 'space split the pattern' message only when the first extra file name is a word from the log; otherwise use the normal missing-file message.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-04",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Same defect as C2S-PG-06, decided once there. Confirmed in the r2 bytes: line 796 reads if(/[\\|*+?\\[\\]{}()$]/.test(pat)) and the message 'such as \\ | * or [', while r1 line 790 had two backslash characters in both places. In a regex class \\| is just |, and in a JS string '\\ ' is a space, so the backslash guard is gone and the message shows a double space.",
+      "fix": "Apply the fix recorded under C2S-PG-06; no separate change.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-05",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Confirmed in the r2 source. In the step===5 branch, 'okCount&&cs===ANY' ('That counted all three error lines ... drop it with another filter stage before you count.') is tested before the kept-every-line message, and ka is only shown under 'isCount&&cs===ALL&&ka'. For grep -i error app.log | grep -v Database | wc -l the grep -v Database stage receives 3 lines and keeps 3 (ka is set), the count is ANY, and the learner who already added the filter stage is told to add one: a false reason on the topic's core misconception (exact case). Real grep prints 3 (WSL evidence), so only the feedback is wrong. Step 3 needs no change: there a pipeline ending in the three error lines ticks anycase, which is right for that view.",
+      "fix": "In the step===5 block of TOPIC.run, insert directly after the line 'else if(okCount&&cs===NODB){g.nodb=1;msg=...;}' the branch: else if(!msg&&ka&&ks!==NOTINFO&&ks!==NODB){msg=ka;}  and delete the now-redundant later branch 'else if(isCount&&cs===ALL&&ka){msg=ka;}'. The two success branches stay first, so no correct form loses its tick; the fromWcFirst, split and no-match messages (which set msg earlier) still win. Add to the E7 cases in qa-paths.json, as must-not-tick with the kept-every-line message: grep -i error app.log | grep -v Database | wc -l; grep -v DATABASE app.log | grep -i error | wc -l; grep -i error app.log | grep -v Database (no count).",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-06",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Loop 1 regression, confirmed by diffing r1 line 790 with r2 line 796 (see C2E-PG-04, merged here). With the backslash no longer special, grep \"\\w\" app.log prints nothing with an exact-case reason, while GNU grep treats \\w as a word character and prints all eight lines (grep.texi 'Special Backslash Expressions'; WSL grep 3.11). That is invented output under contract section 5. Restoring the r1 bytes is the smallest fix and was already correct.",
+      "fix": "In stage(), grep branch, restore the r1 line exactly: the test becomes /[\\\\|*+?\\[\\]{}()$]/ (two backslash characters inside the class in the source file) and the message string becomes 'grep: patterns with special characters such as \\\\ | * or [ are not available in this practice terminal.' (two backslash characters in the source, so the page shows one). Leave the hint unchanged. Add grep \"\\w\" app.log to the E7 cases with the not-available line expected.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-07",
+      "decision": "accept",
+      "rationale": "Round r2 reconciliation: Contract section 5: grep ERROR ~/app.log prints 'grep: ~/app.log: No such file or directory', a line real grep can never print for an unquoted ~ because bash expands it first (bashref 'Tilde Expansion'; WSL). The page names no home folder, so the r1 decision (C2S-PG-01: '~/ form only if the page names its folder') leaves 'not available' as the honest answer. The change is one line in parse(), does not touch any tick path, and a quoted '~/app.log' stays literal and keeps its correct real-grep error.",
+      "fix": "In parse(), add before the operator-character test: if(c==='~'&&!cur){return {err:'\"~\" is not available in this practice terminal: only plain words, quotes and | work here.'};}  (an unquoted ~ that starts a word; ~ inside a word or inside quotes stays literal, as in bash). Add grep ERROR ~/app.log to the E7 cases with that line expected.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-05",
+      "decision": "accept",
+      "rationale": "Round r3 reconciliation: Confirmed in the r3 source and in a browser. Line 843 builds ka for any -v stage without -i that kept every line it received, but tests the case against the whole log (LOG.some), not against the lines that stage received. Since the loop 2 move (C2S-PG-05) shows ka in activity 5 before the count branches, a -v stage downstream of another filter now gets an untrue reason. Driven with kit/probe.mjs on the r3 bytes: grep error app.log | grep -v database | wc -l prints 1 and says 'No line contains database in that case ... or add -i', although 09:03 contains database in that exact case and the real slip is the lowercase error in the first stage, the topic's core misconception (severity rule: a false reason / a statement is untrue, so high stands). The same happens for grep -i error app.log | grep -v INFO / WARN / server / info | wc -l and grep ERROR app.log | grep -v INFO | wc -l. C2S-PG-08 is the same cause and is decided here. Of the two proposed fixes, the education one is chosen: the SME predicate (no log line has the word in exact case) still blames case for grep -i error app.log | grep -v info | wc -l, where the stage received only the three error lines and adding -i would change nothing. Testing the case against the received lines is right for every probed form. Checked on a patched copy (scratch only, page untouched): grep error app.log | grep -v database | wc -l -> 'That counted only the lowercase error line: grep matches exact case, and the line at 09:06 counts too.'; grep -i error app.log | grep -v INFO|WARN|server|info|xyz | wc -l -> 'That counted all three error lines. One is about the database: drop it with another filter stage before you count.'; grep ERROR app.log | grep -v INFO | wc -l -> 'That counted the two ERROR lines in capitals, one of them about the database.'; grep -i error app.log | grep -v INFO (no count) -> 'That printed lines ... count them in a last stage.'. Unchanged: the C2S-PG-05 forms (grep -i error app.log | grep -v Database / DATABASE | wc -l, grep -v DATABASE / Database app.log | grep -i error | wc -l, grep -i error app.log | grep -v Database) keep the exact-case message; activity 3 grep -v info / Info / xyz app.log keep theirs; every must-pass form still ticks (grep -i error app.log | grep -v database | wc -l, the reversed order, grep -vc database, grep -v INFO app.log | wc -l, grep -vc INFO app.log).",
+      "fix": "In artifact.html, TOPIC.run, the ka builder (line 843), replace exactly\n  var anyCase=LOG.some(function(l){return re(x.pat,true).test(l);});\nwith\n  var anyCase=x.kept.some(function(i){return i!==null&&i!==undefined&&re(x.pat,true).test(LOG[i]);});if(!anyCase&&x.inN<LOG.length){return '';}\nNo other line changes. Add to the E7 cases in qa-paths.json, activity 5, must-not-tick: grep error app.log | grep -v database | wc -l expecting 'That counted only the lowercase error line'; grep -i error app.log | grep -v INFO | wc -l expecting 'That counted all three error lines'; grep ERROR app.log | grep -v INFO | wc -l expecting 'That counted the two ERROR lines in capitals'. Keep the C2S-PG-05 cases with the exact-case message expected.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2S-PG-08",
+      "decision": "accept",
+      "rationale": "Round r3 reconciliation: Same defect as C2E-PG-05 (the loop 2 ka branch fires for a -v stage that received only part of the log, while its case test reads the whole log), decided once there. The SME's evidence holds: on the r3 bytes grep -i error app.log | grep -v INFO | wc -l and the WARN, server and no-count forms get 'No line contains INFO in that case', which the log contradicts. The SME's predicate is not adopted because it still gives a case reason for grep -i error app.log | grep -v info | wc -l, where -i would change nothing; the C2E-PG-05 fix covers every form the SME listed (checked on a patched scratch copy: each returns to the r2 count message) and keeps every Database/DATABASE and activity 3 case.",
+      "fix": "Apply the fix recorded under C2E-PG-05; no separate change. The SME's E7 case (grep -i error app.log | grep -v INFO | wc -l expecting 'That counted all three error lines') is already in that list.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-06",
+      "decision": "escalate",
+      "rationale": "Round r4 reconciliation: Confirmed in code and in the browser. In the r4 bytes the kit's openLeft() appends '<p data-pep-open-left>Activity 2 is still open. Go back to it to finish the topic.</p>' once when activity 5 passes, and nothing ever removes or rewrites it; progress() shows #done-panel only when pageDone&&S.step===N, and complete() never moves the learner. Reconciler run on the pinned r4 bytes (headless Chromium, script in the reconciler's scratchpad, page untouched): xyzzy, xyzzy, Continue in activity 2; the e7 solve path for 3-5; #step-link-2 and the activity 2 solve path. Right after activity 2 passes: topic bar 'Topic complete · 5 of 5 done', #done-panel hidden, Continue enabled, focus on #cmd-2, and activity 2's feedback ends with its success line and 'All done.' only. Back on activity 5: the panel shows and, directly above it, the line still says 'Activity 2 is still open. Go back to it to finish the topic.' That statement is untrue (severity rule: a statement is untrue = high), and ★ G12 fails for the learner whose last required activity is not the final one: no completion panel appears, focus does not move and Continue is still offered. The same DOM state reproduces identically on pipes-and-grep, file-permissions, environment-variables-and-secrets and localhost-and-ports, and the code is the shared kit's, so it applies to every page built with kit/attempt-rule.cjs. Loop 3 introduced it: before the attempt rule, an activity could not be left open, so the final activity was always the last to complete. This is a real high on the confirmation round; no further loop is allowed, so it is escalated into the PR as a known defect with the fix below.",
+      "fix": "Follow-up in the shared kit (kit/attempt-rule.cjs), then rebuild all 18 pages that carry it and re-pin: (1) replace the one-shot openLeft() paragraph with a refresh: from complete(), recompute the still-open list; if it is empty remove every [data-pep-open-left] paragraph, otherwise rewrite the one paragraph so it names only the activities still open. (2) When complete() sets pageDone while n!==N, take the learner to the Topic complete panel as G12 requires: go(N,'push',false) and move focus to #done-h, so the panel is shown, announced once, Continue is gone and 'Next: take the topic quiz' is in view (a lighter alternative is a success line in the current activity's feedback, 'Topic complete: all N activities are done.', with a button that does the same go(N) and focus). (3) Add both checks to ar-probe (C): skip activity 2 (xyzzy twice, Continue), solve 3-5, return to 2 and solve it; expect the panel shown with focus on #done-h and no [data-pep-open-left] in activity N; and with two skipped activities, solving one leaves a line naming only the other.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-07",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed. Reconciler run on the pinned r4 bytes (headless Chromium, script in the reconciler's scratchpad, page untouched): activity 5, grep ERROR app.log | grep -v INFO | wc -l prints 2 and the feedback is 'That counted the two ERROR lines in capitals, one of them about the database.', Continue stays locked. The statement is true (both ERROR lines lack INFO; 09:03 is the database line). This message was written in the r3 reconciliation fix for C2E-PG-05 and has no explicit action, unlike its sibling for grep -i error app.log | grep -v INFO | wc -l ('... drop it with another filter stage before you count.'). It stays low rather than a ★ E1 high: it names both slips in the topic's own terms ('in capitals' = exact case, 'about the database' = the line to drop), so the learner has the cause and the open checklist items, unlike r1's C2S-PG-02 fallbacks that named no cause. The critic's text adds the action without giving a command, so no answer is revealed.",
+      "fix": "Follow-up in the pipes-and-grep spec, activity 5 count branch for okCount&&cs===ERRC: 'That counted the two ERROR lines in capitals, one of them about the database. Match the error lines in any case, and drop the database one before you count.' Add the input to the e7 activity 5 must-not-tick cases with that text expected.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
+    },
+    {
+      "findingId": "C2E-PG-08",
+      "decision": "accept",
+      "rationale": "Round r4 reconciliation: Confirmed: the kit's NOTE constant in kit/attempt-rule.cjs is 'You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.', inserted as <p data-pep-unlocked> into the aria-live feedback. authoring/docs/practice-feedback-policy.md lists 'credit' among the grader words learner-visible text never uses and names aria-live announcements as covered (B4). The user's attempt rule (SWEEP-BRIEF 'Attempt rule for hands-on tasks') says the task stays open 'with no credit'; that line states the behaviour, not the words the learner reads, so the two decisions do not conflict and no user decision is needed. Low: B4 is not ★ and the sentence is true. One fix in the kit covers every page; decided identically on all four linux topics.",
+      "fix": "Follow-up in kit/attempt-rule.cjs, then rebuild every page: NOTE = 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Add 'credit' to the grader-word scan for the note in ar-probe.",
+      "file": "git-linux-ai-foundations/linux-foundations/pipes-and-grep/artifact.html"
     }
   ]
 }

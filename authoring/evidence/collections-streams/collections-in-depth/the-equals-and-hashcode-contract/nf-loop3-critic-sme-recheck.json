@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme critic sme-b2-l4 (fresh agent, round nf-loop3), reviewed commit 4ad74df8; verdict approve; checklist no failing items",
+  "reviewedPath": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+  "reviewedSha256": "2c6d44656561c67b3b625f7aca6ec6da70a73ea4ad606fae3e8c3cfc104e0e0c",
+  "artifactHashes": {
+    "artifact.html": "2c6d44656561c67b3b625f7aca6ec6da70a73ea4ad606fae3e8c3cfc104e0e0c",
+    "artifact.md": "4fa38ca2dc097db81bdd3b0ad0a932723dd453ec06c4b77ab7d66d61e681c56b",
+    "artifact.gift": "9664a90b8c06f8447fb80f7385089ba1743797d7c9f5ddf6212b84110a300e06",
+    "video-artifact.md": "d27045987fe7c02f998993dfc0aa87f3de5fde2e9322802fbb7724f48a433861"
+  },
+  "findings": [
+    {
+      "id": "nf-l4-sme-eq-01",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/collections-in-depth/page-build/src/the-equals-and-hashcode-contract.topic.js",
+        "line": "eqRun, PORT DEVIATION nf-l2-sme-eq-01 (lines 167-181)"
+      },
+      "claim": "The loop-3 overload test makes two correct classes into counted misses with a false reason. Before loop 3 both were not-supported runs that used no try. (1) A delegating equals whose parameter is declared 'final Object o' is not recorded as equals(Object), because the token after '(' is 'final', so objAt stays -1. With an equals(Course) helper, the class gets the overload miss. (2) A correct equals(Object) that compares the fields without calling equals(, for example with code.compareTo(c.code) == 0, sets eqObject=false. With an extra equals(Course) overload, the class gets the overload miss. In both cases the page says 'a HashSet calls equals(Object), and that method does not compare code and term, so it misses an equal copy'. That is false: the HashSet finds the equal copy. Evidence: 4ad74df8 page, Activity 4 (scratchpad sme-b2-l4/v-eq2.json): N-E10 (equals(Course) helper, then '@Override public boolean equals(final Object o) { return o instanceof Course c && equals(c); }', Objects.hash) and N-E14 (equals(Object) using compareTo on both fields, plus equals(Course), Objects.hash) both give 'Ran: equals(Course) does not override equals(Object)', all three items To do, and the text quoted above, as a counted try. On 6462e6ed both were 'Not assessed ... This run did not use a try' (v-eqold.json). JDK 25.0.5 (scratchpad sme-b2-l4/jdk/EqEdge.java): 'N-E10 ... contains(equal copy) = true', 'N-E14 ... contains(equal copy) = true', while the N-E01 control gives false. Medium, not high: both shapes are uncommon, and no misconception gets credit.",
+      "evidence": [],
+      "recommendation": "Record equals(Object) when the parameter type is Object after any modifiers ('final') or annotations, and when it is written java.lang.Object. Take the overload branch only when the equals(Object) body is visibly non-comparing: it returns a constant, this == o / o == this, or super.equals(o) and nothing else. Send any other non-delegating equals(Object) body to eqCheck, which reports what it cannot read without using a try. E7: N-E10 and N-E14 must not be counted misses; N-E01, N-E01b, N-E02, N-E06 and E-08 stay counted misses.",
+      "reviewedSha256": "f6d8f4c2c7911e9f933411104782c8a2665455725c81484e2c4181637acb0bed"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/collections-in-depth/the-equals-and-hashcode-contract/critic-sme.json",
+    "items": [
+      {
+        "findingId": "nf-sme-eq-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+        "reviewedSha256": "2c6d44656561c67b3b625f7aca6ec6da70a73ea4ad606fae3e8c3cfc104e0e0c",
+        "note": "Activity 3 asks which approach keeps the set correct when a booked seat's row must change; 'move' (remove, change, add back) is the only correct option, and the in-place, rehash and re-add options are each wrong with explanations that match OpenJDK behaviour."
+      },
+      {
+        "findingId": "nf-sme-eq-02",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+        "reviewedSha256": "2c6d44656561c67b3b625f7aca6ec6da70a73ea4ad606fae3e8c3cfc104e0e0c",
+        "note": "E-06 ('without its own hashCode, Course inherits Object.hashCode ...'), E-07 ('super.hashCode() is Object.hashCode ...') and E-08 ('line 10 declares equals(Course), but a HashSet calls equals(Object) ...') are counted misses with teaching text; no 'not a mistake' sentence."
+      },
+      {
+        "findingId": "nf-l2-sme-eq-01",
+        "status": "resolved",
+        "file": "collections-streams/collections-in-depth/the-equals-and-hashcode-contract/artifact.html",
+        "reviewedSha256": "2c6d44656561c67b3b625f7aca6ec6da70a73ea4ad606fae3e8c3cfc104e0e0c",
+        "note": "N-E01, N-E01b (overload first), N-E02 and N-E06 are again counted misses naming the equals(Course) line, with 'that method does not compare code and term'; L-E09 and the other delegating forms are not counted; E-08 still misses; E-01..E-03 pass. JDK 25.0.5 control: contains(equal copy) is false for the N-E01 shape. Two rare correct shapes now get this miss; see nf-l4-sme-eq-01."
+      }
+    ]
+  }
+}
