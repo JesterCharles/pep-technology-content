@@ -1030,6 +1030,7 @@ window.PEP_KIT = (() => {
        and the loop picks it up; more than 25 passes in one flush is a render loop, reported like React's error. */
     let rendering = 0, flushing = false;
     const flush = () => {
+      if (api.stale) { queue = false; return; }
       if (batching || rendering || flushing || !queue) return;
       flushing = true; let passes = 0;
       try {
@@ -1054,6 +1055,9 @@ window.PEP_KIT = (() => {
          the skip applies only outside render: a set during render always queues another pass, so a setter
          called on every render loops into "Too many re-renders" even when the value is unchanged. */
       hook.set = hook.set || (next => {
+        /* A stale app (replaced by a newer build) drops updates, so a late fake reply cannot render into the
+           element a newer preview or Check now owns. */
+        if (api.stale) return;
         const base = hook.pending.length ? hook.pending[hook.pending.length - 1] : hook.value;
         const value = typeof next === 'function' ? next(base) : next;
         if (!rendering && Object.is(value, base)) return;
@@ -1145,7 +1149,7 @@ window.PEP_KIT = (() => {
     /* An error thrown by an event handler, or by the re-render it causes (a render loop, for example), is caught
        and recorded in api.errors, then passed to api.onError, so a check can report it as a Problem and the page
        logs no uncaught error. Errors while mounting still throw to the caller. */
-    const handlerError = e => { api.errors.push(e); if (typeof api.onError === 'function') api.onError(e); };
+    const handlerError = e => { if (api.stale) return; api.errors.push(e); if (typeof api.onError === 'function') api.onError(e); };
     const run = (handler, event) => {
       batching++;
       try { handler && handler(event); } catch (e) { handlerError(e); } finally { batching--; }
@@ -1183,7 +1187,7 @@ window.PEP_KIT = (() => {
     };
     const warn = m => { if (!warnings.includes(m)) warnings.push(m); };
     const rerender = () => {
-      if (!top) return;
+      if (!top || api.stale) return;
       const active = document.activeElement;
       const focusPath = active && top.contains(active) ? active.dataset.kitPath : null;
       top.innerHTML = '';
@@ -1195,7 +1199,14 @@ window.PEP_KIT = (() => {
       effects.splice(0).forEach(run => run());
     };
     const api = {
-      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null, errors: [], onError: null,
+      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null, errors: [], onError: null, stale: false,
+      /* Supersede this app: mark it stale (its setters, re-renders and handler errors are dropped from now on) and
+         run its Effect cleanups, as an unmount would. The engine calls it when a newer build takes the element. */
+      dispose() {
+        if (api.stale) return;
+        api.stale = true; queue = false; effects.length = 0;
+        for (const hook of hooks.values()) if (hook.cleanup) { const c = hook.cleanup; hook.cleanup = null; try { c(); } catch (e) { /* an unmount cleanup error is not the new build's problem */ } }
+      },
       mount(el, element) { top = el; root = t => toDom(element, '0', t); rerender(); flush(); return api; },
       click(sel) { const t = top.querySelector(sel); if (!t) return false; t.click(); return true; },
       buttons() { return [...top.querySelectorAll('button')]; },
@@ -1528,9 +1539,11 @@ window.PEP_GUESS = { correct: 'red', why: {
   /* ---------- multiple-choice activity (conceptual topics only) ----------
      Markup: a fieldset[data-pep-mcq][data-interaction="mcq"] with radio rows (label.opt > input + span.ot) and a
      button[data-pep-check] in the workspace. One retry, then the answer is revealed and locked; settled feedback
-     explains every option. def: { kind: 'mcq', correct, why: { value: html }, retry?: html } */
+     explains every option. def: { kind: 'mcq', correct, why: { value: html }, retry?: html, goals?: [key] }
+     Settling (right, or revealed after the retry) ticks the activity's checklist: def.goals, else every item. */
   const mountMcq = (n, def) => {
     const a = activities[n - 1];
+    const settledGoals = () => Object.fromEntries((def.goals || $$('.goals li[data-goal]', a).map((li) => li.dataset.goal)).map((k) => [k, true]));
     const box = a.querySelector('[data-pep-mcq]');
     const btn = a.querySelector('[data-pep-check]');
     const authored = box.innerHTML;
@@ -1549,12 +1562,31 @@ window.PEP_GUESS = { correct: 'red', why: {
       }
       btn.disabled = true;
       $('[data-pep-feedback]', a).innerHTML = settleChoice(inputs(), pick, def, right ? 'Correct.' : 'Not this time. Here is the answer.');
+      goals(n, settledGoals());
       complete(n, right ? 1 : 0, !right);
     });
-    return () => { box.innerHTML = authored; btn.disabled = false; };
+    return () => { box.innerHTML = authored; btn.disabled = false; goals(n, {}); };
   };
 
-  /* ---------- JSX editor with a component preview ---------- */
+  /* ---------- promise rejections from learner code ----------
+     The engine runs no unawaited async work of its own, so a rejection nobody caught comes from the learner's code
+     or a practice fake (an abort with no catch, a throw inside then). It is not left to the console: the editor
+     that is checking receives it as a Problem; otherwise the current activity's editor (else the editor that built
+     code last) shows it as a line under its preview. */
+  let rejectSink = null;
+  const sinks = [];
+  addEventListener('unhandledrejection', (e) => {
+    const running = sinks.findIndex((f, i) => f && activities[i].dataset.pepRunning === 'true');
+    const sink = running >= 0 ? sinks[running] : sinks[current - 1] || rejectSink;
+    if (!sink) return;
+    e.preventDefault(); sink(e.reason);
+  });
+  const describeReason = (r) => (r instanceof Error || (r && typeof r === 'object' && 'message' in r) ? `${r.name && r.name !== 'Error' ? `${r.name}: ` : ''}${r.message}` : String(r));
+
+  /* ---------- JSX editor with a component preview ----------
+     Wording options for editors that do not render a component (a static check whose tab is "Output"):
+     def.previewName (default 'Preview') names the panel in the status and preview lines, def.liveNote replaces the
+     live-preview line and def.idleStatus the Ready status. build.mjs writes the matching tab label and status. */
   const mountEditor = (n, def) => {
     const a = activities[n - 1];
     /* The editable editor is the one with data-interaction; a read-only file shown beside it is not. */
@@ -1592,8 +1624,17 @@ window.PEP_GUESS = { correct: 'red', why: {
        def.root names the component to mount (default App), and def.env(getApp, log) returns extra names for the
        runtime's scope, such as a useState shim that records setter calls into log. */
     const ROOT = def.root || 'App';
+    const NAME = def.previewName || 'Preview';
+    const LIVE = def.liveNote || 'Live preview of your code. Press Check to check it against the task.';
+    const IDLE = def.idleStatus || `Ready: the ${NAME.toLowerCase()} updates as you type; press Check to check it.`;
+    /* Superseded builds: each element keeps the app last mounted into it. A new build into that element disposes
+       the old app (stale, Effect cleanups run), so a late fake reply for it is dropped instead of rendering over the
+       newer preview or Check. env(getApp, log) can also read getApp().stale to drop a reply itself. */
+    const owners = new Map();
+    const retire = (el) => { const old = owners.get(el); if (old) { owners.delete(el); old.dispose(); } };
     const build = (code, { into = preview, root = ROOT, names = def.names || [ROOT], env = def.env, wrap = true } = {}) => {
       const src = wrap && def.source ? def.source(code) : code;
+      retire(into);
       if (src === null) throw new Error('write one tag under the TODO lines.');
       const log = [];
       let app;
@@ -1601,9 +1642,17 @@ window.PEP_GUESS = { correct: 'red', why: {
       app.log = log;
       if (!app.exports[root]) throw new Error(`Keep the ${root} function.`);
       into.replaceChildren();
+      owners.set(into, app);
       app.mount(into, app.el(app.exports[root], {}));
       return app;
     };
+    let checkRejections = null;
+    const onReject = (reason) => {
+      const m = `A promise was rejected and nothing caught it: ${describeReason(reason)}`;
+      if (checkRejections) { if (!checkRejections.includes(m)) checkRejections.push(m); return; }
+      log.textContent = `${NAME}: ${m}`;
+    };
+    sinks[n - 1] = onReject;
     /* Click a button (by its visible text) or any element (by selector) in a mounted app. Returns
        { found, error }: error is the first error its handler or the re-render threw, or null. */
     const click = (app, target) => {
@@ -1623,15 +1672,16 @@ window.PEP_GUESS = { correct: 'red', why: {
       clearTimeout(ptimer);
       if (a.dataset.pepRunning === 'true') return;
       let note;
+      rejectSink = onReject;
       try {
         const app = build(input.value);
-        app.onError = (e) => { log.textContent = `Preview: ${isLoop(e) ? 'rendering looped' : 'a handler threw'}: ${e.message}`; };
-        note = 'Live preview of your code. Press Check to check it against the task.';
-      } catch (e) { preview.replaceChildren(); note = `Preview paused: ${e.message}`; }
+        app.onError = (e) => { log.textContent = `${NAME}: ${isLoop(e) ? 'rendering looped' : 'a handler threw'}: ${e.message}`; };
+        note = LIVE;
+      } catch (e) { preview.replaceChildren(); note = `${NAME} paused: ${e.message}`; }
       if (log.textContent !== note) log.textContent = note;
     };
     input.addEventListener('input', () => { clearTimeout(ptimer); ptimer = setTimeout(livePreview, 90); });
-    const idle = () => { problems.innerHTML = '<p class="pep-editor__empty">No problems yet. Press Check to check your code.</p>'; status.textContent = 'Ready: the preview updates as you type; press Check to check it.'; select('preview'); livePreview(); };
+    const idle = () => { problems.innerHTML = '<p class="pep-editor__empty">No problems yet. Press Check to check your code.</p>'; status.textContent = IDLE; select('preview'); livePreview(); };
     idle();
     a.querySelector('[data-pep-run]').addEventListener('click', async () => {
       if (a.dataset.pepRunning === 'true') return;
@@ -1643,13 +1693,20 @@ window.PEP_GUESS = { correct: 'red', why: {
         return;
       }
       let r;
+      retire(preview);
       preview.replaceChildren();
       a.dataset.pepRunning = 'true';
       clearTimeout(ptimer);
       status.textContent = 'Checking.';
-      try { r = await def.evaluate(code, { kit: window.PEP_KIT, preview, root: ROOT, mount: (c = code, opts) => build(c, opts), click, isLoop }); } catch (e) { r = { problems: [{ kind: 'error', msg: e.message || String(e), line: e.line }], ok: false }; }
+      rejectSink = onReject;
+      const rejections = checkRejections = [];
+      try { r = await def.evaluate(code, { kit: window.PEP_KIT, preview, root: ROOT, mount: (c = code, opts) => build(c, opts), click, isLoop, rejections }); } catch (e) { r = { problems: [{ kind: 'error', msg: e.message || String(e), line: e.line }], ok: false }; }
+      /* A rejection is reported in a task after the microtask that dropped it; 30 ms later this Check's are all in. */
+      await new Promise((res) => setTimeout(res, 30));
+      checkRejections = null;
       a.dataset.pepRunning = 'false';
-      r.problems = r.problems || [];
+      const own = r.problems || [];
+      r.problems = own.concat(rejections.filter((m) => !own.some((p) => p.msg === m)).map((msg) => ({ kind: 'error', msg })));
       log.textContent = r.output || (r.ok ? 'All checks passed.' : 'Nothing rendered.');
       showProblems(r.problems);
       if (r.limit || r.incomplete) {

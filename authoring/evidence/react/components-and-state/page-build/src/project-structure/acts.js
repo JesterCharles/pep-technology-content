@@ -149,6 +149,8 @@ window.PEP_GUESS = { correct: 'nodefault', why: {
 
   const staticEditor = (key, linesOf, check, success) => ({
     kind: 'editor', key, success, source: (code) => program(linesOf(code)),
+    previewName: 'Output',
+    liveNote: 'Live output: what each import, export and root line asks for. Press Check to check it against the task.',
     evaluate: (code, ctx) => {
       const r = check(code);
       try { ctx.mount(code); } catch (e) { /* the Output list is a courtesy; the check above decides */ }

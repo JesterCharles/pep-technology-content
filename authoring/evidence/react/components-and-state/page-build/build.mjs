@@ -64,21 +64,24 @@ const donePanel = (summary) => `<section class="pep-callout pep-done q" id="done
 
 // Editable editor: Preview tab first (UI engine), Problems second, a separate Check, Reset code, live status.
 // data-steps feeds the frozen timing estimator (one terminal_step per checklist item).
-const editor = ({ n, file, code, steps, staticAlt, language = "jsx" }) => `<div class="pep-editor" data-interaction="terminal" data-steps="${steps}"${staticAlt ? ` data-static-alt="${escAttr(staticAlt)}"` : ""}>
+// Optional per meta.json entry: panelLabel names the first tab (default "Preview"; a static-check editor uses
+// "Output", and its acts.js def sets the matching previewName); dataFile is the textarea's data-file when the bar
+// label is not a file name (default: file).
+const editor = ({ n, file, dataFile = file, code, steps, staticAlt, language = "jsx", panelLabel = "Preview" }) => `<div class="pep-editor" data-interaction="terminal" data-steps="${steps}"${staticAlt ? ` data-static-alt="${escAttr(staticAlt)}"` : ""}>
         <div class="pep-editor__bar">
           <div class="pep-editor__files"><span class="pep-editor__file" id="a${n}-file-1">${file}</span></div>
           <button class="pep-btn pep-btn--primary pep-needs-js" type="button" id="a${n}-run" data-pep-run data-pep-submit>Check</button>
           <button class="pep-btn pep-needs-js" type="button" id="a${n}-reset-code" data-pep-reset-code>Reset code</button>
         </div>
-        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a${n}-editor" data-file="${file}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for ${file}" aria-describedby="task-${n}-lead" data-section-skip data-pep-highlight="${language}">${escH(code)}</textarea></div>
+        <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a${n}-editor" data-file="${escAttr(dataFile)}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for ${file}" aria-describedby="task-${n}-lead" data-section-skip data-pep-highlight="${language}">${escH(code)}</textarea></div>
         <div class="pep-needs-js">
-          <div class="pep-editor__tabs" role="tablist" aria-label="Run results">
-            <button type="button" role="tab" id="a${n}-tab-preview" data-tab="preview" aria-controls="a${n}-panel-preview" aria-selected="true">Preview</button>
+          <div class="pep-editor__tabs" role="tablist" aria-label="${panelLabel === "Preview" ? "Run results" : "Check results"}">
+            <button type="button" role="tab" id="a${n}-tab-preview" data-tab="preview" aria-controls="a${n}-panel-preview" aria-selected="true">${escH(panelLabel)}</button>
             <button type="button" role="tab" id="a${n}-tab-problems" data-tab="problems" aria-controls="a${n}-panel-problems" aria-selected="false" tabindex="-1">Problems</button>
           </div>
           <div class="pep-editor__panel pep-editor__panel--preview" role="tabpanel" id="a${n}-panel-preview" data-panel="preview" aria-labelledby="a${n}-tab-preview" tabindex="0"><div class="pep-editor__preview"></div><p class="pep-editor__log" aria-live="polite"></p></div>
           <div class="pep-editor__panel" role="tabpanel" id="a${n}-panel-problems" data-panel="problems" aria-labelledby="a${n}-tab-problems" tabindex="0" hidden></div>
-          <div class="pep-editor__status" role="status" aria-live="polite">Ready: the preview updates as you type; press Check to check it.</div>
+          <div class="pep-editor__status" role="status" aria-live="polite">Ready: the ${escH(panelLabel.toLowerCase())} updates as you type; press Check to check it.</div>
         </div>
       </div>`;
 

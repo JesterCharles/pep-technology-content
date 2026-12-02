@@ -129,6 +129,7 @@ window.PEP_KIT = (() => {
        and the loop picks it up; more than 25 passes in one flush is a render loop, reported like React's error. */
     let rendering = 0, flushing = false;
     const flush = () => {
+      if (api.stale) { queue = false; return; }
       if (batching || rendering || flushing || !queue) return;
       flushing = true; let passes = 0;
       try {
@@ -153,6 +154,9 @@ window.PEP_KIT = (() => {
          the skip applies only outside render: a set during render always queues another pass, so a setter
          called on every render loops into "Too many re-renders" even when the value is unchanged. */
       hook.set = hook.set || (next => {
+        /* A stale app (replaced by a newer build) drops updates, so a late fake reply cannot render into the
+           element a newer preview or Check now owns. */
+        if (api.stale) return;
         const base = hook.pending.length ? hook.pending[hook.pending.length - 1] : hook.value;
         const value = typeof next === 'function' ? next(base) : next;
         if (!rendering && Object.is(value, base)) return;
@@ -244,7 +248,7 @@ window.PEP_KIT = (() => {
     /* An error thrown by an event handler, or by the re-render it causes (a render loop, for example), is caught
        and recorded in api.errors, then passed to api.onError, so a check can report it as a Problem and the page
        logs no uncaught error. Errors while mounting still throw to the caller. */
-    const handlerError = e => { api.errors.push(e); if (typeof api.onError === 'function') api.onError(e); };
+    const handlerError = e => { if (api.stale) return; api.errors.push(e); if (typeof api.onError === 'function') api.onError(e); };
     const run = (handler, event) => {
       batching++;
       try { handler && handler(event); } catch (e) { handlerError(e); } finally { batching--; }
@@ -282,7 +286,7 @@ window.PEP_KIT = (() => {
     };
     const warn = m => { if (!warnings.includes(m)) warnings.push(m); };
     const rerender = () => {
-      if (!top) return;
+      if (!top || api.stale) return;
       const active = document.activeElement;
       const focusPath = active && top.contains(active) ? active.dataset.kitPath : null;
       top.innerHTML = '';
@@ -294,7 +298,14 @@ window.PEP_KIT = (() => {
       effects.splice(0).forEach(run => run());
     };
     const api = {
-      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null, errors: [], onError: null,
+      exports: exportsObj, warnings, renders: () => renderCount, lastSubmit: null, errors: [], onError: null, stale: false,
+      /* Supersede this app: mark it stale (its setters, re-renders and handler errors are dropped from now on) and
+         run its Effect cleanups, as an unmount would. The engine calls it when a newer build takes the element. */
+      dispose() {
+        if (api.stale) return;
+        api.stale = true; queue = false; effects.length = 0;
+        for (const hook of hooks.values()) if (hook.cleanup) { const c = hook.cleanup; hook.cleanup = null; try { c(); } catch (e) { /* an unmount cleanup error is not the new build's problem */ } }
+      },
       mount(el, element) { top = el; root = t => toDom(element, '0', t); rerender(); flush(); return api; },
       click(sel) { const t = top.querySelector(sel); if (!t) return false; t.click(); return true; },
       buttons() { return [...top.querySelectorAll('button')]; },
