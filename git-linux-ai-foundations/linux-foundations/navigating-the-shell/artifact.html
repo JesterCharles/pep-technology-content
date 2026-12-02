@@ -7,9 +7,10 @@
 <meta name="pep:module" content="linux-foundations">
 <meta name="pep:topic" content="Navigating files and folders in the shell">
 <meta name="pep:topic-id" content="navigating-the-shell">
-<meta name="pep:budget-minutes" content="9">
+<meta name="pep:budget-minutes" content="14">
 <meta name="pep:source" content="authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/sources.json">
 <title>Navigating files and folders in the shell · Linux Foundations</title>
+<script>document.documentElement.classList.add('pep-js');</script>
 <style>
 :root {
   color-scheme: light dark;
@@ -75,86 +76,178 @@ img, svg { max-width: 100%; height: auto; }
 button, input, select, textarea, summary { font: inherit; }
 a { color: var(--pep-accent-text); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
-code, kbd, samp { font-family: var(--pep-font-mono); font-size: 0.875em; }
-code, kbd, samp { font-size: max(12px, 0.875em); }
+code, kbd, samp { font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
 :not(pre) > code { padding: 1px 6px; border-radius: var(--pep-radius-sm); background: var(--pep-control); color: var(--pep-text-strong); overflow-wrap: anywhere; }
 :focus-visible, button:focus, a:focus, summary:focus { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
 ::selection { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-html:not(.is-enhanced) .pep-js-only { display: none; }
+html:not(.pep-js) .pep-js-only { display: none !important; }
 .pep-main { max-width: 1200px; margin: 0 auto; padding: 24px; min-width: 0; }
 .nojs { max-width: 1200px; margin: 16px auto 0; padding: 12px 16px; border: 1px solid var(--pep-warning); border-radius: var(--pep-radius-md); background: var(--pep-warning-soft); color: var(--pep-text-strong); }
+.nojs p { margin: 0; }
 
-/* Topic bar, objectives, timeline */
-.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 16px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+/* Topic bar */
+.pep-topicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0 0 24px; border: 1px solid var(--pep-accent); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
 .pep-topicbar h1 { flex: 1 1 240px; min-width: 0; }
-.pep-topicbar__meta { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
-.pep-topicbar__progress { color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pep-progress { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.pep-progress > span { height: 6px; border-radius: var(--pep-radius-pill); background: var(--pep-control); border: 1px solid var(--pep-line-strong); }
-.pep-progress > span.is-done, .pep-progress > span.is-current { background: var(--pep-accent); border-color: var(--pep-accent); }
-.pep-progress > span.is-settled { background: var(--pep-warning-soft); border: 1px dashed var(--pep-warning); }
-.pep-objectives { break-inside: avoid; min-width: 0; }
-.pep-objectives > summary { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; cursor: pointer; color: var(--pep-accent-text); font-weight: 600; }
-.pep-objectives > div { width: min(360px, 100%); padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
-.pep-objectives ul { margin: 0; }
-.pep-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
-.pep-step { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 6px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
-.pep-step[aria-current="step"] { background: var(--pep-accent-soft); border-color: var(--pep-accent); color: var(--pep-text-strong); }
-.pep-step[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-topicbar__progress { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; color: var(--pep-text); font: 600 13px/20px var(--pep-font-sans); font-variant-numeric: tabular-nums; }
+.pep-progress { order: -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; width: 100%; min-width: 120px; max-width: 220px; }
+.pep-progress > .seg { height: 8px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-pill); background: var(--pep-page); }
+.pep-progress > .seg.is-current { border-color: var(--pep-accent); }
+.pep-progress > .seg.is-done { border-color: var(--pep-accent); background: var(--pep-accent); }
+.pep-progress > .seg.is-settled { border-color: var(--pep-warning); background: var(--pep-warning); }
+.pep-topicbar__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+/* One compact header row: title, then the progress ovals stacked above the activity text, then Topic objectives. It wraps on phones. */
+.pep-topicbar h1 { flex: 1 1 240px; }
+@media (min-width: 640px) { .pep-topicbar { flex-wrap: nowrap; } }
+@media (max-width: 639px) { .pep-topicbar h1 { flex-basis: 100%; } .pep-topicbar__actions { flex: 1 1 100%; } }
+.pep-objectives { position: relative; min-width: 0; max-width: 100%; break-inside: avoid; }
+.pep-objectives > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; cursor: pointer; list-style: none; }
+.pep-objectives > summary::-webkit-details-marker { display: none; }
+.pep-objectives > summary:hover { border-color: var(--pep-accent); }
+.pep-objectives > summary::after { content: "\25BE"; font-size: 13px; }
+.pep-objectives[open] > summary::after { content: "\25B4"; }
+.pep-objectives__icon { flex: 0 0 auto; width: 20px; height: 20px; }
+.pep-objectives > div { width: min(360px, 100%); margin-top: 8px; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+.pep-objectives ul { margin: 0; padding-left: 20px; }
+.pep-objectives li + li { margin-top: 8px; }
+@media (min-width: 640px) { .pep-objectives[open] > div { position: absolute; right: 0; z-index: 2; width: 360px; } }
 
-/* Buttons */
-.pep-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; border: 1px solid var(--pep-line-strong); background: var(--pep-control); color: var(--pep-text-strong); transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
-.pep-btn--primary { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
-.pep-btn--primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent); }
-.pep-btn:disabled, .pep-btn--primary:disabled { cursor: not-allowed; background: var(--pep-control); border-color: var(--pep-line-strong); color: var(--pep-text-muted); }
+/* Lesson path (DESIGN.md, data-pep-anatomy="path") */
+.pep-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pep-path:empty { display: none; }
+.pep-path-home { min-width: 0; margin: 0 0 16px; }
+.pep-path__row { max-width: none; margin: 0; border-inline-start: 2px solid transparent; }
+.pep-path__row.is-current { border-inline-start-color: var(--pep-accent); }
+.pep-path__link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 10px; border-radius: 0 var(--pep-radius-sm) var(--pep-radius-sm) 0; color: var(--pep-text); font-weight: 600; text-decoration: none; }
+.pep-path__link:hover { background: var(--pep-control); }
+.pep-path__n { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pep-control); color: var(--pep-text); font: 600 13px/1 var(--pep-font-sans); }
+.pep-path__title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pep-path__status { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.pep-path__status:empty { display: none; }
+.pep-path__row.is-done .pep-path__n { background: var(--pep-accent-soft); color: var(--pep-accent-text); outline: 1px solid var(--pep-accent); }
+.pep-path__row.is-done .pep-path__status { color: var(--pep-accent-text); }
+.pep-path__row.is-current .pep-path__link { color: var(--pep-text-strong); }
+.pep-path__row.is-current .pep-path__n { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); outline: 0; }
+.pep-path__link[aria-disabled="true"] { color: var(--pep-text-muted); cursor: not-allowed; }
+.pep-path__link[aria-disabled="true"]:hover { background: none; }
+.pep-path--before:not(:empty) { margin-bottom: 4px; }
+.pep-path--after:not(:empty) { margin-top: 4px; }
+.pep-path-rail { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 4px 16px; border-inline-start: 2px solid var(--pep-accent); }
+.pep-path-rail > [data-pep-instructions] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-path-rail h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--pep-line-strong); }
+.pep-path-rail h2:focus { outline: none; }
+.pep-path-rail h2:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail [data-pep-where-fits] h2 { padding-bottom: 0; border-bottom: 0; }
 
 /* Activities and regions */
-[data-pep-activity] { margin-bottom: 32px; min-width: 0; }
-[data-pep-activity] h2 { outline-offset: 4px; margin-bottom: 8px; }
+.pep-activity { margin: 0; min-width: 0; }
+.pep-activity + .pep-activity { margin-top: 48px; }
+html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 .pep-regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-@media (min-width: 960px) { .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
 .pep-region { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pep-region--reading { gap: 0; }
+.pep-region--after { min-width: 0; }
+@media (min-width: 960px) {
+  .pep-regions { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .pep-regions--path { grid-template-areas: "read work" "after work"; grid-template-rows: auto 1fr; }
+  .pep-regions--path > .pep-region--reading { grid-area: read; }
+  .pep-regions--path > .pep-region--workspace { grid-area: work; }
+  .pep-regions--path > .pep-region--after { grid-area: after; align-self: start; }
+}
 [data-pep-teaching] > :last-child { margin-bottom: 0; }
-[data-pep-teaching] ul.chunks { list-style: none; padding: 0; }
-[data-pep-teaching] ul.chunks li { margin-bottom: 8px; }
+[data-pep-teaching] ul { margin: 0 0 12px; }
+[data-pep-teaching] li + li { margin-top: 4px; }
+.ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
-[data-pep-task] ol { margin: 4px 0 0; }
-[data-pep-task] ol li { margin-bottom: 4px; }
-[data-pep-task] > p { margin: 8px 0 0; font-weight: 600; color: var(--pep-text-strong); }
-[data-pep-activity-checks] { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
-[data-pep-activity-checks] ul { margin: 8px 0 0; }
-[data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
+[data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+[data-pep-task] > h3 { margin: 0; color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.pep-task-lead { margin: 0; font: 700 20px/28px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-activity-checks]:not(.pep-checklist) { padding: 12px 16px; border: 1px solid var(--pep-accent); border-block-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); }
+[data-pep-anatomy="path"] [data-pep-activity-checks]:not(.pep-checklist) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > h3 { grid-column: 1; grid-row: 1; margin: 0; }
+[data-pep-activity-checks] > .pep-checks__status { grid-column: 2; grid-row: 1; align-self: center; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+[data-pep-activity-checks] > .pep-checks__status.is-done { color: var(--pep-accent-text); }
+[data-pep-activity-checks] > .pep-checks__status:empty { display: none; }
+.pep-checks__status svg { width: 16px; height: 16px; }
+[data-pep-anatomy="path"] [data-pep-activity-checks] > :not(h3):not(.pep-checks__status) { grid-column: 1 / -1; margin: 0; }
+[data-pep-activity-checks] p, [data-pep-activity-checks] li { font: 400 14px/20px var(--pep-font-sans); }
 .goals { list-style: none; padding: 0; }
-.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--pep-line-strong); }
+.goals li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; max-width: none; border-top: 1px solid var(--pep-line-strong); }
 .goals li:first-child { border-top: 0; }
 .goals .st { flex: 0 0 auto; min-width: 48px; text-align: right; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.goals li.done .st { color: var(--pep-success); }
-.pep-back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
-.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.pep-activity-actions .pep-btn { flex: 1 1 180px; }
-@media (min-width: 481px) { .pep-activity-actions .pep-btn { flex: 0 1 auto; } }
+.goals li.done .st { color: var(--pep-accent-text); }
+.goals li.done .st::before { content: "\2713\00a0"; }
+
+/* On the job */
+[data-pep-where-fits] { padding: 12px 16px; border: 1px solid var(--pep-line); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-card); }
+[data-pep-anatomy="path"] [data-pep-where-fits] > h2 { margin: 0 0 4px; font: 700 16px/24px var(--pep-font-sans); color: var(--pep-accent-text); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-decision] > strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-pep-anatomy="path"] [data-pep-fit-good], [data-pep-anatomy="path"] [data-pep-fit-boundary],
+[data-pep-anatomy="path"] [data-pep-fit-work], [data-pep-anatomy="path"] [data-pep-fit-interview] { margin: 0; padding: 8px 0 8px 12px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+[data-pep-anatomy="path"] [data-pep-fit-boundary], [data-pep-anatomy="path"] [data-pep-fit-work],
+[data-pep-anatomy="path"] [data-pep-fit-interview] { border-inline-start-color: var(--pep-line-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong, [data-pep-anatomy="path"] [data-pep-fit-boundary] > strong,
+[data-pep-anatomy="path"] [data-pep-fit-work] > strong, [data-pep-anatomy="path"] [data-pep-fit-interview] > strong { display: block; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-strong); }
+[data-pep-anatomy="path"] [data-pep-fit-good] > strong { color: var(--pep-accent-text); }
+
+/* Buttons */
+button { min-height: 44px; padding: 10px 20px; border-radius: var(--pep-radius-sm); font: 600 16px/24px var(--pep-font-sans); cursor: pointer; transition: background-color var(--pep-dur-1) var(--pep-ease), border-color var(--pep-dur-1) var(--pep-ease), color var(--pep-dur-1) var(--pep-ease); }
+.ghost { background: var(--pep-control); color: var(--pep-text-strong); border: 1px solid var(--pep-line-strong); }
+.ghost:hover { border-color: var(--pep-accent); }
+.primary { background: var(--pep-accent-fill); color: var(--pep-on-accent-fill); border: 1px solid var(--pep-accent); }
+.primary:hover { background: var(--pep-accent-fill-hover); border-color: var(--pep-accent-fill-hover); }
+button:disabled, .primary:disabled, .ghost:disabled { cursor: not-allowed; background: var(--pep-control); border: 1px solid var(--pep-line-strong); color: var(--pep-text-muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pep-activity-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pep-activity-actions button { flex: 1 1 180px; }
+@media (min-width: 481px) { .pep-activity-actions button { flex: 0 1 auto; } }
+.pep-actions-slot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--pep-line-strong); }
+.pep-actions-slot:empty { display: none; }
 
 /* Hints */
-.pep-hint, details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; margin-top: 12px; }
-.pep-hint > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
-.pep-hint > summary::marker { color: var(--pep-accent-text); }
+details[data-pep-hint] { min-width: 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-block-start: 4px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); break-inside: avoid; }
+details[data-pep-hint] > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 0; color: var(--pep-text-strong); font-weight: 600; cursor: pointer; }
+details[data-pep-hint] > summary::marker { color: var(--pep-accent-text); }
 .pep-hint__ordinal { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
-.pep-hint__body { padding: 4px 0 12px; }
+.pep-hint__body { padding: 4px 0 12px; font: 400 14px/22px var(--pep-font-sans); }
 .pep-hint__body p { margin: 0 0 8px; font: 400 14px/20px var(--pep-font-sans); }
 .pep-hint__body p:last-child { margin-bottom: 0; }
 
-/* Model, options, confidence */
+/* Folder tree model: tree glyphs drawn in text, nested lists for assistive technology */
 .model { margin: 0; padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); min-width: 0; }
 .model figcaption { margin: 0 0 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.model code { font-size: 1em; }
-.control { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.navmodel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { margin: 0; padding: 0; max-width: none; }
+.tree .node { display: flex; flex-wrap: wrap; align-items: center; padding: 0 6px; border: 2px solid transparent; border-radius: var(--pep-radius-sm); font: 400 14px/22px var(--pep-font-mono); color: var(--pep-text-strong); }
+.tree .g { white-space: pre; color: var(--pep-text-muted); }
+.tree .nm { overflow-wrap: anywhere; }
+.tree .file > .node .nm { color: var(--pep-text-muted); }
+.tree .node.via { border-color: var(--pep-accent); }
+.tree .node.goal { border: 2px dashed var(--pep-accent); }
+.tree .node.here { background: var(--pep-accent-fill); border-color: var(--pep-accent); }
+.tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: var(--pep-on-accent-fill); }
+.tag { margin-inline-start: auto; padding-inline-start: 8px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); white-space: nowrap; }
+.tag:empty { display: none; }
+.where .wl { margin: 0; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
+.readout { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
+.route { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; font: 400 14px/20px var(--pep-font-mono); }
+.route li { padding: 4px 8px; border: 2px solid var(--pep-accent); border-radius: var(--pep-radius-sm); }
+.route li.fail { border-style: dashed; border-color: var(--pep-danger); color: var(--pep-danger); background: var(--pep-danger-soft); }
+.route li.plain { border: 0; padding-left: 0; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
+.legend { margin: 0; font: 400 13px/28px var(--pep-font-sans); color: var(--pep-text-muted); }
+.lg { display: inline-block; padding: 0 8px; margin-right: 4px; border: 2px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); }
+.here-k { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
+.via-k { border-color: var(--pep-accent); }
+
+/* Options and feedback */
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-weight: 600; }
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.opts.one { grid-template-columns: minmax(0, 1fr); }
-.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
+.opt { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 48px; min-width: 0; padding: 10px 16px 10px 48px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text-strong); cursor: pointer; transition: border-color var(--pep-dur-1) var(--pep-ease), background-color var(--pep-dur-1) var(--pep-ease); }
 .opt > span { min-width: 0; overflow-wrap: anywhere; }
 .opt:hover { border-color: var(--pep-accent); }
 .opt:has(input:checked) { border: 2px solid var(--pep-accent); background: var(--pep-accent-soft); padding: 9px 15px 9px 47px; }
@@ -167,32 +260,9 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .opt:has(input:disabled) { cursor: default; }
 .opt.right, .opt.right:has(input:checked) { border: 2px solid var(--pep-success); background: var(--pep-success-soft); padding: 9px 15px 9px 47px; }
 .opt.wrong, .opt.wrong:has(input:checked) { border: 2px dashed var(--pep-danger); background: var(--pep-danger-soft); padding: 9px 15px 9px 47px; }
-.opt .badges { display: block; margin-top: 4px; }
-.opt .why { display: block; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; flex: 1 1 100%; }
-.conf .opt { min-height: 44px; }
-.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-
-/* Practice terminal */
-.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
-.term:focus-within { border-color: var(--pep-focus); }
-.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
-.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
-.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.log .c { font-weight: 600; }
-.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
-.log .e { color: var(--pep-danger); }
-.log .w { color: var(--pep-warning); }
-.log .h { color: var(--pep-text-muted); font-family: var(--pep-font-sans); }
-.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
-.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
-.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
-.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
-.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
-.cmdline .pep-btn { flex: 0 0 auto; }
-
-/* Feedback */
+.opt .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ot { flex: 1 1 auto; min-width: 0; }
+.opt .why { display: block; flex: 1 1 100%; margin-top: 4px; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
 .feedback { min-width: 0; }
 .feedback:not(:empty) { padding: 12px 16px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-page); color: var(--pep-text); }
 .feedback p { margin: 0 0 8px; }
@@ -210,28 +280,41 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
 .badge.ok { color: var(--pep-success); }
 .badge.no { color: var(--pep-danger); }
 .badge.me { color: var(--pep-text-strong); }
-.explain { list-style: none; padding: 0; margin: 4px 0 8px; }
-.explain li { margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--pep-line-strong); }
-.explain li + li { margin-top: 4px; }
-.explain li.mine { border-left-color: var(--pep-accent); }
-.explain .on, .explain .ex { display: block; }
-.explain .ex::first-letter { text-transform: uppercase; }
-.conf-report { color: var(--pep-text-muted); }
+.simnote { margin: 0; font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 
-/* Recap, cheat sheet, sources */
-.pep-recap { padding: 24px 0 0; margin-top: 48px; border-block-start: 1px solid var(--pep-line-strong); }
-.pep-recap > h2 { margin-bottom: 8px; }
-.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-success); border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); font-weight: 600; }
+/* Practice terminal */
+.term { min-width: 0; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); }
+.term:focus-within { border-color: var(--pep-focus); }
+.term-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pep-line-strong); font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text); }
+.term-top span + span { font-weight: 400; color: var(--pep-text-muted); }
+.log { min-height: 120px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain auto; padding: 8px 12px; font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .c { font-weight: 600; }
+.log .c::before { content: attr(data-p) " "; color: var(--pep-accent-text); font-weight: 600; }
+.log .e { color: var(--pep-danger); }
+.log .w { color: var(--pep-warning); }
+.cmdline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--pep-line-strong); }
+.cmdline label { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--pep-font-mono); color: var(--pep-accent-text); }
+.cmdline input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-text-strong); font: 400 16px/24px var(--pep-font-mono); caret-color: var(--pep-accent-text); scroll-margin-block: 16px; }
+.cmdline input::placeholder { color: var(--pep-text-muted); opacity: 1; }
+.cmdline input:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 0; }
+.cmdline button { flex: 0 0 auto; }
+
+/* Recap */
+.recap { margin: 24px 0 0; padding: 16px 0 0 16px; border-top: 1px solid var(--pep-line); border-inline-start: 2px solid var(--pep-accent); }
+.recap ul { margin: 8px 0 12px; } .recap li + li { margin-top: 8px; } .recap li { line-height: 1.6; }
+html.pep-js .recap.is-pending { display: none; }
+.recap > h3 { margin-bottom: 8px; }
+.complete { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--pep-accent); border-radius: var(--pep-radius-md); background: var(--pep-accent-soft); color: var(--pep-text-strong); font-weight: 600; }
 .complete:empty { display: none; }
-.pep-recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
-.pep-recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap details > :last-child { margin-bottom: 12px; }
-.pep-recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
-.pep-recap tr:last-child td { border-bottom: 0; }
-.pep-recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
-.pep-recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
-.pep-recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.recap details { margin: 16px 0 0; padding: 0 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-md); background: var(--pep-card); break-inside: avoid; }
+.recap summary { display: flex; align-items: center; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--pep-text-strong); }
+.recap details > :last-child { margin-bottom: 12px; }
+.recap table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font: 400 14px/20px var(--pep-font-sans); }
+.recap td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--pep-line-strong); vertical-align: top; overflow-wrap: anywhere; }
+.recap tr:last-child td { border-bottom: 0; }
+.recap td:first-child { font-weight: 600; color: var(--pep-text-strong); }
+.recap .sources li { margin-bottom: 4px; font: 400 14px/20px var(--pep-font-sans); }
+.recap .sources a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 480px) {
   .pep-main { padding: 16px; }
@@ -240,269 +323,446 @@ legend { padding: 0; margin-bottom: 8px; color: var(--pep-text-strong); font-wei
   .opts { grid-template-columns: minmax(0, 1fr); }
   .log { max-height: 180px; }
   .cmdline label { flex: 1 0 100%; max-width: none; }
+  .term-top .keys { display: none; }
+  .navmodel { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 720px) { .navmodel { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-color: CanvasText; }
-  .pep-topicbar, details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .pep-objectives > summary { border-color: CanvasText; }
+  .pep-topicbar, [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks] { border-block-start-color: Highlight; }
+  .pep-path__row.is-current, .pep-path-rail { border-inline-start-color: Highlight; }
+  .tree .node.here { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .tree .node.here .nm, .tree .node.here .g, .tree .node.here .tag { color: HighlightText; }
+  .here-k { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media print {
-  .pep-activity-actions, nav[aria-label="Activities"], .pep-back, [data-pep-reset], .pep-js-only.pep-progress { display: none !important; }
-  [data-pep-activity], [data-pep-activity][hidden], .pep-recap[hidden] { display: block !important; }
-  .pep-objectives > div { display: block !important; width: auto; }
-  .pep-topicbar, [data-pep-workspace], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
-  .model, .term, .pep-recap details { break-inside: avoid; }
+  [data-pep-path], .pep-path-home, .pep-actions-slot, .pep-activity-actions { display: none !important; }
+  .pep-path-rail { border-inline-start: 0; padding-left: 0; }
+  .pep-activity, .pep-activity[hidden], html.pep-js .recap.is-pending { display: block !important; }
+  .pep-objectives > div { display: block !important; position: static; width: auto; }
+  .pep-topicbar, [data-pep-workspace], [data-pep-where-fits], details[data-pep-hint], [data-pep-activity-checks], .feedback, .complete { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+  .model, .term, .recap details, .ex { break-inside: avoid; }
   .log { max-height: none; overflow: visible; }
 }
-/* Page model: folder tree and location readout */
-#live-model[data-step="5"] .tree li.file { display: none; }
-.navmodel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.tree { list-style: none; margin: 0; padding: 0; font: 400 14px/20px var(--pep-font-mono); }
-.tree li { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: none; padding: 4px 8px 4px calc(8px + var(--d) * 16px); border: 2px solid transparent; border-radius: var(--pep-radius-sm); }
-.tree .nm { min-width: 0; overflow-wrap: anywhere; }
-.tree li.file .nm { color: var(--pep-text-muted); }
-.tree li.hid .nm { font-style: italic; }
-.tree li.via { border-color: var(--pep-accent); }
-.tree li.goal { border: 2px dashed var(--pep-accent); }
-.tree li.here { background: var(--pep-accent-fill); border-color: var(--pep-accent); }
-.tree li.here .nm, .tree li.here .tag { color: var(--pep-on-accent-fill); }
-.tag { font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); white-space: nowrap; }
-.where .wl { margin: 0; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
-.readout { margin: 0 0 12px; font: 600 16px/24px var(--pep-font-mono); color: var(--pep-text-strong); overflow-wrap: anywhere; }
-.route { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; font: 400 14px/20px var(--pep-font-mono); }
-.route li { padding: 4px 8px; border: 2px solid var(--pep-accent); border-radius: var(--pep-radius-sm); }
-.route li.fail { border-style: dashed; border-color: var(--pep-danger); color: var(--pep-danger); background: var(--pep-danger-soft); }
-.route li.plain { border: 0; padding-left: 0; font-family: var(--pep-font-sans); color: var(--pep-text-muted); }
-.legend { margin: 0; font: 400 13px/28px var(--pep-font-sans); color: var(--pep-text-muted); }
-.lg { display: inline-block; padding: 0 8px; margin-right: 4px; border: 2px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); }
-.here-k { background: var(--pep-accent-fill); border-color: var(--pep-accent); color: var(--pep-on-accent-fill); }
-.via-k { border-color: var(--pep-accent); }
-@media (max-width: 480px) { .navmodel { grid-template-columns: minmax(0, 1fr); } .tag { white-space: normal; text-align: right; } }
-@media (forced-colors: active) { .tree li.here { forced-color-adjust: none; background: Highlight; border-color: Highlight; } .tree li.here .nm, .tree li.here .tag { color: HighlightText; } .here-k { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
-@media (max-width: 480px) { .term-top .keys { display: none; } }
+
+/* Readability pass: one weight for emphasis, more air, flatter panels (tokens only). */
+[data-pep-teaching] p, [data-pep-teaching] li { line-height: 1.6; }
+[data-pep-teaching] p { margin: 0 0 12px; }
+[data-pep-teaching] ul { padding-inline-start: 20px; }
+[data-pep-teaching] li + li { margin-top: 12px; }
+.pep-path-rail > [data-pep-instructions] { gap: 24px; }
+.ex-cap { margin-top: 8px; }
+.pep-path__link { font-weight: 400; }
+.pep-path__row.is-current .pep-path__link { font-weight: 600; }
+/* The current row's title is the activity heading just below it, so the row shows only its number and status. */
+.pep-path__row.is-current .pep-path__link { font-weight: 700; }
+/* The activity title lives in the current path row; its h2 stays as the focus target and screen-reader heading. */
+@media screen { .pep-js [data-pep-flow="context-first"] .pep-activity-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* Context and guess steps: one reading column. */
+.pep-regions--single { display: block; max-width: 760px; }
+.pep-context p { margin: 0 0 12px; line-height: 1.6; }
+.pep-context p:last-child { margin-bottom: 0; }
+.pep-guess legend.pep-task-lead { margin-bottom: 12px; }
+.pep-regions--single .feedback:not(:empty) { margin-top: 16px; }
+.pep-regions--single .pep-actions-slot { margin-top: 24px; }
+.pep-regions--single .pep-path--after:not(:empty) { margin-top: 24px; }
+/* One checklist inside the task: an unticked box and "To do", then the accent check and "Done" (done is not correct). */
+.pep-checklist { margin: 4px 0 0; }
+.pep-checklist .goals li { align-items: baseline; }
+.pep-checklist .goals .st::before { content: "\2610\00a0"; }
+.pep-checklist .goals li.done .st::before { content: "\2713\00a0"; }
+/* When navigation moves focus to that heading, show the focus ring on the visible title row instead. */
+.pep-region--reading:has(.pep-activity-heading:focus) .pep-path__row.is-current .pep-path__link { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-path-rail h2 { font-weight: 600; }
+[data-pep-task] > h3 { font: 400 13px/20px var(--pep-font-sans); text-transform: none; letter-spacing: 0; color: var(--pep-text-muted); }
+.pep-task-lead { font-weight: 600; }
+[data-pep-activity-checks] > h3 { font-weight: 600; }
+.goals .st { font-weight: 400; }
+[data-pep-workspace] { gap: 20px; }
+.opts + .row, fieldset + .row, .control > .row { margin-top: 12px; }
+.model { border: 0; border-radius: var(--pep-radius-sm); background: var(--pep-page); }
+.term { border-color: var(--pep-line); border-radius: var(--pep-radius-sm); }
+.term:focus-within { border-color: var(--pep-focus); }
+.log:empty { min-height: 44px; }
+.legend { margin: 8px 0 0; font: 400 13px/20px var(--pep-font-sans); }
+.legend .lg { padding: 0 6px; margin: 0 4px 0 0; border-width: 1px; }
+/* Reference tables (DESIGN.md .pep-table-wrap): compare parallel definitions at a glance; scroll inside on narrow screens. */
+.pep-table-wrap { margin: 0 0 12px; border: 1px solid var(--pep-line); border-radius: var(--pep-radius-md); overflow-x: auto; }
+.pep-table { width: 100%; border-collapse: collapse; font: 400 14px/22px var(--pep-font-sans); }
+.pep-table th, .pep-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--pep-line); }
+.pep-table thead th { border-top: 0; background: var(--pep-card); color: var(--pep-text-strong); font-weight: 600; font-size: 13px; }
+.pep-table tbody th { color: var(--pep-text-strong); font-weight: 600; white-space: nowrap; }
+.pep-table td code { white-space: nowrap; }
+@media (max-width: 480px) { .pep-table td code { white-space: normal; } }
+@media (max-width: 400px) { .tree .node { font-size: 12px; } .pep-table th, .pep-table td { padding: 8px 6px; } }
+/* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
+   of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
+.pep-quickref-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
+.pep-quickref-trigger:hover { border-color: var(--pep-accent); }
+
+/* Quick reference modal (DESIGN.md): centred dialog, scrolling inside, nearly full-screen on phones. */
+.pep-quickref { box-sizing: border-box; width: min(720px, 92vw); max-height: 80vh; overflow: auto; overscroll-behavior: contain; padding: 0 24px 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); color: var(--pep-text); }
+.pep-quickref::backdrop { background: rgb(0 0 0 / 0.5); }
+@media (max-width: 480px) { .pep-quickref { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--pep-radius-lg) var(--pep-radius-lg) 0 0; padding: 0 16px 16px; } }
+/* Without JavaScript and in print, the dialog is an ordinary section at the end of the page. */
+html:not(.pep-js) dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 48px 0 0; }
+html:not(.pep-js) [data-pep-quickref-close] { display: none; }
+.pep-quickref__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
+.pep-quickref__head h2 { margin: 0; font-size: 18px; }
+.pep-quickref__part + .pep-quickref__part { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pep-line); }
+.pep-quickref__part h3 { margin: 0 0 8px; font-size: 15px; }
+.pep-quickref .pep-table th[scope="row"] { white-space: normal; }
+.pep-quickref var { font-style: italic; font-family: var(--pep-font-mono); font-size: max(12px, 0.875em); }
+.pep-quickref__note, .pep-quickref .sources p, .pep-quickref .sources li { font: 400 14px/20px var(--pep-font-sans); color: var(--pep-text); }
+.pep-quickref .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+@media print { dialog.pep-quickref { display: block; position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 24px 0 0; border: 0; padding: 0; } [data-pep-quickref-close], .pep-quickref-trigger { display: none !important; } }
+/* Completion moment: success token with a check icon and words, never colour alone; a subtle fade unless motion is reduced. */
+.pep-done { padding: 12px 16px; border: 1px solid var(--pep-success); border-inline-start-width: 4px; border-radius: var(--pep-radius-md); background: var(--pep-success-soft); color: var(--pep-text-strong); animation: pep-done-in var(--pep-dur-2) var(--pep-ease); }
+.pep-done h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--pep-text-strong); }
+.pep-done h3:focus { outline: none; }
+.pep-done h3:focus-visible { outline: 2px solid var(--pep-focus); outline-offset: 2px; }
+.pep-done__icon { width: 20px; height: 20px; color: var(--pep-success); flex: 0 0 auto; }
+.pep-done p { margin: 4px 0 0; }
+@keyframes pep-done-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) { .pep-done { border-color: CanvasText; } .pep-done__icon { color: CanvasText; } }
 </style>
 </head>
 <body>
-<noscript><p class="nojs">This topic needs JavaScript for its practice activities and checks. Turn JavaScript on to take part.</p></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="9">
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
 <header class="pep-topicbar">
-<h1>Navigating files and folders in the shell</h1>
-<div class="pep-topicbar__meta progress" data-pep-progress><span class="pep-topicbar__progress" id="pep-position">5 activities · about 9 min</span><div class="pep-progress pep-js-only" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span class="pep-topicbar__progress pep-js-only" id="prog-text">Activities done: 0 of 5</span></div>
-<details class="pep-objectives" data-pep-objectives><summary aria-controls="pep-objectives-body">Objectives</summary><div id="pep-objectives-body"><ul>
-<li>Report your location with pwd and list entries with ls and ls -a</li>
-<li>Tell absolute, relative, home (~) and parent (..) paths apart</li>
-<li>Move with cd, including a folder name that contains a space</li>
-</ul></div></details>
-<button class="pep-btn pep-js-only" type="button" id="reset" data-pep-reset aria-describedby="reset-help">Restart activity</button><span class="vh" id="reset-help">Clears only the current activity; earlier activities keep their results.</span>
+  <h1>Navigating files and folders in the shell</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 14 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Report your location with <code>pwd</code> and list entries with <code>ls</code> and <code>ls -a</code></li>
+        <li>Tell absolute, relative, home (<code>~</code>) and parent (<code>..</code>) paths apart</li>
+        <li>Move with <code>cd</code>, including a folder name that contains a space</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
 </header>
-<nav aria-label="Activities"><ol class="pep-steps"><li><a class="pep-step" href="#activity-1" data-pep-activity-link>Activity 1</a></li><li><a class="pep-step" href="#activity-2" data-pep-activity-link>Activity 2</a></li><li><a class="pep-step" href="#activity-3" data-pep-activity-link>Activity 3</a></li><li><a class="pep-step" href="#activity-4" data-pep-activity-link>Activity 4</a></li><li><a class="pep-step" href="#activity-5" data-pep-activity-link>Activity 5</a></li></ol></nav>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What the shell is and why you will use it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Check where you are and what is in the folder</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Look inside the team project without moving</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Move between folders, even names with spaces</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Get to a teammate's notes from the project</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
 
-<section id="activity-1" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-1-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-1-title" tabindex="-1">Start with a guess</h2>
-<p>Practice prediction, not scored.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-1" data-pep-task><h3>Your task</h3><ol id="task-1-do"><li>A new terminal opens and you type <code>pwd</code>. What does it print? Choose one answer.</li><li>Choose your confidence, then press <strong>Check my prediction</strong>.</li></ol></div>
-<section data-pep-activity-checks aria-labelledby="checks-1"><h3 id="checks-1">What success looks like</h3><ul><li>You check one prediction.</li></ul></section>
-<div data-model-slot>
-<figure id="live-model" class="model" aria-labelledby="model-cap">
-  <figcaption id="model-cap">Ana's fictional folders. The terminal is a simulation.</figcaption>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What the shell is and why you will use it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A terminal is a window where you type commands instead of clicking, and the shell, here bash on Linux, is the program that reads and runs them. You use it because many tasks are quicker to type, commands can be saved in scripts and rerun, and servers usually have no desktop to click. You also run <code>git</code> and the tools that build and test code there.</p>
+        <p>This topic starts with <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. A terminal window opened on its own usually starts in your home folder, whatever program you used last.">
+          <legend class="pep-task-lead" id="guess-q">When a new terminal window opens, which folder are you in?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="root"><span class="ot">The top folder of the whole computer</span></label><label class="opt"><input type="radio" name="predict" value="home"><span class="ot">Your own home folder</span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">No folder until you pick one</span></label><label class="opt"><input type="radio" name="predict" value="last"><span class="ot">The folder of the last program you used</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Check where you are and what is in the folder</h2>
+      <div data-pep-teaching>
+        <p>The folder tree shows the team's shared Linux machine, where Ana works. The shell always works from one folder, the working directory, marked <strong>you are here</strong>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each command shows</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>pwd</code></th><td>The path of the folder you are in, from the top folder <code>/</code> down (print working directory)</td></tr>
+            <tr><th scope="row"><code>ls</code></th><td>What the folder holds, without hidden names, which start with a dot</td></tr>
+            <tr><th scope="row"><code>ls -a</code></th><td>Everything, with hidden names plus <code>.</code> (this folder) and <code>..</code> (the folder above)</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>-a</code> is an option: an extra word that changes what a command does.</p>
+        <p class="ex-cap">Ana opens a terminal:</p>
+        <pre class="ex"><code>$ pwd
+/home/ana
+$ ls
+'class notes'  notes  projects</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Find out which folder you are in, then list everything in it, hidden names included.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pwd"><span>Show the current folder with <code>pwd</code></span><span class="st"></span></li><li data-goal="lsa"><span>See the hidden names with <code>ls -a</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work in the practice terminal, in the folder you are in.</span> <span data-pep-hint-step>If no name starting with a dot appears, <code>ls</code> did not get the option: type it as a separate word, with a space before the dash.</span></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model q" aria-labelledby="model-cap">
+  <figcaption id="model-cap">The team's shared Linux machine (simulated)</figcaption>
   <div class="navmodel">
-    <ul class="tree" id="tree" aria-label="Folder tree"><li data-path="/" class="dir" style="--d:0"><span class="nm">/</span><span class="vh"> (full path /)</span><span class="tag"></span></li><li data-path="/home" class="dir" style="--d:1"><span class="nm">home/</span><span class="vh"> (full path /home)</span><span class="tag"></span></li><li data-path="/home/ana" class="dir" style="--d:2"><span class="nm">ana/</span><span class="vh"> (full path /home/ana)</span><span class="tag"></span></li><li data-path="/home/ana/.profile" class="file hid" style="--d:3"><span class="nm">.profile</span><span class="vh"> (full path /home/ana/.profile)</span><span class="tag"></span></li><li data-path="/home/ana/class notes" class="dir" style="--d:3"><span class="nm">class notes/</span><span class="vh"> (full path /home/ana/class notes)</span><span class="tag"></span></li><li data-path="/home/ana/class notes/lesson.txt" class="file" style="--d:4"><span class="nm">lesson.txt</span><span class="vh"> (full path /home/ana/class notes/lesson.txt)</span><span class="tag"></span></li><li data-path="/home/ana/notes" class="dir" style="--d:3"><span class="nm">notes/</span><span class="vh"> (full path /home/ana/notes)</span><span class="tag"></span></li><li data-path="/home/ana/notes/today.md" class="file" style="--d:4"><span class="nm">today.md</span><span class="vh"> (full path /home/ana/notes/today.md)</span><span class="tag"></span></li><li data-path="/home/ana/projects" class="dir" style="--d:3"><span class="nm">projects/</span><span class="vh"> (full path /home/ana/projects)</span><span class="tag"></span></li><li data-path="/home/ana/projects/pep" class="dir" style="--d:4"><span class="nm">pep/</span><span class="vh"> (full path /home/ana/projects/pep)</span><span class="tag"></span></li><li data-path="/home/ana/projects/pep/README.md" class="file" style="--d:5"><span class="nm">README.md</span><span class="vh"> (full path /home/ana/projects/pep/README.md)</span><span class="tag"></span></li><li data-path="/tmp" class="dir" style="--d:1"><span class="nm">tmp/</span><span class="vh"> (full path /tmp)</span><span class="tag"></span></li></ul>
+    <ul class="tree" id="tree" aria-label="Folder tree, each folder listed inside the folder that holds it">
+      <li class="dir" data-path="/"><span class="node"><span class="nm">/</span><span class="vh"> (the top folder)</span><span class="tag"></span></span>
+        <ul>
+          <li class="dir" data-path="/home"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">home/</span><span class="tag"></span></span>
+            <ul>
+              <li class="dir" data-path="/home/ana"><span class="node"><span class="g" aria-hidden="true">│   ├── </span><span class="nm">ana/</span><span class="tag"></span></span>
+                <ul>
+                  <li class="file hid" data-path="/home/ana/.profile"><span class="node"><span class="g" aria-hidden="true">│   │   ├── </span><span class="nm">.profile</span><span class="tag"></span></span></li>
+                  <li class="dir" data-path="/home/ana/class notes"><span class="node"><span class="g" aria-hidden="true">│   │   ├── </span><span class="nm">class notes/</span><span class="tag"></span></span>
+                    <ul><li class="file" data-path="/home/ana/class notes/lesson.txt"><span class="node"><span class="g" aria-hidden="true">│   │   │   └── </span><span class="nm">lesson.txt</span><span class="tag"></span></span></li></ul>
+                  </li>
+                  <li class="dir" data-path="/home/ana/notes"><span class="node"><span class="g" aria-hidden="true">│   │   ├── </span><span class="nm">notes/</span><span class="tag"></span></span>
+                    <ul><li class="file" data-path="/home/ana/notes/today.md"><span class="node"><span class="g" aria-hidden="true">│   │   │   └── </span><span class="nm">today.md</span><span class="tag"></span></span></li></ul>
+                  </li>
+                  <li class="dir" data-path="/home/ana/projects"><span class="node"><span class="g" aria-hidden="true">│   │   └── </span><span class="nm">projects/</span><span class="tag"></span></span>
+                    <ul><li class="dir" data-path="/home/ana/projects/pep"><span class="node"><span class="g" aria-hidden="true">│   │       └── </span><span class="nm">pep/</span><span class="vh"> (the team project, /home/ana/projects/pep)</span><span class="tag"></span></span>
+                      <ul><li class="file" data-path="/home/ana/projects/pep/README.md"><span class="node"><span class="g" aria-hidden="true">│   │           └── </span><span class="nm">README.md</span><span class="tag"></span></span></li></ul>
+                    </li></ul>
+                  </li>
+                </ul>
+              </li>
+              <li class="dir" data-path="/home/lee"><span class="node"><span class="g" aria-hidden="true">│   └── </span><span class="nm">lee/</span><span class="vh"> (Lee's home folder, /home/lee)</span><span class="tag"></span></span>
+                <ul><li class="dir" data-path="/home/lee/notes"><span class="node"><span class="g" aria-hidden="true">│       └── </span><span class="nm">notes/</span><span class="tag"></span></span>
+                  <ul><li class="file hid" data-path="/home/lee/notes/.todo"><span class="node"><span class="g" aria-hidden="true">│           ├── </span><span class="nm">.todo</span><span class="tag"></span></span></li><li class="file" data-path="/home/lee/notes/standup.md"><span class="node"><span class="g" aria-hidden="true">│           └── </span><span class="nm">standup.md</span><span class="tag"></span></span></li></ul>
+                </li></ul>
+              </li>
+            </ul>
+          </li>
+          <li class="dir" data-path="/tmp"><span class="node"><span class="g" aria-hidden="true">└── </span><span class="nm">tmp/</span><span class="tag"></span></span></li>
+        </ul>
+      </li>
+    </ul>
     <div class="where">
       <p class="wl">Current folder</p>
-      <p class="readout" id="cwd-read">/home/ana</p>
+      <p class="readout" id="cwd-read" aria-live="polite">/home/ana</p>
       <p class="wl">Last path read</p>
       <ol class="route" id="route"><li class="plain">None yet.</li></ol>
-      <p class="legend"><span class="lg here-k">filled</span> you are here <span class="lg via-k">outlined</span> path read</p>
     </div>
   </div>
+  <p class="legend"><span class="lg here-k">highlighted</span> you are here · <span class="lg via-k">outlined</span> last path read</p>
 </figure>
-</div>
-<div class="control q" data-ctl="1">
-  <fieldset data-interaction="predict" data-confidence data-pep-predict id="predict-fs" aria-describedby="task-1-do" data-static-alt="Prediction (practice, not scored): a new terminal opens and you type pwd. Options: /home/ana; ~; /; ana. Answer: /home/ana. A new terminal usually starts in your home folder, and pwd prints the full path from the root. ~ is a shortcut you type for home, but pwd does not print it; / is the root; pwd prints the whole path, not just the last folder name.">
-    <legend>Prediction</legend>
-    <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"> <span>/home/ana</span></label><label class="opt"><input type="radio" name="predict" value="b"> <span>~</span></label><label class="opt"><input type="radio" name="predict" value="c"> <span>/</span></label><label class="opt"><input type="radio" name="predict" value="d"> <span>ana</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="pconf" data-pep-predict-confidence aria-describedby="pconf-help">
-    <legend id="pconf-help">Confidence, then check</legend>
-    <label class="opt"><input type="radio" name="pconf" value="low"> <span>Low</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="medium"> <span>Medium</span></label>
-    <label class="opt"><input type="radio" name="pconf" value="high"> <span>High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="predict-check" data-pep-predict-check disabled aria-describedby="task-1-do pconf-help">Check my prediction</button>
-  </div>
-</div>
-<div class="feedback" id="fb-1" data-pep-feedback data-pep-predict-feedback aria-live="polite"></div>
-</div>
-</div>
-</section>
-
-<section id="activity-2" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-2-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-2-title" tabindex="-1">Where am I, and what is here?</h2>
-<p>The filled row is your current folder, the working directory.</p>
-<p><code>pwd</code> prints it as a full path. <code>ls</code> lists what it holds but skips hidden names, which start with a dot. <code>ls -a</code> shows them too, plus <code>.</code> (this folder) and <code>..</code> (its parent).</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-2" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-2-do"><li>In the practice terminal, run <code>pwd</code>.</li><li>Then run <code>ls -a</code>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> In the command line at the bottom of the practice terminal, after the prompt.</p><p data-pep-hint-step><strong>Next step:</strong> Type one command, press Enter, and compare the output with the filled row in the folder tree before you type the next.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-2"><h3 id="checks-2">What success looks like</h3><ul class="goals"><li data-goal="pwd"><span>Run <code>pwd</code></span><span class="st"></span></li><li data-goal="lsa"><span>Run <code>ls -a</code></span><span class="st"></span></li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="2">
-  <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: run pwd, then ls -a. Worked example: pwd prints /home/ana. ls -a lists every entry, including names that start with a dot: . .. .profile &#x27;class notes&#x27; notes projects. Plain ls hides the dot entries.">
-    <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-2">Enter runs · ↑↓ history · Tab completes · Esc leaves</span></p>
-    <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
-    <div class="cmdline" data-term="2">
-      <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
-      <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-do keys-2">
-      <button type="button" class="pep-btn runbtn">Run</button>
+      </div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: run pwd, then ls -a. Worked result: pwd prints /home/ana. ls -a lists every entry, including names that start with a dot: . .. .profile 'class notes' notes projects. Plain ls hides the dot entries, so .profile is the name it did not show.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>pwd</code>, <code>ls</code> and <code>cd</code> only.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-2" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
 </section>
 
-<section id="activity-3" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-3-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-3-title" tabindex="-1">Four ways a path can start</h2>
-<ul>
-  <li>Relative, like <code>projects/pep</code>: read from your current folder.</li>
-  <li>Absolute, like <code>/tmp</code>: read from the root.</li>
-  <li><code>~</code>, like <code>~/notes</code>: starts at home, <code>/home/ana</code> here.</li>
-  <li><code>..</code>: the parent folder, one level up.</li>
-</ul>
-<p><code>ls</code> plus a path lists that folder without moving you.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-3" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-3-do"><li>In the practice terminal, from <code>/home/ana</code>, list <code>pep</code> with a relative path.</li><li>List it again with a <code>~</code> path.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> In the terminal command line, after <code>ls</code> and a space.</p><p data-pep-hint-step><strong>Next step:</strong> In the folder tree, find which folder lies between ana and pep; the relative path starts from where you are, and the <code>~</code> path starts from home.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-3"><h3 id="checks-3">What success looks like</h3><ul class="goals"><li data-goal="rel"><span>Relative path to pep</span><span class="st"></span></li><li data-goal="home"><span><code>~</code> path to pep</span><span class="st"></span></li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="3">
-  <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: from /home/ana, list the pep folder twice. Relative path, which starts where you are: ls projects/pep. Home path, which starts at your home folder: ls ~/projects/pep. Both list README.md.">
-    <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-3">Enter runs · ↑↓ history · Tab completes · Esc leaves</span></p>
-    <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
-    <div class="cmdline" data-term="3">
-      <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
-      <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-do keys-3">
-      <button type="button" class="pep-btn runbtn">Run</button>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Look inside the team project without moving</h2>
+      <div data-pep-teaching>
+        <p>A path tells the shell how to reach a folder, with <code>/</code> between folder names. How it starts decides where it begins.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Four ways to write a path to Ana's notes folder, /home/ana/notes</caption>
+          <thead><tr><th scope="col">Path type</th><th scope="col">Starts with</th><th scope="col">Example: reach <code>notes</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Absolute</th><td><code>/</code> (the top folder)</td><td><code>/home/<wbr>ana/<wbr>notes</code></td></tr>
+            <tr><th scope="row">Relative</th><td>a name (where you are)</td><td><code>notes</code> from <code>/home/ana</code></td></tr>
+            <tr><th scope="row">Home</th><td><code>~</code> (your home folder)</td><td><code>~/notes</code></td></tr>
+            <tr><th scope="row">Parent</th><td><code>..</code> (one folder up)</td><td><code>../notes</code> from <code>~/projects</code></td></tr>
+          </tbody>
+        </table></div>
+        <p><code>~</code> is always your own home folder, <code>/home/ana</code> for Ana, whoever's folder you are in. A <code>..</code> path is relative too: it starts where you are. <code>ls</code> plus a path lists that folder without moving you.</p>
+        <p class="ex-cap">Example: from <code>/home/ana</code>, list <code>projects</code> two ways.</p>
+        <pre class="ex"><code>$ ls projects
+pep
+$ ls ~/projects
+pep</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Your team lead asks what is in the project folder <code>pep</code>. List it twice, without leaving <code>/home/ana</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rel"><span>List <code>pep</code> with a relative path</span><span class="st"></span></li><li data-goal="home"><span>List <code>pep</code> with a <code>~</code> path</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>In the folder tree, find the folder between <code>ana</code> and <code>pep</code>.</span> <span data-pep-hint-step>A relative path starts where you are; a <code>~</code> path starts at home.</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity: from /home/ana, list the pep folder twice. Relative path, which starts where you are: ls projects/pep. Home path, which starts at your home folder: ls ~/projects/pep. Both list README.md and leave you in /home/ana.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-3" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
 </section>
 
-<section id="activity-4" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-4-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-4-title" tabindex="-1">Move with cd</h2>
-<p><code>cd</code> plus a path moves you there; <code>cd ~</code> or plain <code>cd</code> goes home.</p>
-<p>Spaces split words: <code>cd class notes</code> passes two words and fails. Keep the name whole with <code>cd "class notes"</code> or <code>cd class\ notes</code>.</p>
-<p>Every part of a path must be an existing folder; a failed <code>cd</code> prints an error and you stay put.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-4" data-pep-task data-pep-may-stall><h3>Your task</h3><ol id="task-4-do"><li>In the practice terminal, make the three moves below in any order.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> In the terminal command line, one <code>cd</code> per move; the prompt and the filled row show where you end up.</p><p data-pep-hint-step><strong>Next step:</strong> Decide how each path must start: keep the spaced name as one word, climb with the parent path, and begin the last path at the root.</p></div></details></div>
-<section data-pep-activity-checks aria-labelledby="checks-4"><h3 id="checks-4">What success looks like</h3><ul class="goals"><li data-goal="space"><span>Into <code>class notes</code>, space quoted or escaped</span><span class="st"></span></li><li data-goal="up"><span>Up one level with <code>..</code></span><span class="st"></span></li><li data-goal="tmp"><span>To <code>/tmp</code> with an absolute path</span><span class="st"></span></li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="4">
-  <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: make three moves in any order. Into the folder with a space: cd &quot;class notes&quot; or cd class\ notes (quote or escape the space; cd class notes fails because it receives two arguments). Up one level: cd .. . To /tmp with an absolute path: cd /tmp. Check where you are with pwd after each move.">
-    <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-4">Enter runs · ↑↓ history · Tab completes · Esc leaves</span></p>
-    <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
-    <div class="cmdline" data-term="4">
-      <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
-      <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-do keys-4">
-      <button type="button" class="pep-btn runbtn">Run</button>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Move between folders, even names with spaces</h2>
+      <div data-pep-teaching>
+        <p><code>cd</code> (change directory) plus a path moves you there. <code>cd ..</code> goes up one folder; <code>cd ~</code>, or <code>cd</code> alone, goes home.</p>
+        <p>The shell splits what you type into words at each space, so <code>cd class notes</code> gives <code>cd</code> two words and fails. Keep the name whole with quotes, <code>cd "class notes"</code>, or a backslash, <code>cd class\ notes</code>. <kbd>Tab</kbd> completes a name and adds the backslash for you.</p>
+        <p>If part of the path does not exist, <code>cd</code> prints an error and you stay put.</p>
+        <p class="ex-cap">Into the project and back home:</p>
+        <pre class="ex"><code>$ cd projects/pep
+$ pwd
+/home/ana/projects/pep
+$ cd ~</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should I type a relative path or an absolute one?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> You work in your project; a relative path like <code>cd docs</code> beats the full one.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The path goes in setup notes or a message to a teammate: use an absolute or <code>~</code> path, which works from any folder.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Every time you start in a new project, you <code>cd</code> into it to run its setup commands. If one says a file is missing, check <code>pwd</code>: you are often one folder off.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "What is the difference between an absolute and a relative path?" or "What does <code>cd ..</code> do?"</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Ana works in several folders today: move between them with <code>cd</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="space"><span>Into <code>class notes</code>, the space kept inside the name</span><span class="st"></span></li><li data-goal="up"><span>Up one folder with <code>..</code></span><span class="st"></span></li><li data-goal="tmp"><span>To <code>/tmp</code>, a folder for temporary files, with an absolute path (one that starts with <code>/</code>)</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use one <code>cd</code> per move, and <code>pwd</code> whenever you are unsure.</span> <span data-pep-hint-step>Before each move, find your folder in the tree: is the target inside it (use its name), above it (<code>..</code>) or somewhere else (start at <code>/</code>)?</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: make three moves in any order. Into the folder with a space: cd &quot;class notes&quot; or cd class\ notes (quote or escape the space; cd class notes fails because cd receives two words). Up one folder: cd .. . To /tmp with an absolute path: cd /tmp. Check where you are with pwd after each move.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-</div>
-<div class="feedback" id="fb-4" data-pep-feedback data-pep-explore-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
 </section>
 
-<section id="activity-5" data-pep-activity data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" aria-labelledby="activity-5-title">
-<div class="pep-regions">
-<div class="pep-region">
-<div data-pep-teaching data-pep-instructions>
-<h2 id="activity-5-title" tabindex="-1">Apply it somewhere new</h2>
-<p>Same rules, new starting point.</p>
-</div>
-</div>
-<div class="pep-region--workspace" data-pep-workspace="activity">
-<div id="task-5" data-pep-task><h3>Your task</h3><ol id="task-5-do"><li id="task-apply">You are in <code>/home/ana/projects/pep</code>. Which command takes you to <code>/home/ana/notes</code>?</li><li>Choose one and your confidence, then press <strong>Check answer</strong>. You get one retry.</li></ol>
-  <p id="task-apply-b" tabindex="-1" data-retry hidden>Same goal as routes. Which route reaches <code>notes</code> from <code>pep</code>?</p></div>
-<section data-pep-activity-checks aria-labelledby="checks-5"><h3 id="checks-5">What success looks like</h3><ul><li>You rate your confidence and check one command.</li></ul></section>
-<div data-model-slot></div>
-<div class="control q" data-ctl="5">
-  <div data-first>
-  <fieldset id="apply-a" data-interaction="mcq" data-confidence data-pep-apply aria-describedby="task-apply" data-static-alt="Apply question: you are in /home/ana/projects/pep. Which command takes you to /home/ana/notes? Options: cd ../notes (one .. only reaches projects, which has no notes); cd notes (pep has no notes folder); cd ../../notes (correct: climbs pep to projects to ana, then enters notes); cd /notes (a leading / starts at the root, and there is no /notes). Retry as routes: pep to projects to ana to notes is the working route.">
-    <legend>Choose a command</legend>
-    <div class="opts"><label class="opt"><input type="radio" name="apply-a" value="a"> <span>cd ../notes</span></label><label class="opt"><input type="radio" name="apply-a" value="b"> <span>cd notes</span></label><label class="opt"><input type="radio" name="apply-a" value="c"> <span>cd ../../notes</span></label><label class="opt"><input type="radio" name="apply-a" value="d"> <span>cd /notes</span></label></div>
-  </fieldset>
-  <div class="row">
-  <fieldset class="conf" id="conf" data-pep-confidence aria-describedby="conf-help">
-    <legend id="conf-help">Confidence, then check</legend>
-    <label class="opt"><input type="radio" name="conf" value="low"> <span>Low</span></label>
-    <label class="opt"><input type="radio" name="conf" value="medium"> <span>Medium</span></label>
-    <label class="opt"><input type="radio" name="conf" value="high"> <span>High</span></label>
-  </fieldset>
-  <button type="button" class="pep-btn pep-btn--primary" id="apply-check" data-pep-apply-check disabled aria-describedby="task-apply conf-help">Check answer</button>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Get to a teammate's notes from the project</h2>
+      <div data-pep-teaching>
+        <p>Ana is in the team project, <code>/home/ana/projects/pep</code>. Her teammate Lee's home folder, <code>/home/lee</code>, sits beside hers in <code>/home</code>.</p>
+        <p>Use an absolute or relative path. <code>~/notes</code> will not do: it is Ana's own <code>/home/ana/notes</code>.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Check where you are with <code>pwd</code>, and list a folder with <code>ls</code>, or <code>ls -a</code> for hidden names too.</li>
+        <li>Write a path that starts at the top folder (<code>/</code>), where you are (a name or <code>..</code>), or at home (<code>~</code>).</li>
+        <li>Move with <code>cd</code>, keeping a name with a space whole, and know that a failed <code>cd</code> leaves you where you were.</li>
+      </ul>
+      
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Lee asks you to check the shared notes in Lee's home folder, then get back to your own.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="there"><span>Move into Lee's notes folder</span><span class="st"></span></li><li data-goal="list"><span>List it, hidden names included</span><span class="st"></span></li><li data-goal="back"><span>Go back to your own home folder</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Find <code>pep</code> and <code>lee</code> in the folder tree.</span> <span data-pep-hint-step>Count the folders up from <code>pep</code> to the folder that holds <code>lee</code>, or start the path at the top folder instead; <code>~</code> leads to Ana's home, not Lee's.</span></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="5">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity: start in /home/ana/projects/pep. Move into /home/lee/notes with an absolute path (cd /home/lee/notes) or a relative one (cd ../../../lee/notes: up from pep to projects, ana and home, then into lee/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.">
+          <p class="term-top"><span>Practice terminal (simulated bash on Linux)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="5">
+            <label for="cmd-5"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-5" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-5-lead keys-5">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You found your way around a Linux machine with <code>pwd</code>, <code>ls</code> and <code>cd</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
   </div>
-  </div>
-  <div data-retry hidden>
-    <fieldset id="apply-b" aria-describedby="task-apply-b">
-      <legend>Choose a route</legend>
-      <div class="opts"><label class="opt"><input type="radio" name="apply-b" value="a"> <span>pep → projects → notes</span></label><label class="opt"><input type="radio" name="apply-b" value="b"> <span>pep → projects → ana → notes</span></label><label class="opt"><input type="radio" name="apply-b" value="c"> <span>pep → notes</span></label><label class="opt"><input type="radio" name="apply-b" value="d"> <span>/ → notes</span></label></div>
-    </fieldset>
-    <div class="row"><button type="button" class="pep-btn pep-btn--primary" id="apply-check-b" data-pep-apply-check-retry disabled aria-describedby="task-apply-b">Check second try</button></div>
-  </div>
-</div>
-<div class="feedback" id="fb-5" data-pep-feedback data-pep-apply-feedback aria-live="polite"></div>
-</div>
-</div>
-<p><a class="pep-back" href="#activity-4" data-pep-back-link>Back to activity 4</a></p>
 </section>
 
-<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation"><button class="pep-btn" type="button" id="prev" data-pep-previous>Previous activity</button><button class="pep-btn pep-btn--primary" type="button" id="next" data-pep-next>Continue</button></div>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
 
-<section class="pep-recap" id="pep-recap" data-pep-recap aria-labelledby="recap-title">
-  <h2 id="recap-title">Recap</h2>
-  <p id="complete-msg" class="complete pep-js-only"></p>
-  <ul><li><code>pwd</code> shows where you are; <code>ls -a</code> adds hidden names.</li><li><code>/</code> starts at the root, a relative path where you are, <code>~</code> at home; <code>..</code> is up one.</li><li>Quote or escape spaces; a failed <code>cd</code> leaves you in place.</li></ul>
-  <details data-section-skip>
-    <summary>Cheat sheet</summary>
-    <table><tr><td><code>pwd</code></td><td>print the current folder</td></tr><tr><td><code>ls</code> / <code>ls -a</code></td><td>list entries / include hidden ones</td></tr><tr><td><code>ls path</code></td><td>list another folder without moving</td></tr><tr><td><code>cd path</code></td><td>move to a folder</td></tr><tr><td><code>cd ..</code></td><td>up one level</td></tr><tr><td><code>cd ~</code> or <code>cd</code></td><td>home</td></tr><tr><td><code>cd "class notes"</code></td><td>a name with a space</td></tr></table>
-    <p>Error wording, ls ordering and quoting of spaced names vary between shells and systems; the rules above do not.</p>
-  </details>
-  <details data-section-skip class="sources" data-pep-sources><summary>Sources and review date</summary><p>Partly checked against these live sources on 2026-10-12. Commands and messages follow GNU/Linux (bash, coreutils, grep); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: cd and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Quoting.html" rel="noopener">GNU Bash 5.3 Reference Manual: quoting</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html" rel="noopener">GNU Bash 5.3 Reference Manual: tilde expansion</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" rel="noopener">GNU Coreutils manual: ls invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html" rel="noopener">GNU Coreutils manual: pwd invocation</a></li></ul><p>Not confirmed by these sources: the exact wording of the "too many arguments" error, GNU ls quoting a spaced name by default on a terminal, and which folder a new terminal opens in. The page labels these as varying.</p></details>
-</section>
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Shell commands and path syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>pwd</code></th><td>Prints the folder you are in</td><td><code>pwd</code></td></tr>
+        <tr><th scope="row"><code>ls</code></th><td>Lists a folder, without hidden names</td><td><code>ls</code></td></tr>
+        <tr><th scope="row"><code>ls -a</code></th><td>Lists everything, with hidden names, <code>.</code> and <code>..</code></td><td><code>ls -a</code></td></tr>
+        <tr><th scope="row"><code>ls</code> <var>path</var></th><td>Lists another folder without moving you</td><td><code>ls docs</code></td></tr>
+        <tr><th scope="row"><code>cd</code> <var>path</var></th><td>Moves you to a folder</td><td><code>cd docs</code></td></tr>
+        <tr><th scope="row"><code>cd ..</code></th><td>Moves you up one folder</td><td><code>cd ..</code></td></tr>
+        <tr><th scope="row"><code>cd ~</code> or <code>cd</code></th><td>Moves you to your home folder</td><td><code>cd ~</code></td></tr>
+        <tr><th scope="row"><code>/</code>…</th><td>Absolute path: starts at the top folder</td><td><code>/etc</code></td></tr>
+        <tr><th scope="row"><var>name</var>/…</th><td>Relative path: starts where you are</td><td><code>docs/drafts</code></td></tr>
+        <tr><th scope="row"><code>~/</code>…</th><td>Home path: starts at your home folder</td><td><code>~/Downloads</code></td></tr>
+        <tr><th scope="row"><code>../</code>…</th><td>Relative path that climbs one folder first</td><td><code>../docs</code></td></tr>
+        <tr><th scope="row"><code>"</code>…<code>"</code> or <code>\</code> before a space</th><td>Keeps a name with a space as one word</td><td><code>cd "my files"</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Error wording, the order and spacing of <code>ls</code> output and how it quotes names with spaces vary between shells and systems; the rules above do not.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.</p><ul><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" rel="noopener">GNU Bash 5.3 Reference Manual: cd and other builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Quoting.html" rel="noopener">GNU Bash 5.3 Reference Manual: quoting</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html" rel="noopener">GNU Bash 5.3 Reference Manual: tilde expansion</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" rel="noopener">GNU Coreutils manual: ls invocation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/Formatting-the-file-names.html" rel="noopener">GNU Coreutils manual: Formatting the file names</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html" rel="noopener">GNU Coreutils manual: pwd invocation</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/What-is-a-shell_003f.html" rel="noopener">GNU Bash 5.3 Reference Manual: what is a shell</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html" rel="noopener">GNU Bash 5.3 Reference Manual: shell scripts</a></li><li><a href="https://git-scm.com/book/en/v2/Getting-Started-The-Command-Line" rel="noopener">Pro Git, 2nd edition: the command line</a></li></ul><p>Not confirmed by these sources: the exact wording of the "too many arguments" error, which folder a new terminal opens in, and that servers usually have no desktop. The page labels the first two as varying and hedges the third with "usually".</p>
+  </section>
+</dialog>
 </main>
 <script>
 var TOPIC={
-steps:6,acts:['predict','look','paths','moves','apply'],
-prompt:function(S){var c=S.t.cwd;return 'ana@pep:'+(c==='/home/ana'?'~':(c.indexOf('/home/ana/')===0?'~'+c.slice(9):c))+'$';},
-complete:function(v,S){var DIRS={'/':['home','tmp'],'/home':['ana'],'/home/ana':['.profile','class notes','notes','projects'],'/home/ana/class notes':['lesson.txt'],'/home/ana/notes':['today.md'],'/home/ana/projects':['pep'],'/home/ana/projects/pep':['README.md'],'/tmp':[]};
+acts:['warmup','look','paths','moves','lee'],
+prompt:function(){return '$';},
+complete:function(v,S){var DIRS={'/':['home','tmp'],'/home':['ana','lee'],'/home/ana':['.profile','class notes','notes','projects'],'/home/ana/class notes':['lesson.txt'],'/home/ana/notes':['today.md'],'/home/ana/projects':['pep'],'/home/ana/projects/pep':['README.md'],'/home/lee':['notes'],'/home/lee/notes':['.todo','standup.md'],'/tmp':[]};
  var HOME='/home/ana',cwd=S.t.cwd;if(/["']/.test(v)){return null;}
  var m=v.match(/^(\s*)(\S*)$/);
  if(m){var c=['pwd','ls','cd'].filter(function(x){return x.indexOf(m[2])===0&&x!==m[2];});return c.length===1?m[1]+c[0]+' ':null;}
@@ -518,23 +778,20 @@ complete:function(v,S){var DIRS={'/':['home','tmp'],'/home':['ana'],'/home/ana':
  var fill;if(names.length===1){fill=names[0]+(DIRS[join(dir,names[0])]?'/':' ');}
  else{var p=names.reduce(function(a,b){var k=0;while(k<a.length&&a[k]===b[k]){k++;}return a.slice(0,k);});if(p.length<=base.length){return null;}fill=p;}
  return pre+esc(dirPart)+esc(fill.replace(/ $/,''))+(/ $/.test(fill)?' ':'');},
-
-init:function(){return {cwd:'/home/ana',g:{},route:null};},
-predict:{correct:'a',why:{
- a:'what it prints here: a new terminal usually starts at home, and pwd prints the full path.',
- b:'~ is a shortcut you can type for home, but pwd prints the full path instead.',
- c:'/ is the root, the top of the tree; a new terminal usually starts lower, at home.',
- d:'pwd prints the whole path from the root, not only the last folder name.'}},
-apply:{A:{fs:'apply-a',correct:'c',okNote:'<p>Two <code>..</code> steps climb from pep to ana, which holds notes.</p>',
-  why:{a:'one .. reaches projects, and there is no notes inside projects.',b:'a relative path starts in pep, and pep has no notes folder.',c:'climbs pep → projects → ana, then enters notes.',d:'a leading / starts at the root, and there is no /notes.'},
-  miss:{a:'One <code>..</code> from pep only reaches projects, and projects has no notes folder.',b:'A relative path starts where you are. pep has no notes folder inside it.',d:'A leading <code>/</code> starts at the root. There is no <code>/notes</code>; notes lives in <code>/home/ana</code>.'},
-  hint:'Count the levels: how many steps up from pep reach the folder that holds notes?'},
- B:{fs:'apply-b',correct:'b',reveal:'The working route is pep → projects → ana → notes, which is <code>cd ../../notes</code>.',
-  why:{a:'stops one level short: notes is not inside projects.',b:'two climbs reach ana, which holds notes.',c:'pep does not contain notes.',d:'the root does not contain notes; this is what cd /notes would try.'}}},
+init:function(step){return {cwd:step===5?'/home/ana/projects/pep':'/home/ana',g:{},route:null};},
+predict:{correct:'home',answer:'Your own home folder.',
+ why:{
+ root:'The top folder, called the root and written <code>/</code>, holds every other folder, but a new terminal usually starts lower down, in your home folder.',
+ home:'A new terminal usually starts in your home folder, the one named after your user, such as <code>/home/ana</code> for Ana. The next activity shows it with <code>pwd</code>.',
+ none:'The shell is always working in exactly one folder, even before you move. A new terminal usually puts you in your home folder.',
+ last:'A terminal window opened on its own usually starts in your home folder, whatever program you used last.'}},
 run:function(line,term,S,api){
  var t=S.t,HOME='/home/ana',out=[],msg='',before=t.cwd,step=+term;
- var DIRS={'/':['home','tmp'],'/home':['ana'],'/home/ana':['.profile','class notes','notes','projects'],'/home/ana/class notes':['lesson.txt'],'/home/ana/notes':['today.md'],'/home/ana/projects':['pep'],'/home/ana/projects/pep':['README.md'],'/tmp':[]};
- var FILES={'/home/ana/.profile':1,'/home/ana/class notes/lesson.txt':1,'/home/ana/notes/today.md':1,'/home/ana/projects/pep/README.md':1};
+ var DIRS={'/':['home','tmp'],'/home':['ana','lee'],'/home/ana':['.profile','class notes','notes','projects'],'/home/ana/class notes':['lesson.txt'],'/home/ana/notes':['today.md'],'/home/ana/projects':['pep'],'/home/ana/projects/pep':['README.md'],'/home/lee':['notes'],'/home/lee/notes':['.todo','standup.md'],'/tmp':[]};
+ var FILES={'/home/ana/.profile':1,'/home/ana/class notes/lesson.txt':1,'/home/ana/notes/today.md':1,'/home/ana/projects/pep/README.md':1,'/home/lee/notes/.todo':1,'/home/lee/notes/standup.md':1};
+ var C=function(s){return '<code>'+api.esc(s)+'</code>';};
+ var NOTRUN='That was not run here, so nothing changed.';
+ /* The log holds only what bash and ls print, plus honest "not available" lines; every explanation goes to the feedback panel. */
  function o(c,s){out.push([c,s]);}
  function join(a,b){return a==='/'?'/'+b:a+'/'+b;}
  function up(a){if(a==='/'){return '/';}var i=a.lastIndexOf('/');return i<=0?'/':a.slice(0,i);}
@@ -544,7 +801,7 @@ run:function(line,term,S,api){
    if(c==='"'||c==="'"){if(!cur){cur={v:''};}q=c;continue;}
    if(c==='\\'){if(i+1<s.length){if(!cur){cur={v:''};}cur.v+=s.charAt(++i);}continue;}
    if(c===' '||c==='\t'){if(cur){w.push(cur);cur=null;}continue;}
-   if('$*?[]{}`;&|<>!#()='.indexOf(c)>=0){return {err:'"'+c+'" is not available in this practice terminal (no expansions, operators or variables here).'};}
+   if('$*?[]{}`;&|<>!#()='.indexOf(c)>=0){return {err:'"'+c+'" is not available in this practice terminal (no wildcards, variables or operators here).'};}
    if(c==='~'&&!cur){var n=s.charAt(i+1);if(n&&n!=='/'&&n!==' '){return {err:'~name is not available in this practice terminal.'};}cur={v:'~',tilde:true};continue;}
    if(!cur){cur={v:''};}cur.v+=c;}
   if(q){return {err:'Unclosed quote: add the matching '+q+' and run it again.'};}
@@ -558,249 +815,304 @@ run:function(line,term,S,api){
    if(n==='..'){cur=up(cur);trail.push({n:'..',to:cur});continue;}
    var nx=join(cur,n);
    if(DIRS[nx]){cur=nx;trail.push({n:n,to:cur});continue;}
-   if(FILES[nx]){if(i<parts.length-1||/\/$/.test(rest)){return {ok:false,kind:'notdir',at:n,dir:cur,trail:trail.concat([{n:n,to:nx,fail:true}]),type:type};}
+   if(FILES[nx]){if(i<parts.length-1||/\/$/.test(rest)){return {ok:false,kind:'notdir',at:n,idx:i,dir:cur,trail:trail.concat([{n:n,to:nx,fail:true}]),type:type};}
     return {ok:true,file:true,dest:nx,trail:trail.concat([{n:n,to:nx}]),type:type};}
-   return {ok:false,kind:'missing',at:n,dir:cur,trail:trail.concat([{n:n,fail:true}]),type:type};}
+   return {ok:false,kind:'missing',at:n,idx:i,dir:cur,trail:trail.concat([{n:n,fail:true}]),type:type};}
   return {ok:true,dest:cur,trail:trail,type:type};}
  function shown(wd){return wd.tilde?HOME+wd.v.slice(1):wd.v;}
- function stopHint(r){return r.kind==='missing'?'Stopped at "'+r.at+'": there is nothing with that name in '+r.dir+'.':'Stopped at "'+r.at+'": it is a file, so a path cannot continue inside it.';}
+ function holder(name){return Object.keys(DIRS).filter(function(d){return DIRS[d].indexOf(name)>=0;});}
+ /* One next step chosen by the shape of the failed path; never the finished task command. */
+ function why(r,wd,isCd){var X=r.at,dir=r.dir,first=r.idx===0||(r.idx>0&&r.trail.slice(0,r.idx).every(function(x){return x.n==='..';}));
+  if(r.kind==='notdir'){return C(X)+' is a file, so '+(isCd?C('cd')+' cannot enter it':'a path cannot continue inside it')+'. Pick a folder from the tree.';}
+  if(!wd.tilde&&wd.v.charAt(0)==='~'){return 'Inside quotes, '+C('~')+' is an ordinary character. Keep '+C('~')+' outside the quotes and quote only the name with a space.';}
+  if(r.type==='absolute'&&r.idx===0&&(DIRS[before].indexOf(X)>=0||DIRS[HOME].indexOf(X)>=0||holder(X).length)){return 'Stopped at '+C(X)+': '+C('/')+' has nothing with that name. A path that starts with '+C('/')+' is read from the top folder. To start where you are, begin with a folder name; to start at home, begin with '+C('~')+'.';}
+  if((r.type==='relative'||r.type==='parent')&&first&&DIRS['/'].indexOf(X)>=0){return C(X)+' is not inside '+C(dir)+'. It sits directly under the top folder, so start the path with '+C('/')+'.';}
+  if((r.type==='relative'||r.type==='parent')&&first&&holder(X).length){return C(X)+' is not directly inside '+C(dir)+'. Find the folder that holds it in the folder tree, and start your path from where you are.';}
+  return 'Stopped at '+C(X)+': there is nothing with that name in '+C(dir)+'. Check the folder tree for which folder holds it, and check the spelling.';}
+ /* A name with a space typed without quotes reaches the command as several words. */
+ function split(cmd,words){var n=words.length,joined=words.map(function(w){return w.v;}).join(' '),r=resolve({v:joined,tilde:words[0].tilde}),isCd=cmd==='cd';
+  if(r.ok&&!r.file||r.ok&&!isCd){var typed=words[0].tilde?'~'+joined.slice(1):joined,sugg=words[0].tilde?cmd+' ~/"'+joined.slice(2)+'"':cmd+' "'+joined+'"';
+   return 'The space split '+C(typed)+' into '+n+' words, so '+C(cmd)+' got '+n+' paths'+(isCd?' and did not move you':'')+'. Put the name in quotes, '+C(sugg)+', or put a backslash before the space.'+(isCd?' (Older bash versions word this error differently.)':'');}
+  return isCd?C('cd')+' takes one path, but the spaces gave it '+n+' words, so it did not move you. If a name has a space, put it in quotes.':NOTRUN;}
  function lsName(n){return n.indexOf(' ')>=0?"'"+n+"'":n;}
  o('c',line);
- var p=parse(line),res=null,kind='';
- if(p.err){o('e',p.err);msg='That was not run, and earns no credit.';}
- else if(!p.words.length){o('h','(nothing to run)');}
+ var p=parse(line),res=null,kind='',all=false,almost=false,flag='',empty='',wd0=null,isCd=false;
+ if(p.err){o('w',p.err);msg='That line was not run, so nothing changed.';}
+ else if(!p.words.length){msg='Nothing to run: type a command, then press <kbd>Enter</kbd>.';}
  else{var cmd=p.words[0].v,args=p.words.slice(1);
-  if(cmd==='pwd'){if(args.length){o('e','pwd: options and arguments are not available in this practice terminal');}else{o('o',t.cwd);kind='pwd';}}
-  else if(cmd==='ls'){var all=false,paths=[],bad=null;
-   args.forEach(function(a){if(a.v.charAt(0)==='-'&&!a.tilde){if(a.v==='-a'){all=true;}else{bad=a.v;}}else{paths.push(a);}});
-   if(bad){o('e','ls: option '+bad+' is not available in this practice terminal (only -a is).');}
-   else if(paths.length>1){o('e','ls: listing several paths at once is not available in this practice terminal.');}
-   else{var target=paths.length?resolve(paths[0]):{ok:true,dest:before,trail:[],type:'none'};res=paths.length?target:null;
-    if(!target.ok){o('e',"ls: cannot access '"+shown(paths[0])+"': "+(target.kind==='missing'?'No such file or directory':'Not a directory'));o('h',stopHint(target));}
+  if(cmd==='pwd'){if(args.length){o('w','pwd: options and arguments are not available in this practice terminal');msg=NOTRUN;}else{o('o',t.cwd);kind='pwd';}}
+  else if(cmd==='ls'){var paths=[],bad=null;
+   args.forEach(function(a){var v=a.v;if(a.tilde||v.charAt(0)!=='-'||v.length<2){paths.push(a);return;}
+    if(v==='--all'){all=true;almost=false;flag=flag?flag+' '+v:v;}else if(v==='--almost-all'){almost=true;all=false;flag=flag?flag+' '+v:v;}
+    else if(/^-[aA]+$/.test(v)){if(v.slice(-1)==='a'){all=true;almost=false;}else{almost=true;all=false;}flag=flag?flag+' '+v:v;}
+    else{bad=v;}});
+   if(bad){o('w','ls: option '+bad+' is not available in this practice terminal (only -a and -A are).');msg=/^-[^-]*l/.test(bad)?'The long listing, '+C('-l')+', is not available in this practice terminal. '+C('ls -a')+' on its own lists the hidden names.':'Only the '+C('-a')+' and '+C('-A')+' options of '+C('ls')+' work here.';}
+   else if(paths.length>1){o('w','ls: listing several paths at once is not available in this practice terminal.');msg=split('ls',paths);}
+   else{var target=paths.length?resolve(paths[0]):{ok:true,dest:before,trail:[],type:'none'};res=paths.length?target:null;wd0=paths[0];
+    if(!target.ok){o('e',"ls: cannot access '"+shown(paths[0])+"': "+(target.kind==='missing'?'No such file or directory':'Not a directory'));}
     else if(target.file){o('o',shown(paths[0]));}
-    else{var names=DIRS[target.dest].filter(function(n){return all||n.charAt(0)!=='.';});if(all){names=['.','..'].concat(names);}
-     o('o',names.length?names.map(lsName).join('  '):'');if(!names.length){o('h','(empty folder: ls prints nothing)');}
-     kind=all?'lsa':'ls';}}}
-  else if(cmd==='cd'){
-   if(args.length>1){o('e','bash: cd: too many arguments');o('h','The space split the name into separate words. Keep it whole with quotes or a backslash. (Older bash versions word this error differently.)');}
-   else if(args.length&&args[0].v.charAt(0)==='-'){o('e','cd '+args[0].v+' is not available in this practice terminal.');}
-   else{var r=args.length?resolve(args[0]):{ok:true,dest:HOME,trail:[{n:'~',to:HOME}],type:'home'};res=r;
-    if(!r.ok){o('e','bash: cd: '+shown(args[0])+': '+(r.kind==='missing'?'No such file or directory':'Not a directory'));o('h',stopHint(r)+' You stay in '+before+'.');}
-    else if(r.file){o('e','bash: cd: '+shown(args[0])+': Not a directory');o('h','"'+r.trail[r.trail.length-1].n+'" is a file; cd only enters folders. You stay in '+before+'.');res.ok=false;}
+    else{var names=DIRS[target.dest].filter(function(n){return all||almost||n.charAt(0)!=='.';});if(all){names=['.','..'].concat(names);}
+     if(names.length){o('o',names.map(lsName).join('  '));}else{empty=C(target.dest)+' is empty, so '+C('ls')+' printed nothing. ';}
+     kind=(all||almost)?'lsa':'ls';}}}
+  else if(cmd==='cd'){isCd=true;
+   if(args.length>1){o('e','bash: cd: too many arguments');msg=split('cd',args);}
+   else if(args.length&&args[0].v.charAt(0)==='-'&&!args[0].tilde){o('w','cd '+args[0].v+' is not available in this practice terminal.');msg=NOTRUN;}
+   else{var r=args.length?resolve(args[0]):{ok:true,dest:HOME,trail:[{n:'~',to:HOME}],type:'home'};res=r;wd0=args[0];
+    if(!r.ok){o('e','bash: cd: '+shown(args[0])+': '+(r.kind==='missing'?'No such file or directory':'Not a directory'));}
+    else if(r.file){o('e','bash: cd: '+shown(args[0])+': Not a directory');res={ok:false,kind:'notdir',at:r.trail[r.trail.length-1].n,idx:r.trail.length-1,dir:up(r.dest),trail:r.trail,type:r.type};}
     else{t.cwd=r.dest;kind='cd';}}}
-  else{o('e',cmd+': not available in this practice terminal');msg='Only pwd, ls and cd work here. No credit for that line.';}
+  else if(['pwd','ls','cd'].indexOf(cmd.toLowerCase())>=0){o('w',cmd+': not available in this practice terminal');msg='Commands are case-sensitive: type '+C(cmd.toLowerCase())+' in lowercase.';}
+  else{o('w',cmd+': not available in this practice terminal');msg='Only '+C('pwd')+', '+C('ls')+' and '+C('cd')+' work in this practice terminal.';}
  }
  if(res){t.route={from:(res.type==='absolute'?'/':res.type==='home'?'~':before),trail:res.trail};}
  var log=api.$('log-'+term);out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
- var g=t.g,TYPE={relative:'a relative path',parent:'a relative path that starts with ..',absolute:'an absolute path',home:'a ~ path',none:'no path'};
- if(step===2){if(kind==='pwd'){g.pwd=1;msg='pwd printed '+t.cwd+', the full path of your current folder.';}
-  if(kind==='lsa'){g.lsa=1;msg='ls -a showed the hidden .profile, plus . (this folder) and .. (the folder above).';}
-  if(kind==='ls'){msg='Plain ls skips hidden names. Add -a to see them.';}}
+ var g=t.g,TYPE={relative:'a relative path',parent:'a relative path that starts with '+C('..'),absolute:'an absolute path',home:'a '+C('~')+' path',none:'no path'};
+ if(step===2){if(kind==='pwd'){g.pwd=1;msg=C('pwd')+' printed '+C(t.cwd)+', the path of the folder you are in.';}
+  if(kind==='lsa'){g.lsa=1;var here=!res||res.dest===before;
+   if(!here){msg='That listed '+C(res.dest)+' with '+C(flag)+(all?': '+C('.')+' is that folder and '+C('..')+' is the folder above it':'')+'. Run it with no path to see the hidden names in your own folder too.';}
+   else{msg=all?C('ls '+flag)+' showed the hidden '+C('.profile')+', plus '+C('.')+' (this folder) and '+C('..')+' (the folder above).':C('ls '+flag)+' showed the hidden '+C('.profile')+'. Unlike '+C('-a')+', it leaves out '+C('.')+' and '+C('..')+'.';}}
+  if(kind==='ls'){msg='Plain '+C('ls')+' skips hidden names. Add '+C('-a')+' to see them.';}}
  if(step===3&&res&&res.ok&&!res.file&&kind!=='cd'){var pep=res.dest==='/home/ana/projects/pep';
-  if(!pep){msg='That listed '+res.dest+', not pep.';}
-  else if(res.type==='relative'||res.type==='parent'){g.rel=1;msg='Listed pep with '+TYPE[res.type]+'. Relative goal met.';}
-  else if(res.type==='home'){g.home=1;msg='Listed pep with a ~ path. Home goal met.';}
-  else{msg='That reached pep with '+TYPE[res.type]+'. It works, but neither goal asks for that type.';}}
+  if(!pep){msg='That listed '+C(res.dest)+', not '+C('pep')+'.';}
+  else if(res.type==='relative'||res.type==='parent'){g.rel=1;msg='You listed '+C('pep')+' with '+TYPE[res.type]+'.';}
+  else if(res.type==='home'){g.home=1;msg='You listed '+C('pep')+' with a '+C('~')+' path.';}
+  else{msg='That reached '+C('pep')+' with '+TYPE[res.type]+'. It works, but the task asks for a relative path and a '+C('~')+' path.';}}
+ if(step===3&&kind==='cd'){msg=t.cwd===HOME?'You are in '+C(HOME)+'. Now list '+C('pep')+' from here with '+C('ls')+' and a path.':'That moved you. The task asks you to list '+C('pep')+' from '+C('/home/ana')+' without moving: use '+C('cd ~')+' to go back, then '+C('ls')+' with a path.';}
  if(step===4&&kind==='cd'){
-  if(t.cwd==='/home/ana/class notes'){g.space=1;msg='You are in class notes. The quotes or backslash kept the name whole.';}
-  else if(t.cwd==='/tmp'){if(res.type==='absolute'){g.tmp=1;msg='/tmp reached with an absolute path.';}else{msg='You reached /tmp, but with '+TYPE[res.type]+'. The goal asks for an absolute path, so it stays open.';}}
-  else if(res.type==='parent'){if(t.cwd===up(before)&&before!=='/'){g.up=1;msg='One .. climbed from '+before+' to '+t.cwd+'.';}else{msg='That used .. but did not climb exactly one level from '+before+'. The up goal is still open.';}}
-  else{msg='Moved to '+t.cwd+'.';}}
- var need={2:['pwd','lsa'],3:['rel','home'],4:['space','up','tmp']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
- if(!msg&&out.length&&out[out.length-1][0]==='e'){msg='That command did not work, so nothing changed and no goal moved.';}
- var html='<p>'+api.esc(msg||'Command run.')+'</p><p>'+(left?left+' of '+need.length+' goals still open.':'<strong>All goals met.</strong> Continue when ready.')+'</p>';
+  if(t.cwd==='/home/ana/class notes'){g.space=1;msg='You are in '+C('class notes')+'. The quotes or backslash kept the name as one word.';}
+  else if(t.cwd==='/tmp'){if(res.type==='absolute'){g.tmp=1;msg='You reached '+C('/tmp')+' with an absolute path.';}else{msg='You reached '+C('/tmp')+', but with '+TYPE[res.type]+'. The task asks for an absolute path, one that starts with '+C('/')+'.';}}
+  else if(res.type==='parent'){if(t.cwd===up(before)&&before!=='/'){g.up=1;msg='One '+C('..')+' climbed from '+C(before)+' to '+C(t.cwd)+'.';}else{msg='That used '+C('..')+' but did not climb exactly one folder from '+C(before)+'.';}}
+  else{msg='Moved to '+C(t.cwd)+'.';}}
+ if(!msg&&res&&!res.ok&&step===5&&res.at==='lee'){var stay=(isCd?'You stay in '+C(before)+'. ':'Nothing changed. ');
+  if(wd0&&wd0.tilde){msg=stay+C('~')+' is Ana\'s own home, '+C(HOME)+', and '+C('lee')+' is not inside it. Lee\'s home sits beside hers, in '+C('/home')+'.';}
+  else if(res.type==='parent'){msg=stay+'Your '+C('..')+' steps reached '+C(res.dir)+', and '+C('lee')+' is not inside it. Count the folders up to the one that holds '+C('lee')+' in the tree.';}
+  else if(res.type==='absolute'){msg=stay+'A path that starts with '+C('/')+' is read from the top folder: name each folder from there down to '+C('lee')+'.';}}
+ if(!msg&&res&&!res.ok){msg=(isCd?'You stay in '+C(before)+'. ':'Nothing changed. ')+why(res,wd0,isCd);}
+ msg=empty+msg;
+ if(step===5){var SAM='/home/lee/notes';
+  /* The next step follows task progress: find the notes, then list them, then go home. */
+  var leeNext=function(){return g.there&&g.list?' Last step: go back to your own home folder.':(g.there?' List Lee\'s notes first: they are inside '+C('/home/lee')+'.':' Lee\'s notes are inside '+C('/home/lee')+'.');};
+  if(kind==='cd'){if(t.cwd===SAM){g.there=1;msg='You are in '+C(SAM)+', Lee\'s shared notes.';}
+   else if(t.cwd==='/home/ana/notes'){msg=((wd0&&wd0.tilde)?C('~')+' is your home, Ana\'s, so '+C('~/notes')+' is '+C('/home/ana/notes')+', not Lee\'s notes.':'That is '+C('/home/ana/notes')+', Ana\'s own notes.')+leeNext();}
+   else if(t.cwd===HOME){if(g.there&&g.list){g.back=1;msg='You are back in your own home folder, '+C(HOME)+'.';}else{msg='You are in your own home folder, '+C(HOME)+'. Visit Lee\'s notes and list them first, then come back.';}}
+   else{msg='Moved to '+C(t.cwd)+'.'+leeNext();}}
+  if(kind==='lsa'||kind==='ls'){var dest=res?res.dest:before;
+   if(dest===SAM&&kind==='lsa'){g.list=1;msg='You listed Lee\'s notes, including the hidden '+C('.todo')+'.';}
+   else if(dest===SAM){msg='Plain '+C('ls')+' skips hidden names. Add '+C('-a')+' to see them.';}
+   else{msg='That listed '+C(dest)+', not Lee\'s notes.';}}}
+ if(kind==='pwd'&&step>=3){msg=C('pwd')+' printed '+C(t.cwd)+', the folder you are in.';}
+ var need={2:['pwd','lsa'],3:['rel','home'],4:['space','up','tmp'],5:['there','list','back']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
+ var html='<p>'+(msg||'Command run.')+'</p>'+(left?'':'<p><strong>All done.</strong></p>');
  api.say(html);
- if(!left&&need.length&&!S.done[{2:'look',3:'paths',4:'moves'}[step]]){api.complete({2:'look',3:'paths',4:'moves'}[step]);}
- this.render(S,api);
+ return {done:need.length>0&&!left};
 },
-render:function(S,api){var t=S.t,here=S.step===1?null:(S.step===5?'/home/ana/projects/pep':t.cwd);
- var via={};if(t.route&&S.step!==5&&S.step!==1){t.route.trail.forEach(function(x){if(x.to){via[x.to]=1;}});}
- api.qa('#tree li').forEach(function(li){var p=li.getAttribute('data-path');li.classList.toggle('here',p===here);li.classList.toggle('via',!!via[p]&&p!==here);
-  li.classList.toggle('goal',S.step===5&&p==='/home/ana/notes');
-  var tag=li.querySelector('.tag');tag.textContent=p===here?'you are here':(S.step===5&&p==='/home/ana/notes'?'goal':(p==='/home/ana'&&S.step>1?'~ home':''));});
+render:function(S,api){var t=S.t,here=S.step===1?null:t.cwd;
+ var via={};if(t.route&&S.step>1){t.route.trail.forEach(function(x){if(x.to){via[x.to]=1;}});}
+ api.qa('#tree li').forEach(function(li){var p=li.getAttribute('data-path'),node=li.querySelector('.node');node.classList.toggle('here',p===here);node.classList.toggle('via',!!via[p]&&p!==here);
+  node.classList.toggle('goal',S.step===5&&p==='/home/lee/notes'&&here!==p);
+  var tag=node.querySelector('.tag');tag.textContent=p===here?'you are here':(S.step===5&&p==='/home/lee/notes'?'goal':(p==='/home/ana'?'~ home':''));});
  api.$('cwd-read').textContent=here||'not shown yet';
  var r=api.$('route');while(r.firstChild){r.removeChild(r.firstChild);}
  function chip(txt,cls){var li=document.createElement('li');li.textContent=txt;if(cls){li.className=cls;}r.appendChild(li);}
- if(S.step===5){chip('Imagined position for this check only','plain');}
- else if(!t.route||S.step===1){chip('None yet.','plain');}
+ if(!t.route){chip('None yet.','plain');}
  else{chip('start '+t.route.from,'plain');t.route.trail.forEach(function(x){chip(x.n+(x.fail?' (stops here)':''),x.fail?'fail':'');});if(!t.route.trail.length){chip('(no path parts)','plain');}}
- var g=t.g;api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'done':'open';});
+ var g=t.g;api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'Done':'To do';});
 }
 };
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
-d.documentElement.classList.add('is-enhanced');
 function $(id){return d.getElementById(id);}
 function qa(sel,root){return Array.prototype.slice.call((root||d).querySelectorAll(sel));}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function clone(o){return JSON.parse(JSON.stringify(o));}
-var sections=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=TOPIC.acts.length;
-var prevBtn=d.querySelector('[data-pep-previous]'),nextBtn=d.querySelector('[data-pep-next]');
-var model=$('live-model'),recap=$('pep-recap'),pos=$('pep-position'),segs=qa('.pep-progress > span');
-var minutes=main.getAttribute('data-pep-required-minutes');
-// Per-activity simulator state: an activity starts from the state the previous one left,
-// and Restart returns it to that starting point without touching any other activity.
-var S={step:1,done:{},settled:{},conf:null,tries:0,firstPick:null},T={},TSNAP={},CTL={},ATT={},HIST={},unlocked=1,lastFocused=null;
-Object.defineProperty(S,'t',{get:function(){return T[S.step];},set:function(v){T[S.step]=v;}});
-sections.forEach(function(s,i){var c=s.querySelector('[data-ctl]');CTL[i+1]=c?c.innerHTML:'';ATT[i+1]=0;});
-var api={$:$,qa:qa,esc:esc,say:say,complete:complete,get S(){return S;}};
-function act(n){return TOPIC.acts[n-1];}
-function fbFor(n){return $('fb-'+n);}
+var acts=qa('[data-pep-activity]'),links=qa('[data-pep-activity-link]'),N=acts.length,NAMES=TOPIC.acts;
+var prevBtn=$('previous-activity'),nextBtn=$('next-activity'),resetBtn=$('reset'),model=$('live-model');
+var MIN=main.getAttribute('data-pep-required-minutes');
+var pathHome=d.querySelector('[data-pep-path-home]'),rows=qa('[data-pep-path-row]'),navGroup=d.querySelector('[data-pep-activity-nav]');
+var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
+function free(n){var k=kindOf(n);return k==='context'||k==='guess';}
+function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:free(n),missed:false};}
+var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false;
+/* Each terminal activity has its own practice state, starting in /home/ana; Restart returns it to that start. */
+var T={},HIST={};
+var S={step:1,done:{},settled:{}};
+Object.defineProperty(S,'t',{get:function(){if(!T[S.step]){T[S.step]=TOPIC.init(S.step);}return T[S.step];}});
+var SNAP={};qa('[data-restore]').forEach(function(n){SNAP[n.getAttribute('data-restore')]=n.innerHTML;});
+function section(n){return acts[n-1];}
+function nameOf(n){return NAMES[n-1];}
+function numOf(name){return NAMES.indexOf(name)+1;}
+function fbFor(n){return section(n).querySelector('[data-pep-feedback]');}
 function say(html,step){var f=fbFor(step||S.step);if(f){f.innerHTML=html;}}
-function ensure(n){if(!T[n]){T[n]=(n>1&&T[n-1])?clone(T[n-1]):TOPIC.init();TSNAP[n]=clone(T[n]);}}
-function attempts(n){var a=act(n);if(a==='predict'){return S.done.predict?1:0;}return ATT[n];}
-function grade(n){var a=act(n);return (S.done[a]&&a!=='predict'&&!S.settled[a])?1:0;}
+var api={$:$,qa:qa,esc:esc,say:say,get S(){return S;}};
+
 function reflect(){
-  sections.forEach(function(s,i){var n=i+1,done=!!S.done[act(n)];
-    s.setAttribute('data-pep-attempts',String(attempts(n)));s.setAttribute('data-pep-settled',String(done));
-    s.setAttribute('data-pep-completed',String(done));s.setAttribute('data-pep-credit',done?'1':'0');
-    s.setAttribute('data-pep-grade',String(grade(n)));s.setAttribute('data-pep-continue',String(done));});
-  main.setAttribute('data-pep-current-activity',String(S.step));main.setAttribute('data-pep-unlocked-through',String(unlocked));
-}
-function progress(){
-  var n=0,set=0;
-  TOPIC.acts.forEach(function(a,i){var on=!!S.done[a];if(on){n++;}if(S.settled[a]){set++;}
-    var sg=segs[i];if(sg){sg.className=on?(S.settled[a]?'is-done is-settled':'is-done'):(i+1===S.step?'is-current':'');}});
-  $('prog-text').textContent='Activities done: '+n+' of '+N+(set?' ('+set+' answered, not marked correct)':'');
-  var all=n===N;main.setAttribute('data-pep-complete',String(all));if(recap){recap.hidden=!all;}
-  var c=$('complete-msg');if(c){c.textContent=all?'All '+N+' activities finished'+(set?'; '+set+' was answered without being marked correct. That is fine: review its explanation above before moving on.':'.'):'';}
-  reflect();
-}
-function linkState(){links.forEach(function(l,i){var k=i+1;
-  if(k===S.step){l.setAttribute('aria-current','step');}else{l.removeAttribute('aria-current');}
-  if(k>unlocked){l.setAttribute('aria-disabled','true');}else{l.removeAttribute('aria-disabled');}});
-  prevBtn.disabled=S.step===1;nextBtn.disabled=S.step>=N||S.step+1>unlocked;}
-function complete(a){S.done[a]=true;var n=TOPIC.acts.indexOf(a)+1;unlocked=Math.max(unlocked,Math.min(n+1,N));linkState();progress();}
+  main.setAttribute('data-pep-current-activity',String(S.step));
+  main.setAttribute('data-pep-unlocked-through',String(unlocked));
+  main.setAttribute('data-pep-complete',pageDone?'true':'false');
+  acts.forEach(function(sec,i){var s=A[i];
+    sec.setAttribute('data-pep-attempts',String(s.attempts));sec.setAttribute('data-pep-settled',String(s.settled));
+    sec.setAttribute('data-pep-completed',String(s.completed));sec.setAttribute('data-pep-credit',String(s.credit));
+    sec.setAttribute('data-pep-grade',String(s.grade));sec.setAttribute('data-pep-continue',String(s.canContinue));});}
+function progress(){var done=0,segs=qa('#progress .seg');
+  A.forEach(function(s,i){if(s.completed){done++;}
+    segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
+  $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
+  var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
+  nextBtn.hidden=pageDone&&S.step===N;}
+function render(){
+  acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
+  links.forEach(function(a,i){var n=i+1;
+    if(n===S.step){a.setAttribute('aria-current','step');}else{a.removeAttribute('aria-current');}
+    if(n>unlocked){a.setAttribute('aria-disabled','true');}else{a.removeAttribute('aria-disabled');}});
+  placePath();if(typeof qrDock==='function'){qrDock();}
+  prevBtn.disabled=S.step===1;
+  /* Context and guess steps ask for nothing, so their Continue is always available; pressing it finishes the step. */
+  nextBtn.disabled=free(S.step)?false:(S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue);
+  syncNext();
+  var slot=section(S.step).querySelector('[data-model-slot]');if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
+  if(model){model.setAttribute('data-step',String(S.step));}
+  $('recap').classList.toggle('is-pending',!pageDone);
+  TOPIC.render(S,api);syncPrompt();
+  progress();reflect();}
+/* Lesson path: earlier rows and the current row sit in the current activity's before-slot, later rows in its
+   after-slot, each with a Done, Open or Locked status word; the activity checks show In progress or Done. */
+function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
+  function fill(list,want){if(!list){return;}var same=list.children.length===want.length&&want.every(function(r,k){return list.children[k]===r;});
+    if(!same){want.forEach(function(r){list.appendChild(r);});}}
+  fill(before,rows.slice(0,S.step));fill(after,rows.slice(S.step));
+  rows.forEach(function(r,i){var n=i+1,s=A[i],w=s.completed?'Done':(n>unlocked?'Locked':'Open'),st=r.querySelector('[data-pep-path-status]');
+    if(st.textContent!==w){st.textContent=w;}
+    r.classList.toggle('is-current',n===S.step);r.classList.toggle('is-done',s.completed);r.classList.toggle('is-locked',n>unlocked);});
+  if(pathHome&&before){pathHome.hidden=true;}
+  var slot=sec.querySelector('[data-pep-actions-slot]');if(navGroup&&slot&&navGroup.parentNode!==slot){slot.appendChild(navGroup);}
+  acts.forEach(function(x,i){var tag=x.querySelector('[data-pep-checks-status]');if(!tag){return;}var dn=A[i].completed;
+    if(tag.getAttribute('data-state')===String(dn)){return;}
+    tag.setAttribute('data-state',String(dn));tag.classList.toggle('is-done',dn);tag.innerHTML=dn?CHECK+'Done':'In progress';});}
 function go(n,mode,focus){
-  if(typeof n!=='number'||n!==n||n<1||n>N||n>unlocked){return false;}
-  S.step=n;ensure(n);
-  sections.forEach(function(s,i){s.hidden=i+1!==n;});
-  var slot=sections[n-1].querySelector('[data-model-slot]');
-  if(model&&slot&&model.parentNode!==slot){slot.appendChild(model);}
-  if(model){model.setAttribute('data-step',String(n));}
-  linkState();
-  pos.textContent='Activity '+n+' of '+N+' · about '+minutes+' min';
-  TOPIC.render(S,api);syncPrompt();progress();
+  if(!(n>=1&&n<=N&&n<=unlocked)){return false;}
+  S.step=n;
   try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
-  catch(err){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
-  if(focus){var h=$('activity-'+n+'-title');if(h){h.focus();}}
-  return true;
-}
+  catch(e){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
+  render();
+  if(focus){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
+  return true;}
+function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]:0;}
+function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
+addEventListener('popstate',historyChanged);
+addEventListener('hashchange',historyChanged);
+function complete(n,grade,missed,unsettled){var s=A[n-1];
+  if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
+  S.done[nameOf(n)]=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));
+  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
+    $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' The last question did not come out right on either try: reread its explanation before you move on.':'');}
+  render();}
+function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
+
+/* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
 function optLabel(inp){return inp.closest('label');}
+function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
-function explainList(set,chosen,mark){
-  var html='<ul>';
-  Object.keys(set.why).forEach(function(k){
-    var txt=qa('input[value="'+k+'"]',$(set.fs))[0];var lab=txt?optLabel(txt).textContent.trim():k;
-    var tag=(k===set.correct)?'<strong>Correct: </strong>':'<strong>Not this: </strong>';
-    html+='<li>'+(mark?tag:'')+'<span class="on">'+esc(lab)+'</span>: '+set.why[k]+(k===chosen?' <em>(your choice)</em>':'')+'</li>';
-  });
-  return html+'</ul>';
-}
-function markOpts(set,chosen){qa('input',$(set.fs)).forEach(function(i){var l=optLabel(i);i.disabled=true;
-  if(i.value===set.correct&&(chosen===set.correct)){l.classList.add('right');}
-  if(i.value===chosen&&chosen!==set.correct){l.classList.add('wrong');}});}
-function firstDetails(){return '<details><summary>First question: every option explained</summary>'+explainList(TOPIC.apply.A,null,true)+'</details>';}
-function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>')+'</span>';}
-function annotate(set,chosen){qa('input',$(set.fs)).forEach(function(i){var sp=optLabel(i).querySelector('span');var w=d.createElement('span');w.className='why';
-  w.innerHTML=badges(i.value===set.correct,i.value===chosen,'Your answer')+set.why[i.value];sp.appendChild(w);});}
-function focusVerdict(){var v=qa('#fb-'+S.step+' .verdict')[0];if(v){v.setAttribute('tabindex','-1');v.focus();}}
-function confText(){return '<p class="conf-report" data-pep-confidence-report>Your confidence: '+esc(S.conf)+' (reported to you, never graded).</p>';}
-function syncApply(){var pb=$('predict-check');if(pb&&!S.done.predict){pb.disabled=!(checked('predict')&&checked('pconf'));}
-  var b=$('apply-check');if(b&&S.tries===0){b.disabled=!(checked('apply-a')&&checked('conf'));}
-  var bb=$('apply-check-b');if(bb&&S.tries===1){bb.disabled=!checked('apply-b');}}
-function checkApply(which){
-  var A=TOPIC.apply.A,B=TOPIC.apply.B,sec=sections[S.step-1];
-  if(which==='a'){
-    var ch=checked('apply-a');S.conf=checked('conf');if(!ch||!S.conf){return;}
-    S.tries=1;ATT[S.step]=1;qa('input[name="conf"]').forEach(function(i){i.disabled=true;});$('apply-check').disabled=true;markOpts(A,ch);
-    if(ch===A.correct){S.tries=2;annotate(A,ch);$('apply-check').hidden=true;say('<p class="verdict ok">Correct.</p>'+A.okNote+'<p>Each option is explained in the list.</p>'+confText());complete('apply');TOPIC.render(S,api);focusVerdict();return;}
-    S.firstPick=optLabel(qa('input[name="apply-a"][value="'+ch+'"]')[0]).textContent.trim();
-    say('<p class="verdict no">Not yet. Try once more with the same goal shown a different way.</p><p>Your first answer, <span class="on">'+esc(S.firstPick)+'</span>: '+A.miss[ch]+'</p><p>'+A.hint+'</p>'+confText());
-    qa('[data-retry]',sec).forEach(function(n){n.hidden=false;});qa('[data-first]',sec).forEach(function(n){n.hidden=true;});TOPIC.render(S,api);progress();
-    var t=$('task-apply-b');if(t){t.focus();}
-  } else {
-    var c2=checked('apply-b');if(!c2){return;}
-    S.tries=2;ATT[S.step]=2;$('apply-check-b').hidden=true;markOpts(B,c2);annotate(B,c2);
-    if(c2===B.correct){say('<p class="verdict ok">Correct on the second try.</p><p>Each option is explained in the list.</p>'+firstDetails()+confText());}
-    else{S.settled.apply=true;qa('input',$(B.fs)).forEach(function(i){if(i.value===B.correct){optLabel(i).classList.add('right');}});
-      say('<p class="verdict set">Answered, not marked correct: settled, no penalty.</p><p>'+B.reveal+' Each option is explained in the list.</p>'+firstDetails()+confText());}
-    complete('apply');TOPIC.render(S,api);focusVerdict();
-  }
-}
+function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* Options carry only their verdict badges; the reasons for every option are listed in the feedback below them. */
+function annotate(fs,correct,why,chosen,who){qa('input',$(fs)).forEach(function(i){var l=optLabel(i);if(l.querySelector('.badges')||(i.value!==correct&&i.value!==chosen)){return;}
+  var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===correct,i.value===chosen,who);l.appendChild(w);});}
+function settledList(fs,correct,why,chosen,mine){var ins=qa('input',$(fs)),right=ins.filter(function(i){return i.value===correct;})[0];
+  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(chosen===correct?' ('+mine+'). ':'. ')+why[correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
+  return html+'</ul>';}
+/* Activity 1 has one primary button: Continue while no answer is picked (the question is optional), Check once one is
+   picked, then Continue again after the feedback shows. */
+function guessPending(){return nameOf(S.step)==='warmup'&&!S.guessed&&!!checked('predict');}
+function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
 function checkPredict(){
-  var P=TOPIC.predict,ch=checked('predict'),pc=checked('pconf');
-  if(!ch||!pc){return;}
-  qa('input[name="predict"],input[name="pconf"]').forEach(function(i){i.disabled=true;});$('predict-check').disabled=true;
-  qa('input[name="predict"]').forEach(function(i){var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
-    if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='badges';w.innerHTML=(i.value===ch?'<span class="badge me">Your prediction</span>':'')+(i.value===P.correct?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>');l.querySelector('span').appendChild(w);}});
-  var html='<p class="verdict">Practice prediction, not scored. '+(ch===P.correct?'Your prediction was correct.':'Your prediction was not correct; the correct answer is marked.')+' Each option, explained:</p><ul class="explain">';
-  Object.keys(P.why).forEach(function(k){var i=qa('input[name="predict"][value="'+k+'"]')[0];
-    html+='<li'+(k===ch?' class="mine"':'')+'><span class="on">'+(k===P.correct?'<span class="badge ok">Correct</span>':'<span class="badge no">Not correct</span>')+esc(optLabel(i).querySelector('span').firstChild.textContent.trim())+(k===ch?' <em>(your prediction)</em>':'')+'</span><span class="ex">'+P.why[k]+'</span></li>';});
-  say(html+'</ul><p class="conf-report">Your confidence: '+esc(pc)+' (not graded).</p>'+(P.after||''),1);complete('predict');
-}
-function restart(){
-  var n=S.step,a=act(n),sec=sections[n-1],c=sec.querySelector('[data-ctl]');
-  if(c){c.innerHTML=CTL[n];}
-  qa('[data-retry]',sec).forEach(function(x){x.hidden=true;});qa('[data-first]',sec).forEach(function(x){x.hidden=false;});
-  say('',n);
-  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});
-  if(TSNAP[n]){T[n]=clone(TSNAP[n]);}
-  delete S.done[a];delete S.settled[a];ATT[n]=0;
-  if(a==='apply'){S.conf=null;S.tries=0;S.firstPick=null;}
-  go(n,null,false);var h=$('activity-'+n+'-title');if(h){h.focus();}
-}
-d.addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b){return;}
-  if(b.hasAttribute('data-pep-reset')){restart();return;}
-  if(b.hasAttribute('data-pep-previous')){go(S.step-1,'push',true);return;}
-  if(b.hasAttribute('data-pep-next')){go(S.step+1,'push',true);return;}
-  if(b.id==='predict-check'){checkPredict();return;}
-  if(b.id==='apply-check'){checkApply('a');return;}
-  if(b.id==='apply-check-b'){checkApply('b');return;}
-  if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var a=b.getAttribute('data-act');if(a&&TOPIC.act){ATT[S.step]++;TOPIC.act(a,b,S,api);progress();}
-});
-d.addEventListener('change',function(e){syncApply();if(TOPIC.change){TOPIC.change(e.target,S,api);}});
+  var n=numOf('warmup'),P=TOPIC.predict,ch=checked('predict');
+  if(!ch||S.guessed){return;}
+  S.guessed=true;A[n-1].attempts=1;complete(n,0,false);
+  qa('input[name="predict"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}});
+  
+  annotate('predict-fs',P.correct,P.why,ch,'Your answer');
+  say('<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p>'+settledList('predict-fs',P.correct,P.why,ch,'your answer'),n);
+  reflect();syncNext();}
+
+function focusVerdict(n){var v=fbFor(n).querySelector('.verdict');if(v){v.setAttribute('tabindex','-1');v.focus();}}
+function syncApply(){syncNext();}
+
+/* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
-function syncPrompt(){qa('.cmdline .pr').forEach(function(n){n.textContent=prompt();});}
+function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
-  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);ATT[S.step]++;}H.i=H.l.length;
-  var p=prompt();inp.value='';TOPIC.run(line,box.getAttribute('data-term'),S,api);
-  qa('.log .c:not([data-p])').forEach(function(n){n.setAttribute('data-p',p);});
-  // An unsupported command is a limit of the practice terminal, not a learner error: show it as a warning.
-  qa('.log .e').forEach(function(n){if(/available in this practice terminal/.test(n.textContent)){n.className='w';}});
-  syncPrompt();progress();inp.focus();}
+  var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
+  var p=prompt();inp.value='';var r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
+  qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
+  var wasDone=pageDone;
+  if(r.done&&!A[S.step-1].completed){complete(S.step,1,false);}else{render();}
+  /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
+  if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
+  inp.focus();}
+
+/* Restart: only the current activity returns to its authored start. Navigation access, required time and every
+   other activity stay as they are; completion becomes stale until every required activity is complete again. */
+function restart(){var n=S.step,name=nameOf(n),sec=section(n);
+  /* A context step asks for nothing: Restart clears only its optional guess; the step stays complete and Continue stays available. */
+  if(kindOf(n)==='context'){qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+    S.guessed=false;A[n-1].attempts=0;say('',n);render();var hc=sec.querySelector('h2[tabindex]');if(hc){hc.focus();}return;}
+  A[n-1]=blank(n);delete S.done[name];delete S.settled[name];pageDone=false;$('complete-msg').textContent='';
+  if(name==='warmup'){S.guessed=false;}
+  qa('[data-restore]',sec).forEach(function(box){box.innerHTML=SNAP[box.getAttribute('data-restore')];});
+  qa('input[type="text"]',sec).forEach(function(i){delete HIST[i.id];});
+  delete T[n];
+  say('',n);render();
+  var h=sec.querySelector('h2[tabindex]');if(h){h.focus();}}
+
+d.addEventListener('click',function(e){
+  var link=e.target.closest('[data-pep-activity-link]');
+  if(link){e.preventDefault();var n=+(/activity-(\d+)$/.exec(link.getAttribute('href'))||[])[1];
+    if(link.getAttribute('aria-disabled')!=='true'){go(n,'push',true);}return;}
+  var b=e.target.closest('button');if(!b||b.disabled){return;}
+  if(b===resetBtn){restart();return;}
+  if(b===prevBtn){go(S.step-1,'push',true);return;}
+  if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0,false);}go(S.step+1,'push',true);return;}
+  if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}});
+d.addEventListener('change',function(){syncApply();});
 d.addEventListener('keydown',function(e){var t=e.target;if(!t.closest||!t.closest('.cmdline')||t.tagName!=='INPUT'){return;}
   var H=HIST[t.id]||(HIST[t.id]={l:[],i:0});
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runTerminal(t.closest('.cmdline'));}
   else if(e.key==='ArrowUp'){if(!H.l.length){return;}e.preventDefault();H.i=Math.max(0,H.i-1);t.value=H.l[H.i];}
   else if(e.key==='ArrowDown'){if(!H.l.length){return;}e.preventDefault();H.i=Math.min(H.l.length,H.i+1);t.value=H.l[H.i]||'';}
   else if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    // capture Tab only when a completion actually changes the line, so Tab never traps focus
+    /* capture Tab only when a completion actually changes the line, so Tab never traps focus */
     var v=t.value.trim()&&TOPIC.complete?TOPIC.complete(t.value,S):null;if(v&&v!==t.value){e.preventDefault();t.value=v;}}
-  else if(e.key==='Escape'){var tk=$('task-'+S.step);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}
-});
-d.addEventListener('focusin',function(e){lastFocused=e.target;});
-function hashNumber(h){var m=/^#activity-(\d+)$/.exec(h||'');return m?Number(m[1]):(h&&h!=='#'?NaN:1);}
-links.forEach(function(l,i){l.addEventListener('click',function(e){e.preventDefault();go(i+1,'push',true);});});
-qa('[data-pep-back-link]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();go(hashNumber(l.hash),'push',true);});});
-function fromHistory(){var keep=lastFocused,n=hashNumber(location.hash);
-  if(n!==n){return;}
-  if(!go(n,null,false)){go(Math.min(S.step,unlocked),'replace',false);}
-  if(keep&&keep.isConnected&&!keep.closest('[hidden]')){keep.focus({preventScroll:true});}}
-addEventListener('popstate',fromHistory);
-addEventListener('hashchange',fromHistory);
-var objectives=d.querySelector('[data-pep-objectives]');
-d.addEventListener('keydown',function(e){if(e.key==='Escape'&&objectives&&objectives.open){objectives.open=false;objectives.querySelector('summary').focus();}});
-d.addEventListener('click',function(e){if(objectives&&objectives.open&&!objectives.contains(e.target)){objectives.open=false;}});
-var printStates=[];
-addEventListener('beforeprint',function(){printStates=qa('details').map(function(x){return {d:x,open:x.open};});printStates.forEach(function(x){x.d.open=true;});});
-addEventListener('afterprint',function(){printStates.forEach(function(x){x.d.open=x.open;});printStates=[];});
-var requested=hashNumber(location.hash);
-go(requested<=unlocked?requested:1,'replace',false);
+  else if(e.key==='Escape'){var tk=$('task-'+S.step);if(tk){e.preventDefault();tk.setAttribute('tabindex','-1');tk.focus();}}});
+
+/* Objectives: a native disclosure; a fine pointer may also open it on hover. Escape and an outside click close it. */
+var obj=d.querySelector('[data-pep-objectives]'),objSum=obj.querySelector('summary'),hoverOpened=false;
+function fine(){return !!(window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches);}
+obj.addEventListener('mouseenter',function(){if(fine()&&!obj.open){obj.open=true;hoverOpened=true;}});
+obj.addEventListener('mouseleave',function(){if(hoverOpened){obj.open=false;hoverOpened=false;}});
+objSum.addEventListener('click',function(e){if(hoverOpened){e.preventDefault();hoverOpened=false;}});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&obj.open){obj.open=false;hoverOpened=false;objSum.focus();}});
+d.addEventListener('click',function(e){if(obj.open&&!obj.contains(e.target)){obj.open=false;hoverOpened=false;}});
+
+/* Quick reference: the button docks the panel at the top of the current reading column; Esc or Close returns focus. */
+var qrOpen=d.querySelector('[data-pep-quickref-open]'),qr=$('pep-quickref');
+function qrDock(){}
+if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[data-pep-quickref-close]');
+  qrOpen.addEventListener('click',function(e){e.preventDefault();qr.showModal();qrClose.focus();});
+  qrClose.addEventListener('click',function(){qr.close();});
+  /* a click on the dimmed backdrop, outside the dialog box, closes it */
+  qr.addEventListener('click',function(e){var b=qr.getBoundingClientRect();if(e.target===qr&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)){qr.close();}});
+  qr.addEventListener('close',function(){qrOpen.focus();});}
+
+/* Print shows every activity and opens closed disclosures, then restores their exact prior state. */
+var printOpened=[];
+addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
+addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+var start=fromHash();
+go(start>=1&&start<=unlocked?start:1,'replace',false);
 })();
 </script>
 </body>

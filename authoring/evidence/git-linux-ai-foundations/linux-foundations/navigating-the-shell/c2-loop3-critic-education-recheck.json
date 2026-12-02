@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), loop3 recheck of the C2 pilot re-authoring",
+  "reviewedPath": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+  "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+  "artifactHashes": {
+    "artifact.html": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+    "artifact.gift": "dde92816b8ccf83f629c5df16f8f3ff23e4a9e4b63582040f971451253e5e37a",
+    "video-artifact.md": "03c11230d2251c863f28063b87fa706bedcaaf8cefd1c8b83e0378ce88e76195"
+  },
+  "findings": [
+    {
+      "id": "C2E-L3-01",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p (third paragraph, '~ always means your own home folder ...') and the 'Home' table row"
+      },
+      "claim": "The draft 9 activity 3 additions push the teach step over the 120-word cap (html-artifact-contract.md §4, 'at most 120 words per teach step'). They also say one fact twice and name Lee before the page introduces Lee. Counts on the same basis as earlier rechecks (rendered innerText of [data-pep-teaching], including the worked example): activity 3 rose from 105 (reviewed-r3.html) to 127. It is 119 without the example's code lines and 108 without the code and the visually hidden caption. Under the counting used so far, the step is over the cap. The extra words repeat each other: the table cell now reads '~ (your own home folder: /home/ana for Ana)', and the sentence directly below it opens '~ always means your own home folder (Ana's, /home/ana)'. Its only new content is 'whoever's folder you are in' and 'Lee's home is /home/lee.' Lee is first named here, in activity 3, as a bare 'Lee's home', two activities before activity 5 introduces 'Her teammate Lee'. A first-week learner reads a name with no referent in the step that teaches path types.",
+      "evidence": [
+        {
+          "probe": "scratch-education3/words3.mjs at 570 px, innerText word counts of [data-pep-teaching]/[data-pep-context] for activities 1-5: current 57/111/127/99/33; reviewed-r3.html 61/108/105/99/35. Without <pre>: activity 3 is 119. Without <pre>, .vh and caption: 108."
+        }
+      ],
+      "recommendation": "Say the ~ rule once and drop the forward reference. Revert the table cell to '~ (your home folder)' and keep one sentence: '<code>~</code> is always your own home folder, <code>/home/ana</code> for Ana, whoever's folder you are in.' Remove 'Lee's home is /home/lee' here; activity 5's teaching already gives /home/lee. That is about 14 words fewer, which brings activity 3 back to about 113, under the cap. Re-run estimate_reading.py and regenerate artifact.md.",
+      "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d"
+    },
+    {
+      "id": "C2E-L3-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "TOPIC.run step 5, kind 'cd': the 't.cwd===\"/home/ana/notes\"' branch (tilde case) and the final else branch ('Moved to ... Lee\\'s notes are in ...')"
+      },
+      "claim": "E1 and practice-feedback-policy.md line 14 ('The message never states the full answer unless the page's existing rules reveal it at that point'). Activity 5's next-step lines ignore task progress, so they misdirect after the new 'back' goal and give away the destination before it. (a) After the move and the listing, both items Done and only 'Go back to your own home folder' left, every step on the way home points the learner back to Lee's notes. Going home step by step, the route activity 4 teaches: 'cd ..' gives 'Moved to /home/lee. Lee's notes are in /home/lee/notes.', and a second 'cd ..' gives 'Moved to /home. Lee's notes are in /home/lee/notes.' Only 'cd ana' then ticks. 'cd /home', 'cd ~/projects' and 'cd ~/notes' at that point also say 'Lee's notes are in /home/lee/notes'. That is the 'back' goal added in draft 9, without these branches being updated. (b) Before the move, the first wrong cd prints the full answer path. The tilde case, the core misconception, used to end 'Sam's notes are inside /home/sam'. It now ends 'Lee's notes are in /home/lee/notes.' (diff-introduced). The generic else branch ('cd ..' from pep gives 'Moved to /home/ana/projects. Lee's notes are in /home/lee/notes.') does the same. This undoes the C2E-L2-01 fix: the lead no longer gives the path, but one wrong move hands it over to copy. The non-tilde /home/ana/notes branch already does it right ('Lee's notes are inside /home/lee').",
+      "evidence": [
+        {
+          "probe": "scratch-education3/back.mjs, after 'cd /home/lee/notes' and 'ls -a' (there and list Done): 'cd ..' -> 'Moved to /home/lee. Lee's notes are in /home/lee/notes.'; 'cd ..' x2 then 'cd ana' -> messages 1-2 as above, then 'You are back in your own home folder, /home/ana. All done.'; 'cd /home', 'cd /home/lee', 'cd ../..', 'cd ~/projects' each end 'Lee's notes are in /home/lee/notes.' scratch-education3/probe.mjs, before the move: 'cd ~/notes' -> '~ is your home, Ana's, so ~/notes is /home/ana/notes, not Lee's notes. Lee's notes are in /home/lee/notes.'; 'cd ..' -> 'Moved to /home/ana/projects. Lee's notes are in /home/lee/notes.'"
+        }
+      ],
+      "recommendation": "Make the trailing clause depend on progress, as feedback only, with no verdict change. Before g.there, end both branches with 'Lee\\'s notes are inside ' + C('/home/lee') + '.', matching the non-tilde branch, so the learner still writes the last part. When g.there && !g.list, say 'Moved to X. List Lee\\'s notes first: they are inside /home/lee.' When g.there && g.list, say 'Moved to ' + C(t.cwd) + '. Last step: go back to your own home folder.' In the tilde branch at that stage, say '~/notes is Ana\\'s notes folder, inside your home. One more step up reaches your home folder.'",
+      "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d"
+    },
+    {
+      "id": "C2E-L3-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#activity-5 [data-pep-teaching] p:nth-child(2) ('~ cannot reach it'); #task-5 [data-pep-hint-step] ('~ only helps for the way home')"
+      },
+      "claim": "The new activity 5 teaching sentence '~ cannot reach it: ~/notes is Ana's own /home/ana/notes.' is stronger than the truth, and the page's own terminal contradicts it. 'cd ~/../lee/notes' expands to /home/ana/../lee/notes, which is /home/lee/notes, in bash. The practice terminal accepts it, ticks 'Move into Lee's notes folder' and answers 'You are in /home/lee/notes, Lee's shared notes.' A curious learner who tests the rule finds the page says one thing and accepts another. The point the page wants, that ~ is Ana's home and not Lee's, is lost in an absolute claim. The hint's '~ only helps for the way home' has the same overreach, more mildly. The SME should confirm the technical side; the learning cost is the contradiction.",
+      "evidence": [
+        {
+          "probe": "scratch-education3/probe.mjs, step 5 from /home/ana/projects/pep: 'cd ~/../lee/notes' -> goals there:Done, fb 'You are in /home/lee/notes, Lee's shared notes.' 'cd ~lee/notes' -> log '~name is not available in this practice terminal.' (honest)."
+        }
+      ],
+      "recommendation": "Narrow the sentence to the misconception. For example: 'Use an absolute or relative path. <code>~</code> on its own will not take you there: <code>~/notes</code> is Ana's own <code>/home/ana/notes</code>.' In the hint, say '<code>~</code> is your own home, so it helps for the way back.' The word count is unchanged.",
+      "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d"
+    },
+    {
+      "id": "C2E-L3-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "selector": "#recap (in #activity-5 reading column), #complete-msg, #done-panel"
+      },
+      "claim": "G7 (narrow frame) and F4 polish around the new completion state. At 570 px, completing activity 5 moves focus to #done-h, and the viewport then runs from y=1643. The recap 'What you can now do', revealed at the same moment, sits at viewport top -1064 to -727, more than a screen above. Nothing tells the learner it appeared, so the consolidation step is easy to miss on the main learner view. At 1280 px it is partly visible (-105 to 232). G11 is met as written; this is about discoverability, not placement. Inside that unseen recap, #complete-msg says 'All 5 activities finished.', a fourth statement of completion after the topic bar ('Topic complete · 5 of 5 done'), the panel heading ('Topic complete') and fb-5 ('All done.'). Its only other text, the missed-question warning, cannot fire on this page: complete() is always called with missed=false.",
+      "evidence": [
+        {
+          "probe": "scratch-education3/vp.mjs: 570x900 after the canonical route, scrollY 1643, recap rect top/bottom -1064/-727, done panel 610/744; 1280x900 recap -105/232, done 660/768. Screenshot scratch-education3/vp-done-570.png shows the fb-5 'All done.' and the Topic complete panel, with no recap in view."
+        }
+      ],
+      "recommendation": "Leave #complete-msg empty on this page, or drop its 'All N activities finished.' sentence, so the panel and the topic bar carry completion. Make the panel point to the recap without repeating it. For example, the panel line could read 'You found your way around a Linux machine with pwd, ls and cd. <a href=\"#recap-h\">What you can now do</a> sits at the top of this activity.' DESIGN fixes the panel's anatomy, so this needs a product-owner OK. Without one, accept it as is and note it for the DESIGN Topic complete rule.",
+      "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/linux-foundations/navigating-the-shell/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-L2-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "Resolved as scoped: the lead and checklist item 1 no longer give the path. #task-5-lead is now 'Lee asks you to check the shared notes in Lee's home folder, then get back to your own.' It states the real-work goal in 98 characters (G2), and item 1 reads 'Move into Lee's notes folder'. Neither prints /home/lee/notes. The learner has to compose the path from the teaching ('/home/lee'), the tree (lee/ > notes/, tagged 'goal') and the activity 3 table. The new third item ('Go back to your own home folder') is not in the lead verbatim, so F4 holds. The core misconception is reachable again, and the checker catches it ('cd ~/notes' leaves goal 'there' at To do). One gap remains: after any wrong cd the feedback prints the full destination. That is raised separately as C2E-L3-02, because it is in the feedback, not the lead or checklist."
+      },
+      {
+        "findingId": "C2E-L2-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "The teammate is renamed throughout: the tree li[data-path=/home/lee...], the visually hidden label '(Lee's home folder, /home/lee)', DIRS and FILES in both copies, the step 5 messages, #task-5, the hint, data-static-alt, variants.mjs and artifact.md. A grep for 'sam' or '/home/sam' in artifact.html and qa-paths.json finds only the internal JS variable name SAM, which learners never see. The page and the frozen GIFT item 'o2 home and parent' (/home/sam/work/app -> cd ~/notes) no longer share a name or a path. A residual nuance, not a finding: the new activity 3 sentence says '~ always means your own home folder ... whoever's folder you are in', while the GIFT stem does not say the learner is signed in as sam. The item still works by elimination, because its other three options are clearly wrong and its feedback says '~ stands for your home folder, /home/sam'. If the bank is ever unfrozen, add 'You are signed in as sam and'."
+      },
+      {
+        "findingId": "C2E-L2-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "Probed at 570 px from /home/ana/projects/pep (scratch-education3/probe.mjs). (1) 'cd ~/lee/notes' gives 'You stay in /home/ana/projects/pep. ~ is Ana's own home, /home/ana, and lee is not inside it. Lee's home sits beside hers, in /home.' (2) 'cd ../../lee/notes' gives 'You stay in /home/ana/projects/pep. Your .. steps reached /home/ana, and lee is not inside it. Count the folders up to the one that holds lee in the tree.' 'cd ../lee' also names /home/ana/projects correctly. (3) 'cd /lee/notes' gives 'You stay in ... A path that starts with / is read from the top folder: name each folder from there down to lee.', with no ~ suggestion. (4) 'cd ~' then 'cd notes' gives 'You are in your own home folder, /home/ana. Visit Lee's notes and list them first, then come back.', then 'That is /home/ana/notes, Ana's own notes. Lee's notes are inside /home/lee.' It no longer blames ~. In all four cases the goals stay To do (no verdict change), and the log lines are bash-shaped."
+      },
+      {
+        "findingId": "C2E-L2-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "pwd in steps 3, 4 and 5 answers 'pwd printed X, the folder you are in.' (probed: step 3 and step 4 -> /home/ana; step 5 after 'cd ~/notes' -> /home/ana/notes). Running pwd still replaces the earlier explanation, but the new line names the folder, so after 'cd ~/notes' the learner sees /home/ana/notes. My optional add-on ('Lee's notes are in ...') was not taken. That is acceptable, and C2E-L3-02 argues against printing the destination anyway."
+      },
+      {
+        "findingId": "C2E-L2-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/linux-foundations/navigating-the-shell/artifact.html",
+        "reviewedSha256": "a45c81b6ddcc443f90bd1f86d0110434deb7db57895c01f0cbe9abcdbe597f6d",
+        "note": "Activity 2 now says 'The folder tree shows the team's shared Linux machine in Ana's first week as a junior developer.' #model-cap is 'The team's shared Linux machine (simulated)'. Activity 1 dropped 'on your laptop'. A grep finds no 'laptop' in artifact.html. A teammate's home beside Ana's in /home now fits one mental model."
+      }
+    ]
+  }
+}

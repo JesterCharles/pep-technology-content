@@ -8,53 +8,84 @@
 
 ## Teaching
 
-### Start with a guess
+The folder tree shows the team's shared Linux machine, where Ana works. The shell always works from one folder, the working directory, marked you are here.
 
-Practice prediction, not scored.
+| Command | What it shows |
+| --- | --- |
+| `pwd` | The path of the folder you are in, from the top folder `/` down (print working directory) |
+| `ls` | What the folder holds, without hidden names, which start with a dot |
+| `ls -a` | Everything, with hidden names plus `.` (this folder) and `..` (the folder above) |
 
-### Where am I, and what is here?
+`-a` is an option: an extra word that changes what a command does.
 
-The filled row is your current folder, the working directory.
+Ana opens a terminal:
 
-`pwd` prints it as a full path. `ls` lists what it holds but skips hidden names, which start with a dot. `ls -a` shows them too, plus `.` (this folder) and `..` (its parent).
+```
+$ pwd
+/home/ana
+$ ls
+'class notes'  notes  projects
+```
 
-### Four ways a path can start
+A path tells the shell how to reach a folder, with `/` between folder names. How it starts decides where it begins.
 
-- Relative, like `projects/pep`: read from your current folder.
-- Absolute, like `/tmp`: read from the root.
-- `~`, like `~/notes`: starts at home, `/home/ana` here.
-- `..`: the parent folder, one level up.
+| Path type | Starts with | Example: reach `notes` |
+| --- | --- | --- |
+| Absolute | `/` (the top folder) | `/home/ana/notes` |
+| Relative | a name (where you are) | `notes` from `/home/ana` |
+| Home | `~` (your home folder) | `~/notes` |
+| Parent | `..` (one folder up) | `../notes` from `~/projects` |
 
-`ls` plus a path lists that folder without moving you.
+`~` is always your own home folder, `/home/ana` for Ana, whoever's folder you are in. A `..` path is relative too: it starts where you are. `ls` plus a path lists that folder without moving you.
 
-### Move with cd
+Example: from `/home/ana`, list `projects` two ways.
 
-`cd` plus a path moves you there; `cd ~` or plain `cd` goes home.
+```
+$ ls projects
+pep
+$ ls ~/projects
+pep
+```
 
-Spaces split words: `cd class notes` passes two words and fails. Keep the name whole with `cd "class notes"` or `cd class\ notes`.
+`cd` (change directory) plus a path moves you there. `cd ..` goes up one folder; `cd ~`, or `cd` alone, goes home.
 
-Every part of a path must be an existing folder; a failed `cd` prints an error and you stay put.
+The shell splits what you type into words at each space, so `cd class notes` gives `cd` two words and fails. Keep the name whole with quotes, `cd "class notes"`, or a backslash, `cd class\ notes`. Tab completes a name and adds the backslash for you.
 
-### Apply it somewhere new
+If part of the path does not exist, `cd` prints an error and you stay put.
 
-Same rules, new starting point.
+Into the project and back home:
+
+```
+$ cd projects/pep
+$ pwd
+/home/ana/projects/pep
+$ cd ~
+```
+
+Ana is in the team project, `/home/ana/projects/pep`. Her teammate Lee's home folder, `/home/lee`, sits beside hers in `/home`.
+
+Use an absolute or relative path. `~/notes` will not do: it is Ana's own `/home/ana/notes`.
 
 ## Model
 
-Ana's fictional folders. The terminal is a simulation.
+The team's shared Linux machine (simulated)
 
-- / (full path /)
-- home/ (full path /home)
-- ana/ (full path /home/ana)
-- .profile (full path /home/ana/.profile)
-- class notes/ (full path /home/ana/class notes)
-- lesson.txt (full path /home/ana/class notes/lesson.txt)
-- notes/ (full path /home/ana/notes)
-- today.md (full path /home/ana/notes/today.md)
-- projects/ (full path /home/ana/projects)
-- pep/ (full path /home/ana/projects/pep)
-- README.md (full path /home/ana/projects/pep/README.md)
-- tmp/ (full path /tmp)
+- / (the top folder)
+    - ├── home/
+          - │ ├── ana/ ~ home
+                  - │ │ ├── .profile
+                  - │ │ ├── class notes/
+                            - │ │ │ └── lesson.txt
+                  - │ │ ├── notes/
+                            - │ │ │ └── today.md
+                  - │ │ └── projects/
+                            - │ │ └── pep/ (the team project, /home/ana/projects/pep)
+                                        - │ │ └── README.md
+          - │ └── lee/ (Lee's home folder, /home/lee)
+                  - │ └── notes/
+                            - │ ├── .todo
+                            - │ └── standup.md
+    - └── tmp/
 
 Current folder
 
@@ -64,70 +95,60 @@ Last path read
 
 1. None yet.
 
-filled you are here outlined path read
+highlighted you are here · outlined last path read
 
 ## Recap
 
-- `pwd` shows where you are; `ls -a` adds hidden names.
-- `/` starts at the root, a relative path where you are, `~` at home; `..` is up one.
-- Quote or escape spaces; a failed `cd` leaves you in place.
+- Check where you are with `pwd`, and list a folder with `ls`, or `ls -a` for hidden names too.
+- Write a path that starts at the top folder (`/`), where you are (a name or `..`), or at home (`~`).
+- Move with `cd`, keeping a name with a space whole, and know that a failed `cd` leaves you where you were.
 
 ## Cheat sheet
 
-Where to act: In the command line at the bottom of the practice terminal, after the prompt.
+Work in the practice terminal, in the folder you are in. If no name starting with a dot appears, `ls` did not get the option: type it as a separate word, with a space before the dash.
 
-Next step: Type one command, press Enter, and compare the output with the filled row in the folder tree before you type the next.
+In the folder tree, find the folder between `ana` and `pep`. A relative path starts where you are; a `~` path starts at home.
 
-Where to act: In the terminal command line, after `ls` and a space.
+Use one `cd` per move, and `pwd` whenever you are unsure. Before each move, find your folder in the tree: is the target inside it (use its name), above it (`..`) or somewhere else (start at `/`)?
 
-Next step: In the folder tree, find which folder lies between ana and pep; the relative path starts from where you are, and the `~` path starts from home.
+Find `pep` and `lee` in the folder tree. Count the folders up from `pep` to the folder that holds `lee`, or start the path at the top folder instead; `~` leads to Ana's home, not Lee's.
 
-Where to act: In the terminal command line, one `cd` per move; the prompt and the filled row show where you end up.
-
-Next step: Decide how each path must start: keep the spaced name as one word, climb with the parent path, and begin the last path at the root.
-
-|  |  |
-| --- | --- |
-| `pwd` | print the current folder |
-| `ls` / `ls -a` | list entries / include hidden ones |
-| `ls path` | list another folder without moving |
-| `cd path` | move to a folder |
-| `cd ..` | up one level |
-| `cd ~` or `cd` | home |
-| `cd "class notes"` | a name with a space |
-
-Error wording, ls ordering and quoting of spaced names vary between shells and systems; the rules above do not.
+Quick reference Close Cheat sheet Shell commands and path syntax from this topic, with generic examples Command or syntaxWhat it doesExample `pwd`Prints the folder you are in`pwd` `ls`Lists a folder, without hidden names`ls` `ls -a`Lists everything, with hidden names, `.` and `..``ls -a` `ls` pathLists another folder without moving you`ls docs` `cd` pathMoves you to a folder`cd docs` `cd ..`Moves you up one folder`cd ..` `cd ~` or `cd`Moves you to your home folder`cd ~` `/`…Absolute path: starts at the top folder`/etc` name/…Relative path: starts where you are`docs/drafts` `~/`…Home path: starts at your home folder`~/Downloads` `../`…Relative path that climbs one folder first`../docs` `"`…`"` or `\` before a spaceKeeps a name with a space as one word`cd "my files"` Error wording, the order and spacing of `ls` output and how it quotes names with spaces vary between shells and systems; the rules above do not.
 
 ## Sources
 
-Partly checked against these live sources on 2026-10-12. Commands and messages follow GNU/Linux (bash, coreutils, grep); macOS and other systems can differ.
+Partly checked against these live sources on 2026-12-01. Commands and messages follow GNU/Linux (bash and coreutils); macOS and other systems can differ.
 
 - GNU Bash 5.3 Reference Manual: cd and other builtins
 - GNU Bash 5.3 Reference Manual: quoting
 - GNU Bash 5.3 Reference Manual: tilde expansion
 - GNU Coreutils manual: ls invocation
+- GNU Coreutils manual: Formatting the file names
 - GNU Coreutils manual: pwd invocation
+- GNU Bash 5.3 Reference Manual: what is a shell
+- GNU Bash 5.3 Reference Manual: shell scripts
+- Pro Git, 2nd edition: the command line
 
-Not confirmed by these sources: the exact wording of the "too many arguments" error, GNU ls quoting a spaced name by default on a terminal, and which folder a new terminal opens in. The page labels these as varying.
+Not confirmed by these sources: the exact wording of the "too many arguments" error, which folder a new terminal opens in, and that servers usually have no desktop. The page labels the first two as varying and hedges the third with "usually".
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): a new terminal opens and you type pwd. Options: /home/ana; ~; /; ana. Answer: /home/ana. A new terminal usually starts in your home folder, and pwd prints the full path from the root. ~ is a shortcut you type for home, but pwd does not print it; / is the root; pwd prints the whole path, not just the last folder name.
+Question: when a new terminal window opens, which folder are you in? Options: the top folder of the whole computer; your own home folder; no folder until you pick one; the folder of the last program you used. Answer: your own home folder, such as /home/ana for a user named ana. The top folder, called the root and written /, holds everything, but a new terminal usually starts lower down, at home. The shell is always working in exactly one folder. A terminal window opened on its own usually starts in your home folder, whatever program you used last.
 
 ### terminal
 
-Terminal activity: run pwd, then ls -a. Worked example: pwd prints /home/ana. ls -a lists every entry, including names that start with a dot: . .. .profile 'class notes' notes projects. Plain ls hides the dot entries.
+Terminal activity: run pwd, then ls -a. Worked result: pwd prints /home/ana. ls -a lists every entry, including names that start with a dot: . .. .profile 'class notes' notes projects. Plain ls hides the dot entries, so .profile is the name it did not show.
 
 ### terminal
 
-Terminal activity: from /home/ana, list the pep folder twice. Relative path, which starts where you are: ls projects/pep. Home path, which starts at your home folder: ls ~/projects/pep. Both list README.md.
+Terminal activity: from /home/ana, list the pep folder twice. Relative path, which starts where you are: ls projects/pep. Home path, which starts at your home folder: ls ~/projects/pep. Both list README.md and leave you in /home/ana.
 
 ### terminal
 
-Terminal activity: make three moves in any order. Into the folder with a space: cd "class notes" or cd class\ notes (quote or escape the space; cd class notes fails because it receives two arguments). Up one level: cd .. . To /tmp with an absolute path: cd /tmp. Check where you are with pwd after each move.
+Terminal activity: make three moves in any order. Into the folder with a space: cd "class notes" or cd class\ notes (quote or escape the space; cd class notes fails because cd receives two words). Up one folder: cd .. . To /tmp with an absolute path: cd /tmp. Check where you are with pwd after each move.
 
-### mcq
+### terminal
 
-Apply question: you are in /home/ana/projects/pep. Which command takes you to /home/ana/notes? Options: cd ../notes (one .. only reaches projects, which has no notes); cd notes (pep has no notes folder); cd ../../notes (correct: climbs pep to projects to ana, then enters notes); cd /notes (a leading / starts at the root, and there is no /notes). Retry as routes: pep to projects to ana to notes is the working route.
+Terminal activity: start in /home/ana/projects/pep. Move into /home/lee/notes with an absolute path (cd /home/lee/notes) or a relative one (cd ../../../lee/notes: up from pep to projects, ana and home, then into lee/notes). cd ~/notes does not work here: ~ is Ana's own home, so it leads to /home/ana/notes. List the folder with ls -a: .  ..  .todo  standup.md. Then go back home with cd ~, plain cd or cd /home/ana.
