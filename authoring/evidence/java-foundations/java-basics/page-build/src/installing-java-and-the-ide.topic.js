@@ -42,16 +42,18 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
  else if(/^(java|javac|mvn|jshell)(\s|$)/.test(s)){var cmd=s.split(/\s+/)[0],arg=s.slice(cmd.length).trim(),dir=findCmd(st,cmd);st.look={cmd:cmd,dir:dir};
   if(!dir){o('e','bash: '+cmd+': command not found');msg=cmd==='mvn'?'No '+C('PATH')+' folder holds '+C('mvn')+'. Maven\'s '+C('bin')+' folder needs to be on '+C('PATH')+'.':'No '+C('PATH')+' folder holds '+C(cmd)+'.';}
   else if(cmd==='java'&&arg==='-version'){var v=M.VER[home(st,dir)];(v==='25'?V25:V17).forEach(function(l){o('o',l);});
-   if(v==='25'){g.java=1;msg='Java 25 runs: '+C(dir)+' is the first '+C('PATH')+' folder that holds '+C('java')+'.';}else{msg='That is Java 17: '+C(dir)+' comes before the JDK 25 folder in '+C('PATH')+'.';}}
-  else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[home(st,dir)];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
+   if(v==='25'){g.java=1;x.ok=1;msg='Java 25 runs: '+C(dir)+' is the first '+C('PATH')+' folder that holds '+C('java')+'.';}else{msg='That is Java 17: '+C(dir)+' comes before the JDK 25 folder in '+C('PATH')+'.';}}
+  else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[home(st,dir)];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;x.ok=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
   else if(cmd==='mvn'&&(arg==='-v'||arg==='--version'||arg==='-version')){var jdir=st.jhome?st.jhome+'/bin':findCmd(st,'java'),jv=jdir?M.VER[home(st,jdir)]:null,rt=jdir?M.runtime[home(st,jdir)]:null;
    if(!jv){o('e','The JAVA_HOME environment variable is not defined correctly,');o('e','this environment variable is needed to run this program.');msg=C('JAVA_HOME')+' points to a folder without Java. Point it at a JDK folder.';}
    else{o('o','Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)');o('o','Maven home: '+M.home+'/tools/apache-maven-3.10.0');o('o','Java version: '+(jv==='25'?'25.0.4.1, vendor: Eclipse Adoptium':'17.0.12, vendor: Amazon.com Inc.')+', runtime: '+rt);o('o','Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC');o('o','OS name: "linux", version: "6.8.0", arch: "amd64", family: "unix"');
-    if(jv==='25'){g.mvn=1;msg='Maven runs, using Java 25 from '+C(rt)+'.';}else{msg='Maven runs, but with Java 17: it uses '+(st.jhome?C('JAVA_HOME'):'the first '+C('java')+' on '+C('PATH'))+'.';}}}
+    if(jv==='25'){g.mvn=1;x.ok=1;msg='Maven runs, using Java 25 from '+C(rt)+'.';}else{msg='Maven runs, but with Java 17: it uses '+(st.jhome?C('JAVA_HOME'):'the first '+C('java')+' on '+C('PATH'))+'.';}}}
   else{o('e','Only java -version, javac -version and mvn -v are available for '+cmd+' in this practice terminal.');}}
  else if(/^ls(\s|$)/.test(s)){var dd=s.slice(2).trim().replace(/^~(?=\/|$)/,M.home).replace(/\/+$/,'');if(!dd){dd=M.home;}
   if(M.LOC[dd]){o('o',M.LOC[dd].join('  '));o('w','(The real folder holds more files; this practice terminal lists only the tools this topic uses.)');}else if(M.DIRS[dd]){o('o',M.DIRS[dd].join('  '));}else{o('e','ls: '+dd+': not available in this practice terminal');}}
  else{o('e',s.split(/\s+/)[0]+': not available in this practice terminal');msg='Here you can use '+C('which')+', '+C('echo')+', '+C('export')+', '+C('ls')+', '+C('java')+', '+C('javac')+' and '+C('mvn')+'.';}
+ /* A correct step that is not a check (export, echo, which, ls with no error line) is neutral, not a failed attempt. */
+ if(!/^(java|javac|mvn|jshell)(\s|$)/.test(s)&&!out.some(function(l){return l[0]==='e';})){x.ok=1;}
  if(!msg){msg=out.length&&out[out.length-1][0]==='e'?'That did not run, so nothing changed.':'Command run.';}
  return {lines:out,msg:msg};}
 /* The panel: PATH folders in order, the tools each holds, the last lookup and JAVA_HOME. */
@@ -80,7 +82,7 @@ code:{
   return 'Project set up. The IDE imports the project from '+C('pom.xml')+' and compiles it with JDK 25 from '+C('/opt/jdk-25')+'. Its JDK list is separate from your terminal\'s '+C('PATH')+'.';}},
  4:{goals:['javac','home','mvn'],init:function(){return machineState('raj');},render:drawModel,sim:function(x){var r=shellRun(x),st=x.E.st,g=x.g;
   g.home=st.jhome==='/usr/lib/jvm/jdk-25'?1:0;
-  if(g.mvn&&st.jhome!=='/usr/lib/jvm/jdk-25'){g.mvn=0;r.msg='Maven runs, but the team build needs '+x.C('JAVA_HOME')+' set to the full JDK folder, so Maven uses that JDK.';}
+  if(g.mvn&&st.jhome!=='/usr/lib/jvm/jdk-25'){g.mvn=0;x.ok=0;r.msg='Maven runs, but the team build needs '+x.C('JAVA_HOME')+' set to the full JDK folder, so Maven uses that JDK.';}
   if(g.java&&!g.javac){g.java=0;}
   if(/^java\s+-version$/.test(x.line.trim())&&findCmd(st,'java')==='/opt/jre-25/bin'){r.msg='Java 25 runs, but from '+x.C('/opt/jre-25/bin')+'. Check what else that folder holds.';}
   return r;}}}

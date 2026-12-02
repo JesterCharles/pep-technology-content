@@ -12,7 +12,7 @@
 <meta name="jb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jb-engine" content="minijava.js sha256:772518fd060bee9db3b009a7b13f91987e14a041c35162980fcb02f0e1cf56f2">
-<meta name="jb-engine" content="engine.js sha256:00458b4c52ea4c86bd1849b1b923b5464f70cc13fa77e0da038007813a50519e">
+<meta name="jb-engine" content="engine.js sha256:f3b934572b975d4996f61c5912b6c055d76af1c4823de1559e363e0156b29fb2">
 <title>Strings and string methods · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1870,9 +1870,16 @@ function render(){
   nextBtn.disabled=free(S.step)?false:(S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue);
   syncNext();
   $('recap').classList.toggle('is-pending',!pageDone);
-  ticks();progress();reflect();
+  ticks();progress();reflect();openNote();
   var E=ED[S.step];if(E&&E.gutter){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}
   Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});}
+/* Once the final task passes, name any activity still open (JBE-RFP-R3-02); hidden when the topic completes. */
+function openNote(){var fb=$('fb-'+N);if(!fb){return;}var el=$('open-note');
+  if(!el){el=d.createElement('p');el.id='open-note';el.className='open-note';el.hidden=true;fb.parentNode.insertBefore(el,fb.nextSibling);}
+  var open=[];A.forEach(function(s,i){if(!s.completed&&i<N-1){open.push(i+1);}});
+  if(pageDone||!A[N-1].completed||!open.length){el.hidden=true;el.textContent='';return;}
+  var names=open.length===1?String(open[0]):open.slice(0,-1).join(', ')+' and '+open[open.length-1];
+  el.textContent=(open.length===1?'Activity '+names+' is still open: go back to it':'Activities '+names+' are still open: go back to them')+' to complete the topic.';el.hidden=false;}
 function placePath(){var sec=section(S.step),before=sec.querySelector('[data-pep-path-slot="before"]'),after=sec.querySelector('[data-pep-path-slot="after"]');
   function fill(list,want){if(!list){return;}var same=list.children.length===want.length&&want.every(function(r,k){return list.children[k]===r;});
     if(!same){want.forEach(function(r){list.appendChild(r);});}}
@@ -1975,18 +1982,20 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   return false;}
 
 /* A practice terminal runs commands on the editor's current text; the topic's term() turns the result into feedback. */
-function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.querySelector('input'),line=inp.value,H=E.hist;
-  if(line.trim()){H.l.push(line);attempt(n);}H.i=H.l.length;inp.value='';
+function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.querySelector('input'),line=inp.value,H=E.hist,before=left(E).length;
+  /* A command counts as a failed attempt only when it ticks nothing new and the topic did not mark it a correct step (x.ok). */
+  function tried(x){if(line.trim()&&left(E).length>=before&&!x.ok){attempt(n);}}
+  if(line.trim()){H.l.push(line);}H.i=H.l.length;inp.value='';
   var log=$('log-'+n);
   if(E.cfg.sim){if(line.trim()){var c0=d.createElement('div');c0.className='c';c0.setAttribute('data-p','$');c0.textContent=line.trim();log.appendChild(c0);}
-    var res=E.cfg.sim(api(E,{line:line,cmd:line.trim().split(/\s+/)}));(res.lines||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
-    if(!finish(E,res.msg)){inp.focus();}return;}
+    var xs=api(E,{line:line,cmd:line.trim().split(/\s+/)}),res=E.cfg.sim(xs);(res.lines||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+    tried(xs);if(!finish(E,res.msg)){inp.focus();}return;}
   E.fs.files[E.cfg.file]=E.ta.value;
   var r=MJ.shell(line,E.fs);
   if(line.trim()){var cl=d.createElement('div');cl.className='c';cl.setAttribute('data-p','$');cl.textContent=line.trim();log.appendChild(cl);}
   r.lines.forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
-  var msg=E.cfg.term(api(E,{r:r,line:line,cmd:line.trim().split(/\s+/)}));
-  if(!finish(E,msg)){inp.focus();}}
+  var xt=api(E,{r:r,line:line,cmd:line.trim().split(/\s+/)}),msg=E.cfg.term(xt);
+  tried(xt);if(!finish(E,msg)){inp.focus();}}
 
 /* Shared helpers a topic's checks receive. */
 var PROBE_FAIL={probe:true};

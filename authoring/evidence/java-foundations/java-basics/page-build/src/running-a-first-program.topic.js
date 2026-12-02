@@ -12,17 +12,17 @@ code:{
   if(r.empty){msg='Nothing to run: type a command, then press <kbd>Enter</kbd>.';}
   else if(r.unsupported){msg='That was not run. This terminal runs '+C('javac')+', '+C('java')+' and '+C('ls')+'.';}
   else if(r.limit){msg='The practice compiler cannot read part of '+C(x.cfg.file)+' (see the terminal). This is its limit, not a mistake in your code. Write it the way the examples do.';}
-  else if(r.ls){msg=Object.keys(E.fs.classes).length?C('Hello.class')+' is the compiled file '+C('javac')+' wrote.':'Only the source file so far. '+C('javac')+' adds a '+C('.class')+' file when it compiles.';}
+  else if(r.ls){x.ok=1;msg=Object.keys(E.fs.classes).length?C('Hello.class')+' is the compiled file '+C('javac')+' wrote.':'Only the source file so far. '+C('javac')+' adds a '+C('.class')+' file when it compiles.';}
   else if(r.javacClassName){msg=C('javac')+' takes the file name, with '+C('.java')+' at the end.';}
   else if(r.missing&&cmd[0]==='javac'){msg='There is no file by that name here. Names are case-sensitive: the file is '+C(x.cfg.file)+'.';}
   else if(r.dotClass){msg=C('java')+' takes the class name, without '+C('.class')+': '+C('java Hello')+'.';}
   else if(r.missing){msg=Object.keys(E.fs.classes).length?'There is no class by that name. Names are case-sensitive: the class is '+C('Hello')+'.':'There is no '+C('Hello.class')+' yet: compile first with '+C('javac Hello.java')+'.';}
   else if(r.compile&&!r.compile.ok){var dg=r.compile.diags[0];msg='It did not compile, so nothing ran. Line '+x.lineOf(dg.pos)+': '+C(dg.msg)+'. '+x.plain(dg.msg);}
-  else if(r.compiled){msg=C('javac')+' printed nothing, so it worked: it wrote '+C('Hello.class')+'. Now run the class.';x.g.compiled=1;}
+  else if(r.compiled){msg=C('javac')+' printed nothing, so it worked: it wrote '+C('Hello.class')+'. Now run the class.';x.g.compiled=1;x.ok=1;}
   else if(r.launch&&r.launch.nomain){msg='It compiled, but there is no '+C('main')+' method to start from. Write '+C('main')+' inside the class, as in '+C('Welcome')+(r.sourceMode?'.':', then compile again.');}
   else if(r.ran){var ok=r.out===w+'\n'||r.out===w;
    if(!ok){msg='It ran and printed '+(r.out?C(r.out.replace(/\n$/,'')):'nothing')+'. The task asks for exactly '+C(w)+'.'+(r.stale?' You changed '+C('Hello.java')+' after compiling: '+C('java')+' runs the last compiled '+C('Hello.class')+', so compile again.':'');}
-   else{x.g.out=1;
+   else{x.g.out=1;x.ok=1;
     if(r.sourceMode){x.g.one=1;msg=C('java Hello.java')+' compiled it in memory and ran it, in one step. No '+C('.class')+' file was written.';}
     else{x.g.two=1;msg=C('java Hello')+' ran the compiled class.'+(r.stale?' (It ran the version you last compiled.)':'');}
     var l=x.left();if(l.length){msg+=' Next: '+(l[0]==='one'?'run the source file in one step.':'compile with '+C('javac')+', then run the class with '+C('java')+'.');}}}
