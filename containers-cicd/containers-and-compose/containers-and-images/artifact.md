@@ -8,110 +8,54 @@
 
 ## Teaching
 
-### Guess what repeated run commands create
+An image is a read-only template: the app's files, settings and a start command, stored as stacked layers. A container is one instance of an image, with its own thin writable layer on top. Running or stopped, it exists until you remove it.
 
-This has not been taught yet, so guess; Activity 2 explains.
+`docker` is a shell command with options, like those in Linux foundations. These are the pieces you need now:
 
-Docker packages an app with everything it needs and runs it apart from the rest of the computer. `docker run nginx:alpine` starts the nginx web server package; `-d` runs it in the background.
-
-### Activity checks
-
-In progress
-
-You commit to one guess and say how sure you are.
-
-### Start named containers from one image
-
-An image is a read-only template, stored as stacked layers of files: the app's files, settings and a start command.
-
-A container is one instance of an image, with its own thin writable layer on top. Running or stopped, it exists until you remove it.
-
-`docker` is a shell command with options, like those in Linux foundations. `docker run IMAGE` creates a new container every time. `-d` (detached) runs it in the background and prints its ID. `--name demo` names it; otherwise Docker invents a name. Names are unique. `docker ps` lists running containers.
+| Option | What it does |
+| --- | --- |
+| `docker run IMAGE` | Creates a new container every time |
+| `-d` | Runs it in the background (detached) and prints its ID |
+| `--name NAME` | Names it; names are unique, otherwise Docker invents one |
+| `docker ps` | Lists running containers |
 
 Worked example (shortened):
 
 ```
-$ docker run -d --name demo nginx:alpine
-3f9c2a…  (container ID)
-$ docker ps
-IMAGE          STATUS         NAMES
-nginx:alpine   Up 5 seconds   demo
+$ docker run -d --name demo nginx:alpine3f9c2a… (container ID)$ docker psIMAGE         STATUS         NAMESnginx:alpine  Up 5 seconds   demo
 ```
 
-### Activity checks
+When a container's main process exits, the container stays behind with status `Exited`.
 
-In progress
-
-- Two running containers from `nginx:alpine`, each with its own name
-- `docker ps` lists both
-
-### Keep or clean up containers that exit
-
-When a container's main process exits, the container stays behind with status `Exited`. `docker ps` shows only running containers; `docker ps -a` (all) adds stopped ones. `docker rm NAME` removes a stopped container.
-
-`--rm` removes the container automatically when it exits. Removing a container never removes its image.
+| Command | Effect | The image |
+| --- | --- | --- |
+| `docker ps -a` | Lists stopped containers too; plain `docker ps` shows only running ones | Unchanged |
+| `docker rm NAME` | Removes a stopped container | Kept |
+| `--rm` (on `run`) | Removes the container as soon as it exits | Kept |
 
 Worked example: `hello-world` prints a greeting and exits.
 
 ```
-$ docker run hello-world
-Hello from Docker! (shortened)
-$ docker ps -a
-IMAGE         STATUS                     NAMES
-hello-world   Exited (0) 9 seconds ago   eager_hopper
+$ docker run hello-worldHello from Docker! (shortened)$ docker ps -aIMAGE        STATUS                     NAMEShello-world  Exited (0) 9 seconds ago   eager_hopper
 ```
 
-### On the job
+Docker and Podman follow the open OCI (Open Container Initiative) standards, so they run the same images. On Linux, Podman is daemonless: it needs no background service. Containers rely on Linux, so on macOS and Windows Podman runs them inside a Linux virtual machine, a small simulated Linux computer.
 
-Decision: Should this container be removed when it exits, or kept?
-
-Use it when: It is a one-off job, such as a quick test, and you need nothing from it afterwards; add `--rm`.
-
-→ Choose something else when: You may need to inspect it after a crash; leave out `--rm` and remove it later with `docker rm`.
-
-At work: You clean up dozens of Exited containers left by test runs, and decide which commands in the team's scripts get `--rm`.
-
-In interviews: “How does an image differ from a container?”, then what `--rm` deletes; Activity 5 asks the second.
-
-### Activity checks
-
-In progress
-
-- Without `--rm`: see the container left as Exited
-- With `--rm`: see that no container is left
-
-### Run the same image with Podman on a Mac
-
-Docker and Podman follow the open OCI (Open Container Initiative) standards, so they run the same images and share the core commands: `build`, `run`, `ps`, `images`. On Linux, Podman is daemonless: it needs no background service.
-
-Containers rely on Linux, so on macOS and Windows Podman runs them inside a Linux virtual machine, a small simulated Linux computer. `podman machine init` creates it once; `podman machine start` starts it.
+| Command | What it does |
+| --- | --- |
+| `podman machine init` | Creates the Linux VM, once |
+| `podman machine start` | Starts the VM |
+| `podman run`, `ps`, `images`, `build` | Same as the Docker commands |
 
 A full image name starts with its registry, the online store it comes from, as in `docker.io/library/nginx:alpine`, so Podman never asks which registry to search.
 
 Worked example, machine already running:
 
 ```
-mac$ podman run -d --name cache docker.io/library/redis:7
-mac$ podman ps
+mac$ podman run -d --name sessions docker.io/library/redis:7mac$ podman ps
 ```
 
-### Activity checks
-
-In progress
-
-- The Podman machine is running
-- `web` runs inside it in the background
-- `podman ps` lists `web`
-
-### Say what a crashed container leaves behind
-
-Interviewers often ask this exact question. Read the command one flag at a time before you choose.
-
-### Activity checks
-
-In progress
-
-You choose what is left and say how sure you are.
+The team's demo laptop runs `storefront`, an nginx container, and last night's smoke test left a container behind. The demo has to stay up while you tidy.
 
 ## Model
 
@@ -130,8 +74,8 @@ Both images are already downloaded, so nothing is pulled in this practice.
 
 ## Recap
 
-- Image: read-only template. Container: a running or stopped instance. One image, many containers.
-- `--name` names it, `-d` runs it in the background, `--rm` deletes the container, never the image, on exit.
+- An image is a read-only template; a container is a running or stopped instance of it. One image can make many containers.
+- `--name` names a container, `-d` runs it in the background, and `--rm` deletes the container, never the image, when it exits.
 - Podman runs the same OCI images and core commands: daemonless on Linux, a `podman machine` VM on macOS and Windows.
 
 ## Cheat sheet
@@ -152,47 +96,45 @@ Where to look: The error message after your first `podman run` or `podman ps`.
 
 Next step: On a Mac the Linux virtual machine must exist and be running before `run` works, so deal with the machine first, one subcommand at a time.
 
-|  |  |
+Where to look: The STATUS and NAMES columns of a listing that includes stopped containers.
+
+Next step: Remove only the row that says Exited, by its name or ID.
+
+### Quick reference
+
+Close
+
+### Cheat sheet
+
+| Command or option | What it does |
 | --- | --- |
-| `docker run -d --name web nginx:alpine` | new background container named web |
-| `docker run --rm IMAGE` | remove the container when it exits |
-| `docker ps` / `docker ps -a` | running / all containers |
-| `docker stop web` / `docker rm web` | stop / remove a container |
-| `podman machine init`, `podman machine start` | create and start the Linux VM (macOS, Windows) |
-| `podman run`, `ps`, `images`, `build` | same core commands as Docker |
+| `docker run -d --name NAME IMAGE` | Starts a new background container with that name |
+| `docker run --rm IMAGE` | Removes the container when it exits |
+| `docker ps`, `docker ps -a` | Lists running containers, or all of them |
+| `docker stop NAME`, `docker rm NAME` | Stops a container, or removes a stopped one |
+| `podman machine init`, `podman machine start` | Creates and starts the Linux VM (macOS, Windows) |
+| `podman run`, `ps`, `images`, `build` | Same core commands as Docker |
 
-## Sources
-
-Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 and Podman 6 (the course compatibility baseline). Terminal output is simulated and shortened where marked; IDs, times and some message wording differ on a real machine.
-
-- Docker Docs: What is a container?
-- Docker Docs: What is an image?
-- Docker CLI reference: docker container run (-d, --rm, --name)
-- Docker CLI reference: docker container ls (docker ps, -a)
-- Podman documentation: What is Podman?
-- Podman documentation: podman machine
-- Podman documentation: podman machine start
-- Podman documentation: podman run
-- OCI Image Format Specification
+Names are unique per machine. Removing a container never removes its image.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): you run docker run -d nginx:alpine three times. Answer: one image and three containers. Each docker run creates a new container from the same read-only image; the image is not copied. It is not three images, not one container restarted, and not one container.
+Question: you run docker run -d nginx:alpine three times; what do you have afterwards? Options: three images and three containers; one image and one container; one image and three containers; one container started three times. Answer: one image and three containers, because each run creates a new container from the same read-only image.
 
 ### terminal
 
-Terminal activity: start two named background containers from nginx:alpine, then list them. Worked example: docker run -d --name web1 nginx:alpine prints a long container ID; docker run -d --name web2 nginx:alpine prints another; docker ps lists web1 and web2, both with IMAGE nginx:alpine and STATUS Up. Reusing a name fails with a Conflict error because names must be unique.
+Terminal activity on a simulated machine with Docker, the images nginx:alpine and hello-world already downloaded, and no containers yet. The terminal runs docker run (-d, --name), docker ps and docker stop. Task: run two named web servers from one image and confirm both are up. Checklist: two running containers from nginx:alpine, each with its own name; docker ps lists both.
 
 ### terminal
 
-Terminal activity: hello-world prints a message and exits. docker run hello-world prints Hello from Docker!; docker ps -a then lists that container with STATUS Exited (0). docker run --rm hello-world prints the same message, but docker ps -a shows no new container, because --rm removed it when it exited. The hello-world image stays in both cases.
+Terminal activity on a simulated machine with Docker and the hello-world image downloaded, and no containers yet. The terminal runs docker run (-d, --rm, --name), docker ps, docker ps -a, docker stop and docker rm. Task: find out what a short-lived container leaves behind, with and without --rm. Checklist: without --rm, see the container left as Exited; with --rm, see that no container is left.
 
 ### terminal
 
-Terminal activity on a simulated Mac: podman run fails until the Linux VM exists and is running. podman machine init creates it; podman machine start starts it; podman run -d --name web docker.io/library/nginx:alpine prints a container ID; podman ps lists web with STATUS Up.
+Terminal activity on a simulated Mac with Podman installed but no Linux VM yet. The terminal runs podman machine init and start, podman run (-d, --name) with a full image name, and podman ps. Task: run the team web server on a Mac with Podman, not Docker. Checklist: the Podman machine is running; web runs inside it in the background; podman ps lists web.
 
-### mcq
+### terminal
 
-Apply question: docker run -d --rm --name api shop-api:1.0, then the main process exits. Answer: the image shop-api:1.0 stays and the container api is removed, because --rm removes the container when it exits and never removes the image. Not both removed (images are kept); not Exited in docker ps -a (that would need no --rm); not image removed (removing a container never removes its image). Retry as listings: docker ps -a has no api row and the image list still has shop-api:1.0.
+Terminal activity on a shared demo laptop with Docker: a container named storefront from nginx:alpine is running, and an earlier smoke test left a stopped container behind. The terminal runs docker run, docker ps, docker ps -a, docker stop and docker rm. Task: remove what the smoke test left behind without stopping the demo server. Checklist: every container is listed, stopped ones too; the leftover container is removed; a last listing shows storefront still running and nothing stopped.

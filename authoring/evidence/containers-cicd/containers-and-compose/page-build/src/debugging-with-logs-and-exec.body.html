@@ -1,0 +1,256 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
+<header class="pep-topicbar">
+  <h1>Debugging with logs and exec</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 11 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read why a container stopped with <code>docker compose ps -a</code> and <code>docker compose logs SERVICE</code></li>
+        <li>Check a setting inside a running container with <code>docker compose exec SERVICE printenv NAME</code>, without printing a password</li>
+        <li>Choose logs, exec or ps as the first check for a symptom</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Where the API container went</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find out why the API does not answer</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Check a setting inside a running container</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Choose the first check for a symptom</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Handle a second outage</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Where the API container went</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a container misbehaves, restarting it and hoping wastes time and hides the cause. Three commands answer most questions: <code>docker compose ps -a</code> shows each container's state, <code>logs</code> shows what a service printed, and <code>exec</code> runs a command inside a running container. Picking the right one first is most of the skill. You will trace why the shop API stopped, check a setting inside the database, then handle a second outage on your own.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: your stack has two services, api and db. After docker compose up -d the API does not answer, and docker compose ps lists only the db container. What is the API container's most likely state? Answer: it started and then exited; ps lists only running containers, and ps -a would list it as Exited. Other options: running but hidden from ps; never created by Compose; removed by --rm.">
+          <legend class="pep-task-lead" id="guess-q">Your stack has two services, <code>api</code> and <code>db</code>. After <code>docker compose up -d</code> the API does not answer, and <code>docker compose ps</code> lists only <code>shop-db-1</code>. What is the API container's most likely state?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It is running but hidden from <code>ps</code></span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It started and then exited</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Compose never created it</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It was removed by <code>--rm</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Find out why the API does not answer</h2>
+      <div data-pep-teaching>
+        <p>Four forms cover most investigations:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Compose commands for finding why a service stopped, and what each shows</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose ps</code></th><td>Running containers only</td></tr>
+            <tr><th scope="row"><code>docker compose ps -a</code></th><td>Exited containers too, with their exit codes</td></tr>
+            <tr><th scope="row"><code>docker compose logs SERVICE</code></th><td>What that service printed, even after it exited; the last lines usually name the error</td></tr>
+            <tr><th scope="row"><code>docker compose logs -f SERVICE</code></th><td>The same, then keeps following new lines until Ctrl+C</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Find the API container's state, then the reason it stopped.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ps"><span>The exited API is found in a full listing</span><span class="st"></span></li><li data-goal="logs"><span>The reason is found in the API's output</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The STATUS column: <code>Exited (1)</code> means the container stopped with an error.</p><p data-pep-hint-step><strong>Next step:</strong> A stopped container keeps what it printed. Ask Compose for the output of the one service named <code>api</code>.</p></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">The shop stack right now (simulated)</figcaption>
+  <div class="boxes">
+    <div class="box"><h3>api</h3><p id="m-api">State unknown</p></div>
+    <div class="box"><h3>db</h3><p id="m-db">Running (healthy)</p></div>
+  </div>
+  <p class="mnote" id="m-find">Findings: none yet.</p>
+</figure>
+      </div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity in the shop folder of a Compose stack with services api and db. The API does not answer. The terminal runs docker compose ps, ps -a, logs SERVICE and exec. Task: find the API container state, then the reason it stopped. Checklist: the exited API is found in a full listing; the reason is found in the API output.">
+          <p class="term-top"><span>Practice terminal (simulated, in the <code>shop</code> folder)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">shop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker compose ps</code> (<code>-a</code>), <code>logs</code> and <code>exec</code>, with <code>docker</code> forms of the same. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Check a setting inside a running container</h2>
+      <div data-pep-teaching>
+        <p><code>docker compose exec SERVICE COMMAND</code> runs a command inside that service's running container, for example <code>printenv NAME</code> to see the value a setting really has.</p>
+        <p>An exited container cannot run commands: use logs for it. Print one named variable rather than the whole environment, so passwords stay off your screen.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Logs or exec: which do I reach for first?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The container is running and you need to see a setting inside it: use <code>exec</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The container has exited; <code>exec</code> cannot enter it, so read <code>docker compose logs</code> instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A teammate says the API keeps dying in their local stack and asks what to check before changing any settings.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked how you would find out why a container keeps stopping right after it starts.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The API log says authentication failed for user <code>shop</code>: find which user the database expects, without printing any password.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="nr"><span>See <code>exec</code> refuse the exited API</span><span class="st"></span></li><li data-goal="user"><span>Read <code>POSTGRES_USER</code> inside <code>db</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The form <code>docker compose exec SERVICE COMMAND</code> in the reading.</p><p data-pep-hint-step><strong>Next step:</strong> Use <code>printenv</code> with one variable name as the command, and the service that is still running.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity in the shop folder: the API has exited and the db service is running. The terminal runs docker compose ps, ps -a, logs SERVICE and exec SERVICE printenv NAME. Task: find which user the database expects, without printing any password. Checklist: see exec refuse the exited API; read POSTGRES_USER inside db.">
+          <p class="term-top"><span>Practice terminal (simulated, in the <code>shop</code> folder)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">shop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker compose ps</code> (<code>-a</code>), <code>logs</code> and <code>exec</code>, with <code>docker</code> forms of the same. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Choose the first check for a symptom</h2>
+      <div data-pep-teaching>
+        <p>The first check depends on what you already know about the container:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Symptoms, the first check for each and why</caption>
+          <thead><tr><th scope="col">Symptom</th><th scope="col">First check</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">It stopped</th><td><code>logs</code></td><td>It cannot run commands, but it keeps its output</td></tr>
+            <tr><th scope="row">It runs but behaves wrongly</th><td><code>exec</code></td><td>Print the value it really has</td></tr>
+            <tr><th scope="row">You cannot connect to it</th><td><code>ps</code></td><td>Is it Up, and is a host port listed under PORTS?</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Pick the command you'd run first for each bug report.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="pick"><span>All three rows are right</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> Each report: do you know whether that container is running?</p><p data-pep-hint-step><strong>Next step:</strong> An exited container cannot run commands but keeps its output; a running one can run commands. If you cannot tell whether it runs, find that out first.</p></div></details>
+      </div>
+      <div class="control" data-restore="4"><div data-interaction="explore" data-pep-explore id="x4" role="group" aria-labelledby="task-4-lead" data-static-alt="Activity: choose the first check, logs, exec or ps, for each of three bug reports. The reports: mailer stops with Exited (2) seconds after it starts; the running api saves orders to the wrong database; a teammate's curl localhost:9090 to the admin page gets Connection refused. The table in the reading lists the first check for each kind of symptom.">
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend><code>mailer</code> stops with <code>Exited (2)</code> seconds after it starts</legend><div class="opts"><label class="opt"><input type="radio" name="s1" value="logs"><span class="ot"><code>logs</code></span></label><label class="opt"><input type="radio" name="s1" value="exec"><span class="ot"><code>exec</code></span></label><label class="opt"><input type="radio" name="s1" value="ps"><span class="ot"><code>ps</code></span></label></div></fieldset>
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend>The running <code>api</code> saves orders to the wrong database</legend><div class="opts"><label class="opt"><input type="radio" name="s2" value="logs"><span class="ot"><code>logs</code></span></label><label class="opt"><input type="radio" name="s2" value="exec"><span class="ot"><code>exec</code></span></label><label class="opt"><input type="radio" name="s2" value="ps"><span class="ot"><code>ps</code></span></label></div></fieldset>
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend>A teammate's <code>curl localhost:9090</code> to the admin page gets Connection refused</legend><div class="opts"><label class="opt"><input type="radio" name="s3" value="logs"><span class="ot"><code>logs</code></span></label><label class="opt"><input type="radio" name="s3" value="exec"><span class="ot"><code>exec</code></span></label><label class="opt"><input type="radio" name="s3" value="ps"><span class="ot"><code>ps</code></span></label></div></fieldset>
+        <div class="row" style="margin-top:12px"><button type="button" class="primary" id="s-check" data-pep-check="choice">Check choices</button></div>
+      </div></div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Handle a second outage</h2>
+      <div data-pep-teaching>
+        <p>A teammate fixed the user mismatch in <code>compose.yaml</code> and recreated the stack on an empty volume. Ten minutes later the API stops answering again.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>docker compose ps -a</code> shows state and exit codes, including exited containers.</li>
+        <li><code>docker compose logs SERVICE</code> shows why it failed; <code>-f</code> follows new lines.</li>
+        <li><code>docker compose exec SERVICE COMMAND</code> checks inside a running container.</li>
+        <li>Exited: logs. Wrong setting: exec. Unreachable: ps.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Find why the API stopped again and confirm the cause inside the database, without printing any password.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="state"><span>The API's state is found</span><span class="st"></span></li><li data-goal="reason"><span>The reason it stopped is found in its output</span><span class="st"></span></li><li data-goal="cause"><span>The database setting behind it is printed from inside <code>db</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The last lines of the API's output: they name what PostgreSQL refused.</p><p data-pep-hint-step><strong>Next step:</strong> Print that one setting inside the service that is still running.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="5">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity in the shop folder: a teammate recreated the stack on an empty volume and the API stopped answering again. The terminal runs docker compose ps, ps -a, logs SERVICE and exec SERVICE printenv NAME. Task: find why the API stopped again and confirm the cause inside the database, without printing any password. Checklist: the API state is found; the reason it stopped is found in its output; the database setting behind it is printed from inside db.">
+          <p class="term-top"><span>Practice terminal (simulated, in the <code>shop</code> folder)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="5">
+            <label for="cmd-5"><span class="pr">shop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-5" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-5-lead keys-5">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker compose ps</code> (<code>-a</code>), <code>logs</code> and <code>exec</code>, with <code>docker</code> forms of the same. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You found a stopped service's state and reason and checked a setting inside a running one.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Debugging commands from this topic, with placeholders</caption>
+          <thead><tr><th scope="col">Command or option</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose ps -a</code></th><td>All containers with state and exit codes</td></tr>
+            <tr><th scope="row"><code>docker compose logs SERVICE</code></th><td>Output of one service</td></tr>
+            <tr><th scope="row"><code>docker compose logs -f --tail 50 SERVICE</code></th><td>Last 50 lines, then follow</td></tr>
+            <tr><th scope="row"><code>docker compose exec SERVICE printenv NAME</code></th><td>One value inside a running container</td></tr>
+            <tr><th scope="row"><code>podman logs</code>, <code>podman exec</code></th><td>The same checks with Podman</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">Log lines and errors here are simulated and shortened; real Spring Boot and PostgreSQL logs are longer.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Log lines and errors are simulated and shortened; real Spring Boot and PostgreSQL logs are longer.</p><ul><li><a href="https://docs.docker.com/reference/cli/docker/compose/logs/" rel="noopener">Docker CLI reference: docker compose logs (-f, --tail)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/compose/exec/" rel="noopener">Docker CLI reference: docker compose exec</a></li><li><a href="https://docs.docker.com/reference/cli/docker/compose/ps/" rel="noopener">Docker CLI reference: docker compose ps (--all)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/logs/" rel="noopener">Docker CLI reference: docker container logs</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/exec/" rel="noopener">Docker CLI reference: docker container exec</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-logs.1.html" rel="noopener">Podman documentation: podman logs</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-exec.1.html" rel="noopener">Podman documentation: podman exec</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
