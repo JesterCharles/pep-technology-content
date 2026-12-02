@@ -36,14 +36,18 @@ code:{
   if(x.stage==='norun'&&x.r2&&x.r2.stopped){return 'The loop never ended. Check its condition and update.';}
   if(x.stage!=='ran'){return null;}
   function want(last,skip,jam){var o=[];for(var t=1;t<=last;t++){if(t===jam)break;if(t%skip===0)continue;o.push(String(t));}o.push('Done');return o.join('|');}
-  var a=got.join('|'),pA=x.probe({skip:3,jam:10}),pB=x.probe({jam:99}),pC=x.probe({last:7,jam:99});
-  var okA=a===want(20,5,14),okB=pB&&pB.got.join('|')===want(20,5,99),okC=pC&&pC.got.join('|')===want(7,5,99),okP=pA&&pA.got.join('|')===want(20,3,10);
-  var nums=got.filter(function(l){return /^\d+$/.test(l);}).map(Number);
-  g.range=nums[0]===1&&okB&&okC&&got[got.length-1]==='Done'?1:0;
-  g.skip=g.range&&nums.indexOf(5)<0&&nums.indexOf(10)<0&&okP?1:0;
-  g.jam=g.range&&okA&&okP&&nums.indexOf(14)<0?1:0;
-  if(!g.range){return nums[0]!==1?'The first line should be ticket 1.':got[got.length-1]!=='Done'?C('Done')+' should print once, after the loop.':'With no jam, tickets should run all the way up to '+C('last')+'; check the loop condition.';}
-  if(!g.skip){return nums.indexOf(5)>=0?'Ticket 5 printed. Skip tickets divisible by '+C('skip')+' before the print.':'Skipping works for 5, but not for other values of '+C('skip')+': use the variable, not a number.';}
-  if(!g.jam){return nums.indexOf(14)>=0?'Ticket 14 printed, or tickets after it did. Leave the loop as soon as you reach ticket '+C('jam')+', before printing it.':'The loop should stop before ticket '+C('jam')+'. With the values given, the last ticket is 13.';}
+  /* Probes: no jam at all (range), another skip value with no jam (skip), another jam value (jam). */
+  var lines=function(p){return p&&p.ran?p.got:[];};
+  var a=got.join('|'),noJam=lines(x.probe({jam:99})),short=lines(x.probe({last:7,jam:99})),skip3=lines(x.probe({skip:3,jam:99})),jam10=lines(x.probe({skip:3,jam:10}));
+  var nums=got.filter(function(l){return /^\d+$/.test(l);}).map(Number),nj=noJam.filter(function(l){return /^\d+$/.test(l);}).map(Number);
+  g.range=nums[0]===1&&got[got.length-1]==='Done'&&noJam.join('|')===want(20,5,99)&&short.join('|')===want(7,5,99)?1:0;
+  g.skip=skip3.join('|')===want(20,3,99)&&nums.indexOf(5)<0&&nums.indexOf(10)<0?1:0;
+  g.jam=a===want(20,5,14)&&jam10.join('|')===want(20,3,10)?1:0;
+  if(nums[0]!==1){return 'The first line should be ticket 1.';}
+  if(got[got.length-1]!=='Done'){return C('Done')+' should print once, after the loop.';}
+  if(nums.indexOf(14)>=0){return 'Ticket 14 printed. Leave the loop as soon as you reach ticket '+C('jam')+', before its print, as the example does.';}
+  if(!g.range){var stopAt=nj.length?nj[nj.length-1]+1:1;return nj.length&&stopAt%5===0?'With no jam the loop stops at ticket '+stopAt+', which it should only skip: a skipped ticket goes on with the next round instead of leaving the loop.':'With no jam, tickets should run all the way up to '+C('last')+'; check the loop condition.';}
+  if(!g.skip){return nums.indexOf(5)>=0?'Ticket 5 printed. Skip tickets divisible by '+C('skip')+' before the print.':'Skipping works for 5, but not for other values of '+C('skip')+': test with the variable, not a number.';}
+  if(!g.jam){return 'The loop should stop before ticket '+C('jam')+' for any value of it, not only 14. Test with the variable.';}
   return 'The queue prints as it should, and it still does with other values of '+C('skip')+' and '+C('jam')+'.';}}}
 };

@@ -176,8 +176,8 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
     st.textContent=ds.length+' error'+(ds.length>1?'s':'')+': javac wrote no class file, so nothing ran';
     msg=/is public, should be declared/.test(first.msg)?'It did not compile: a public class needs the same name as its file, '+C(cfg.file)+'.':
       'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+esc(plain(first.msg))+(ds.length>1?' Fix that, then run again.':'');}
-  else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with an exception':'Compiled, but did not run';
-    msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but the program stopped with an exception (see Output).':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
+  else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with an exception':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
+    msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but the program stopped with an exception (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
   else{x.stage='ran';st.textContent='Compiled and ran';x.out=r2.out;x.got=outLines(r2.out);}
   var own=cfg.check?cfg.check(x):null;
   finish(E,own||msg);}
