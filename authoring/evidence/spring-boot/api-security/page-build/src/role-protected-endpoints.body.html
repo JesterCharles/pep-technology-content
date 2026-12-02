@@ -1,0 +1,215 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Role-protected endpoints</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Restrict endpoints by path, method and role with <code>authorizeHttpRequests</code> in a <code>SecurityFilterChain</code> bean</li>
+        <li>Predict 401 versus 403 for an unauthenticated request and an authenticated request without the required role</li>
+        <li>Test protected endpoints with <code>MockMvc</code> and Spring Security's test support for an anonymous user and users with different roles</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why endpoints need access rules</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write access rules by method and role</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Spot a rule order that fails</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Test the rules for each caller</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why endpoints need access rules</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Signing in only shows who is calling. Whether that caller may delete a workshop is a separate decision, and Spring Security makes it in one place: a list of rules, checked in order, ending in a catch-all. When a caller is turned away, the status says why: not known, or known but not allowed. Here you recall those two statuses, write the rules for a workshops API and test them as different callers.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a rule says POST /workshops/** needs the role ADMIN, and everything else needs a signed-in caller. One caller sends no token and another sends a valid USER token, and both try the POST. What do they get? Options: 401 for no token and 403 for the USER token; 403 for both; 401 for both; 404 for both, so the endpoint stays hidden. Answer: 401 for no token, 403 for the USER token. 401 means not authenticated, and 403 means authenticated but not allowed.">
+          <legend class="pep-task-lead" id="guess-q">A rule says <code>POST /workshops/**</code> needs the role ADMIN, and everything else needs a signed-in caller. One caller sends no token and another sends a valid USER token, and both try the POST. What do they get?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="split"><span class="ot">401 for no token, 403 for the USER token</span></label><label class="opt"><input type="radio" name="predict" value="both403"><span class="ot">403 for both</span></label><label class="opt"><input type="radio" name="predict" value="both401"><span class="ot">401 for both</span></label><label class="opt"><input type="radio" name="predict" value="hidden"><span class="ot">404 for both, so the endpoint stays hidden from them</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write access rules by method and role</h2>
+      <div data-pep-teaching>
+        <p>A <code>SecurityFilterChain</code> bean states the rules. Each rule says who gets through:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each kind of access rule lets through</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Who gets through</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>permitAll()</code></th><td>Anyone, even a caller with no token.</td></tr>
+            <tr><th scope="row"><code>authenticated()</code></th><td>Any signed-in caller, whatever their roles.</td></tr>
+            <tr><th scope="row"><code>hasRole("MANAGER")</code></th><td>Callers whose authorities include <code>ROLE_MANAGER</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <pre class="ex"><code>@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+  http.csrf(c -&gt; c.disable())
+      .oauth2ResourceServer(o -&gt; o.jwt(withDefaults()))
+      .authorizeHttpRequests(a -&gt; a
+          .requestMatchers(HttpMethod.GET, "/reports/**").permitAll()
+          .requestMatchers(HttpMethod.POST, "/reports/**").hasRole("MANAGER")
+          .anyRequest().authenticated());
+  return http.build();
+}</code></pre>
+        <p>The rules are read in order and the first match wins, so put specific rules first and <code>anyRequest()</code> last. <code>hasRole("MANAGER")</code> checks the authority (a permission string) <code>ROLE_MANAGER</code>; a <code>JwtAuthenticationConverter</code> maps your <code>roles</code> claim to such authorities. Each request carries its own token, so CSRF protection is off, and a missing token gets 401.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: set the access rules for the workshops API.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="get"><span>Anyone may <code>GET /workshops/**</code></span><span class="st"></span></li><li data-goal="del"><span>Only ADMIN may <code>DELETE /workshops/**</code></span><span class="st"></span></li><li data-goal="rest"><span>Every other request needs a signed-in caller, and that rule comes last</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one rule from the table, written the way the example writes it.</span> <span data-pep-hint-step>The first matching rule wins. Which rule matches everything, and where does that put it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="authorizeHttpRequests" data-static-alt="Practice editor. Starter, SecurityConfig.java: a @Bean method SecurityFilterChain api(HttpSecurity http) that disables CSRF, enables the JWT resource server, and calls authorizeHttpRequests with three TODOs inside it (anyone may GET /workshops/**; only ADMIN may DELETE /workshops/**; everything else needs a signed-in caller), then returns http.build(). Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write SecurityConfig.java</legend>
+          {{EDITOR:2:SecurityConfig}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> complete the access rules so reads of <code>/workshops/**</code> are public, deletes need ADMIN and everything else needs a signed-in caller.</p><p><strong>Starter, SecurityConfig.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> the three rules appear in the order the TODOs list them, and the catch-all is last; check each TODO against the table and the example.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Spot a rule order that fails</h2>
+      <div data-pep-teaching>
+        <p><code>anyRequest()</code> matches every request, so a rule written after it could never match. Spring checks the list when the app starts and refuses to start, rather than quietly ignore a rule.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">What is wrong with this rule order?</p>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: what is wrong with that order? Options: nothing, because rules are sorted by specificity; the public path becomes open, and every other path closes for everyone; /public/** needs ADMIN; startup fails, because anyRequest must be the last rule. Answer: startup fails, because anyRequest must be the last rule. Later rules could never match, so it fails fast.">
+          <legend class="vh">What is wrong with that order?</legend>
+          <pre class="ex" aria-label="The teammate's rules"><code>.authorizeHttpRequests(a -&gt; a
+    .anyRequest().authenticated()
+    .requestMatchers("/public/**").permitAll())</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="sorted"><span class="ot">Nothing, because rules are sorted by specificity.</span></label><label class="opt"><input type="radio" name="choice-3" value="open"><span class="ot">The public path becomes open, and every other path closes for everyone.</span></label><label class="opt"><input type="radio" name="choice-3" value="admin"><span class="ot"><code>/public/**</code> needs ADMIN.</span></label><label class="opt"><input type="radio" name="choice-3" value="startup"><span class="ot">Startup fails, because <code>anyRequest</code> must be the last rule.</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Test the rules for each caller</h2>
+      <div data-pep-teaching>
+        <p>With <code>MockMvc</code> (from Web-layer tests with MockMvc), Spring Security's test support runs a request as a chosen user. Add <code>spring-boot-starter-security-test</code>, then test each kind of caller:</p>
+        <pre class="ex"><code>mvc.perform(post("/reports"))
+   .andExpect(status().isUnauthorized());
+
+mvc.perform(post("/reports").with(user("g").roles("GUEST")))
+   .andExpect(status().isForbidden());
+
+mvc.perform(post("/reports").with(user("m").roles("MANAGER")))
+   .andExpect(status().isCreated());</code></pre>
+        <p>Test an anonymous caller, a caller with the wrong role and a caller with the right one. A security rule with no test can silently regress.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> URL rules or method security?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Access depends only on path, method and role; write it in the filter chain.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One service method needs its own rule wherever it is called; put <code>@PreAuthorize</code> (checked before the method runs) on it instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Each new endpoint ships with its access rule and tests for 401 and 403, and reviewers ask for both.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the difference between 401 and 403?”; Activities 1 and 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>authorizeHttpRequests</code> rules match in order, ending with <code>anyRequest</code>, and a rule after it stops the app from starting.</li>
+        <li>401 means not authenticated; 403 means authenticated but not allowed.</li>
+        <li>Test the anonymous, wrong-role and right-role cases for every protected endpoint.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: test <code>DELETE /workshops/1</code> as an anonymous caller and as a USER.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="anon"><span>The anonymous delete expects 401</span><span class="st"></span></li><li data-goal="user"><span>The USER delete runs as a <code>USER</code> and expects 403</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one test, and the reading shows both kinds of caller.</span> <span data-pep-hint-step>Which status means "we do not know who you are", and which means "we know you, but no"? Only the second test needs a user attached.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="anonymousIsRejected userCannotDelete" data-static-alt="Practice editor. Starter, SecurityTest.java: two JUnit tests for DELETE /workshops/1 with MockMvc. anonymousIsRejected has a TODO and a perform call whose andExpect holds a ___ placeholder. userCannotDelete has a TODO and a perform call with a ___ placeholder in .with(...) and another in andExpect. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Write SecurityTest.java</legend>
+          {{EDITOR:4:SecurityTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> fill in both tests so an anonymous delete expects 401 and a <code>USER</code> delete expects 403.</p><p><strong>Starter, SecurityTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> no <code>___</code> should be left; check each TODO against the reading's three requests.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote access rules by method and role, spotted a rule order that fails and tested a protected endpoint as an anonymous caller and as a USER.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Access rules, roles and test helpers from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>requestMatchers(<var>method</var>, "<var>/path/**</var>")</code></th><td>Selects requests by HTTP method and path</td><td><code>requestMatchers(HttpMethod.PUT, "/reports/**")</code></td></tr>
+        <tr><th scope="row"><code>permitAll()</code>, <code>authenticated()</code></th><td>Open to anyone, or to any signed-in caller</td><td><code>.requestMatchers("/health").permitAll()</code></td></tr>
+        <tr><th scope="row"><code>hasRole("<var>NAME</var>")</code></th><td>Checks the authority <code>ROLE_NAME</code>; do not write the prefix</td><td><code>hasRole("MANAGER")</code></td></tr>
+        <tr><th scope="row"><code>anyRequest()</code></th><td>Matches whatever no earlier rule matched, so it goes last</td><td>The final rule in the list</td></tr>
+        <tr><th scope="row"><code>JwtAuthenticationConverter</code></th><td>Maps your <code>roles</code> claim to authorities; by default the <code>scope</code> claim maps to <code>SCOPE_*</code></td><td>Needed before <code>hasRole</code> sees a JWT's roles</td></tr>
+        <tr><th scope="row"><code>.with(user("<var>name</var>").roles("<var>ROLE</var>"))</code></th><td>Runs a MockMvc request as that user</td><td><code>.with(user("kim").roles("GUEST"))</code></td></tr>
+        <tr><th scope="row">401 and 403</th><td>401: not authenticated. 403: authenticated, but not allowed</td><td>No token, then the wrong role</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

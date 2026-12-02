@@ -1,0 +1,252 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Spring review: layers, data access, errors, testing, security</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Retrieve and apply layering, JPA mapping and query, validation and error handling, testing and security skills on mixed practice tasks without new material</li>
+        <li>Trace one request through security, controller, service, repository and error handling, and locate where a described defect (N+1 query, missing validation, open endpoint) would surface</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Recall a request's path</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Locate each defect</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Choose the first fix for a leaky endpoint</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Choose the proof for each fix</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a handler that breaks the rules</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Recall a request's path</h2>
+      <div class="pep-context" data-pep-context>
+        <p>This is a review, so nothing here is new. Every request to the bookings API passes through the same parts of your app, and a bug usually belongs to exactly one of them. When a reviewer says "that belongs in the service" or "that is a filter problem", they are using that order. Here you trace one request, place four defects, pick fixes and tests, and then repair a handler that breaks the rules.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a client sends POST /workshops/3/bookings with a bearer token and a JSON body. In what order do the parts of the app handle it? Options: repository, then service, then controller, and security last; controller, then security, then service; security filters, controller and validation, service, repository, then error handling; service first, because rules matter most. Answer: security filters, controller and validation, service, repository, then error handling. Security runs before the controller, validation runs at binding, and rules and data sit below that.">
+          <legend class="pep-task-lead" id="guess-q">A client sends <code>POST /workshops/3/bookings</code> with a bearer token and a JSON body. In what order do the parts of the app handle it?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="repo"><span class="ot">Repository first, then the service, then the controller, and security checks last of all</span></label><label class="opt"><input type="radio" name="predict" value="ctrl"><span class="ot">Controller, then security, then service</span></label><label class="opt"><input type="radio" name="predict" value="chain"><span class="ot">Security filters, controller and validation, service, repository, then error handling</span></label><label class="opt"><input type="radio" name="predict" value="svc"><span class="ot">Service first, because rules matter most</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Locate each defect</h2>
+      <div data-pep-teaching>
+        <p>Four defects turned up in one booking feature. Each one points at the layer that owns the missing piece.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Four defects in the booking feature</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Defect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>A listing issues 201 queries for 200 rows</td></tr>
+            <tr><th scope="row">2</th><td>A blank title is saved because nothing checks the request body</td></tr>
+            <tr><th scope="row">3</th><td>Anyone can call <code>DELETE /workshops/3</code></td></tr>
+            <tr><th scope="row">4</th><td>A booking succeeds on a full workshop</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Choose the layer where each defect belongs and is fixed.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The query defect is placed</span><span class="st"></span></li><li data-goal="r2"><span>The body-check defect is placed</span><span class="st"></span></li><li data-goal="r3"><span>The open-endpoint defect is placed</span><span class="st"></span></li><li data-goal="r4"><span>The full-workshop defect is placed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Trace the request order from the first activity.</span> <span data-pep-hint-step>For each defect, ask what is missing: an access rule, an annotation on the handler parameter, a business rule, or a query shape.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four defects, each to be placed in one layer: Security filter chain, Controller edge, Service or Repository and SQL log. The defects are: a listing issues 201 queries for 200 rows; a blank title is saved because nothing checks the request body; anyone can call DELETE /workshops/3; a booking succeeds on a full workshop. Check ticks each defect whose layer is right.">
+          <legend class="vh">Choose the layer for each defect</legend>
+          <p class="ex-cap">A listing issues 201 queries for 200 rows</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="s"><span class="ot">Security filter chain</span></label><label class="opt"><input type="radio" name="r1" value="c"><span class="ot">Controller edge</span></label><label class="opt"><input type="radio" name="r1" value="v"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r1" value="r"><span class="ot">Repository and SQL log</span></label></div>
+          <p class="ex-cap">A blank title is saved because nothing checks the request body</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="s"><span class="ot">Security filter chain</span></label><label class="opt"><input type="radio" name="r2" value="c"><span class="ot">Controller edge</span></label><label class="opt"><input type="radio" name="r2" value="v"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r2" value="r"><span class="ot">Repository and SQL log</span></label></div>
+          <p class="ex-cap">Anyone can call <code>DELETE /workshops/3</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="s"><span class="ot">Security filter chain</span></label><label class="opt"><input type="radio" name="r3" value="c"><span class="ot">Controller edge</span></label><label class="opt"><input type="radio" name="r3" value="v"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r3" value="r"><span class="ot">Repository and SQL log</span></label></div>
+          <p class="ex-cap">A booking succeeds on a full workshop</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="s"><span class="ot">Security filter chain</span></label><label class="opt"><input type="radio" name="r4" value="c"><span class="ot">Controller edge</span></label><label class="opt"><input type="radio" name="r4" value="v"><span class="ot">Service</span></label><label class="opt"><input type="radio" name="r4" value="r"><span class="ot">Repository and SQL log</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Choose the first fix for a leaky endpoint</h2>
+      <div data-pep-teaching>
+        <p>A new endpoint must let a customer read their own booking. It has no tests yet, and it uses <code>findById</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">What must change first in this new endpoint?</p>
+
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a new endpoint must let a customer read their own booking. It has no tests yet, and it uses findById. What must change first? Options: return the entity directly from the controller to save time on mapping code; filter by owner, and add a test where another user gets 404; add hasRole(USER) and stop there; increase the JWT lifetime. Answer: filter by owner and add the test. This closes broken object level authorization, and the test proves it.">
+          <legend class="vh">What must change first in this new endpoint?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="entity"><span class="ot">Return the entity directly from the controller to save time on mapping code</span></label><label class="opt"><input type="radio" name="choice-3" value="owner"><span class="ot">Filter by owner, and add a test where another user gets 404</span></label><label class="opt"><input type="radio" name="choice-3" value="role"><span class="ot">Add <code>hasRole("USER")</code> and stop there</span></label><label class="opt"><input type="radio" name="choice-3" value="jwt"><span class="ot">Increase the JWT lifetime</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Choose the proof for each fix</h2>
+      <div data-pep-teaching>
+        <p>Good work includes the right proof: the smallest test that loads only what the change needs. Four fixes now need one each.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Four fixes that each need a test</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Fix</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>A blank email now returns 400</td></tr>
+            <tr><th scope="row">2</th><td>A capacity rule refuses a full workshop</td></tr>
+            <tr><th scope="row">3</th><td>A fetch join loads sessions in one statement</td></tr>
+            <tr><th scope="row">4</th><td>An anonymous <code>DELETE</code> now returns 401 end to end</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Choose the smallest test that proves each fix.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The blank-email fix has its test</span><span class="st"></span></li><li data-goal="r2"><span>The capacity fix has its test</span><span class="st"></span></li><li data-goal="r3"><span>The fetch-join fix has its test</span><span class="st"></span></li><li data-goal="r4"><span>The 401 fix has its test</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Recall what each test style loads.</span> <span data-pep-hint-step>Does the proof need security, web, persistence or just one class?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Choice task: four fixes, each to be paired with the smallest test that proves it: Plain unit test, @WebMvcTest, @DataJpaTest or @SpringBootTest with security test support. The fixes are: a blank email now returns 400; a capacity rule refuses a full workshop; a fetch join loads sessions in one statement; an anonymous DELETE now returns 401 end to end. Check ticks each fix whose test is right.">
+          <legend class="vh">Choose the test for each fix</legend>
+          <p class="ex-cap">A blank email now returns 400</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="p"><span class="ot">Plain unit test</span></label><label class="opt"><input type="radio" name="r1" value="w"><span class="ot">@WebMvcTest</span></label><label class="opt"><input type="radio" name="r1" value="d"><span class="ot">@DataJpaTest</span></label><label class="opt"><input type="radio" name="r1" value="b"><span class="ot">@SpringBootTest with security test support</span></label></div>
+          <p class="ex-cap">A capacity rule refuses a full workshop</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="p"><span class="ot">Plain unit test</span></label><label class="opt"><input type="radio" name="r2" value="w"><span class="ot">@WebMvcTest</span></label><label class="opt"><input type="radio" name="r2" value="d"><span class="ot">@DataJpaTest</span></label><label class="opt"><input type="radio" name="r2" value="b"><span class="ot">@SpringBootTest with security test support</span></label></div>
+          <p class="ex-cap">A fetch join loads sessions in one statement</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="p"><span class="ot">Plain unit test</span></label><label class="opt"><input type="radio" name="r3" value="w"><span class="ot">@WebMvcTest</span></label><label class="opt"><input type="radio" name="r3" value="d"><span class="ot">@DataJpaTest</span></label><label class="opt"><input type="radio" name="r3" value="b"><span class="ot">@SpringBootTest with security test support</span></label></div>
+          <p class="ex-cap">An anonymous DELETE now returns 401 end to end</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="p"><span class="ot">Plain unit test</span></label><label class="opt"><input type="radio" name="r4" value="w"><span class="ot">@WebMvcTest</span></label><label class="opt"><input type="radio" name="r4" value="d"><span class="ot">@DataJpaTest</span></label><label class="opt"><input type="radio" name="r4" value="b"><span class="ot">@SpringBootTest with security test support</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-4">Check</button></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a handler that breaks the rules</h2>
+      <div data-pep-teaching>
+        <p>A reviewer blocks the booking handler for breaking the rules this course set. Each habit below is one thing reviewers check.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What a reviewer checks in a handler</caption>
+          <thead><tr><th scope="col">Habit</th><th scope="col">Why a reviewer asks for it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Request DTO at the boundary</th><td>A client should not choose the fields of a stored entity.</td></tr>
+            <tr><th scope="row">Validate at the edge</th><td>Bad input is refused before any business rule runs.</td></tr>
+            <tr><th scope="row">Rules in the service</th><td>A controller that calls the repository skips them and is hard to test.</td></tr>
+            <tr><th scope="row">A status that says what happened</th><td>A created resource answers 201 and tells the client where it lives.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-5"><h2 id="on-the-job-5">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Where does this fix belong?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Each rule lives in its own layer: validation at the edge, rules in the service, data access in the repository.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A quick fix that crosses layers, such as a repository call in a controller, works today but is hard to test; move it down instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Code reviews on Spring teams check these habits: thin controllers, DTOs, validation, correct statuses and a test for each fix.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect a live or take-home exercise asking you to review or fix a small Spring endpoint like this; Activity 5 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A request passes security, then the controller and validation, then the service, then the repository; errors map at the edge.</li>
+        <li>Keep DTOs at the boundary and rules in the service, and read the SQL log for surprises.</li>
+        <li>Choose the smallest test that proves each change.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Fix <code>BookingController</code> so the reviewer can merge it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="dto"><span><code>create</code> takes a validated <code>NewBooking</code> from the body, not the <code>Booking</code> entity</span><span class="st"></span></li><li data-goal="svc"><span><code>create</code> hands the work to the service and no longer touches the repository</span><span class="st"></span></li><li data-goal="type"><span><code>create</code> returns a type that can carry a status, a <code>Location</code> and a <code>BookingResponse</code></span><span class="st"></span></li><li data-goal="made"><span>The response says 201, with a <code>Location</code> and the <code>BookingResponse</code> as its body</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO says what is wrong with one line, not what to write.</span> <span data-pep-hint-step>Start with the parameter: what replaces an entity that binds from JSON, and what triggers its constraints?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="5">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-5" aria-labelledby="task-5-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="create" data-static-alt="Practice editor. Starter, BookingController.java: a @RestController with a BookingService field and a POST /workshops/{id}/bookings method create that returns the Booking entity, takes the entity from the request body, saves it with a repository call and returns it. Four TODOs sit above the lines to change: the return type, the body parameter, the repository call and the returned response. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Write BookingController.java</legend>
+          {{EDITOR:5:BookingController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> make <code>create</code> take a validated <code>NewBooking</code> from the body, hand the work to the service, and answer 201 with a <code>Location</code> and a <code>BookingResponse</code>.</p><p><strong>Starter, BookingController.java:</strong></p><pre><code>{{STARTER:5}}</code></pre><p><strong>How to compare:</strong> check each TODO against the habits table.</p></div></noscript>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You traced a request through the layers, placed defects, chose fixes and proofs, and repaired a handler that broke the rules.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Handler syntax from this review, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Valid @RequestBody NewRoom room</code></th><td>Reads the JSON body into a DTO and runs its constraints</td><td><code>POST /rooms</code> with <code>{"name":"Lab 2"}</code></td></tr>
+            <tr><th scope="row"><code>ResponseEntity.created(uri).body(dto)</code></th><td>Answers 201 with a <code>Location</code> header and a body</td><td><code>Location: /rooms/7</code></td></tr>
+            <tr><th scope="row"><code>URI.create("/rooms/" + saved.id())</code></th><td>Builds the <code>Location</code> from the new id</td><td><code>/rooms/7</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

@@ -1,0 +1,232 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Issuing and checking a JWT</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Issue a signed JWT after a successful login with a <code>JwtEncoder</code>, setting subject, issued-at, expiry and a roles claim</li>
+        <li>Configure the OAuth 2.0 resource server to validate the JWT signature and expiry on each request with a key read from the environment</li>
+        <li>Predict the response for a missing, expired or tampered token</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why an API checks a signed token</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Review personal data in claims</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict the response for each token</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Issue a token with the right claims</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why an API checks a signed token</h2>
+      <div class="pep-context" data-pep-context>
+        <p>After a login succeeds, an API hands the client a signed token, and the client sends it back on every later request instead of the password. The server keeps no session for it, so each request has to prove itself by its signature. In Spring, one bean signs tokens and another checks them. Here you see what a token holds, what a bad one gets, and issue one yourself.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a client edits its token's payload, changing roles USER to ADMIN, and leaves the signature as it was. What response does it get? Options: 200 with admin access, because anyone can read and change a JWT; 403, because the role is wrong; 401, because the signature no longer matches the content; 500, because the JSON changed. Answer: 401. The signature covers the header and payload, so any edit makes verification fail, and a failed authentication is a normal 401.">
+          <legend class="pep-task-lead" id="guess-q">A client edits its token's payload, changing <code>"roles":["USER"]</code> to <code>"roles":["ADMIN"]</code>, and leaves the signature as it was. What response does it get?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="ok"><span class="ot">200 with admin access, because anyone can read and change a JWT</span></label><label class="opt"><input type="radio" name="predict" value="forbidden"><span class="ot">403, because the role is wrong</span></label><label class="opt"><input type="radio" name="predict" value="unauth"><span class="ot">401, because the signature no longer matches the content</span></label><label class="opt"><input type="radio" name="predict" value="error"><span class="ot">500, because the JSON changed</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Review personal data in claims</h2>
+      <div data-pep-teaching>
+        <p>A JWT is three parts separated by dots:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three parts of a JWT</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it holds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Header</th><td>The signing algorithm and the token type.</td></tr>
+            <tr><th scope="row">Payload</th><td>The claims: named facts about the user and the token.</td></tr>
+            <tr><th scope="row">Signature</th><td>A signature over the header and payload, made with the server's key.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Some claims have standard names, and you can add your own:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Claims used in this topic</caption>
+          <thead><tr><th scope="col">Claim</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>sub</code></th><td>The subject: who the token is for.</td></tr>
+            <tr><th scope="row"><code>iat</code></th><td>When the token was issued.</td></tr>
+            <tr><th scope="row"><code>exp</code></th><td>When the token expires.</td></tr>
+            <tr><th scope="row"><code>roles</code></th><td>A claim you add yourself, such as the user's roles.</td></tr>
+          </tbody>
+        </table></div>
+        <p>A JWT is signed, not encrypted: anyone holding it can read it. Never put secrets in claims, and keep lifetimes short.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A teammate adds each user's date of birth and national id to the token's claims, so other services do not need to look them up. What is the problem?</p>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a teammate adds each user's date of birth and national id to the token's claims, so other services do not need to look them up. What is the problem? Options: signed tokens cannot hold strings; anyone holding the token can read its payload, so keep personal data out; it makes the signature invalid; nothing, because Spring Security encrypts every token's payload by default. Answer: anyone holding the token can read its payload. Signing proves integrity, not secrecy, so keep claims minimal.">
+          <legend class="vh">A teammate adds each user's date of birth and national id to the token's claims. What is the problem?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="str"><span class="ot">Signed tokens cannot hold strings.</span></label><label class="opt"><input type="radio" name="choice-2" value="readable"><span class="ot">Anyone holding the token can read its payload, so keep personal data out.</span></label><label class="opt"><input type="radio" name="choice-2" value="sig"><span class="ot">It makes the signature invalid.</span></label><label class="opt"><input type="radio" name="choice-2" value="enc"><span class="ot">Nothing, because Spring Security encrypts every token's payload by default.</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict the response for each token</h2>
+      <div data-pep-teaching>
+        <p>A resource server is an API that accepts tokens instead of handling logins itself. Add <code>spring-boot-starter-security-oauth2-resource-server</code>, then switch on JWT handling in Spring Security's request checks (the next topic shows the full filter chain):</p>
+        <pre class="ex"><code>oauth2ResourceServer(o -&gt; o.jwt(withDefaults()))</code></pre>
+        <p>A <code>JwtDecoder</code> validates the signature and the expiry on each request. For a shared secret, read the key from the environment (the <code>APP_JWT_SECRETKEY</code> variable from Secrets from the environment):</p>
+        <pre class="ex"><code>@Bean
+JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
+  var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
+  return NimbusJwtDecoder.withSecretKey(secret).build();
+}</code></pre>
+        <p>A missing, expired or tampered token leads to 401. A valid token that lacks a required role gets 403. (The next topic maps the <code>roles</code> claim to Spring roles.)</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose the response a protected endpoint gives for each token.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The request with no header has its response</span><span class="st"></span></li><li data-goal="r2"><span>The expired token has its response</span><span class="st"></span></li><li data-goal="r3"><span>The edited token has its response</span><span class="st"></span></li><li data-goal="r4"><span>The valid token with the role has its response</span><span class="st"></span></li><li data-goal="r5"><span>The valid token without the role has its response</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Decide whether authentication succeeds first.</span> <span data-pep-hint-step>Signature and expiry are checked before any role rule applies.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: five requests to a protected endpoint, each to be given a response of 200, 401 or 403. The requests are: no Authorization header; a token that expired 5 minutes ago; a token whose payload was edited; a valid token for an endpoint the caller has the role for; a valid token without the role the endpoint requires. Check ticks each request whose response is right.">
+          <legend class="vh">Choose the response for each token</legend>
+          <p class="ex-cap">No <code>Authorization</code> header on a protected endpoint</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r1" value="401"><span class="ot">401</span></label><label class="opt"><input type="radio" name="r1" value="403"><span class="ot">403</span></label></div>
+          <p class="ex-cap">A token that expired 5 minutes ago</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r2" value="401"><span class="ot">401</span></label><label class="opt"><input type="radio" name="r2" value="403"><span class="ot">403</span></label></div>
+          <p class="ex-cap">A token whose payload was edited</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r3" value="401"><span class="ot">401</span></label><label class="opt"><input type="radio" name="r3" value="403"><span class="ot">403</span></label></div>
+          <p class="ex-cap">A valid token, for an endpoint this caller has the role for</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r4" value="401"><span class="ot">401</span></label><label class="opt"><input type="radio" name="r4" value="403"><span class="ot">403</span></label></div>
+          <p class="ex-cap">A valid token without the role that endpoint requires</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r5" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="r5" value="401"><span class="ot">401</span></label><label class="opt"><input type="radio" name="r5" value="403"><span class="ot">403</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> give each of five requests a response of 200, 401 or 403: no <code>Authorization</code> header, an expired token, an edited token, a valid token with the right role, and a valid token without it.</p><p><strong>How to compare:</strong> decide whether authentication succeeds first; signature and expiry are checked before any role rule applies.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Issue a token with the right claims</h2>
+      <div data-pep-teaching>
+        <p>After checking a login, sign a token with a <code>JwtEncoder</code>. Set the subject, the times and any claims you need:</p>
+        <pre class="ex"><code>var at = Instant.now();
+var claims = JwtClaimsSet.builder()
+    .subject(account.username())
+    .issuedAt(at)
+    .expiresAt(at.plus(5, ChronoUnit.MINUTES))
+    .claim("tier", account.tier())
+    .build();
+return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();</code></pre>
+        <p>The encoder signs the header and claims, and <code>getTokenValue()</code> returns the finished token as a string.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Shared secret or public-key signing?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> One service that both issues and checks tokens.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Other services must verify tokens; use a public and private key pair so they can verify without being able to sign.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Login work often reaches juniors as tickets like “add a roles claim” or “shorten the token lifetime”.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is inside a JWT, and how does the server know it was not changed?”; Activities 1 and 3 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A JWT is signed, not encrypted: anyone holding it can read the claims, so keep them minimal.</li>
+        <li>A resource server validates the signature and expiry on each request, with a key read from the environment.</li>
+        <li>A missing, expired, tampered or wrongly signed token gets 401; a valid token without the required role gets 403.</li>
+        <li><code>JwtEncoder</code> signs the claims you set: subject, issued-at, expiry and a roles claim.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: issue tokens that name the user, expire after 15 minutes and carry the user's roles.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sub"><span>The subject is the user's email</span><span class="st"></span></li><li data-goal="time"><span>The token is issued now and expires 15 minutes later</span><span class="st"></span></li><li data-goal="roles"><span>A <code>roles</code> claim holds the user's roles</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one call on the claims builder.</span> <span data-pep-hint-step>The reading's example shows the builder methods. Which ones relate to time, and what does the extra claim need besides its value?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="claims" data-static-alt="Practice editor. Starter, TokenService.java: a comment that AppUser has email() and roles() and the encoder and header are given; an issue method that sets now to Instant.now(), starts building JwtClaimsSet with three TODOs (the subject is the user's email; issued now, expiring in 15 minutes; a roles claim holding the user's roles), builds the claims and returns the encoded token value. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write TokenService.java</legend>
+          {{EDITOR:4:TokenService}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> complete the claims so the token has the user's email as subject, is issued now, expires 15 minutes later and carries a roles claim.</p><p><strong>Starter, TokenService.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> each TODO matches one line you add to the claims builder; check them against the reading's example.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You reviewed what a token holds, predicted the response for a bad token and issued a signed token with the claims a resource server needs.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Resource server setup and token responses from this topic</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>spring-boot-starter-security-oauth2-resource-server</code></th><td>The starter that adds JWT checking to an API</td><td>A Maven or Gradle dependency</td></tr>
+        <tr><th scope="row"><code>oauth2ResourceServer(o -&gt; o.jwt(withDefaults()))</code></th><td>Turns on JWT checking in the security rules</td><td>Inside the <code>SecurityFilterChain</code> bean</td></tr>
+        <tr><th scope="row"><code>NimbusJwtDecoder.withSecretKey(<var>key</var>).build()</code></th><td>A decoder for tokens signed with a shared secret</td><td>Key read from <code>app.jwt.secret-key</code></td></tr>
+        <tr><th scope="row">HS256 key size</th><td>A shared-secret key must be at least 256 bits</td><td>32 bytes or more</td></tr>
+        <tr><th scope="row">401</th><td>Missing, expired, edited or wrongly signed token</td><td><code>Authorization</code> header absent</td></tr>
+        <tr><th scope="row">403</th><td>A valid token that lacks a role the endpoint requires</td><td>Authenticated, but not allowed</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

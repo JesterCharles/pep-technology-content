@@ -1,0 +1,205 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>A dev profile that keeps endpoints open during front-end work</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Define a dev-profile <code>SecurityFilterChain</code> that permits all requests and allows the local front-end origin with CORS, active only when the dev profile is on</li>
+        <li>Prove that the default profile still enforces authentication by running the security tests without the dev profile</li>
+        <li>Explain the risk of shipping an open profile and how profile activation and startup checks prevent it</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Which security chain applies</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Keep production protected</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Review a profile set in the jar</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Open the API for dev only</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Which security chain applies</h2>
+      <div class="pep-context" data-pep-context>
+        <p>While the front end is being built, the team often wants the API open, so developers can work without logging in first. Spring lets you define two security setups and switch between them with profiles, named modes such as <code>dev</code>. The risk is an open setup reaching an environment where it does not belong. Here you see which setup applies when no profile is set, how an open one can leak, and how to write the dev-only one.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: two security chains exist: a bean open(...) marked @Profile(&quot;dev&quot;) that permits everything, and a bean real(...) marked @Profile(&quot;!dev&quot;) that protects endpoints. The app starts with no active profile. Which chain applies? Options: open, because it is written first; real, because dev is not active; both, and the most permissive one wins; neither, so everything is open. Answer: real. A profile condition decides which beans exist, not their order, and without dev the open chain is never created.">
+          <legend class="pep-task-lead" id="guess-q">The app starts with no active profile: which security chain applies?</legend>
+          <p>Two security chains exist. One is open and one protects endpoints.</p>
+          <pre class="ex" aria-label="Two security chains"><code>@Profile("dev")
+SecurityFilterChain open(...)   // permits everything
+
+@Profile("!dev")
+SecurityFilterChain real(...)   // protects endpoints</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="open"><span class="ot"><code>open</code>, because it is written first</span></label><label class="opt"><input type="radio" name="predict" value="real"><span class="ot"><code>real</code>, because <code>dev</code> is not active</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Both, and the most permissive one wins</span></label><label class="opt"><input type="radio" name="predict" value="neither"><span class="ot">Neither, so everything is open</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Keep production protected</h2>
+      <div data-pep-teaching>
+        <p>An open profile is a risk if it reaches production. The defense has three parts:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three parts of keeping an open profile out of production</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Where it runs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Test without <code>dev</code></th><td>A security test under the default profile asserts that a protected endpoint answers 401</td><td>In the build, before deployment</td></tr>
+            <tr><th scope="row">Activate deliberately</th><td>Set <code>SPRING_PROFILES_ACTIVE=dev</code> only on developer machines</td><td>On each developer machine</td></tr>
+            <tr><th scope="row">Check at startup</th><td>A bean refuses to start if <code>dev</code> is active in a production environment</td><td>At startup, in every environment</td></tr>
+          </tbody>
+        </table></div>
+        <p>The test for the first part looks like this:</p>
+        <pre class="ex"><code>@SpringBootTest @AutoConfigureMockMvc
+class DefaultProfileIsProtectedTest {
+  @Test void anonymousIsRejected() throws Exception {
+    mvc.perform(get("/reports"))
+       .andExpect(status().isUnauthorized());
+  }
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">An operator sets <code>SPRING_PROFILES_ACTIVE=dev</code> on the production server by mistake, after the build's tests passed: which defense stops the open API?</p>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: an operator sets SPRING_PROFILES_ACTIVE=dev on the production server by mistake, after the build's tests passed. Which defense stops the open API? Options: the security test that runs without the dev profile; a startup check that refuses to start when dev is active in production; the CORS origin list, which names only the local front end; nothing is needed, because the default profile always wins over an environment variable. Answer: the startup check. The test ran in the build and never saw the production server, CORS does not decide who may call the API, and the environment variable is what activates the profile.">
+          <legend class="vh">An operator sets <code>SPRING_PROFILES_ACTIVE=dev</code> on the production server by mistake, after the build's tests passed: which defense stops the open API?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="test"><span class="ot">The security test that runs without the <code>dev</code> profile</span></label><label class="opt"><input type="radio" name="choice-2" value="guard"><span class="ot">A startup check that refuses to start when <code>dev</code> is active in production</span></label><label class="opt"><input type="radio" name="choice-2" value="cors"><span class="ot">The CORS origin list, which names only the local front end</span></label><label class="opt"><input type="radio" name="choice-2" value="default"><span class="ot">Nothing is needed, because the default profile always wins over an environment variable</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Review a profile set in the jar</h2>
+      <div data-pep-teaching>
+        <p>A teammate adds <code>spring.profiles.active=dev</code> to <code>application.properties</code> (see Configuration files and profiles) “so that nobody forgets it”.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A teammate sets the dev profile in <code>application.properties</code>. What can go wrong?</p>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a teammate sets the dev profile in application.properties. What can go wrong? Options: nothing, because production always sets its own profile anyway; dev will not activate from a file; the jar's default opens any environment that sets no profile; the tests will run slower. Answer: the third. Activation belongs on developer machines, not in the packaged defaults.">
+          <legend class="vh">A teammate sets the dev profile in <code>application.properties</code>. What can go wrong?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="memory"><span class="ot">Nothing, because production always sets its own profile anyway.</span></label><label class="opt"><input type="radio" name="choice-3" value="noact"><span class="ot"><code>dev</code> will not activate from a file.</span></label><label class="opt"><input type="radio" name="choice-3" value="every"><span class="ot">The jar's default opens any environment that sets no profile.</span></label><label class="opt"><input type="radio" name="choice-3" value="slow"><span class="ot">The tests will run slower.</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Open the API for dev only</h2>
+      <div data-pep-teaching>
+        <p>A bean marked with <code>@Profile("name")</code> exists only while that profile is active. For example, a seeding bean can exist only under a <code>seeded</code> profile:</p>
+        <pre class="ex"><code>@Bean
+@Profile("seeded")
+DataSeeder seeder() {
+  return new DataSeeder();  // exists only under this profile
+}</code></pre>
+        <p>A security chain is a bean too, so the same annotation limits it to one profile. A rule that matches <code>anyRequest()</code> decides what happens to every request.</p>
+        <p>The browser also applies CORS (cross-origin resource sharing): a page may read responses from another origin (scheme, host and port) only if that server allows it. <code>http://localhost:5173</code> calling <code>http://localhost:8080</code> is a different origin, so allow exactly that origin, under the <code>dev</code> profile only.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does the team need an open profile at all?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Front-end work is blocked on login flows or tokens that do not exist yet.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The front end can log in with a seeded test user; keep security on, which is safer and more realistic.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Front-end colleagues may ask you to “just open the API locally”, and you must make sure that change can never reach production.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you keep a development shortcut out of production?”; Activity 4 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@Profile("name")</code> makes a bean exist only under that profile, so the open chain exists only under <code>dev</code>.</li>
+        <li>Allow the exact local origin for CORS, not a wildcard.</li>
+        <li>Prove the default with a test, activate <code>dev</code> only on developer machines, and add a startup check for mistakes.</li>
+      </ul>
+      <p>The Quick reference keeps the profile and CORS terms handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Open the API for the front-end team on their machines only.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="profile"><span>The open chain exists only under the <code>dev</code> profile</span><span class="st"></span></li><li data-goal="permit"><span>The open chain permits all requests</span><span class="st"></span></li><li data-goal="cors"><span>CORS allows only <code>http://localhost:5173</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the seeding example beside you.</span> <span data-pep-hint-step>Which annotation limits a bean to one profile, which rule matches every request, and what goes in the origin list?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="Profile setAllowedOrigins" data-static-alt="Practice editor. Starter, DevSecurityConfig.java: a SecurityFilterChain bean method open(HttpSecurity) with a TODO above it to limit it to the dev profile and a TODO inside the authorizeHttpRequests rules to permit all requests, and a CorsConfigurationSource bean already marked for the dev profile, with a TODO above a placeholder origin to allow only the front end's origin. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write DevSecurityConfig.java</legend>
+          {{EDITOR:4:DevSecurityConfig}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> limit the open chain to the <code>dev</code> profile, permit all requests, and allow only <code>http://localhost:5173</code> as a CORS origin.</p><p><strong>Starter, DevSecurityConfig:</strong></p><pre><code>{{STARTER:4}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You saw which chain applies by default, kept an open profile out of production, and wrote a chain that exists only under <code>dev</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Profile, security-chain and CORS terms from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Profile("<var>name</var>")</code></th><td>The bean exists only while that profile is active</td><td><code>@Profile("seeded")</code></td></tr>
+            <tr><th scope="row"><code>@Profile("!<var>name</var>")</code></th><td>The bean exists unless that profile is active</td><td><code>@Profile("!seeded")</code></td></tr>
+            <tr><th scope="row"><code>SPRING_PROFILES_ACTIVE=<var>name</var></code></th><td>Activates a profile from the environment</td><td><code>SPRING_PROFILES_ACTIVE=seeded</code></td></tr>
+            <tr><th scope="row"><code>anyRequest()</code></th><td>Matches every request that no earlier rule matched</td><td><code>anyRequest().authenticated()</code></td></tr>
+            <tr><th scope="row">Origin</th><td>Scheme, host and port together</td><td><code>http://localhost:3000</code> and <code>http://localhost:8080</code> differ</td></tr>
+            <tr><th scope="row">401</th><td>A protected endpoint answers it when the request has no valid login</td><td>An anonymous GET to a protected path</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
