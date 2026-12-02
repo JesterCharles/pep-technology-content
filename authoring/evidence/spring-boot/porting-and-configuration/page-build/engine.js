@@ -119,7 +119,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -165,7 +165,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
