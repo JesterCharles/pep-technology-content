@@ -1,0 +1,246 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Custom exceptions</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Define a custom exception class with a constructor that takes a message and a cause</li>
+        <li>Throw a custom exception for a broken business rule</li>
+        <li>Wrap a low-level exception in a custom one without losing its cause</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why an exception keeps its cause</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Custom or standard</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Keeping the cause</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Define, throw and wrap</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why an exception keeps its cause</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Code that catches a low-level failure, such as text that will not parse as a number, often throws an exception of its own that names the problem in the program's terms. Every exception can carry a <strong>cause</strong>: the earlier exception that led to it, which <code>getCause()</code> returns. Keep the cause, and whoever reads the failure later still sees what really happened. Here you decide when a custom type is worth it, follow a cause, and build an exception class that keeps one.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: inside a catch for NumberFormatException, new RuntimeException(&quot;bad quantity&quot;) is created and its getCause() printed. What does the last line print? Options: java.lang.NumberFormatException: For input string: &quot;ten&quot;; null; bad quantity; it does not compile. Answer: null. The caught exception was never passed to the new one, so it has no cause.">
+          <legend class="pep-task-lead" id="guess-q">What does the last line print?</legend>
+          <pre class="ex pep-guess__code"><code>try {
+    Integer.parseInt("ten");
+} catch (NumberFormatException e) {
+    RuntimeException wrapped =
+        new RuntimeException(
+            "bad quantity");
+    System.out.println(
+        wrapped.getCause());
+}</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="predict" value="nfe"><span class="ot"><code>java.lang.NumberFormatException: For input string: "ten"</code></span></label><label class="opt"><input type="radio" name="predict" value="null"><span class="ot"><code>null</code></span></label><label class="opt"><input type="radio" name="predict" value="msg"><span class="ot"><code>bad quantity</code></span></label><label class="opt"><input type="radio" name="predict" value="cerr"><span class="ot">It does not compile</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Custom or standard</h2>
+      <div data-pep-teaching>
+        <p>Dev.java suggests writing your own exception class when the Java platform has no type for the failure, or when callers benefit from telling your failures apart from everyone else's.</p>
+        <p>A broken <strong>business rule</strong>, such as an order for more units than are in stock, fits that well: callers can catch your <code>OutOfStockException</code> on its own and show a helpful message. A plain programming mistake already has a precise standard type:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Programming mistakes and the standard exception that names each</caption>
+          <thead><tr><th scope="col">Mistake</th><th scope="col">Standard type</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A bad argument</th><td><code>IllegalArgumentException</code></td></tr>
+            <tr><th scope="row">A forbidden <code>null</code></th><td><code>NullPointerException</code></td></tr>
+            <tr><th scope="row">A bad index</th><td><code>IndexOutOfBoundsException</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">For each failure, choose whether it calls for a custom exception or a standard one, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="custom"><span>Each failure that needs a custom exception is placed</span><span class="st"></span></li><li data-goal="std"><span>Each failure a standard exception already names is placed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each failure below, one at a time.</span> <span data-pep-hint-step>Ask whether the failure would make sense in any Java program, like a bad index, or only in this business, like an empty stock shelf.</span></div></details>
+      </div>
+      <div class="control" data-interaction="drag" data-static-alt="Six failures to sort into two lanes, Custom exception and Standard exception: an order for more units than are in stock; a null argument that must not be null; a transfer below an account's overdraft limit; a list index past the end; a booking for a flight that has already departed; a month number of 13 from buggy calling code. Each failure gets one retry; after a second miss its lane is shown and the activity stays open until Restart activity.">
+        <fieldset class="pep-lane" id="ln-row-0"><legend>An order asks for more units than are in stock.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-0" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-0" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-1"><legend>A method receives <code>null</code> for an argument that must not be <code>null</code>.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-1" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-1" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-2"><legend>A transfer would take an account below its overdraft limit.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-2" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-2" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-3"><legend>A list index is past the end of the list.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-3" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-3" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-4"><legend>A booking is for a flight that has already departed.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-4" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-4" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-5"><legend>A method that accepts months 1 to 12 receives 13 from buggy calling code.</legend><div class="opts"><label class="opt"><input type="radio" name="ln-5" value="custom"><span class="ot">Custom exception</span></label><label class="opt"><input type="radio" name="ln-5" value="std"><span class="ot">Standard exception</span></label></div></fieldset>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-2">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong></p><ul><li>An order for more units than are in stock: custom; it is a business rule callers may handle on its own.</li><li>A <code>null</code> argument that must not be <code>null</code>: standard <code>NullPointerException</code>.</li><li>A transfer below an account's overdraft limit: custom; a banking rule.</li><li>A list index past the end: standard <code>IndexOutOfBoundsException</code>.</li><li>A booking for a flight that has already departed: custom; a booking rule.</li><li>A month number of 13 from buggy calling code: standard <code>IllegalArgumentException</code>.</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Keeping the cause</h2>
+      <div data-pep-teaching>
+        <p>Wrapping turns a low-level failure into one that speaks your program's language, while <code>getCause()</code> still leads back to what really happened. A caller can handle your exception, and a developer reading the stack trace still sees the original under <code>Caused by:</code>.</p>
+        <details class="pep-aside"><summary>Another way to think about it</summary>
+          <p>A shop assistant tells a customer, "Your order cannot ship this week," and staples the warehouse's original note, "Forklift broken in aisle 4," to the back of the order form. The customer gets a message they understand, and the manager who later reads the form still learns exactly what went wrong.</p>
+          <p>Your exception is the message for the customer; the cause is the stapled original note.</p>
+        </details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose what the caller prints, then press <strong>Check answer</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="cause"><span>You chose what <code>ex.getCause()</code> prints</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control" data-interaction="mcq" data-static-alt="Question: InventoryException has a message constructor and a message-and-cause constructor; stock.csv does not exist, so Files.readString throws java.nio.file.NoSuchFileException: stock.csv, and the catch block throws new InventoryException(&quot;cannot load stock&quot;, e). What does the caller's ex.getCause() print? Options: null; cannot load stock; java.nio.file.NoSuchFileException: stock.csv; InventoryException: cannot load stock. A wrong first answer shows a retry where only the message is passed.">
+        <div id="mcq-3-1"><fieldset aria-labelledby="q3-1"><p class="pep-task-q" id="q3-1"><code>InventoryException</code> has both constructors, <code>(String message)</code> and <code>(String message, Throwable cause)</code>. The file <code>stock.csv</code> does not exist, so <code>Files.readString</code> throws <code>java.nio.file.NoSuchFileException: stock.csv</code>. What does the caller print?</p>
+          <pre class="ex"><code>try {
+    Files.readString(
+        Path.of("stock.csv"));
+} catch (IOException e) {
+    throw new InventoryException(
+        "cannot load stock", e);
+}
+// the caller catches
+// InventoryException ex and runs:
+System.out.println(ex.getCause());</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="a1" value="null"><span class="ot"><code>null</code></span></label><label class="opt"><input type="radio" name="a1" value="msg"><span class="ot"><code>cannot load stock</code></span></label><label class="opt"><input type="radio" name="a1" value="right"><span class="ot"><code>java.nio.file.NoSuchFileException: stock.csv</code></span></label><label class="opt"><input type="radio" name="a1" value="self"><span class="ot"><code>InventoryException: cannot load stock</code></span></label></div></fieldset></div>
+        <div id="mcq-3-2" hidden><fieldset aria-labelledby="q3-2"><p class="pep-task-q" id="q3-2">Retry: what does the caller print now?</p>
+          <pre class="ex"><code>try {
+    Files.readString(
+        Path.of("stock.csv"));
+} catch (IOException e) {
+    throw new InventoryException(
+        "cannot load stock");
+}
+// the caller catches
+// InventoryException ex and runs:
+System.out.println(ex.getCause());</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="a2" value="nsf"><span class="ot"><code>java.nio.file.NoSuchFileException: stock.csv</code></span></label><label class="opt"><input type="radio" name="a2" value="right"><span class="ot"><code>null</code></span></label><label class="opt"><input type="radio" name="a2" value="msg"><span class="ot"><code>cannot load stock</code></span></label><label class="opt"><input type="radio" name="a2" value="cerr"><span class="ot">It does not compile</span></label></div></fieldset></div>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-3">Check answer</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected result and why.</strong> The caller prints <code>java.nio.file.NoSuchFileException: stock.csv</code>: the wrapper kept the caught exception as its cause. <code>null</code> is wrong because a cause was passed; <code>cannot load stock</code> is the message; <code>InventoryException: cannot load stock</code> describes the wrapper itself. With only the message passed, <code>getCause()</code> prints <code>null</code>, and the original failure is lost.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Define, throw and wrap</h2>
+      <div data-pep-teaching>
+        <p>An exception is an object with a type, a message and an optional cause. A custom exception adds a type that names a failure in your program's own terms.</p>
+        <p>A custom exception is a class that extends <code>Exception</code> (checked) or <code>RuntimeException</code> (unchecked). Its constructors forward to the parent with <code>super(...)</code>. <code>Exception</code> has a constructor for a message, and one for a message plus a <code>Throwable</code> cause.</p>
+        <pre class="ex"><code>class StockException
+        extends Exception {
+    StockException(String message) {
+        super(message);
+    }
+}</code></pre>
+        <p>Throw it where a business rule breaks: <code>throw new StockException("only 2 left");</code>. When you catch a low-level exception and throw your own, pass the caught one as the cause. Otherwise its message and stack trace are lost.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Define a custom exception, or reuse a standard one?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A rule of your domain that callers want to recognize and handle on its own, such as a booking for a full flight.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A standard JDK exception already names the problem precisely, such as an out-of-range argument; a new class there only adds a name to learn.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A custom exception extends <code>Exception</code> (checked) or <code>RuntimeException</code> (unchecked), and its constructors forward a message, and optionally a cause, with <code>super(...)</code>.</li>
+        <li>Throw it where a rule of your domain breaks; use standard JDK exceptions for ordinary programming mistakes.</li>
+        <li>When you wrap a low-level exception, pass it as the cause so <code>getCause()</code> and <code>Caused by:</code> still show the original.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall data-pep-answer-sensitive="java" data-pep-answer-targets="parseQuantity" data-pep-answer-starter="parseQuantity">
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make the three changes the TODOs in <code>Quantity.java</code> ask for; <strong>Run</strong> calls <code>parseQuantity</code> with these inputs and, for an exception, prints <code>getMessage()</code>, then <code>| cause:</code> and <code>getCause()</code>:</p>
+        <div class="pep-table-wrap"><table class="pep-table pep-expected-out">
+          <caption class="vh">The five calls Run makes and the target for each</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">Target</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>parseQuantity("3")</code></th><td><code>3</code></td></tr>
+            <tr><th scope="row"><code>parseQuantity("1")</code></th><td><code>1</code></td></tr>
+            <tr><th scope="row"><code>parseQuantity("ten")</code></th><td><code>not a number: ten | cause: java.lang.NumberFormatException: For input string: "ten"</code></td></tr>
+            <tr><th scope="row"><code>parseQuantity("0")</code></th><td><code>quantity must be at least 1 | cause: null</code></td></tr>
+            <tr><th scope="row"><code>parseQuantity("-1")</code></th><td><code>quantity must be at least 1 | cause: null</code></td></tr>
+          </tbody>
+        </table></div>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ctor"><span><code>QuantityException</code> has a constructor that takes a message and a cause</span><span class="st"></span></li><li data-goal="cause"><span><code>"ten"</code> keeps the <code>NumberFormatException</code> as its cause</span><span class="st"></span></li><li data-goal="rule"><span><code>"0"</code> and <code>"-1"</code> break the business rule, while <code>"3"</code> and <code>"1"</code> still return</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside the <code>QuantityException</code> class, below its existing constructor.</span> <span data-pep-hint-step>Copy the shape of the existing constructor, add a second parameter of type <code>Throwable</code>, and forward both parameters to the parent constructor that accepts a message and a cause.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The <code>throw</code> in the <code>catch</code> block, then the TODO about the business rule.</span> <span data-pep-hint-step>The caught exception is the variable named in <code>catch (NumberFormatException e)</code>; add it as a second argument. For the rule, test <code>n</code> with an <code>if</code> and throw the new exception inside it, before <code>return n;</code>.</span></div></details>
+        </div></details>
+        <div class="pep-js-only control" data-restore="4">
+          <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor on a QuantityException class and a parseQuantity(String text) method in Quantity.java. Three TODOs: add a constructor that takes a message and a cause; keep the caught exception e as the cause in the catch block; throw quantity must be at least 1 when n is less than 1. Run checks the code with javac's rules for the types it uses, then calls parseQuantity with 3, 1, ten, 0 and -1; for an exception it prints getMessage(), then | cause: and getCause(). Passing e before the class has a matching constructor fails to compile: constructor QuantityException in class QuantityException cannot be applied to given types.">
+            <legend class="vh">Complete and run Quantity.java</legend>
+            {{EDITOR:4:Quantity}}
+          </fieldset>
+        </div>
+        <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work on paper or in any Java 25 setup you already use.</p><p><strong>Task:</strong> give <code>QuantityException</code> a constructor that takes a message and a cause; keep the caught <code>NumberFormatException</code> as the cause in the <code>catch</code> block; and throw a <code>QuantityException</code> with the message <code>quantity must be at least 1</code> when <code>n</code> is less than 1.</p><p><strong>Starter, Quantity.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>What the practice editor reads:</strong> the class with constructors whose bodies are one <code>super(...)</code> call, and this method with its <code>try</code> and <code>catch</code>, an optional <code>if</code> on <code>n</code> before <code>return n;</code>, and <code>throw new QuantityException(...)</code> with a string message built from literals, <code>text</code> and <code>n</code>, and an optional cause.</p></div></noscript>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You sorted failures into custom and standard types, followed a cause through a wrapper, and built an exception class that keeps its cause.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Custom exception syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Checked custom type</th><td>Names a failure of your own domain</td><td><code>class StockException extends Exception { ... }</code></td></tr>
+        <tr><th scope="row">Message only</th><td>Forwards the message to the parent</td><td><code>super(message);</code></td></tr>
+        <tr><th scope="row">Throw for a rule</th><td>Stops the operation where a rule breaks</td><td><code>throw new StockException("only 2 left");</code></td></tr>
+        <tr><th scope="row">Read the cause</th><td>The exception that led to this one, or <code>null</code></td><td><code>ex.getCause()</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page reads one exception class and one method, checks them with javac's rules for the types it uses, then calls the method on five inputs. It does not run real Java.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Compiler messages and program output were confirmed on OpenJDK 25.0.4.1 (Temurin).</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
