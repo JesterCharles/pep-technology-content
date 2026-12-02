@@ -144,7 +144,8 @@ var MJ = (function () {
   }
 
   /* ---- Multiple choice (main's H.mcq): a wrong first answer brings one retry on new code; a second miss shows the
-     answer and locks, with no credit, until Restart activity (the sweep's rule for MCQs). */
+     answer and locks; it sets x.settled, so the engine settles the activity as done without credit (completed, missed,
+     Continue open, checklist line To do). Restart activity reopens it; a right answer then completes it with credit. */
   function mcq(n, cfg) {
     var S = null;
     function $(id) { return d.getElementById(id); }
@@ -174,13 +175,13 @@ var MJ = (function () {
         S.att = 1; x.ok = false; $('g-' + n + '-1').hidden = true; $('g-' + n + '-2').hidden = false; $('q-' + n + '-1').hidden = true; $('q-' + n + '-2').hidden = false;
         msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Try again: same idea, different code.' + list;
       } else {
-        S.locked = true; x.ok = false;
+        S.locked = true; x.ok = false; x.settled = true;
         ins.forEach(function (i) { if (i.value === r.ok) { i.closest('label').classList.add('right'); badges(i.closest('label'), [['✓ Correct answer', 'ok']]); } });
-        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list + 'To try this check again, use Restart activity.';
+        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list;
       }
       S.msg = msg; render(); return msg;
     }
-    return { goals: ['answer'], freed: 'You can go on with Continue now. This check stays open, with no credit, until you restart it and answer correctly.', init: init, render: render, apply: apply };
+    return { goals: ['answer'], init: init, render: render, apply: apply };
   }
 
   return { check: check, lineCol: lineCol, plain: plain, grade: grade, md: md, lanes: lanes, mcq: mcq };

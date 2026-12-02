@@ -13,8 +13,8 @@
 <meta name="jc-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jc-engine" content="widgets.css sha256:fb4958a4a5a3a2c44eec2cfae6761f6c159c6ab2c1bbf1620893c78ede98f80f">
 <meta name="jc-engine" content="jsr.js sha256:9f3d63ed04d4f96b952a5fb4d7601a92a3a0219bbd4e158a09323aa0bb48d089">
-<meta name="jc-engine" content="jsr-shell.js sha256:6d250b5af4522619ab71e75756c52b2f5e83a58b688564f2874cb5f79d3fdc88">
-<meta name="jc-engine" content="engine.js sha256:e062e0a0ee519d4cb0b210d6d42aa8bd6ccc8c4eeec396c43bace2b339c16a4e">
+<meta name="jc-engine" content="jsr-shell.js sha256:c474bc1bd8aaa923b3dfde45abb867b1aab602213098f728057edbef692cdd7d">
+<meta name="jc-engine" content="engine.js sha256:b3002bbb0f96a42f478bb4153cc570aacc9cae575833b7980295b09472b8a50f">
 <title>Reading: final and toString · Classes and Objects</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1121,7 +1121,8 @@ var MJ = (function () {
   }
 
   /* ---- Multiple choice (main's H.mcq): a wrong first answer brings one retry on new code; a second miss shows the
-     answer and locks, with no credit, until Restart activity (the sweep's rule for MCQs). */
+     answer and locks; it sets x.settled, so the engine settles the activity as done without credit (completed, missed,
+     Continue open, checklist line To do). Restart activity reopens it; a right answer then completes it with credit. */
   function mcq(n, cfg) {
     var S = null;
     function $(id) { return d.getElementById(id); }
@@ -1151,18 +1152,27 @@ var MJ = (function () {
         S.att = 1; x.ok = false; $('g-' + n + '-1').hidden = true; $('g-' + n + '-2').hidden = false; $('q-' + n + '-1').hidden = true; $('q-' + n + '-2').hidden = false;
         msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Try again: same idea, different code.' + list;
       } else {
-        S.locked = true; x.ok = false;
+        S.locked = true; x.ok = false; x.settled = true;
         ins.forEach(function (i) { if (i.value === r.ok) { i.closest('label').classList.add('right'); badges(i.closest('label'), [['✓ Correct answer', 'ok']]); } });
-        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list + 'To try this check again, use Restart activity.';
+        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list;
       }
       S.msg = msg; render(); return msg;
     }
-    return { goals: ['answer'], freed: 'You can go on with Continue now. This check stays open, with no credit, until you restart it and answer correctly.', init: init, render: render, apply: apply };
+    return { goals: ['answer'], init: init, render: render, apply: apply };
   }
 
   return { check: check, lineCol: lineCol, plain: plain, grade: grade, md: md, lanes: lanes, mcq: mcq };
 })();
 /* /jc-engine jsr-shell.js */
+/* The tokens of the returned text, from `return` on. `return text;` where `text` is a local declared earlier in the
+   method (`String text = ...;` or `var text = ...;`, never assigned again) is followed back to that declaration's
+   value (review r1 COS-FIN-01). A local that is built up in further steps returns null: not supported here. */
+function jcReturned(body,J){var v=J.vals(body),r=J.has(body,['return']);if(r<0)return [];
+  var nm=v[r+1];if(v[r+2]!==';'||!/^[A-Za-z_$][\w$]*$/.test(nm)||nm==='rank'||nm==='suit'||nm==='this')return body.slice(r);
+  var at=-1;for(var k=1;k<r;k++){if(v[k]===nm&&v[k+1]==='='&&(v[k-1]==='String'||v[k-1]==='var')){at=k;break;}}if(at<0)return body.slice(r);
+  for(var j=at+2;j<r;j++){if(v[j]===nm&&/^(=|\+=)$/.test(v[j+1]||''))return null;}
+  var e=at+2,d=0;while(e<r){var w=v[e];if(w==='('||w==='['||w==='{')d++;else if(w===')'||w===']'||w==='}')d--;else if(d===0&&w===';')break;e++;}
+  return [body[r]].concat(body.slice(at+2,e),[body[r+2]]);}
 var TOPIC={
 acts:['guess','final','logged','override'],
 predict:{correct:'a',
@@ -1172,7 +1182,7 @@ predict:{correct:'a',
  c:'Calling a method is not an assignment to <code>sb</code>.',
  d:'<code>final</code> is checked by the compiler, and nothing here breaks its rule.'}},
 code:{
- /* main's lane sort, Activity 2 there too; the array item's values changed ({1, 2} and [0] = 9 mirrored the frozen GIFT o2 "final array" item) */
+ /* main's lane sort, Activity 2 there too */
  2:MJ.lanes(2,{lanes:[{id:'yes',label:'Compiles'},{id:'no',label:'Does not compile'}],
   items:[
    {n:'`final int max = 10;` then `max = 20;`',lane:'no',ok:'A final variable cannot be assigned a second time.',w:{yes:'`max = 20` is a second assignment to a final variable.'}},
@@ -1194,12 +1204,12 @@ code:{
   checks:[
   {goal:'override',label:'A method `public String toString()` with no parameters exists.',fail:'Add the method inside `class Card`.',test:function(m,J){var t=J.type(m,'Card');if(!t)return 'Keep the class named `Card`.';var x=J.methods(t,'toString')[0];if(!x)return 'Add a method named `toString`.';if(J.access(x)!=='public')return 'Make it `public`: the inherited `toString` is `public`, and an override cannot be narrower.';if(x.type!=='String')return 'It returns a `String`.';if(x.params.length)return '`toString` takes no parameters.';if(!x.body)return 'Give it a body in braces.';return true;}},
   {goal:'override',label:'The method is marked `@Override`.',fail:'Add the annotation above the method.',test:function(m,J){var x=J.methods(J.type(m,'Card'),'toString')[0];if(!x)return false;return x.annos.indexOf('Override')>=0||'Put `@Override` on the line above the method.';}},
-  {goal:'text',label:'It returns text built from both `rank` and `suit`.',fail:'Use both fields in the returned text.',test:function(m,J){var x=J.methods(J.type(m,'Card'),'toString')[0];if(!x||!x.body)return false;var r=J.has(x.body,['return']);if(r<0)return 'Return the text.';var v=J.vals(x.body.slice(r));if(v.indexOf('rank')<0||v.indexOf('suit')<0)return 'The text needs both `rank` and `suit`.';if(v.indexOf('rank')>v.indexOf('suit'))return 'The rank comes first: `Q of hearts`.';
+  {goal:'text',label:'It returns text built from both `rank` and `suit`.',fail:'Use both fields in the returned text.',test:function(m,J){var x=J.methods(J.type(m,'Card'),'toString')[0];if(!x||!x.body)return false;var r=J.has(x.body,['return']);if(r<0)return 'Return the text.';var rt=jcReturned(x.body,J);if(!rt)return J.limit('building the text in several steps. Return it from one expression, or from one `String` variable set once.',x.body[0].p);var v=J.vals(rt);if(v.indexOf('rank')<0||v.indexOf('suit')<0)return 'The text needs both `rank` and `suit`.';if(v.indexOf('rank')>v.indexOf('suit'))return 'The rank comes first: `Q of hearts`.';
     /* The pieces must form one expression: two operands side by side, or a comma outside brackets, does not compile */
     var d=0,ID=/^([A-Za-z_$][\w$]*|".*"|\d+)$/;for(var k=1;k+1<v.length&&v[k]!==';';k++){if(v[k]==='(')d++;else if(v[k]===')')d--;else if(d===0&&v[k]===',')return 'Join the pieces into one `String`, with `+` between each piece.';if((ID.test(v[k])||v[k]===')')&&v[k]!=='new'&&ID.test(v[k+1]))return 'Join the pieces into one `String`, with `+` between each piece.';}return true;}},
   {goal:'text',label:'The word `of`, with a space on each side, joins rank and suit.',fail:'Join the fields with the word `of`.',test:function(m,J){var x=J.methods(J.type(m,'Card'),'toString')[0];if(!x||!x.body)return false;var v=J.vals(x.body),ok=v.some(function(s){return /^".* of .*"$/.test(s);});if(!ok)return 'Between the fields, add a string literal holding the word `of` with a space on each side.';
     /* When the returned text joins the pieces with +, " of " must sit between the two fields */
-    var r=J.has(x.body,['return']),w=r<0?[]:J.vals(x.body.slice(r)),i=w.indexOf('" of "'),ra=w.indexOf('rank'),sa=w.indexOf('suit');if(i>=0&&w.indexOf('+')>=0&&!(Math.min(ra,sa)<i&&i<Math.max(ra,sa)))return 'Put the `" of "` text between the two fields, so the card reads `Q of hearts`.';return true;}},
+    var w=J.vals(jcReturned(x.body,J)||[]),i=w.indexOf('" of "'),ra=w.indexOf('rank'),sa=w.indexOf('suit');if(i>=0&&w.indexOf('+')>=0&&!(Math.min(ra,sa)<i&&i<Math.max(ra,sa)))return 'Put the `" of "` text between the two fields, so the card reads `Q of hearts`.';return true;}},
   {goal:'text',label:'Both fields are still `final`.',fail:'Keep `final` on the fields.',test:function(m,J){var t=J.type(m,'Card'),a=J.field(t,'rank'),b=J.field(t,'suit');if(!a||!b)return 'Keep the fields `rank` and `suit`.';if(!(a.mods.indexOf('final')>=0&&b.mods.indexOf('final')>=0))return 'Keep `final` on both fields: a card never changes.';var bad=t.methods.some(function(x){return x.body&&['rank','suit'].some(function(f){return J.has(x.body,[f,'='])>=0||J.has(x.body,['this','.',f,'='])>=0;});});return bad?'A final field is assigned only in the constructor; remove the assignment from the method.':true;}}]}}
 };
 /* jc-engine@1 engine.js */
@@ -1211,8 +1221,14 @@ code:{
    - plain() also asks MJ.plain (main's plain-language lines); limit wording says "practice checker".
    - apply-n-<key> buttons reach cfg.apply with x.key, and an apply that sets x.ok is not a failed attempt (as in
      runTerminal): this hosts main's lane sort and MCQ as topic widgets (MJ.lanes, MJ.mcq).
-   - finish(): a widget may word the Continue-unlocked line itself (cfg.freed), as the locked MCQ does.
-   - api(): x.J (the reader's helpers), x.m, x.grade(), x.md(); no PepJava probe. */
+   - finish(): a widget may word the Continue-unlocked line itself (cfg.freed); finish takes the page state from before
+     the click (was), so a settle that completes the topic still moves focus to the Topic complete panel.
+   - api(): x.J (the reader's helpers), x.m, x.grade(), x.md(); no PepJava probe.
+   - Review r1 (COE-CLS-01 and its twins): a revealed multiple-choice answer counts as done, as in methods-and-recursion
+     e1d8426c and arrays-lists-and-maps af8d7a34. A widget whose second miss reveals the answer sets x.settled; settle(n)
+     then marks the activity settled, completed and missed (credit 0, grade 0, Continue open; its checklist line stays
+     To do) and recomputes the page's completion, so the topic can still reach Topic complete. Restart reopens it, and a
+     right answer after Restart completes it with credit. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1297,6 +1313,9 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
+/* A revealed multiple-choice answer settles its activity without credit; Continue opens (review r1). */
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -1362,7 +1381,7 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?pageDone:was,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>'+(E.cfg.freed||'You can go on with Continue now and come back to this task later. It stays open until it passes.')+'</p>';}
@@ -1429,8 +1448,9 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)(?:-([\w-]+))?$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],xa=api(EA,{key:ap[2]||'',val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);if(!xa.ok){attempt(EA.n);}
-    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
+  var ap=/^apply-(\d+)(?:-([\w-]+))?$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],xa=api(EA,{key:ap[2]||'',val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa),wasA=pageDone;if(!xa.ok){attempt(EA.n);}
+    if(xa.settled){settle(EA.n);msgA+=(/<p>$/.test(msgA)?'':'</p><p>')+'The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+' Restart activity to try this one again.';}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA,wasA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}

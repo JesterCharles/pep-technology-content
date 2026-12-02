@@ -7,7 +7,7 @@ predict:{correct:'a',
  c:'Java does not clamp or reset negative values for you.',
  d:'A plain field assignment never checks the value.'}},
 code:{
- /* main's lane sort, Activity 2 there too; the id and balance items are renamed (Member memberId, LoyaltyCard points) because the frozen GIFT keys Account accountNumber and balance with deposit/withdraw */
+ /* main's lane sort, Activity 2 there too */
  2:MJ.lanes(2,{lanes:[{id:'set',label:'Validating setter'},{id:'ctor',label:'No setter: set once in the constructor'},{id:'action',label:'No setter: changed by action methods'}],
   items:[
    {n:'A `Member` stores the `memberId` that identifies them.',lane:'ctor',ok:'A member ID identifies the member for their whole membership, so it is set once.',w:{set:'Letting callers change an identifier would make the object a different member.',action:'No action should change an identifier.'}},

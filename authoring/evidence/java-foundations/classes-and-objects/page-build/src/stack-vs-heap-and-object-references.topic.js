@@ -1,4 +1,3 @@
-/* main's Box/size is Crate/load here: the frozen GIFT bank asks about class Box { int size; } (o2 rebind, o3 lost object). */
 var TOPIC={
 acts:['guess','diagram','reach','pass'],
 predict:{correct:'b',
@@ -19,7 +18,8 @@ code:{
    {n:'where the arrow from `c` ends',lane:'box2',ok:'`c` holds the reference from the second `new Crate()`: Crate 2.',w:{frame:'A reference points to an object on the heap, never into the frame.',box1:'`c` got its own new object; only `a` and `b` share Crate 1.'}}],
   done:'Your diagram matches the program: `n` and the references `a`, `b` and `c` live in `main`\'s frame, each `load` field lives in its own object, the arrows from `a` and `b` end at Crate 1, and the arrow from `c` ends at Crate 2.'}),
  /* main's multi-select (H.mselect), ported as a topic widget: tick a set, Check; a wrong first set brings one retry with
-    counts of extra and missing choices; a second miss explains every choice and locks, with no credit, until Restart. */
+    counts of extra and missing choices; a second miss explains every choice, locks and sets x.settled, so the engine
+    settles the activity as done without credit (Continue open). Restart reopens it; a right set then earns credit. */
  3:(function(n,cfg){
   var d=document,S=null;
   function boxes(){return Array.prototype.slice.call(d.querySelectorAll('input[name="m-'+n+'"]'));}
@@ -40,9 +40,9 @@ code:{
     else if(S.att===0){S.att=1;x.ok=false;
       var extra=picked.filter(function(v){return cfg.ok.indexOf(v)<0;}).length,missing=cfg.ok.filter(function(v){return picked.indexOf(v)<0;}).length;
       msg='<strong>Not yet.</strong> '+(extra?extra+(extra>1?' of your choices do':' of your choices does')+' not belong. ':'')+(missing?missing+(missing>1?' choices that belong are':' choice that belongs is')+' missing. ':'')+x.md(cfg.mis)+' Change your choices and check again.';}
-    else{S.locked=true;x.ok=false;msg='<strong>Not this time.</strong> Each choice now shows whether it belongs and why. '+x.md(cfg.lead)+explainAll(x.md)+'To try this check again, use Restart activity.';}
+    else{S.locked=true;x.ok=false;x.settled=true;msg='<strong>Not this time.</strong> Each choice now shows whether it belongs and why. '+x.md(cfg.lead)+explainAll(x.md);}
     S.msg=msg;render();return msg;}
-  return {goals:['answer'],freed:'You can go on with Continue now. This check stays open, with no credit, until you restart it and choose the right set.',init:init,render:render,apply:apply};
+  return {goals:['answer'],init:init,render:render,apply:apply};
  })(3,{ok:['b1','b4'],mis:'Trace each variable to the crate it refers to after the last line.',
   lead:'At the marked line, `a` and `c` refer to Crate 3 and `d` refers to Crate 2. Crate 1 lost its only reference when `a = c` ran, and Crate 4 was never stored.',
   expl:{b1:'Unreachable: its only reference was `a`, and `a = c` moved it to Crate 3.',b2:'Reachable: `b` is `null` now, but `d` still refers to Crate 2.',b3:'Reachable: both `c` and `a` refer to it.',b4:'Unreachable: it was created but never stored in any variable.'}}),

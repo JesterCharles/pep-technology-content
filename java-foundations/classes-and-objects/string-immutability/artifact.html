@@ -13,8 +13,8 @@
 <meta name="jc-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jc-engine" content="widgets.css sha256:fb4958a4a5a3a2c44eec2cfae6761f6c159c6ab2c1bbf1620893c78ede98f80f">
 <meta name="jc-engine" content="jsr.js sha256:9f3d63ed04d4f96b952a5fb4d7601a92a3a0219bbd4e158a09323aa0bb48d089">
-<meta name="jc-engine" content="jsr-shell.js sha256:6d250b5af4522619ab71e75756c52b2f5e83a58b688564f2874cb5f79d3fdc88">
-<meta name="jc-engine" content="engine.js sha256:e062e0a0ee519d4cb0b210d6d42aa8bd6ccc8c4eeec396c43bace2b339c16a4e">
+<meta name="jc-engine" content="jsr-shell.js sha256:c474bc1bd8aaa923b3dfde45abb867b1aab602213098f728057edbef692cdd7d">
+<meta name="jc-engine" content="engine.js sha256:b3002bbb0f96a42f478bb4153cc570aacc9cae575833b7980295b09472b8a50f">
 <title>String immutability · Classes and Objects</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1089,7 +1089,8 @@ var MJ = (function () {
   }
 
   /* ---- Multiple choice (main's H.mcq): a wrong first answer brings one retry on new code; a second miss shows the
-     answer and locks, with no credit, until Restart activity (the sweep's rule for MCQs). */
+     answer and locks; it sets x.settled, so the engine settles the activity as done without credit (completed, missed,
+     Continue open, checklist line To do). Restart activity reopens it; a right answer then completes it with credit. */
   function mcq(n, cfg) {
     var S = null;
     function $(id) { return d.getElementById(id); }
@@ -1119,13 +1120,13 @@ var MJ = (function () {
         S.att = 1; x.ok = false; $('g-' + n + '-1').hidden = true; $('g-' + n + '-2').hidden = false; $('q-' + n + '-1').hidden = true; $('q-' + n + '-2').hidden = false;
         msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Try again: same idea, different code.' + list;
       } else {
-        S.locked = true; x.ok = false;
+        S.locked = true; x.ok = false; x.settled = true;
         ins.forEach(function (i) { if (i.value === r.ok) { i.closest('label').classList.add('right'); badges(i.closest('label'), [['✓ Correct answer', 'ok']]); } });
-        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list + 'To try this check again, use Restart activity.';
+        msg = '<strong>Not this time.</strong> ' + md(r.mis[c.value]) + '</p><p><strong>The answer:</strong> ' + md(r.answer) + list;
       }
       S.msg = msg; render(); return msg;
     }
-    return { goals: ['answer'], freed: 'You can go on with Continue now. This check stays open, with no credit, until you restart it and answer correctly.', init: init, render: render, apply: apply };
+    return { goals: ['answer'], init: init, render: render, apply: apply };
   }
 
   return { check: check, lineCol: lineCol, plain: plain, grade: grade, md: md, lanes: lanes, mcq: mcq };
@@ -1192,8 +1193,14 @@ code:{
    - plain() also asks MJ.plain (main's plain-language lines); limit wording says "practice checker".
    - apply-n-<key> buttons reach cfg.apply with x.key, and an apply that sets x.ok is not a failed attempt (as in
      runTerminal): this hosts main's lane sort and MCQ as topic widgets (MJ.lanes, MJ.mcq).
-   - finish(): a widget may word the Continue-unlocked line itself (cfg.freed), as the locked MCQ does.
-   - api(): x.J (the reader's helpers), x.m, x.grade(), x.md(); no PepJava probe. */
+   - finish(): a widget may word the Continue-unlocked line itself (cfg.freed); finish takes the page state from before
+     the click (was), so a settle that completes the topic still moves focus to the Topic complete panel.
+   - api(): x.J (the reader's helpers), x.m, x.grade(), x.md(); no PepJava probe.
+   - Review r1 (COE-CLS-01 and its twins): a revealed multiple-choice answer counts as done, as in methods-and-recursion
+     e1d8426c and arrays-lists-and-maps af8d7a34. A widget whose second miss reveals the answer sets x.settled; settle(n)
+     then marks the activity settled, completed and missed (credit 0, grade 0, Continue open; its checklist line stays
+     To do) and recomputes the page's completion, so the topic can still reach Topic complete. Restart reopens it, and a
+     right answer after Restart completes it with credit. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1278,6 +1285,9 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
+/* A revealed multiple-choice answer settles its activity without credit; Continue opens (review r1). */
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -1343,7 +1353,7 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?pageDone:was,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>'+(E.cfg.freed||'You can go on with Continue now and come back to this task later. It stays open until it passes.')+'</p>';}
@@ -1410,8 +1420,9 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)(?:-([\w-]+))?$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],xa=api(EA,{key:ap[2]||'',val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);if(!xa.ok){attempt(EA.n);}
-    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
+  var ap=/^apply-(\d+)(?:-([\w-]+))?$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],xa=api(EA,{key:ap[2]||'',val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa),wasA=pageDone;if(!xa.ok){attempt(EA.n);}
+    if(xa.settled){settle(EA.n);msgA+=(/<p>$/.test(msgA)?'':'</p><p>')+'The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+' Restart activity to try this one again.';}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA,wasA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}

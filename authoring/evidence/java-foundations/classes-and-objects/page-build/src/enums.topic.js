@@ -5,10 +5,9 @@ predict:{correct:'b',
  a:'Positions count from 0, like array indexes.',
  b:'<code>valueOf("LARGE")</code> returns the constant with exactly that name, and <code>ordinal()</code> is its position in the declaration, counting from 0: <code>SMALL</code> is 0, <code>MEDIUM</code> 1, <code>LARGE</code> 2.',
  c:'Printing the constant would show its name, but <code>ordinal()</code> returns an <code>int</code>.',
- /* main's "a name such as "large" would throw" is left out: it states the frozen GIFT o1 "valueOf case" key */
  d:'<code>"LARGE"</code> matches a constant\'s name exactly, so <code>valueOf</code> finds it.'}},
 code:{
- /* main's lane sort, Activity 2 there too; constants and the int method renamed (Volume LOW/HIGH, setLevel and LEVEL_LOW/LEVEL_HIGH mirrored the frozen GIFT o3 "int constants" item: enum Level { LOW, HIGH }, setLevel(int level)) */
+ /* main's lane sort, Activity 2 there too */
  2:MJ.lanes(2,{lanes:[{id:'yes',label:'Compiles'},{id:'no',label:'Compiler rejects it'}],
   items:[
    {n:'`setVolume(Volume.LOUD)`',lane:'yes',ok:'`Volume.LOUD` is a value of type `Volume`.',w:{no:'The argument is exactly the parameter\'s type.'}},
@@ -20,7 +19,7 @@ code:{
  3:MJ.mcq(3,{
   r1:{ok:'err',expl:{nul:'A switch expression must always produce a value; Java does not fill in `null`.',err:'A switch expression must cover every constant, and `GREEN` has no case and there is no `default`.',ex:'The compiler catches the missing case before the program runs.',empty:'Java never invents an empty string for a missing case.'},mis:{nul:'A switch expression cannot silently produce nothing.',ex:'The missing case is caught by the compiler, not at run time.',empty:'No value is invented for a missing case.'}},
   r2:{ok:'none',expl:{err:'A switch statement over enum constants like this one may leave some out; a switch expression may not.',none:'No case matches `GREEN`, so the statement does nothing.',slow:'Arrow cases never fall through to the next case.',ex:'A switch statement with no matching case simply does nothing.'},mis:{err:'A plain switch statement over enum constants may skip constants.',slow:'Arrow cases do not fall through.',ex:'An unmatched switch statement does nothing.'},answer:'It compiles and prints nothing: a switch statement over enum constants need not cover every constant, so for `GREEN` no case runs.'}}),
- /* main's Coin task (Activity 3 there), renamed to Piece/points (main's Coin with PENNY 1, DIME 10 and a cents field mirrored the frozen GIFT o2 "constructor runs" item); its eight checks, grouped by the five TODOs */
+ /* main's enum task (Activity 3 there); its eight checks, grouped by the five TODOs */
  4:{file:'Piece.java',cls:'Piece',goals:['values','field','ctor','getter','label'],
   done:'Each `Piece` constant now carries its own value, so code can ask `Piece.ROOK.points()` instead of keeping a separate table of numbers.',
   checks:[
