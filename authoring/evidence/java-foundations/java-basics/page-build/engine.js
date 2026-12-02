@@ -140,8 +140,11 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone;ticks();
-  say('<p>'+msg+'</p>'+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
+function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+  /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
+  if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
+    freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
