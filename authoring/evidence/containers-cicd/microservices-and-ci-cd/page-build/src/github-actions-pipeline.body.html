@@ -1,0 +1,214 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>A GitHub Actions pipeline: tests, then image builds</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read a workflow file and identify its trigger (<code>on</code>), jobs, runner (<code>runs-on</code>) and steps</li>
+        <li>Write a workflow in which a test job runs first and an image-build job runs only after it succeeds, using <code>needs</code></li>
+        <li>Explain what <code>actions/checkout</code> and <code>docker/build-push-action</code> do in the build job, and when an image is only built versus also pushed</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess when build runs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Read a workflow file</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Build only after tests pass</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Push images only from main</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a teammate’s image workflow</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess when build runs</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every pull request should prove the code still works before anyone merges it, and GitHub Actions can run that proof for you. A YAML file says when to run, which jobs (named groups of commands) to run and on what machine. The catch is order. You’ll add an image build that waits for the tests, then keep pull requests from publishing.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a workflow has two jobs, test and build, that never mention each other. The test job fails on a push. What does build do? Options: it still runs, because jobs run in parallel unless told otherwise; it is skipped, because jobs run in file order; it is skipped, because any failure stops the whole workflow at once; it waits until someone fixes the test. Answer: it still runs, because with no dependency a failing test cannot stop build.">
+          <legend class="pep-task-lead" id="guess-q">A workflow has two jobs, <code>test</code> and <code>build</code>, that never mention each other. The <code>test</code> job fails on a push. What does <code>build</code> do?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It still runs, because jobs run in parallel unless told otherwise</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It is skipped, because jobs run in file order</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It is skipped, because any failure stops the whole workflow at once</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It waits until someone fixes the test</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Read a workflow file</h2>
+      <div data-pep-teaching>
+        <p>A <strong>workflow</strong> is a YAML file in <code>.github/workflows/</code>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Workflow parts</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Trigger</th><td>The <code>on</code> key: the events that start the workflow</td></tr>
+            <tr><th scope="row">Job</th><td>A key under <code>jobs</code>: ordered steps on one runner</td></tr>
+            <tr><th scope="row">Runner</th><td>The <code>runs-on</code> key: the fresh machine for the job</td></tr>
+            <tr><th scope="row">Step</th><td>An entry under <code>steps</code>: a command (<code>run</code>) or an action (<code>uses</code>)</td></tr>
+          </tbody>
+        </table></div>
+        {{ex wf}}
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Name the part of a workflow each line sets.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>A part in every row</span><span class="st"></span></li><li data-goal="right"><span>Every row right</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the row you are surest of.</p><p data-pep-hint-step><strong>Next step:</strong> For each line, ask which part of the workflow it belongs to.</p></div></details>
+      </div>
+      <div class="control" data-restore="2"><div data-interaction="explore" id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="Rows: name the part each line of a teammate's workflow sets, choosing Trigger, Job, Runner or Step. Rows: on: [push, pull_request]; test: under jobs; runs-on: ubuntu-latest; - run: ./mvnw test.">
+        <fieldset><legend><code>on: [push, pull_request]</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r1" value="trigger"><span class="ot">Trigger</span></label><label class="opt"><input type="radio" name="a2-r1" value="job"><span class="ot">Job</span></label><label class="opt"><input type="radio" name="a2-r1" value="runner"><span class="ot">Runner</span></label><label class="opt"><input type="radio" name="a2-r1" value="step"><span class="ot">Step</span></label></div></fieldset>
+        <fieldset><legend><code>test:</code> under <code>jobs</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r2" value="trigger"><span class="ot">Trigger</span></label><label class="opt"><input type="radio" name="a2-r2" value="job"><span class="ot">Job</span></label><label class="opt"><input type="radio" name="a2-r2" value="runner"><span class="ot">Runner</span></label><label class="opt"><input type="radio" name="a2-r2" value="step"><span class="ot">Step</span></label></div></fieldset>
+        <fieldset><legend><code>runs-on: ubuntu-latest</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r3" value="trigger"><span class="ot">Trigger</span></label><label class="opt"><input type="radio" name="a2-r3" value="job"><span class="ot">Job</span></label><label class="opt"><input type="radio" name="a2-r3" value="runner"><span class="ot">Runner</span></label><label class="opt"><input type="radio" name="a2-r3" value="step"><span class="ot">Step</span></label></div></fieldset>
+        <fieldset><legend><code>- run: ./mvnw test</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r4" value="trigger"><span class="ot">Trigger</span></label><label class="opt"><input type="radio" name="a2-r4" value="job"><span class="ot">Job</span></label><label class="opt"><input type="radio" name="a2-r4" value="runner"><span class="ot">Runner</span></label><label class="opt"><input type="radio" name="a2-r4" value="step"><span class="ot">Step</span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="x2-check" data-pep-check="choice">Check rows</button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Build only after tests pass</h2>
+      <div data-pep-teaching>
+        <p><code>needs</code> makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so <code>actions/checkout</code> copies your repository first.</p>
+        <p class="ex-cap">A build that waits for <code>lint</code> and does not push.</p>
+        {{ex pkg}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should this job wait for another?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It needs the other to pass first, as an image build needs passing tests.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Independent checks such as lint and test: leave out <code>needs</code> so they run in parallel.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A review asks why your pull request’s pipeline built an image after tests failed.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked to sketch a test-then-build pipeline; this activity practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Build the image only after the tests pass.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="needs"><span><code>build</code> runs only after <code>test</code> succeeds</span><span class="st"></span></li><li data-goal="repo"><span>The repository is on the runner before the build step</span><span class="st"></span></li><li data-goal="image"><span>The image builds from the repository files without pushing</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start at the first TODO, inside the <code>build</code> job.</p><p data-pep-hint-step><strong>Next step:</strong> Find the line that makes <code>package</code> wait in the example, and decide which job <code>build</code> waits for.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Now look at the steps of the job.</p><p data-pep-hint-step><strong>Next step:</strong> A runner starts with no copy of your repository, and <code>context: .</code> reads local files. Decide which step has to come first.</p></div></details></div></details>
+      </div>
+      {{editor 3}}
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Push images only from main</h2>
+      <div data-pep-teaching>
+        <p>The build action publishes the image to a registry (an image server) only when <code>push</code> is true. A common setting:</p>
+        <pre class="ex"><code><span class="ln">push: $&#123;&#123; github.event_name != 'pull_request' }}</span></code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Build every pull request’s image, but publish only from <code>main</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="events"><span>Try both events</span><span class="st"></span></li><li data-goal="state"><span>Pull requests build without pushing; <code>main</code> pushes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start by setting the Event to a pull request.</p><p data-pep-hint-step><strong>Next step:</strong> Then ask which <code>push</code> value would still let a push to main publish the image.</p></div></details>
+      </div>
+      <div class="control" data-restore="4"><div data-interaction="explore" data-pep-explore id="x4" role="group" aria-labelledby="task-4-lead" data-static-alt="State finder: choose an Event (a pull request or a push to main) and a push input (true, false, or the expression github.event_name != 'pull_request'). An outcome box says whether the image is built and whether it is pushed. With true, pull requests publish; with false, nothing publishes; the expression builds on a pull request and publishes on a push to main.">
+        <fieldset><legend>Event</legend><div class="opts"><label class="opt"><input type="radio" name="a4-event" value="pr" checked><span class="ot">pull_request</span></label><label class="opt"><input type="radio" name="a4-event" value="main"><span class="ot">push to main</span></label></div></fieldset>
+        <fieldset><legend>Push input</legend><div class="opts"><label class="opt"><input type="radio" name="a4-push" value="true" checked><span class="ot"><code>true</code></span></label><label class="opt"><input type="radio" name="a4-push" value="false"><span class="ot"><code>false</code></span></label><label class="opt"><input type="radio" name="a4-push" value="expr"><span class="ot"><code>github.event_name != 'pull_request'</code></span></label></div></fieldset>
+        <div class="model pep-js-only" id="model-4" data-pep-model role="status" aria-live="polite" aria-label="Outcome" tabindex="0"></div>
+        <div class="row"><button type="button" class="primary" id="x4-check" data-pep-check="choice">Check this state</button></div>
+      </div></div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a teammate’s image workflow</h2>
+      <div data-pep-teaching>
+        <p>GitHub works out an <strong>expression</strong> in <code>$&#123;&#123; … }}</code> for each run, as in <code>if: $&#123;&#123; runner.os == 'Linux' }}</code> on a step.</p>
+      </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A workflow: a trigger (<code>on</code>), jobs, a runner per job and ordered steps.</li>
+        <li><code>needs</code> makes build wait for tests; otherwise jobs run in parallel.</li>
+        <li>Checkout copies the repository; the build action pushes only when <code>push</code> is true.</li>
+      </ul>
+    </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Fix a teammate’s workflow so the build sees the repository and only main publishes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="repo"><span>The build step has the repository files</span><span class="st"></span></li><li data-goal="push"><span>Pull requests build without pushing; <code>main</code> still pushes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the order of the steps.</p><p data-pep-hint-step><strong>Next step:</strong> The build reads files from the runner. Then ask which value of <code>push</code> differs between the two events.</p></div></details>
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body"><p data-pep-optional-time><strong>Optional time:</strong> about 4 minutes</p><p data-pep-success-criteria><strong>Success criteria:</strong> Sketch a third job, <code>smoke-test</code>, that runs only after <code>build</code> succeeds and only on <code>main</code>, using <code>needs</code> and a conditional you look up in the workflow syntax reference.</p></div></details>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read a workflow, made an image build wait for its tests and stopped pull requests publishing images.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Workflow syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>on:</code></th><td>Lists the events that start the workflow</td><td><code>on: [release]</code></td></tr>
+        <tr><th scope="row"><code>runs-on:</code></th><td>Chooses the machine a job runs on</td><td><code>runs-on: windows-latest</code></td></tr>
+        <tr><th scope="row"><code>steps:</code></th><td>The ordered steps of a job; <code>run</code> runs a command</td><td><code>- run: ./mvnw verify</code></td></tr>
+        <tr><th scope="row"><code>uses:</code></th><td>Runs a packaged action; pin it to a full commit, with the tag in a comment</td><td><code>uses: actions/setup-node@&lt;commit&gt; # v6</code></td></tr>
+        <tr><th scope="row"><code>needs:</code></th><td>Makes a job wait for another; a failed or skipped job skips the jobs that need it</td><td><code>needs: lint</code></td></tr>
+        <tr><th scope="row"><code>with:</code></th><td>Gives an action its inputs</td><td><code>with:</code> <code>node-version: 24</code></td></tr>
+        <tr><th scope="row"><code>$&#123;&#123; … }}</code></th><td>An expression GitHub works out for each run</td><td><code>if: $&#123;&#123; runner.os == 'Linux' }}</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Pinned versions shown: <code>actions/checkout</code> v7.0.1 and <code>docker/build-push-action</code> v7.4.0. The editors check a YAML subset; no workflow is run.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Sources fetched on 2026-11-04 and re-checked on 1 December 2026.</p><ul><li><a href="https://docs.github.com/en/actions/get-started/understand-github-actions" rel="noopener">Understanding GitHub Actions: workflows, events, jobs, runners, steps</a></li><li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax" rel="noopener">Workflow syntax: on, jobs, needs, runs-on, steps; jobs run in parallel by default</a></li><li><a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs" rel="noopener">Using jobs: needs, and skipped jobs when a dependency fails</a></li><li><a href="https://github.com/actions/checkout" rel="noopener">actions/checkout README</a></li><li><a href="https://github.com/docker/build-push-action" rel="noopener">docker/build-push-action README: Git and path context, push, tags</a></li><li><a href="https://docs.docker.com/build/ci/github-actions/" rel="noopener">Docker Build GitHub Actions</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

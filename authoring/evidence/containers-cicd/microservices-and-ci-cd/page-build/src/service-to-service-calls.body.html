@@ -1,0 +1,221 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="14">
+<header class="pep-topicbar">
+  <h1>Service-to-service calls: tokens, timeouts and failed downstream calls</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 14 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Forward a bearer token in the <code>Authorization</code> header on a call from one service to another, with the token taken from the incoming request or configuration rather than hard-coded</li>
+        <li>Set explicit connect and read timeouts on an outgoing call with HTTPX in the FastAPI service and with Spring’s <code>RestClient</code>, and compare them with each client’s documented default and with timeouts deliberately disabled when the downstream service hangs</li>
+        <li>Turn a failed or timed-out downstream call into a clear error response, such as 502, 503 or 504, instead of a hang or an unhandled exception</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a hung call does</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Forward the token, set timeouts</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Compare client timeout settings</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Choose the error status</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a service that hangs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess what a hung call does</h2>
+      <div class="pep-context" data-pep-context>
+        <p><code>reports</code> now calls <code>api</code> to find out who owns a report. That call needs two things: the user’s token, so <code>api</code> applies that user’s permissions, and a time limit. When the call fails anyway, whoever called <code>reports</code> deserves a clear status code, not an endless wait. Here you’ll make that call safe and clear.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: reports calls api with httpx.AsyncClient(timeout=None). api accepts the call, then never answers. What does the caller of reports see? Answer: it waits, with no limit, because timeout=None means nothing ends the wait. An error after five seconds is wrong because the limit is turned off; a 502 is not sent automatically; an instant empty response is wrong because the call has not finished.">
+          <legend class="pep-task-lead" id="guess-q"><code>reports</code> calls <code>api</code> with <code>httpx.AsyncClient(timeout=None)</code>. <code>api</code> accepts the call, then never answers. What does the caller of <code>reports</code> see?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">An error after five seconds</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">A <code>502 Bad Gateway</code>, sent automatically</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It waits, with no limit on how long</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">An instant empty response</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Forward the token, set timeouts</h2>
+      <div data-pep-teaching>
+        <p>A <strong>bearer token</strong> is a string that proves who is calling. It travels as <code>Authorization: Bearer &lt;token&gt;</code>, and anyone holding it can use it, so keep it out of code and logs. Here a service sends its own configured token, with limits:</p>
+        {{ex httpx}}
+        <p>The required first value sets every limit not named; <code>connect</code> limits connecting, <code>read</code> limits waiting for data. To forward the caller’s token instead, send the incoming <code>authorization</code> value unchanged: it already starts with <code>Bearer</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Forward the user’s token, or send the service’s own?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The downstream service must apply that user’s permissions.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Background work has no user; send a service token read from configuration instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers check that a new service call forwards the token, never logs it, and has timeouts.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how does one service pass the user’s identity to another?”; this activity practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Make the owner lookup carry the user’s token and never hang.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="lim"><span>The client gives up after 2 s connecting and 3 s reading</span><span class="st"></span></li><li data-goal="tok"><span>The call to <code>api</code> sends the caller’s token</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the arguments of <code>client.get</code>.</p><p data-pep-hint-step><strong>Next step:</strong> The handler already receives the token as a parameter. Look at what the example passes for headers.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Now look at the timeout argument.</p><p data-pep-hint-step><strong>Next step:</strong> Build a timeout object as the example does, and give it the connect and read values the checklist names.</p></div></details></div></details>
+      </div>
+      {{editor 2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Compare client timeout settings</h2>
+      <div data-pep-teaching>
+        <p>Spring’s <code>RestClient</code> sets its timeouts on a request factory:</p>
+        {{ex rest}}
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each client does without a limit or with it turned off</caption>
+          <thead><tr><th scope="col">Client</th><th scope="col">Nothing set</th><th scope="col">Turned off</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">HTTPX</th><td>Gives up after five idle seconds</td><td><code>timeout=None</code> waits forever</td></tr>
+            <tr><th scope="row">RestClient (JDK factory)</th><td>No read limit</td><td>Same: no read limit</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find a setting that gives up on a hung call within 3 seconds.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="tried"><span>Try each setting</span><span class="st"></span></li><li data-goal="state"><span>Check a state where a hung call ends in time</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Set Downstream to the hanging option, and leave it there.</p><p data-pep-hint-step><strong>Next step:</strong> With that fixed, compare what each Setting does to the waiting time.</p></div></details>
+      </div>
+      <div class="control" data-restore="3"><div data-interaction="explore" data-pep-explore id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="State finder: choose a Client (HTTPX or RestClient with a JDK factory), a Setting (nothing set, turned off, or connect 2 s and read 3 s) and a Downstream (healthy, connects then hangs, or nothing listening). A result box shows how long the call waits. Against a hung service, nothing set or turned off keeps waiting or stops late, and explicit limits stop after about 3 seconds. Find a state that gives up in time.">
+        <fieldset><legend>Client</legend><div class="opts"><label class="opt"><input type="radio" name="a3-client" value="httpx" checked><span class="ot">HTTPX</span></label><label class="opt"><input type="radio" name="a3-client" value="rest"><span class="ot">RestClient (JDK factory)</span></label></div></fieldset>
+        <fieldset><legend>Setting</legend><div class="opts"><label class="opt"><input type="radio" name="a3-set" value="default" checked><span class="ot">Nothing set</span></label><label class="opt"><input type="radio" name="a3-set" value="off"><span class="ot">Turned off</span></label><label class="opt"><input type="radio" name="a3-set" value="explicit"><span class="ot">Connect 2 s, read 3 s</span></label></div></fieldset>
+        <fieldset><legend>Downstream</legend><div class="opts"><label class="opt"><input type="radio" name="a3-down" value="ok" checked><span class="ot">Healthy</span></label><label class="opt"><input type="radio" name="a3-down" value="hang"><span class="ot">Connects, then hangs</span></label><label class="opt"><input type="radio" name="a3-down" value="refused"><span class="ot">Nothing listening</span></label></div></fieldset>
+        <div class="model pep-js-only" id="model-3" data-pep-model role="status" aria-live="polite" aria-label="Outcome" tabindex="0"></div>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check this state</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Choose the error status</h2>
+      <div data-pep-teaching>
+        <p>Turn a failed call into a clear status:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Gateway statuses and what each means</caption>
+          <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>502 Bad Gateway</code></th><td>The downstream sent an invalid response</td></tr>
+            <tr><th scope="row"><code>503 Service Unavailable</code></th><td>A temporary refusal that should pass</td></tr>
+            <tr><th scope="row"><code>504 Gateway Timeout</code></th><td>No timely response arrived</td></tr>
+          </tbody>
+        </table></div>
+        {{ex rows}}
+        <p>For a refused connection, pick 502 or 503 consistently.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Pick the status <code>reports</code> returns for each failed call to <code>api</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>A status in every row</span><span class="st"></span></li><li data-goal="right"><span>Every row right</span><span class="st"></span></li></ul></section>
+        
+      </div>
+      <div class="control" data-restore="4"><div data-interaction="explore" id="x4" role="group" aria-labelledby="task-4-lead" data-static-alt="Status rows: pick 502, 503 or 504 for each failure. 1: the read timeout of 3 seconds expired. 2: api replied with a body your code cannot parse. 3: you stopped calling api for 30 seconds after repeated failures.">
+        <fieldset><legend>The read timeout of 3 seconds expired.</legend><div class="opts"><label class="opt"><input type="radio" name="a4-r1" value="502"><span class="ot">502</span></label><label class="opt"><input type="radio" name="a4-r1" value="503"><span class="ot">503</span></label><label class="opt"><input type="radio" name="a4-r1" value="504"><span class="ot">504</span></label></div></fieldset>
+        <fieldset><legend><code>api</code> replied with a body your code cannot parse.</legend><div class="opts"><label class="opt"><input type="radio" name="a4-r2" value="502"><span class="ot">502</span></label><label class="opt"><input type="radio" name="a4-r2" value="503"><span class="ot">503</span></label><label class="opt"><input type="radio" name="a4-r2" value="504"><span class="ot">504</span></label></div></fieldset>
+        <fieldset><legend>You stopped calling <code>api</code> for 30 seconds after repeated failures.</legend><div class="opts"><label class="opt"><input type="radio" name="a4-r3" value="502"><span class="ot">502</span></label><label class="opt"><input type="radio" name="a4-r3" value="503"><span class="ot">503</span></label><label class="opt"><input type="radio" name="a4-r3" value="504"><span class="ot">504</span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="x4-check" data-pep-check="choice">Check rows</button></div>
+      </div></div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a service that hangs</h2>
+      <div data-pep-teaching>
+        <p>On call, requests to <code>reports</code> pile up whenever <code>api</code> hangs. This lookup handler is the one they wait in.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Forward the request’s bearer token or read one from configuration; never hard-code it.</li>
+        <li>Set explicit connect and read limits on HTTPX and RestClient; defaults differ, and off means none.</li>
+        <li>Turn a failed call into a clear response: 504 timeout, 502 invalid reply, 503 temporary refusal.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Make the report lookup give up on a hung <code>api</code> and say so.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="wait"><span>The wait on <code>api</code> ends</span><span class="st"></span></li><li data-goal="status"><span>A timeout reaches the caller as a clear status</span><span class="st"></span></li></ul></section>
+        
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You forwarded a token with explicit timeouts, compared client defaults, matched failures to statuses, and fixed a handler that hangs.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Terms and settings from this topic</caption>
+          <thead><tr><th scope="col">Term or setting</th><th scope="col">Means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Authorization: Bearer</code> <var>token</var></th><td>Carries the token that proves who is calling; never log it</td></tr>
+            <tr><th scope="row"><code>httpx.Timeout(</code><var>first</var><code>, connect=, read=)</code></th><td>The first value covers every limit not named</td></tr>
+            <tr><th scope="row"><code>RestClient</code> (JDK factory)</th><td>Limits live on the request factory, not on the client</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">Versions shown: HTTPX, FastAPI, Spring Framework RestClient.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Sources fetched on 2026-11-04 and re-checked on 1 December 2026.</p><ul><li><a href="https://www.rfc-editor.org/rfc/rfc6750.html" rel="noopener">RFC 6750: Authorization Request Header Field (Bearer)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110: 502, 503 and 504 status codes</a></li><li><a href="https://www.python-httpx.org/advanced/timeouts/" rel="noopener">HTTPX Timeouts: five-second default, connect and read, timeout=None</a></li><li><a href="https://docs.spring.io/spring-framework/reference/integration/rest-clients.html" rel="noopener">Spring Framework REST Clients: RestClient and its request factories</a></li><li><a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/client/JdkClientHttpRequestFactory.html" rel="noopener">JdkClientHttpRequestFactory: setReadTimeout</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Builder.html" rel="noopener">HttpClient.Builder: connectTimeout</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker" rel="noopener">Circuit Breaker pattern</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

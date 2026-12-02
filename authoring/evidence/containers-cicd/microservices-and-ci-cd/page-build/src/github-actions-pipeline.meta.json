@@ -1,0 +1,34 @@
+{
+  "id": "github-actions-pipeline",
+  "title": "A GitHub Actions pipeline: tests, then image builds",
+  "minutes": 15,
+  "shared": [
+    "compose-lite.js"
+  ],
+  "editors": {
+    "3": {
+      "lang": "yaml",
+      "indent": "  ",
+      "file": ".github/workflows/ci.yml",
+      "steps": 3,
+      "starter": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - run: ./mvnw test\n  build:\n    runs-on: ubuntu-latest\n    # TODO: run this job only after test succeeds\n    steps:\n      # TODO: get the repository onto the runner first\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          # TODO: build from . and do not push\n",
+      "alt": "Editor activity: complete a CI workflow. Given: a workflow triggered by pushes and pull requests, with a test job on ubuntu-latest that checks out the code and runs ./mvnw test, and a build job on ubuntu-latest whose only step is the pinned docker/build-push-action. Three TODO comments mark where to make the build job wait for test, put the repository on the runner before the build step, and set the build to read the current folder without pushing.",
+      "noscript": "<p><strong>Task:</strong> finish the <code>build</code> job under the TODOs.</p><pre>on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - run: ./mvnw test\n  build:\n    runs-on: ubuntu-latest\n    # TODO: run this job only after test succeeds\n    steps:\n      # TODO: get the repository onto the runner first\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          # TODO: build from . and do not push\n</pre>"
+    },
+    "5": {
+      "lang": "yaml",
+      "indent": "  ",
+      "file": ".github/workflows/images.yml",
+      "steps": 2,
+      "starter": "on:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      # TODO: the build cannot see the repository\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          context: .\n          # TODO: publish only from main\n          push: true\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+      "alt": "Editor activity: fix a teammate's image workflow. Given: workflow images.yml, triggered by pushes to main and by pull requests, with one build job on ubuntu-latest. Its steps are the pinned docker/build-push-action with context . and push true, then the pinned actions/checkout after it. Two TODO comments mark the build step that cannot see the repository and the push line that publishes on every run.",
+      "noscript": "<p><strong>Task:</strong> fix the workflow under the TODOs.</p><pre>on:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      # TODO: the build cannot see the repository\n      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n        with:\n          context: .\n          # TODO: publish only from main\n          push: true\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n</pre>"
+    }
+  },
+  "examples": {
+    "wf": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - run: ./mvnw test\n",
+    "pkg": "package:\n  needs: lint\n  runs-on: ubuntu-latest\n  steps:\n    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n      with:\n        context: ./web\n        push: false\n",
+    "push": "push: ${{ github.event_name != 'pull_request' }}\n",
+    "linux": "- run: ./mvnw test\n  if: ${{ runner.os == 'Linux' }}\n"
+  }
+}
