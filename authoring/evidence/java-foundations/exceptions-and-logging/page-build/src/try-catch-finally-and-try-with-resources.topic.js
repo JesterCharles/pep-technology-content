@@ -99,7 +99,7 @@ var TCF_MCQ = { goal: 'order', n1: 'a1', n2: 'a2', q1: 'mcq-4-1', q2: 'mcq-4-2',
 /* Construction messages from the body stage: the header already passed (both resources opened in order). */
 var TCF_BODY = /^(The resource statement needs one (closed )?body|The block body must perform|keep only the one resource-management statement)/;
 var TOPIC = {
-acts: ['context', 'order', 'finally', 'close', 'resources'],
+acts: ['context', 'order', 'finally', 'close'],
 predict: { correct: 'first',
  why: {
   both: 'Only the first matching <code>catch</code> block runs, never two.',
@@ -122,12 +122,14 @@ code: {
    if (!g.messages) { return 'It compiles now. ' + x.res.hint.replace(/`([^`]+)`/g, function (m, c) { return C(c); }); }
    return 'Each input gets its own message: the block for bad digits comes first, so it can be reached, and ' + C('"0"') + ', whose ' + C('100 / n') + ' throws ' + C('ArithmeticException') + ', still gets ' + C('Something went wrong') + '.'; } },
  3: { goals: ['cont', 'leave', 'none'], init: function () { MJ.clearMarks(3); return {}; }, apply: function (x) { return x.MJ.lanes(x, TCF_LANES); } },
- 4: { goals: ['order'], init: function () { MJ.clearMarks(4); document.getElementById('mcq-4-1').hidden = false; document.getElementById('mcq-4-2').hidden = true; return {}; }, apply: function (x) { return x.MJ.mcq(x, TCF_MCQ); } },
- 5: { file: 'UseBoth.java', cls: 'UseBoth', construct: true, goals: ['open', 'use'],
+ 4: { file: 'UseBoth.java', cls: 'UseBoth', construct: true, goals: ['open', 'use', 'order'],
+  /* Main's gated output question: hidden until the construction passes, then MJ.mcq with its one retry. */
+  init: function () { MJ.clearMarks(4); document.getElementById('q-4').hidden = true; document.getElementById('mcq-4-1').hidden = false; document.getElementById('mcq-4-2').hidden = true; return {}; },
+  apply: function (x) { return x.MJ.mcq(x, TCF_MCQ); },
   check: function (x) { var g = x.g, ok = x.stage === 'ok';
    g.open = ok || ((x.stage === 'invalid' || x.stage === 'limit') && TCF_BODY.test(x.msg)) ? 1 : 0;
    g.use = ok ? 1 : 0;
-   if (ok) { return 'The construction passes the bounded checks: both resources open in one header, in order, and the body prints ' + x.C('use') + ' once while both are open.'; }
+   if (ok) { document.getElementById('q-4').hidden = false; return 'The construction passes the bounded checks: both resources open in one header, in order, and the body prints ' + x.C('use') + ' once while both are open.' + (g.order ? '' : ' Now answer the question below: which lines does it print?'); }
    if (x.stage === 'limit') { return 'That is outside what this practice checker reads (see the check result): ' + x.esc(x.msg) + ' This is its limit, not your mistake.'; }
    if (g.open) { return 'The header opens both resources in order. ' + x.esc(x.msg); }
    return null; } }
