@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-m2-b1 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist A5, B1, D11, E1, E3, E7, G7",
+  "reviewedPath": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+  "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2",
+  "artifactHashes": {
+    "artifact.html": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2",
+    "artifact.md": "4f8015269b546a9ad36577fe95a21e30aad267a0c6b0bd0cd4788a38a04e5b21",
+    "artifact.gift": "836e5243d1ac9ce901a8e9c55e84081004144c966fdb7a3ae65d88d388744875",
+    "video-artifact.md": "bb492f8e1aa7ea1dc13639204020d037cc4078e87eb80bc03255422f448337d0"
+  },
+  "findings": [
+    {
+      "id": "nf2-edu-mref-01",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "selector": "#ed-2"
+      },
+      "claim": "Activity 2 passes label = Integer::toString ('All four are method references now ... All done.'), but real javac rejects it as ambiguous. It is a natural answer for 'a static reference giving \"42\" for 42', so the page teaches a reference that does not compile. Evidence: Driven run: Integer::toString + System.out::println + String::length + TreeSet::new prints 42 / 2 / [db, ui], all four items Done, credit 1. JDK 25.0.5 (probes/edu-m2-b1/jdk/a/Intake.java): 'error: incompatible types: invalid method reference ... reference to toString is ambiguous / both method toString(int) in Integer and method toString() in Integer match'. Contract §5: a simulator never shows behaviour the real tool would not show.",
+      "evidence": [],
+      "recommendation": "Make the practice compiler report a compile error (or at least 'not supported') for Integer::toString targeting Function<Integer, String>, with a beginner line ('Integer has both a static toString(int) and an instance toString(), so Java cannot tell which you mean: use String::valueOf'). Add it to the E7 set; SME to confirm other ambiguous pairs (e.g. Integer::hashCode).",
+      "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2"
+    },
+    {
+      "id": "nf2-edu-mref-02",
+      "severity": "high",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "selector": "#ed-3; #prob-3"
+      },
+      "claim": "Forcing hashed into a reference, String::startsWith, the core misconception of objective o2, gets an invented error, 'incompatible types: null cannot be converted to String', with no explanation of what to do. Evidence: Driven run: Problems 'Error, line 9: incompatible types: null cannot be converted to String'; feedback 'Fix that line, then run again.' Nothing in the code is null. JDK 25.0.5 (probes/edu-m2-b1/jdk/b/Tags.java): 'error: incompatible types: invalid method reference / unexpected instance method startsWith(String) found in unbound lookup'. The author log records the same message as 'jdk=same' (verdict only). Checklist E1 (translate tool errors into beginner words); contract §5 (no invented output).",
+      "evidence": [],
+      "recommendation": "Report it as javac does ('invalid method reference: startsWith needs a String argument, but a Predicate gives it only the tag') and add the topic's nudge: 'This rule adds its own value, \"#\", so it cannot become a reference: keep the lambda.' Ship the variant set.",
+      "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2"
+    },
+    {
+      "id": "nf2-edu-mref-03",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/method-references.topic.js",
+        "line": "58"
+      },
+      "claim": "For blank = t -> t.trim().isEmpty() the feedback says 'its lambda only passes t to one method. Name that method with a reference instead', which is false. That lambda calls two methods, so it cannot become one reference. This contradicts the page's own rule and the GIFT's chained-call item, and the run uses a try. Evidence: Driven run: output 'db' / 'api'; feedback 'blank works, but its lambda only passes t to one method. Name that method with a reference instead.'; attempts 2 -> 3. Quick reference: 'Keep the lambda ... When it adds a value, changes the result or does several steps'. GIFT 'o2 chained calls': s.trim().length() cannot become one reference because 'a method reference forwards to exactly one'. The message is chosen whenever blank is not an MRef, whatever the lambda's shape. Contract §5 rule 1 (no false reason); workflow §2.3.",
+      "evidence": [],
+      "recommendation": "Give the 'only passes t to one method' message only when the lambda body is one call on t with no other arguments. Otherwise say: 'This lambda calls two methods, so it cannot become one reference as written. String has one method that tests for an empty or all-space text: reference that.' Also add a 'Calls more than one method' row (e.g. s -> s.trim().isEmpty(), keep the lambda or use one method that does both) to the A3 table, so the GIFT chained-call item is taught in required reading.",
+      "reviewedSha256": "0373689d3db105ff708275ce19e6cd49dfb0ee3e65e6ba314abb273e4ad8095d"
+    },
+    {
+      "id": "nf2-edu-mref-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "selector": "#task-3 [data-pep-activity-checks]"
+      },
+      "claim": "Activity 3's checklist makes the objective-o2 decision for the learner: it says blank and show must be method references and says nothing of the kind for hashed, so the task never asks the learner to decide which lambda must stay. Evidence: Lead: 'Write the three rules in Tags.java, with a method reference wherever one fits'. Checklist: 'blank is true for empty and all-space tags, as a method reference'; 'hashed is true only for tags that start with #'; 'show prints each tag, as a method reference'. Objective o2: 'Decide when a method reference is clearer ... and recognize a lambda that cannot become one'. Workflow §2.3: any answer semantically disclosed despite scanner passes.",
+      "evidence": [],
+      "recommendation": "Keep the decision for the learner: word the items by behaviour (blank true for empty and all-space tags; hashed true only for tags starting with #; show prints each tag) plus one item 'every rule that only passes the tag on is a method reference', checked as now (blank and show are MRefs).",
+      "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2"
+    },
+    {
+      "id": "nf2-edu-mref-05",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/catalog/collections-streams/lambdas-and-streams/method-references/topic.json",
+        "line": "objectives o1"
+      },
+      "claim": "Objective o1 on the page no longer matches topic.json, and the catalog text names two GIFT keyed answers. video-artifact.md still compares against 'the page's Integer::parseInt', which the page no longer uses. Evidence: topic.json o1: '... static (Integer::parseInt), bound instance (System.out::println), unbound instance (String::length) and constructor (ArrayList::new)'; page and artifact.md o1: '... static, bound, unbound and constructor'. Integer::parseInt and ArrayList::new are the keyed answers of GIFT 'o1 static' and 'o1 constructor'. video-artifact.md gaps: 'The static example is Math::sqrt rather than the page's Integer::parseInt'. The sibling reconciliation required catalog and page objectives to match.",
+      "evidence": [],
+      "recommendation": "Set topic.json o1 to the page wording and update video-artifact.md's gap line (e.g. 'The static example is Math::sqrt; the page practises String::valueOf').",
+      "reviewedSha256": "5c1cf304326b0e1b16dff44511435760f1e34725709bdedc7db5bfcc5223bf42"
+    },
+    {
+      "id": "nf2-edu-mref-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/collections-streams/lambdas-and-streams/method-references/topic.json",
+        "line": "freshness.unverifiedItems"
+      },
+      "claim": "The page says every program output was compared with a real JDK 25.0.5 run on 2026-12-02, while topic.json freshness still says behaviour was checked against JDK 17, not a JDK 25 run. Evidence: Sources note: 'Every program output on this page was compared with a real JDK 25.0.5 run on 2026-12-02.' topic.json unverifiedItems[1]: '... checked against a local JDK 17 ... not from a JDK 25 run.' The source date (2026-11-04) does match sources.json.",
+      "evidence": [],
+      "recommendation": "Update the freshness note to the recorded JDK 25.0.5 E7 run, or drop the claim from the page.",
+      "reviewedSha256": "5c1cf304326b0e1b16dff44511435760f1e34725709bdedc7db5bfcc5223bf42"
+    },
+    {
+      "id": "nf2-edu-mref-07",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/method-references.build.mjs",
+        "line": "32, 60, 62, 64"
+      },
+      "claim": "Some starter lines exceed the 36-character code budget. Evidence: '        Function<List<String>, Set<String>> unique =' (52), '        Predicate<String> blank = t -> false;' (45), '        Predicate<String> hashed = t -> false;' (46), '        Consumer<String> show = t -> { };' (41). Activity 2 already breaks the other declarations after '='. DESIGN.md Line length; checklist D11.",
+      "evidence": [],
+      "recommendation": "Break the Tags.java rules after '='. For unique, a shorter type is not possible, so leave it as the one justified long line.",
+      "reviewedSha256": "212ef7a9e36fd7802206fa035a9e0044b7d294090f576885a7014fabcd72832b"
+    },
+    {
+      "id": "nf2-edu-mref-08",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "selector": "#task-2-lead"
+      },
+      "claim": "'Forwarding lambda' is used before it is defined. Evidence: The task lead says 'Rewrite each forwarding lambda'. The context describes lambdas that 'only hand their input to a method', but the word 'forwarding' is not tied to that idea until On the job ('does more than forward'). Checklist B1.",
+      "evidence": [],
+      "recommendation": "Use the word in the context sentence ('Many lambdas only forward their input to a method that already exists') or say 'each lambda that only passes its input on'.",
+      "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2"
+    },
+    {
+      "id": "nf2-edu-mref-09",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/method-references/artifact.html",
+        "selector": "#activity-1 [data-pep-context]"
+      },
+      "claim": "No link back to earlier method-reference use. Evidence: java-foundations/http-and-javalin/lambdas-as-handlers already uses method references for handlers; the page does not mention it. Checklist A5.",
+      "evidence": [],
+      "recommendation": "Add a clause such as 'like the handler references you passed to Javalin routes in Java Foundations'.",
+      "reviewedSha256": "e5a31dfe26c43a570794cff3a7108dde1a8c0637bb57f8ac9df608f09c9badf2"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/method-references/critic-education.json",
+    "items": []
+  }
+}

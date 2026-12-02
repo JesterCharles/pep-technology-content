@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic edu-m2-b1 (fresh agent, round nf), reviewed commit 4fb612de; verdict changes-needed; checklist A5, D7, D8, D11, E1, E3, E7, G7",
+  "reviewedPath": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+  "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b",
+  "artifactHashes": {
+    "artifact.html": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b",
+    "artifact.md": "79bc701f3d2e4837f0a98e1f8a9cb9bbaed143c1d73202dcf889816ce2a36023",
+    "artifact.gift": "61ae794ab4183a4199464fe2a3786f7221eb739e33c99ab3e1745b1b8406f7d6",
+    "video-artifact.md": "084962017629ed632299195e848ab7aa28219dbf7dfd1663c6ea10473ad7dab4"
+  },
+  "findings": [
+    {
+      "id": "nf2-edu-lfi-01",
+      "severity": "high",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": "45, 52"
+      },
+      "claim": "Activity 3 refuses a correct combination, hasText.and(n -> !isBlocked.test(n)), with a false reason and uses up a try. The checklist and TODO never say negate is required, so a learner who meets every visible item is marked To do. Evidence: Driven run (1280): allowed = hasText.and(n -> !isBlocked.test(n)) prints 'true false false' / 3; feedback: 'allowed gives the right answers, but write it by combining hasText and isBlocked with Predicate's methods, not as a new lambda'. The premise is false: allowed is built with Predicate's and from both existing rules, and it rewrites no test. data-pep-attempts went 1 -> 2 and the activity settled at grade 0 after this plus one misconception run. Checklist item: 'allowed combines hasText and isBlocked: true for ana, false for blank names and root'; TODO: 'combine hasText and isBlocked: allowed has text and is not blocked'. The rarer De Morgan form hasText.negate().or(isBlocked).negate() gets the same 'not as a new lambda' message. Contract §5 rule 1 (no failure, near-miss or false reason for a common correct form); workflow §2.3 (at least high).",
+      "evidence": [],
+      "recommendation": "Either accept the and(lambda) form (built = calls and, names hasText and isBlocked, and no lambda re-tests the text), or make negate a stated requirement: checklist 'allowed joins hasText and isBlocked with and and negate (or Predicate.not)' with a matching TODO, and give an accurate nudge for this shape that uses no try ('This works. Predicate already has a method that reverses a rule: use it instead of a lambda that adds !'). Ship the §2.3 variant set before and after.",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-edu-lfi-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.topic.js",
+        "line": "32, 38"
+      },
+      "claim": "When log prints instead of adding (the misconception the check targets), the feedback says the learner's code threw IndexOutOfBoundsException. It did not: the checker's own probe audit.get(audit.size() - 1) threw on the empty list. Evidence: Driven run: log = name -> System.out.println(name). Output shows a clean run ('ana', 'true false', '[ana]', '[] guest'); feedback: 'log.accept(\"bo\") then the last entry in audit: it threw IndexOutOfBoundsException. Calling log should add the name to audit.' A beginner will hunt for an index bug in code that has no index. Checklist E1 (say what to do next in beginner words) and B4 (no grader internals).",
+      "evidence": [],
+      "recommendation": "Probe with a check that cannot throw, e.g. expr 'audit.contains(\"bo\")' expect true after log.accept(\"bo\"), or compare audit.size() before and after, and report 'After log.accept(\"bo\"), audit does not contain bo: log should add the name to audit, not print it.'",
+      "reviewedSha256": "632016ff07cab0f008b329daf2074359f73d0f8cd72c2f745354e64ce9c61c1b"
+    },
+    {
+      "id": "nf2-edu-lfi-03",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#pep-quickref [data-pep-sources] p"
+      },
+      "claim": "The Sources note says the sources were checked live on 2026-12-02 and every output and compiler message against JDK 25.0.5 that day, but the topic's recorded evidence does not hold that. Evidence: Page: 'Checked against these live sources on 2026-12-02, for Java SE 25, and every program output and compiler message on this page against a real JDK 25.0.5 run on the same day.' sources.json (unchanged on this branch): checkedAt and every retrievedAt 2026-11-06. topic.json freshness: checkedAt 2026-11-06, status partially-verified, unverifiedItems say behaviour was checked 'against a local JDK 17 ... not from a JDK 25 run'. Main's page said 'checked live on 2026-11-06'. AGENTS.md Sources: never badge an unverified claim as verified. Same issue as the sibling module's CC10.",
+      "evidence": [],
+      "recommendation": "Re-run the source receipts on the final bytes and update sources.json and topic.json freshness to match the page's claim, or change the page note to the recorded dates (sources 2026-11-06; JDK 25.0.5 E7 run 2026-12-02 only if that run is recorded as evidence).",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-edu-lfi-04",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] pre.ex"
+      },
+      "claim": "At 390 px the Activity 3 worked example hides the lambda bodies, the part the hint sends the learner to. Evidence: 390x844 render: pre.ex scrollWidth 388 vs clientWidth 338; visible lines end 's.startsWith(\"d-' and 's.endsWith(\"-ok' and 's.toUpperCa' (shots/lambdas-and-functional-interfaces-in-depth-390-a3.png). Lines are 52-54 characters. DESIGN.md Editor workspace, Line length (code about 36 characters, one clause per line in worked examples); checklist D11.",
+      "evidence": [],
+      "recommendation": "Break each declaration after '=' as the starters do: 'Predicate<String> isDraft =' / '    s -> s.startsWith(\"d-\");', and the same for isSigned and upper.",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-edu-lfi-05",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/topic.css",
+        "line": "41, 46"
+      },
+      "claim": "Cross-cutting (both topics and the sibling module's page-build): on phones the editor code area is capped at 240 px (about 9 lines) and Output at 180 px, not the context-first phone maxima. Evidence: topic.css @media (max-width: 480px): '.pep-editor__code, .pep-editor__input, .pep-editor__gutter { max-height: 240px; }' and '.pep-editor__panel { max-height: 180px; }'. At 390 px the Access.java and Intake.java editors show lines 1-9 and a cut tenth line (shots/...-390-a3.png, method-references-390-a2.png). DESIGN.md Editor workspace, 'Context-first phone maxima': at <=480 px the code area shows up to about 14 lines (calc(14 * 24px + 16px), 352 px) and Output at most 260 px.",
+      "evidence": [],
+      "recommendation": "In the context-first page-build, set the phone code-area maximum to calc(14 * 24px + 16px) and the Output panel to 260 px (13/18 px type), keeping one scroller; rebuild and recheck 320/390 px.",
+      "reviewedSha256": "f17a1ccba828103001e545413ffc3621543fc9614c98d090fad1958b0fddb76b"
+    },
+    {
+      "id": "nf2-edu-lfi-06",
+      "severity": "medium",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.md",
+        "line": "76-86"
+      },
+      "claim": "artifact.md's 'Cheat sheet' section holds the four hints, and the real cheat sheet follows as one run-on paragraph with cells glued together ('Quick reference Close Cheat sheet ... Command or syntaxWhat it doesExample ...'). Evidence: artifact.md lines 78-84 are the hint texts; line 86 is the flattened dialog, including the Close button label. The same shape is in every lambdas-and-streams and collections-in-depth artifact.md (grep 'Quick reference Close'), so it comes from the Markdown derivation of the dialog plus data-section-skip hints. Contract §12 artifact.md: carries the cheat sheet; it is the text alternative.",
+      "evidence": [],
+      "recommendation": "Tooling (separate branch if md-from-html must change): render [data-pep-cheat-sheet] as a Markdown table under 'Cheat sheet', drop the Close label, and put hints under their own heading (or omit them). Record as cross-cutting for both modules.",
+      "reviewedSha256": "79bc701f3d2e4837f0a98e1f8a9cb9bbaed143c1d73202dcf889816ce2a36023"
+    },
+    {
+      "id": "nf2-edu-lfi-07",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#cf-4; #ed-2"
+      },
+      "claim": "Two page items mirror GIFT items, so the quiz checks recognition rather than retention. Evidence: A4's three listings are the GIFT 'o2 functional interface' options written as code: two abstract methods (Pair), only default methods (Marker), one abstract method plus default methods (Area, correct in both). The A2 starter's Consumer<String> log, which adds a name to an audit list, mirrors GIFT 'o1 consumer' ('receives an order, writes it to a log and returns nothing'). Checklist D8; brief: the page must not reuse the GIFT's examples.",
+      "evidence": [],
+      "recommendation": "Make A4's wrong listings differ from the GIFT's shapes (e.g. one interface whose second abstract method is toString(int), which does count, and one with an abstract method plus a static method that is correct), and rename A2's Consumer (e.g. 'remember' adding to a 'seen' list).",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-edu-lfi-08",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.build.mjs",
+        "line": "11-15"
+      },
+      "claim": "The correct A4 option (Area, 8 lines) is the longest of the three listings (Pair 5, Marker 4). Evidence: build.mjs choices[4]. Checklist D7: the correct option is not the longest.",
+      "evidence": [],
+      "recommendation": "Lengthen a wrong listing (e.g. give Pair a default method as well) so Area is not the longest.",
+      "reviewedSha256": "16e1496ea016bdebceebf15214fd55eae20b322efcff921365684ed4f9480726"
+    },
+    {
+      "id": "nf2-edu-lfi-09",
+      "severity": "low",
+      "location": {
+        "file": "authoring/evidence/collections-streams/lambdas-and-streams/page-build/src/lambdas-and-functional-interfaces-in-depth.build.mjs",
+        "line": "38, 40, 73, 107"
+      },
+      "claim": "Some starter lines exceed the 36-character code budget where a break after '=' would fit. Evidence: '        Consumer<String> log = name -> { };' (43), '        Supplier<String> guest = () -> \"\";' (42), '        Predicate<String> allowed = name -> true;' (49), '        Predicate<Integer> over = n -> n > limit;' (49); the neighbouring declarations already break after '='. DESIGN.md Line length; checklist D11.",
+      "evidence": [],
+      "recommendation": "Break these after '=' like isBlocked and clean.",
+      "reviewedSha256": "16e1496ea016bdebceebf15214fd55eae20b322efcff921365684ed4f9480726"
+    },
+    {
+      "id": "nf2-edu-lfi-10",
+      "severity": "low",
+      "location": {
+        "file": "collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/artifact.html",
+        "selector": "#activity-1 [data-pep-context]"
+      },
+      "claim": "The page does not link back to the earlier course's lambda work. Evidence: java-foundations has functional-interfaces-and-anonymous-classes and lambdas-as-handlers (Javalin handlers); the context mentions 'the action a button runs' but names neither. Checklist A5.",
+      "evidence": [],
+      "recommendation": "Add one clause to the context or A2 teaching, e.g. 'the handler lambdas you passed to Javalin in Java Foundations'.",
+      "reviewedSha256": "4c124e0a55b21d11fe13a718ae2ab1b735c86d16f1abe4d21b34d55221d0c50b"
+    },
+    {
+      "id": "nf2-edu-lfi-11",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/topic.json",
+        "line": "objectives o2"
+      },
+      "claim": "Objective o2 differs between topic.json and the page. Evidence: topic.json: 'what the @FunctionalInterface annotation makes the compiler check'; page and artifact.md: 'what @FunctionalInterface makes the compiler check'. The sibling reconciliation required page and catalog objective wording to match.",
+      "evidence": [],
+      "recommendation": "Use one wording in both.",
+      "reviewedSha256": "01ff21dc44c4bbf1805ba344952a2c1f1477f8019880ef03c340574940203b6e"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/collections-streams/lambdas-and-streams/lambdas-and-functional-interfaces-in-depth/critic-education.json",
+    "items": []
+  }
+}
