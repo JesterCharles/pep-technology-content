@@ -32,7 +32,7 @@ choice:{
   nudge:{a:'Look at the middle argument of groupingBy: which map does it supply, and what order does that map keep?',c:'Does a list collector reorder what it receives?',d:'Which call would throw on an empty Optional, and does this code make it?'}}},
 code:{
  4:{file:'Longest.java',cls:'Longest',goals:['merge','sorted'],
-  limitTip:'Write the merge as a lambda or a method reference that takes two values and returns one.',
+  limitTip:'Rewrite that line with forms from the Quick reference: a merge is a lambda or a method reference that takes two values and returns one, and a sorted copy of a map is made in one step.',
   check:function(R,g){var L=R.out;
    var dup=R.threw&&R.threw.cls==='IllegalStateException';
    if(dup){g.merge=0;g.sorted=0;return 'It still stops with '+C('IllegalStateException')+': '+C('toMap')+' meets a repeated customer and has no rule for which value to keep. Give it a third argument that returns the value to keep.';}
