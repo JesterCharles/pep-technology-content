@@ -1,43 +1,71 @@
-/* logging: TOPIC for the jx engine. LG_CHECK is main's bounded one-statement logging checker, unchanged
- (main's PEP_PAGE data, lines 713-765); exc-shell.js runs it for javac Checkout.java and shows what the line writes. */
+/* logging: TOPIC for the jx engine. LG_CHECK is main's bounded one-statement logging checker (main's PEP_PAGE data,
+ lines 713-765), extended in review r1 stage F1: String locals before the call (String, var, final), member calls the
+ reader models inside the arguments (toString, substring, trim, e.getMessage(), String.format, String.valueOf), and
+ SLF4J 2's fluent form log.atError().setCause(e).log(...), which the page's SLF4J 2.0.17 declares. Other Logger
+ methods (isErrorEnabled, makeLoggingEventBuilder, markers) are "not supported here", never "cannot find symbol"
+ (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Checkout.java and shows what the lines write. */
 var LG_CHECK = (function () {
 'use strict';
 /* Bounded checker for one logging statement: SLF4J placeholder and throwable rules, a simple backend at INFO */
 var VALS={orderId:'A-1001',cardNumber:'1234-5678-9012-3456'};
 var LEVELS={trace:0,debug:1,info:2,warn:3,error:4};
+var FLUENT={atTrace:'trace',atDebug:'debug',atInfo:'info',atWarn:'warn',atError:'error'};
+/* Logger methods SLF4J 2.0.17 declares that this checker does not model: valid Java, so a limit. */
+var OTHER=/^(?:is(?:Trace|Debug|Info|Warn|Error)Enabled|isEnabledForLevel|atLevel|makeLoggingEventBuilder|getName)$/;
+var EXC={name:'PaymentException',msg:'card declined'};
 var TRACE='PaymentException: card declined\n\tat Checkout.charge(Checkout.java:12)\n\tat Checkout.pay(Checkout.java:20)';
-function decodeJavaString(token){var out='',i=1,end=token.length-1,map={b:'\b',t:'\t',n:'\n',f:'\f',r:'\r',s:' ', '"':'"',"'":"'",'\\':'\\'};while(i<end){var c=token.charAt(i++);if(c!=='\\'){out+=c;continue;}if(i>=end)return {error:'illegal escape character'};c=token.charAt(i++);if(c==='u'){while(token.charAt(i)==='u')i++;var hex=token.slice(i,i+4);if(!/^[0-9a-fA-F]{4}$/.test(hex))return {error:'illegal Unicode escape'};var cp=parseInt(hex,16);if([10,13,34,92].indexOf(cp)>=0)return {unsupported:'Unicode escape changes Java tokenization'};out+=String.fromCodePoint(cp);i+=4;continue;}if(/[0-7]/.test(c)){var oct=c,max=c<='3'?3:2;while(oct.length<max&&/[0-7]/.test(token.charAt(i)))oct+=token.charAt(i++);out+=String.fromCodePoint(parseInt(oct,8));continue;}if(Object.prototype.hasOwnProperty.call(map,c)){out+=map[c];continue;}return {error:'illegal escape character'};}return {value:out};}
-function check(src,lib){var Tk=lib.lex(src),i=0;
+function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
-  function value(){var t=pk(),l=ln();
-    if(/^"/.test(t)){var decoded=decodeJavaString(t);if(decoded.unsupported)F('limit','not supported in this practice editor: '+decoded.unsupported,l);if(decoded.error)F('error','error: '+decoded.error,l);i++;return {k:'str',s:decoded.value};}
-    if(t==='e'&&pk(1)==='.'){i+=2;var m=pk();if(m!=='getMessage')F('limit','not supported in this practice editor: e.'+m+'()');i++;eat('(');eat(')');return {k:'str',s:'card declined',from:'msg'};}
-    if(t==='e'){i++;return {k:'exc'};}
-    if(t in VALS){i++;return {k:'str',s:VALS[t],from:t};}
-    if(/^[A-Za-z_$][\w$]*$/.test(t))F('error','error: cannot find symbol: variable '+t,l);
-    F('limit','not supported in this practice editor: use string literals, orderId, cardNumber, e or e.getMessage()');}
-  function concat(){var parts=[value()];while(pk()==='+'){i++;parts.push(value());}
-    if(parts.length===1)return parts[0];
-    return {k:'str',s:parts.map(function(p){return p.k==='exc'?'PaymentException: card declined':p.s;}).join('')};}
+  var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
+  var env={vars:Object.create(null),$F:F,$methods:{},$fq:function(t){return t;},$sig:'main(String[])'};
+  env.vars.orderId={t:'String',v:VALS.orderId};env.vars.cardNumber={t:'String',v:VALS.cardNumber};env.vars.e={t:'exc:PaymentException',v:EXC};
+  /* One argument: {k:'str', s, t} or {k:'exc'} for the exception itself. */
+  function arg(){var l=ln();
+    if(pk()==='log'&&pk(1)==='.')F('limit','not supported in this practice editor: a logger call inside the arguments',l);
+    if(pk()==='MarkerFactory'||pk()==='Marker')F('limit','not supported in this practice editor: markers',l);
+    var n=X.expr(P),r=X.ev(n,env);
+    if(/^exc:/.test(r.t)&&n.k==='name')return {k:'exc',l:l};
+    if(r.t==='int')return {k:'str',s:String(r.v),t:'int',l:l};
+    if(r.t==='null')return {k:'str',s:'null',t:'null',l:l};
+    return {k:'str',s:X.sv(r,env),t:r.t,l:l};}
+  function argList(){eat('(');var a=[];if(pk()!==')'){a.push(arg());while(pk()===','){i++;a.push(arg());}}eat(')');return a;}
   try{
     if(!Tk.length)F('error','error: the editor is empty; write one statement',1);
-    var level=null,l0=ln();
+    while(X.isLocal(P)){var d=X.parseLocal(P);X.local(d,env);}
+    var level=null,l0=ln(),args=null,cause=false;
     if(pk()==='System'){i++;eat('.');var stream=pk();if(stream!=='out'&&stream!=='err')F('error','error: cannot find symbol: variable '+stream);i++;eat('.');if(pk()!=='println')F('limit','not supported in this practice editor: use println');i++;level='none';}
-    else if(pk()==='log'){i++;eat('.');var lv=pk();if(!(lv in LEVELS))F('error','error: cannot find symbol: method '+lv+'(String,...) in interface Logger'+(lv==='warning'?'; SLF4J calls this level warn':''),l0);i++;level=lv;}
+    else if(pk()==='log'){i++;eat('.');var lv=pk();
+      if(FLUENT[lv]){level=FLUENT[lv];i++;eat('(');eat(')');var fmsg=null,fargs=[];
+        /* SLF4J 2 fluent API: setCause, addArgument, setMessage, then log(...) */
+        while(pk()==='.'){i++;var bm=pk(),bl=ln();i++;
+          if(bm==='setCause'){var ca=argList();if(ca.length!==1||ca[0].k!=='exc')F('limit','not supported in this practice editor: setCause with something other than the caught exception e',bl);cause=true;continue;}
+          if(bm==='addArgument'){var aa=argList();if(aa.length!==1)F('error','error: no suitable method found for addArgument',bl);fargs.push(aa[0]);continue;}
+          if(bm==='setMessage'){var ma=argList();if(ma.length!==1||ma[0].k!=='str'||ma[0].t!=='String')F('limit','not supported in this practice editor: setMessage with something other than a String',bl);fmsg=ma[0];continue;}
+          if(bm==='log'){var la=argList();
+            if(la.length&&la[la.length-1].k==='exc')F('limit','not supported in this practice editor: the exception as a log() argument of the fluent API; pass it with setCause(e)',bl);
+            if(la.length){if(la[0].k!=='str'||la[0].t!=='String')F('error','error: incompatible types: '+(la[0].k==='exc'?'PaymentException':la[0].t)+' cannot be converted to String',bl);args=[la[0]].concat(fargs,la.slice(1));}
+            else{if(!fmsg)F('limit','not supported in this practice editor: log() without setMessage(...)',bl);args=[fmsg].concat(fargs);}
+            break;}
+          F('limit','not supported in this practice editor: the fluent method '+bm+'(...)',bl);}
+        if(!args)F('limit','not supported in this practice editor: a fluent call that does not end with .log(...)');}
+      else if(lv in LEVELS){i++;level=lv;}
+      else if(OTHER.test(lv))F('limit','not supported in this practice editor: the Logger method '+lv+'(...); use '+'trace, debug, info, warn, error or the fluent atError() form',l0);
+      else F('error','error: cannot find symbol: method '+lv+'(String,...) in interface Logger'+(lv==='warning'?'; SLF4J calls this level warn':''),l0);}
     else F('limit','not supported in this practice editor: write one log call or the starter println');
-    eat('(');if(pk()===')')F('error','error: no suitable method found for '+(level==='none'?'println':level)+'(no arguments)');
-    var args=[concat()];while(pk()===','){i++;args.push(concat());}
-    eat(')');eat(';');
-    if(i<Tk.length)F('limit','not supported in this practice editor: write only one statement');
+    if(!args){if(pk()!=='(')F('error',"error: '(' expected");if(pk(1)===')')F('error','error: no suitable method found for '+(level==='none'?'println':level)+'(no arguments)');
+      args=argList();}
+    eat(';');
+    if(i<Tk.length)F('limit','not supported in this practice editor: write only one statement after any String locals');
     var lines=[],stack=false,text;
+    function shown(a){return a.k==='exc'?'PaymentException: card declined':a.s;}
     if(level==='none'){if(args.length>1)F('error','error: no suitable method found for println with '+args.length+' arguments');
-      text=args[0].k==='exc'?'PaymentException: card declined':args[0].s;lines.push(text);}
-    else{if(args[0].k!=='str')F('error','error: incompatible types: PaymentException cannot be converted to String');
-      var rest=args.slice(1),thr=rest.length&&rest[rest.length-1].k==='exc';if(thr)rest=rest.slice(0,-1);
-      var j=0;text=args[0].s.replace(/\{\}/g,function(){if(j<rest.length){var a=rest[j++];return a.k==='exc'?'PaymentException: card declined':a.s;}return '{}';});
+      text=shown(args[0]);lines.push(text);}
+    else{if(args[0].k!=='str'||args[0].t!=='String'&&args[0].t!=='null')F('error','error: incompatible types: '+(args[0].k==='exc'?'PaymentException':args[0].t)+' cannot be converted to String');
+      var rest=args.slice(1),thr=cause||(rest.length&&rest[rest.length-1].k==='exc');if(!cause&&thr)rest=rest.slice(0,-1);
+      var j=0;text=args[0].s.replace(/\{\}/g,function(){if(j<rest.length){return shown(rest[j++]);}return '{}';});
       if(LEVELS[level]>=LEVELS.info){lines.push('[main] '+level.toUpperCase()+' Checkout - '+text);if(thr){lines.push(TRACE);stack=true;}}}
     var all=lines.join('\n');
     var outs=[level==='none'?'none: println has no level':level.toUpperCase(),
@@ -93,8 +121,8 @@ predict: { correct: 'two',
   warn: 'INFO is at the threshold, so it is written too.',
   raw: 'Each <code>{}</code> is replaced by the next argument.' } },
 plain: function (msg) {
- if (/in interface Logger/.test(msg)) { return 'An SLF4J logger has no method with that name: its level methods are <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code> and <code>error</code>.'; }
- if (/cannot be converted to String/.test(msg)) { return 'The first argument of a log call is the message text; the exception goes last.'; }
+ if (/in interface Logger/.test(msg)) { return 'An SLF4J logger has no method with that name: its level methods are <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code> and <code>error</code>, plus the fluent forms <code>atTrace()</code> to <code>atError()</code>.'; }
+ if (/PaymentException cannot be converted to String/.test(msg)) { return 'The first argument of a log call is the message text; the exception goes last.'; }
  if (/no suitable method found/.test(msg)) { return 'No method takes these arguments.'; }
  if (/cannot find symbol: variable/.test(msg)) { return 'No variable with that name exists here: the comments list the ones you can use.'; }
  return '';

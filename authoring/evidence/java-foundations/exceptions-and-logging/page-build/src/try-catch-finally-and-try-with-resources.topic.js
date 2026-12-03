@@ -1,50 +1,89 @@
-/* try-catch-finally-and-try-with-resources: TOPIC for the jx engine. TCF_CHECK is main's bounded ratio checker, unchanged
- (main's PEP_PAGE data, lines 36-79); TCF_TWR is main's useBoth construction checker, unchanged (main's second page script,
- lines 6-21). exc-shell.js runs the first for javac Ratio.java and the three inputs, the second for Check on UseBoth.java. */
+/* try-catch-finally-and-try-with-resources: TOPIC for the jx engine. TCF_CHECK is main's bounded ratio checker (main's
+ PEP_PAGE data, lines 36-79), extended in review r1 stage F1 so common valid forms are read instead of blamed: an access
+ modifier, a renamed parameter or local, var, Integer.valueOf, a final catch parameter, a catch message built with +
+ (literals, the input, e, e.getMessage()), String locals, println and e.printStackTrace() before the return, and a static
+ helper method that returns a String (lib.x = ExcExpr in exc-shell.js). TCF_TWR is main's useBoth construction checker,
+ unchanged (main's second page script, lines 6-21). exc-shell.js runs the first for javac Ratio.java and the three inputs,
+ the second for Check on UseBoth.java. */
 var TCF_CHECK = (function () {
 'use strict';
 /* Bounded checker for one ratio method: catch-block matching and ordering for a small set of types */
 var PARENT={Throwable:null,Exception:'Throwable',Error:'Throwable',RuntimeException:'Exception',IllegalArgumentException:'RuntimeException',
   NumberFormatException:'IllegalArgumentException',ArithmeticException:'RuntimeException',NullPointerException:'RuntimeException',IOException:'Exception'};
-var KEYWORD=/^(?:abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|_)$/;
 function isA(t,anc){while(t){if(t===anc)return true;t=PARENT[t];}return false;}
-var CORE=['int','n','=','Integer','.','parseInt','(','input',')',';','return','"100 / "','+','n','+','" = "','+','(','100','/','n',')',';'];
+function fq(t){return (t==='IOException'?'java.io.':'java.lang.')+t;}
 var INPUTS=[{s:'4',ex:null,val:'100 / 4 = 25'},{s:'12a',ex:'NumberFormatException',msg:'For input string: "12a"'},{s:'0',ex:'ArithmeticException',msg:'/ by zero'}];
-function check(src,lib){var Tk=lib.lex(src),i=0;
+function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
+  var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
   function type(){var v=pk(),l=ln();if(/^[A-Za-z_$][\w$]*$/.test(v)&&pk(1)==='.')F('limit','not supported in this practice editor: use a simple exception type name, without a package prefix',l);if(!/^[A-Z][\w$]*$/.test(v))F('error','error: <identifier> expected');i++;if(!(v in PARENT))F('limit','not supported in this practice editor: exception type '+v,l);return v;}
-  function ident(){var v=pk();if(!/^[A-Za-z_$][\w$]*$/.test(v)||KEYWORD.test(v))F('error','error: <identifier> expected');i++;return v;}
-  try{
-    if(!Tk.length)F('error','error: the editor is empty; write the ratio method',1);
-    var hdr=['static','String','ratio','(','String','input',')','{','try','{'];
-    for(var k=0;k<hdr.length;k++){if(pk()!==hdr[k])F('limit','not supported in this practice editor: keep static String ratio(String input) { try {');i++;}
-    for(k=0;k<CORE.length;k++){if(pk()!==CORE[k])F('limit','not supported in this practice editor: keep the two lines inside try exactly as they are');i++;}
+  function ident(){return X.ident(P);}
+  var methods={},env0={$F:F,$methods:methods,$isA:isA,$fq:fq,$excType:function(t){return t in PARENT;}};
+  /* Statements a catch block may hold before its return: String locals, println, e.printStackTrace(). */
+  function handler(cv,types){var body=[];
+    while(true){
+      if(X.isLocal(P)){body.push(X.parseLocal(P));continue;}
+      if(X.isPrint(P)){body.push(X.parsePrint(P));continue;}
+      if(pk()===cv&&pk(1)==='.'&&pk(2)==='printStackTrace'){var pl=ln();i+=3;eat('(');eat(')');eat(';');body.push({k:'trace',l:pl});continue;}
+      break;}
+    if(pk()!=='return')F('limit','not supported in this practice editor: a catch block here ends with one return of a String');
+    var rl=ln();i++;var e=X.expr(P);eat(';');
+    if(pk()!=='}')F('limit','not supported in this practice editor: a catch block here ends with its return statement');
+    return {body:body,ret:e,rl:rl,cv:cv,types:types};}
+  /* Runs (or, with c undefined, only type-checks) a handler for one input: printed lines in out, then the String it returns. */
+  function run(h,pv,c,out){var env={vars:Object.create(null),$F:F,$methods:methods,$isA:isA,$fq:fq,$sig:'ratio(String)'};
+    env.vars[pv]={t:'String',v:c?c.s:undefined};env.vars[h.cv]={t:'exc:'+(h.types.length>1?'Exception':h.types[0]),v:c?{name:c.ex,msg:c.msg}:undefined};
+    h.body.forEach(function(st){if(st.k==='local')X.local(st,env);else if(st.k==='print')X.runPrint(st,env,out);else if(out){out.push(fq(c.ex)+': '+c.msg);out.push('\t... stack frames (not shown by this practice editor)');}});
+    var r=X.ev(h.ret,env);if(!X.assignable(r.t,'String',env))F('error','error: incompatible types: '+X.show(r.t)+' cannot be converted to String',h.rl);
+    return r.v===null?'null':r.v;}
+  function ratio(){
+    var lim='not supported in this practice editor: keep static String ratio(String input) { try {';
+    i+=2;eat('(');if(pk()==='final')i++;if(pk()!=='String')F('limit',lim);i++;var pv=ident();eat(')');
+    if(pk()==='throws')F('limit','not supported in this practice editor: a throws clause on ratio');
+    eat('{');if(pk()!=='try'||pk(1)!=='{')F('limit',lim);i+=2;
+    /* The two kept lines: [final] (int | var) <n> = Integer.parseInt(<input>); return "100 / " + <n> + " = " + (100 / <n>); */
+    var keep='not supported in this practice editor: keep the two lines inside try exactly as they are';
+    if(pk()==='final')i++;if(pk()!=='int'&&pk()!=='var')F('limit',keep);i++;var nv=pk();if(!X.isIdent(nv))F('limit',keep);if(nv===pv)F('error','error: variable '+nv+' is already defined in method ratio(String)');i++;
+    var core=['=','Integer','.','*parse','(',pv,')',';','return','"100 / "','+',nv,'+','" = "','+','(','100','/',nv,')',';'];
+    for(var k=0;k<core.length;k++){if(core[k]==='*parse'?(pk()!=='parseInt'&&pk()!=='valueOf'):pk()!==core[k])F('limit',keep);i++;}
     eat('}');
     if(pk()!=='catch')F('limit','not supported in this practice editor: follow the try block with at least one catch block');
     var catches=[];
-    while(pk()==='catch'){var cl=ln();i++;eat('(');var types=[type()];
+    while(pk()==='catch'){var cl=ln();i++;eat('(');if(pk()==='final')i++;var types=[type()];
       while(pk()==='|'){i++;var tl=ln(),t2=type();types.forEach(function(t){if(isA(t,t2)||isA(t2,t))F('error','error: Alternatives in a multi-catch statement cannot be related by subclassing',tl);});types.push(t2);}
-      var cv=ident();if(cv==='input')F('error','error: variable input is already defined in method ratio(String)',cl);eat(')');eat('{');
-      if(pk()!=='return'||!/^"/.test(pk(1)))F('limit','not supported in this practice editor: a catch block here holds one return of a string literal');
-      i++;var ret=JSON.parse(pk());i++;eat(';');eat('}');
+      var cv=ident();if(cv===pv)F('error','error: variable '+pv+' is already defined in method ratio(String)',cl);eat(')');eat('{');
+      var h=handler(cv,types);eat('}');
       types.forEach(function(t){catches.forEach(function(c){c.types.forEach(function(p){if(isA(t,p))F('error','error: exception '+t+' has already been caught',cl);});});
         if(t==='IOException')F('error','error: exception IOException is never thrown in body of corresponding try statement',cl);});
-      catches.push({types:types,ret:ret});}
+      catches.push({types:types,h:h});}
     if(pk()==='finally')F('limit','not supported in this practice editor: a finally block in this method');
     eat('}');
-    if(i<Tk.length)F('limit','not supported in this practice editor: write only the ratio method');
-    var outs=INPUTS.map(function(c){if(!c.ex)return c.val;
-      for(var j=0;j<catches.length;j++){if(catches[j].types.some(function(t){return isA(c.ex,t);}))return catches[j].ret;}
+    return {pv:pv,catches:catches};}
+  try{
+    if(!Tk.length)F('error','error: the editor is empty; write the ratio method',1);
+    X.imports(P);
+    var rm=null;
+    while(i<Tk.length){var hl=ln(),mods=X.modifiers(P);
+      if(pk()==='String'&&pk(1)==='ratio'&&pk(2)==='('){if(rm)F('error','error: method ratio(String) is already defined in class Ratio',hl);
+        if(!mods['static'])F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',hl);rm=ratio();continue;}
+      if(pk()==='class'||pk()==='interface'||pk()==='record'||pk()==='enum'||(!Object.keys(mods).length&&pk()!=='String'&&pk()!=='int'))F('limit','not supported in this practice editor: write only the ratio method',hl);
+      var hp=X.helper(P,mods,env0);methods[hp.name]=hp;}
+    if(!rm)F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',1);
+    Object.keys(methods).forEach(function(k){X.checkHelper(methods[k],env0);});
+    rm.catches.forEach(function(c){run(c.h,rm.pv,undefined);});
+    var printed=[];
+    var outs=INPUTS.map(function(c,j){printed[j]=[];if(!c.ex)return c.val;
+      for(var q=0;q<rm.catches.length;q++){if(rm.catches[q].types.some(function(t){return isA(c.ex,t);}))return run(rm.catches[q].h,rm.pv,c,printed[j]);}
       return 'Exception in thread "main" java.lang.'+c.ex+': '+c.msg;});
     var hint=null;
     if(outs[1]!=='Enter digits only'&&outs[1]==='Something went wrong')hint='For `"12a"`, the broad block still answers first. Which block should Java meet first?';
     else if(/^Exception in thread/.test(outs[2]))hint='For `"0"`, `100 / n` throws `ArithmeticException`, and no block catches it.';
     else if(/^Exception in thread/.test(outs[1]))hint='For `"12a"`, `NumberFormatException` is not caught by any block.';
     else hint='Compare each result with its target; keep both messages exactly as given.';
-    var print=INPUTS.map(function(c,j){return '> ratio("'+c.s+'")\n'+outs[j];}).join('\n');
+    var print=INPUTS.map(function(c,j){return '> ratio("'+c.s+'")\n'+printed[j].map(function(p){return p+'\n';}).join('')+outs[j];}).join('\n');
     return {outs:outs,print:print,hint:hint};
   }catch(e){if(e&&e.pr)return {problem:e.pr};throw e;}}
 return check;

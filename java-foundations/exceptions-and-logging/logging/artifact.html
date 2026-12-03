@@ -12,8 +12,8 @@
 <meta name="jx-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jx-engine" content="editor.css sha256:702569b497ed7210c1840c65665aa2204d0a696ac538833cdb850a38a967ee0c">
 <meta name="jx-engine" content="exc-runner.js sha256:d0eb36b0df3a168d47c6a7cbdbeec4ad749804d9a2d874adeaabe1546a23ab0f">
-<meta name="jx-engine" content="exc-shell.js sha256:2a5a1002d65655414246dbd570a695d3342779cbd21373389ab90fd44ac2fd61">
-<meta name="jx-engine" content="engine.js sha256:3c120a480acb11a3c580371eb04eee6253266c10dbab583d1011cc4566ef118b">
+<meta name="jx-engine" content="exc-shell.js sha256:1a2c2a7974b5c0ac3abb539564e8e689807e5376287da9a210195ce303c81dcf">
+<meta name="jx-engine" content="engine.js sha256:e03d015be08b41792d0a78376ddb3f28bd505a97c136605fea86b8a8b62b6780">
 <title>Reading: logging · Exceptions and Logging</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -811,7 +811,162 @@ return { lex: lex, lineOf: lineOf, sameTokens: sameTokens };
      reads how the method is built (main's try-with-resources checker).
    Widgets ported from main's shared runtime for the module's non-editor tasks: MJ.lanes (sort each item into a
    lane; one retry per item, then its lane is shown and the row locks) and MJ.mcq (one question, a retry in a second
-   form, then the answer is shown and the question locks). Topics reach them as x.MJ in apply(x). */
+   form, then the answer is shown, the question locks and x.settled tells the engine to settle the activity as done
+   without credit). Topics reach them as x.MJ in apply(x). */
+/* ExcExpr (review r1, stage F1): the small expression and statement reader the module's checkers share, so that common
+   valid Java inside a handler or a log call (a message built with +, e.getMessage(), a String local, String.valueOf or
+   String.format, a static helper method that returns a String) is read and evaluated instead of being reported as the
+   learner's syntax error. Anything outside it is a limit ("not supported in this practice editor"), never a javac error.
+   Cursor P = {pk(o), adv(), ln(), F(kind, msg, line)} over the checker's tokens. Types: 'String', 'int', 'Path', 'null',
+   or 'exc:<Name>' for an exception. Values: strings, numbers, a Path's text, or {name, msg} for an exception; undefined
+   while a checker only type-checks a handler that its case does not run. */
+var ExcExpr = (function () {
+  'use strict';
+  var KEYWORD = /^(?:abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|_)$/;
+  var OPS = /^(?:-|\*|\/|%|\?|==|!=|<|>|<=|>=|&&|\|\||instanceof|&|\^)$/;
+  var LIM = 'not supported in this practice editor: ';
+  function decode(token) { var out = '', i = 1, end = token.length - 1, map = { b: '\b', t: '\t', n: '\n', f: '\f', r: '\r', s: ' ', '"': '"', "'": "'", '\\': '\\' }; while (i < end) { var c = token.charAt(i++); if (c !== '\\') { out += c; continue; } if (i >= end) return { error: 'illegal escape character' }; c = token.charAt(i++); if (c === 'u') { while (token.charAt(i) === 'u') i++; var hex = token.slice(i, i + 4); if (!/^[0-9a-fA-F]{4}$/.test(hex)) return { error: 'illegal Unicode escape' }; var cp = parseInt(hex, 16); if ([10, 13, 34, 92].indexOf(cp) >= 0) return { unsupported: 'Unicode escape changes Java tokenization' }; out += String.fromCodePoint(cp); i += 4; continue; } if (/[0-7]/.test(c)) { var oct = c, max = c <= '3' ? 3 : 2; while (oct.length < max && /[0-7]/.test(token.charAt(i))) oct += token.charAt(i++); out += String.fromCodePoint(parseInt(oct, 8)); continue; } if (Object.prototype.hasOwnProperty.call(map, c)) { out += map[c]; continue; } return { error: 'illegal escape character' }; } return { value: out }; }
+  function isIdent(v) { return /^[A-Za-z_$][\w$]*$/.test(v || '') && !KEYWORD.test(v); }
+  function eat(P, v) { if (P.pk() === v) { P.adv(); return; } P.F('error', "error: '" + v + "' expected"); }
+  function ident(P) { var v = P.pk(); if (!isIdent(v)) P.F('error', 'error: <identifier> expected'); P.adv(); return v; }
+  function args(P) { eat(P, '('); var a = []; if (P.pk() !== ')') { a.push(expr(P)); while (P.pk() === ',') { P.adv(); a.push(expr(P)); } } eat(P, ')'); return a; }
+  function primary(P) {
+    var t = P.pk(), l = P.ln(), n;
+    if (/^"/.test(t)) { var d = decode(t); if (d.unsupported) P.F('limit', LIM + d.unsupported, l); if (d.error) P.F('error', 'error: ' + d.error, l); P.adv(); n = { k: 'str', v: d.value, l: l }; }
+    else if (/^\d+$/.test(t)) { if (/^0\d/.test(t) || /^[A-Za-z_.]/.test(P.pk(1)) && P.tight && P.tight()) P.F('limit', LIM + 'this number literal', l); P.adv(); n = { k: 'int', v: Number(t), l: l }; }
+    else if (t === 'null') { P.adv(); n = { k: 'null', l: l }; }
+    else if (t === '(') { if (/^[A-Z]/.test(P.pk(1)) && P.pk(2) === ')') P.F('limit', LIM + 'a cast', l); P.adv(); n = expr(P); eat(P, ')'); n = { k: 'paren', e: n, l: l }; }
+    else if (t === 'new') { P.F('limit', LIM + 'creating an object inside this expression', l); }
+    else if (t === 'this' || t === 'super') { P.F('limit', LIM + t + ' inside this expression', l); }
+    else if (isIdent(t)) {
+      P.adv();
+      if (P.pk() === '(') { n = { k: 'call', m: t, args: args(P), l: l }; }
+      else if (/^[A-Z]/.test(t) && P.pk() === '.') { P.adv(); var sm = P.pk(); if (!isIdent(sm) || P.pk(1) !== '(') P.F('limit', LIM + t + '.' + sm, l); P.adv(); n = { k: 'static', cls: t, m: sm, args: args(P), l: l }; }
+      else { n = { k: 'name', n: t, l: l }; }
+    }
+    else if (/^'/.test(t)) { P.F('limit', LIM + 'a char literal', l); }
+    else { P.F('error', 'error: illegal start of expression', l); }
+    while (P.pk() === '.') { var ml = P.ln(); P.adv(); var m = P.pk(); if (!isIdent(m)) P.F('limit', LIM + 'this member access', ml); P.adv(); if (P.pk() !== '(') P.F('limit', LIM + 'the field ' + m, ml); n = { k: 'call', recv: n, m: m, args: args(P), l: ml }; }
+    return n;
+  }
+  /* expr: primary (+ primary)*, left to right. Other operators are outside this reader: a limit, not "';' expected". */
+  function expr(P) { var n = primary(P); while (P.pk() === '+') { var l = P.ln(); P.adv(); n = { k: 'add', a: n, b: primary(P), l: l }; } if (OPS.test(P.pk())) P.F('limit', LIM + "the '" + P.pk() + "' operator here", P.ln()); return n; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function fq(name, env) { return env.$fq ? env.$fq(name) : name; }
+  function excStr(v, env) { return fq(v.name, env) + (v.msg != null ? ': ' + v.msg : ''); }
+  function show(t) { return t === 'null' ? '<null>' : String(t).replace(/^exc:/, ''); }
+  function assignable(from, to, env) { if (from === to) return true; if (from === 'null') return to !== 'int'; if (/^exc:/.test(from) && /^exc:/.test(to)) return env.$isA ? env.$isA(from.slice(4), to.slice(4)) : false; return false; }
+  /* eval: type-checks and, when the inputs are known, computes. Unknown names are javac's "cannot find symbol". */
+  function ev(n, env, depth) {
+    var F = env.$F, r, a, b;
+    switch (n.k) {
+      case 'str': return { t: 'String', v: n.v };
+      case 'int': return { t: 'int', v: n.v };
+      case 'null': return { t: 'null', v: null };
+      case 'paren': return ev(n.e, env, depth);
+      case 'name': r = has(env.vars, n.n) ? env.vars[n.n] : null; if (!r) F('error', 'error: cannot find symbol: variable ' + n.n, n.l); return r;
+      case 'add':
+        a = ev(n.a, env, depth); b = ev(n.b, env, depth);
+        if (a.t === 'String' || b.t === 'String') { var sa = sv(a, env), sb = sv(b, env); return { t: 'String', v: sa === undefined || sb === undefined ? undefined : sa + sb }; }
+        if (a.t === 'int' && b.t === 'int') { return { t: 'int', v: a.v === undefined || b.v === undefined ? undefined : a.v + b.v }; }
+        F('error', "error: bad operand types for binary operator '+'", n.l); break;
+      case 'static':
+        var sargs = n.args.map(function (x) { return ev(x, env, depth); });
+        if (n.cls === 'String' && n.m === 'valueOf' && sargs.length === 1) { return { t: 'String', v: sv(sargs[0], env) }; }
+        if (n.cls === 'String' && n.m === 'format' && sargs.length >= 1 && sargs[0].t === 'String') {
+          var fmt = sargs[0].v, rest = sargs.slice(1); if (fmt === undefined) return { t: 'String', v: undefined };
+          if (/%(?![%nsd])/.test(fmt)) F('limit', LIM + 'this String.format pattern', n.l);
+          var k = 0, bad = false, out = fmt.replace(/%(%|n|s|d)/g, function (m0, c) { if (c === '%') return '%'; if (c === 'n') return '\n'; var x = rest[k++]; if (!x) { bad = true; return ''; } if (c === 'd' && x.t !== 'int') { bad = true; return ''; } return sv(x, env); });
+          if (bad) F('limit', LIM + 'this String.format call', n.l);
+          return { t: 'String', v: rest.some(function (x) { return x.v === undefined; }) ? undefined : out };
+        }
+        if (n.cls === 'Integer' && n.m === 'toString' && sargs.length === 1 && sargs[0].t === 'int') { return { t: 'String', v: sargs[0].v === undefined ? undefined : String(sargs[0].v) }; }
+        F('limit', LIM + n.cls + '.' + n.m + '(...)', n.l); break;
+      case 'call':
+        if (!n.recv) { return callHelper(n, env, depth); }
+        r = ev(n.recv, env, depth); var cargs = n.args.map(function (x) { return ev(x, env, depth); }), m = n.m, u = r.v === undefined;
+        if (r.t === 'int') F('error', 'error: int cannot be dereferenced', n.l);
+        if (r.t === 'null') F('limit', LIM + 'a method call on null', n.l);
+        if (/^exc:/.test(r.t)) {
+          if (m === 'getMessage' && !cargs.length) return { t: 'String', v: u ? undefined : r.v.msg == null ? null : r.v.msg };
+          if (m === 'toString' && !cargs.length) return { t: 'String', v: u ? undefined : excStr(r.v, env) };
+          F('limit', LIM + 'the method ' + m + ' here; use getMessage() or the exception itself', n.l);
+        }
+        if (r.t === 'Path') {
+          if (m === 'toString' && !cargs.length) return { t: 'String', v: r.v };
+          if (m === 'getFileName' && !cargs.length) return { t: 'Path', v: r.v };
+          F('limit', LIM + 'the Path method ' + m + ' here', n.l);
+        }
+        if (r.t === 'String') {
+          if (u || r.v === null) { if (r.v === null) F('limit', LIM + 'a method call on a null String', n.l); }
+          if (!cargs.length && { toString: 1, trim: 1, strip: 1, toUpperCase: 1, toLowerCase: 1 }[m]) { return { t: 'String', v: u ? undefined : m === 'toString' ? r.v : m === 'trim' || m === 'strip' ? r.v.trim() : m === 'toUpperCase' ? r.v.toUpperCase() : r.v.toLowerCase() }; }
+          if (m === 'length' && !cargs.length) return { t: 'int', v: u ? undefined : r.v.length };
+          if (m === 'substring' && (cargs.length === 1 || cargs.length === 2) && cargs.every(function (x) { return x.t === 'int'; })) {
+            if (u || cargs.some(function (x) { return x.v === undefined; })) return { t: 'String', v: undefined };
+            var s0 = cargs[0].v, s1 = cargs.length === 2 ? cargs[1].v : r.v.length;
+            if (s0 < 0 || s1 > r.v.length || s0 > s1) F('limit', LIM + 'a substring index outside the text', n.l);
+            return { t: 'String', v: r.v.substring(s0, s1) };
+          }
+          F('limit', LIM + 'the String method ' + m + ' here', n.l);
+        }
+        F('limit', LIM + 'the method ' + m + ' here', n.l); break;
+    }
+    F('limit', LIM + 'this expression', n.l);
+  }
+  /* The text a value gives in string concatenation (String.valueOf). */
+  function sv(x, env) { if (x.v === undefined) return undefined; if (x.t === 'null' || x.v === null) return 'null'; if (/^exc:/.test(x.t)) return excStr(x.v, env); return String(x.v); }
+  function callHelper(n, env, depth) {
+    var F = env.$F, h = env.$methods && has(env.$methods, n.m) ? env.$methods[n.m] : null;
+    if (!h) F('error', 'error: cannot find symbol: method ' + n.m, n.l);
+    if ((depth || 0) > 20) F('limit', LIM + 'deep recursion', n.l);
+    var as = n.args.map(function (x) { return ev(x, env, depth); });
+    if (as.length !== h.params.length) F('error', 'error: method ' + n.m + ' cannot be applied to given types', n.l);
+    var inner = { vars: {}, $F: F, $methods: env.$methods, $isA: env.$isA, $fq: env.$fq };
+    h.params.forEach(function (p, k) { if (!assignable(as[k].t, p.t, env)) F('error', 'error: incompatible types: ' + show(as[k].t) + ' cannot be converted to ' + show(p.t), n.l); inner.vars[p.n] = { t: p.t, v: as[k].v }; });
+    return runBody(h, inner, (depth || 0) + 1);
+  }
+  function runBody(h, env, depth) {
+    h.locals.forEach(function (d) { local(d, env, depth); });
+    var r = ev(h.ret, env, depth);
+    if (!assignable(r.t, h.rt, env)) env.$F('error', 'error: incompatible types: ' + show(r.t) + ' cannot be converted to ' + show(h.rt), h.ret.l);
+    return { t: h.rt, v: r.v };
+  }
+  /* A local declaration: [final] (String | int | var) name = expr; */
+  function isLocal(P) { var k = P.pk() === 'final' ? 1 : 0, t = P.pk(k); return (t === 'String' || t === 'int' || t === 'var') && isIdent(P.pk(k + 1)) && P.pk(k + 2) === '='; }
+  function parseLocal(P) { var l = P.ln(); if (P.pk() === 'final') P.adv(); var t = P.pk(); P.adv(); var nm = ident(P); eat(P, '='); var e = expr(P); eat(P, ';'); return { k: 'local', t: t, n: nm, e: e, l: l }; }
+  function local(d, env, depth) {
+    var F = env.$F;
+    if (has(env.vars, d.n)) F('error', 'error: variable ' + d.n + ' is already defined in method ' + (env.$sig || 'here'), d.l);
+    var r = ev(d.e, env, depth), t = d.t === 'var' ? r.t : d.t;
+    if (d.t === 'var' && r.t === 'null') F('error', "error: cannot infer type for local variable " + d.n, d.l);
+    if (!assignable(r.t, t, env)) F('error', 'error: incompatible types: ' + show(r.t) + ' cannot be converted to ' + show(t), d.l);
+    env.vars[d.n] = { t: t, v: r.v };
+  }
+  /* A print statement: System.out|err.println(expr?); returns {k:'print', e, err}. */
+  function isPrint(P) { return P.pk() === 'System' && P.pk(1) === '.' && (P.pk(2) === 'out' || P.pk(2) === 'err') && P.pk(3) === '.'; }
+  function parsePrint(P) { var l = P.ln(); P.adv(); P.adv(); var s = P.pk(); P.adv(); P.adv(); if (P.pk() !== 'println' && P.pk() !== 'print') P.F('limit', LIM + 'System.' + s + '.' + P.pk() + '; use println', l); var nl = P.pk() === 'println'; P.adv(); var a = args(P); eat(P, ';'); if (a.length > 1) P.F('error', 'error: no suitable method found for println', l); return { k: 'print', e: a[0] || null, err: s === 'err', nl: nl, l: l }; }
+  function runPrint(st, env, out) { var x = st.e ? ev(st.e, env) : { t: 'String', v: '' }; var v = sv(x, env); if (out && v !== undefined) out.push(v); }
+  /* A helper method after its header: params already read; body { locals; return expr; }. Types String and int. */
+  function typeName(P, ok) { var t = P.pk(), l = P.ln(); if (/^[A-Za-z_$][\w$]*$/.test(t) && P.pk(1) === '.') P.F('limit', LIM + 'a qualified type name', l); if (t === 'String' || t === 'int' || t === 'Path') { P.adv(); return t; } if (ok && ok(t)) { P.adv(); return 'exc:' + t; } P.F('limit', LIM + 'the type ' + t + ' here', l); }
+  function parseParams(P, ok) { eat(P, '('); var ps = []; if (P.pk() !== ')') { do { if (ps.length) P.adv(); if (P.pk() === 'final') P.adv(); var t = typeName(P, ok), nm = ident(P); ps.forEach(function (q) { if (q.n === nm) P.F('error', 'error: variable ' + nm + ' is already defined'); }); ps.push({ t: t, n: nm }); } while (P.pk() === ','); } eat(P, ')'); return ps; }
+  function parseHelperBody(P) { eat(P, '{'); var locals = []; while (isLocal(P)) locals.push(parseLocal(P)); if (P.pk() !== 'return') P.F('limit', LIM + 'a helper method here holds String locals and one return statement'); var rl = P.ln(); P.adv(); var e = expr(P); e.l = e.l || rl; eat(P, ';'); eat(P, '}'); return { locals: locals, ret: e }; }
+  /* Modifiers before a method: access, static, final, in any order. */
+  function modifiers(P) { var m = {}; while (/^(public|private|protected|static|final)$/.test(P.pk())) { var v = P.pk(); if (m[v]) P.F('error', 'error: repeated modifier'); m[v] = 1; P.adv(); } if ((m['public'] ? 1 : 0) + (m['private'] ? 1 : 0) + (m['protected'] ? 1 : 0) > 1) P.F('error', 'error: illegal combination of modifiers'); return m; }
+  /* Leading import lines are read and ignored (the checkers use simple names). */
+  function imports(P) { while (P.pk() === 'import') { var l = P.ln(); P.adv(); if (P.pk() === 'static') P.F('limit', LIM + 'a static import', l); ident(P); while (P.pk() === '.') { P.adv(); if (P.pk() === '*') { P.adv(); break; } ident(P); } eat(P, ';'); } }
+  /* A helper declared in the file: checks its body once with unknown parameter values. */
+  function helper(P, mods, env) {
+    var l = P.ln(), rt = P.pk(); if (rt === 'void' || !(rt === 'String' || rt === 'int')) P.F('limit', LIM + 'a helper method here returns String or int', l); P.adv();
+    var nm = ident(P), ps = parseParams(P, env.$excType), b = parseHelperBody(P);
+    if (!mods['static']) P.F('limit', LIM + 'a helper method here must be static, like the method that calls it', l);
+    if (has(env.$methods, nm)) P.F('error', 'error: method ' + nm + ' is already defined', l);
+    return { name: nm, rt: rt, params: ps, locals: b.locals, ret: b.ret, l: l };
+  }
+  function checkHelper(h, env) { var inner = { vars: {}, $F: env.$F, $methods: env.$methods, $isA: env.$isA, $fq: env.$fq, $sig: h.name + '(' + h.params.map(function (p) { return show(p.t); }).join(',') + ')' }; h.params.forEach(function (p) { inner.vars[p.n] = { t: p.t, v: undefined }; }); runBody(h, inner, 0); }
+  /* A cursor over a checker's tokens; i is read and written through get/set. */
+  function cursor(Tk, get, set, ln, F) { return { pk: function (o) { var x = Tk[get() + (o || 0)]; return x ? x.v : ''; }, adv: function () { set(get() + 1); }, ln: ln, F: F, tight: function () { var a = Tk[get()], b = Tk[get() + 1]; return !!(a && b && b.p === a.p + a.v.length); } }; }
+  return { cursor: cursor, has: has, decode: decode, isIdent: isIdent, expr: expr, ev: ev, sv: sv, show: show, assignable: assignable, isLocal: isLocal, parseLocal: parseLocal, local: local, isPrint: isPrint, parsePrint: parsePrint, runPrint: runPrint, modifiers: modifiers, imports: imports, helper: helper, checkHelper: checkHelper, parseParams: parseParams, args: args, eat: eat, ident: ident, KEYWORD: KEYWORD };
+})();
 var MJ = (function () {
   'use strict';
   var SPEC = {};
@@ -820,11 +975,21 @@ var MJ = (function () {
   function posOfLine(src, line) { var ls = String(src).split('\n'), p = 0; for (var i = 0; i < Math.min(line - 1, ls.length); i++) { p += ls[i].length + 1; } var lead = (ls[line - 1] || '').match(/^\s*/)[0].length; return p + lead; }
   function srcLine(src, line) { return (String(src).split('\n')[line - 1] || '').replace(/\s+$/, ''); }
   var LIMIT = /^not supported in this practice editor:\s*/;
+  /* A fully qualified name outside an import line (java.lang.System.out) is valid Java the checkers do not read: a limit
+     worded as in the course's other modules (review r1 XS-TCF-04; methods-and-recursion pj-shell). */
+  function blankOut(t) { return t.replace(/[^\n]/g, ' '); }
+  function qualified(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, blankOut).replace(/^[ \t]*import[^\n]*$/gm, blankOut);
+    var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
+    return x ? { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' } : null;
+  }
   function javac(file, fs) {
     var src = fs.files[file], spec = SPEC[file], lines = [];
     if (src == null) { return { missing: true, compiled: false, lines: [['e', 'error: file not found: ' + file]], compile: { ok: false, diags: [] } }; }
     if (!spec || !spec.check) { var m0 = 'this file is outside the practice checker'; lines.push(['w', file + ':1: not supported in this practice editor: ' + m0]); return { compiled: false, limit: { pos: 0, msg: m0 }, lines: lines, compile: { ok: false, diags: [], limit: { pos: 0, msg: m0 } } }; }
-    var r = spec.check(src, { lex: ExcRunner.lex, lineOf: ExcRunner.lineOf }), cls = file.replace(/\.java$/, '');
+    var fqn = qualified(src);
+    if (fqn) { var fp = posOfLine(src, fqn.line); lines.push(['w', file + ':' + fqn.line + ': ' + fqn.msg]); return { compiled: false, limit: { pos: fp, msg: fqn.msg }, lines: lines, compile: { ok: false, diags: [], limit: { pos: fp, msg: fqn.msg } } }; }
+    var r = spec.check(src, { lex: ExcRunner.lex, lineOf: ExcRunner.lineOf, x: ExcExpr }), cls = file.replace(/\.java$/, '');
     if (r.problem) {
       var pr = r.problem, ln = pr.line || 1, pos = posOfLine(src, ln);
       if (pr.kind === 'limit') {
@@ -863,6 +1028,8 @@ var MJ = (function () {
     var spec = SPEC[file];
     if (!String(src).trim()) { return { stage: 'blank', message: 'The editor is blank. Start from the method shell and compose the statement.' }; }
     if (ExcRunner.sameTokens(src, starter)) { return { stage: 'starter', message: 'The starter has only comments inside the method so far. Compose the statement, then press Check.' }; }
+    var fqn = qualified(src);
+    if (fqn) { return { stage: 'limit', message: fqn.msg + '.' }; }
     var r = spec.construct(src);
     if (r.ok) { return { stage: 'ok', message: 'The construction passes the bounded checks.' }; }
     return { stage: r.kind === 'unsupported' ? 'limit' : 'invalid', message: String(r.message).replace(/^Not supported in this practice editor:\s*/, ''), raw: r };
@@ -906,55 +1073,83 @@ var MJ = (function () {
       st.retry = 1; d.getElementById(o.q1).hidden = true; d.getElementById(o.q2).hidden = false;
       return 'Not yet. ' + r.mis[v] + ' Try again with the question below: same idea, different form.';
     }
-    st.locked = 1;
+    st.locked = 1; x.settled = true;
     Array.prototype.forEach.call(d.querySelectorAll('input[name="' + o.n2 + '"]'), function (inp) { inp.disabled = true; if (inp.value === r.ok) { inp.closest('label').classList.add('right'); } });
-    return 'Not this time. ' + r.mis[v] + ' The answer: ' + r.answer + ' This check stays open: Restart activity to try it again.';
+    return 'Not this time. ' + r.mis[v] + ' The answer: ' + r.answer;
   }
   /* For a topic's init(): clear the marks lanes() and mcq() left in one activity, so Restart shows it as authored. */
   function clearMarks(n) { Array.prototype.forEach.call(document.querySelectorAll('#activity-' + n + ' .right, #activity-' + n + ' .wrong, #activity-' + n + ' .is-shown, #activity-' + n + ' .is-placed'), function (e) { e.classList.remove('right', 'wrong', 'is-shown', 'is-placed'); }); }
   return { clearMarks: clearMarks, use: use, shell: shell, lineCol: lineCol, runLine: runLine, construct: construct, lanes: lanes, mcq: mcq };
 })();
 /* /jx-engine exc-shell.js */
-/* logging: TOPIC for the jx engine. LG_CHECK is main's bounded one-statement logging checker, unchanged
- (main's PEP_PAGE data, lines 713-765); exc-shell.js runs it for javac Checkout.java and shows what the line writes. */
+/* logging: TOPIC for the jx engine. LG_CHECK is main's bounded one-statement logging checker (main's PEP_PAGE data,
+ lines 713-765), extended in review r1 stage F1: String locals before the call (String, var, final), member calls the
+ reader models inside the arguments (toString, substring, trim, e.getMessage(), String.format, String.valueOf), and
+ SLF4J 2's fluent form log.atError().setCause(e).log(...), which the page's SLF4J 2.0.17 declares. Other Logger
+ methods (isErrorEnabled, makeLoggingEventBuilder, markers) are "not supported here", never "cannot find symbol"
+ (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Checkout.java and shows what the lines write. */
 var LG_CHECK = (function () {
 'use strict';
 /* Bounded checker for one logging statement: SLF4J placeholder and throwable rules, a simple backend at INFO */
 var VALS={orderId:'A-1001',cardNumber:'1234-5678-9012-3456'};
 var LEVELS={trace:0,debug:1,info:2,warn:3,error:4};
+var FLUENT={atTrace:'trace',atDebug:'debug',atInfo:'info',atWarn:'warn',atError:'error'};
+/* Logger methods SLF4J 2.0.17 declares that this checker does not model: valid Java, so a limit. */
+var OTHER=/^(?:is(?:Trace|Debug|Info|Warn|Error)Enabled|isEnabledForLevel|atLevel|makeLoggingEventBuilder|getName)$/;
+var EXC={name:'PaymentException',msg:'card declined'};
 var TRACE='PaymentException: card declined\n\tat Checkout.charge(Checkout.java:12)\n\tat Checkout.pay(Checkout.java:20)';
-function decodeJavaString(token){var out='',i=1,end=token.length-1,map={b:'\b',t:'\t',n:'\n',f:'\f',r:'\r',s:' ', '"':'"',"'":"'",'\\':'\\'};while(i<end){var c=token.charAt(i++);if(c!=='\\'){out+=c;continue;}if(i>=end)return {error:'illegal escape character'};c=token.charAt(i++);if(c==='u'){while(token.charAt(i)==='u')i++;var hex=token.slice(i,i+4);if(!/^[0-9a-fA-F]{4}$/.test(hex))return {error:'illegal Unicode escape'};var cp=parseInt(hex,16);if([10,13,34,92].indexOf(cp)>=0)return {unsupported:'Unicode escape changes Java tokenization'};out+=String.fromCodePoint(cp);i+=4;continue;}if(/[0-7]/.test(c)){var oct=c,max=c<='3'?3:2;while(oct.length<max&&/[0-7]/.test(token.charAt(i)))oct+=token.charAt(i++);out+=String.fromCodePoint(parseInt(oct,8));continue;}if(Object.prototype.hasOwnProperty.call(map,c)){out+=map[c];continue;}return {error:'illegal escape character'};}return {value:out};}
-function check(src,lib){var Tk=lib.lex(src),i=0;
+function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
-  function value(){var t=pk(),l=ln();
-    if(/^"/.test(t)){var decoded=decodeJavaString(t);if(decoded.unsupported)F('limit','not supported in this practice editor: '+decoded.unsupported,l);if(decoded.error)F('error','error: '+decoded.error,l);i++;return {k:'str',s:decoded.value};}
-    if(t==='e'&&pk(1)==='.'){i+=2;var m=pk();if(m!=='getMessage')F('limit','not supported in this practice editor: e.'+m+'()');i++;eat('(');eat(')');return {k:'str',s:'card declined',from:'msg'};}
-    if(t==='e'){i++;return {k:'exc'};}
-    if(t in VALS){i++;return {k:'str',s:VALS[t],from:t};}
-    if(/^[A-Za-z_$][\w$]*$/.test(t))F('error','error: cannot find symbol: variable '+t,l);
-    F('limit','not supported in this practice editor: use string literals, orderId, cardNumber, e or e.getMessage()');}
-  function concat(){var parts=[value()];while(pk()==='+'){i++;parts.push(value());}
-    if(parts.length===1)return parts[0];
-    return {k:'str',s:parts.map(function(p){return p.k==='exc'?'PaymentException: card declined':p.s;}).join('')};}
+  var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
+  var env={vars:Object.create(null),$F:F,$methods:{},$fq:function(t){return t;},$sig:'main(String[])'};
+  env.vars.orderId={t:'String',v:VALS.orderId};env.vars.cardNumber={t:'String',v:VALS.cardNumber};env.vars.e={t:'exc:PaymentException',v:EXC};
+  /* One argument: {k:'str', s, t} or {k:'exc'} for the exception itself. */
+  function arg(){var l=ln();
+    if(pk()==='log'&&pk(1)==='.')F('limit','not supported in this practice editor: a logger call inside the arguments',l);
+    if(pk()==='MarkerFactory'||pk()==='Marker')F('limit','not supported in this practice editor: markers',l);
+    var n=X.expr(P),r=X.ev(n,env);
+    if(/^exc:/.test(r.t)&&n.k==='name')return {k:'exc',l:l};
+    if(r.t==='int')return {k:'str',s:String(r.v),t:'int',l:l};
+    if(r.t==='null')return {k:'str',s:'null',t:'null',l:l};
+    return {k:'str',s:X.sv(r,env),t:r.t,l:l};}
+  function argList(){eat('(');var a=[];if(pk()!==')'){a.push(arg());while(pk()===','){i++;a.push(arg());}}eat(')');return a;}
   try{
     if(!Tk.length)F('error','error: the editor is empty; write one statement',1);
-    var level=null,l0=ln();
+    while(X.isLocal(P)){var d=X.parseLocal(P);X.local(d,env);}
+    var level=null,l0=ln(),args=null,cause=false;
     if(pk()==='System'){i++;eat('.');var stream=pk();if(stream!=='out'&&stream!=='err')F('error','error: cannot find symbol: variable '+stream);i++;eat('.');if(pk()!=='println')F('limit','not supported in this practice editor: use println');i++;level='none';}
-    else if(pk()==='log'){i++;eat('.');var lv=pk();if(!(lv in LEVELS))F('error','error: cannot find symbol: method '+lv+'(String,...) in interface Logger'+(lv==='warning'?'; SLF4J calls this level warn':''),l0);i++;level=lv;}
+    else if(pk()==='log'){i++;eat('.');var lv=pk();
+      if(FLUENT[lv]){level=FLUENT[lv];i++;eat('(');eat(')');var fmsg=null,fargs=[];
+        /* SLF4J 2 fluent API: setCause, addArgument, setMessage, then log(...) */
+        while(pk()==='.'){i++;var bm=pk(),bl=ln();i++;
+          if(bm==='setCause'){var ca=argList();if(ca.length!==1||ca[0].k!=='exc')F('limit','not supported in this practice editor: setCause with something other than the caught exception e',bl);cause=true;continue;}
+          if(bm==='addArgument'){var aa=argList();if(aa.length!==1)F('error','error: no suitable method found for addArgument',bl);fargs.push(aa[0]);continue;}
+          if(bm==='setMessage'){var ma=argList();if(ma.length!==1||ma[0].k!=='str'||ma[0].t!=='String')F('limit','not supported in this practice editor: setMessage with something other than a String',bl);fmsg=ma[0];continue;}
+          if(bm==='log'){var la=argList();
+            if(la.length&&la[la.length-1].k==='exc')F('limit','not supported in this practice editor: the exception as a log() argument of the fluent API; pass it with setCause(e)',bl);
+            if(la.length){if(la[0].k!=='str'||la[0].t!=='String')F('error','error: incompatible types: '+(la[0].k==='exc'?'PaymentException':la[0].t)+' cannot be converted to String',bl);args=[la[0]].concat(fargs,la.slice(1));}
+            else{if(!fmsg)F('limit','not supported in this practice editor: log() without setMessage(...)',bl);args=[fmsg].concat(fargs);}
+            break;}
+          F('limit','not supported in this practice editor: the fluent method '+bm+'(...)',bl);}
+        if(!args)F('limit','not supported in this practice editor: a fluent call that does not end with .log(...)');}
+      else if(lv in LEVELS){i++;level=lv;}
+      else if(OTHER.test(lv))F('limit','not supported in this practice editor: the Logger method '+lv+'(...); use '+'trace, debug, info, warn, error or the fluent atError() form',l0);
+      else F('error','error: cannot find symbol: method '+lv+'(String,...) in interface Logger'+(lv==='warning'?'; SLF4J calls this level warn':''),l0);}
     else F('limit','not supported in this practice editor: write one log call or the starter println');
-    eat('(');if(pk()===')')F('error','error: no suitable method found for '+(level==='none'?'println':level)+'(no arguments)');
-    var args=[concat()];while(pk()===','){i++;args.push(concat());}
-    eat(')');eat(';');
-    if(i<Tk.length)F('limit','not supported in this practice editor: write only one statement');
+    if(!args){if(pk()!=='(')F('error',"error: '(' expected");if(pk(1)===')')F('error','error: no suitable method found for '+(level==='none'?'println':level)+'(no arguments)');
+      args=argList();}
+    eat(';');
+    if(i<Tk.length)F('limit','not supported in this practice editor: write only one statement after any String locals');
     var lines=[],stack=false,text;
+    function shown(a){return a.k==='exc'?'PaymentException: card declined':a.s;}
     if(level==='none'){if(args.length>1)F('error','error: no suitable method found for println with '+args.length+' arguments');
-      text=args[0].k==='exc'?'PaymentException: card declined':args[0].s;lines.push(text);}
-    else{if(args[0].k!=='str')F('error','error: incompatible types: PaymentException cannot be converted to String');
-      var rest=args.slice(1),thr=rest.length&&rest[rest.length-1].k==='exc';if(thr)rest=rest.slice(0,-1);
-      var j=0;text=args[0].s.replace(/\{\}/g,function(){if(j<rest.length){var a=rest[j++];return a.k==='exc'?'PaymentException: card declined':a.s;}return '{}';});
+      text=shown(args[0]);lines.push(text);}
+    else{if(args[0].k!=='str'||args[0].t!=='String'&&args[0].t!=='null')F('error','error: incompatible types: '+(args[0].k==='exc'?'PaymentException':args[0].t)+' cannot be converted to String');
+      var rest=args.slice(1),thr=cause||(rest.length&&rest[rest.length-1].k==='exc');if(!cause&&thr)rest=rest.slice(0,-1);
+      var j=0;text=args[0].s.replace(/\{\}/g,function(){if(j<rest.length){return shown(rest[j++]);}return '{}';});
       if(LEVELS[level]>=LEVELS.info){lines.push('[main] '+level.toUpperCase()+' Checkout - '+text);if(thr){lines.push(TRACE);stack=true;}}}
     var all=lines.join('\n');
     var outs=[level==='none'?'none: println has no level':level.toUpperCase(),
@@ -1010,8 +1205,8 @@ predict: { correct: 'two',
   warn: 'INFO is at the threshold, so it is written too.',
   raw: 'Each <code>{}</code> is replaced by the next argument.' } },
 plain: function (msg) {
- if (/in interface Logger/.test(msg)) { return 'An SLF4J logger has no method with that name: its level methods are <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code> and <code>error</code>.'; }
- if (/cannot be converted to String/.test(msg)) { return 'The first argument of a log call is the message text; the exception goes last.'; }
+ if (/in interface Logger/.test(msg)) { return 'An SLF4J logger has no method with that name: its level methods are <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code> and <code>error</code>, plus the fluent forms <code>atTrace()</code> to <code>atError()</code>.'; }
+ if (/PaymentException cannot be converted to String/.test(msg)) { return 'The first argument of a log call is the message text; the exception goes last.'; }
  if (/no suitable method found/.test(msg)) { return 'No method takes these arguments.'; }
  if (/cannot find symbol: variable/.test(msg)) { return 'No variable with that name exists here: the comments list the ones you can use.'; }
  return '';
@@ -1036,7 +1231,12 @@ code: {
    (2) an editor whose MJ spec is a construction checker gets checkEditor(): Check, no compile, no run, x.stage
    blank|starter|invalid|limit|ok; (3) an editor activity may keep topic state E.st from cfg.init(E), and Restart
    also resets its radios and Apply button (unused by the first two drafts; kept for an editor task paired with a question); (4) no PepJava here, so x.probe and x.pj are gone; (5) an editor's cfg.ranMsg overrides the status line after a run (a body-of-main
-   editor that runs one statement, not a method on cases). */
+   editor that runs one statement, not a method on cases); (6) review r1 settle rule (as methods-and-recursion e1d8426c and
+   classes-and-objects 97fe15a1): MJ.mcq sets x.settled when its second miss reveals the answer; settle(n) then marks the
+   activity settled, completed and missed (credit 0, grade 0, Continue open; its checklist line stays To do) and recomputes
+   the page's completion, so a final question still reaches Topic complete. Restart reopens it, and a right answer after
+   Restart completes it with credit. finish() takes the page state from before the click (was), so a settle that completes
+   the topic still moves focus to the Topic complete panel. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1121,6 +1321,9 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
+/* (6) A revealed multiple-choice answer settles its activity without credit; Continue opens. */
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -1188,7 +1391,7 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?pageDone:was,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
@@ -1272,8 +1475,10 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
-    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
+  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],wasA=pageDone;attempt(EA.n);var xa=api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);
+    /* (6) a revealed answer settles the activity without credit. */
+    if(xa.settled){settle(EA.n);msgA+=(/<p>$/.test(msgA)?'':'</p><p>')+'The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+' Restart activity to try this one again.';}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA,wasA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}

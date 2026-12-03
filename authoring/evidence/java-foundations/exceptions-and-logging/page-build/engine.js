@@ -3,7 +3,12 @@
    (2) an editor whose MJ spec is a construction checker gets checkEditor(): Check, no compile, no run, x.stage
    blank|starter|invalid|limit|ok; (3) an editor activity may keep topic state E.st from cfg.init(E), and Restart
    also resets its radios and Apply button (unused by the first two drafts; kept for an editor task paired with a question); (4) no PepJava here, so x.probe and x.pj are gone; (5) an editor's cfg.ranMsg overrides the status line after a run (a body-of-main
-   editor that runs one statement, not a method on cases). */
+   editor that runs one statement, not a method on cases); (6) review r1 settle rule (as methods-and-recursion e1d8426c and
+   classes-and-objects 97fe15a1): MJ.mcq sets x.settled when its second miss reveals the answer; settle(n) then marks the
+   activity settled, completed and missed (credit 0, grade 0, Continue open; its checklist line stays To do) and recomputes
+   the page's completion, so a final question still reaches Topic complete. Restart reopens it, and a right answer after
+   Restart completes it with credit. finish() takes the page state from before the click (was), so a settle that completes
+   the topic still moves focus to the Topic complete panel. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -88,6 +93,9 @@ function complete(n,grade){var s=A[n-1];
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
   render();}
+/* (6) A revealed multiple-choice answer settles its activity without credit; Continue opens. */
+function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -155,7 +163,7 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?pageDone:was,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
@@ -239,8 +247,10 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
-    if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
+  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],wasA=pageDone;attempt(EA.n);var xa=api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);
+    /* (6) a revealed answer settles the activity without credit. */
+    if(xa.settled){settle(EA.n);msgA+=(/<p>$/.test(msgA)?'':'</p><p>')+'The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+' Restart activity to try this one again.';}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA,wasA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}

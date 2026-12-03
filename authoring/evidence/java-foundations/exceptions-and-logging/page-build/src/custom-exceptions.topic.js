@@ -1,82 +1,159 @@
-/* custom-exceptions: TOPIC for the jx engine. CE_CHECK is main's bounded parseQuantity checker, unchanged
- (main's PEP_PAGE data, lines 740-814); exc-shell.js runs it for javac Quantity.java and the five inputs. */
+/* custom-exceptions: TOPIC for the jx engine. CE_CHECK is main's bounded parseQuantity checker (main's PEP_PAGE data,
+ lines 740-814), extended in review r1 stage F1 so common valid forms are read instead of blamed: final parameters,
+ a serialVersionUID field, constructors that delegate with this(...) or set the cause with initCause(...), a null
+ cause, a renamed parameter or local, int n = 0, Integer.valueOf, a guard that returns n before the throw, a message
+ built with + (literals, numbers, the text, e.getMessage()), a String message local and a static helper method that
+ returns a String (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Quantity.java and the five inputs. */
 var CE_CHECK = (function () {
 'use strict';
 /* Bounded checker for one exception class and one parseQuantity method */
 var NFE='java.lang.NumberFormatException: For input string: "ten"';
-var THROWABLE={Throwable:1,Exception:1,NumberFormatException:1};
-var KEYWORD=/^(?:abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|_)$/;
-function decodeJavaString(token){var out='',i=1,end=token.length-1,map={b:'\b',t:'\t',n:'\n',f:'\f',r:'\r',s:' ', '"':'"',"'":"'",'\\':'\\'};while(i<end){var c=token.charAt(i++);if(c!=='\\'){out+=c;continue;}if(i>=end)return {error:'illegal escape character'};c=token.charAt(i++);if(c==='u'){while(token.charAt(i)==='u')i++;var hex=token.slice(i,i+4);if(!/^[0-9a-fA-F]{4}$/.test(hex))return {error:'illegal Unicode escape'};var cp=parseInt(hex,16);if([10,13,34,92].indexOf(cp)>=0)return {unsupported:'Unicode escape changes Java tokenization'};out+=String.fromCodePoint(cp);i+=4;continue;}if(/[0-7]/.test(c)){var oct=c,max=c<='3'?3:2;while(oct.length<max&&/[0-7]/.test(token.charAt(i)))oct+=token.charAt(i++);out+=String.fromCodePoint(parseInt(oct,8));continue;}if(Object.prototype.hasOwnProperty.call(map,c)){out+=map[c];continue;}return {error:'illegal escape character'};}return {value:out};}
-function check(src,lib){var Tk=lib.lex(src),i=0;
+var THROWABLE={Throwable:1,Exception:1,NumberFormatException:1,RuntimeException:1,IllegalArgumentException:1};
+var PARENT={Throwable:null,Exception:'Throwable',RuntimeException:'Exception',IllegalArgumentException:'RuntimeException',NumberFormatException:'IllegalArgumentException'};
+function isA(t,anc){while(t){if(t===anc)return true;t=PARENT[t];}return false;}
+function fq(t){return 'java.lang.'+t;}
+var NFEV={name:'NumberFormatException',msg:'For input string: "ten"'};
+function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
-  function ident(){var v=pk();if(!/^[A-Za-z_$][\w$]*$/.test(v)||KEYWORD.test(v))F('error','error: <identifier> expected');i++;return v;}
+  function ident(){return X.ident(P);}
   function seq(a,msg){for(var k=0;k<a.length;k++){if(pk()!==a[k])F('limit','not supported in this practice editor: '+msg);i++;}}
+  var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
+  var shape,build;
+  var methods={},env0={$F:F,$methods:methods,$isA:isA,$fq:fq,$excType:function(t){return t in THROWABLE;}};
+  function uses(n,name){if(!n||typeof n!=='object')return false;if(n.k==='name'&&n.n===name)return true;return ['a','b','e','recv'].some(function(k){return uses(n[k],name);})||(n.args||[]).some(function(a){return uses(a,name);});}
+  /* One constructor argument: a parameter name, null, or a string literal (message only). */
+  function ctorArg(ps){var a=pk(),l=ln();if(a==='null'){i++;return {k:'null'};}if(/^"/.test(a)){var e=X.expr(P);return {k:'lit',e:e,l:l};}
+    if(!X.isIdent(a))F('limit','not supported in this practice editor: pass the constructor parameters on, or null',l);
+    var found=null;ps.forEach(function(p){if(p.v===a)found=p;});if(!found)F('error','error: cannot find symbol: variable '+a,l);i++;if(pk()==='.'||pk()==='+')F('limit','not supported in this practice editor: pass the constructor parameters on as they are',l);return {k:'p',p:found};}
+  function argList(ps){eat('(');var a=[];if(pk()!==')'){a.push(ctorArg(ps));while(pk()===','){i++;a.push(ctorArg(ps));}}eat(')');return a;}
+  function sigOf(a,where,l){return a.map(function(x){if(x.k==='null'){if(a.length!==2)F('limit','not supported in this practice editor: a null argument alone is ambiguous here',l);return x===a[0]?'S':'T';}if(x.k==='lit')return 'S';return x.p.t==='String'?'S':'T';}).join('');}
   try{
     if(!Tk.length)F('error','error: the editor is empty; write the class and the method',1);
+    X.imports(P);
     /* class */
+    if(pk()==='final')i++;
     seq(['class','QuantityException','extends'],'keep class QuantityException extends Exception');
     var base=pk();if(base!=='Exception'&&base!=='RuntimeException')F('limit','not supported in this practice editor: extend Exception or RuntimeException');i++;eat('{');
     var ctors=[];
-    while(pk()!=='}'){var cl=ln();if(['public','protected','private'].indexOf(pk())>=0)i++;
+    while(pk()!=='}'){var cl=ln(),mods=X.modifiers(P);
+      if(pk()==='long'&&pk(1)==='serialVersionUID'){i+=2;eat('=');if(!/^\d+$/.test(pk()))F('limit','not supported in this practice editor: this serialVersionUID value');i++;if(pk()==='L'||pk()==='l')i++;eat(';');continue;}
+      if(mods['static']||mods['final'])F('limit','not supported in this practice editor: the class body holds constructors and serialVersionUID only',cl);
       if(pk()!=='QuantityException')F('limit','not supported in this practice editor: the class body holds constructors only');i++;eat('(');
-      var ps=[];if(pk()!==')'){do{if(ps.length)i++;var pt=pk();if(pt!=='String'&&!THROWABLE[pt])F('limit','not supported in this practice editor: constructor parameters of type String, Throwable or Exception');i++;ps.push({t:pt,v:ident()});}while(pk()===',');}
-      eat(')');eat('{');var sl=ln();eat('super');eat('(');var sa=[];
-      if(pk()!==')'){do{if(sa.length)i++;var a=pk(),found=null;ps.forEach(function(p){if(p.v===a)found=p;});if(!found)F('error','error: cannot find symbol: variable '+a);i++;sa.push(found);}while(pk()===',');}
-      eat(')');eat(';');eat('}');
-      var st=sa.map(function(p){return p.t==='String'?'S':'T';}).join('');
-      if(['','S','ST','T'].indexOf(st)<0)F('error','error: no suitable constructor found for '+base+'('+sa.map(function(p){return p.t;}).join(',')+')',sl);
-      var sig=ps.map(function(p){return p.t;}).join(',');
-      ctors.forEach(function(c){if(c.sig===sig)F('error','error: constructor QuantityException('+sig+') is already defined in class QuantityException',cl);});
-      ctors.push({sig:sig,ps:ps,msgP:st.charAt(0)==='S'?sa[0].v:null,causeP:st==='ST'?sa[1].v:(st==='T'?sa[0].v:null),line:cl});}
+      var ps=[];if(pk()!==')'){do{if(ps.length)i++;if(pk()==='final')i++;var pt=pk();if(pt!=='String'&&!THROWABLE[pt])F('limit','not supported in this practice editor: constructor parameters of type String, Throwable or Exception');i++;var pv=ident();ps.forEach(function(q){if(q.v===pv)F('error','error: variable '+pv+' is already defined in constructor QuantityException');});ps.push({t:pt,v:pv});}while(pk()===',');}
+      eat(')');eat('{');var c={ps:ps,line:cl,sig:ps.map(function(p){return p.t;}).join(',')};
+      if(pk()==='super'||pk()==='this'){var sl=ln(),kw=pk();i++;var sa=argList(ps);eat(';');c.call={kw:kw,args:sa,sig:sigOf(sa,kw,sl),line:sl};}
+      if(pk()==='initCause'||((pk()==='this'||pk()==='super')&&pk(1)==='.'&&pk(2)==='initCause')){if(pk()!=='initCause')i+=2;var il=ln();i++;var ia=argList(ps);eat(';');
+        if(ia.length!==1||ia[0].k==='lit'||(ia[0].k==='p'&&ia[0].p.t==='String'))F('error','error: incompatible types: String cannot be converted to Throwable',il);c.init={a:ia[0],line:il};}
+      if(pk()!=='}')F('limit','not supported in this practice editor: a constructor here calls super(...) or this(...), then optionally initCause(...)');eat('}');
+      ctors.forEach(function(o){if(o.sig===c.sig)F('error','error: constructor QuantityException('+c.sig+') is already defined in class QuantityException',cl);});
+      ctors.push(c);}
     eat('}');
-    /* method */
-    seq(['static','int','parseQuantity','(','String','text',')'],'keep static int parseQuantity(String text)');
+    /* Resolve each constructor: super(...) needs a matching parent constructor, this(...) another constructor here. */
+    shape=function(c){return c.ps.map(function(p){return p.t==='String'?'S':'T';}).join('');}
+    function resolve(c,stack){if(c.res)return c.res;if(stack.indexOf(c)>=0)F('error','error: recursive constructor invocation',c.line);
+      var call=c.call||{kw:'super',args:[],sig:'',line:c.line},r;
+      if(call.kw==='super'){if(['','S','ST','T'].indexOf(call.sig)<0)F('error','error: no suitable constructor found for '+base+'('+call.args.map(function(a){return a.k==='p'?a.p.t:a.k==='null'?'<null>':'String';}).join(',')+')',call.line);
+        r={kind:'super',sig:call.sig,args:call.args,causeSet:call.sig.indexOf('T')>=0};}
+      else{var tgt=null;ctors.forEach(function(o){if(o!==c&&shape(o)===call.sig)tgt=o;});if(!tgt)F('error','error: no suitable constructor found for QuantityException('+call.args.map(function(a){return a.k==='p'?a.p.t:a.k==='null'?'<null>':'String';}).join(',')+')',call.line);
+        var tr=resolve(tgt,stack.concat([c]));r={kind:'this',tgt:tgt,args:call.args,causeSet:tr.causeSet};}
+      if(c.init&&r.causeSet)F('limit','not supported in this practice editor: initCause after a constructor call that already sets the cause (it throws IllegalStateException at run time)',c.init.line);
+      c.res=r;return r;}
+    ctors.forEach(function(c){resolve(c,[]);});
+    /* What a constructor builds from argument values: {msg, cause} (cause undefined = never set). */
+    build=function(c,vals){var env={};c.ps.forEach(function(p,k){env[p.v]=vals[k];});
+      function val(a){if(a.k==='null')return null;if(a.k==='lit')return X.ev(a.e,{vars:Object.create(null),$F:F}).v;return env[a.p.v];}
+      var r=c.res,av=r.args.map(val),o;
+      if(r.kind==='this')o=build(r.tgt,av);
+      else{var s=r.sig;o=s==='S'?{msg:av[0]}:s==='ST'?{msg:av[0],cause:av[1]}:s==='T'?{msg:av[0]==null?null:fq(av[0].name)+': '+av[0].msg,cause:av[0]}:{msg:null};}
+      if(c.init)o={msg:o.msg,cause:val(c.init.a)};
+      return o;}
+    /* helpers and the method, in any order */
+    var pm=null,mStart=-1,mEnd=-1;
+    while(i<Tk.length){var hl=ln(),mm=X.modifiers(P);
+      if(pk()==='int'&&pk(1)==='parseQuantity'&&pk(2)==='('){if(pm)F('error','error: method parseQuantity(String) is already defined',hl);
+        if(!mm['static'])F('limit','not supported in this practice editor: keep static int parseQuantity(String text)',hl);mStart=i;var dep=0;while(i<Tk.length){if(pk()==='{')dep++;else if(pk()==='}'){dep--;if(dep===0){i++;break;}}i++;}mEnd=i;pm=1;continue;}
+      if(pk()==='class'||pk()==='interface'||pk()==='record'||pk()==='enum'||(!Object.keys(mm).length&&pk()!=='String'&&pk()!=='int'))F('limit','not supported in this practice editor: write only the class and the method',hl);
+      var hp=X.helper(P,mm,env0);methods[hp.name]=hp;}
+    if(!pm)F('limit','not supported in this practice editor: keep static int parseQuantity(String text)',1);
+    Object.keys(methods).forEach(function(k){X.checkHelper(methods[k],env0);});
+    /* The method is read after every helper is known, so it may call one declared below it. */
+    i=mStart;pm=method();if(i!==mEnd)F('limit','not supported in this practice editor: end the method after its return');
+    return pm();
+  }catch(e){if(e&&e.pr)return {problem:e.pr};throw e;}
+  function method(){
+    i+=2;eat('(');if(pk()==='final')i++;if(pk()!=='String')F('limit','not supported in this practice editor: keep static int parseQuantity(String text)');i++;var tv=ident();eat(')');
     var decl=[];if(pk()==='throws'){i++;decl.push(ident());while(pk()===','){i++;decl.push(ident());}}
-    eat('{');seq(['int','n',';'],'keep int n; as the first line of the method');
-    function newQ(scope){var tl=ln();seq(['throw','new','QuantityException','('],'throw new QuantityException(...) here');
-      var parts=[];do{if(parts.length)i++;var t=pk();
-        if(/^"/.test(t)){var decoded=decodeJavaString(t);if(decoded.unsupported)F('limit','not supported in this practice editor: '+decoded.unsupported);if(decoded.error)F('error','error: '+decoded.error);parts.push({s:decoded.value});}else if(t==='text')parts.push({v:'text'});
-        else if(t==='n'){if(scope==='catch')F('error','error: variable n might not have been initialized');parts.push({v:'n'});}
-        else F('limit','not supported in this practice editor: build the message from string literals, text and n');i++;}while(pk()==='+');
-      var cause=null;if(pk()===','){i++;var cv=pk(),cvl=ln();i++;if(scope!=='catch'||cv!==catchVar)F('error','error: cannot find symbol: variable '+cv,cvl);cause=cv;}
-      eat(')');eat(';');
-      var want=cause?'T':'',ctor=null;ctors.forEach(function(c){var s=c.ps.map(function(p){return p.t==='String'?'S':'T';}).join('');if(s===('S'+want))ctor=c;});
-      if(!ctor){var got='String'+(cause?',NumberFormatException':'');
-        F('error',ctors.length===1?'error: constructor QuantityException in class QuantityException cannot be applied to given types; required: '+(ctors[0].sig||'no arguments')+', found: '+got:'error: no suitable constructor found for QuantityException('+got+')',tl);}
+    eat('{');
+    /* int <n>;  or  int <n> = <whole number>;  (var with a number too) */
+    var keepN='not supported in this practice editor: keep int n; as the first line of the method';
+    if(pk()!=='int'&&pk()!=='var')F('limit',keepN);var isVar=pk()==='var';i++;var nv=pk();if(!X.isIdent(nv))F('limit',keepN);if(nv===tv)F('error','error: variable '+nv+' is already defined in method parseQuantity(String)');i++;
+    var init=false,initVal;if(pk()==='='){i++;if(!/^\d+$/.test(pk()))F('limit',keepN);initVal=Number(pk());i++;init=true;}else if(isVar)F('error',"error: cannot infer type for local variable "+nv);eat(';');
+    var catchVar=null;
+    function scopeEnv(scope){var env={vars:Object.create(null),$F:F,$methods:methods,$isA:isA,$fq:fq,$sig:'parseQuantity(String)'};env.vars[tv]={t:'String',v:undefined};env.vars[nv]={t:'int',v:undefined};if(scope==='catch')env.vars[catchVar]={t:'exc:NumberFormatException',v:undefined};return env;}
+    function newQ(scope,pre){var tl=ln();seq(['throw','new','QuantityException'],'throw new QuantityException(...) here');
+      var as=X.args(P);eat(';');var env=scopeEnv(scope);
+      (pre||[]).forEach(function(d){if(scope==='catch'&&!init&&uses(d.e,nv))F('error','error: variable '+nv+' might not have been initialized',d.l);X.local(d,env);});
+      var cause=null,msgE=null;
+      if(as.length===2){msgE=as[0];cause=as[1];}else if(as.length===1){msgE=as[0];}
+      else if(as.length>2)F('limit','not supported in this practice editor: pass a message and, optionally, the cause',tl);
+      var sig='';
+      if(msgE){if(scope==='catch'&&!init&&uses(msgE,nv))F('error','error: variable '+nv+' might not have been initialized',tl);
+        var mt=msgE.k==='null'?{t:'null'}:X.ev(msgE,env);
+        if(mt.t==='null'&&!cause)F('limit','not supported in this practice editor: a null argument alone is ambiguous here',tl);
+        sig=mt.t==='String'||mt.t==='null'?'S':/^exc:/.test(mt.t)?'T':(function(){F('error','error: incompatible types: '+X.show(mt.t)+' cannot be converted to String',tl);})();}
+      if(cause){if(cause.k==='null')sig+='T';else if(cause.k==='name'&&scope==='catch'&&cause.n===catchVar)sig+='T';
+        else if(cause.k==='name'&&cause.n!==catchVar&&!Object.prototype.hasOwnProperty.call(env.vars,cause.n))F('error','error: cannot find symbol: variable '+cause.n,tl);
+        else F('limit','not supported in this practice editor: pass the caught exception '+(catchVar||'e')+' or null as the cause',tl);}
+      var ctor=null;ctors.forEach(function(c){if(shape(c)===sig)ctor=c;});
+      if(!ctor){var got=sig.split('').map(function(ch,k){return ch==='S'?'String':(cause&&cause.k==='null'?'<null>':'NumberFormatException');}).join(',');
+        F('error',ctors.length===1?'error: constructor QuantityException in class QuantityException cannot be applied to given types; required: '+(ctors[0].sig||'no arguments')+', found: '+(got||'no arguments'):'error: no suitable constructor found for QuantityException('+got+')',tl);}
       if(base==='Exception'&&decl.indexOf('QuantityException')<0&&decl.indexOf('Exception')<0&&decl.indexOf('Throwable')<0)F('error','error: unreported exception QuantityException; must be caught or declared to be thrown',tl);
-      return {parts:parts,cause:!!cause,ctor:ctor};}
-    function ifStmt(where){var il=ln();i++;eat('(');if(pk()!=='n')F('limit','not supported in this practice editor: test n in the if condition');
-      if(where==='before')F('error','error: variable n might not have been initialized',il);
-      i++;var op=pk();if(['<','<=','>','>=','==','!='].indexOf(op)<0)F('limit','not supported in this practice editor: compare n with <, <=, >, >=, == or !=');i++;
-      var lim=pk();if(!/^\d+$/.test(lim))F('limit','not supported in this practice editor: compare n with a whole number');i++;eat(')');
-      var br=pk()==='{';if(br)i++;var th=newQ('if');if(br)eat('}');return {op:op,lim:Number(lim),th:th};}
-    var catchVar=null,rule=null;
-    if(pk()==='if')ifStmt('before');
-    seq(['try','{','n','=','Integer','.','parseInt','(','text',')',';','}','catch','(','NumberFormatException'],'keep the try block and catch (NumberFormatException e) as they are');
-    catchVar=ident();if(catchVar==='text'||catchVar==='n')F('error','error: variable '+catchVar+' is already defined in method parseQuantity(String)',ln());eat(')');eat('{');var wrap=newQ('catch');eat('}');
-    if(pk()==='if')rule=ifStmt('after');
-    seq(['return','n',';','}'],'end the method with return n;');
-    if(i<Tk.length)F('limit','not supported in this practice editor: write only the class and the method');
+      return {msgE:msgE,cause:cause,ctor:ctor,pre:pre||[],scope:scope};}
+    function cond(where){var il=ln();i++;eat('(');if(pk()!==nv)F('limit','not supported in this practice editor: test '+nv+' in the if condition');
+      if(where==='before'){if(!init)F('error','error: variable '+nv+' might not have been initialized',il);F('limit','not supported in this practice editor: test '+nv+' after the try/catch',il);}
+      i++;var op=pk();if(['<','<=','>','>=','==','!='].indexOf(op)<0)F('limit','not supported in this practice editor: compare '+nv+' with <, <=, >, >=, == or !=');i++;
+      var lim=pk();if(!/^\d+$/.test(lim))F('limit','not supported in this practice editor: compare '+nv+' with a whole number');i++;if(pk()!==')')F('limit','not supported in this practice editor: one comparison in the if condition');eat(')');return {op:op,lim:Number(lim)};}
+    var rule=null,guard=false;
+    if(pk()==='if')cond('before');
+    seq(['try','{',nv,'=','Integer','.'],'keep the try block and catch (NumberFormatException e) as they are');
+    if(pk()!=='parseInt'&&pk()!=='valueOf')F('limit','not supported in this practice editor: keep the try block and catch (NumberFormatException e) as they are');i++;
+    seq(['(',tv,')',';','}','catch','('],'keep the try block and catch (NumberFormatException e) as they are');
+    if(pk()==='final')i++;seq(['NumberFormatException'],'keep the try block and catch (NumberFormatException e) as they are');
+    catchVar=ident();if(catchVar===tv||catchVar===nv)F('error','error: variable '+catchVar+' is already defined in method parseQuantity(String)',ln());eat(')');eat('{');
+    var pre=[];while(X.isLocal(P))pre.push(X.parseLocal(P));
+    if(pk()!=='throw')F('limit','not supported in this practice editor: the catch block ends with throw new QuantityException(...)');
+    var wrap=newQ('catch',pre);eat('}');
+    if(pk()==='if'){var cd=cond('after'),br=pk()==='{';if(br)i++;
+      if(pk()==='return'){seq(['return',nv,';'],'end the method with return '+nv+';');if(br)eat('}');guard=true;
+        if(pk()==='else')F('limit','not supported in this practice editor: an else branch here');rule={op:cd.op,lim:cd.lim,neg:true,th:newQ('if')};}
+      else{rule={op:cd.op,lim:cd.lim,th:newQ('if')};if(br)eat('}');if(pk()==='else')F('limit','not supported in this practice editor: an else branch here');}}
+    if(!guard)seq(['return',nv,';'],'end the method with return '+nv+';');
+    seq(['}'],'end the method after its return');
+    return function(){
     /* run */
-    function build(th,text,n){var m=th.parts.map(function(p){return p.s!=null?p.s:(p.v==='text'?text:String(n));}).join('');
-      var msg=th.ctor.msgP?m:(th.ctor.causeP&&th.cause?NFE:'null'),cause=(th.cause&&th.ctor.causeP)?NFE:'null';
-      return msg+' | cause: '+cause;}
-    function holds(r,n){switch(r.op){case '<':return n<r.lim;case '<=':return n<=r.lim;case '>':return n>r.lim;case '>=':return n>=r.lim;case '==':return n===r.lim;default:return n!==r.lim;}}
+    function msgOf(th,text,n){var env=scopeEnv(th.scope);env.vars[tv].v=text;env.vars[nv].v=n;if(th.scope==='catch')env.vars[catchVar].v=NFEV;
+      th.pre.forEach(function(d){delete env.vars[d.n];X.local(d,env);});
+      var args=[];if(th.msgE)args.push(th.msgE.k==='null'?null:X.ev(th.msgE,env).v);if(th.cause)args.push(th.cause.k==='null'?null:NFEV);
+      var o=build(th.ctor,args);return (o.msg==null?'null':o.msg)+' | cause: '+(o.cause?fq(o.cause.name)+': '+o.cause.msg:'null');}
+    function holds(r,n){var h;switch(r.op){case '<':h=n<r.lim;break;case '<=':h=n<=r.lim;break;case '>':h=n>r.lim;break;case '>=':h=n>=r.lim;break;case '==':h=n===r.lim;break;default:h=n!==r.lim;}return r.neg?!h:h;}
     var inputs=['3','1','ten','0','-1'];
-    var outs=inputs.map(function(t){if(t==='ten')return build(wrap,t,0);var n=Number(t);if(rule&&holds(rule,n))return build(rule.th,t,n);return String(n);});
+    var outs=inputs.map(function(t){if(t==='ten')return msgOf(wrap,t,init?initVal:undefined);var n=Number(t);if(rule&&holds(rule,n))return msgOf(rule.th,t,n);return String(n);});
+    /* The constructor goal: some (String, cause) constructor gives back that message and that cause. */
+    var ctorOk=ctors.some(function(c){if(shape(c)!=='ST')return false;var o=build(c,['m',NFEV]);return o.msg==='m'&&o.cause===NFEV;});
     var hint;
     if(outs[0]!=='3')hint='Your rule also rejects `"3"`. Check the comparison against 1.';
     else if(outs[1]!=='1')hint='`"1"` is valid: the rule applies only when `n` is less than 1.';
     else if(/cause: null$/.test(outs[2])&&wrap.cause)hint='The catch block passes the caught exception, but your constructor does not forward it to `super`.';
     else if(/cause: null$/.test(outs[2]))hint='For `"ten"`, the new exception still has no cause: the catch block passes only a message.';
     else if(outs[3]==='0'||outs[4]==='-1')hint='Both `"0"` and `"-1"` break the less-than-1 business rule.';
+    else if(!ctorOk)hint='Add a constructor that takes a message and a cause and passes both on.';
     else hint='Compare each result with its target, character by character.';
     var print=inputs.map(function(t,j){return '> parseQuantity("'+t+'")\n'+outs[j];}).join('\n');
-    return {outs:outs,print:print,hint:hint};
-  }catch(e){if(e&&e.pr)return {problem:e.pr};throw e;}}
+    return {outs:outs,print:print,hint:hint,ctorOk:ctorOk};};
+  }}
 return check;
 })();
 MJ.use('Quantity.java', { check: CE_CHECK });
@@ -130,8 +207,8 @@ code: {
  4: { file: 'Quantity.java', cls: 'Quantity', goals: ['ctor', 'cause', 'rule'], idle: 'Press Run to check Quantity.java and call parseQuantity on all five inputs.',
   limitMsg: 'The practice checker cannot read part of this code (see Problems). That is its limit, not your mistake: use the forms the reading shows.',
   check: function (x) { var C = x.C, g = x.g, o = x.outs || [], ran = x.stage === 'ran', Q = 'quantity must be at least 1 | cause: null';
-   var src = x.src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
-   g.ctor = ran && /QuantityException\s*\(\s*String\s+([A-Za-z_$][\w$]*)\s*,\s*(?:Throwable|Exception|NumberFormatException)\s+([A-Za-z_$][\w$]*)\s*\)\s*\{\s*super\s*\(\s*\1\s*,\s*\2\s*\)/.test(src) ? 1 : 0;
+   /* The checker reports whether a (message, cause) constructor keeps both (super(m, c), this(...) or initCause). */
+   g.ctor = ran && x.res.ctorOk ? 1 : 0;
    g.cause = ran && o[2] === 'not a number: ten | cause: ' + CE_NFE ? 1 : 0;
    g.rule = ran && o[0] === '3' && o[1] === '1' && o[3] === Q && o[4] === Q ? 1 : 0;
    if (!ran) { return null; }

@@ -1,5 +1,9 @@
-/* checked-vs-unchecked-exceptions: TOPIC for the jx engine. CVU_CHECK is main's bounded firstLine checker, unchanged
- (main's PEP_PAGE data, lines 37-99); exc-shell.js runs it for javac Notes.java and the two cases. */
+/* checked-vs-unchecked-exceptions: TOPIC for the jx engine. CVU_CHECK is main's bounded firstLine checker (main's PEP_PAGE
+ data, lines 37-99), extended in review r1 stage F1 so common valid forms are read instead of blamed: import lines, an
+ access modifier or final, a renamed parameter or local, var, a handler message built with + (the file, e,
+ e.getMessage()), String locals, println and e.printStackTrace() before the return or throw, multi-catch, a final catch
+ parameter, IllegalStateException/IllegalArgumentException wrappers and a static helper method that returns a String
+ (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Notes.java and the two cases. */
 var CVU_CHECK = (function () {
 'use strict';
 /* Bounded checker for one firstLine method: the compiler's checked-exception rules for a small set of types */
@@ -7,64 +11,113 @@ var PARENT={Throwable:null,Exception:'Throwable',Error:'Throwable',RuntimeExcept
   NoSuchFileException:'FileSystemException',FileNotFoundException:'IOException',UncheckedIOException:'RuntimeException',IllegalArgumentException:'RuntimeException',
   IllegalStateException:'RuntimeException',NullPointerException:'RuntimeException',InterruptedException:'Exception'};
 var PKG={NoSuchFileException:'java.nio.file.',FileSystemException:'java.nio.file.',IOException:'java.io.',UncheckedIOException:'java.io.',FileNotFoundException:'java.io.'};
-var KEYWORD=/^(?:abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|_)$/;
-function decodeJavaString(token){var out='',i=1,end=token.length-1,map={b:'\b',t:'\t',n:'\n',f:'\f',r:'\r',s:' ', '"':'"',"'":"'",'\\':'\\'};while(i<end){var c=token.charAt(i++);if(c!=='\\'){out+=c;continue;}if(i>=end)return {error:'illegal escape character'};c=token.charAt(i++);if(c==='u'){while(token.charAt(i)==='u')i++;var hex=token.slice(i,i+4);if(!/^[0-9a-fA-F]{4}$/.test(hex))return {error:'illegal Unicode escape'};var cp=parseInt(hex,16);if([10,13,34,92].indexOf(cp)>=0)return {unsupported:'Unicode escape changes Java tokenization'};out+=String.fromCodePoint(cp);i+=4;continue;}if(/[0-7]/.test(c)){var oct=c,max=c<='3'?3:2;while(oct.length<max&&/[0-7]/.test(token.charAt(i)))oct+=token.charAt(i++);out+=String.fromCodePoint(parseInt(oct,8));continue;}if(Object.prototype.hasOwnProperty.call(map,c)){out+=map[c];continue;}return {error:'illegal escape character'};}return {value:out};}
+/* Constructors of the wrappers a handler may throw: M message, C cause (the caught exception). */
+var CTORS={RuntimeException:['','M','C','MC'],IllegalStateException:['','M','C','MC'],IllegalArgumentException:['','M','C','MC'],IOException:['','M','C','MC'],UncheckedIOException:['C','MC']};
 function isA(t,anc){while(t){if(t===anc)return true;t=PARENT[t];}return false;}
 function checked(t){return isA(t,'Throwable')&&!isA(t,'RuntimeException')&&!isA(t,'Error');}
 function fq(t){return (PKG[t]||'java.lang.')+t;}
-var CORE=['String','text','=','Files','.','readString','(','file',')',';','return','text','.','lines','(',')','.','findFirst','(',')','.','orElse','(','""',')',';'];
+var MISSING={name:'NoSuchFileException',msg:'missing.txt'};
 function err(kind,msg,line){return {problem:{kind:kind,msg:msg,line:line}};}
-function check(src,lib){var Tk=lib.lex(src),i=0;
+function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
+  var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
   function type(){var v=pk(),l=ln();if(/^[A-Za-z_$][\w$]*$/.test(v)&&pk(1)==='.')F('limit','not supported in this practice editor: use a simple exception type name, without a package prefix',l);if(!/^[A-Z][\w$]*$/.test(v))F('error','error: <identifier> expected');i++;if(!(v in PARENT))F('limit','not supported in this practice editor: exception type '+v,l);return v;}
-  function ident(){var v=pk();if(!/^[A-Za-z_$][\w$]*$/.test(v)||KEYWORD.test(v))F('error','error: <identifier> expected');i++;return v;}
-  function core(){var l0=ln(),start=i;for(var k=0;k<CORE.length;k++){if(pk()!==CORE[k])F('limit','not supported in this practice editor: keep the two starter lines that read the file exactly as they are',ln());i++;}return Tk[start]?lib.lineOf(src,Tk[start].p):l0;}
+  function ident(){return X.ident(P);}
+  var methods={},env0={$F:F,$methods:methods,$isA:isA,$fq:fq,$excType:function(t){return t in PARENT;}};
+  /* The two kept lines: [final] (String | var) <local> = Files.readString(<param>); return <local>.lines().findFirst().orElse(""); */
+  function core(pv){var l0=ln(),start=i,lim='not supported in this practice editor: keep the two starter lines that read the file exactly as they are';
+    if(pk()==='final')i++;if(pk()!=='String'&&pk()!=='var')F('limit',lim);i++;var lv=pk();if(!X.isIdent(lv))F('limit',lim);if(lv===pv)F('error','error: variable '+lv+' is already defined in method firstLine(Path)');i++;
+    var want=['=','Files','.','readString','(',pv,')',';','return',lv,'.','lines','(',')','.','findFirst','(',')','.','orElse','(','""',')',';'];
+    for(var k=0;k<want.length;k++){if(pk()!==want[k])F('limit',lim,ln());i++;}return Tk[start]?lib.lineOf(src,Tk[start].p):l0;}
+  /* Statements a handler may hold before its last one: String locals, println, e.printStackTrace(). */
+  function handler(cv,ctypes,pv){var body=[];
+    while(true){
+      if(X.isLocal(P)){body.push(X.parseLocal(P));continue;}
+      if(X.isPrint(P)){body.push(X.parsePrint(P));continue;}
+      if(pk()===cv&&pk(1)==='.'&&pk(2)==='printStackTrace'){var pl=ln();i+=3;eat('(');eat(')');eat(';');body.push({k:'trace',l:pl});continue;}
+      break;}
+    var last;
+    if(pk()==='return'){var rl=ln();i++;last={k:'ret',e:X.expr(P),l:rl};eat(';');}
+    else if(pk()==='throw'){var tl=ln();i++;if(pk()!=='new')F('limit','not supported in this practice editor: throw new RuntimeException, UncheckedIOException or IOException here');i++;var nt=pk();
+      if(!CTORS[nt])F('limit','not supported in this practice editor: throw new RuntimeException, UncheckedIOException, IllegalStateException, IllegalArgumentException or IOException here');i++;
+      var as=X.args(P),cause=false,msgE=null;
+      if(as.length&&as[as.length-1].k==='name'&&as[as.length-1].n===cv){cause=true;as=as.slice(0,-1);}
+      if(as.length>1)F('limit','not supported in this practice editor: pass a message and the caught exception '+cv+' as the cause');
+      if(as.length===1)msgE=as[0];
+      var sig=(msgE?'M':'')+(cause?'C':'');
+      if(CTORS[nt].indexOf(sig)<0){if(sig==='M'&&nt==='UncheckedIOException')F('error','error: no suitable constructor found for UncheckedIOException(String)',tl);F('limit','not supported in this practice editor: pass a message and the caught exception '+cv+' as the cause',tl);}
+      eat(';');
+      if(cause&&nt==='UncheckedIOException'&&!ctypes.every(function(t){return isA(t,'IOException');}))F('error','error: incompatible types: '+(ctypes.length>1?'Exception':ctypes[0])+' cannot be converted to IOException',tl);
+      last={k:'thr',t:nt,msg:msgE,cause:cause,l:tl};}
+    else F('limit','not supported in this practice editor: a catch block here ends with one return or throw statement');
+    if(pk()!=='}')F('limit','not supported in this practice editor: a catch block here ends with its return or throw statement');
+    var h={body:body,last:last,cv:cv,ctypes:ctypes};
+    return h;}
+  /* Runs (or, with file undefined, only type-checks) a handler: printed lines in out, then the result. */
+  function run(h,pv,file,out){var env={vars:Object.create(null),$F:F,$methods:methods,$isA:isA,$fq:fq,$sig:'firstLine(Path)'};
+    env.vars[pv]={t:'Path',v:file};env.vars[h.cv]={t:'exc:'+(h.ctypes.length>1?'Exception':h.ctypes[0]),v:file===undefined?undefined:MISSING};
+    h.body.forEach(function(st){if(st.k==='local')X.local(st,env);else if(st.k==='print')X.runPrint(st,env,out);else if(out){out.push(fq(MISSING.name)+': '+MISSING.msg);out.push('\t... stack frames (not shown by this practice editor)');}});
+    var L=h.last;
+    if(L.k==='ret'){var r=X.ev(L.e,env);if(!X.assignable(r.t,'String',env))F('error','error: incompatible types: '+X.show(r.t)+' cannot be converted to String',L.l);return {ret:r.v};}
+    var m=L.msg?X.ev(L.msg,env):null;if(m&&!X.assignable(m.t,'String',env))F('limit','not supported in this practice editor: pass a String message',L.l);
+    var text=m?(m.v===null?null:m.v):(L.cause?(file===undefined?undefined:fq(MISSING.name)+': '+MISSING.msg):null);
+    return {thr:L.t,msg:text};}
   try{
     if(!Tk.length)F('error','error: the editor is empty; write the firstLine method',1);
-    if(pk()!=='static'||pk(1)!=='String'||pk(2)!=='firstLine')F('limit','not supported in this practice editor: keep the header static String firstLine(Path file)');
-    i+=3;eat('(');if(pk()!=='Path'||pk(1)!=='file')F('limit','not supported in this practice editor: keep the parameter Path file');i+=2;eat(')');
+    X.imports(P);
+    var fl=null;
+    while(i<Tk.length){var hl=ln(),mods=X.modifiers(P);
+      if(pk()==='String'&&pk(1)==='firstLine'&&pk(2)==='('){if(fl)F('error','error: method firstLine(Path) is already defined in class Notes',hl);
+        if(!mods['static'])F('limit','not supported in this practice editor: keep the header static String firstLine(Path file)',hl);
+        fl=firstLine();continue;}
+      if(pk()==='class'||pk()==='interface'||pk()==='record'||pk()==='enum')F('limit','not supported in this practice editor: write only the firstLine method',hl);
+      if(!Object.keys(mods).length&&pk()!=='String'&&pk()!=='int')F('limit','not supported in this practice editor: keep the header static String firstLine(Path file)',hl);
+      var h=X.helper(P,mods,env0);methods[h.name]=h;}
+    if(!fl)F('limit','not supported in this practice editor: keep the header static String firstLine(Path file)',1);
+    Object.keys(methods).forEach(function(k){X.checkHelper(methods[k],env0);});
+    fl.catches.forEach(function(c){run(c.h,fl.pv,undefined);});
+    return fl.result();
+  }catch(e){if(e&&e.pr)return {problem:e.pr};throw e;}
+  function firstLine(){
+    i+=2;eat('(');if(pk()==='final')i++;if(pk()!=='Path')F('limit','not supported in this practice editor: keep the parameter Path file');i++;var pv=ident();eat(')');
     var throwsL=[],throwsLine=0;
     if(pk()==='throws'){throwsLine=ln();i++;throwsL.push(type());while(pk()===','){i++;throwsL.push(type());}}
     eat('{');
-    var readLine,catches=[];
-    if(pk()==='try'){i++;eat('{');readLine=core();eat('}');
+    var readLine,catches=[],bodyStart=i;
+    if(pk()==='try'){i++;eat('{');readLine=core(pv);eat('}');
       if(pk()!=='catch')F('limit','not supported in this practice editor: follow the try block with at least one catch block');
-      while(pk()==='catch'){var cl=ln();i++;eat('(');var ct=type();if(pk()==='|')F('limit','not supported in this practice editor: one exception type per catch block');var cv=ident();if(cv==='file')F('error','error: variable file is already defined in method firstLine(Path)',cl);eat(')');eat('{');
-        var h={line:cl,type:ct,v:cv};
-        if(pk()==='return'){i++;if(pk()==='null'){h.ret=null;i++;}else if(/^"/.test(pk())){var decoded=decodeJavaString(pk());if(decoded.unsupported)F('limit','not supported in this practice editor: '+decoded.unsupported);if(decoded.error)F('error','error: '+decoded.error);h.ret=decoded.value;i++;}else F('limit','not supported in this practice editor: return a string literal or null here');eat(';');}
-        else if(pk()==='throw'){var tl=ln();i++;eat('new');var nt=pk();if(['RuntimeException','UncheckedIOException','IOException'].indexOf(nt)<0)F('limit','not supported in this practice editor: throw new RuntimeException, UncheckedIOException or IOException here');i++;eat('(');
-          var msgArg=null;if(/^"/.test(pk())){var decodedMsg=decodeJavaString(pk());if(decodedMsg.unsupported)F('limit','not supported in this practice editor: '+decodedMsg.unsupported);if(decodedMsg.error)F('error','error: '+decodedMsg.error);msgArg=decodedMsg.value;i++;eat(',');}
-          if(pk()!==cv)F('limit','not supported in this practice editor: pass the caught exception '+cv+' as the cause');i++;eat(')');eat(';');
-          if(nt==='UncheckedIOException'&&!isA(ct,'IOException'))F('error','error: incompatible types: '+ct+' cannot be converted to IOException',tl);
-          h.thr=nt;h.msg=msgArg;h.tline=tl;}
-        else F('limit','not supported in this practice editor: a catch block here holds one return or throw statement');
-        eat('}');
-        catches.forEach(function(p){if(isA(ct,p.type))F('error','error: exception '+ct+' has already been caught',cl);});
-        if(checked(ct)&&!isA('IOException',ct)&&!isA(ct,'IOException'))F('error','error: exception '+ct+' is never thrown in body of corresponding try statement',cl);
-        catches.push(h);}
+      while(pk()==='catch'){var cl=ln();i++;eat('(');if(pk()==='final')i++;var ct=[type()];
+        while(pk()==='|'){i++;var al=ln(),t2=type();ct.forEach(function(t){if(isA(t,t2)||isA(t2,t))F('error','error: Alternatives in a multi-catch statement cannot be related by subclassing',al);});ct.push(t2);}
+        var cv=ident();if(cv===pv)F('error','error: variable '+pv+' is already defined in method firstLine(Path)',cl);eat(')');eat('{');
+        var hh=handler(cv,ct,pv);eat('}');
+        ct.forEach(function(t){catches.forEach(function(p){p.types.forEach(function(q){if(isA(t,q))F('error','error: exception '+t+' has already been caught',cl);});});
+          if(checked(t)&&!isA('IOException',t)&&!isA(t,'IOException'))F('error','error: exception '+t+' is never thrown in body of corresponding try statement',cl);});
+        catches.push({line:cl,types:ct,h:hh});}
       if(pk()==='finally')F('limit','not supported in this practice editor: a finally block');
-    }else readLine=core();
+    }else readLine=core(pv);
     eat('}');
-    if(i<Tk.length)F('limit','not supported in this practice editor: write only the firstLine method');
-    /* compile-time checking: IOException from readString, then checked types thrown by handlers */
     function covered(t){return throwsL.some(function(d){return isA(t,d);});}
-    var caughtIO=catches.some(function(c){return isA('IOException',c.type);});
-    if(!caughtIO&&!covered('IOException'))return err('error','error: unreported exception IOException; must be caught or declared to be thrown',readLine);
-    for(var k=0;k<catches.length;k++){var c=catches[k];if(c.thr&&checked(c.thr)&&!covered(c.thr))return err('error','error: unreported exception '+c.thr+'; must be caught or declared to be thrown',c.tline);}
-    for(k=0;k<throwsL.length;k++){var d=throwsL[k];if(checked(d)&&!isA(d,'IOException'))return err('error','error: unreported exception '+d+'; must be caught or declared to be thrown. This is reported in main, which calls firstLine and declares only throws IOException.',throwsLine);}
-    /* run */
-    var out1='hello',out2,h2=null;
-    for(k=0;k<catches.length;k++){if(isA('NoSuchFileException',catches[k].type)){h2=catches[k];break;}}
-    if(!h2)out2='Exception in thread "main" java.nio.file.NoSuchFileException: missing.txt';
-    else if(h2.thr)out2='Exception in thread "main" '+fq(h2.thr)+': '+(h2.msg!=null?h2.msg:'java.nio.file.NoSuchFileException: missing.txt');
-    else out2=h2.ret===null?'null':h2.ret;
-    var print='> firstLine(Path.of("notes.txt"))\n'+out1+'\n> firstLine(Path.of("missing.txt"))\n'+out2;
-    var useful=!(h2&&!h2.thr&&(h2.ret===null||h2.ret.trim()===''));
-    return {outs:[out1,out2],print:print,ok:useful,failedCase:1,hint:useful?null:'The method compiles, but the missing-file result did not meet the task criterion. Return a non-empty fallback message or throw an exception instead.'};
-  }catch(e){if(e&&e.pr)return {problem:e.pr};throw e;}}
+    return {pv:pv,catches:catches,result:function(){
+      /* compile-time checking: IOException from readString, then checked types thrown by handlers */
+      var caughtIO=catches.some(function(c){return c.types.some(function(t){return isA('IOException',t);});});
+      if(!caughtIO&&!covered('IOException'))return err('error','error: unreported exception IOException; must be caught or declared to be thrown',readLine);
+      for(var k=0;k<catches.length;k++){var L=catches[k].h.last;if(L.k==='thr'&&checked(L.t)&&!covered(L.t))return err('error','error: unreported exception '+L.t+'; must be caught or declared to be thrown',L.l);}
+      for(k=0;k<throwsL.length;k++){var d=throwsL[k];if(checked(d)&&!isA(d,'IOException'))return err('error','error: unreported exception '+d+'; must be caught or declared to be thrown. This is reported in main, which calls firstLine and declares only throws IOException.',throwsLine);}
+      /* run */
+      var out1='hello',out2,h2=null,printed=[];
+      for(k=0;k<catches.length;k++){if(catches[k].types.some(function(t){return isA('NoSuchFileException',t);})){h2=catches[k].h;break;}}
+      var res=null;
+      if(!h2)out2='Exception in thread "main" java.nio.file.NoSuchFileException: missing.txt';
+      else{res=run(h2,pv,'missing.txt',printed);
+        if(res.thr)out2='Exception in thread "main" '+fq(res.thr)+(res.msg!=null?': '+res.msg:'');
+        else out2=res.ret===null?'null':res.ret;}
+      var print='> firstLine(Path.of("notes.txt"))\nhello\n> firstLine(Path.of("missing.txt"))\n'+printed.map(function(p){return p+'\n';}).join('')+out2;
+      var useful=!(res&&!res.thr&&(res.ret===null||res.ret.trim()===''));
+      return {outs:[out1,out2],print:print,ok:useful,failedCase:1,hint:useful?null:'The method compiles, but the missing-file result did not meet the task criterion. Return a non-empty fallback message or throw an exception instead.'};}};
+  }}
 return check;
 })();
 MJ.use('Notes.java', { check: CVU_CHECK });
