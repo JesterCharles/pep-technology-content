@@ -25,13 +25,13 @@ code:{
     is split per literal so each goal ticks on its own; a leftover == on any other string goes with the help goal. */
  4:{file:'Menu.java',cls:'Menu',goals:['stop','count','help'],
   /* choose is read through its declared names: a helper such as isStop(command), a boolean local, a STOP constant */
-  norm:[{type:'Menu',method:'choose'}],
+  norm:[{type:'Menu',method:'choose',arith:true,reads:[1,2,3,4,5]}],
   done:'Both word checks now compare characters, so typed input such as `stop` matches even when it is a different `String` object, while the `int` check still compares values.',
   checks:[
   {goal:'count',label:'`static String choose(String command, int count)` is still declared.',fail:'Keep the signature.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return 'Keep the method `choose` in class `Menu`.';if(x.params.length!==2||x.params[0].type!=='String'||x.params[1].type!=='int')return 'Keep the parameters `String command, int count`.';return true;}},
   {goal:'stop',label:'`command` is compared with `"stop"` using `equals`.',fail:'Use `equals` for the stop test.',test:function(m,J){return eqTest(m,J,'stop');}},
   {goal:'stop',label:'`"stop"` is not compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,function(l,r,p){return l==='"stop"'||r==='"stop"';});}},
-  {goal:'count',label:'`count` is still compared with `==`.',fail:'Keep `count == 0`.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var c=x.params[1].name;if(J.has(x.body,[c,'.','equals'])>=0)return '`'+c+'` is an `int`, a primitive, so it has no `equals` method; keep `==`.';return J.has(x.body,[c,'==','0'])>=0||J.has(x.body,['0','==',c])>=0||'Keep the comparison `'+c+' == 0`.';}},
+  {goal:'count',label:'`count` is still compared with `==`.',fail:'Keep `count == 0`.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var c=x.params[1].name;if(J.has(x.body,[c,'.','equals'])>=0)return J.sure('`'+c+'` is an `int`, a primitive, so it has no `equals` method; keep `==`.');return J.has(x.body,[c,'==','0'])>=0||J.has(x.body,['0','==',c])>=0||'Keep the comparison `'+c+' == 0`.';}},
   {goal:'help',label:'`command` is compared with `"help"` using `equals`.',fail:'Use `equals` for the help test.',test:function(m,J){return eqTest(m,J,'help');}},
   {goal:'help',label:'No string is compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,function(l,r,p){return l!=='"stop"'&&r!=='"stop"'&&(l===p||r===p||/^"/.test(l)||/^"/.test(r));});}}]}}
 };
@@ -40,8 +40,8 @@ code:{
 function eqTest(m,J,w){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var p=x.params[0].name,L='"'+w+'"';
   var v=J.vals(x.body),F=[[p,'.','equals','(',L,')'],[L,'.','equals','(',p,')'],['Objects','.','equals','(',p,',',L,')'],['Objects','.','equals','(',L,',',p,')']];
   for(var a=0;a<F.length;a++){var at=J.has(x.body,F[a]);if(at<0)continue;var e=at+F[a].length;
-    if(v[at-1]==='!'||(v[at-1]==='('&&v[at-2]==='!')||(v[e]==='=='&&v[e+1]==='false')||(v[e]==='!='&&v[e+1]==='true'))return 'The '+w+' test is negated, so its branch runs for every input except `'+w+'`; test for `'+w+'` itself, as the starter does.';
-    if(v[at]==='Objects'&&v[at-1]!=='.'&&!(m.imports||[]).some(function(s){return s==='java.util.Objects'||s==='java.util.*';}))return '`Objects` is in `java.util`: add `import java.util.Objects;` above the class, or write `java.util.Objects.equals`.';
+    if(v[at-1]==='!'||(v[at-1]==='('&&v[at-2]==='!')||(v[e]==='=='&&v[e+1]==='false')||(v[e]==='!='&&v[e+1]==='true'))return J.sure('The '+w+' test is negated, so its branch runs for every input except `'+w+'`; test for `'+w+'` itself, as the starter does.');
+    if(v[at]==='Objects'&&v[at-1]!=='.'&&!(m.imports||[]).some(function(s){return s==='java.util.Objects'||s==='java.util.*';}))return J.sure('`Objects` is in `java.util`: add `import java.util.Objects;` above the class, or write `java.util.Objects.equals`.');
     var b=at;while(b>0&&[';','{','}'].indexOf(v[b-1])<0)b--;var q=e;while(q<v.length&&v[q]!==';'&&v[q]!=='{')q++;
     if(v.slice(b,at).indexOf('if')<0&&v.slice(e,q).indexOf('?')<0)return 'Use the `equals` call as the test of an `if`, `else if` or ternary that picks the '+w+' result.';return true;}
   /* a helper the reader cannot follow (more than one statement) is not a try */
@@ -49,4 +49,4 @@ function eqTest(m,J,w){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.b
   return 'Compare the text of `'+p+'` with `"'+w+'"` by calling `equals`.';}
 /* main's "no string compared with ==" check, limited to the operands pick() accepts; a null check compares the reference on purpose */
 function noEq(m,J,pick){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var v=J.vals(x.body),p=x.params[0].name;
-  for(var k=0;k<v.length;k++){if(v[k]==='=='||v[k]==='!='){var l=v[k-1]||'',r=v[k+1]||'';if(l==='null'||r==='null')continue;if(pick(l,r,p))return 'A `String` is still compared with `'+v[k]+'`; that tests identity, not text.';}}return true;}
+  for(var k=0;k<v.length;k++){if(v[k]==='=='||v[k]==='!='){var l=v[k-1]||'',r=v[k+1]||'';if(l==='null'||r==='null')continue;if(pick(l,r,p))return J.sure('A `String` is still compared with `'+v[k]+'`; that tests identity, not text.');}}return true;}

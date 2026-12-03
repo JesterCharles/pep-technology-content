@@ -15,7 +15,7 @@
 <meta name="jc-engine" content="jsr.js sha256:9f3d63ed04d4f96b952a5fb4d7601a92a3a0219bbd4e158a09323aa0bb48d089">
 <meta name="jc-engine" content="jsr-shell.js sha256:c474bc1bd8aaa923b3dfde45abb867b1aab602213098f728057edbef692cdd7d">
 <meta name="jc-engine" content="engine.js sha256:b3002bbb0f96a42f478bb4153cc570aacc9cae575833b7980295b09472b8a50f">
-<meta name="jc-names" content="jsr-names.js sha256:3b65ebca8ee80b78f090a021f2092187f73fc0ba40d70af9cdd3fa5cb8728521">
+<meta name="jc-names" content="jsr-names.js sha256:fc4fb7a924c0154c117e1486ee5c7bd905340c1cbfc80d0714186767aaaa7cbf">
 <title>String immutability · Classes and Objects</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1144,30 +1144,37 @@ var MJ = (function () {
 })();
 /* /jc-engine jsr-shell.js */
 /* jc-names@1 jsr-names.js */
-/* jc-names: declared names for the classes-and-objects checks (stage F3). Embedded after jsr-shell.js only in a page whose
-   topic lists cfg.norm, so the other pages keep their bytes. It reads the model main's reader (jsr.js) built and wraps
-   MJ.grade: a topic that lists cfg.norm has its checks read those members through their declared names (see norm). */
+/* jc-names: declared names for the classes-and-objects checks (stages F3, F3b, F3c). Embedded after jsr-shell.js only in a
+   page whose topic lists cfg.norm, so the other pages keep their bytes. It reads the model main's reader (jsr.js) built and
+   wraps MJ.grade: a topic that lists cfg.norm has its checks read those members through their declared names (see norm). */
 var MJN = (function () {
   'use strict';
-  /* ---- Declared names (stage F3). Valid code often reaches the task's shape through a name it declares: a local copy,
-     a named constant, a helper method or a renamed parameter. A topic lists in cfg.norm the members its checks read,
-     as {type, method: name} or {type, ctor: parameter count}, with optional params: the task's parameter names and
-     optional locals: false (the member's own locals stay as written, so a check that reports them keeps its verdict). For
-     each listed member, norm() gives the checks a copy in which:
+  /* ---- Declared names. Valid code often reaches the task's shape through a name it declares: a local copy, a named
+     constant, a helper method or a renamed parameter. A topic lists in cfg.norm the members its checks read, as
+     {type, method: name} or {type, ctor: parameter count}, with reads: the indexes of the checks that read that member's body, optional
+     arith: true (arithmetic left on a number makes the member unresolved), optional
+     params: the task's parameter names, and optional locals: false (the member's own locals stay as written). For each
+     listed member, norm() gives the checks a copy in which:
        - a parameter renamed from the task's name is mapped back by position (an unqualified field of that name is
          qualified with this. first, so the meaning is unchanged; a local of that name leaves the parameter as written);
-       - a final field set to one literal is replaced by that literal;
+       - a constant is replaced by its value: a final field, or a static field the class never assigns again, whose
+         initializer works out to one literal (other constants and integer or String arithmetic of literals included);
+       - integer and String arithmetic of literals is worked out (+ - * / %), where Java's precedence allows it;
        - a call to a method of the same type whose body is one `return` is replaced by that expression, and a call
          statement of a void method with no `return` by its statements, with the arguments in place of its parameters
-         (a static member never reaches an instance method this way);
-       - a body that only returns or calls a same-type helper not put in place above is read as that helper's body;
+         (a static member never reaches an instance method this way; overloads are told apart by argument type);
        - a local set once, from a name or a literal, or used once and not holding a `new` object, is replaced by its value
-         (a chain of such locals is followed until it settles).
+         (a chain of such locals is followed until it settles);
+       - a body that then only returns or calls a same-type helper is read as that helper's body.
      The checks then read the shape the value really has, so a misconception fails whichever name carries it. What
-     norm() cannot follow stays as written; a member whose body still calls a method of its own type gets `opaque`. */
-  var NID = /^[A-Za-z_$][\w$]*$/;
-  function nlit(v) { return /^["'\d]/.test(v) || v === 'true' || v === 'false' || v === 'null'; }
+     norm() cannot follow stays as written: a member whose body still calls a method of its own type is `opaque`, and one
+     that is opaque (or, with arith: true, still holds arithmetic on a number) is `unresolved`, and the checks that read it fail open (below). */
+  var NID = /^[A-Za-z_$][\w$]*$/, AOP = ['+', '-', '*', '/', '%'];
+  var ASSIGN = /^([+\-*\/%&|^]?=|<<=|>>>?=|\+\+|--)$/;
+  function nlit(v) { return /^(["']|-?\d)/.test(v) || v === 'true' || v === 'false' || v === 'null'; }
   function nname(v) { return NID.test(v) && KW.indexOf(v) < 0; }
+  function nint(v) { return /^-?\d+$/.test(v) && Math.abs(+v) < 1e9; }
+  function nstr(v) { return /^"[^"\\]*"$/.test(v); }
   /* a copy keeps the inserted-bracket mark, so brackets carried into a second local are still dropped (F3b) */
   function ncopy(o, p) { var c = { v: o.v, p: p == null ? o.p : p }; if (o.ins) { c.ins = 1; } return c; }
   function nopen(v) { return v === '(' || v === '[' || v === '{'; }
@@ -1186,6 +1193,77 @@ var MJN = (function () {
   function nsubst(ts, names, vals) { var out = []; ts.forEach(function (o, k) { var i = names.indexOf(o.v); if (i >= 0 && nvar(ts, k)) { out.push.apply(out, nput(vals[i], o.p)); } else { out.push(o); } }); return out; }
   /* inserted brackets that change nothing are dropped */
   function nstrip(b) { var k = 0; while (k < b.length) { if (b[k].ins && b[k].v === '(') { var e = nclose(b, k), pv = k ? b[k - 1].v : '', nx = b[e + 1] ? b[e + 1].v : ''; if (e > k && (!ncompound(b.slice(k + 1, e)) || (['return', '=', '(', ',', '->'].indexOf(pv) >= 0 && [';', ')', ','].indexOf(nx) >= 0))) { b = b.slice(0, k).concat(b.slice(k + 1, e), b.slice(e + 1)); continue; } } k++; } return b; }
+  /* a value that ends an operand, so a following '-' is binary */
+  function nvalue(v) { return v === ')' || v === ']' || nlit(v) || nname(v) || v === 'this'; }
+  /* integer and String arithmetic of literals, worked out where Java's precedence and left-to-right order allow it (F3c) */
+  function nfold(b) {
+    b = b.slice();
+    for (var guard = 0; guard < 200; guard++) {
+      var hit = false;
+      for (var k = 0; k < b.length && !hit; k++) {
+        var v = b[k].v, pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '', n2 = b[k + 2] ? b[k + 2].v : '', n3 = b[k + 3] ? b[k + 3].v : '';
+        /* a unary minus on a number */
+        if (v === '-' && /^\d+$/.test(nx) && !nvalue(pv) && ['*', '/', '%', '.'].indexOf(n2) < 0) { b.splice(k, 2, { v: '-' + nx, p: b[k].p }); hit = true; continue; }
+        /* a bracketed literal that is not a call, cast or statement head */
+        if (v === '(' && nlit(nx) && n2 === ')' && !nname(pv) && pv !== ')' && pv !== ']' && ['if', 'while', 'for', 'switch', 'catch', 'synchronized'].indexOf(pv) < 0) { b.splice(k, 3, ncopy(b[k + 1])); hit = true; continue; }
+        if (!(nint(v) || nstr(v)) || AOP.indexOf(nx) < 0 || !(nint(n2) || nstr(n2))) { continue; }
+        var hi = nx === '*' || nx === '/' || nx === '%';
+        if (pv === '.' || (hi ? ['*', '/', '%'].indexOf(pv) >= 0 : AOP.indexOf(pv) >= 0)) { continue; }
+        if (['.', '(', '['].indexOf(n3) >= 0 || (!hi && ['*', '/', '%'].indexOf(n3) >= 0)) { continue; }
+        var r = null;
+        if (nint(v) && nint(n2)) { var a = +v, c = +n2; r = nx === '+' ? a + c : nx === '-' ? a - c : nx === '*' ? a * c : c === 0 ? null : nx === '/' ? Math.trunc(a / c) : a % c; r = r === null || Math.abs(r) >= 1e9 ? null : String(r); }
+        else if (nx === '+') { r = '"' + (nstr(v) ? v.slice(1, -1) : v) + (nstr(n2) ? n2.slice(1, -1) : n2) + '"'; }
+        if (r === null) { continue; }
+        b.splice(k, 3, { v: r, p: b[k].p }); hit = true;
+      }
+      if (!hit) { break; }
+    }
+    return b;
+  }
+  /* a field assigned anywhere in the file other than its own initializer: in its class, or as Type.NAME from any class */
+  var CUR = null;
+  function nassigned(t, w) {
+    var ts = CUR ? CUR.types : [t], ms = [];
+    ts.forEach(function (u) { ms = ms.concat(u.methods, u.ctors, u.fields.map(function (f) { return { body: f.init }; })); });
+    return ms.some(function (x) { var b = x.body || [], own = ts.length === 1 || t.methods.indexOf(x) >= 0 || t.ctors.indexOf(x) >= 0; return b.some(function (o, k) {
+      if (o.v !== w) { return false; } var pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '';
+      if (pv === '.' ? !(k >= 2 && (b[k - 2].v === t.name || (own && b[k - 2].v === 'this'))) : !own) { return false; }
+      return ASSIGN.test(nx) || pv === '++' || pv === '--' || (k >= 2 && pv === '.' && (b[k - 3] || {}).v === '++') ; }); });
+  }
+  /* constants: replace NAME, this.NAME and Type.NAME by a literal value (shadowed names are left alone) */
+  function nconstsIn(b, cs, t, shadow) {
+    var out = []; for (var k = 0; k < b.length; k++) { var o = b[k], pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '';
+      if ((o.v === 'this' || o.v === t.name) && pv !== '.' && nx === '.' && b[k + 2] && cs.hasOwnProperty(b[k + 2].v) && !(b[k + 3] && ASSIGN.test(b[k + 3].v))) { out.push(ncopy(cs[b[k + 2].v], o.p)); k += 2; continue; }
+      if (cs.hasOwnProperty(o.v) && pv !== '.' && nx !== '(' && !ASSIGN.test(nx) && !(shadow && shadow(o.v))) { out.push(ncopy(cs[o.v], o.p)); continue; }
+      out.push(o); }
+    return out;
+  }
+  /* a final field, or a static field the class never assigns, whose initializer works out to one literal; a constant made
+     from other constants is followed until it settles (F3c); a static context (a static member, the arguments of this(...))
+     reads only static constants, since an instance field cannot be named there (JLS 8.1.3, 8.8.7.1) */
+  function nconsts(t, staticOnly) {
+    var cs = {}, cand = t.fields.filter(function (f) { var st = f.mods.indexOf('static') >= 0; return f.init && f.init.length && (!staticOnly || st) && (f.mods.indexOf('final') >= 0 || (st && !nassigned(t, f.name))); });
+    for (var guard = 0; guard < 20; guard++) {
+      var more = false;
+      cand.forEach(function (f) { if (cs.hasOwnProperty(f.name)) { return; } var v = nfold(nconstsIn(f.init, cs, t, null)); if (v.length === 1 && nlit(v[0].v)) { cs[f.name] = v[0]; more = true; } });
+      if (!more) { break; }
+    }
+    return cs;
+  }
+  /* the type of an argument, when the reader can tell it: a literal, a parameter, a local declared in the body, a field */
+  function ntype(a, ps, b, t) {
+    if (a.length !== 1) { return null; } var v = a[0].v;
+    if (nint(v)) { return 'int'; } if (/^"/.test(v)) { return 'String'; } if (/^'/.test(v)) { return 'char'; } if (v === 'true' || v === 'false') { return 'boolean'; }
+    var p = ps.filter(function (q) { return q.name === v; })[0]; if (p) { return p.type; }
+    for (var k = 1; k < b.length; k++) { if (b[k].v === v && (PRIM.indexOf(b[k - 1].v) >= 0 || nname(b[k - 1].v)) && b[k + 1] && b[k + 1].v === '=') { return b[k - 1].v === 'var' ? null : b[k - 1].v; } }
+    var f = J.field(t, v); return f ? f.type : null;
+  }
+  /* the one same-type method a call can reach: by name and arity, and by argument type when overloaded */
+  function npick(t, nm, args, ps, b) {
+    var hs = t.methods.filter(function (h) { return h.name === nm && h.params.length === args.length; });
+    if (hs.length > 1) { var tys = args.map(function (a) { return ntype(a, ps, b, t); }); if (tys.indexOf(null) >= 0) { return null; } hs = hs.filter(function (h) { return h.params.every(function (p, i) { return p.type === tys[i]; }); }); }
+    return hs.length === 1 ? hs[0] : null;
+  }
   function nlocals(b, ps, t) {
     for (var guard = 0; guard < 20; guard++) {
       var done = false;
@@ -1202,7 +1280,7 @@ var MJN = (function () {
         var E = b.slice(q + 2, e), rest = b.slice(e + 1);
         /* assigned again or declared again, or a copied name assigned later: left as written */
         var src0 = E.length === 1 && nname(E[0].v) ? E[0].v : null;
-        if (rest.some(function (o, z) { var nx = rest[z + 1] ? rest[z + 1].v : '', pv = z ? rest[z - 1].v : ''; var set = /^([+\-*\/%&|^]?=|<<=|>>>?=|\+\+|--)$/.test(nx) || pv === '++' || pv === '--'; return pv !== '.' && ((o.v === nm && (set || nname(pv) || PRIM.indexOf(pv) >= 0)) || (o.v === src0 && set)); })) { continue; }
+        if (rest.some(function (o, z) { var nx = rest[z + 1] ? rest[z + 1].v : '', pv = z ? rest[z - 1].v : ''; var set = ASSIGN.test(nx) || pv === '++' || pv === '--'; return pv !== '.' && ((o.v === nm && (set || nname(pv) || PRIM.indexOf(pv) >= 0)) || (o.v === src0 && set)); })) { continue; }
         /* a typed copy of a parameter or field keeps that type, or it is left as written */
         if (E.length === 1 && ty !== 'var' && nname(E[0].v)) { var src = ps.filter(function (p) { return p.name === E[0].v; })[0] || J.field(t, E[0].v); if (src && src.type !== b.slice(t0, q).map(function (o) { return o.v; }).join('')) { continue; } }
         /* a new object keeps its own local: the checks read where it is created */
@@ -1213,7 +1291,7 @@ var MJN = (function () {
     }
     return b;
   }
-  function nmember(t, x, want, depth, keepLocals) {
+  function nmember(t, x, want, depth, keepLocals, arith) {
     var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; });
     var ps = x.params.map(function (p) { return { type: p.type, name: p.name }; }); c.params = ps;
     if (!x.body) { return c; }
@@ -1224,24 +1302,25 @@ var MJN = (function () {
       if (nuses(b, w).length) { if (stat || !J.field(t, w)) { return; } var q1 = []; b.forEach(function (o, k) { if (o.v === w && nvar(b, k)) { q1.push({ v: 'this', p: o.p }, { v: '.', p: o.p }, o); } else { q1.push(o); } }); b = q1; }
       b = b.map(function (o, k) { return o.v === p.name && (!k || b[k - 1].v !== '.') ? { v: w, p: o.p } : o; }); p.name = w;
     });
-    /* 2. final fields set to one literal */
-    var cs = {}; t.fields.forEach(function (f) { if (f.mods.indexOf('final') >= 0 && f.init && f.init.length === 1 && nlit(f.init[0].v)) { cs[f.name] = f.init[0]; } });
-    var q2 = []; for (var k = 0; k < b.length; k++) { var o = b[k], pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '';
-      if ((o.v === 'this' || o.v === t.name) && pv !== '.' && nx === '.' && b[k + 2] && cs.hasOwnProperty(b[k + 2].v) && !(b[k + 3] && b[k + 3].v === '=')) { q2.push(ncopy(cs[b[k + 2].v], o.p)); k += 2; continue; }
-      if (cs.hasOwnProperty(o.v) && pv !== '.' && nx !== '(' && nx !== '=' && !ps.some(function (p) { return p.name === o.v; }) && !ndeclares(b, o.v)) { q2.push(ncopy(cs[o.v], o.p)); continue; }
-      q2.push(o); }
-    b = q2;
+    /* 2. constants, then literal arithmetic */
+    var b1 = b, shadow = function (w) { return ps.some(function (p) { return p.name === w; }) || ndeclares(b1, w); };
+    var csAll = nconsts(t, stat), csStat = nconsts(t, true), tk = -1;
+    if (t.ctors.indexOf(x) >= 0) { for (var z = 0; z < b.length; z++) { if (b[z].v === 'this' && b[z + 1] && b[z + 1].v === '(' && nstart(b, z)) { tk = z; break; } } }
+    if (tk >= 0) { var te = nclose(b, tk + 1); b = nconstsIn(b.slice(0, tk), csAll, t, shadow).concat(nconstsIn(b.slice(tk, te + 1), csStat, t, shadow), nconstsIn(b.slice(te + 1), csAll, t, shadow)); }
+    else { b = nconstsIn(b, csAll, t, shadow); }
+    b = nfold(b);
     /* 3. helpers of the same type */
-    if (depth < 4) {
+    function helpers() {
+      if (depth >= 4) { return; }
       for (var g = 0; g < b.length; g++) {
         var nm = b[g].v; if (!nname(nm) || !b[g + 1] || b[g + 1].v !== '(') { continue; }
         var s0 = g, pv2 = g ? b[g - 1].v : '';
         if (pv2 === '.') { if (g >= 2 && (b[g - 2].v === 'this' || b[g - 2].v === t.name) && (g < 3 || b[g - 3].v !== '.')) { s0 = g - 2; } else { continue; } }
         else if (pv2 === 'new' || nname(pv2) || PRIM.indexOf(pv2) >= 0) { continue; }
         var e2 = nclose(b, g + 1); if (e2 < 0) { continue; }
-        var args = nsplit(b.slice(g + 2, e2)), hs = t.methods.filter(function (h) { return h.name === nm && h.params.length === args.length; });
-        if (hs.length !== 1 || hs[0] === x || !hs[0].body || (stat && hs[0].mods.indexOf('static') < 0)) { continue; }
-        var h = nmember(t, hs[0], null, depth + 1); if (h.opaque) { continue; }
+        var args = nsplit(b.slice(g + 2, e2)), h0 = npick(t, nm, args, ps, b);
+        if (!h0 || h0 === x || !h0.body || (stat && h0.mods.indexOf('static') < 0)) { continue; }
+        var h = nmember(t, h0, null, depth + 1); if (h.opaque) { continue; }
         var hb = nsubst(h.body, h.params.map(function (p) { return p.name; }), args), hv = hb.map(function (o) { return o.v; });
         var semis = 0, d2 = 0; hv.forEach(function (v) { if (nopen(v)) { d2++; } else if (nshut(v)) { d2--; } else if (d2 === 0 && v === ';') { semis++; } });
         var stmt = nstart(b, s0) && b[e2 + 1] && b[e2 + 1].v === ';', rep = null, end = e2;
@@ -1251,46 +1330,200 @@ var MJN = (function () {
         b = b.slice(0, s0).concat(rep, b.slice(end + 1)); g = s0 - 1;
       }
     }
-    /* 3b. a body that only hands over to a same-type helper (`return h(args);` or `h(args);`) that step 3 could not put in
-       place is read as that helper's body, with its parameters mapped to the arguments by position (F3b) */
+    helpers();
+    /* 4. locals, until nothing more changes (before the hand-over below, so `String text = build(n); return text;` is
+       read as `return build(n);`, F3c) */
+    function locals() { b = nstrip(nfold(keepLocals ? b : nlocals(b, ps, t))); }
+    locals();
+    /* 5. a body that only hands over to a same-type helper (`return h(args);` or `h(args);`) not put in place above is read
+       as that helper's body, with its parameters mapped to the arguments by position (F3b) */
     if (depth < 4) {
       var bv = b.map(function (o) { return o.v; }), r0 = bv[0] === 'return' ? 1 : 0, q0 = r0;
       if ((bv[q0] === 'this' || bv[q0] === t.name) && bv[q0 + 1] === '.') { q0 += 2; }
       var e3 = nname(bv[q0] || '') && bv[q0 + 1] === '(' ? nclose(b, q0 + 1) : -1;
       if (e3 > 0 && e3 === b.length - 2 && bv[e3 + 1] === ';') {
-        var a3 = nsplit(b.slice(q0 + 2, e3)), h3 = t.methods.filter(function (h) { return h.name === bv[q0] && h.params.length === a3.length; });
-        if (h3.length === 1 && h3[0] !== x && h3[0].body && !(stat && h3[0].mods.indexOf('static') < 0) && !(r0 && h3[0].type === 'void')) {
-          var hh = nmember(t, h3[0], null, depth + 1);
-          b = nsubst(hh.body, hh.params.map(function (p) { return p.name; }), a3);
+        var a3 = nsplit(b.slice(q0 + 2, e3)), h3 = npick(t, bv[q0], a3, ps, b);
+        if (h3 && h3 !== x && h3.body && !(stat && h3.mods.indexOf('static') < 0) && !(r0 && h3.type === 'void')) {
+          var hh = nmember(t, h3, null, depth + 1);
+          b = nsubst(hh.body, hh.params.map(function (p) { return p.name; }), a3); locals();
         }
       }
     }
-    /* 4. locals, until nothing more changes */
-    b = nstrip(keepLocals ? b : nlocals(b, ps, t));
     c.body = b;
     c.opaque = b.some(function (o, k) { var pv = k ? b[k - 1].v : ''; return b[k + 1] && b[k + 1].v === '(' && pv !== 'new' && (pv !== '.' || (k >= 2 && (b[k - 2].v === 'this' || b[k - 2].v === t.name))) && t.methods.some(function (h) { return h.name === o.v; }); });
+    c.unresolved = c.opaque || !!arith && b.some(function (o, k) { return AOP.indexOf(o.v) >= 0 && ((k && /^\d/.test(b[k - 1].v)) || (b[k + 1] && /^\d/.test(b[k + 1].v))); });
     return c;
   }
+  /* a static member that calls an instance method of its own type by its simple name does not compile (JLS 15.12.3) */
+  function nstaticCall(t, x) {
+    if (!x.body || x.mods.indexOf('static') < 0) { return null; } var b = x.body;
+    for (var k = 0; k < b.length; k++) { var nm = b[k].v, pv = k ? b[k - 1].v : '';
+      if (!b[k + 1] || b[k + 1].v !== '(' || pv === '.' || pv === 'new' || nname(pv) || PRIM.indexOf(pv) >= 0) { continue; }
+      var hs = t.methods.filter(function (h) { return h.name === nm; });
+      if (hs.length && hs.every(function (h) { return h.mods.indexOf('static') < 0; })) { return '`' + x.name + '` is `static`, so it cannot call the instance method `' + nm + '` without an object; declare `' + nm + '` `static` too.'; } }
+    return null;
+  }
+  /* a member whose body only hands over to a same-type method, along a chain that comes back to a method already on it,
+     never returns (unbounded recursion) */
+  function nloop(t, x) {
+    var seen = [x], cur = x;
+    for (var guard = 0; guard < 12; guard++) {
+      var b = cur.body || [], v = b.map(function (o) { return o.v; }), q = v[0] === 'return' ? 1 : 0;
+      if ((v[q] === 'this' || v[q] === t.name) && v[q + 1] === '.') { q += 2; }
+      if (!nname(v[q] || '') || v[q + 1] !== '(' || nclose(b, q + 1) !== b.length - 2 || v[b.length - 1] !== ';') { return null; }
+      var args = nsplit(b.slice(q + 2, b.length - 2)), hs = t.methods.filter(function (h) { return h.name === v[q] && h.params.length === args.length; });
+      if (hs.length !== 1) { return null; }
+      if (seen.indexOf(hs[0]) >= 0) { return hs[0] === x && cur === x ? '`' + x.name + '` only calls itself, so it never returns an answer.' : '`' + x.name + '` only hands over to `' + seen.concat(hs[0]).slice(1).map(function (h) { return h.name; }).join('`, then `') + '`, which leads back, so it never returns an answer.'; }
+      seen.push(hs[0]); cur = hs[0];
+    }
+    return null;
+  }
   function norm(m, list) {
-    var out = {}; Object.keys(m).forEach(function (k) { out[k] = m[k]; });
+    CUR = m; var out = {}; Object.keys(m).forEach(function (k) { out[k] = m[k]; });
     out.types = m.types.map(function (t) {
       var c = {}; Object.keys(t).forEach(function (k) { c[k] = t[k]; });
       c.methods = t.methods.slice(); c.ctors = t.ctors.slice();
       list.forEach(function (it) {
         if (it.type !== t.name) { return; }
-        if (it.method) { c.methods = c.methods.map(function (x) { return x.name === it.method ? nmember(t, x, it.params, 0, it.locals === false) : x; }); }
-        else { c.ctors = c.ctors.map(function (x) { return x.params.length === it.ctor ? nmember(t, x, it.params, 0, it.locals === false) : x; }); }
+        function one(x) { var c1 = nmember(t, x, it.params, 0, it.locals === false, it.arith); c1.err = nstaticCall(t, x) || nloop(t, x); return c1; }
+        if (it.method) { c.methods = c.methods.map(function (x) { return x.name === it.method ? one(x) : x; }); }
+        else { c.ctors = c.ctors.map(function (x) { return x.params.length === it.ctor ? one(x) : x; }); }
       });
       return c;
     });
     return out;
   }
+  function nfind(m, it) {
+    var t = null; m.types.forEach(function (o) { if (o.name === it.type) { t = o; } }); if (!t) { return null; }
+    return (it.method ? t.methods.filter(function (x) { return x.name === it.method; }) : t.ctors.filter(function (x) { return x.params.length === it.ctor; }))[0] || null;
+  }
+  /* ---- A small evaluator, so a check can settle a form its patterns cannot read by working the body out for a few inputs.
+     J.run(toks, env) runs straight-line statements (declarations and assignments of int, long, boolean and String locals,
+     ++ and --, if and else, blocks, return, throw, and print statements stepped over) over whole numbers, booleans, null and string literals, with the
+     operators ! - * / % + < <= > >= == != && || and ?:. env.locals holds the parameters and env.fields the fields, read
+     as `name` or `this.name`. It returns {ret: value}, {thrown: true} or {done: true}, each with the fields as they end, or null
+     for anything else (a call, a loop, an unknown name), which the check then treats as unknown. */
+  function run(toks, env) {
+    var v = toks.map(function (o) { return o.v; }), i = 0, steps = 0, L = {}, F = {};
+    Object.keys(env.locals || {}).forEach(function (k) { L[k] = env.locals[k]; });
+    Object.keys(env.fields || {}).forEach(function (k) { F[k] = env.fields[k]; });
+    function Bail() {}
+    function pk(o) { return v[i + (o || 0)]; }
+    function eat(w) { if (v[i] !== w) { throw new Bail(); } i++; }
+    function num(x) { if (typeof x !== 'number') { throw new Bail(); } return x; }
+    function bool(x) { if (typeof x !== 'boolean') { throw new Bail(); } return x; }
+    function int(x) { if (Math.abs(x) > 2147483647) { throw new Bail(); } return x; }
+    function getv(nm, fld) { if (!fld && L.hasOwnProperty(nm)) { return L[nm]; } if (F.hasOwnProperty(nm)) { return F[nm]; } throw new Bail(); }
+    function setv(nm, fld, val) { if (!fld && L.hasOwnProperty(nm)) { L[nm] = val; } else if (F.hasOwnProperty(nm)) { F[nm] = val; } else { throw new Bail(); } }
+    function primary() {
+      var w = pk();
+      if (w === '(') { i++; var e = expr(); eat(')'); return e; }
+      if (/^\d+$/.test(w)) { i++; return int(+w); }
+      if (/^-\d+$/.test(w)) { i++; return int(+w); }
+      if (w === 'true' || w === 'false') { i++; return w === 'true'; }
+      if (w === 'null') { i++; return null; }
+      if (/^"[^"\\]*"$/.test(w)) { i++; return { s: w.slice(1, -1) }; }
+      if (w === 'this' && pk(1) === '.') { i += 2; var f = pk(); i++; if (pk() === '(') { throw new Bail(); } return getv(f, true); }
+      if (nname(w || '')) { i++; if (pk() === '(' || pk() === '.') { throw new Bail(); } return getv(w, false); }
+      throw new Bail();
+    }
+    function unary() { var w = pk(); if (w === '!') { i++; return !bool(unary()); } if (w === '-') { i++; return int(-num(unary())); } if (w === '+') { i++; return num(unary()); } return primary(); }
+    function mul() { var a = unary(); for (;;) { var w = pk(); if (w !== '*' && w !== '/' && w !== '%') { return a; } i++; var b = num(unary()); num(a); if (w !== '*' && b === 0) { throw new Bail(); } a = int(w === '*' ? a * b : w === '/' ? Math.trunc(a / b) : a % b); } }
+    function str(x) { return x === null ? 'null' : typeof x === 'object' ? x.s : String(x); }
+    function add() { var a = mul(); for (;;) { var w = pk(); if (w !== '+' && w !== '-') { return a; } i++; var b = mul(); if (w === '+' && (typeof a === 'object' || typeof b === 'object')) { a = { s: str(a) + str(b) }; } else { a = int(w === '+' ? num(a) + num(b) : num(a) - num(b)); } } }
+    function rel() { var a = add(), w = pk(); if (w === '<' || w === '<=' || w === '>' || w === '>=') { i++; var b = num(add()); num(a); return w === '<' ? a < b : w === '<=' ? a <= b : w === '>' ? a > b : a >= b; } return a; }
+    function eq() { var a = rel(); for (;;) { var w = pk(); if (w !== '==' && w !== '!=') { return a; } i++; var b = rel(); if (typeof a === 'object' || typeof b === 'object' || typeof a !== typeof b) { throw new Bail(); } a = w === '==' ? a === b : a !== b; } }
+    function and() { var a = eq(); while (pk() === '&&') { i++; var b = eq(); a = bool(a) && bool(b); } return a; }
+    function or() { var a = and(); while (pk() === '||') { i++; var b = and(); a = bool(a) || bool(b); } return a; }
+    function expr() { var c = or(); if (pk() !== '?') { return c; } i++; var a = expr(); eat(':'); var b = expr(); return bool(c) ? a : b; }
+    var TYPES = ['int', 'long', 'boolean', 'var', 'String'];
+    /* runs one statement; returns a result object to stop, or null to go on */
+    function stmt(live) {
+      if (++steps > 500) { throw new Bail(); }
+      var w = pk();
+      if (w === ';') { i++; return null; }
+      if (w === '{') { i++; var r = null; while (pk() !== '}') { if (pk() === undefined) { throw new Bail(); } var q = stmt(live && !r); r = r || q; } i++; return r; }
+      if (w === 'if') { i++; eat('('); var c = bool(expr()); eat(')'); var r1 = stmt(live && c), r2 = null; if (pk() === 'else') { i++; r2 = stmt(live && !c); } return c ? r1 : r2; }
+      if (w === 'return') { i++; var e = pk() === ';' ? undefined : expr(); eat(';'); return live ? (e === undefined ? { done: true } : { ret: e }) : null; }
+      /* printing changes no field or local, so System.out.print and println statements are stepped over */
+      if (w === 'System' && pk(1) === '.' && pk(2) === 'out' && pk(3) === '.' && (pk(4) === 'println' || pk(4) === 'print') && pk(5) === '(') { var dp = 0; i += 5; do { if (pk() === undefined) { throw new Bail(); } if (pk() === '(') { dp++; } else if (pk() === ')') { dp--; } i++; } while (dp > 0); eat(';'); return null; }
+      if (w === 'throw') { i++; while (pk() !== ';') { if (pk() === undefined) { throw new Bail(); } i++; } i++; return live ? { thrown: true } : null; }
+      var k0 = i; if (w === 'final') { i++; w = pk(); }
+      if (TYPES.indexOf(w) >= 0 && nname(pk(1) || '')) {
+        i++;
+        for (;;) { var nm = pk(); i++; var val; if (pk() === '=') { i++; val = expr(); } if (live) { L[nm] = val; } else if (!L.hasOwnProperty(nm)) { L[nm] = undefined; } if (pk() === ',') { i++; continue; } eat(';'); return null; }
+      }
+      i = k0;
+      var fld = false; if (w === 'this' && pk(1) === '.') { fld = true; i += 2; }
+      if (w === '++' || w === '--') { i++; var n0 = pk(); i++; eat(';'); if (live) { setv(n0, false, int(num(getv(n0, false)) + (w === '++' ? 1 : -1))); } return null; }
+      var n1 = pk(); if (!nname(n1 || '')) { throw new Bail(); } i++;
+      var op = pk();
+      if (op === '++' || op === '--') { i++; eat(';'); if (live) { setv(n1, fld, int(num(getv(n1, fld)) + (op === '++' ? 1 : -1))); } return null; }
+      if (/^([+\-*\/%]?=)$/.test(op)) {
+        i++; var rv = expr(); eat(';');
+        if (live) { var cur = op === '=' ? rv : null; if (op !== '=') { var a = getv(n1, fld); if (op === '+=' && (typeof a === 'object' || typeof rv === 'object')) { cur = { s: str(a) + str(rv) }; } else { var bb = num(rv); num(a); if ((op === '/=' || op === '%=') && bb === 0) { throw new Bail(); } cur = int(op === '+=' ? a + bb : op === '-=' ? a - bb : op === '*=' ? a * bb : op === '/=' ? Math.trunc(a / bb) : a % bb); } } setv(n1, fld, cur); }
+        return null;
+      }
+      throw new Bail();
+    }
+    try {
+      var out = null; while (i < v.length) { var r = stmt(!out); out = out || r; }
+      if (out && out.ret !== undefined && out.ret !== null && typeof out.ret === 'object') { out.ret = out.ret.s; }
+      if (!out || out.done) { out = { done: true }; }
+      out.fields = F; return out;
+    } catch (e) { if (e instanceof Bail) { return null; } throw e; }
+  }
+  /* settles a body over several inputs: true when every outcome is the expected one, false when one is not, null when the
+     evaluator cannot work one of them out. Each case is [env, check(outcome)]. */
+  function decide(toks, cases) {
+    var all = true;
+    for (var k = 0; k < cases.length; k++) { var o = run(toks, cases[k][0]); if (!o) { return null; } if (!cases[k][1](o)) { all = false; } }
+    return all;
+  }
+  /* Fail open (F3c ruling): what the checker cannot follow never blocks the learner. A check that answers with a limit
+     ticks its goal, and so does any other failing check of that goal or any failing check that reads a member norm() left
+     unresolved; the feedback then says the form was accepted unchecked. Only wrong logic a check detects positively still
+     fails: such a check returns J.sure(reason), which keeps its reason in every case, and a member that cannot compile
+     or never returns (see nstaticCall, nloop) fails the checks that read it. */
+  var NOTE = 'This practice editor cannot fully check this form, so it is accepted unchecked. That is its limit, not your mistake.';
+  var SURE = null;
+  if (typeof J === 'object' && J) {
+    J.sure = function (s) { SURE = s; return s; };
+    J.wasSure = function (r) { return typeof r === 'string' && r === SURE; };
+    J.run = run; J.decide = decide;
+    /* a check's result, settled by the evaluator: a form worked out right everywhere passes, one worked out wrong fails
+       positively (keeping the check's own reason when it gave one), and a failing one it cannot work out is not
+       disproved, so it fails open */
+    J.settle = function (r, toks, cases, msg) { if (J.wasSure(r)) { return r; } var d = decide(toks, cases); if (d === true) { return true; } if (d === false) { return J.sure(typeof r === 'string' ? r : msg); } return r === true || r instanceof Problem ? r : J.limit('a form this checker cannot work out', toks.length ? toks[0].p : 0); };
+  }
   var grade0 = MJ.grade;
   MJ.grade = function (x) {
-    var m0 = x.m; if (x.cfg && x.cfg.norm && x.m) { try { x.m = norm(m0, x.cfg.norm); } catch (e) { x.m = m0; } }
-    try { return grade0(x); } finally { x.m = m0; }
+    var m0 = x.m, ck0 = x.cfg && x.cfg.checks, open = false;
+    if (x.cfg && x.cfg.norm && x.m && ck0) {
+      try {
+        var mm = norm(m0, x.cfg.norm), bad = {}, err = {};
+        x.cfg.norm.forEach(function (it) { var mem = nfind(mm, it); if (!mem) { return; } (it.reads || []).forEach(function (i) { if (mem.err) { err[i] = err[i] || mem.err; } else if (mem.unresolved) { bad[i] = 1; } }); });
+        x.m = mm;
+        var res = ck0.map(function (c, i) {
+          if (err[i]) { return { r: err[i], sure: true }; }
+          var r; SURE = null; try { r = c.test(mm, J); } catch (e) { r = false; }
+          return { r: r, sure: typeof r === 'string' && r === SURE };
+        });
+        var limGoal = {}; res.forEach(function (o, i) { if (o.r instanceof Problem) { limGoal[ck0[i].goal] = 1; } });
+        x.cfg.checks = ck0.map(function (c, i) {
+          var o = res[i], r = o.r;
+          if (r !== true && (r instanceof Problem || (!o.sure && (bad[i] || limGoal[c.goal])))) { open = true; r = true; }
+          return { goal: c.goal, label: c.label, fail: c.fail, test: function () { return r; } };
+        });
+      } catch (e) { x.m = m0; x.cfg.checks = ck0; }
+    }
+    try {
+      var out = grade0(x);
+      if (open && typeof out === 'string' && x.cfg.goals.every(function (g) { return x.g[g]; })) { out = MJ.md(NOTE); }
+      return out;
+    } finally { x.m = m0; if (ck0) { x.cfg.checks = ck0; } }
   };
-  return { norm: norm };
+  return { norm: norm, fold: nfold, run: run };
 })();
 /* /jc-names jsr-names.js */
 var TOPIC={
@@ -1320,32 +1553,37 @@ code:{
  /* main's Report task (Activity 3 there): its five checks, grouped by the three TODOs (the signature check goes with the return) */
  4:{file:'Report.java',cls:'Report',goals:['builder','append','ret'],
   /* numbers is read through its declared names: a renamed parameter (mapped back to n), a helper that appends, a local */
-  norm:[{type:'Report',method:'numbers',params:['n']}],
+  norm:[{type:'Report',method:'numbers',params:['n'],reads:[1,2,3,4]}],
   done:'One builder now grows in place on every pass, and a single `toString()` at the end produces the finished `String`.',
   checks:[
   {goal:'ret',label:'`static String numbers(int n)` is still declared.',fail:'Keep the method\'s signature.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x)return 'Keep the method `numbers` in class `Report`.';if(x.type!=='String'||x.mods.indexOf('static')<0||x.params.length!==1||x.params[0].type!=='int')return 'Keep the signature `static String numbers(int n)`.';if(!x.body)return 'Keep the method body.';return true;}},
-  {goal:'builder',label:'A `StringBuilder` is created with `new` before the loop.',fail:'Create the builder before `for`.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var nb=J.has(x.body,['new','StringBuilder','(']),f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(nb<0)return 'Create a builder with `new StringBuilder()`.';if(nb>f)return 'Create the builder once, before the loop, not on every pass.';
+  {goal:'builder',label:'A `StringBuilder` is created with `new` before the loop.',fail:'Create the builder before `for`.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var nb=J.has(x.body,['new','StringBuilder','(']),f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(nb<0)return 'Create a builder with `new StringBuilder()`.';if(nb>f)return J.sure('Create the builder once, before the loop, not on every pass.');
     /* A new builder inside the loop starts empty on every pass, which is the mistake this activity is about */
-    var d=J.has(x.body,['=','new','StringBuilder']),bn=d>0?J.vals(x.body)[d-1]:null;if(bn&&J.has(J.block(x.body,'for'),[bn,'=','new','StringBuilder'])>=0)return 'Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.';return true;}},
-  {goal:'append',label:'The loop body calls `append` on the builder.',fail:'Append each piece inside the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(J.vals(x.body).slice(f,f+15).join(' ')!=='for ( int i = 1 ; i <= n ; i ++ ) {')return J.limit('a changed loop header. Keep the loop exactly as it was: `for (int i = 1; i <= n; i++)` with its body in braces.',x.body[f].p);
+    var d=J.has(x.body,['=','new','StringBuilder']),bn=d>0?J.vals(x.body)[d-1]:null;if(bn&&J.has(J.block(x.body,'for'),[bn,'=','new','StringBuilder'])>=0)return J.sure('Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.');return true;}},
+  {goal:'append',label:'The loop body calls `append` on the builder.',fail:'Append each piece inside the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(J.vals(x.body).slice(f,f+15).join(' ')!=='for ( int i = 1 ; i <= n ; i ++ ) {'){
+      /* A counting header the checker can work out, `for (int i = A; i < or <= n, n + k, n - k or a fixed number; i++)`, whose body adds `i` unchanged, must still add 1 to n */
+      var hv=J.vals(x.body).slice(f),V=hv[3],A=+hv[5],z=9,c=0;if(hv[2]==='int'&&/^[A-Za-z_$][\w$]*$/.test(V)&&hv[4]==='='&&/^-?\d+$/.test(hv[5])&&hv[6]===';'&&hv[7]===V&&(hv[8]==='<'||hv[8]==='<=')&&(hv[z]==='n'||/^\d+$/.test(hv[z]))){var lit=hv[z]!=='n';z++;if((hv[z]==='+'||hv[z]==='-')&&/^\d+$/.test(hv[z+1])){c=(hv[z]==='+'?1:-1)*hv[z+1];z+=2;}if(hv[8]==='<')c--;
+        var bw=J.vals(J.block(x.body,'for')||[]),adj=bw.some(function(w,k){return w===V&&(/^[-+*\/%]$/.test(bw[k+1]||'')&&/^\d/.test(bw[k+2]||'')||/^[-+*\/%]$/.test(bw[k-1]||'')&&/^\d/.test(bw[k-2]||''));});
+        if(hv[z]===';'&&hv[z+1]===V&&hv[z+2]==='++'&&hv[z+3]===')'&&!adj&&(lit||A!==1||c!==0))return J.sure('This loop header changes which numbers are added: the loop must still add each number from 1 to `n`, so `numbers(3)` returns `"1,2,3,"`.');}
+      return J.limit('a changed loop header. Keep the loop exactly as it was: `for (int i = 1; i <= n; i++)` with its body in braces.',x.body[f].p);}
     var b=J.block(x.body,'for');if(J.has(b,['.','append','('])<0)return 'Inside the loop, add each piece with `append`.';
-    var nb=J.has(x.body,['=','new','StringBuilder']),name=nb>0?J.vals(x.body)[nb-1]:null;if(name&&J.has(b,[name,'.','append','('])<0)return 'Append to the builder you created before the loop, `'+name+'`, so every pass adds to the same text.';
+    var nb=J.has(x.body,['=','new','StringBuilder']),name=nb>0?J.vals(x.body)[nb-1]:null;if(name&&J.has(b,[name,'.','append','('])<0)return J.sure('Append to the builder you created before the loop, `'+name+'`, so every pass adds to the same text.');
     var w=J.vals(b);if(w.indexOf('i')<0||!(w.indexOf('","')>=0||w.indexOf("','")>=0))return 'Each pass must add the number and then a comma, as the old line did, so `numbers(3)` still returns `"1,2,3,"`.';return true;}},
   {goal:'append',label:'The loop no longer rebuilds a `String`.',fail:'Remove the string reassignment from the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var b=J.block(x.body,'for');if(!b)return false;
     /* Any reassignment of a String local inside the loop makes a new String each pass, whatever builds the right-hand side */
     var v=J.vals(x.body),names=[];for(var k=0;k+2<v.length;k++)if(v[k]==='String'&&/^[A-Za-z_$][\w$]*$/.test(v[k+1])&&(v[k+2]==='='||v[k+2]===';'||v[k+2]===','))names.push(v[k+1]);
-    var w=J.vals(b);for(var q=0;q+1<w.length;q++)if(names.indexOf(w[q])>=0&&(w[q+1]==='='||w[q+1]==='+=')&&w[q-1]!=='String'&&w[q-1]!=='.')return 'Reassigning `'+w[q]+'` inside the loop still builds a new `String` each pass; append to the builder instead.';
+    var w=J.vals(b);for(var q=0;q+1<w.length;q++)if(names.indexOf(w[q])>=0&&(w[q+1]==='='||w[q+1]==='+=')&&w[q-1]!=='String'&&w[q-1]!=='.')return J.sure('Reassigning `'+w[q]+'` inside the loop still builds a new `String` each pass; append to the builder instead.');
     return true;}},
   {goal:'ret',label:'The method returns the builder\'s contents with `toString()`.',fail:'Return a `String` made from the builder.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var v=J.vals(x.body),nb=J.has(x.body,['StringBuilder','*','=','new','StringBuilder']);if(nb<0)nb=J.has(x.body,['var','*','=','new','StringBuilder']);if(nb<0)return 'Declare the builder as `StringBuilder name = new StringBuilder();`';var name=v[nb+1],ret=['return',name,'.','toString','(',')'];
     /* The return must be its own statement after the loop, so the loop finishes and the method always returns */
     var S=J.top(x.body),f=-1;for(var k=0;k<S.length;k++)if(S[k].kind==='for')f=k;
-    if(J.has(J.block(x.body,'for'),['return'])>=0)return 'Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.';
+    if(J.has(J.block(x.body,'for'),['return'])>=0)return J.sure('Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.');
     if(f>=0)for(var q=f+1;q<S.length;q++){var sv=J.vals(S[q].toks);if(J.has(S[q].toks,ret)===0)return true;
       /* The result may go into a String local declared here or earlier (String or var), never back into the builder itself */
       var s0=sv[0]==='final'?1:0,o=(sv[s0]==='String'||sv[s0]==='var')?s0+1:s0,tg=sv[o],decl=o>s0;for(var e=0;!decl&&e+2<v.length;e++)if((v[e]==='String'||v[e]==='var')&&v[e+1]===tg&&(v[e+2]==='='||v[e+2]===';'||v[e+2]===','))decl=true;
       if(decl&&tg!==name&&sv[o+1]==='='&&sv[o+2]===name&&sv[o+3]==='.'&&sv[o+4]==='toString'){for(var r=q+1;r<S.length;r++)if(J.vals(S[r].toks).join(' ')==='return '+sv[o]+' ;')return true;}
-      if(sv.join(' ')==='return '+name+' ;')return 'The method promises a `String`, but `'+name+'` is a `StringBuilder`. Turn its contents into a `String` before you return them.';}
-    if(J.has(x.body,ret)>=0)return 'Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.';return 'After the loop, return the builder\'s contents as a `String`, using the method from the teaching.';}}]}}
+      if(sv.join(' ')==='return '+name+' ;')return J.sure('The method promises a `String`, but `'+name+'` is a `StringBuilder`. Turn its contents into a `String` before you return them.');}
+    if(J.has(x.body,ret)>=0)return J.sure('Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.');return 'After the loop, return the builder\'s contents as a `String`, using the method from the teaching.';}}]}}
 };
 /* jc-engine@1 engine.js */
 /* classes-and-objects copy of the shared page engine (jc-engine@1). Changes from the java-basics/methods engine, all
