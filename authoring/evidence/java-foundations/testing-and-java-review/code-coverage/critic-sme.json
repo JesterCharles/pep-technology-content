@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring (no earlier critic report for this topic on main), reviewed commit 33605ce54e79a98418abc4d493111a9bf03a3e0e",
+  "reviewedPath": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+  "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19",
+  "artifactHashes": {
+    "artifact.html": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19",
+    "artifact.gift": "6e1b13bd1360b9d4f0f754c812d4b3812e37e1653e00aab822c1d93097a0e407"
+  },
+  "findings": [
+    {
+      "id": "TS-COV-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+        "selector": "#activity-3 #ed-3 (Run tests, Problems and #fb-3)"
+      },
+      "claim": "Valid Java that uses a fully qualified name outside an import line is rejected as a learner error. `org.junit.jupiter.api.Assertions.assertEquals(0, new Shipping().cost(50, false));` and `java.util.List<Integer> l = java.util.List.of(50);` both give Problems \"Error, line N: cannot find symbol ... symbol: variable org\" (or \"class java.util.List\"), feedback \"It did not compile. ... A name here is misspelled or has the wrong capitals\", and Output \"Not run: javac would stop with the compile error shown in Problems\". javac accepts both (JLS 6.5 qualified names, 6.7 fully qualified names), so the page states a false technical claim and blames the learner; the contract requires \"Not supported here\" for valid Java outside the subset. Official sources (retrieved 2026-12-02): https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.7. Evidence: e7 probe: fully qualified assertEquals inline -> \"cannot find symbol ... variable org\"; probe: java.util.List<Integer> inline -> \"cannot find symbol ... class java.util.List\"",
+      "evidence": [],
+      "recommendation": "In the shared PepTest/pepjunit-shell adapter, when a \"cannot find symbol\" is raised for a name whose root segment is a known package (org, java, javax) or a dotted qualified type, downgrade the problem kind from error to limit and show \"Not supported here ... a fully qualified name outside an import line\", or resolve fully qualified JUnit/java.util names to the imported simple name. Engine-wide: same fix covers every editor in the module.",
+      "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19"
+    },
+    {
+      "id": "TS-COV-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+        "selector": "#activity-3 #ed-3"
+      },
+      "claim": "The common form `import org.junit.jupiter.api.Assertions;` with `Assertions.assertEquals(...)` is answered \"Not supported here, line 1: this practice editor knows only JUnit Jupiter, Mockito and java.util List, ArrayList, Map, HashMap and Comparator imports\". The wording is honest (not blamed on the learner) but a valid, widely used form is not accepted, and the message even says JUnit Jupiter imports are known. Also `(int)` casts and `0L` long literals are limit-only. Evidence: probe \"Assertions. import\" -> limit",
+      "evidence": [],
+      "recommendation": "Accept the `Assertions` class import and `Assertions.assertX(...)` calls in PepTest, or word the limit message \"only the static import of Assertions.* or assertEquals is supported here\".",
+      "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19"
+    },
+    {
+      "id": "TS-COV-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+        "selector": "#activity-3 the JaCoCo colors table"
+      },
+      "claim": "The table says a yellow line means \"Only some instructions ran\". In JaCoCo, a line status combines the instruction and branch counters (LineImpl.getStatus = instructions.getStatus() | branches.getStatus()), so the A1 `if (orderTotal >= 50) {` line is yellow because only one branch was taken even though all its instructions ran. A1/recap and the table disagree slightly. Official sources (retrieved 2026-12-02): https://www.jacoco.org/jacoco/trunk/doc/counters.html ; https://github.com/jacoco/jacoco (LineImpl.java).",
+      "evidence": [],
+      "recommendation": "Change the Line cell for yellow to \"Only some instructions ran, or only some branches of the line were taken\".",
+      "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19"
+    },
+    {
+      "id": "TS-COV-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+        "selector": "Sources and review date"
+      },
+      "claim": "Retrieval date 2026-10-16 is main's; I re-read JaCoCo counters (line red/yellow/green; branch diamond red/yellow/green; \"1 of 2 branches missed\" wording) on 2026-12-02 and found the page claims true, so the date can be refreshed in stage F. Evidence: https://www.jacoco.org/jacoco/trunk/doc/counters.html",
+      "evidence": [],
+      "recommendation": "Refresh sources.json retrieval date to the stage-F run; qa-paths answerSafety task still points at #activity-2 and must move to #activity-3 (known STATUS carry-over).",
+      "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19"
+    },
+    {
+      "id": "TS-COV-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/code-coverage/artifact.html",
+        "selector": "#activity-2 #apply-2"
+      },
+      "claim": "An empty Check on the MCQ (no option chosen) counts as an attempt (data-pep-attempts=1, feedback \"Choose an answer\"). The settle rule (two misses) is otherwise correct: miss1 leaves one retry with the wrong option disabled, miss2 reveals, locks, settles done with credit 0, Continue opens, checklist line stays To do, Restart reopens. Evidence: probe",
+      "evidence": [],
+      "recommendation": "Do not count a Check with nothing chosen as an attempt.",
+      "reviewedSha256": "0332972cbc114006c2458544f12a6ac85067d2f3b71f634347c1764779fddf19"
+    }
+  ]
+}

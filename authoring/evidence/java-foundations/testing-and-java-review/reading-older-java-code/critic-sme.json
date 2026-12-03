@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring (no earlier critic report for this topic on main), reviewed commit 33605ce54e79a98418abc4d493111a9bf03a3e0e",
+  "reviewedPath": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+  "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016",
+  "artifactHashes": {
+    "artifact.html": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+  },
+  "findings": [
+    {
+      "id": "TS-ROJC-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3 (Names.byLength)"
+      },
+      "claim": "Common correct form rejected with misleading blame: `Comparator<String> c = (a, b) -> Integer.compare(a.length(), b.length()); return c;` (a returned local that holds the lambda) passes the provided test but the lambda goal stays To do and feedback says \"The tests pass, but byLength() does not return a lambda yet. Write its return line as a lambda\". It does return a lambda; the learner is told they did not. Evidence: probe \"returned local lambda\": goals ·lambda ✓same",
+      "evidence": [],
+      "recommendation": "Detect the lambda by following a returned local (a local initialised with a lambda expression and then returned, also with a type-declared local), not only a `return <lambda>` statement; or judge \"not an anonymous class\" (no `new Comparator<...>() {`) instead of \"is a literal lambda in the return\".",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TS-ROJC-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3 Problems and #fb-3"
+      },
+      "claim": "Valid Java that uses a fully qualified name outside an import line is rejected as a learner error. `java.util.Comparator<String> c = (a, b) -> a.length() - b.length(); return c;` gives Problems \"Error, line N: cannot find symbol ... symbol: variable org\" (or \"class java.util.List\"), feedback \"It did not compile. ... A name here is misspelled or has the wrong capitals\", and Output \"Not run: javac would stop with the compile error shown in Problems\". javac accepts both (JLS 6.5 qualified names, 6.7 fully qualified names), so the page states a false technical claim and blames the learner; the contract requires \"Not supported here\" for valid Java outside the subset. Official sources (retrieved 2026-12-02): https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.7. Same engine path as TS-COV-01. Evidence: probe: FQ Comparator -> \"It did not compile. Line 19: cannot find symbol.\"",
+      "evidence": [],
+      "recommendation": "In the shared PepTest/pepjunit-shell adapter, when a \"cannot find symbol\" is raised for a name whose root segment is a known package (org, java, javax) or a dotted qualified type, downgrade the problem kind from error to limit and show \"Not supported here ... a fully qualified name outside an import line\", or resolve fully qualified JUnit/java.util names to the imported simple name. Engine-wide: same fix covers every editor in the module.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TS-ROJC-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3"
+      },
+      "claim": "A helper method is not accepted: `return (a, b) -> cmp(a, b);` with `static int cmp(String a, String b)` (and a lambda calling `byLengthOld()`) reports \"an unqualified call to cmp() from a static method or a lambda is outside this practice editor; write ClassName.cmp() instead\". The message is honest (\"its limit, not your mistake\") but a helper method is a common correct form, and unqualified static calls are basic Java. `Comparator.comparingInt(s -> s.length())` and `Integer.valueOf(..).compareTo(..)` are also limit-only. Evidence: probe helper method / delegate lambda / comparingInt",
+      "evidence": [],
+      "recommendation": "Support unqualified static calls from static methods and lambdas in PepTest, or at minimum keep the limit wording.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TS-ROJC-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 Hint 2 of 2"
+      },
+      "claim": "T06 answer safety: hint 2 says to use \"the two parameter names from compare, then an arrow\" (hint 1) and, after the arrow, \"reuse the expression that the inner return of byLengthOld() gives back, unchanged\". With the visible byLengthOld that spells out the complete answer body `(a, b) -> Integer.compare(a.length(), b.length())` in words; it contains no code, so the structural scanner passes, but it comes close to the \"complete answer body\" bar of qa.md 162-200.",
+      "evidence": [],
+      "recommendation": "Trim hint 2 to the location and the idea (a lambda body is the same comparison) without telling the learner to copy the inner return expression unchanged; coordinator may judge this high.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TS-ROJC-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "Sources and review date; qa-paths"
+      },
+      "claim": "Technical claims verified 2026-12-02: var 10 (JEP 286), switch expressions 14 (JEP 361), text blocks 15 (JEP 378), records and instanceof patterns 16 (JEP 394/395); javah removed in JDK 10 and java.xml.bind (JAXB) removed in JDK 11 (https://docs.oracle.com/en/java/javase/25/migrate/removed-tools-and-components.html); A1 answer 14 and A2 answer b correct. Retrieval date is main's 2026-10-16. qa-paths answerSafety task still #activity-2, must become #activity-3 (known carry-over).",
+      "evidence": [],
+      "recommendation": "Refresh the retrieval date in stage F; move qa-paths task selector.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TS-ROJC-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-2 #apply-2"
+      },
+      "claim": "Empty Check counts as an attempt (attempts=1, \"Choose an answer\"). MCQ settle rule otherwise conforms (miss1 retry, miss2 reveal+lock, settled, credit 0, Continue open, checklist To do, Restart works). Evidence: probe",
+      "evidence": [],
+      "recommendation": "Do not count an empty Check.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    }
+  ]
+}

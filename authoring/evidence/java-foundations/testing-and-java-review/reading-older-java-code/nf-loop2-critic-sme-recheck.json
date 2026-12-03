@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 2 of the context-first re-authoring, reviewed commit 389d838ece6752da9151a75dd6e1d36f68f47cb2",
+  "reviewedPath": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+  "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+  "artifactHashes": {
+    "artifact.html": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b"
+  },
+  "findings": [
+    {
+      "id": "TS-R3-ROJ-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html (shared pepjunit.js parser, every .java editor)",
+        "selector": "#activity-3"
+      },
+      "claim": "Valid Java the parser cannot follow still gets a false compile error: a local class or local interface declared inside a method body gives 'It did not compile. Line N: illegal start of expression.' instead of the honest limit message (a local record, enhanced instanceof, text block etc. already get the limit). Evidence: Variants 'F local class' (class Z { int f() { return 1; } } inside byLength before the lambda return) and 'F local interface' on A3: feedback 'It did not compile. Line 21: illegal start of expression.' with goals lambda/same both unmet.; Same message at e82f361f (extracted old page, probe M26), so pre-existing and not introduced by 389d838e.; Rare for learners at this level; the solve path is unaffected.",
+      "evidence": [],
+      "recommendation": "In the parser, treat class/interface/enum at statement start (inside a method) as the 'outside this practice editor' limit, like record. PR medium; not a blocker.",
+      "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/testing-and-java-review/reading-older-java-code/critic-sme.json",
+    "items": [
+      {
+        "findingId": "TS-RC-ROJ-01",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "Own 40 variants on A3. Lambda in a (private/static) constant, Names.X, via a local, a helper chain, a declared-then-assigned local, parenthesised, ternary of lambdas, block lambda in a helper all pass. Anonymous class or byLengthOld() hidden in a constant, a const chain, a local (final too), a helper, helper chain, overloaded helper, shadowing local, reassigned local, dead branch, Object cast: all 'does not return a lambda yet'. Ternary, identity helper, static block: checker-limit message."
+      },
+      {
+        "findingId": "TS-RC-ROJ-02",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "(Comparator<String>) lambda and (final String a, final String b) -> ... pass; var c = (Comparator<String>) lambda passes. Other casts ((Comparator<String>) BY_LEN, (Comparator) anon, (Object) cast, (int) cast) give the 'cannot read part of this code ... limit, not your mistake' message, no false compile error."
+      },
+      {
+        "findingId": "TS-RC-ROJ-03",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "var c = <lambda> returns javac's 'cannot infer type for local variable c (lambda expression needs an explicit target-type)' (E7 case, own re-run). var with a cast lambda passes."
+      },
+      {
+        "findingId": "TS-ROJC-01",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "At 389d838e: E7 32/32 plus own 40 A3 variants; typed, final typed, renamed-param returned locals and cast/var-cast locals pass; anonymous class in a local, helper or constant still 'does not return a lambda yet'."
+      },
+      {
+        "findingId": "TS-ROJC-02",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "java.util.Comparator<String> (also in a constant) still gives the 'limit, not your mistake' message, no compile blame (E7 LIMIT + own L1)."
+      },
+      {
+        "findingId": "TS-ROJC-03",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "Unqualified helper cmp(a,b) in a lambda and lambda delegating to byLengthOld() pass; method reference and Comparator.comparingInt still honest limits."
+      },
+      {
+        "findingId": "TS-ROJC-04",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "Page text unchanged outside <script> (diff e82f361f..389d838e, only jt-engine meta hash differs), so hint 2, cheat sheet and 'return null' starter are as confirmed in r2; page-digest shows no lambda body in them."
+      },
+      {
+        "findingId": "TS-ROJC-05",
+        "status": "resolved",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "Sources line and receipts unchanged apart from the 389d838e receipt refresh; body text identical; qa selector #activity-3 still the answer-sensitive one."
+      },
+      {
+        "findingId": "TS-ROJC-06",
+        "status": "open",
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "reviewedSha256": "5bd7493d674d7c9deac5395d70785ea7a3345daaac80cf547a0170a932f1049b",
+        "note": "Deferred low, unchanged: empty Check on the A2 MCQ still counts attempt 1 ('Choose an answer'), re-probed at 389d838e."
+      }
+    ]
+  }
+}
