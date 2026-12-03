@@ -3,8 +3,9 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function C(s){return '<code>'+esc(s)+'</code>';}
 /* Main's page text uses `code` spans: turn them into <code>, escaping the rest. */
 function md(s){return String(s).split('`').map(function(p,i){return i%2?C(p):esc(p);}).join('');}
-/* Main's H.mcq as a topic widget (no engine change): a wrong first answer brings one retry on a new case; a second miss
-   shows the answer and locks, with no credit, until Restart activity. Check stays disabled until an option is chosen,
+/* Main's H.mcq as a topic widget: a wrong first answer brings one retry on a new case; a second miss shows the answer,
+   locks and sets x.settled, so the engine settles the activity as done without credit (Continue open, checklist line To do).
+   Restart activity reopens it; a right answer then completes it with credit. Check stays disabled until an option is chosen,
    so an empty Check never counts as an attempt. */
 function mcq(n,cfg){var S={att:0,locked:false},d=document;
   function el(id){return d.getElementById(id);}
@@ -29,9 +30,9 @@ function mcq(n,cfg){var S={att:0,locked:false},d=document;
      if(ok){x.g.answer=1;return '<strong>'+(S.att===0?'Correct.':'Correct on your second try.')+'</strong>'+list;}
      if(S.att===0){S.att=1;el('g-'+n+'-1').hidden=true;el('g-'+n+'-2').hidden=false;el('q-'+n+'-1').hidden=true;el('q-'+n+'-2').hidden=false;
        return '<strong>Not yet.</strong> '+md(r.mis[c.value])+' Try again: same idea, a new case.'+list;}
-     S.locked=true;
+     S.locked=true;x.settled=true;
      ins.forEach(function(i){if(i.value===r.ok){i.closest('label').classList.add('right');badge(i.closest('label'),[['✓ Correct answer','ok']]);}});
-     return '<strong>Not this time.</strong> '+md(r.mis[c.value])+'</p><p><strong>The answer:</strong> '+md(r.answer)+list+'To try this check again, use Restart activity.';}};}
+     return '<strong>Not this time.</strong> '+md(r.mis[c.value])+'</p><p><strong>The answer:</strong> '+md(r.answer)+list;}};}
 /* Main's URL-part lane items (x1), one radio row each (name u1..u8). */
 var PARTS=[
  {lane:'scheme',ok:'It comes before `://` and names the protocol.',w:{host:'It comes before `://`, so it is not a computer name.',port:'A port is a number after a `:` that follows the host.',path:'A path starts with `/` after the host.',query:'A query comes after `?`.'}},
