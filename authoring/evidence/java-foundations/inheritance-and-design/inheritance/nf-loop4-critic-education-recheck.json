@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit e5acf60ca61cd2da7173ae868b12b1e718680df2",
+  "reviewedPath": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+  "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7",
+  "artifactHashes": {
+    "artifact.html": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7",
+    "artifact.gift": "8e1f34c0b2cabe355b4e25e951f060d13ebcf797be0c319f2f100fddf7db1d40",
+    "video-artifact.md": "6019cfff526b1adf5e1cf1949d026d334af2f3e2013b25aa89859dde85ba9ed0"
+  },
+  "findings": [
+    {
+      "id": "FUE-INH-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+        "selector": "#activity-4 editor (ji-shell.js norm() String.format / Integer.toString / concat rewrite)"
+      },
+      "claim": "The rewrites erase type and format-spec errors, so code that javac or the JVM rejects passes with 'It matches': %d given a String (IllegalFormatConversionException at run time), Integer.toString(String) and concat(int) (javac incompatible types), and Double.toString(int) (prints 3.0 in Java, 3 after rewrite). Not the topic's core misconception, so medium. Evidence: probe: super(String.format(\"%d\", name)); println(\"Dog constructor\"); -> 'It matches' 2/2 goals; JVM would throw IllegalFormatConversionException; probe: super(Integer.toString(name)); -> 'It matches'; javac: incompatible types: String cannot be converted to int; core misconception controls still fail: super(String.valueOf(\"Rex\")), super(\"Re\".concat(\"x\")), print before super (also inside valueOf/format), explicit super(), shadow field name (plain and java.lang.String), no extends",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7"
+    },
+    {
+      "id": "FUE-INH-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+        "selector": "#activity-4 editor, Dog constructor body"
+      },
+      "claim": "Valid System.out.printf(\"Dog constructor%n\"); in the constructor is rejected as 'Not supported here, line 4: the name printf ... limit of the practice compiler, not a mistake.' The note is honest; printf is a realistic alternative to println for a learner. Evidence: probe: super(name); System.out.printf(\"Dog constructor%n\"); -> goals 0/2, limit note; System.out.print(\"Dog \"); System.out.println(\"constructor\"); passes",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7"
+    },
+    {
+      "id": "FUE-INH-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+        "selector": "#activity-4 editor, any int cast of a long name (shell norm() cast rewrite)"
+      },
+      "claim": "The shell drops (int) casts whose operand is a name declared long, so valid code that narrows a long gets a false compile error: 'incompatible types: possible lossy conversion from long to int'. javac accepts (int) on a long. Before the change the runner gave an honest 'casts' limit; now the note is false. Evidence: probe (abstract-classes receipt body): long p = price(); int q = (int) p; return name + \" costs \" + q; -> 'It did not compile. Line 9: incompatible types: possible lossy conversion from long to int.'; same result in inheritance (long a = 7; return (int) a; in a helper) and polymorphism (long n = 3; int m = (int) n; in sound()); javac 25 in WSL compiles long b=7; int i=(int) b; and prints 7; cause: norm() intName() treats int and long names alike, so the cast is dropped before the runner's type check; only (long) on an int is a true no-op",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7"
+    },
+    {
+      "id": "FUE-INH-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+        "selector": "#fb-4 after Activity 2 is completed last"
+      },
+      "claim": "Stale last-activity line: after the final passes with Activity 2 reopened and Activity 2 is then solved, the Topic complete panel shows on Activity 4 but #fb-4 still says 'The topic is complete when Activity 2 is done too: go back to it with the Activities list'. Focus does not move to the done panel either (it falls to BODY after the lane buttons disable, and the panel is hidden while Activity 2 is open). Evidence: driven headless: pass Activities 1-3, Restart Activity 2, link to Activity 4, fail twice, pass, link to Activity 2, sort all lanes, link to Activity 4 -> prog 'Topic complete', done panel visible, fb-4 still the 'done too' line; same wording after Activity 2 solved last",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/inheritance/critic-education.json",
+    "items": [
+      {
+        "findingId": "IE-R3-INH-02",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/inheritance/artifact.html",
+        "reviewedSha256": "6db5d057376e9b4d35f2cb311aa832e2927886d6df1e4f5acef6d70407581cb7",
+        "note": "Helper double half() { return .5; } in Dog: compiles, 'It matches', goals ext/up ticked. Also .5 in an expression (2 * .5 - .25), local double h = .5, 100L, 1_000 pass. A genuine syntax error still keeps the compile error (e7 case passes)."
+      }
+    ]
+  }
+}

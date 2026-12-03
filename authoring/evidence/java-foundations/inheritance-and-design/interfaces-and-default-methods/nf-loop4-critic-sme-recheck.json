@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit e5acf60ca61cd2da7173ae868b12b1e718680df2",
+  "reviewedPath": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+  "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5",
+  "artifactHashes": {
+    "artifact.html": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5",
+    "artifact.gift": "fd94eeef78c1fe1e2e5333bfbab285f2f5e086122796c9ddcb77b4ffa7862bd4",
+    "video-artifact.md": "11a7b7b2e7df1846f62ffacb71f3d731db64ade74ba1e729cd1b9fd35aefab64"
+  },
+  "findings": [
+    {
+      "id": "FUS-IFM-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check feedback)"
+      },
+      "claim": "norm() rewrites turn code javac rejects into a passing 'It matches': L suffix and (long) cast dropped, String concat of an int, int dereference. Evidence: javac 25.0.5 rejects each, the page ticks decl/box/tube and says 'It matches: You declared Sized and two classes that keep its promise...': (1) Box.size() { return 30L; } (and Tube 50L): 'possible lossy conversion from long to int'; (2) size() { return (long) 30; }: same error; (3) tag() { return \"\".concat(size()).concat(\" cm\"); }: 'incompatible types: int cannot be converted to String'; (4) tag() { return size().concat(\" cm\"); }: 'int cannot be dereferenced'. norm() rewrites a.concat(b) to (a + (b)) with no type check and strips L and (long) casts. These were limit notes before, so wrong code newly passes. Per the brief, wrong code passing is HIGH. Severity: the critic's report recorded this as high under the brief's check (d); the coordinator ruled it MEDIUM on 2026-12-03 because it is low-realism non-compiling code passing a non-core goal (the topic's core misconception still fails), and it is deferred as a medium. Reclassification high to medium decidedBy: coordinator, 2026-12-03 (a coordinator decision, not the critic's own rating; the critic's report rated it high). Reason: not the topic's core-misconception goal, and low-realism non-compiling code.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5"
+    },
+    {
+      "id": "FUS-IFM-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check feedback)"
+      },
+      "claim": "A sub-interface that replaces tag() lets the classes pass 'both inherit the default tag()' of Sized. Evidence: interface Mid extends Sized { default String tag() { return size() + \" cm\"; } } with class Box implements Mid and class Tube implements Mid (or Box implements Sized, Mid): all goals ticked, 'It matches ... both inherit the default tag()'. The chain check walks only classes, so Mid.tag is never examined. Valid Java but the classes inherit Mid's tag(), not Sized's. Needs a learner-invented extra interface, hence medium. Abstract-base cases are guarded correctly: a Base or Mid class that declares tag() leaves box/tube To do.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5"
+    },
+    {
+      "id": "FUS-IFM-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check feedback)"
+      },
+      "claim": "Double.toString(int) is rewritten to string concatenation, so code that prints 30.0 cm passes as 30 cm. Evidence: tag() { return Double.toString(size()) + \" cm\"; } passes with 'It matches'. javac 25.0.5 + java prints '30.0 cm' / '50.0 cm', not the required 30 cm / 50 cm. The page shows output the real program would not print.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5"
+    },
+    {
+      "id": "FUS-IFM-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check feedback)"
+      },
+      "claim": "norm() drops (int) on a name it believes is int from any scope, so a correct (int) cast of a double is blamed as a lossy conversion. Evidence: Box.size() { double w = 30.9; return (int) w; } plus another method elsewhere in the file with an int parameter named w: page says 'It did not compile. Line 8: incompatible types: possible lossy conversion from double to int'. javac 25.0.5 compiles and prints 30 cm / 50 cm. The int-name set is collected file-wide, not per scope. Needs the same name at two types in one small file, hence medium.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5"
+    },
+    {
+      "id": "FUS-IFM-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check feedback)"
+      },
+      "claim": "Valid code gets a 'still To do' line with no reason. Evidence: abstract class Base implements Sized { String tag(int n) { return \"x\"; } } with Box and Tube extends Base: valid, default tag() inherited, yet box/tube stay To do. Also Base that overrides tag() gets only 'It prints the expected output, but these goals are still To do: ...', not saying the superclass replaces tag(). Contrived overload.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/interfaces-and-default-methods/critic-sme.json",
+    "items": [
+      {
+        "findingId": "IS-IFC-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5",
+        "note": "All listed forms now pass with decl/box/tube ticked: Box with private final int cm + constructor, returned local in size(), local t in tag(), String.valueOf(size()), String.format(\"%d cm\", size()), Integer.toString, java.lang.String return type, abstract class Base implements Sized {}. javac 25.0.5 prints 30 cm / 50 cm for the field+local variants."
+      },
+      {
+        "findingId": "IS-R3-IFM-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5",
+        "note": "Box with helper double half() { return .5; } passes with all goals ticked (and a local double h = .5 in tag() also passes); no compile error."
+      },
+      {
+        "findingId": "FUS-IFM-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "reviewedSha256": "79cd6c458862238d10b476a96fbfb07498b1545f540510a47d1fbf8ca6d68ab5",
+        "note": "abstract class Base implements Sized {} with Box and Tube extends Base (each public int size()) now ticks decl, box and tube and shows 'It matches'. A run printing the target with a goal unticked now shows 'It prints the expected output, but ... still To do', never 'It matches'."
+      }
+    ]
+  }
+}

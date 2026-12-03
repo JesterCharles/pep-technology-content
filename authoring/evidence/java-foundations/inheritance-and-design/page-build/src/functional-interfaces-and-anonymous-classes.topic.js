@@ -33,7 +33,7 @@ code:{
    var R=x.ji();if(!R){return null;}
    g.anon=R.holds({anon:'status'})?1:0;
    g.ready=R.match?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('`status` holds an object of an unnamed class that implements `Supplier<String>`; calling `get()` runs your method.')+(R.note?' '+R.note:'');}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('`status` holds an object of an unnamed class that implements `Supplier<String>`; calling `get()` runs your method.')+(R.note?' '+R.note:'');}
    if(R.note){return R.note;}
    return 'It ran, but the output differs from the expected line. Compare Output with it.';}}}
 };
