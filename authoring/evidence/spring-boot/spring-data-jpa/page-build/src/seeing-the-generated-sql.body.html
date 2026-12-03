@@ -1,0 +1,224 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Seeing the generated SQL</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Turn on SQL logging with <code>spring.jpa.show-sql</code> or the <code>org.hibernate.SQL</code> logger and bind parameter logging</li>
+        <li>Match each SQL statement in a log to the repository call that issued it</li>
+        <li>Spot an unexpected extra query in a log and name the repository or entity code that caused it</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why read the SQL your code runs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Turn on SQL logging</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Match log lines to the code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Find the code behind extra queries</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why read the SQL your code runs</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Spring Data JPA writes the SQL for you, so when an endpoint feels slow you cannot see what it actually runs. Hibernate can print every statement it sends, and reading that log shows what each repository call really costs. A senior will often ask you to turn it on and count the queries one request makes. Here you turn the log on, match its lines to your code, and track down queries nobody meant to write.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a repository's findById(7L) is called twice in a row inside one transaction. How many selects appear in the SQL log? Options: one select; two selects, one per call; no selects, because repositories read from memory; you cannot know without a profiler. Answer: one select. Within one transaction Hibernate already holds entity 7 in memory after the first call. A repository call does not always reach the database, the first read must reach it, and the SQL log shows the count directly.">
+          <legend class="pep-task-lead" id="guess-q">Two <code>findById(7L)</code> calls run in a row inside one transaction. How many selects appear in the log?</legend>
+          <p class="ex-cap">A transaction groups database work so that it all commits, or all rolls back, together.</p>
+          <pre class="ex" aria-label="Two findById calls"><code>repository.findById(7L);
+repository.findById(7L);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="one"><span class="ot">One select</span></label><label class="opt"><input type="radio" name="predict" value="two"><span class="ot">Two selects, one per call</span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">No selects, because repositories read from memory</span></label><label class="opt"><input type="radio" name="predict" value="unknown"><span class="ot">You cannot know without a profiler</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Turn on SQL logging</h2>
+      <div data-pep-teaching>
+        <p>There are two ways to see SQL. <code>spring.jpa.show-sql=true</code> prints to standard output. The better choice is a logger, because it goes through normal logging, where any logger's level is set like this:</p>
+        <pre class="ex"><code>logging.level.com.acme.booking=debug</code></pre>
+        <p>Two Hibernate loggers matter here:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The two Hibernate loggers, their levels and what each shows</caption>
+          <thead><tr><th scope="col">Logger</th><th scope="col">Level</th><th scope="col">Shows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>org.hibernate.SQL</code></th><td><code>debug</code></td><td>Each statement, with <code>?</code> placeholders like your JDBC <code>PreparedStatement</code></td></tr>
+            <tr><th scope="row"><code>org.hibernate.orm.jdbc.bind</code></th><td><code>trace</code></td><td>The values bound to each <code>?</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Bound values may contain personal data, so keep this off in production.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: show each SQL statement and its bound values in the dev log through loggers, not <code>show-sql</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="stmt"><span>Each statement is logged through its logger, and <code>show-sql</code> is not turned on</span><span class="st"></span></li><li data-goal="bind"><span>The values bound to each statement are logged</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Add one line per logger, with the table beside you.</span> <span data-pep-hint-step>Read the Level column: which logger shows its values only at a more detailed level than debug?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice editor. Starter, application-dev.properties: a TODO above the spring.jpa.show-sql=true line to replace it with the logger that prints each statement, and a TODO below it to log the values bound to each statement. Run checks the entries against the two checklist items; it does not start an application.">
+          <legend class="vh">Edit application-dev.properties</legend>
+          {{EDITOR:2:application-dev.properties}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace <code>show-sql</code> with the logger that prints each statement, and add the logger that prints the bound values.</p><p><strong>Starter, application-dev.properties:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table of loggers and levels.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Match log lines to the code</h2>
+      <div data-pep-teaching>
+        <p>Read a log with the code beside it. Each call has an expected statement, and a statement you cannot explain is a finding. A service method to read the log against:</p>
+        <pre class="ex"><code>service.rename(7L, "New"):
+  Workshop w = repository.findById(7L);
+  w.setTitle("New");
+  // the transaction commits</code></pre>
+        <p>What each kind of code usually puts in the log:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Kinds of code and the statement each usually puts in the log</caption>
+          <thead><tr><th scope="col">Code</th><th scope="col">Statement in the log</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>repository.findById(7L)</code></th><td>A <code>select</code> on the entity's table, <code>where id=?</code></td></tr>
+            <tr><th scope="row">A setter on a loaded entity</th><td>No statement at the setter; an <code>update</code> when Hibernate flushes</td></tr>
+            <tr><th scope="row">The first read of a lazy collection, such as <code>w.getSessions()</code></th><td>A <code>select</code> on the collection's table, <code>where workshop_id=?</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A lazy association is a related collection, such as a workshop's sessions, that loads only when code first reads it.</p>
+        <p>Hibernate usually flushes, that is, sends pending writes to the database, at commit, so the <code>update</code> comes after your last line of Java, not at the setter. Hibernate compares the loaded entity with its snapshot to find changes. This is called <dfn>dirty checking</dfn>.</p>
+        <p>Within one transaction Hibernate keeps every entity it has loaded in its persistence context (also called the first-level cache), so a second <code>findById(7L)</code> is answered from memory, and that same copy is what dirty checking compares with its snapshot.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Match each log line from <code>service.rename(7L, "New")</code> to the call that issued it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="l1"><span>Line 1 is matched to the call that issued it</span><span class="st"></span></li><li data-goal="l2"><span>The line no call explains is identified</span><span class="st"></span></li><li data-goal="l3"><span>Line 3 is matched to the call that issued it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare each line with the code and the table in the reading.</span> <span data-pep-hint-step>The code loads one workshop and changes its title. Does anything in it touch another table?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: three log lines from service.rename(7L, &quot;New&quot;), each to be matched to repository.findById(7L), w.setTitle(&quot;New&quot;) flushed at commit, or nothing in this code. Line 1 selects from workshops where id=?; line 2 selects from sessions where workshop_id=?; line 3 updates workshops set title=? where id=?. Check rows ticks each line matched to the call that issued it.">
+          <legend class="vh">Match each log line from service.rename(7L, "New") to the call that issued it.</legend>
+          <p class="ex-cap">Line 1: <code>select w1_0.id,w1_0.title from workshops w1_0 where w1_0.id=?</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="l1" value="find"><span class="ot"><code>repository.findById(7L)</code></span></label><label class="opt"><input type="radio" name="l1" value="commit"><span class="ot"><code>w.setTitle("New")</code>, flushed at commit</span></label><label class="opt"><input type="radio" name="l1" value="none"><span class="ot">Nothing in this code</span></label></div>
+          <p class="ex-cap">Line 2: <code>select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="l2" value="find"><span class="ot"><code>repository.findById(7L)</code></span></label><label class="opt"><input type="radio" name="l2" value="commit"><span class="ot"><code>w.setTitle("New")</code>, flushed at commit</span></label><label class="opt"><input type="radio" name="l2" value="none"><span class="ot">Nothing in this code</span></label></div>
+          <p class="ex-cap">Line 3: <code>update workshops set title=? where id=?</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="l3" value="find"><span class="ot"><code>repository.findById(7L)</code></span></label><label class="opt"><input type="radio" name="l3" value="commit"><span class="ot"><code>w.setTitle("New")</code>, flushed at commit</span></label><label class="opt"><input type="radio" name="l3" value="none"><span class="ot">Nothing in this code</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check rows</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> Match each log line from <code>service.rename(7L, "New")</code> to the call that issued it.</p><ul><li>Line 1: <code>select w1_0.id,w1_0.title from workshops w1_0 where w1_0.id=?</code></li><li>Line 2: <code>select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?</code></li><li>Line 3: <code>update workshops set title=? where id=?</code></li></ul><p><strong>How to compare:</strong> line 1 comes from <code>findById</code>, line 3 is the update that dirty checking flushes at commit, and nothing in the code reads the sessions, so line 2 is the finding.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Find the code behind extra queries</h2>
+      <div data-pep-teaching>
+        <p>An endpoint returns 12 workshops. The log shows 1 select on <code>workshops</code> and 12 selects on <code>sessions</code>, each with a different <code>workshop_id</code>:</p>
+        <pre class="ex"><code>select w1_0.id,w1_0.title from workshops w1_0
+select s1_0.workshop_id,s1_0.id from sessions s1_0 where s1_0.workshop_id=?   -- 12 times</code></pre>
+        <p>This pattern is called the <dfn>N+1 query problem</dfn>: one select for the list, then one more for each row. Interviewers ask about it often. The next module shows how to fetch that data in one query when a response needs it; here the response does not.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> When should you read the generated SQL?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> While you develop, to catch surprises such as extra queries before they ship.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need statistics across many production requests; use a monitoring tool, not verbose SQL logs.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When an endpoint is slow, a senior often asks you to turn on SQL logging locally and count the queries one request makes.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you find out what SQL your JPA code runs?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Use the <code>org.hibernate.SQL</code> logger for statements, and the bind logger only in development.</li>
+        <li>Match each statement to a call; an unexplained statement is a finding.</li>
+        <li>Expect an <code>update</code> at flush, from dirty checking, not at the setter.</li>
+        <li>Recognise one select per row as the N+1 pattern, and find the code that reads the lazy collection.</li>
+      </ul>
+      <p>The Quick reference keeps the loggers handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: one request to the workshop list issues 13 selects, so remove the code behind the extra 12.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="fix"><span>Each entry is built from the workshop's title alone, with no read of its sessions</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The extra selects are on <code>sessions</code>.</span> <span data-pep-hint-step>Which call in the starter reads a workshop's sessions, and does a list of titles need it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, WorkshopListService.java: a service with a WorkshopRepository field set by its constructor, and a titles method that loads every workshop with findAll and maps each one to a String made from its title and the size of its sessions. A TODO above the mapping line asks for each entry to be built without the extra read. Run checks the code against the checklist item; it does not compile or run it.">
+          <legend class="vh">Fix WorkshopListService.java</legend>
+          {{EDITOR:4:WorkshopListService}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change the <code>titles</code> method so each entry is built from the workshop's title alone, with no read of its sessions.</p><p><strong>Starter, WorkshopListService.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the log should show one select on <code>workshops</code> and none on <code>sessions</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You turned on SQL logging, matched log lines to the code behind them and removed the code that issued extra queries.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">SQL logging settings and log patterns from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Setting or pattern</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>logging.level.<var>logger</var>=<var>level</var></code></th><td>Sets one logger's level</td><td><code>logging.level.com.acme.booking=debug</code></td></tr>
+        <tr><th scope="row"><code>spring.jpa.show-sql=true</code></th><td>Prints each statement to standard output; a logger is the better choice</td><td>A line such as <code>select ... where id=?</code></td></tr>
+        <tr><th scope="row"><code>org.hibernate.SQL</code></th><td>The logger for each statement, with <code>?</code> placeholders</td><td><code>select w1_0.id from workshops w1_0 where w1_0.id=?</code></td></tr>
+        <tr><th scope="row"><code>org.hibernate.orm.jdbc.bind</code></th><td>The logger for the values bound to each <code>?</code>; they may contain personal data</td><td><code>binding parameter (1:BIGINT) &lt;- [7]</code></td></tr>
+        <tr><th scope="row">Flush</th><td>Hibernate sends pending writes at commit, so an <code>update</code> follows your last line of Java</td><td>A setter, then an <code>update</code> at commit</td></tr>
+        <tr><th scope="row">N+1 queries</th><td>One select for a list, then one more per row, from reading a lazy collection in a loop</td><td>1 select on <code>workshops</code>, 12 on <code>sessions</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
