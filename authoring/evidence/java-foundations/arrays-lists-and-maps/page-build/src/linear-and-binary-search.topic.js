@@ -21,17 +21,22 @@ code:{
   if(x.stage==='error'||x.stage==='limit'){return null;}
   var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='indexOf';})[0];
   if(!m||x.J.tyName(m.ret)!=='int'||m.params.length!==2||x.J.tyName(m.params[0].type)!=='int[]'||x.J.tyName(m.params[1].type)!=='int'){g.found=0;g.missing=0;return 'Keep the first line from the starter: '+C('static int indexOf(int[] a, int target)')+'.';}
-  var A=[4,8,15,16,23,42],cases=[[A,15,2,'found'],[A,4,0,'found'],[A,42,5,'found'],[[5,3,5],5,0,'found'],[A,7,-1,'missing'],[[],1,-1,'missing']],bad={found:0,missing:0},early=0,fb=[];
+  /* ALS-SRC-01: after the six calls in the page's table the check also tries arrays and targets the page never shows,
+     so a method that returns fixed answers per target or length does not pass. */
+  var A=[4,8,15,16,23,42],cases=[[A,15,2,'found'],[A,4,0,'found'],[A,42,5,'found'],[[5,3,5],5,0,'found'],[A,7,-1,'missing'],[[],1,-1,'missing'],
+   [[9,8,7],8,1,'found',1],[[2,2],2,0,'found',1],[[1],1,0,'found',1],[A,16,3,'found',1],[[1],2,-1,'missing',1],[[9,8,7],10,-1,'missing',1]],bad={found:0,missing:0},early=0,fb=[],nFound=cases.filter(function(k){return k[3]==='found';}).length,pageOk=true,extraBad=false;
   cases.forEach(function(k){var label=C('indexOf({'+k[0].join(', ')+'}, '+k[1]+')'),p=x.probe('indexOf',[k[0].slice(),k[1]]),v;
-   if(!p){bad[k[3]]++;fb.push(label+' could not be run.');return;}
-   if(p.status==='exception'){bad[k[3]]++;if(fb.some(function(t){return t.indexOf(C(p.err.type))>=0;})){return;}fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': the loop reached an index past the last one. Indexes run from 0 while less than '+C('a.length')+'.':'.'));return;}
-   if(p.status!=='ok'){bad[k[3]]++;fb.push('The run on '+label+' stopped: a loop may never end.');return;}
+   function miss(){bad[k[3]]++;if(k[4]){extraBad=true;}else{pageOk=false;}}
+   if(!p){miss();fb.push(label+' could not be run.');return;}
+   if(p.status==='exception'){miss();if(fb.some(function(t){return t.indexOf(C(p.err.type))>=0;})){return;}fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': the loop reached an index past the last one. Indexes run from 0 while less than '+C('a.length')+'.':'.'));return;}
+   if(p.status!=='ok'){miss();fb.push('The run on '+label+' stopped: a loop may never end.');return;}
    v=+p.value;if(v===k[2]){return;}
-   bad[k[3]]++;if(k[2]!==-1&&v===-1){early++;}
+   miss();if(k[2]!==-1&&v===-1){early++;}
    fb.push(label+' gave '+v+', not '+k[2]+'.'+(k[2]===-1?' Return '+C('-1')+' only after every index has been checked.':v===-1?' Is '+C('-1')+' returned before the loop reaches index '+k[2]+'?':k[0].length===3?' Return as soon as you find the first match.':''));});
   g.found=bad.found?0:1;g.missing=!bad.missing&&!early?1:0;
-  if(early===4){return 'Every call gave '+C('-1')+', even for targets that are in the array: add a loop that checks each index in order and returns the index of a match.';}
+  if(early===nFound){return 'Every call gave '+C('-1')+', even for targets that are in the array: add a loop that checks each index in order and returns the index of a match.';}
   if(g.found&&g.missing){return 'Every call returns the first matching index, or '+C('-1')+' after checking every element.';}
+  if(pageOk&&extraBad&&fb.length){return 'The six calls in the table are right, but the check also tries arrays and targets the page does not show: '+fb[0]+' Search whatever array and target come in, not answers for these examples.';}
   return fb.slice(0,2).join(' ');}},
  /* The binary search tracer, ported from main's runtime: every trace matches a real JDK run of the same search. */
  4:{goals:['present','missing'],

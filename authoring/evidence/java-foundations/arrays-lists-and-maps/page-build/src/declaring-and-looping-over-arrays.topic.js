@@ -40,15 +40,19 @@ code:{
   if(x.stage==='error'||x.stage==='limit'){return null;}
   var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='reverse';})[0];
   if(!m||m.ret.base!=='void'||m.params.length!==1||x.J.tyName(m.params[0].type)!=='int[]'){g.odd=0;g.even=0;g.edge=0;return 'Keep the first line from the starter: '+C('static void reverse(int[] a)')+'.';}
-  var cases=[['odd',[1,2,3,4,5]],['even',[7,8]],['one',[9]],['empty',[]]],fb=[],edge=0;
+  /* ALS-ARR-02: after the page's four examples the check also reverses arrays the page never shows (same lengths with
+     other values, and other lengths), so a method that writes fixed answers per length does not pass. */
+  var cases=[['odd',[1,2,3,4,5]],['even',[7,8]],['one',[9]],['empty',[]],['odd',[6,1,9,4,2],1],['odd',[3,1,2],1],['even',[4,9],1],['even',[2,4,6,8,10,12],1]],fb=[],edge=0,res={odd:1,even:1},pageOk=true,extraBad=false;
   cases.forEach(function(k){var label='{'+k[1].join(', ')+'}',want='{'+k[1].slice().reverse().join(', ')+'}',p=x.probe('reverse',[k[1]]),ok=false;
    if(!p){fb.push(label+' could not be run.');}
    else if(p.status==='exception'){fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': an index reached past the last element. Check where '+C('right')+' starts.':'.'));}
    else if(p.status==='stopped'){fb.push('The run on '+label+' stopped: a loop never ends. Move both indexes on every pass.');}
    else{var got='{'+p.arrays[0].join(', ')+'}';ok=got===want;if(!ok){fb.push(label+' became '+got+', not '+want+'.');}}
-   if(k[0]==='odd'||k[0]==='even'){g[k[0]]=ok?1:0;}else if(ok){edge++;}});
-  g.edge=edge===2?1:0;
+   if(!ok){if(k[2]){extraBad=true;}else{pageOk=false;}}
+   if(k[0]==='odd'||k[0]==='even'){if(!ok){res[k[0]]=0;}}else if(ok){edge++;}});
+  g.odd=res.odd;g.even=res.even;g.edge=edge===2?1:0;
   if(g.odd&&g.even&&g.edge){return 'Every example is reversed in place, and the one-element and empty arrays pass without an exception.';}
   var same=fb.length>1&&fb[0].replace(/\{[\d, ]*\}/,'')===fb[1].replace(/\{[\d, ]*\}/,'');
+  if(pageOk&&extraBad){return 'The four examples on the page are reversed, but the check also tries arrays the page does not show: '+fb[0]+' Reverse whatever array comes in, using its length, not answers for these examples.';}
   return fb.slice(0,same?1:2).join(' ');}}}
 };
