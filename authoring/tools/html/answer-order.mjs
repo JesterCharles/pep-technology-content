@@ -24,8 +24,11 @@ function attribute(fragment, name) {
   return new RegExp(`\\b${name}="([^"]*)"`).exec(fragment)?.[1];
 }
 
-// Every <div class="opts..."> block of a page or page source, in order. Each
-// block must hold exactly one radio group as option labels and whitespace.
+// Every radio-group <div class="opts..."> block of a page or page source, in
+// order. Each such block must hold exactly one radio group as option labels
+// and whitespace. A block with no radio input (a checkbox multi-select) is not
+// an answer-ordered question: it is skipped, so its bytes stay outside bytes
+// that isHtmlAnswerOrderPermutation requires to be unchanged.
 export function optionBlocks(text) {
   const blocks = [];
   for (const match of text.matchAll(OPTS)) {
@@ -34,6 +37,7 @@ export function optionBlocks(text) {
     if (end < 0) throw new Error("unclosed opts block");
     const inner = text.slice(start, end);
     if (inner.includes("<div")) throw new Error("an opts block must not nest a div");
+    if (!/<input\b[^>]*\btype="radio"/.test(inner)) continue;
     const labels = inner.match(LABEL) ?? [];
     const gaps = inner.split(LABEL);
     if (!labels.length || gaps.some((gap) => gap.trim())) {
