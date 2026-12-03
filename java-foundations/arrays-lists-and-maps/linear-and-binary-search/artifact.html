@@ -14,7 +14,7 @@
 <meta name="ja-engine" content="widgets.css sha256:10141ff950a5e015eea452397cd0b768bee2f529b3570ecc1d23985c1c78312e">
 <meta name="ja-engine" content="jmini.js sha256:40a1a2b90219b00ff020cbc776702a50f875275067a497c7f2743e40a06d6e4b">
 <meta name="ja-engine" content="jmini-shell.js sha256:3d16fafc66a36e0b39bea229aa2d0ba34bba937bc94fef0b81ff91a51430438a">
-<meta name="ja-engine" content="engine.js sha256:0905c95c9f1aa4e2004c5859385528d8ed47c66899fbf6ce7294d3d6a2e26449">
+<meta name="ja-engine" content="engine.js sha256:ffae00b1656861ca489f3df9bc9d3baa52ccb961561c67ca2b03ebe7db1d68c0">
 <title>Linear and binary search · Arrays, Lists and Maps</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -789,6 +789,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
         <tr><th scope="row">target smaller: <code>high = mid - 1</code></th><td>Keep the left half</td></tr>
         <tr><th scope="row"><code>low &gt; high</code></th><td>Target missing</td></tr>
         <tr><th scope="row"><code>Arrays.binarySearch(a, key)</code></th><td>The JDK's version, for a sorted array</td></tr>
+        <tr><th scope="row"><code>Arrays.binarySearch</code>, key missing: <code>-(insertion point) - 1</code></th><td>A negative result, not always <code>-1</code>: test for <code>&lt; 0</code></td></tr>
       </tbody>
     </table></div>
     <p class="pep-quickref__note">The practice interpreter on this page reads static methods with <code>int</code>, <code>boolean</code>, <code>String</code> and their arrays, <code>if</code>, <code>while</code>, <code>for</code> and enhanced for loops, and ordinary arithmetic and comparisons.</p>
@@ -1512,17 +1513,22 @@ code:{
   if(x.stage==='error'||x.stage==='limit'){return null;}
   var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='indexOf';})[0];
   if(!m||x.J.tyName(m.ret)!=='int'||m.params.length!==2||x.J.tyName(m.params[0].type)!=='int[]'||x.J.tyName(m.params[1].type)!=='int'){g.found=0;g.missing=0;return 'Keep the first line from the starter: '+C('static int indexOf(int[] a, int target)')+'.';}
-  var A=[4,8,15,16,23,42],cases=[[A,15,2,'found'],[A,4,0,'found'],[A,42,5,'found'],[[5,3,5],5,0,'found'],[A,7,-1,'missing'],[[],1,-1,'missing']],bad={found:0,missing:0},early=0,fb=[];
+  /* ALS-SRC-01: after the six calls in the page's table the check also tries arrays and targets the page never shows,
+     so a method that returns fixed answers per target or length does not pass. */
+  var A=[4,8,15,16,23,42],cases=[[A,15,2,'found'],[A,4,0,'found'],[A,42,5,'found'],[[5,3,5],5,0,'found'],[A,7,-1,'missing'],[[],1,-1,'missing'],
+   [[9,8,7],8,1,'found',1],[[2,2],2,0,'found',1],[[1],1,0,'found',1],[A,16,3,'found',1],[[1],2,-1,'missing',1],[[9,8,7],10,-1,'missing',1]],bad={found:0,missing:0},early=0,fb=[],nFound=cases.filter(function(k){return k[3]==='found';}).length,pageOk=true,extraBad=false;
   cases.forEach(function(k){var label=C('indexOf({'+k[0].join(', ')+'}, '+k[1]+')'),p=x.probe('indexOf',[k[0].slice(),k[1]]),v;
-   if(!p){bad[k[3]]++;fb.push(label+' could not be run.');return;}
-   if(p.status==='exception'){bad[k[3]]++;if(fb.some(function(t){return t.indexOf(C(p.err.type))>=0;})){return;}fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': the loop reached an index past the last one. Indexes run from 0 while less than '+C('a.length')+'.':'.'));return;}
-   if(p.status!=='ok'){bad[k[3]]++;fb.push('The run on '+label+' stopped: a loop may never end.');return;}
+   function miss(){bad[k[3]]++;if(k[4]){extraBad=true;}else{pageOk=false;}}
+   if(!p){miss();fb.push(label+' could not be run.');return;}
+   if(p.status==='exception'){miss();if(fb.some(function(t){return t.indexOf(C(p.err.type))>=0;})){return;}fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': the loop reached an index past the last one. Indexes run from 0 while less than '+C('a.length')+'.':'.'));return;}
+   if(p.status!=='ok'){miss();fb.push('The run on '+label+' stopped: a loop may never end.');return;}
    v=+p.value;if(v===k[2]){return;}
-   bad[k[3]]++;if(k[2]!==-1&&v===-1){early++;}
+   miss();if(k[2]!==-1&&v===-1){early++;}
    fb.push(label+' gave '+v+', not '+k[2]+'.'+(k[2]===-1?' Return '+C('-1')+' only after every index has been checked.':v===-1?' Is '+C('-1')+' returned before the loop reaches index '+k[2]+'?':k[0].length===3?' Return as soon as you find the first match.':''));});
   g.found=bad.found?0:1;g.missing=!bad.missing&&!early?1:0;
-  if(early===4){return 'Every call gave '+C('-1')+', even for targets that are in the array: add a loop that checks each index in order and returns the index of a match.';}
+  if(early===nFound){return 'Every call gave '+C('-1')+', even for targets that are in the array: add a loop that checks each index in order and returns the index of a match.';}
   if(g.found&&g.missing){return 'Every call returns the first matching index, or '+C('-1')+' after checking every element.';}
+  if(pageOk&&extraBad&&fb.length){return 'The six calls in the table are right, but the check also tries arrays and targets the page does not show: '+fb[0]+' Search whatever array and target come in, not answers for these examples.';}
   return fb.slice(0,2).join(' ');}},
  /* The binary search tracer, ported from main's runtime: every trace matches a real JDK run of the same search. */
  4:{goals:['present','missing'],
@@ -1567,7 +1573,8 @@ code:{
    locks the activity and settles it with no credit; Restart reopens it.
    (6) Review r1 (ALE-ARL-01 and its twins): a revealed answer counts as done, as in methods-and-recursion e1d8426c:
    settle(n) marks the activity settled, completed and missed (credit 0, grade 0, Continue open, its checklist line stays
-   To do) and recomputes the page's completion, so the topic can still reach Topic complete. */
+   To do) and recomputes the page's completion, so the topic can still reach Topic complete.
+   (7) Final-activity Continue (FINAL-CONTINUE, FINAL-CONTINUE-WORDING): the last activity shows no Continue; after 2 failed attempts there finish() says it is the last activity and how to go on ("change your code" for an editor, "change your answer" for the tracer), naming any earlier activity still open, and a final that passes while one is open says so. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1603,9 +1610,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):s.settled?' is-settled':(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* Nothing follows the final step, so it has no Continue; once the topic is complete it shows the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -1746,11 +1753,21 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(TOPIC.mcq||{}).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=A[k-1].completed&&!A[k-1].missed;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* Earlier activities that are still open (a settled multiple-choice check counts as completed), and their names. */
+function openBefore(n){var o=[];for(var i=1;i<n;i++){if(!A[i-1].completed){o.push(i);}}return o;}
+function actList(o){return o.length>1?'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]+' are':'Activity '+o[0]+' is';}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed attempts it says so, and how to go on (on a widget, only after a
+     failed step, not after a correct one). It names any earlier activity still open (FINAL-CONTINUE-WORDING). */
+  var open=E.n===N?openBefore(N):[];
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N&&(E.cfg.file||E.failed)){var how='Read the feedback, '+(E.cfg.file?'change your code and run it again':'change your answer and try again')+', or use Restart activity to start from the '+(E.cfg.file?'starter code':'beginning')+'.';
+    freed=open.length?'<p>This is the last activity. '+how+' The topic is complete when this task passes and '+actList(open)+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
+  /* The final passes while an earlier activity is still open: say what is left and how to get there. */
+  if(done&&!s.completed&&E.n===N&&open.length){freed='<p>This task passes. The topic is complete when '+actList(open)+' done too: go back to '+(open.length>1?'them':'it')+' with the progress list.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
@@ -1831,7 +1848,7 @@ d.addEventListener('click',function(e){
      stepper). An action that ticks no new goal and is not marked x.ok counts as a failed attempt. */
   var act=b.getAttribute('data-pep-act'),actSec=b.closest('[data-pep-activity]');
   if(act&&actSec){var EW=ED[acts.indexOf(actSec)+1];if(EW&&EW.cfg.act){var before=left(EW).length,xw=api(EW,{act:act,btn:b,st:EW.st}),msgW=EW.cfg.act(xw);
-    if(msgW===null||msgW===undefined){render();return;}if(left(EW).length>=before&&!xw.ok){attempt(EW.n);}finish(EW,msgW);return;}}
+    if(msgW===null||msgW===undefined){render();return;}EW.failed=left(EW).length>=before&&!xw.ok;if(EW.failed){attempt(EW.n);}finish(EW,msgW);return;}}
   var mc=/^check-(\d+)$/.exec(b.id||'');if(mc&&TOPIC.mcq&&TOPIC.mcq[mc[1]]){checkMcq(+mc[1]);return;}
   var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
     if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
