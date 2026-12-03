@@ -31,7 +31,7 @@ code:{
   {goal:'count',label:'`static String choose(String command, int count)` is still declared.',fail:'Keep the signature.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return 'Keep the method `choose` in class `Menu`.';if(x.params.length!==2||x.params[0].type!=='String'||x.params[1].type!=='int')return 'Keep the parameters `String command, int count`.';return true;}},
   {goal:'stop',label:'`command` is compared with `"stop"` using `equals`.',fail:'Use `equals` for the stop test.',test:function(m,J){return eqTest(m,J,'stop');}},
   {goal:'stop',label:'`"stop"` is not compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,true);}},
-  {goal:'count',label:'`count` is still compared with `==`.',fail:'Keep `count == 0`.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var c=x.params[1].name;if(J.has(x.body,[c,'.','equals'])>=0)return J.sure('`'+c+'` is an `int`, a primitive, so it has no `equals` method; keep `==`.');return J.has(x.body,[c,'==','0'])>=0||J.has(x.body,['0','==',c])>=0||'Keep the comparison `'+c+' == 0`.';}},
+  {goal:'count',label:'`count` is still compared with `==`.',fail:'Keep `count == 0`.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var c=x.params[1].name;if(J.has(x.body,[c,'.','equals'])>=0)return J.sure('`'+c+'` is an `int`, a primitive, so it has no `equals` method; keep `==`.');if(J.has(x.body,[c,'==','0'])>=0||J.has(x.body,['0','==',c])>=0)return true;/* a valid other form is named, and still not this task's == (follow-up F1, COE-R5-DEQ-02) */var al=[[c,'<=','0'],[c,'<','1'],['0','>=',c],['1','>',c]].filter(function(q){return J.has(x.body,q)>=0;})[0];if(al)return '`'+al.join(' ')+'` is valid Java, but this task asks for `==`: keep the comparison `'+c+' == 0`.';return 'Keep the comparison `'+c+' == 0`.';}},
   {goal:'help',label:'`command` is compared with `"help"` using `equals`.',fail:'Use `equals` for the help test.',test:function(m,J){return eqTest(m,J,'help');}},
   {goal:'help',label:'No string is compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,false);}}]}}
 };
@@ -46,6 +46,11 @@ function eqTest(m,J,w){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.b
     if(v.slice(b,at).indexOf('if')<0&&v.slice(e,q).indexOf('?')<0)return 'Use the `equals` call as the test of an `if`, `else if` or ternary that picks the '+w+' result.';return true;}
   /* a helper the reader cannot follow (more than one statement) is not a try */
   if(x.opaque)return J.limit('a helper method with more than one statement. Call `equals` in `choose`, or in a helper that is one `return` statement.',x.body[0].p);
+  /* valid Java that compares the text another way is named, and still not this task's equals (follow-up F1, COE-DEQ-02,
+     COS-DEQ-02, COE-R5-DEQ-02): equalsIgnoreCase, a chained call such as trim().equals, compareTo(..) == 0 */
+  var ALT=[[p,'.','equalsIgnoreCase','(',L,')'],[L,'.','equalsIgnoreCase','(',p,')'],[p,'.','*','(',')','.','equals','(',L,')'],[p,'.','*','(',')','.','equalsIgnoreCase','(',L,')'],[L,'.','equals','(',p,'.','*','(',')',')'],
+    [p,'.','compareTo','(',L,')','==','0'],[L,'.','compareTo','(',p,')','==','0'],[p,'.','compareToIgnoreCase','(',L,')','==','0'],['0','==',p,'.','compareTo','(',L,')'],['0','==',L,'.','compareTo','(',p,')']];
+  for(var k=0;k<ALT.length;k++){var ai=J.has(x.body,ALT[k]);if(ai>=0)return '`'+v.slice(ai,ai+ALT[k].length).join('').replace('==',' == ')+'` is valid Java, but this task asks for `equals`: write `'+p+'.equals('+L+')`.';}
   return 'Compare the text of `'+p+'` with `"'+w+'"` by calling `equals`.';}
 /* main's "no string compared with ==" check, over every method of the class (F3d, COS-R5-EQ-01, COE-R5-DEQ-01): a String
    operand is a literal, a String parameter, local or field, or a String-returning call (J.strEq). The stop goal takes a

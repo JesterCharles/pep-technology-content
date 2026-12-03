@@ -4,6 +4,8 @@
    creates the object with new and returns it is not judged here. Returns {msg, copy: a variable copy}, or null. */
 function jcAlias(m,J,v){var ID=/^[A-Za-z_$][\w$]*$/,bk={},k;
   for(k=0;k+2<v.length;k++){if(v[k]==='Book'&&v[k-1]!=='.'&&ID.test(v[k+1])&&['=',';',','].indexOf(v[k+2])>=0)bk[v[k+1]]=1;if(v[k]==='var'&&ID.test(v[k+1])&&v[k+2]==='='&&v[k+3]==='new'&&v[k+4]==='Book')bk[v[k+1]]=1;}
+  /* follow-up F1: every name of a declarator list (`Book a = new Book(), b = a;`) is a Book variable too */
+  Object.keys(jcBooks(v).decl).forEach(function(n){bk[n]=1;});
   var sh=J.type(m,'Shelf'),fb=function(w){var f=sh&&J.field(sh,w);return !!f&&f.type==='Book';};
   for(k=1;k+3<v.length;k++){if(v[k+1]==='='&&(bk[v[k+2]]||fb(v[k+2]))&&[';',')',','].indexOf(v[k+3])>=0&&v[k-1]!=='.'&&(bk[v[k]]||v[k-1]==='var'))return {copy:1,msg:'`'+v[k]+' = '+v[k+2]+';` copies the reference, so `'+v[k]+'` and `'+v[k+2]+'` point to the same object and one title replaces the other. Give each variable its own `new Book()`.'};}
   var ts=m.types;function meth(nm){var r=null;ts.forEach(function(u){u.methods.forEach(function(h){if(!r&&h.name===nm&&h.type==='Book'&&h.body)r=h;});});return r;}
@@ -12,6 +14,35 @@ function jcAlias(m,J,v){var ID=/^[A-Za-z_$][\w$]*$/,bk={},k;
     for(var j=0;j<hv.length;j++){if(hv[j]!=='return')continue;var e=hv.indexOf(';',j),ex=hv.slice(j+1,e);if(ex.length===1&&ID.test(ex[0])&&old(ex[0],0))return ex[0];if(ex.length===3&&ex[1]==='.'&&ts.some(function(u){return u.name===ex[0]&&J.field(u,ex[2]);}))return ex.join('');}return null;}
   for(k=0;k+2<v.length;k++){if(v[k]!=='=')continue;var q=k+1;if((v[q]==='Shelf'||v[q]==='Book')&&v[q+1]==='.')q+=2;if(!ID.test(v[q]||'')||v[q+1]!=='(')continue;var h=meth(v[q]),w=h&&stale(h);if(w)return {msg:'`'+h.name+'` hands back an object that already exists (`'+w+'`), not a new one, so two variables can point to the same `Book`. Create each book with `new Book()`.'};}
   return null;}
+/* Book objects made with new in main, each bound to its own name (follow-up F1, COE-CLS-02/COS-CLS-02/COE-R5-CLS-03):
+   `Book a = new Book();`, `var a = new Book();`, a declarator list `Book a = new Book(), b = new Book();`, a declaration
+   given its object later (`Book a; a = new Book();`), and array creation (`Book[] s = { new Book(), new Book() };`, also
+   `new Book[] { ... }` or `s[0] = new Book();`). One variable given new twice is still one object. Returns {names: each
+   object's reference as tokens (`a`, `s [ 0 ]`), decl: every declared Book name, alias: an array slot given another
+   slot's or variable's reference}. */
+function jcBooks(v){var ID=/^[A-Za-z_$][\w$]*$/,NUM=/^\d+$/,decl={},arr={},out=[],seen={},alias=null,k,i;
+  function add(t){var s=t.join(' ');if(!seen[s]){seen[s]=1;out.push(t);}}
+  function isNew(i){return v[i]==='new'&&v[i+1]==='Book'&&v[i+2]==='(';}
+  function end(i){var d=0;for(;i<v.length;i++){var t=v[i];if(t==='('||t==='['||t==='{')d++;else if(t===')'||t===']'||t==='}'){if(!d)return i;d--;}else if(!d&&(t===','||t===';'))return i;}return i;}
+  function start(i){return [';','{','}'].indexOf(v[i-1])>=0;}
+  function elems(s,i){if(v[i]==='new'&&v[i+1]==='Book'&&v[i+2]==='['&&v[i+3]===']')i+=4;if(v[i]!=='{')return;var j=0;i++;while(i<v.length&&v[i]!=='}'){if(isNew(i))add([s,'[',String(j),']']);i=end(i);j++;if(v[i]===',')i++;}}
+  for(k=0;k<v.length;k++){
+    if(v[k]==='Book'&&v[k-1]!=='.'&&v[k-1]!=='new'&&v[k-1]!=='('&&v[k-1]!==','){
+      if(v[k+1]==='['&&v[k+2]===']'&&ID.test(v[k+3]||'')){arr[v[k+3]]=1;decl[v[k+3]]=1;if(v[k+4]==='=')elems(v[k+3],k+5);continue;}
+      i=k+1;while(ID.test(v[i]||'')){decl[v[i]]=1;if(v[i+1]==='='){if(isNew(i+2))add([v[i]]);i=end(i+2);}else{i++;}if(v[i]===','&&ID.test(v[i+1]||'')){i++;}else{break;}}
+    }else if(v[k]==='var'&&ID.test(v[k+1]||'')&&v[k+2]==='='&&isNew(k+3)){decl[v[k+1]]=1;add([v[k+1]]);}
+    else if(ID.test(v[k])&&decl[v[k]]&&v[k+1]==='='&&isNew(k+2)&&start(k))add([v[k]]);
+    else if(arr[v[k]]&&v[k+1]==='['&&NUM.test(v[k+2]||'')&&v[k+3]===']'&&v[k+4]==='='&&start(k)){
+      if(isNew(k+5))add([v[k],'[',v[k+2],']']);
+      else if(!alias&&ID.test(v[k+5]||'')&&(decl[v[k+5]]||arr[v[k+5]])){var r=v.slice(k+5,end(k+5)).join('');alias={msg:'`'+v[k]+'['+v[k+2]+'] = '+r+';` copies a reference, so two slots point to the same object and one title replaces the other. Give each slot its own `new Book()`.'};}}
+  }
+  return {names:out,decl:decl,alias:alias};}
+/* A private field of Book used from another class (follow-up F1, COE-CLS-03): javac rejects it ("title has private access
+   in Book"), so it fails whatever else the checker could not follow. Returns the reason, or null. */
+function jcPrivate(m,J){var bk=J.type(m,'Book');if(!bk)return null;var pf={},r=null,names={};bk.fields.forEach(function(f){if(f.mods.indexOf('private')>=0)pf[f.name]=1;});m.types.forEach(function(t){names[t.name]=1;});
+  m.types.forEach(function(t){if(r||t.name==='Book')return;t.methods.concat(t.ctors||[]).forEach(function(h){if(r||!h.body)return;var w=J.vals(h.body);
+    for(var k=1;k+1<w.length;k++){if(w[k]==='.'&&pf[w[k+1]]&&w[k+2]!=='('&&w[k-1]!=='this'&&w[k-1]!=='super'&&!(names[w[k-1]]&&w[k-1]!=='Book')){r='`'+w[k+1]+'` is `private` in `Book`, so `'+t.name+'` cannot use it: javac stops with "'+w[k+1]+' has private access in Book". Leave out `private` for this task; the access-modifiers topic shows how a class keeps a field private and offers methods instead.';break;}}});});
+  return r;}
 var TOPIC={
 acts:['guess','parts','count','book'],
 predict:{correct:'b',
@@ -57,6 +88,6 @@ code:{
       if(st.kind==='if'&&isGt(st.cond)){var a=lit(st.then),z=st.els?lit(st.els):lit(S[k+1]);if(a==='true'&&z==='false')return true;if(a==='false'&&z==='true')return J.sure(inv);break;}}
     /* Only the inverted forms above are refused; another valid way to return the answer is not checked here and is not a try */
     return J.limit('this way of returning the answer. Return the comparison itself, the way `isEmpty()` returns `count == 0`.',x.body[0].p);})();/* settled by working isLong out for several page counts, so another correct form passes and a wrong one fails (F3c) */var x=J.methods(J.type(m,'Book'),'isLong')[0];return x&&x.body?J.settle(r,x.body,[0,1,299,300,301,302,1000].map(function(p){return [{fields:{pages:p}},function(o){return o.ret===(p>300);}];}),'This does not return `true` exactly when `pages` is over 300: a book of 301 pages or more is long, and one of 300 or fewer is not.'):r;}},
-  {goal:'objects',label:'`main` creates two `Book` objects with `new`, each in its own variable.',fail:'Create the objects in `main`.',test:function(m,J){var mn=J.methods(J.type(m,'Shelf'),'main')[0];if(!mn||!mn.body)return 'Keep the `main` method in `class Shelf`.';var names={},v=J.vals(mn.body),al=jcAlias(m,J,v);/* `Book a = new Book();` or `var a = new Book();` (review r1 COS-CLS-01) */for(var k=0;k+5<v.length;k++){if((v[k]==='Book'||v[k]==='var')&&v[k+2]==='='&&v[k+3]==='new'&&v[k+4]==='Book'&&v[k+5]==='(')names[v[k+1]]=1;}var c=Object.keys(names).length,cm=c<2?(c?'The checker looks for a second line of the form `Book name = new Book();` with its own variable.':'The checker looks for lines of the form `Book name = new Book();`, one per book.'):null;/* aliasing fails whatever else is unresolved, with the line-form reason while fewer than two books are made with new (F3d) */if(al)return J.sure(al.copy&&cm||al.msg);return cm||true;}},
-  {goal:'objects',label:'Each of those objects gets a different `title`.',fail:'Set the `title` field through each variable.',test:function(m,J){var mn=J.methods(J.type(m,'Shelf'),'main')[0];if(!mn||!mn.body)return false;var v=J.vals(mn.body),names=[];for(var k=0;k+5<v.length;k++){if((v[k]==='Book'||v[k]==='var')&&v[k+2]==='='&&v[k+3]==='new'&&v[k+4]==='Book')names.push(v[k+1]);}if(names.length<2)return 'Create the two objects first.';var vals=[];for(var a=0;a<names.length;a++){var at=J.has(mn.body,[names[a],'.','title','=']);if(at<0)return 'Set the `title` on `'+names[a]+'` with `'+names[a]+'.title = ...`';var val=v[at+4]||'';/* A double-quoted literal, or a String or var local set from a double-quoted literal, is text */var si=J.has(mn.body,['String',val,'=']),vi=J.has(mn.body,['var',val,'=']);if(!/^"/.test(val)&&!(/^[A-Za-z_$][\w$]*$/.test(val)&&v[at+5]===';'&&((si>=0&&/^"/.test(v[si+3]||''))||(vi>=0&&/^"/.test(v[vi+3]||'')))))return 'A title is text: write it in double quotes, like `"Dune"`, or use a `String` variable.';vals.push(v[at+4]);}var uniq={};vals.forEach(function(x){uniq[x]=1;});if(Object.keys(uniq).length<2)return 'Give the two books different titles.';return true;}}]}}
+  {goal:'objects',label:'`main` creates two `Book` objects with `new`, each in its own variable.',fail:'Create the objects in `main`.',test:function(m,J){var mn=J.methods(J.type(m,'Shelf'),'main')[0];if(!mn||!mn.body)return 'Keep the `main` method in `class Shelf`.';var v=J.vals(mn.body),bs=jcBooks(v),al=jcAlias(m,J,v)||bs.alias;/* `Book a = new Book();` or `var a = new Book();` (review r1 COS-CLS-01); a declarator list, a later assignment and array creation (follow-up F1) */var c=bs.names.length,cm=c<2?(c?'The checker looks for a second line of the form `Book name = new Book();` with its own variable.':'The checker looks for lines of the form `Book name = new Book();`, one per book.'):null;/* aliasing fails whatever else is unresolved, with the line-form reason while fewer than two books are made with new (F3d) */if(al)return J.sure(al.copy&&cm||al.msg);return cm||true;}},
+  {goal:'objects',label:'Each of those objects gets a different `title`.',fail:'Set the `title` field through each variable.',test:function(m,J){var pv=jcPrivate(m,J);if(pv)return J.sure(pv);var mn=J.methods(J.type(m,'Shelf'),'main')[0];if(!mn||!mn.body)return false;var v=J.vals(mn.body),names=jcBooks(v).names;if(names.length<2)return 'Create the two objects first.';var vals=[];for(var a=0;a<names.length;a++){var nm=names[a].join(''),at=J.has(mn.body,names[a].concat(['.','title','=']));if(at<0)return 'Set the `title` on `'+nm+'` with `'+nm+'.title = ...`';at+=names[a].length-1;var val=v[at+4]||'';/* A double-quoted literal, or a String or var local set from a double-quoted literal, is text */var si=J.has(mn.body,['String',val,'=']),vi=J.has(mn.body,['var',val,'=']);if(!/^"/.test(val)&&!(/^[A-Za-z_$][\w$]*$/.test(val)&&v[at+5]===';'&&((si>=0&&/^"/.test(v[si+3]||''))||(vi>=0&&/^"/.test(v[vi+3]||'')))))return 'A title is text: write it in double quotes, like `"Dune"`, or use a `String` variable.';vals.push(v[at+4]);}var uniq={};vals.forEach(function(x){uniq[x]=1;});if(Object.keys(uniq).length<2)return 'Give the two books different titles.';return true;}}]}}
 };

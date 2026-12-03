@@ -51,6 +51,8 @@ code:{
     var S=J.top(x.body),f=-1;for(var k=0;k<S.length;k++)if(S[k].kind==='for')f=k;
     if(J.has(J.block(x.body,'for'),['return'])>=0)return J.sure('Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.');
     if(f>=0)for(var q=f+1;q<S.length;q++){var sv=J.vals(S[q].toks);if(J.has(S[q].toks,ret)===0)return true;
+      /* Other valid ways to make the String from the builder (follow-up F1, COE-R5-STR-01, COS-STR-01) */
+      if(['return String . valueOf ( '+name+' ) ;','return new String ( '+name+' ) ;','return "" + '+name+' ;','return '+name+' + "" ;'].indexOf(sv.join(' '))>=0)return true;
       /* The result may go into a String local declared here or earlier (String or var), never back into the builder itself */
       var s0=sv[0]==='final'?1:0,o=(sv[s0]==='String'||sv[s0]==='var')?s0+1:s0,tg=sv[o],decl=o>s0;for(var e=0;!decl&&e+2<v.length;e++)if((v[e]==='String'||v[e]==='var')&&v[e+1]===tg&&(v[e+2]==='='||v[e+2]===';'||v[e+2]===','))decl=true;
       if(decl&&tg!==name&&sv[o+1]==='='&&sv[o+2]===name&&sv[o+3]==='.'&&sv[o+4]==='toString'){for(var r=q+1;r<S.length;r++)if(J.vals(S[r].toks).join(' ')==='return '+sv[o]+' ;')return true;}
