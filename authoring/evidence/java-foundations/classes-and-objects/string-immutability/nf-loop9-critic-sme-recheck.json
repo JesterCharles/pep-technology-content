@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 9 of the context-first re-authoring, reviewed commit fb5cdbd3dc563d1f3f3ed6404d9dc57b88a92931",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+  "artifactHashes": {
+    "artifact.html": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "video-artifact.md": "8c6b881286626d29032fe6111ae5cbd9aa4eb18317efec42be06f790aba77f25"
+  },
+  "findings": [
+    {
+      "id": "FUS-STR-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#activity-4 editor, append/ret checks (strRun returns null -> silent pass)"
+      },
+      "claim": "Wrong text passes cleanly (all goals ticked, done message, no 'accepted unchecked' note) whenever the loop body contains a call the evaluator cannot run. strRun gets null from jcx and the new checks simply return true, so the learner is told the code is verified when it was not worked out. Evidence: e7 run, class Report / numbers(int n) with a StringBuilder created before `for (int i = 1; i <= n; i++)` and `return sb.toString();`: body `sb.append(\",\").append(Integer.valueOf(i));` (returns \",1,2,3\") -> ✓builder ✓append ✓ret, 'One builder now grows in place...', no note.; body `sb.append(\",\").append(Math.abs(i));` same; `sb.append((int) Math.pow(i, 2)).append(\",\");` (returns \"1,4,9,\") same; `sb.append(i).append(\",\").append(sb.charAt(0));` same.; Contrast: the same wrong text through a header change (`i += step()`) shows the note, and `sb.append(\",\").append(i)` (evaluable) fails correctly. Fix direction: when strRun gives null for the body, pass with the same accepted-unchecked note the header path uses.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594"
+    },
+    {
+      "id": "FUS-STR-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#fb-4 (final feedback) / #done-panel / focus after the last other activity passes"
+      },
+      "claim": "Final-activity flow with Activity 2 left open: after the final passes, its feedback says the topic is complete when Activity 2 is done too. When Activity 2 is then passed (from the Activities list), the topic becomes complete but the final's feedback keeps that stale line next to the Topic complete panel, and focus does not move to the done panel (it is only shown on step 4, and focus falls to BODY on step 2). Evidence: Headless run: fail Activity 2 twice (Continue freed), pass Activity 3, fail final twice (Continue hidden, honest last-activity line naming Activity 2), pass final: fb-4 says 'The topic is complete when Activity 2 is done too: go back to it with the Activities list.'; pass Activity 2: progress reads 'Topic complete', #done-panel hidden on step 2, document.activeElement = BODY; go to Activity 4: #done-panel visible, fb-4 still reads 'The topic is complete when Activity 2 is done too'. Same on all three pages (shared engine).",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+        "note": "Repros (a) append(i) only -> \"123\", (b) reset builder in loop, (c) second builder returned, (d) i from 0, plus separator first, step 2, break, doubled append, i<n, i<=n+1, trimmed/reversed result, hard-coded literal: all fail with 'numbers(3) now returns ...' or the named check. But see FUS-STR-01: wrong text that the evaluator cannot run passes cleanly."
+      },
+      {
+        "findingId": "C2-SME-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+        "note": "Missing ';' on the append only, on all three statements, on the return only, on the builder only: each shows 'It does not compile. Line N: ';' expected.' and no goal ticks."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+        "note": "After Topic complete, Restart activity on A4 shows 'Activity 4 of 4 · 3 of 4 done', done panel hidden; a failed check keeps it so."
+      },
+      {
+        "findingId": "COS-R5-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "1b07494b16fb5308da38654cb7dea461024abff49921b2943e096cf0e41f9594",
+        "note": "Recursion without a loop (`return numbers(n - 1) + n + \",\";`) and `return build(n + 0)` with two overloads and a String-concat loop both fail: 'Create a builder with new StringBuilder(): nothing in the class creates one'."
+      }
+    ]
+  }
+}
