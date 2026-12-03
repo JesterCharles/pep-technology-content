@@ -1,0 +1,224 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Constructor injection across layers</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Wire a controller to a service and the service to a repository interface through <code>final</code> constructor fields with no <code>@Autowired</code> field injection</li>
+        <li>Unit-test the service with a hand-written fake repository passed to its constructor, without starting Spring</li>
+        <li>Explain how depending on the repository interface lets the in-memory implementation be replaced by a JPA repository later without changing the service</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">How layers get what they depend on</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Wire the pet clinic through constructors</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict what a repository swap changes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Test the service with your own fake</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">How layers get what they depend on</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A Spring app has three layers: a controller takes the request, a service holds the rules, and a repository stores the data. Each layer needs the one below it. With constructor injection, the class asks for it as a constructor parameter, keeps it in a <code>final</code> field, and Spring passes it in at startup. Because that constructor is plain Java, a test can call it too and hand in a fake. Here you wire a pet clinic's layers this way and test its service without Spring.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: Spring starts an app with a RecipeController that needs a RecipeService, a RecipeService that needs a RecipeRepository, and an InMemoryRecipeRepository whose constructor needs nothing. Which object does it finish building first? Options: RecipeController, because requests arrive there; RecipeService, because it sits in the middle; InMemoryRecipeRepository, because its constructor needs nothing; whichever class the component scan finds first. Answer: InMemoryRecipeRepository. A constructor runs only once its arguments exist, so Spring finishes the repository, then the service, then the controller.">
+          <legend class="pep-task-lead" id="guess-q">Spring starts this app. Which object does it finish building first?</legend>
+          <pre class="ex" aria-label="Three layers of a recipe app"><code>@RestController
+class RecipeController {
+  RecipeController(RecipeService s) { … }
+}
+@Service
+class RecipeService {
+  RecipeService(RecipeRepository r) { … }
+}
+@Repository
+class InMemoryRecipeRepository
+    implements RecipeRepository { }</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="ctl"><span class="ot"><code>RecipeController</code>, because requests arrive there</span></label><label class="opt"><input type="radio" name="predict" value="svc"><span class="ot"><code>RecipeService</code>, because it sits in the middle</span></label><label class="opt"><input type="radio" name="predict" value="repo"><span class="ot"><code>InMemoryRecipeRepository</code>, because its constructor needs nothing</span></label><label class="opt"><input type="radio" name="predict" value="scan"><span class="ot">Whichever class the component scan finds first</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Wire the pet clinic through constructors</h2>
+      <div data-pep-teaching>
+        <p>Each layer asks for the layer below it in its constructor:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">The three layers and what each constructor asks for</caption>
+  <thead><tr><th scope="col">Layer</th><th scope="col">Its job</th><th scope="col">Its constructor asks for</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Controller</th><td>Maps requests</td><td>The service</td></tr>
+    <tr><th scope="row">Service</th><td>Holds the rules</td><td>The repository interface</td></tr>
+    <tr><th scope="row">Repository</th><td>Stores and finds data</td><td>Nothing here</td></tr>
+  </tbody>
+</table></div>
+        <pre class="ex" aria-label="A service wired by its constructor"><code>@Service
+class MenuService {
+  private final MenuRepository menus;
+  MenuService(MenuRepository menus) {
+    this.menus = menus;
+  }
+}</code></pre>
+        <p>With one constructor, Spring needs no <code>@Autowired</code>. As the dependency-injection topic showed, an <code>@Autowired</code> field cannot be <code>final</code> and stays <code>null</code> under <code>new</code>. Asking for the interface keeps the service free of one storage choice.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Replace the field injection in the pet clinic's controller and service with constructor injection.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ctl"><span><code>PetController</code> gets its service through its constructor, into a <code>final</code> field</span><span class="st"></span></li><li data-goal="svc"><span><code>PetService</code> gets a <code>PetRepository</code>, the interface, through its constructor, into a <code>final</code> field</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Follow the <code>MenuService</code> example in each class.</span> <span data-pep-hint-step>Which type should the service's field have: the interface, or the in-memory class?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="PetService" data-static-alt="Practice editor. Starter, PetClinic.java: comments that Pet is a record with a name and a checkupDue flag and that PetRepository has findAll(); a PetController whose service field is @Autowired and not final, with a TODO to make it final and set it by a constructor, and a GET /pets/checkup-due method that returns service.checkupDue(); and a PetService whose repository field is an @Autowired InMemoryPetRepository, with a TODO to make it final, typed by the interface and set by a constructor. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Wire PetClinic.java through constructors</legend>
+          {{EDITOR:2:PetClinic}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace each <code>@Autowired</code> field in the pet clinic's controller and service with a <code>private final</code> field set by a constructor; the service's field uses the repository interface type.</p><p><strong>Starter, PetClinic.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> follow the <code>MenuService</code> example, and check that no <code>@Autowired</code> field is left.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict what a repository swap changes</h2>
+      <div data-pep-teaching>
+        <p>Next month, the team replaces the in-memory repository with a JPA repository (database storage, next module). <code>PetService</code> depends on the <code>PetRepository</code> interface.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The repository becomes a JPA one. What changes in <code>PetService</code>?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at the type <code>PetService</code>'s constructor asks for.</span> <span data-pep-hint-step>Does that type change when a different class implements it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3"><fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: Which change does swapping the in-memory repository for a JPA one need in PetService? Options: nothing, because it calls only what PetRepository declares; nothing, because Spring rewrites the service; its constructor must name the JPA class; all method bodies must become database queries. Answer: Nothing. The service only knows the interface, so the storage choice stays outside it." aria-labelledby="task-3-lead"><legend class="vh">What must change in <code>PetService</code>, and why?</legend><div class="opts"><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot">Nothing: it calls only what <code>PetRepository</code> declares, and one bean implements it.</span></label><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">Nothing, because Spring rewrites the service to match the new repository.</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">Its constructor must name the JPA class, because Spring always needs the concrete type to inject.</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">All method bodies must be rewritten as database queries, because JPA cannot run the old calls.</span></label></div><button type="button" class="primary" id="check-3">Check</button></fieldset></div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> Which change does swapping the in-memory repository for a JPA one need in PetService? Options: nothing, because it calls only what PetRepository declares; nothing, because Spring rewrites the service; its constructor must name the JPA class; all method bodies must become database queries.</p><p><strong>Answer:</strong> Nothing. The service only knows the interface, so the storage choice stays outside it.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Test the service with your own fake</h2>
+      <div data-pep-teaching>
+        <p>A fake is a small class you write that implements the interface with fixed data, and constructor injection lets a test pass it in with <code>new</code>:</p>
+        <pre class="ex" aria-label="A fake repository and a plain test setup"><code>class FakeMenus implements MenuRepository {
+  public List&lt;Dish&gt; findAll() {
+    return List.of(new Dish("Soup", true));
+  }
+}
+var menu = new MenuService(new FakeMenus());</code></pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">A plain test with a fake compared with a Spring Boot test</caption>
+  <thead><tr><th scope="col">Compared on</th><th scope="col">Plain test with a fake</th><th scope="col"><code>@SpringBootTest</code></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">What starts</th><td>Only your classes</td><td>The application context</td></tr>
+    <tr><th scope="row">Speed</th><td>Fast: nothing to start</td><td>Slower: the context starts</td></tr>
+    <tr><th scope="row">What it proves</th><td>The service's rules</td><td>The wiring as well</td></tr>
+  </tbody>
+</table></div>
+        <p>JUnit's equality assertion takes the expected value first, then the actual one. The interface is the seam: the test passes a fake, the app gets the in-memory bean now and a JPA repository in the next module, and the service stays as it is.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> A plain fake, or a Spring context for this test?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A plain fake suits logic inside one class.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You must check wiring, HTTP mapping or queries; use a Spring test slice, which starts part of the app.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Teams expect a unit test with each service change, and fast plain tests run on every push.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you unit-test a service without a database?”; Activity 4 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Each layer asks for the next in its one constructor and keeps it in a <code>final</code> field.</li>
+        <li>Spring builds each dependency before the class that needs it; with one constructor no <code>@Autowired</code> is needed.</li>
+        <li>Depend on the repository interface, not an implementation.</li>
+        <li>A hand-written fake implements the interface with fixed data, and a plain test passes it in with <code>new</code>, so no context starts.</li>
+        <li>The same interface lets a JPA repository replace the in-memory one without changing the service.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Test <code>PetService.checkupDue()</code> with a fake repository and no Spring context.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="fake"><span><code>FakePets</code> returns one pet due a checkup and one that is not</span><span class="st"></span></li><li data-goal="build"><span>The test builds the service with <code>new</code> and the fake</span><span class="st"></span></li><li data-goal="check"><span>The test checks that <code>checkupDue()</code> finds exactly one pet</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Make the fake's data able to fail a wrong filter, then pass the fake as in the <code>MenuService</code> example.</span> <span data-pep-hint-step>The assertion puts the expected count first.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="assertEquals" data-static-alt="Practice editor. Starter, PetServiceTest.java: comments that Pet is a record with a name and a checkupDue flag, that PetService takes a PetRepository and that checkupDue() returns the pets due a checkup; a FakePets class implementing PetRepository whose findAll() returns an empty list, with a TODO for one pet due a checkup and one not; and a PetServiceTest with one test method that has a TODO to build the service with new and the fake, a line PetService service = null;, and a TODO to check that checkupDue() finds exactly one pet. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write PetServiceTest.java</legend>
+          {{EDITOR:4:PetServiceTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> make the fake return one pet due a checkup and one that is not, build the pet service from it with <code>new</code>, and check that <code>checkupDue()</code> finds exactly one pet.</p><p><strong>Starter, PetServiceTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the test starts no Spring context, passes your fake and not the in-memory repository, and puts the expected count first in its assertion.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wired every layer through constructors and tested the service with your own fake, without Spring.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">Constructor injection and plain-test terms from this topic, with generic examples</caption>
+  <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">A <code>private final</code> field and one constructor</th><td>The dependency is set once, when the object is built</td><td><code>private final MenuRepository menus;</code> and <code>MenuService(MenuRepository menus)</code></td></tr>
+    <tr><th scope="row">A constructor parameter</th><td>Spring passes the bean in; with one constructor no <code>@Autowired</code> is needed</td><td><code>MenuService(MenuRepository menus)</code></td></tr>
+    <tr><th scope="row">The interface type</th><td>Depend on the interface, not an implementation</td><td><code>MenuRepository</code>, not <code>InMemoryMenuRepository</code></td></tr>
+    <tr><th scope="row">An <code>@Autowired</code> field</th><td>Field injection: it cannot be <code>final</code>, and it stays <code>null</code> under <code>new</code></td><td><code>@Autowired private MenuRepository menus;</code></td></tr>
+    <tr><th scope="row">A fake</th><td>A small class you write that implements the interface with fixed data</td><td><code>class FakeMenus implements MenuRepository</code></td></tr>
+    <tr><th scope="row">A plain unit test</th><td>Builds the service with <code>new</code> and a fake; no <code>@SpringBootTest</code>, so no context starts</td><td><code>new MenuService(new FakeMenus())</code></td></tr>
+  </tbody>
+</table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

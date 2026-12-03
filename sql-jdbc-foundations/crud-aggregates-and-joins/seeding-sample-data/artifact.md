@@ -8,67 +8,16 @@
 
 ## Teaching
 
-### Guess what happens to a row with no parent yet
+A seed script is a file of `INSERT` statements that fills empty tables with sample rows, so everyone on a team, and every automated test, starts from the same data.
 
-This is a guess before any new rule. A new database has four empty tables. In `enrollments`, the `student_id` column is a foreign key to `students`: every enrollment must point at a student that exists. A script that fills the tables starts with this statement, before any student exists:
+These foreign keys are checked when each `INSERT` statement finishes, so a child row needs its parent row to exist by then: put the statement for a table that others point at first. Inside one multi-row `INSERT` the order of the rows is free, because the check waits for the end of the statement. To empty the tables later, go in reverse order, children first, because deleting a parent row that a child still points at is refused too.
 
-### Activity checks
-
-In progress
-
-You made a guess, chose a confidence and read why each option is right or wrong.
-
-### Your task
-
-Guess: what does PostgreSQL do with this first statement?
-
-1. Read the statement in the reading column.
-2. Under Prediction, choose one answer.
-3. Choose your confidence, then press Check my prediction.
-
-### Order a seed script so every key holds
-
-A seed script is a file of INSERT statements that fills empty tables with made-up sample rows, so everyone on a team, and every automated test, starts from the same data. Never copy real customers' personal data into it.
-
-These foreign keys are checked as each INSERT finishes, so a child row needs its parent row to exist already. Order the script by the table below: a table that others point at goes first. To empty the tables later, go in reverse order, children first, because deleting a parent row that a child still points at is rejected too.
-
-Who points at whom (foreign keys). `lead_id` points at another instructor, the person's team lead.
-
-| table | column | points at |
+| Table | Column | Points at |
 | --- | --- | --- |
-| instructors | lead_id | instructors |
-| courses | instructor_id | instructors |
-| enrollments | student_id | students |
-| enrollments | course_id | courses |
-
-### On the job
-
-Decision: Write the sample rows by hand, generate them, or load a file?
-
-Use it when: You need a few meaningful rows that people and tests reason about, such as the two students a test checks; write them by hand, parents before children.
-
-→ Choose something else when: You need hundreds of similar rows, or the rows already sit in a spreadsheet export; generate them with `generate_series` (Activity 3) or load the file with psql's `\copy` (Activity 4).
-
-At work: Many projects keep a seed script that builds a fresh development or test database; when you add a table, you add its rows to that script in an order that keeps every foreign key valid.
-
-In interviews: You may be asked why an INSERT fails with a foreign key error, or in what order you would load a set of related tables; Activities 1 and 2 practise both.
-
-### Activity checks
-
-In progress
-
-- Every statement runs without an ERROR
-- All four tables end with their seed rows: 2 instructors, 1 course, 2 students, 2 enrollments, values unchanged
-
-### Your task
-
-Ticket: the team's seed script fails on a fresh database. Reorder its four statements so every foreign key holds.
-
-1. In seed.sql, move whole statements (cut and paste lines) into an order where every foreign key points at a row that already exists.
-2. Do not change any value.
-3. Press Run. Output shows `INSERT 0 …` for each statement that worked, or PostgreSQL's foreign key ERROR.
-
-### Generate many test rows in one statement
+| `instructors` | `lead_id` | `instructors`: the instructor's team lead, in the same table, so the lead's row goes in the same statement or an earlier one |
+| `courses` | `instructor_id` | `instructors` |
+| `enrollments` | `student_id` | `students` |
+| `enrollments` | `course_id` | `courses` |
 
 `generate_series(start, stop)` is a function you use like a table after `FROM`: it returns one row per whole number from start to stop. `AS n` names that column `n`.
 
@@ -76,7 +25,7 @@ Ticket: the team's seed script fails on a fresh database. Reorder its four state
 SELECT n FROM generate_series(1, 3) AS n;
 ```
 
-That returns three rows: 1, 2 and 3. `INSERT ... SELECT` inserts every row a query returns, instead of rows listed after VALUES. Build each column from `n`; `||` joins text and numbers into one text value:
+That returns three rows: 1, 2 and 3. `INSERT ... SELECT` inserts every row a query returns, instead of rows listed after `VALUES`. Build each column from `n`; `||` joins text and numbers into one text value:
 
 ```
 INSERT INTO instructors (instructor_id, name)
@@ -86,143 +35,120 @@ FROM generate_series(10, 12) AS n;
 
 That adds Tutor 10, Tutor 11 and Tutor 12 in one statement, and psql prints `INSERT 0 3`.
 
-### Activity checks
-
-In progress
-
-- `students` holds exactly students 1 to 30 with the names and emails in the task, and no city
-- One INSERT ... SELECT added all 30 rows
-
-### Your task
-
-Ticket: a teammate needs 30 test students to try out a long list screen. Add them in one INSERT ... SELECT.
-
-- `student_id` 1 to 30
-- `name` `Student 1` to `Student 30`
-- `email` `student1@example.com` to `student30@example.com`
-- no city
-
-1. The tables start empty again. In bulk.sql, write your INSERT on the empty line under the comment.
-2. Leave the SELECT at the end as it is: it shows the first and last student.
-3. Press Run. Output shows `INSERT 0 30`, then students 1 and 30.
-
-### Load a CSV file from your laptop
-
 A CSV file is plain text with one row per line and commas between values; spreadsheets export it. Load one with psql's `\copy` command, typed on one line at the psql prompt:
 
 ```
-\copy students (student_id, name, email, city) FROM 'students.csv' WITH (FORMAT csv, HEADER)
+\copy students (student_id, name, email, city)
+  FROM 'students.csv' WITH (FORMAT csv, HEADER)
 ```
 
-psql reads the file on your computer and sends the rows to the server, so you only need permission to insert into the table. `HEADER` skips the file's first line of column names.
+Shown on two lines here; type it on one. `HEADER` skips the file's first line of column names. The SQL command `COPY` lacks only the backslash, but a different program opens the file:
 
-The SQL command `COPY ... FROM 'file'` lacks only the backslash, but there the server opens the file on its own disk. That needs a superuser (an account allowed to do anything) or the `pg_read_server_files` role, a named set of extra permissions.
+| Question | `\copy` (psql) | `COPY ... FROM 'file'` (SQL) |
+| --- | --- | --- |
+| Who opens the file | psql, on your computer, which sends the rows to the server | The server, on its own disk |
+| Where the file must be | On the machine where you run psql | On the database server's machine |
+| Permission needed | Only permission to insert into the table | A superuser, or the `pg_read_server_files` role |
 
-### Activity checks
+A teammate has already run that `\copy`, so students 1 to 6 are loaded, and instructors 1 to 4 and courses 101 to 105 are in place. This practice editor has no files or psql, so your part is the rest of the seed, on the page's sample tables.
 
-In progress
+Starting rows of `instructors`; the other tables have the columns `courses` (`course_id`, `title`, `credits`, `fee`, `instructor_id`) and `enrollments` (`student_id`, `course_id`, `grade`)
 
-You chose the command that reads the file where it actually is and read which program opens the file in each case.
-
-### Your task
-
-`students.csv` is on your laptop; the server runs on a shared machine, and you are not a superuser. Which command loads it?
-
-Same idea, new form: which statement about `COPY` and `\copy` is true?
-
-1. Under Choose the command, pick one option.
-2. Choose your confidence, then press Check answer.
-3. If your first answer misses, a second question appears: answer it and press Check second try.
-
-## Model
-
-The first statement of the script
-
-```
-INSERT INTO enrollments (student_id, course_id, grade)
-VALUES (1, 101, 82);
-```
+| instructor_id | name | lead_id |
+| --- | --- | --- |
+| 1 | Mara | NULL |
+| 2 | Tomas | 1 |
+| 3 | Priya | 1 |
+| 4 | Ken | 2 |
 
 ## Recap
 
-- Seed parent tables before the child tables that point at them; empty them in the reverse order.
-- `INSERT ... SELECT ... FROM generate_series(1, 30) AS n` adds one row per number in a single statement.
-- `\copy ... FROM 'file.csv'` in psql reads a file on your computer; SQL `COPY ... FROM 'file'` makes the server read a file on its own disk and needs extra privileges.
+- Order a seed script parents first, children after, so every foreign key points at a row that already exists; empty it in reverse order.
+- Generate many rows with one `INSERT ... SELECT` over `generate_series`, building each column from the series number.
+- Load a CSV from your computer with psql's `\copy`; `COPY` makes the server open a file on its own disk.
 
-Next topic: Filtering and sorting
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-When a new library opens, staff put up the shelves first, then hang the section signs, and only then file books under those signs. A book labelled for a section whose sign is not up yet has nowhere to go, so it is sent back. Closing the library runs the other way: books off the shelves before the signs come down.
+Where to act: The order of the four `INSERT` lines.
 
-Rows that others point at go in first, and come out last.
+Next step: Find the table in the reading column's table that points at no other table in this seed. Its statement can safely run first.
 
-Where to act: The top of seed.sql, just after the comments.
+Another hint Hint 2 of 2 for Activity 2
 
-Next step: Find the table in Who points at whom that points at no other table in this seed. Its statement can safely run first.
+Where to act: The `INSERT INTO enrollments` line.
 
-Another hint Another hint, 2 of 2 for Activity 2
-
-Where to act: The statement that must run last.
-
-Next step: The table that points at two others can only go in once both of them are filled; the remaining two statements fit between the first and the last.
+Next step: `enrollments` points at two tables, so it can only run once both of their rows exist.
 
 - Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
 - Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
 - ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `\copy`, transactions and CREATE TABLE are not available here.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
 - Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
 - Run is deterministic and bounded: no network, no files and no real database.
 
-Where to act: The empty line under the comment in bulk.sql.
+Where to act: The empty line under the first TODO.
 
 Next step: Start from the Tutor example: change the table, list the three columns you are filling, and change the series so it runs from 1 to 30.
 
-Another hint Another hint, 2 of 2 for Activity 3
+Another hint Hint 2 of 2 for Activity 3
 
-Where to act: The email column in your SELECT list.
+Where to act: The `SELECT` list, under the second TODO.
 
-Next step: The email has text both before and after the number, so it needs two joins: the fixed start, then n, then the fixed ending.
+Next step: The email joins three pieces with `||`: the text before the number, `n`, and the text after it.
 
 - Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
 - Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
 - ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
-- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `\copy`, transactions and CREATE TABLE are not available here.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
 - Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
 - Run is deterministic and bounded: no network, no files and no real database.
 
-|  |  |
-| --- | --- |
-| `SELECT n FROM generate_series(1, 5) AS n;` | rows 1 to 5 |
-| `INSERT INTO t (id, label) SELECT n, 'Item ' \|\| n FROM generate_series(1, 3) AS n;` | insert generated rows |
-| `\copy t (a, b) FROM 'data.csv' WITH (FORMAT csv, HEADER)` | psql: load a local CSV |
-| `COPY t FROM '/server/path.csv' WITH (FORMAT csv);` | server reads its own file; needs privileges |
+Where to act: The empty lines under the first TODO.
+
+Next step: Course 106 points at Rosa through `instructor_id`, so Rosa's row has to exist first.
+
+Another hint Hint 2 of 2 for Activity 4
+
+Where to act: The empty line under the second TODO.
+
+Next step: Activity 3's statement had the same shape: the query gives each `student_id`, from a series or from the `students` table, and the course id is the same number on every row.
+
+- Runs SELECT (with JOIN or LEFT JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY and DISTINCT), INSERT with VALUES or a SELECT, UPDATE and DELETE, each with optional RETURNING, on the sample tables shown on this page. Functions: count, sum, avg, min, max, coalesce, round, lower, upper, length, and generate_series in FROM.
+- Every Run starts again from the starting rows. Statements run in order, like a script file in psql: an ERROR stops only its own statement.
+- ERROR and DETAIL lines use PostgreSQL's own wording; psql's LINE pointer and most HINT lines are left out.
+- Anything else is marked Not in this practice editor. The same mark appears when the editor cannot read a statement, so check the line it names and the end of the line before it: a typo or a missing comma, bracket or semicolon there is a mistake to fix. psql commands such as `copy`, transactions and CREATE TABLE are not available here.
+- Text sorts by character code here; a real server sorts by its collation, so mixed-case text can sort differently.
+- Run is deterministic and bounded: no network, no files and no real database.
+
+Quick reference Close Cheat sheet Seeding syntax from this topic, with generic examples Command or syntaxWhat it doesExample Seed orderParent tables first, child tables after; empty them in reverse`customers`, then `orders` `generate_series(`a, b`)`One row per whole number from a to b, used after `FROM``SELECT n FROM generate_series(1, 5) AS n;` `INSERT INTO` … `SELECT`Inserts every row a query returns`INSERT INTO t (id, label) SELECT n, 'Item ' || n FROM generate_series(1, 3) AS n;` `\copy`psql reads a CSV on your computer and sends the rows`\copy t (a, b) FROM 'data.csv' WITH (FORMAT csv, HEADER)` `COPY` … `FROM`The server reads a file on its own disk; needs extra privileges`COPY t FROM '/srv/data.csv' WITH (FORMAT csv);`
 
 ## Sources
 
-Checked against these live official PostgreSQL documentation pages on 2026-11-25. The practice editor imitates PostgreSQL's results and error wording; its runs on this page were not repeated on a live PostgreSQL server.
+Checked against current official PostgreSQL documentation on 2026-12-02. The practice editor runs only the subset listed under it.
 
-- 2.4 Populating a Table With Rows
-- INSERT
-- Set Returning Functions (generate_series)
-- COPY
-- psql (\copy)
-- SET CONSTRAINTS (when constraints are checked)
+- PostgreSQL: Populating a Table With Rows
+- PostgreSQL: INSERT
+- PostgreSQL: Set Returning Functions (generate_series)
+- PostgreSQL: COPY
+- PostgreSQL: psql (\copy)
+- PostgreSQL: SET CONSTRAINTS (when constraints are checked)
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): on empty tables, a script first inserts an enrollment for student 1 before any student exists. Options: the row is added and the student can come later; an ERROR for the foreign key, and nothing is added; the row is added with student_id set to NULL; PostgreSQL waits for the student row. Answer: an ERROR, insert or update on table enrollments violates foreign key constraint enrollments_student_id_fkey, with DETAIL Key (student_id)=(1) is not present in table students. Nothing is added.
+Question: the four tables are empty, and enrollments.student_id is a foreign key to students. A seed script starts with INSERT INTO enrollments (student_id, course_id, grade) VALUES (1, 101, 82); before any student exists. What does PostgreSQL do? Options: the row is added and the student can come later; an ERROR for the foreign key, and nothing is added; the row is added with student_id set to NULL; PostgreSQL waits until the student row arrives. Answer: an ERROR for the foreign key, and nothing is added.
 
 ### explore
 
-Typed seed-order activity. The instructors, courses, students and enrollments tables start empty. seed.sql holds four INSERT statements in this order: enrollments (students 1 and 2 in course 101), courses (course 101 taught by instructor 2), students (Ana and Ben), instructors (Mara with no lead, and Tomas led by Mara). courses.instructor_id points at instructors; enrollments.student_id points at students and enrollments.course_id at courses. Reorder the statements, without changing values, so every statement runs without an ERROR and all rows are added.
+Typed reorder activity on empty tables. seed.sql starts with two TODO comments and four INSERT statements in this order: enrollments (1, 101, 82) and (2, 101, 67); courses 101 SQL Basics taught by instructor 2; students 1 Ana and 2 Ben; instructors 1 Mara with no lead and 2 Tomas led by 1. Move whole lines, without changing values, so each foreign key points at a row added above it. A correct run prints four INSERT lines and no ERROR.
 
 ### explore
 
-Typed generate_series activity. The tables start empty. bulk.sql has a comment line for the INSERT and ends with SELECT student_id, name, email FROM students WHERE student_id IN (1, 30) ORDER BY student_id;. Write one INSERT ... SELECT over generate_series that adds students 1 to 30 named Student 1 to Student 30 with emails student1@example.com to student30@example.com and no city. A correct run prints INSERT 0 30, then the rows for students 1 and 30.
+Typed generate activity on empty tables. bulk.sql starts with two TODO comments and ends with SELECT student_id, name, email FROM students WHERE student_id IN (1, 30) ORDER BY student_id;. Write one INSERT ... SELECT over generate_series(1, 30) that adds students 1 to 30, named Student 1 to Student 30, with emails student1@example.com to student30@example.com. A correct run prints INSERT 0 30, then students 1 and 30.
 
-### mcq
+### explore
 
-Apply question: students.csv is on your laptop, the server is on another machine, and you are not a superuser; which command loads the file? Options: COPY students FROM 'students.csv' WITH (FORMAT csv, HEADER); (the server would look on its own disk and needs pg_read_server_files); \copy students FROM 'students.csv' WITH (FORMAT csv, HEADER) (the answer: psql reads the file on your computer); INSERT INTO students FROM 'students.csv'; (not valid SQL); \copy students TO 'students.csv' WITH (FORMAT csv, HEADER) (TO writes the table out to the file). Retry: the true statement is that \copy reads the file with psql on the client computer, while COPY FROM a file makes the server read it.
+Typed final activity on the page's sample tables, which already hold instructors 1 to 4, courses 101 to 105 and students 1 to 6. seed-rest.sql starts with a comment showing the teammate's \copy line, then two TODO comments. Add instructor 5, Rosa, with lead_id 1, and course 106, Linux Basics, 3 credits, fee 110.00, taught by instructor 5, in an order the foreign keys accept. Then write one INSERT ... SELECT, over generate_series or the students table, that enrolls students 1 to 6 in course 106 with no grade. A correct run prints INSERT 0 1, INSERT 0 1 and INSERT 0 6.

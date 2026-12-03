@@ -8,98 +8,105 @@
 
 ## Teaching
 
-Profiles are new here, so guess; the next activities explain.
+Boot reads a setting into code in one of two ways:
 
-`application.properties` has `app.greeting=hello`. `application-dev.properties` has `app.greeting=hi from dev`. You start the app with `spring.profiles.active=dev`.
+| Annotation | What it reads |
+| --- | --- |
+| `@Value("${key}")` | One setting, into one constructor parameter or field. |
+| `@ConfigurationProperties("prefix")` | Every key under the prefix, into a typed record. The prefix plus a component name is the key. |
 
-Two ways to read settings: `@Value("${app.title}")` injects a single value, and `@ConfigurationProperties` binds a whole group into a typed object, which suits several related settings.
+With these settings in `application.properties`:
 
 ```
-@ConfigurationProperties("app.mail")
-record MailProperties(String host, int port) {}
-
-@SpringBootApplication
-@ConfigurationPropertiesScan
-class App { }
+app.report.title=Weekly
+app.report.rows=50
 ```
 
-With that record, `app.mail.host` and `app.mail.port` are bound with conversion to `int`. Keys can come from `.properties` or `.yaml`.
+a record binds the whole group, and a parameter reads one key:
 
-Boot merges many property sources. Later, more specific sources override earlier ones. For this course, remember this order, lowest to highest:
+```
+@ConfigurationProperties("app.report")
+record ReportProperties(String title, int rows) {}
 
-- `application.properties`
-- The profile file, such as `application-dev.properties`
-- OS environment variables (`SERVER_PORT` sets `server.port`: uppercase, dots become underscores)
-- Command-line arguments
+// reads one key into the parameter
+ReportController(@Value("${app.report.title}") String title) {
+  this.title = title;
+}
+```
 
-So the jar can carry safe defaults, while each environment overrides what it needs. A profile file joins only when its profile is active: set `spring.profiles.active=dev` in `application.properties`, as `SPRING_PROFILES_ACTIVE` or as a command-line argument.
+Boot converts `rows` to an `int`, and `@ConfigurationPropertiesScan` on the application class finds the record. `application.yaml` holds the same keys, nested:
+
+```
+app:
+  report:
+    title: Weekly
+    rows: 50
+```
 
 The jar has `app.limit=10`. Production sets `APP_LIMIT=50` in the environment and starts with `java -jar app.jar --app.limit=75`.
 
+One jar runs everywhere because each place overrides only what differs. Later sources override earlier ones:
+
+| Source | Example | Overrides |
+| --- | --- | --- |
+| `application.properties` in the jar | `app.report.rows=50` | Nothing: it is the default. |
+| `application-profile.properties`, while that profile is active | `application-qa.properties` with `app.report.rows=60` | The base file. |
+| An environment variable | `APP_REPORT_ROWS=70` | Both files. |
+| A command-line argument | `--app.report.rows=80` | Everything above. |
+
+A variable's name is the key in uppercase, with dots turned into underscores and dashes removed. In a Unix shell, `NAME=value java -jar app.jar` sets a variable for that one start.
+
+A profile file joins only while its profile is active; with none set, Boot uses the `default` profile. Three places can activate one:
+
+| Where | Example |
+| --- | --- |
+| In `application.properties` | `spring.profiles.active=qa` |
+| In the environment | `SPRING_PROFILES_ACTIVE=qa` |
+| On the command line | `--spring.profiles.active=qa` |
+
+This app's givens: `application-staging.properties` holds `server.port=8081`, and the old start script is `java -jar app.jar --server.port=7000`.
+
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- `@ConfigurationProperties("app.report")` binds every key under a prefix to a record whose component names finish the keys; `@Value("${key}")` reads one key.
+- A profile file such as `application-qa.properties` joins only while its profile is active; with none set, Boot uses the `default` profile.
+- Later sources override earlier ones: the base file, then the active profile's file, then an environment variable, then a command-line argument.
+- One jar runs everywhere; each place supplies only the settings that differ.
 
-- `@Value` reads one value; `@ConfigurationProperties` binds a typed group.
-- An active profile file overrides the base file.
-- Environment variables and command-line arguments override both.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Fill the annotation first.
+Each TODO is one row of the table. Which annotation binds a whole group of settings, and which one reads a single key?
 
-Next step: The prefix is the part of the keys that both settings share.
+Three sources set `app.limit` here, and only one value wins. Which of them sits highest in Spring Boot's order: the packaged file, an environment variable, or a command-line argument?
 
-Printed alternative: Complete the annotation prefix and record components so that app.feed.url and app.feed.limit bind, and bind app.greeting to the greeting parameter with @Value. Starter file: `Settings.java`.
+Read the port in the log after each start. Which source outranks the environment variable, and is it on your command line?
 
-Where to act: Toggle one source at a time and read the winner.
-
-Next step: A higher-priority source hides everything below it.
-
-Printed alternative: Command-line argument set: it wins. Otherwise the environment variable wins if set; otherwise the profile file; otherwise the base file.
-
-- Activate a profile: `spring.profiles.active=dev`.
-- Scan records: `@ConfigurationPropertiesScan`.
-- Files: `application.properties` or `application.yaml`.
+Quick reference Close Cheat sheet Configuration syntax from this topic, with generic examples Command or syntaxWhat it doesExample `@ConfigurationProperties("prefix")`Binds every key under the prefix to a record; component names finish the keys`@ConfigurationProperties("app.report")` `@Value("${key}")`Reads one key into a parameter or field`@Value("${app.report.title}")` `@ConfigurationPropertiesScan`On the application class: finds `@ConfigurationProperties` records`@ConfigurationPropertiesScan` `application-profile.properties`Joins only while that profile is active`application-qa.properties` `--spring.profiles.active=profile`Activates a profile from the command line`--spring.profiles.active=qa` `NAME=value java -jar app.jar`Sets an environment variable for that one start, in a Unix shell`APP_REPORT_ROWS=70 java -jar app.jar` Environment variable namesUppercase the key, turn dots into underscores, remove dashes`app.report.rows` is `APP_REPORT_ROWS` Precedence, lowest firstBase file, active profile's file, environment variable, command-line argument`--app.report.rows=80` beats `APP_REPORT_ROWS=70` The practice editor on this page checks code against the task's checklist; it does not compile or run it. The practice terminal answers with canned logs.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/features/external-config.html
-- https://docs.spring.io/spring-boot/reference/features/profiles.html
-- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- Spring Boot reference: Externalized configuration
+- Spring Boot reference: Profiles
+- Spring Boot reference: Common application properties
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Correct answer:** Right. A profile-specific file overrides the non-specific one when that profile is active.
-- **B. Not this one:** The base file provides defaults, and an active profile overrides them.
-- **C. Not this one:** Properties do not concatenate. One value wins.
-- **D. Not this one:** Defining a key at several levels is normal and is how overriding works.
-
-### terminal
-
-**Printed alternative:** Complete the annotation prefix and record components so that app.feed.url and app.feed.limit bind, and bind app.greeting to the greeting parameter with @Value. Starter file: `Settings.java`.
+Question: application.properties has app.welcome=Hello and application-local.properties has app.welcome=Hello from local. The app starts with java -jar app.jar and no profile set. What is app.welcome? Options: Hello from local; Hello; Hello and Hello from local joined; startup fails because no profile is set. Answer: Hello. With no profile set, Boot uses the default profile, so application-local.properties never loads. A profile file joins only while its profile is active, properties do not join, and having no active profile is normal.
 
 ### explore
 
-**Printed alternative:** Command-line argument set: it wins. Otherwise the environment variable wins if set; otherwise the profile file; otherwise the base file.
-
-### drag
-
-**Activating the profile**
-
-- **Line that activates dev: `spring.profiles.active=dev`.** `spring.config.activate.on-profile` only marks a document as belonging to a profile; it does not turn the profile on, and `spring.profile` is not a Boot property.
+Practice editor. Starter, Settings.java: comments listing the three settings in application.properties (app.feed.url, app.feed.limit and app.greeting) and noting that the application class has @ConfigurationPropertiesScan; a TODO above an empty record FeedProperties to bind the app.feed keys, with a TODO inside its parentheses for one component per key; and a GreetingController with a String greeting field, a TODO above its constructor to read app.greeting into the parameter, and the constructor itself. Run checks the code against the three checklist items; it does not compile or run it.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: The jar has app.limit=10, production sets APP_LIMIT=50 in the environment and starts with java -jar app.jar --app.limit=75. What is app.limit? Options: 50; 10; startup fails because of the conflict; 75. Answer: 75. Command-line arguments outrank environment variables and files.
 
-- **A. Not this one:** The environment variable outranks the file, but the command line outranks it.
-- **B. Not this one:** The packaged value is only the default.
-- **C. Not this one:** Overlapping sources are normal. One simply wins.
-- **D. Correct answer:** Right. Command-line arguments outrank environment variables and files.
+### terminal
+
+Practice terminal for starting the app with java -jar app.jar, with canned logs. The staging profile's file sets server.port=8081. Each start prints which profile is active and the port Tomcat started on. A profile can be activated from the command line, from the environment or with a system property, and the port can come from the profile file, an environment variable, a system property or a command-line argument; the log shows the one that wins. Commands that are not java -jar app.jar starts print Not supported here.

@@ -8,39 +8,26 @@
 
 ## Teaching
 
-### Start with a guess
+One command finds and runs every test; options shorten the report or pick one test.
 
-Practice prediction, not scored. JUnit needs a class, annotations and `assertEquals`. pytest needs less.
+| Command | What it does |
+| --- | --- |
+| `python -m pytest` | Collects `test_*.py` files and their `test*` functions, then runs them; it prints `.` for a pass and `F` for a fail |
+| `-q` | A shorter report Example: `python -m pytest -q` |
+| file`::`test | Runs one test by its node id Example: `python -m pytest test_api.py::test_login` |
 
-### Plain assert, discovered by name
+The exit status is 0 when no test failed, and 1 when any did.
 
-pytest collects files named `test_*.py` (or `*_test.py`) and, inside them, functions whose names start with `test`. A test is a plain function with a plain `assert`; no class or annotation is needed.
+Read a failure from the top: each part of the report answers one question.
 
-Run every test with `python -m pytest`; add `-q` for a shorter report, or give one test's node id: `python -m pytest test_seats.py::test_some_taken`. A dot means passed, `F` failed. The exit status is 0 only when everything passed.
+| Report part | What it tells you |
+| --- | --- |
+| The underlined name | Which test failed |
+| The line marked `>` | The `assert` that failed |
+| The `E` lines | The values pytest compared and, after `where`, which call produced them |
+| file`:`line | Where to look, such as `test_seats.py:9` |
 
-### Read the failure report
-
-Read a failure from the top. The underlined name says which test failed. The line marked `>` is the `assert` that failed. The `E` lines below it show the values pytest compared and, after `where`, which call produced them. `test_seats.py:9` says where to look.
-
-Here the test expected 0, but `seats_left(10, 12)` returned -2: the code, not the test, needs a fix for overbooking.
-
-### Errors, fixtures and parameters
-
-`with pytest.raises(TypeError):` passes only if the code inside raises that exception.
-
-A fixture is a function marked `@pytest.fixture`; a test that names it as a parameter receives its return value, so setup is written once.
-
-`@pytest.mark.parametrize("taken, left", [(3, 7), (10, 0)])` runs one test function once per tuple; the test must accept `taken` and `left` as parameters, and each case passes or fails on its own.
-
-### Pick the right tool
-
-Several inputs for one check: `@pytest.mark.parametrize`, which reports each case on its own. An error the code must raise: `pytest.raises`. Setup that several tests share: a fixture.
-
-## Model
-
-Sam's code and tests. Terminal and report output are real pytest 9.1.1 output for these exact files.
-
-seats.py
+Sam is extending `test_seats.py` with an error case, shared setup and many inputs, and `test_some_taken` needs a check for a room with nothing taken. The code under test, `seats.py`:
 
 ```
 def seats_left(capacity, taken):
@@ -49,19 +36,16 @@ def seats_left(capacity, taken):
     return capacity - taken
 ```
 
-test_seats.py
+| Tool | Use it for |
+| --- | --- |
+| `assert got == want` | A check; a failure shows both values Example: `assert len(items) == 3` |
+| `with pytest.raises(`Error`):` | Passes only if the block raises that error Example: `with pytest.raises(KeyError):` |
+| `@pytest.fixture` | Setup written once; a test receives it by naming it as a parameter Example: `def test_count(inbox):` |
+| `@pytest.mark.parametrize("a, b", cases)` | Runs the test once per tuple; the test takes `a` and `b` Example: `("word, size", [("hi", 2)])` |
 
-```
-from seats import seats_left
+## Model
 
-
-def test_some_taken():
-    assert seats_left(10, 3) == 7
-```
-
-seats.py is unchanged; `cat seats.py` shows it.
-
-test_seats.py
+`test_seats.py` in Sam's project, `/home/sam/shop`
 
 ```
 from seats import seats_left
@@ -75,77 +59,32 @@ def test_overbooked():
     assert seats_left(10, 12) == 0
 ```
 
-What a failure report tells you
-
-|  |  |
-| --- | --- |
-| Underlined name | which test failed |
-| `>` line | the assert that failed |
-| `E` lines | the values compared, and where they came from |
-| `file:line` | where to look |
-
-seats.py
-
-```
-def seats_left(capacity, taken):
-    if taken < 0:
-        raise ValueError("taken must not be negative")
-    return capacity - taken
-```
-
-Example tests
-
-```
-import pytest
-from seats import seats_left
-
-
-@pytest.fixture
-def room():
-    return {"capacity": 10}
-
-
-def test_uses_fixture(room):
-    assert seats_left(room["capacity"], 4) == 6
-```
-
-```
-# seats_left(10, taken) must give:
-#   taken 3  -> 7 left
-#   taken 10 -> 0 left
-```
-
-|  |  |
-| --- | --- |
-| @pytest.mark.parametrize | several inputs, one test |
-| pytest.raises | an expected error |
-| @pytest.fixture | shared setup |
-
 ## Recap
 
-- Tests are `test_*` functions in `test_*.py` files, checked with plain `assert`.
-- Run them with `python -m pytest`; `-q` for less output; a node id for one test; status 0 means all passed.
+- Tests are `test_*` functions in `test_*.py` files, checked with a plain `assert`.
+- Run them with `python -m pytest`: `-q` for less output, a node id for one test; status 0 means no test failed.
 - In a failure, find the name, the `>` line and the `E` values.
-- `pytest.raises` for errors, fixtures for shared setup, `parametrize` for many inputs.
+- `pytest.raises` for errors, fixtures for shared setup, parametrize for many inputs.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Optional time: about 5 minutes, in addition to the time above
+Where to act: The `with ___:` line in `test_bad_input`.
 
-Extend `test_seats.py` for the `seats.py` in this topic: write one `@pytest.mark.parametrize` test with at least three `(capacity, taken, left)` cases, including a full room, plus a `pytest.raises` test for a `taken` value of `-1`.
+Next step: `seats.py` shows which error a negative count raises; name it inside the pytest helper that expects an error.
 
-Run it with real pytest in a virtual environment, as in the modules topic. No answer is shown here; the success criteria tell you when you are done.
+Another hint Hint 2 of 2 for Activity 4
 
-Success criteria: `python -m pytest -q` shows one dot per parametrized case plus one for the `raises` test, and changing one expected number makes exactly that case fail under its own test id.
+Where to act: The placeholder above `test_left`.
 
-|  |  |
-| --- | --- |
-| `python -m pytest` | run all tests |
-| `python -m pytest -q` | quieter report |
-| `python -m pytest test_seats.py::test_some_taken` | one test |
-| `with pytest.raises(ValueError):` | expect an exception |
-| `@pytest.fixture` | shared setup, requested by parameter name |
-| `@pytest.mark.parametrize("a, b", [(1, 2)])` | one run per tuple |
+Next step: A test that needs several inputs takes them as parameters, so a decorator above it lists the parameter names and one tuple per case.
+
+- Checks only the marked parts of this starter; it is not a full Python interpreter, and it never runs your tests.
+- A missing required part shows as Still needed; it is not a claim that other Python is invalid.
+- It reads indentation in steps of four spaces, the names string and the list of cases.
+
+Quick reference Close Cheat sheet pytest commands and syntax from this topic, with generic examples Command or syntaxWhat it doesExample `python -m pytest`Runs every collected test`python -m pytest -q` file`::`testRuns one test`python -m pytest test_api.py::test_login` `assert got == want`A check with both values shown on failure`assert len(items) == 3` `with pytest.raises(`Error`):`Expects that error`with pytest.raises(KeyError):` `@pytest.fixture`Shared setup, requested by parameter name`def test_count(inbox):` `@pytest.mark.parametrize("a, b", cases)`One run per tuple`("word, size", [("hi", 2)])`
 
 ## Sources
 
@@ -162,11 +101,11 @@ Checked against these live official pytest pages on 2026-10-13. Every report sho
 
 ### predict
 
-Prediction (practice, not scored): seats.py defines seats_left(capacity, taken) returning capacity - taken; test_seats.py imports it and defines test_some_taken with assert seats_left(10, 3) == 7. What does python -m pytest do? Options: finds the test and reports 1 passed; nothing runs because tests must be inside a class; an error because assert needs assertEquals; skipped because it needs @Test. Answer: 1 passed. pytest collects functions named test_* from files named test_*.py, with no class or annotation needed, and a plain assert is the check.
+Question: test_seats.py imports seats_left and holds one function, test_some_taken(), whose body is assert seats_left(10, 3) == 7. What does python -m pytest do? Options: finds the test and reports 1 passed; nothing runs because tests must be inside a class; an error because assert needs assertEquals; skipped because it needs @Test. Answer: 1 passed. pytest collects test_* functions from test_*.py files, with no class or annotation needed, and a plain assert is the check.
 
 ### terminal
 
-Terminal activity in /home/sam/shop with the venv active, seats.py (seats_left raises ValueError when taken is negative and otherwise returns capacity - taken) and test_seats.py with test_some_taken (assert seats_left(10, 3) == 7) and test_overbooked (assert seats_left(10, 12) == 0). Real pytest 9.1.1 output: python -m pytest prints a session header, collected 2 items, test_seats.py .F, then a FAILURES section for test_overbooked showing > assert seats_left(10, 12) == 0, E assert -2 == 0 and E + where -2 = seats_left(10, 12), and ends with 1 failed, 1 passed; echo $? then prints 1. python -m pytest -q prints .F, the same failure details and 1 failed, 1 passed, without the header. python -m pytest test_seats.py::test_some_taken runs only that test: 1 passed, exit status 0.
+Terminal activity in /home/sam/shop with the venv active, seats.py and test_seats.py, with real pytest 9.1.1 output. python -m pytest prints a session header, collected 2 items, test_seats.py .F, then a FAILURES section for test_overbooked showing > assert seats_left(10, 12) == 0, E assert -2 == 0 and E + where -2 = seats_left(10, 12), and ends with 1 failed, 1 passed; echo $? then prints 1. python -m pytest -q prints .F, the same failure details and the counts, without the header. python -m pytest test_seats.py::test_some_taken runs only that test: 1 passed, exit status 0.
 
 ### explore
 
@@ -174,8 +113,4 @@ Report-reading activity on real pytest 9.1.1 output. The report's lines: a FAILU
 
 ### explore
 
-Coding activity: complete test_seats.py with one plain assert, pytest.raises(ValueError), a @pytest.fixture and a @pytest.mark.parametrize decorator. Run checks only the structure of these parts; the terminal separately demonstrates real pytest output. Expected result: all four pytest techniques are reported found.
-
-### mcq
-
-Apply question: which test checks seats_left(10, taken) for several inputs without repeating code, reporting each case separately? Options: @pytest.mark.parametrize("taken, left", [(3, 7), (10, 0)]) on def test_left(taken, left) asserting seats_left(10, taken) == left (correct: one function, run once per tuple); the same decorator on def test_left() with no parameters (pytest reports an error: the function uses no argument named taken); one test with assert ... and ... (a single test, so the first failing case hides the second); @pytest.fixture on the test function (a fixture provides setup values; it does not run a test per case). Retry: for seats_left(20, taken) == left with taken 5 and 20, @pytest.mark.parametrize("taken, left", [(5, 15), (20, 0)]) on test_big(taken, left) runs once per tuple and reports each case; one assert ... and ... stops at the first failing case; a fixture provides setup and does not run one test per case; the decorator on test_big() with no parameters makes pytest report an error.
+Coding activity: complete test_seats.py with a plain assert in test_some_taken, a check that test_bad_input's negative count raises its error, capacity made a fixture, and test_left run once per input case. Run checks only the structure of these parts.

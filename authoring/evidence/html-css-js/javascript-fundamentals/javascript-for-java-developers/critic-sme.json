@@ -1,101 +1,41 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Turnstone (independent sme critic subagent, fresh context, read-only)",
+  "author": "Claude Sonnet conformance checker (subagent, fresh context, read-only; new-flow conformance round 1)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHead": "79cc3956fae7a4645d8615c0c4d81fc1323deb77",
   "reviewedPath": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
-  "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86",
+  "reviewedSha256": "17e4228eb5f035336c0d93aa97c74feb89d7e88d83896a335c7580ccd609df70",
   "artifactHashes": {
-    "artifact.html": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86",
-    "artifact.gift": "f0ca3ee0269458fb79acc508b213e19b1352a08ba10c8ec10d5efbca33a6d350"
+    "artifact.html": "17e4228eb5f035336c0d93aa97c74feb89d7e88d83896a335c7580ccd609df70",
+    "artifact.gift": "f0ca3ee0269458fb79acc508b213e19b1352a08ba10c8ec10d5efbca33a6d350",
+    "video-artifact.md": "ff78bce272a0b271844116cd31d0c7b0da028657262c4dba16c33db4118b0677"
   },
+  "scope": "Conformance of the page to the context-first flow contract (hc-engine@2) and technical correctness of keys, explanations and GIFT renames. The checker re-ran the topic probe suites (all n/n as expected) and read every final check against its pass/fail probe set. This is a conformance review, not a full re-run of the original topic critics.",
+  "verdict": "conforms",
+  "sourceNote": "Summarises conformance-sme-r1.md (0 HIGH). Original ids SME, SME. Open MEDIUM/LOW items are recorded, not fixed in this landing because artifact.html bytes are final.",
   "findings": [
     {
-      "id": "C2-SME-jsj-01",
-      "severity": "high",
-      "location": {
-        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
-        "line": 927
-      },
-      "claim": "F5 and html-artifact-contract simulator rule (a simulator never shows an error the real tool would not show): the activity 4 practice terminal answers `node ./hello.js`, `node hello`, `node ./broken.js` and `node broken` with an invented `Error: Cannot find module '/home/you/./hello.js'` and the note \"Node could not find that file. Use `ls` to see the names.\" Real Node runs all four (each verified with Node v22.21.0): the entry point is resolved like require(), which tries the exact name and then adds `.js`. PEP_FN.a4.run matches only the exact strings `node hello.js` and `node broken.js`; every other `node <x>` falls through to the not-found branch, so a learner who types the common `./` form (or tab-completes it) is told a false reason on the required completion step, while the page promises that unsupported commands \"say so plainly\". Exposure is limited to learners who add `./` or drop `.js`, because the task steps spell out the exact commands; rated high because it is invented tool output with a false next step on the activity that teaches reading Node output. Probe output: node-probes-turnstone.txt in this folder.",
-      "evidence": [
-        {
-          "url": "https://nodejs.org/api/cli.html",
-          "section": "Program entry point",
-          "retrievedAt": "2026-11-30T20:01:30Z",
-          "textSha256": "95daaa16a7184f9b374003658b9e359338d8d06a8253e391f009211483f604d6"
-        },
-        {
-          "url": "https://nodejs.org/api/modules.html",
-          "section": "File modules",
-          "retrievedAt": "2026-11-30T20:01:31Z",
-          "textSha256": "0e7e16779200836b816fc84f92916f6b9481b6866e6b4be34baddc3e46c3607e"
-        }
-      ],
-      "recommendation": "In PEP_FN.a4.run, normalise the file argument before matching: strip a leading `./` (and `.\\`), and append `.js` when there is no extension, then compare with `hello.js` / `broken.js`; keep the not-found branch for names that really do not exist. Code-only change; no learner text added.",
-      "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86"
-    },
-    {
-      "id": "C2-SME-jsj-02",
-      "severity": "medium",
-      "location": {
-        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
-        "line": 909
-      },
-      "claim": "Technical claim: the activity 2 feedback for `const big = 2 ** 64;` says \"`big` is not a BigInt yet. A plain number cannot hold this value exactly.\" 2 to the power 64 is a power of two and is held exactly by a Number (Node: `BigInt(2**64) === 2n**64n` is true); what fails is that it is not a safe integer and prints as 18446744073709552000. The On the job In interviews row (and topic.json career.interviewProbe) repeats the conflation: \"what is the largest whole number a `Number` holds exactly?\" expects 9007199254740991, but larger whole numbers such as 2^53 and 2^64 are held exactly; MAX_SAFE_INTEGER is the largest integer below which every integer is exact and comparisons are correct. Either line, stated as fact, is false.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger",
-          "section": "Description",
-          "retrievedAt": "2026-11-30T19:55:26Z",
-          "textSha256": "c2190c1d6a481067df78b7e8f7b16addda1ed30e075a5b3f923e2168038e7eb6"
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER",
-          "section": "Description",
-          "retrievedAt": "2026-11-30T19:55:16Z",
-          "textSha256": "d6d2ff627a615c62555fcc8a964c249c4246b99ce04827124b9521c408a5fde8"
-        }
-      ],
-      "recommendation": "Length-neutral rewording. Feedback: \"`big` is not a BigInt yet. As a plain number, 2 to the power 64 prints as 18446744073709552000.\" In interviews row and topic.json career.interviewProbe: replace \"what is the largest whole number a `Number` holds exactly?\" with \"what is the largest safe integer in JavaScript?\".",
-      "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86"
-    },
-    {
-      "id": "C2-SME-jsj-03",
-      "severity": "medium",
-      "location": {
-        "file": "authoring/evidence/html-css-js/javascript-fundamentals/javascript-for-java-developers/sources.json",
-        "line": 1
-      },
-      "claim": "Source provenance: sources.json records https://nodejs.org/api/errors.html with retrievedAt, status and sha256 null and empty sectionsUsed, yet the page footer says \"Sources checked on 2026-11-04 and re-checked on 2026-11-30.\" The fetched page does not back the activity 4 crash-report layout: its error.stack section documents only the `<error class name>: <error message>` line followed by `at` frames, not the `file:line`, source line and caret header that Node prints first for an uncaught error. The header layout taught (\"file and line, failing code, then error name and message\") is nevertheless accurate: I confirmed it by running broken.js and cart.js with Node v22.21.0. Errors.html is also not listed in the page's own sources list.",
-      "evidence": [
-        {
-          "url": "https://nodejs.org/api/errors.html",
-          "section": "error.stack",
-          "retrievedAt": "2026-11-30T19:49:01Z",
-          "textSha256": "c05ca6047bc59fffc7d0e00f5b8a3f7c6b59faafd5fabe8dd6a446310be0d250"
-        }
-      ],
-      "recommendation": "Fetch errors.html and record it for the error-name-and-stack part (section error.stack, hash of the fetched bytes). Record the header layout as verified by a Node 22 run (command, version, date), or list it as unverified in topic.json freshness. No learner text change needed.",
-      "reviewedSha256": "f3a20d6a05b59e8e1f82368cbcc858d203d777bace441bacc6ef6ab772eb65de"
-    },
-    {
-      "id": "C2-SME-jsj-04",
+      "id": "C3-SME-3-j4j",
       "severity": "low",
       "location": {
-        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html",
-        "line": 924
+        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html"
       },
-      "claim": "Simulator fidelity (low): the practice terminal's `node broken.js` output shows one stack frame (`at Object.<anonymous> (/home/you/broken.js:2:19)`) and then `Node.js v22.12.0`, as if that were the whole report; real Node 22 prints nine frames for the same file (Module._compile, Module.load and so on). The reading-column example says \"Shortened\" but the terminal output does not, so a learner who reruns it on their own machine sees a much longer stack.",
-      "evidence": [
-        {
-          "url": "https://nodejs.org/api/errors.html",
-          "section": "error.stack",
-          "retrievedAt": "2026-11-30T19:49:01Z",
-          "textSha256": "c05ca6047bc59fffc7d0e00f5b8a3f7c6b59faafd5fabe8dd6a446310be0d250"
-        }
-      ],
-      "recommendation": "Add one line `    ... (more lines of the stack)` after the `at Object.<anonymous>` frame in the simulated output. Output-only change; no reading words added.",
-      "reviewedSha256": "80fe53ab605171d3b437908c7500bda09d67067fff010adc7a43472229368c86"
+      "claim": "a5 reading shows `BigInt(\"9007199254740995\")` next to the Number case, which names the conversion for goal 1 (goal 2 `1n` is not given). Taught syntax, so arguably fine.",
+      "evidence": [],
+      "recommendation": "Optional: use a different literal in the reading than the task's `text` pattern, or leave.",
+      "reviewedSha256": "17e4228eb5f035336c0d93aa97c74feb89d7e88d83896a335c7580ccd609df70"
+    },
+    {
+      "id": "C3-SME-7-j4j",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/javascript-for-java-developers/artifact.html"
+      },
+      "claim": "`.pep-static` fallback text of each final states the solution; hidden when enhanced, shown in print.",
+      "evidence": [],
+      "recommendation": "Accept (same pattern as reference).",
+      "reviewedSha256": "17e4228eb5f035336c0d93aa97c74feb89d7e88d83896a335c7580ccd609df70"
     }
   ]
 }

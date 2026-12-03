@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of foundations-course-check",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+  "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+  "artifactHashes": {
+    "artifact.html": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8"
+  },
+  "findings": [
+    {
+      "id": "C2S-FC-06",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 #ed-4, TOPIC.grade (u2 neutraliser, uNeg)"
+      },
+      "claim": "★ E7: these correct script lines are still rejected with a false reason. The loop-1 neutraliser only removes '(no|without) [word] errors/problems/issues', and uNeg still matches `denied` and `fail` anywhere in the line. Each line below was checked after both terminal checks:\n- './scripts/seed.sh runs: Yes, it worked without Permission denied and printed Seeded 20 demo products'\n- './scripts/seed.sh runs: Yes, no Permission denied this time; it printed Seeded 20 demo products'\n- './scripts/seed.sh runs: Yes, it did not fail; it printed Seeded 20 demo products'\n- './scripts/seed.sh runs: Yes, no failures, printed Seeded 20 demo products'\nAll four get 'Not yet: the script line does not match what your run printed: compare them again', which is untrue, and each uses one of the two attempts. Activity 2 just taught 'Permission denied' as the symptom of a missing x, so 'no Permission denied' is a natural way to write this line.",
+      "evidence": [
+        {
+          "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
+          "section": "EACCES: execute permission denied; with x set the script runs (WSL bash 5.2: ./scripts/seed.sh prints its echo line)",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Extend u2 to also remove negated failure phrases: `/\\b(with\\s+)?(no|without|never)\\s+(\\w+\\s+){0,2}(errors?|problems?|issues?|failures?|denied)\\b|\\b(did|does)\\s*(not|n'?t)\\s+fail\\w*|\\bno\\s+permission\\s+denied\\b/ig`. Better still, let a leading positive verdict decide polarity when the line starts with yes/true/verified/confirmed/correct: count `denied` or `fail` as negative only when no leading positive word is present, and let the evidence check (Seeded 20 demo products) decide. Add the four lines to the E7 pass cases.",
+      "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8"
+    },
+    {
+      "id": "C2S-FC-07",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 and #activity-4 terminals, kit/git-engine.js git init refusal (line ~250)"
+      },
+      "claim": "The feedback statement is untrue. Typing `git init` in this repository (git status shows 'On branch main' and a commit) prints the honest 'git init is not available in this practice terminal.', then the feedback 'git init would make a new, empty repository in this folder. This practice terminal does not run it, so nothing changed.' In an existing repository, git init does not make a new, empty repository. Real Git 2.56.0 prints 'Reinitialized existing Git repository in …/.git/' and keeps the history; checked in a scratch repo where git log still showed the commit afterwards. A learner could conclude that git init wipes their history. The message is kit-level, so every page that embeds git-engine.js and already has a repository shows it. It was present in r1 too, and the feedback diff's new a3 batch runs it.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-init",
+          "section": "DESCRIPTION: Running git init in an existing repository is safe. It will not overwrite things that are already there.",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js, make the message depend on whether the simulated folder is a repository. If it is: 'This folder is already a Git repository; git init would only reinitialize it and keep its history. This practice terminal does not run it, so nothing changed.' Keep the current text only for a folder that is not a repository yet. Re-run E7 on every page that embeds the kit.",
+      "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8"
+    },
+    {
+      "id": "C2S-FC-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 terminal, kit/git-engine.js commit with nothing staged (feedback 'Git refused that command …')"
+      },
+      "claim": "E1: the next step points the wrong way. With nothing staged, `git commit` and `git commit -m \"x\"` print Git's status block ending 'no changes added to commit (use \"git add\" and/or \"git commit -a\")', which matches real Git 2.56.0, exit 1. The feedback is 'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.' The command is not what is wrong: nothing is staged. A learner who follows 'fix the command' retypes the commit and gets the same refusal. Committing before git add is a common beginner slip on this activity's path. The reason itself is true, so this is a weak next step rather than a false reason.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "git commit records the contents of the index; checked with git 2.56.0: nothing staged prints the status and 'no changes added to commit', exit 1",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "For a commit refused because nothing is staged, use: 'Nothing is staged yet, so Git made no commit. Stage the files with git add first, then commit.' Keep the generic 'Git refused …' text for other refusals.",
+      "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/foundations-course-check/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+        "note": "After both terminal checks, the three quoted script lines now pass and settle with 'Your review matches your checks.':\n- 'Yes, no errors; …'\n- 'it does; …'\n- '… with no permission error'\n'Without any errors', 'true', 'confirmed' and 'Correct.' pass as well. A line with no verdict gets the no-attempt 'Start the script line with yes or no …'. A leading 'no' and 'false, Permission denied' still fail.\n\nThe same root cause remains for close variants that contain 'denied' or 'fail' in a negated phrase. Those are raised as C2S-FC-06."
+      },
+      {
+        "findingId": "C2S-FC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+        "note": "After the kit rebuild, `echo -e \".env\" >> .gitignore` (and -n, -E, -ne) prints 'echo options such as -e are not available in this practice terminal.' and writes nothing. The feedback is 'That line was not run, so nothing changed. Leave out -e and run it again.' That is an honest refusal under contract §5. `echo -- .env` and `echo -x .env` print '-- .env' and '-x .env', as bash 5.2 does."
+      },
+      {
+        "findingId": "C2S-FC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+        "note": "Each case matches WSL bash 5.2 and coreutils 9.4:\n- `chmod scripts/resize.sh` and `chmod 755` print 'chmod: missing operand after ‘…’' and the Try line.\n- `bash scripts` prints 'scripts: scripts: Is a directory'.\n- `bash scripts/` prints 'scripts/: scripts/: Is a directory'.\nThe next steps ('chmod needs a mode, then the file …', 'That is a folder, not a script …') are correct and do not give away the mode."
+      },
+      {
+        "findingId": "C2S-FC-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+        "note": "`printf … >> .gitignore`, `cat scripts/resize.sh > copy.sh` and `ls scripts > x.txt` now get 'Redirecting output with > is available only after echo in this practice terminal, as in echo \".env\" >> .gitignore.' The general operator refusal no longer lists redirection."
+      },
+      {
+        "findingId": "C2S-FC-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "169cf93104e6856a6f9c94197456bdfc66a70181d4e26f90b17f7f1e305b61b8",
+        "note": "The Sources note and topic.json now say 'Ubuntu prints build.sh: command not found without bash:, and sometimes a suggestion to install a package.' This matches interactive bash 5.2 on WSL Ubuntu 24.04 (r1 check)."
+      }
+    ]
+  }
+}

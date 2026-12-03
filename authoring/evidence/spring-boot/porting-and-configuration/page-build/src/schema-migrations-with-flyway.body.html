@@ -1,0 +1,214 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Schema migrations with Flyway</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write versioned Flyway migrations named <code>V&lt;version&gt;__&lt;description&gt;.sql</code> that create and change tables, and let Spring Boot apply them at startup</li>
+        <li>Predict what Flyway does on startup for a new migration, an already applied migration and an edited applied migration (checksum mismatch)</li>
+        <li>Explain why schema changes go in a new migration and why Hibernate must not change the schema through <code>spring.jpa.hibernate.ddl-auto</code> once Flyway owns it</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What Flyway does and why migrations are numbered</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write a migration that adds a column</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Review a risky schema setting</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix forward: make a column required</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What Flyway does and why migrations are numbered</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Your app's tables change as features land: a new column here, a new table there. Flyway keeps those changes as numbered SQL files, <code>V1__…</code>, <code>V2__…</code>, and Spring Boot runs any new ones at startup, recording each in a history table. Every database, from your laptop to production, then reaches the same schema the same way, and nobody runs SQL by hand. Here you write a migration that adds a column, then a follow-up that fixes data before tightening a rule.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: two teammates each added a migration on their own branch, V2__add_speaker_to_talk.sql and V2__add_room_to_talk.sql, and both branches merged. What happens at the next startup? Options: both run, in name order; Flyway renumbers one of them to V3; startup fails, because two migrations have version 2; the later file replaces the earlier one. Answer: startup fails. A version identifies one migration, so Flyway refuses to start when two files share it. Flyway never renumbers files, and nothing is replaced.">
+          <legend class="pep-task-lead" id="guess-q">Two teammates each added a migration on their own branch, and both branches merged. What happens at the next startup?</legend>
+          <pre class="ex" aria-label="The two migration files after the merge"><code>V2__add_speaker_to_talk.sql
+V2__add_room_to_talk.sql</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Both run, in name order</span></label><label class="opt"><input type="radio" name="predict" value="renumber"><span class="ot">Flyway renumbers one of them to <code>V3</code></span></label><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">Startup fails, because two migrations have version 2</span></label><label class="opt"><input type="radio" name="predict" value="replace"><span class="ot">The later file replaces the earlier one</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write a migration that adds a column</h2>
+      <div data-pep-teaching>
+        <p>A migration is a SQL file with a strict name. Each part of <code>V2__add_floor_to_room.sql</code> has a job:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of a migration file name</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>V</code></th><td>Marks a versioned migration.</td></tr>
+            <tr><th scope="row"><code>2</code></th><td>The version. Flyway applies versions in number order.</td></tr>
+            <tr><th scope="row"><code>__</code></th><td>Two underscores separate the version from the description.</td></tr>
+            <tr><th scope="row"><code>add_floor_to_room</code></th><td>The description, words joined by single underscores.</td></tr>
+            <tr><th scope="row"><code>.sql</code></th><td>The file extension.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Boot looks in <code>src/main/resources/db/migration</code> (<code>classpath:db/migration</code>) by default, and with <code>spring-boot-starter-flyway</code> on the classpath it applies pending migrations at startup. Here is V1, already applied:</p>
+        <pre class="ex"><code>-- V1__create_workshop.sql
+CREATE TABLE workshop (
+  id BIGINT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL
+);</code></pre>
+        <p>A later migration changes a table like this, here on another table:</p>
+        <pre class="ex"><code>-- V2__add_floor_to_room.sql
+ALTER TABLE room ADD COLUMN floor INT NOT NULL DEFAULT 1;</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: workshops need a required capacity, 20 unless set, shipped as the next migration.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="add"><span>The migration adds an integer <code>capacity</code> column to <code>workshop</code></span><span class="st"></span></li><li data-goal="req"><span>Capacity is required, and existing rows get 20</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>V1 already created the table, so this file changes it.</span> <span data-pep-hint-step>What does a required column need for the rows that already exist?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice editor. Starter, V2__add_capacity_to_workshop.sql: a comment that V1 created workshop with id and title; a TODO to add an integer capacity column to workshop; and a TODO to make it required, with 20 for rows lacking one. Run checks the SQL against the two checklist items; it does not run it.">
+          <legend class="vh">Write V2__add_capacity_to_workshop.sql</legend>
+          {{EDITOR:2:V2__add_capacity_to_workshop.sql}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> write the SQL for <code>V2__add_capacity_to_workshop.sql</code>: add an integer <code>capacity</code> column to <code>workshop</code> that is required, with 20 for rows lacking one.</p><p><strong>Starter, V2__add_capacity_to_workshop.sql:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the <code>ALTER TABLE</code> example for <code>room</code>.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Review a risky schema setting</h2>
+      <div data-pep-teaching>
+        <p>A team has Flyway migrations but leaves <code>spring.jpa.hibernate.ddl-auto=update</code> turned on in every environment.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The team uses Flyway but leaves <code>ddl-auto=update</code> on everywhere. Which review comment fits?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Two tools could change the schema here: Flyway and Hibernate.</span> <span data-pep-hint-step>Which one should own every schema change, and what does that leave the other one allowed to do?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3"><fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: A team has Flyway migrations but leaves spring.jpa.hibernate.ddl-auto=update on in every environment. Which review comment fits? Options: validate or none so only migrations change the schema; keep update because Hibernate matches Flyway exactly; switch to create because Flyway refuses to run with update; remove Flyway because update rebuilds the data. Answer: Ask for validate or none, so only migrations change the schema and environments do not drift." aria-labelledby="task-3-lead"><legend class="vh">Which <code>ddl-auto</code> setting should the review ask for, and why?</legend><div class="opts"><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot"><code>validate</code> or <code>none</code>, so only migrations change the schema and environments do not drift.</span></label><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">Keep <code>update</code>, because Hibernate always runs after Flyway and matches its schema exactly every time.</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">Switch to <code>create</code>, because Flyway refuses to run while <code>update</code> is on.</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">Remove Flyway, because <code>update</code> already deletes and rebuilds the data at startup.</span></label></div><button type="button" class="primary" id="check-3">Check</button></fieldset></div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> A team has Flyway migrations but leaves spring.jpa.hibernate.ddl-auto=update on in every environment. Which review comment fits? Options: validate or none so only migrations change the schema; keep update because Hibernate matches Flyway exactly; switch to create because Flyway refuses to run with update; remove Flyway because update rebuilds the data.</p><p><strong>Answer:</strong> Ask for validate or none, so only migrations change the schema and environments do not drift.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix forward: make a column required</h2>
+      <div data-pep-teaching>
+        <p>At startup Flyway compares the files with its history table, <code>flyway_schema_history</code>:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What Flyway does at startup for each file state</caption>
+          <thead><tr><th scope="col">File state</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A new version</th><td>Applied, then recorded with its checksum.</td></tr>
+            <tr><th scope="row">Applied and unchanged</th><td>Skipped.</td></tr>
+            <tr><th scope="row">Applied but edited</th><td>Validation fails with a checksum mismatch.</td></tr>
+            <tr><th scope="row">Two files with one version</th><td>Startup fails.</td></tr>
+          </tbody>
+        </table></div>
+        <p>So an applied file is never edited: every change, even a correction, ships as the next version. A statement such as <code>ALTER TABLE t ALTER COLUMN c SET NOT NULL</code> fails if any row still holds <code>NULL</code> in that column.</p>
+        <p>Once Flyway owns the schema, keep <code>spring.jpa.hibernate.ddl-auto</code> at <code>none</code>, Boot's default with Flyway, or set <code>validate</code>, so Hibernate never changes tables itself.</p>
+        <p>Given, applied everywhere: <code>V3__add_level_to_workshop.sql</code> holds <code>ALTER TABLE workshop ADD COLUMN level VARCHAR(20);</code>, so older rows hold <code>NULL</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should Hibernate or a migration tool change the schema?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Any shared or long-lived database: changes are reviewed, ordered and repeatable.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A throwaway in-memory database in a small demo; Hibernate's <code>create-drop</code>, which builds and drops the schema on each run, can be fine there.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Schema changes ship as a new migration file in the same pull request as the code, and reviewers check that no applied file was edited.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you change a production database schema safely?”; Activities 2 to 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A migration is <code>V&lt;version&gt;__&lt;description&gt;.sql</code> in <code>db/migration</code>; Boot runs new ones at startup and records each in <code>flyway_schema_history</code>.</li>
+        <li>An applied migration is never edited; every change, even a correction, ships as the next version.</li>
+        <li>Startup stops when two files share a version or an applied file was edited (a checksum mismatch).</li>
+        <li>Once Flyway owns the schema, <code>spring.jpa.hibernate.ddl-auto</code> stays <code>none</code> or is set to <code>validate</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">The ticket now says every workshop needs a level, <code>'beginner'</code> for older ones, so ship that as V4.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="fill"><span>Workshops with no level get <code>'beginner'</code></span><span class="st"></span></li><li data-goal="req"><span><code>level</code> becomes required once no row is empty</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Which rows lack a level?</span> <span data-pep-hint-step>What would the constraint do if any of them were still empty?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, V4__require_workshop_level.sql: a comment that V3 added level VARCHAR(20) so old rows hold NULL; a TODO to give workshops with no level 'beginner'; and a TODO to make level required. Run checks the SQL against the two checklist items; it does not run it.">
+          <legend class="vh">Write V4__require_workshop_level.sql</legend>
+          {{EDITOR:4:V4__require_workshop_level.sql}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> write the SQL for <code>V4__require_workshop_level.sql</code>: give the workshops with no level <code>'beginner'</code>, then make <code>level</code> required.</p><p><strong>Starter, V4__require_workshop_level.sql:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check that the empty rows are filled before the column is made required, and that a <code>;</code> ends each statement.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote a migration that adds a column, and a follow-up that fills old rows before making a column required.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Flyway and schema syntax from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>V<var>version</var>__<var>description</var>.sql</code></th><td>A versioned migration; two underscores follow the version</td><td><code>V2__add_floor_to_room.sql</code></td></tr>
+            <tr><th scope="row"><code>src/main/resources/db/migration</code></th><td>Where Boot looks for migrations by default (<code>classpath:db/migration</code>)</td><td><code>db/migration/V2__add_floor_to_room.sql</code></td></tr>
+            <tr><th scope="row"><code>flyway_schema_history</code></th><td>Flyway's table of applied migrations and their checksums</td><td>One row per applied file</td></tr>
+            <tr><th scope="row"><code>spring-boot-starter-flyway</code></th><td>The dependency that makes Boot apply pending migrations at startup</td><td>Added to the build file</td></tr>
+            <tr><th scope="row"><code>ALTER TABLE <var>t</var> ALTER COLUMN <var>c</var> SET NOT NULL</code></th><td>Makes a column required; fails while any row holds <code>NULL</code></td><td><code>ALTER TABLE talk ALTER COLUMN room SET NOT NULL</code></td></tr>
+            <tr><th scope="row"><code>spring.jpa.hibernate.ddl-auto</code></th><td>Hibernate setting for schema handling; once Flyway owns the schema, Hibernate should not change tables</td><td>Set in <code>application.properties</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check SQL against each task's checklist; they do not run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

@@ -14,15 +14,15 @@ var SQL_TABLES={tables:[
  rows:[[1,101,82],[1,102,null],[2,101,67],[2,103,74],[3,101,null],[3,102,58],[4,102,91],[4,103,null],[5,101,45]]}
 ]};
 var EMPTY_TABLES={tables:SQL_TABLES.tables.map(function(t){return {name:t.name,cols:t.cols,keys:t.keys,fks:t.fks,rows:[]};})};
-var SEED_START="-- seed.sql runs on EMPTY tables. Reorder these four statements so that\n-- every foreign key points at a row that already exists. Do not change values.\nINSERT INTO enrollments (student_id, course_id, grade) VALUES (1, 101, 82), (2, 101, 67);\nINSERT INTO courses (course_id, title, credits, fee, instructor_id) VALUES (101, 'SQL Basics', 3, 120.00, 2);\nINSERT INTO students (student_id, name, email, city) VALUES (1, 'Ana', 'ana@example.com', 'Leeds'), (2, 'Ben', 'ben@example.com', 'York');\nINSERT INTO instructors (instructor_id, name, lead_id) VALUES (1, 'Mara', NULL), (2, 'Tomas', 1);\n";
+var SEED_START="-- TODO: Order these INSERTs so each foreign key points at a row added above it.\n-- TODO: Keep every value as it is.\nINSERT INTO enrollments (student_id, course_id, grade) VALUES (1, 101, 82), (2, 101, 67);\nINSERT INTO courses (course_id, title, credits, fee, instructor_id) VALUES (101, 'SQL Basics', 3, 120.00, 2);\nINSERT INTO students (student_id, name, email, city) VALUES (1, 'Ana', 'ana@example.com', 'Leeds'), (2, 'Ben', 'ben@example.com', 'York');\nINSERT INTO instructors (instructor_id, name, lead_id) VALUES (1, 'Mara', NULL), (2, 'Tomas', 1);\n";
+var ENROLL0=[['1','101','82'],['1','102',null],['2','101','67'],['2','103','74'],['3','101',null],['3','102','58'],['4','102','91'],['4','103',null],['5','101','45']];
 var TOPIC={
 predict:{correct:'b',
- job:'this exact ERROR is what a new teammate sees when a seed script runs its statements in the wrong order. Its DETAIL line names the missing parent, which tells you what to insert first.',
  why:{
- a:'an ordinary foreign key is checked as soon as the statement finishes, so PostgreSQL does not keep the row while it waits for the student.',
- b:'the enrollment points at student 1, who does not exist yet, so PostgreSQL rejects the statement with a foreign key ERROR and adds nothing.',
+ a:'An ordinary foreign key is checked as soon as the statement finishes, so PostgreSQL does not keep the row while it waits for the student.',
+ b:'The enrollment points at student 1, who does not exist yet, so PostgreSQL rejects the statement with a foreign key ERROR and adds nothing. This exact ERROR is what a teammate sees when a seed script runs its statements in the wrong order, and its DETAIL line names the missing parent row to insert first.',
  c:'PostgreSQL never quietly changes your value. Rejecting the row is the whole point of the constraint.',
- d:'nothing waits: the statement fails at once with an ERROR.'}},
+ d:'Nothing waits: the statement fails at once with an ERROR.'}},
 sql:{
  2:{file:'seed.sql',goals:['clean','all'],tables:EMPTY_TABLES,starter:SEED_START,
   starterNote:'That is still the starting order, so the first statement fails. Move whole lines so a table that others point at comes first, then press <em>Run</em>.',
@@ -34,25 +34,45 @@ sql:{
    var ok=Object.keys(want).every(function(t){return H.sameSet(H.table(rep,t),want[t]);});
    if(ok){done.all=true;}else if(!errs.length){notes.push('Some seed rows are missing or changed. Keep all four statements and their values exactly; only their order should change.');}
    return {done:done,notes:notes};}},
- 3:{file:'bulk.sql',goals:['thirty','one'],tables:EMPTY_TABLES,
-  starter:"-- Add students 1 to 30 with ONE INSERT ... SELECT over generate_series.\n\n\nSELECT student_id, name, email FROM students WHERE student_id IN (1, 30) ORDER BY student_id;\n",
+ 3:{file:'bulk.sql',goals:['one','thirty'],tables:EMPTY_TABLES,
+  starter:"-- TODO: Add students 1 to 30 in one INSERT ... SELECT over generate_series.\n\n-- TODO: Build each name and email from the series number.\n\n-- This query shows students 1 and 30 after your INSERT runs.\nSELECT student_id, name, email FROM students WHERE student_id IN (1, 30) ORDER BY student_id;\n",
   fallback:'Write one INSERT ... SELECT over generate_series that adds students 1 to 30, named Student 1 to Student 30, with emails student1@example.com to student30@example.com.',
   check:function(rep,H){var done={},notes=[],near=false,rows=H.table(rep,'students'),want=[];
    for(var i=1;i<=30;i++){want.push([String(i),'Student '+i,'student'+i+'@example.com',null]);}
    var ins=H.of(rep,'insert','students');
-   if(!ins.length&&!H.errors(rep).length){notes.push('No INSERT into students ran yet. Write your INSERT ... SELECT on the empty line under the comment.');}
+   if(!ins.length&&!H.errors(rep).length){notes.push('No INSERT into students ran yet. Write your INSERT ... SELECT on the empty lines under the two TODOs.');}
    if(H.sameSet(rows,want)){done.thirty=true;}
    else if(rows.length){var bad=rows.filter(function(r){var n=+r[0];return !(n>=1&&n<=30&&r[1]==='Student '+n&&r[2]==='student'+n+'@example.com'&&r[3]===null);})[0];
      if(bad){var n=+bad[0];notes.push('Compare this row with the pattern in the task: '+bad.map(function(v){return v===null?'NULL':v;}).join(', ')+(bad[1]!=='Student '+n?'. Its name should read Student '+n+', with a space.':(bad[2]!=='student'+n+'@example.com'?'. Its email should read student'+n+'@example.com.':'.')));}
      else{notes.push('The table holds '+rows.length+' rows, all in the right pattern. Check that the series runs from 1 to 30.');}}
    if(ins.length===1&&ins[0].st.query&&ins[0].count===30){done.one=true;}
    else if(ins.some(function(o){return o.st.rows;})){if(done.thirty){near=true;}notes.push('Your rows are right'+(done.thirty?'':' so far')+', but listing them after VALUES does not scale. Use INSERT ... SELECT over generate_series, as in the Tutor example.');}
-   return {done:done,notes:notes,near:near};}}},
-apply:{A:{fs:'apply-a',correct:'b',okNote:'<p>psql opens the file on your laptop and sends the rows to the server, so ordinary INSERT permission is enough.</p>',
-  why:{a:'COPY makes the server open a file on its own disk, where students.csv is not, and needs a superuser or pg_read_server_files.',b:'psql reads the file on your computer and sends the rows to the server.',c:'INSERT has no FROM-a-file form; this is not valid SQL.',d:'TO writes the table out to the file; it does not load anything.'},
-  miss:{a:'COPY is run by the server, which looks for the file on its own disk and needs extra privileges you do not have.',c:'INSERT takes VALUES or a query, never a file name.',d:'The direction is wrong: TO exports the table into a file.'},
-  hint:'Ask which program can see the file: the psql on your laptop, or the server on another machine.'},
- B:{fs:'apply-b',correct:'c',reveal:'<code>\\copy</code> is run by psql on your computer; <code>COPY ... FROM \'file\'</code> is run by the server against its own disk.',
-  why:{a:'only \\copy reads a file on your computer; COPY FROM a file reads the server\'s disk.',b:'the other way round: COPY with a server file needs a superuser or pg_read_server_files; \\copy needs only permission on the table.',c:'that is the difference: which program opens the file.',d:'\\copy is a psql command, not SQL, so other tools do not understand it.'}}}
+   return {done:done,notes:notes,near:near};}},
+ 4:{file:'seed-rest.sql',goals:['order','gen'],
+  starter:"-- A teammate already loaded students 1 to 6 with:\n-- \\copy students (student_id, name, email, city) FROM 'students.csv' WITH (FORMAT csv, HEADER)\n\n-- TODO: Add instructor 5 and course 106, in an order the foreign keys accept.\n\n-- TODO: Enroll students 1 to 6 in course 106 with one INSERT ... SELECT.\n\n",
+  fallback:'Add instructor 5 (Rosa, lead 1) and course 106 (Linux Basics, 3 credits, fee 110.00, taught by instructor 5) in an order the foreign keys accept, then enroll students 1 to 6 in course 106 with one INSERT ... SELECT.',
+  check:function(rep,H){var done={},notes=[],near=false,errs=H.errors(rep);
+   var fi=H.table(rep,'instructors'),fc=H.table(rep,'courses'),fe=H.table(rep,'enrollments');
+   var rosa=fi.filter(function(r){return r[0]==='5';})[0],c106=fc.filter(function(r){return r[0]==='106';})[0];
+   var parentErr=errs.filter(function(o){return o.st&&(o.st.table==='instructors'||o.st.table==='courses');});
+   var rosaOk=rosa&&H.sameList(rosa,['5','Rosa','1']),cOk=c106&&H.sameList(c106,['106','Linux Basics','3','110.00','5']);
+   if(rosaOk&&cOk&&!parentErr.length){done.order=true;}
+   else if(!rosa&&!c106&&!errs.length){notes.push('Neither Rosa nor course 106 was added yet. Write their INSERTs on the empty lines under the first TODO.');}
+   else if(!parentErr.length){
+     if(!rosa){notes.push('Rosa is missing: add instructor 5, Rosa, with lead_id 1, before course 106.');}
+     else if(!rosaOk){notes.push('Compare instructor 5 with the task: name Rosa, lead_id 1.');}
+     if(!c106){notes.push('Course 106 is missing: add it after Rosa.');}
+     else if(!cOk){notes.push('Compare course 106 with the task: Linux Basics, 3 credits, fee 110.00, instructor_id 5.');}}
+   var want6=[1,2,3,4,5,6].map(function(i){return [String(i),'106',null];});
+   var wantE=ENROLL0.concat(want6);
+   var gens=H.of(rep,'insert','enrollments').filter(function(o){return o.st.query;});
+   var vals=H.of(rep,'insert','enrollments').filter(function(o){return o.st.rows;});
+   var g=gens.filter(function(o){return H.sameSet(o.changed.map(function(r){return r.map(H.show);}),want6);})[0];
+   if(g&&gens.length===1&&!vals.length&&H.sameSet(fe,wantE)){done.gen=true;}
+   else if(vals.length){if(H.sameSet(fe,wantE)){near=true;}notes.push('Your enrollments came from rows listed after VALUES. Write one INSERT ... SELECT instead, like Activity 3\'s: its query gives each student_id, and course 106 is the same on every row.');}
+   else if(gens.length===1&&!g){var n=gens[0].count;notes.push('Your INSERT ... SELECT added '+n+' enrollment'+(n===1?'':'s')+'; students 1 to 6 should each get one row for course 106, with no grade. Check the range or the query it reads from.');}
+   else if(gens.length>1){notes.push('Use one INSERT ... SELECT for the six enrollments, not several.');}
+   else if(!errs.length&&done.order){notes.push('No enrollments were added yet. Write the INSERT ... SELECT on the empty lines under the second TODO.');}
+   return {done:done,notes:notes,near:near&&(done.order||done.gen)};}}}
 };
 /* /sql-practice page data */

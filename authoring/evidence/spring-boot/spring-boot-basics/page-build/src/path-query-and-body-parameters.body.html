@@ -1,0 +1,220 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Path, query and body parameters</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Bind a path variable, a required and an optional query parameter and a JSON request body to handler method parameters with <code>@PathVariable</code>, <code>@RequestParam</code> and <code>@RequestBody</code></li>
+        <li>Predict the response status when a required query parameter is missing or a path variable cannot be converted to the declared type</li>
+        <li>Choose whether a value belongs in the path, the query string or the body for a described request</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Where request values live and why it matters</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Bind the path, query and body</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Decide where each value goes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Bind a paged events endpoint</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Where request values live and why it matters</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Almost every request carries values your handler needs: which item, how to filter the list, what to save. HTTP gives them three homes: the path, the query string after the <code>?</code>, and the JSON body. In Javalin you pulled them out of <code>ctx</code> yourself. In Spring you declare a method parameter, say where it comes from, and Spring converts it to your type. Here you bind all three, decide where new values belong, and see what happens when a value does not fit.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a handler maps GET /rooms/{roomId}/bookings with a @PathVariable long roomId and a required @RequestParam int limit. A client sends GET /rooms/12/bookings?limit=ten. What does it get back? Options: a 400, because ten cannot become an int; a 200 with limit set to 0; a 200 with every booking, ignoring limit; a 500, because the handler throws. Answer: a 400. Spring converts the value before the handler runs, and a value that cannot be converted is a client error.">
+          <legend class="pep-task-lead" id="guess-q">A client sends <code>GET /rooms/12/bookings?limit=ten</code> to this handler. What does it get back?</legend>
+          <pre class="ex" aria-label="A bookings handler"><code>@GetMapping("/rooms/{roomId}/bookings")
+List&lt;Booking&gt; bookings(
+    @PathVariable long roomId,
+    @RequestParam int limit) { ... }</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="400"><span class="ot">A 400, because <code>ten</code> cannot become an <code>int</code></span></label><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot">A 200 with <code>limit</code> set to 0</span></label><label class="opt"><input type="radio" name="predict" value="all"><span class="ot">A 200 with every booking, ignoring <code>limit</code></span></label><label class="opt"><input type="radio" name="predict" value="500"><span class="ot">A 500, because the handler throws</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Bind the path, query and body</h2>
+      <div data-pep-teaching>
+        <p>Each annotation reads a different part of the request.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each binding annotation reads</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">What it reads</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@PathVariable</code></th><td>A named <code>{segment}</code> of the path.</td></tr>
+            <tr><th scope="row"><code>@RequestParam</code></th><td>A query parameter. It is required unless it has <code>required = false</code> or a <code>defaultValue</code>; a missing one gets a 400 before your method runs.</td></tr>
+            <tr><th scope="row"><code>@RequestBody</code></th><td>The JSON body, converted to the parameter's type.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Two requests, a GET and a POST:</p>
+        <pre class="ex"><code>GET /rooms/12/bookings?limit=20
+POST /rooms {"row":"C","number":4}</code></pre>
+        <p class="ex-cap">A handler that uses all three kinds of value:</p>
+        <pre class="ex"><code>@GetMapping("/rooms/{roomId}/bookings")
+List&lt;Booking&gt; bookings(
+    @PathVariable long roomId,
+    @RequestParam int limit,
+    @RequestParam(required = false)
+        String guest) { ... }</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Finish <code>SeatController</code> so each value is read from the right part of the request.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="id"><span><code>id</code> is the <code>{id}</code> path segment, as a <code>long</code></span><span class="st"></span></li><li data-goal="min"><span><code>min</code> is a required query parameter, as an <code>int</code></span><span class="st"></span></li><li data-goal="sort"><span><code>sort</code> is a <code>String</code> query parameter a request may leave out</span><span class="st"></span></li><li data-goal="seat"><span><code>seat</code> in <code>create</code> is a <code>NewSeat</code> read from the JSON body</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start with the first <code>___</code>.</span> <span data-pep-hint-step>Each placeholder is one whole annotated parameter. Compare <code>min</code> and <code>sort</code>: one of them must not fail when it is absent.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="seats create" data-static-alt="Practice editor. Starter, SeatController.java: a @RestController with a GET /workshops/{id}/seats method seats(___, ___, ___) that returns service.seats(id, min, sort), and a POST create method that takes @PathVariable long id and a ___ for the seat. Each ___ sits under a TODO that says what the parameter is: id, the path segment, as a long; min, a required query parameter, as an int; sort, an optional String query parameter; seat, the NewSeat sent as JSON. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Write SeatController.java</legend>
+          {{EDITOR:2:SeatController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace each <code>___</code> with one annotated parameter: <code>id</code> from the path, <code>min</code> and an optional <code>sort</code> from the query string, and <code>seat</code> from the JSON body.</p><p><strong>Starter, SeatController.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each placeholder against the table and the example handler.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Decide where each value goes</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where a request value goes</caption>
+          <thead><tr><th scope="col">Part of the request</th><th scope="col">Use it for</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Path</th><td>Identifying which resource</td><td><code>/rooms/12</code></td></tr>
+            <tr><th scope="row">Query string</th><td>Filtering, sorting or paging what comes back</td><td><code>?year=2026</code></td></tr>
+            <tr><th scope="row">Body</th><td>Structured data the client creates or changes</td><td><code>{"name":"Lab 2"}</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A GET normally carries no meaningful body, so its inputs go in the path and the query string. Secrets never go in a URL, because URLs reach logs and browser history.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A front-end teammate asks where each value should go in a request. Place each one.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Every value is placed where its role suggests</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read each row and ask what the value does.</span> <span data-pep-hint-step>Ask whether the request would still point at the same thing if you removed this value.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" data-static-alt="Rows and answers: The id of the workshop being fetched: Path; Show the second screen of results: Query string; Title and capacity for a new workshop: Body; Only workshops that still have free seats: Query string.">
+          <legend class="vh">Where each value belongs</legend>
+          <fieldset class="pep-group"><legend>The id of the workshop being fetched</legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="Path"><span class="ot">Path</span></label><label class="opt"><input type="radio" name="row0" value="Query string"><span class="ot">Query string</span></label><label class="opt"><input type="radio" name="row0" value="Body"><span class="ot">Body</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Show the second screen of results</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="Path"><span class="ot">Path</span></label><label class="opt"><input type="radio" name="row1" value="Query string"><span class="ot">Query string</span></label><label class="opt"><input type="radio" name="row1" value="Body"><span class="ot">Body</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Title and capacity for a new workshop</legend><div class="opts"><label class="opt"><input type="radio" name="row2" value="Path"><span class="ot">Path</span></label><label class="opt"><input type="radio" name="row2" value="Query string"><span class="ot">Query string</span></label><label class="opt"><input type="radio" name="row2" value="Body"><span class="ot">Body</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Only workshops that still have free seats</legend><div class="opts"><label class="opt"><input type="radio" name="row3" value="Path"><span class="ot">Path</span></label><label class="opt"><input type="radio" name="row3" value="Query string"><span class="ot">Query string</span></label><label class="opt"><input type="radio" name="row3" value="Body"><span class="ot">Body</span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-3">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> for each value choose path, query string or body: The id of the workshop being fetched; Show the second screen of results; Title and capacity for a new workshop; Only workshops that still have free seats.</p><p><strong>Answers:</strong> The id of the workshop being fetched: Path; Show the second screen of results: Query string; Title and capacity for a new workshop: Body; Only workshops that still have free seats: Query string.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Bind a paged events endpoint</h2>
+      <div data-pep-teaching>
+        <p>A <code>defaultValue</code> makes a query parameter optional: a request that leaves it out gets that value, and the parameter keeps its non-null type.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Path, query string or body: where does this value go?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Identity goes in the path, optional filters in the query string, and structured data in the body.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The value is a password or token; send it in a header such as <code>Authorization</code>, never in the URL.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When you design an endpoint with a front-end teammate, you agree where each value goes, and reviewers question choices such as a filter in the path.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “design the URL that fetches one customer's orders, filtered by date”; Activity 3 practises the reasoning.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@PathVariable</code>, <code>@RequestParam</code> and <code>@RequestBody</code> each read one part of the request.</li>
+        <li>A query parameter is required unless it has <code>required = false</code> or a <code>defaultValue</code>.</li>
+        <li>A value that is missing or will not convert gets a 400 before your method runs.</li>
+        <li>The path identifies, the query string refines, and the body carries what the client creates or changes.</li>
+        <li>Secrets never go in a URL.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A mobile app lists a venue's events page by page and adds new ones; bind the handler's inputs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="venue"><span><code>id</code> is bound from <code>{id}</code> in the path, as a <code>long</code></span><span class="st"></span></li><li data-goal="page"><span><code>page</code> is optional, and a request without it gets page 1</span><span class="st"></span></li><li data-goal="body"><span><code>add</code> reads a <code>NewEvent</code> from the JSON body</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO says what the parameter is, not which annotation to use.</span> <span data-pep-hint-step>Ask where each value lives in the request, and what should happen when the app leaves <code>page</code> out.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="events add" data-static-alt="Practice editor. Starter, EventController.java: a @RestController with an EventService field set by its constructor, a GET /venues/{id}/events method events(___, ___) that returns service.events(id, page), and a POST add method that takes @PathVariable long id and a ___ for the event. Each ___ sits under a TODO: the venue whose events are listed; which page, with page 1 when left out; the new event the app sends. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write EventController.java</legend>
+          {{EDITOR:4:EventController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace each <code>___</code> with one annotated parameter: the venue <code>id</code> from the path, an optional <code>page</code> that defaults to 1, and the new event from the JSON body.</p><p><strong>Starter, EventController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each placeholder against the table in Activity 2.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You bound path, query and body values, predicted what a bad value returns and placed request values where they belong.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Request binding annotations from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@PathVariable long id</code></th><td>Reads <code>{id}</code> from the path</td><td><code>GET /rooms/{id}</code></td></tr>
+        <tr><th scope="row"><code>@RequestParam int limit</code></th><td>A required query parameter</td><td><code>?limit=20</code></td></tr>
+        <tr><th scope="row"><code>@RequestParam(required = false) String q</code></th><td>Optional; <code>null</code> when absent</td><td><code>?q=java</code></td></tr>
+        <tr><th scope="row"><code>@RequestParam(defaultValue = "20") int size</code></th><td>Optional; absent means 20</td><td><code>?size=50</code></td></tr>
+        <tr><th scope="row"><code>@RequestBody NewRoom room</code></th><td>Reads the JSON body into the type</td><td><code>{"name":"Lab 2"}</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

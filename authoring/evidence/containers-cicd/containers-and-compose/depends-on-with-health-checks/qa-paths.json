@@ -7,7 +7,7 @@
   },
   "progress": {
     "selector": "#prog-text",
-    "text": "· 5 of 5 done( \\(1 answered, not marked correct\\))?$"
+    "text": "· 5 of 5 done ·"
   },
   "routes": {
     "success": [
@@ -16,16 +16,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -67,7 +69,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -93,19 +95,24 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=wait]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
@@ -121,47 +128,32 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=c]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready\", \"-U\", \"shop\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
       },
       {
         "do": "expectText",
-        "selector": "#fb-5",
-        "text": "Correct\\."
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
       },
       {
         "do": "expectText",
         "selector": "#prog-text",
-        "text": "· 5 of 5 done$"
-      },
-      {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o1\"] .state",
-        "attribute": "data-state",
-        "equals": "✓ done"
-      },
-      {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o3\"] .state",
-        "attribute": "data-state",
-        "equals": "✓ done"
+        "text": "· 5 of 5 done"
       },
       {
         "do": "expectText",
         "selector": "#complete-msg",
         "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongFirst": [
@@ -170,16 +162,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -221,7 +215,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -247,19 +241,50 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet: 2 of 3 are right"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p1][value=wait]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p2][value=start]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p3][value=stop]"
+      },
+      {
+        "do": "click",
+        "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
@@ -275,20 +300,13 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=a]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
-      },
-      {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
       },
       {
         "do": "expectText",
@@ -296,47 +314,37 @@
         "text": "Not yet"
       },
       {
-        "do": "expectVisible",
-        "selector": "#apply-b"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-b][value=a]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check-b"
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready\", \"-U\", \"shop\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
-        "selector": "#apply-check-b"
+        "selector": "#ed-5-run"
       },
       {
         "do": "expectText",
-        "selector": "#fb-5",
-        "text": "Correct on the second try"
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
       },
       {
         "do": "expectText",
         "selector": "#prog-text",
-        "text": "· 5 of 5 done$"
-      },
-      {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o1\"] .state",
-        "attribute": "data-state",
-        "equals": "✓ done"
-      },
-      {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o3\"] .state",
-        "attribute": "data-state",
-        "equals": "✓ done"
+        "text": "· 5 of 5 done"
       },
       {
         "do": "expectText",
         "selector": "#complete-msg",
         "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongTwice": [
@@ -345,16 +353,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -396,7 +406,77 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on: [db]\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-3-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-3-problems",
+        "text": "short form only waits"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-continue",
+        "equals": "false"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-3-input",
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_started\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-3-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-3-problems",
+        "text": "service_started only waits"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-continue",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-credit",
+        "equals": "0"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "come back to this task later"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-3-input",
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -406,6 +486,12 @@
         "do": "expectText",
         "selector": "#ed-3-status",
         "text": "All checks pass"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "true"
       },
       {
         "do": "expectText",
@@ -422,19 +508,53 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=wait]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=start]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p1][value=stop]"
+      },
+      {
+        "do": "click",
+        "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "where each one belongs"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-settled",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "input[name=p1][value=wait]"
       },
       {
         "do": "expectText",
@@ -450,20 +570,13 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=a]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
-      },
-      {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
       },
       {
         "do": "expectText",
@@ -471,86 +584,85 @@
         "text": "Not yet"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-b][value=b]"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       },
       {
-        "do": "expectEnabled",
-        "selector": "#apply-check-b"
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready -U shop\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
-        "selector": "#apply-check-b"
+        "selector": "#ed-5-run"
       },
       {
         "do": "expectText",
-        "selector": "#fb-5",
-        "text": "No penalty"
+        "selector": "#ed-5-problems",
+        "text": "each list item is one argument"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-5",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
       },
       {
         "do": "expectText",
         "selector": "#prog-text",
-        "text": "· 5 of 5 done \\(1 answered, not marked correct\\)$"
+        "text": "· 4 of 5 done"
       },
       {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o1\"] .state",
-        "attribute": "data-state",
-        "equals": "open"
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready\", \"-U\", \"shop\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
-        "do": "expectAttribute",
-        "selector": "[data-obj=\"o3\"] .state",
-        "attribute": "data-state",
-        "equals": "open"
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 5 of 5 done"
       },
       {
         "do": "expectText",
         "selector": "#complete-msg",
         "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ]
   },
   "simulatorEdges": [
     {
-      "name": "short depends_on alone leaves the healthy goal open",
+      "name": "the short depends_on form is rejected",
       "actions": [
         {
           "do": "check",
           "selector": "input[name=predict][value=b]"
         },
         {
-          "do": "check",
-          "selector": "input[name=pconf][value=medium]"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#predict-check"
-        },
-        {
-          "do": "click",
-          "selector": "#predict-check"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#next-activity"
-        },
-        {
           "do": "click",
           "selector": "#next-activity"
-        },
-        {
-          "do": "click",
-          "selector": "#m-short"
-        },
-        {
-          "do": "click",
-          "selector": "#m-up"
         },
         {
           "do": "expectText",
-          "selector": "#m-log",
-          "text": "Connection to db:5432 refused"
+          "selector": "#fb-1",
+          "text": "Correct answer"
         },
         {
           "do": "expectText",
@@ -558,31 +670,6 @@
           "text": "· 1 of 5 done"
         },
         {
-          "do": "expectDisabled",
-          "selector": "#next-activity"
-        }
-      ]
-    },
-    {
-      "name": "a single dollar sign in the health test is rejected",
-      "actions": [
-        {
-          "do": "check",
-          "selector": "input[name=predict][value=b]"
-        },
-        {
-          "do": "check",
-          "selector": "input[name=pconf][value=medium]"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#predict-check"
-        },
-        {
-          "do": "click",
-          "selector": "#predict-check"
-        },
-        {
           "do": "expectEnabled",
           "selector": "#next-activity"
         },
@@ -622,7 +709,7 @@
         {
           "do": "fill",
           "selector": "#ed-3-input",
-          "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+          "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on: [db]\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
         },
         {
           "do": "click",
@@ -631,88 +718,7 @@
         {
           "do": "expectText",
           "selector": "#ed-3-problems",
-          "text": "Write \\$\\$"
-        },
-        {
-          "do": "expectText",
-          "selector": "#prog-text",
-          "text": "· 2 of 5 done"
-        },
-        {
-          "do": "expectDisabled",
-          "selector": "#next-activity"
-        }
-      ]
-    },
-    {
-      "name": "service_started is rejected",
-      "actions": [
-        {
-          "do": "check",
-          "selector": "input[name=predict][value=b]"
-        },
-        {
-          "do": "check",
-          "selector": "input[name=pconf][value=medium]"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#predict-check"
-        },
-        {
-          "do": "click",
-          "selector": "#predict-check"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#next-activity"
-        },
-        {
-          "do": "click",
-          "selector": "#next-activity"
-        },
-        {
-          "do": "click",
-          "selector": "#m-short"
-        },
-        {
-          "do": "click",
-          "selector": "#m-up"
-        },
-        {
-          "do": "click",
-          "selector": "#m-healthy"
-        },
-        {
-          "do": "click",
-          "selector": "#m-up"
-        },
-        {
-          "do": "expectText",
-          "selector": "#prog-text",
-          "text": "· 2 of 5 done"
-        },
-        {
-          "do": "expectEnabled",
-          "selector": "#next-activity"
-        },
-        {
-          "do": "click",
-          "selector": "#next-activity"
-        },
-        {
-          "do": "fill",
-          "selector": "#ed-3-input",
-          "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_started\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
-        },
-        {
-          "do": "click",
-          "selector": "#ed-3-run"
-        },
-        {
-          "do": "expectText",
-          "selector": "#ed-3-problems",
-          "text": "service_started only waits"
+          "text": "short form only waits"
         },
         {
           "do": "expectText",
@@ -733,16 +739,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -784,7 +792,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -806,44 +814,65 @@
       },
       {
         "do": "click",
-        "selector": "#reset"
-      },
-      {
-        "do": "expectText",
-        "selector": "#prog-text",
-        "text": "· 2 of 5 done"
-      },
-      {
-        "do": "expectDisabled",
         "selector": "#next-activity"
       },
       {
-        "do": "fill",
-        "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "do": "check",
+        "selector": "input[name=p1][value=wait]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p2][value=start]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
-        "selector": "#ed-3-run"
+        "selector": "#p-check"
       },
       {
         "do": "expectText",
-        "selector": "#ed-3-status",
-        "text": "All checks pass"
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
         "selector": "#prog-text",
-        "text": "· 3 of 5 done"
+        "text": "· 4 of 5 done"
       },
       {
         "do": "expectEnabled",
         "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "credit": {
       "selector": "#prog-text",
-      "text": "· 3 of 5 done$"
+      "text": "· 4 of 5 done ·"
     }
   },
   "keyboard": [
@@ -852,16 +881,18 @@
       "selector": "input[name=predict][value=b]"
     },
     {
-      "do": "check",
-      "selector": "input[name=pconf][value=medium]"
-    },
-    {
-      "do": "expectEnabled",
-      "selector": "#predict-check"
-    },
-    {
       "do": "click",
-      "selector": "#predict-check"
+      "selector": "#next-activity"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-1",
+      "text": "Correct answer"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 1 of 5 done"
     },
     {
       "do": "expectEnabled",
@@ -903,7 +934,7 @@
     {
       "do": "fill",
       "selector": "#ed-3-input",
-      "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+      "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
     },
     {
       "do": "click",
@@ -929,19 +960,24 @@
     },
     {
       "do": "check",
-      "selector": "input[name=p1][value=starting]"
+      "selector": "input[name=p1][value=wait]"
     },
     {
       "do": "check",
-      "selector": "input[name=p2][value=healthy]"
+      "selector": "input[name=p2][value=start]"
     },
     {
       "do": "check",
-      "selector": "input[name=p3][value=unhealthy]"
+      "selector": "input[name=p3][value=stop]"
     },
     {
       "do": "click",
       "selector": "#p-check"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-4",
+      "text": "Correct"
     },
     {
       "do": "expectText",
@@ -957,25 +993,18 @@
       "selector": "#next-activity"
     },
     {
-      "do": "check",
-      "selector": "input[name=apply-a][value=c]"
-    },
-    {
-      "do": "check",
-      "selector": "input[name=conf][value=medium]"
-    },
-    {
-      "do": "expectEnabled",
-      "selector": "#apply-check"
+      "do": "fill",
+      "selector": "#ed-5-input",
+      "value": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready\", \"-U\", \"shop\"]\n      interval: 10s\n      retries: 5\n"
     },
     {
       "do": "click",
-      "selector": "#apply-check"
+      "selector": "#ed-5-run"
     },
     {
       "do": "expectText",
-      "selector": "#fb-5",
-      "text": "Correct\\."
+      "selector": "#ed-5-status",
+      "text": "All checks pass"
     },
     {
       "do": "expectText",
@@ -986,6 +1015,10 @@
       "do": "expectText",
       "selector": "#complete-msg",
       "text": "^All 5 activities finished"
+    },
+    {
+      "do": "expectVisible",
+      "selector": "#done-panel"
     }
   ],
   "guidance": {
@@ -995,16 +1028,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -1046,7 +1081,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -1072,19 +1107,24 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=wait]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
@@ -1100,25 +1140,23 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=a]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
-      },
-      {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
       },
       {
         "do": "expectText",
         "selector": "#fb-5",
         "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "activityNavigationKeyboard": [
@@ -1127,16 +1165,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -1178,7 +1218,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -1204,19 +1244,24 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=wait]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
@@ -1232,25 +1277,23 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=a]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
-      },
-      {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
       },
       {
         "do": "expectText",
         "selector": "#fb-5",
         "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "activityNavigationTouch": [
@@ -1259,16 +1302,18 @@
         "selector": "input[name=predict][value=b]"
       },
       {
-        "do": "check",
-        "selector": "input[name=pconf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#predict-check"
-      },
-      {
         "do": "click",
-        "selector": "#predict-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
         "do": "expectEnabled",
@@ -1310,7 +1355,7 @@
       {
         "do": "fill",
         "selector": "#ed-3-input",
-        "value": "services:\n  api:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s\n"
+        "value": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 10s\n      retries: 5\n"
       },
       {
         "do": "click",
@@ -1336,19 +1381,24 @@
       },
       {
         "do": "check",
-        "selector": "input[name=p1][value=starting]"
+        "selector": "input[name=p1][value=wait]"
       },
       {
         "do": "check",
-        "selector": "input[name=p2][value=healthy]"
+        "selector": "input[name=p2][value=start]"
       },
       {
         "do": "check",
-        "selector": "input[name=p3][value=unhealthy]"
+        "selector": "input[name=p3][value=stop]"
       },
       {
         "do": "click",
         "selector": "#p-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Correct"
       },
       {
         "do": "expectText",
@@ -1364,25 +1414,23 @@
         "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "input[name=apply-a][value=a]"
-      },
-      {
-        "do": "check",
-        "selector": "input[name=conf][value=medium]"
-      },
-      {
-        "do": "expectEnabled",
-        "selector": "#apply-check"
-      },
-      {
         "do": "click",
-        "selector": "#apply-check"
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "short form only waits"
       },
       {
         "do": "expectText",
         "selector": "#fb-5",
         "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "objectives": [
