@@ -7,101 +7,76 @@
 
 ## Teaching
 
-Recall this from the module before you check.
+Four defects turned up in one booking feature. Each one points at the layer that owns the missing piece.
 
-This review uses no new material. Picture a request: `POST /workshops/3/bookings` with a bearer token and a JSON body.
-
-Revisit: Controller, service and repository layers; DTOs and mapping; Bean Validation on requests; Fixing N+1 with JOIN FETCH; Web-layer tests with MockMvc; Role-protected endpoints.
-
-Where does each defect belong, and which tool shows it?
-
-This handler breaks several rules from this course. Recall each rule before you change anything: layers, DTOs, validation and status codes.
-
-Good work includes the right proof. Choose the smallest test that proves each change.
+| # | Defect |
+| --- | --- |
+| 1 | A listing issues 201 queries for 200 rows |
+| 2 | A blank title is saved because nothing checks the request body |
+| 3 | Anyone can call `DELETE /workshops/3` |
+| 4 | A booking succeeds on a full workshop |
 
 A new endpoint must let a customer read their own booking. It has no tests yet, and it uses `findById`.
 
+Good work includes the right proof: the smallest test that loads only what the change needs. Four fixes now need one each.
+
+| # | Fix |
+| --- | --- |
+| 1 | A blank email now returns 400 |
+| 2 | A capacity rule refuses a full workshop |
+| 3 | A fetch join loads sessions in one statement |
+| 4 | An anonymous `DELETE` now returns 401 end to end |
+
+A reviewer blocks the booking handler for breaking the rules this course set. Each habit below is one thing reviewers check.
+
+| Habit | Why a reviewer asks for it |
+| --- | --- |
+| Request DTO at the boundary | A client should not choose the fields of a stored entity. |
+| Validate at the edge | Bad input is refused before any business rule runs. |
+| Rules in the service | A controller that calls the repository skips them and is hard to test. |
+| A status that says what happened | A created resource answers 201 and tells the client where it lives. |
+
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 5 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
-- Security, then controller and validation, then service, then repository; errors map at the edge.
-- Keep DTOs at the boundary and rules in the service, and read SQL logs for surprises.
+- A request passes security, then the controller and validation, then the service, then the repository; errors map at the edge.
+- Keep DTOs at the boundary and rules in the service, and read the SQL log for surprises.
 - Choose the smallest test that proves each change.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Trace the request order from the first activity.
+Trace the request order from the first activity. For each defect, ask what is missing: an access rule, an annotation on the handler parameter, a business rule, or a query shape.
 
-Next step: For each defect, ask what is missing: an access rule, an annotation on the handler parameter, a business rule, or a query shape.
+The endpoint must show a customer only their own booking, yet `findById` looks a row up by its id alone. Which change closes that gap and also shows it is closed?
 
-Where to act: Start with the parameter.
+Recall what each test style loads. Does the proof need security, web, persistence or just one class?
 
-Next step: An entity should not bind from JSON. What replaces it, and what triggers its constraints?
+Each TODO says what is wrong with one line, not what to write. Start with the parameter: what replaces an entity that binds from JSON, and what triggers its constraints?
 
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: Then fix the body.
-
-Next step: Which layer owns writes? The status should say something was created.
-
-Printed alternative: Replace the entity with a validated DTO, call the service, and return 201 with a response DTO and a Location. Starter file: `BookingController.java`.
-
-Where to act: Recall what each test style loads.
-
-Next step: Does the proof need security, web, persistence or just one class?
-
-- N+1: SQL log. Missing validation: `@Valid`. Open endpoint: filter chain. Rule skipped: service.
+Quick reference Close Cheat sheet Handler syntax from this review, with generic examples Command or syntaxWhat it doesExample `@Valid @RequestBody NewRoom room`Reads the JSON body into a DTO and runs its constraints`POST /rooms` with `{"name":"Lab 2"}` `ResponseEntity.created(uri).body(dto)`Answers 201 with a `Location` header and a body`Location: /rooms/7` `URI.create("/rooms/" + saved.id())`Builds the `Location` from the new id`/rooms/7` The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
-- https://docs.spring.io/spring-framework/reference/testing/mockmvc.html
-- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
-- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
-- https://api-security.owasp.org/editions/2023/en/0x11-t10/
+- Spring Boot reference: Testing Spring Boot applications
+- Spring Framework reference: Error responses
+- Spring Framework reference: MockMvc
+- Spring Data JPA reference: Query methods
+- Spring Security reference: Authorize HTTP requests
+- OWASP API Security Top 10 (2023)
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** That is reversed. A request enters at the web edge.
-- **B. Not this one:** Security filters run before the controller is reached.
-- **C. Correct answer:** Right. Security runs before the controller, validation at binding, and rules and data below that.
-- **D. Not this one:** The service is called from the controller.
-
-### drag
-
-**Answer and reason for each row**
-
-- **A listing issues 201 queries for 200 rows: Repository and SQL log.** The repeated select shows up in the SQL log as N+1.
-- **A blank title is saved because nothing checks the request body: Controller edge.** The trigger belongs on the handler parameter.
-- **Anyone can call `DELETE /workshops/3`: Security filter chain.** An open endpoint means a missing rule in the chain.
-- **A booking succeeds on a full workshop: Service.** The capacity rule belongs in the service.
-
-### terminal
-
-**Printed alternative:** Replace the entity with a validated DTO, call the service, and return 201 with a response DTO and a Location. Starter file: `BookingController.java`.
-
-### drag
-
-**Answer and reason for each row**
-
-- **A blank email now returns 400: @WebMvcTest.** Web-layer validation can be proved with a fake service.
-- **A capacity rule refuses a full workshop: Plain unit test.** It is one class of logic, with a fake repository.
-- **A fetch join loads sessions in one statement: @DataJpaTest.** It is a query against a real persistence layer.
-- **An anonymous DELETE now returns 401 end to end: @SpringBootTest with security test support.** The whole chain and security rules are under test.
+Question: a client sends POST /workshops/3/bookings with a bearer token and a JSON body. In what order do the parts of the app handle it? Options: repository, then service, then controller, and security last; controller, then security, then service; security filters, controller and validation, service, repository, then error handling; service first, because rules matter most. Answer: security filters, controller and validation, service, repository, then error handling. Security runs before the controller, validation runs at binding, and rules and data sit below that.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a new endpoint must let a customer read their own booking. It has no tests yet, and it uses findById. What must change first? Options: return the entity directly from the controller to save time on mapping code; filter by owner, and add a test where another user gets 404; add hasRole(USER) and stop there; increase the JWT lifetime. Answer: filter by owner and add the test. This closes broken object level authorization, and the test proves it.
 
-- **A. Not this one:** That adds leak and lazy loading risks, and the access problem remains.
-- **B. Correct answer:** Right. This closes broken object level authorization, and the test proves it.
-- **C. Not this one:** Every customer has that role, so they can still read each other's bookings.
-- **D. Not this one:** That makes stolen tokens worse, and it does not touch access.
+### explore
+
+Practice editor. Starter, BookingController.java: a @RestController with a BookingService field and a POST /workshops/{id}/bookings method create that returns the Booking entity, takes the entity from the request body, saves it with a repository call and returns it. Four TODOs sit above the lines to change: the return type, the body parameter, the repository call and the returned response. Run checks the code against the four checklist items; it does not compile or run it.

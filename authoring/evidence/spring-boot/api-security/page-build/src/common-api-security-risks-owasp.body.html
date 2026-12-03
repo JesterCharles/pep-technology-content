@@ -1,0 +1,207 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading: common API security risks (OWASP)</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Identify three common risks for this course's API in described endpoints: broken object level authorization (API1), broken authentication (API2) and broken function level authorization (API5) from the OWASP API Security Top 10 2023; the full list is optional reference</li>
+        <li>Identify broken object level authorization in a described endpoint and the ownership check that fixes it</li>
+        <li>Connect earlier course practices (validation, DTOs, error bodies without internals, password hashing, role checks) to the risks they reduce</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What the OWASP API list is for</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Name the risk in each scenario</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Judge whether a role check closes it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a broken object-level check</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What the OWASP API list is for</h2>
+      <div class="pep-context" data-pep-context>
+        <p>OWASP, the Open Worldwide Application Security Project, publishes a list of the most common ways APIs get broken. Many entries come down to one question: is this caller allowed to do this to this thing? An endpoint can confirm that someone is logged in and still hand over data that is not theirs. You will name three of these risks, then close one of them in code.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: GET /orders/1042 returns any order to any logged-in user, and the handler checks only that the caller has a valid token. A user changes the number in the URL and sees someone else's order. What is missing? Options: a stronger signing key for the token, so it cannot be forged; rate limiting; HTTPS; an object-level check that this user owns order 1042. Answer: the object-level check. The token is valid, and the missing check is whether this record belongs to this user. This is broken object level authorization, API1 on the OWASP list.">
+          <legend class="pep-task-lead" id="guess-q">A user changes the number in the URL and sees someone else's order. What is missing?</legend>
+          <p><code>GET /orders/1042</code> returns any order to any logged-in user. The handler checks only that the caller has a valid token.</p>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="key"><span class="ot">A stronger signing key for the token, so it cannot be forged</span></label><label class="opt"><input type="radio" name="predict" value="rate"><span class="ot">Rate limiting</span></label><label class="opt"><input type="radio" name="predict" value="tls"><span class="ot">HTTPS</span></label><label class="opt"><input type="radio" name="predict" value="owner"><span class="ot">An object-level check that this user owns order 1042</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Name the risk in each scenario</h2>
+      <div data-pep-teaching>
+        <p>The OWASP API Security Top 10 2023 lists common API risks. For this course, focus on three:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three OWASP API risks, with an example of each</caption>
+          <thead><tr><th scope="col">Id</th><th scope="col">Risk</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">API1</th><td>Broken Object Level Authorization</td><td>Reading another user's order by id</td></tr>
+            <tr><th scope="row">API2</th><td>Broken Authentication</td><td>Tokens with no expiry, or weak login</td></tr>
+            <tr><th scope="row">API5</th><td>Broken Function Level Authorization</td><td>A normal user calling an admin endpoint</td></tr>
+          </tbody>
+        </table></div>
+        <p>Object level asks “this <em>record</em>, for this user?”. Function level asks “this <em>action</em>, for this role?”. Think of a hotel key that should open only your own room, while an ordinary guest should not walk into the manager's office: your room is an object-level rule, and the office is a function-level rule.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Match each scenario to the OWASP API risk it shows.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The invoice scenario is matched to its risk</span><span class="st"></span></li><li data-goal="r2"><span>The expired-token scenario is matched to its risk</span><span class="st"></span></li><li data-goal="r3"><span>The admin-endpoint scenario is matched to its risk</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the two questions in the reading.</span> <span data-pep-hint-step>Is the failing check about this record, this action, or who the caller is?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: three scenarios, each to be matched to one risk from the table: API1 Object Level, API2 Authentication or API5 Function Level. The scenarios are: changing /invoices/77 to /invoices/78 shows another customer's invoice; a JWT is accepted years after issue because expiry is not checked; a normal user calls DELETE /admin/users/9 and it works. Check ticks each scenario whose risk is right.">
+          <legend class="vh">Choose the risk for each scenario</legend>
+          <p class="ex-cap">Changing <code>/invoices/77</code> to <code>/invoices/78</code> shows another customer's invoice</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="bola"><span class="ot">API1 Object Level</span></label><label class="opt"><input type="radio" name="r1" value="auth"><span class="ot">API2 Authentication</span></label><label class="opt"><input type="radio" name="r1" value="bfla"><span class="ot">API5 Function Level</span></label></div>
+          <p class="ex-cap">A JWT is accepted years after issue, because expiry is not checked</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="bola"><span class="ot">API1 Object Level</span></label><label class="opt"><input type="radio" name="r2" value="auth"><span class="ot">API2 Authentication</span></label><label class="opt"><input type="radio" name="r2" value="bfla"><span class="ot">API5 Function Level</span></label></div>
+          <p class="ex-cap">A normal user calls <code>DELETE /admin/users/9</code> and it works</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="bola"><span class="ot">API1 Object Level</span></label><label class="opt"><input type="radio" name="r3" value="auth"><span class="ot">API2 Authentication</span></label><label class="opt"><input type="radio" name="r3" value="bfla"><span class="ot">API5 Function Level</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> match each of three scenarios to API1, API2 or API5: another customer's invoice shown by changing the id, a JWT accepted years after issue, and a normal user calling an admin delete endpoint.</p><p><strong>How to compare:</strong> ask whether the missing check is about this record, this action, or who the caller is.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Judge whether a role check closes it</h2>
+      <div data-pep-teaching>
+        <p>Earlier topics in this module each reduce one kind of risk:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Earlier practices and the risk each reduces</caption>
+          <thead><tr><th scope="col">Earlier practice</th><th scope="col">What it reduces</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Validation (Bean Validation on requests)</th><td>Bad input reaching your code</td></tr>
+            <tr><th scope="row">DTOs (DTOs and mapping)</th><td>Mass assignment and leaked fields</td></tr>
+            <tr><th scope="row">Safe errors (Standard error responses with ProblemDetail)</th><td>Error bodies that reveal internals</td></tr>
+            <tr><th scope="row">Password hashing</th><td>Weak login (API2)</td></tr>
+            <tr><th scope="row">Role checks (Role-protected endpoints)</th><td>A normal user reaching an admin action (API5)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A team adds <code>hasRole("USER")</code> to <code>GET /orders/**</code> and believes that closes the issue from Activity 1: does it?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>A role check answers who may call the endpoint, not whose record comes back.</span> <span data-pep-hint-step>When <code>hasRole</code> runs, does it look at which order id was requested, or only at the caller?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a team adds hasRole(&quot;USER&quot;) to GET /orders/** and believes that closes the issue from Activity 1. Does it? Options: no, because every customer has the role USER, so each can still read the others' orders; yes, because a role check like this always covers access to each record as well; yes, if the token is short-lived; no, because hasRole is deprecated. Answer: the first. A role check answers the function question, not the object question.">
+          <legend class="vh">A team adds <code>hasRole("USER")</code> to <code>GET /orders/**</code> and believes that closes the issue from Activity 1: does it?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="no"><span class="ot">No, because every customer has the role <code>USER</code>, so each can still read the others' orders</span></label><label class="opt"><input type="radio" name="choice-3" value="yes"><span class="ot">Yes, because a role check like this always covers access to each record as well</span></label><label class="opt"><input type="radio" name="choice-3" value="short"><span class="ot">Yes, if the token is short-lived</span></label><label class="opt"><input type="radio" name="choice-3" value="dep"><span class="ot">No, because <code>hasRole</code> is deprecated</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a broken object-level check</h2>
+      <div data-pep-teaching>
+        <p>An object-level check needs the record's owner and the caller side by side, in the service or the query. A role check cannot supply that, because both users share the same role. This lookup filters by the customer as well as the id:</p>
+        <pre class="ex" tabindex="0"><code>Invoice i = invoices.findByIdAndCustomer(id, customer)
+    .orElseThrow(() -&gt; new InvoiceNotFound(id));</code></pre>
+        <p>A 404 for someone else's record also hides that the record exists.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Enforce ownership in the query, or with an explicit check?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Simple cases: a query filtered by owner never loads the record for the wrong user.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Rules vary by role or relationship; write a dedicated authorization check in the service.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Security reviews and penetration tests (paid attempts to break in) often find object-level access bugs, and the fix ticket usually lands with the API team.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is broken object level authorization, and how do you prevent it?”; Activities 1 and 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>API1, API2 and API5 are three risks to watch in this API.</li>
+        <li>An object-level check needs the record and the caller; a role check is not enough.</li>
+        <li>Validation, DTOs, safe errors, hashing and role checks each reduce a risk.</li>
+      </ul>
+      <p>The Quick reference keeps the three risks handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make <code>OrderService</code> return an order only to its owner.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="owner"><span>The lookup uses the owner as well as the id, and a miss still raises <code>OrderNotFound</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The reading shows a lookup that takes the customer as well as the id.</span> <span data-pep-hint-step>Which parameter of <code>get</code> does the plain lookup ignore?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="get" data-static-alt="Practice editor. Starter, OrderService.java: an OrderService class with an OrderRepository field set by its constructor, and a comment that the repository has findById(id) and findByIdAndOwner(id, owner). A TODO above the get method asks for a lookup by id and owner, not id alone. The method get(long id, String owner) returns the order found by id alone, or throws OrderNotFound. Run checks the code against the checklist item; it does not compile or run it.">
+          <legend class="vh">Fix OrderService.java</legend>
+          {{EDITOR:4:OrderService}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change the lookup in <code>get</code> so it also uses the owner, and keep raising <code>OrderNotFound</code> when nothing matches.</p><p><strong>Starter, OrderService:</strong></p><pre><code>{{STARTER:4}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You named three OWASP API risks, saw why a role check is not an object-level check, and made a lookup return an order only to its owner.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three OWASP API risks from this topic, with the question each asks</caption>
+          <thead><tr><th scope="col">Id</th><th scope="col">Risk</th><th scope="col">The question it asks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">API1</th><td>Broken Object Level Authorization (BOLA)</td><td>This record, for this user?</td></tr>
+            <tr><th scope="row">API2</th><td>Broken Authentication</td><td>Is the proof of identity sound?</td></tr>
+            <tr><th scope="row">API5</th><td>Broken Function Level Authorization (BFLA)</td><td>This action, for this role?</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor checks code against the task's checklist; it does not compile or run it. The full list is the OWASP API Security Top 10 2023, an optional reference.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

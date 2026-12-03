@@ -8,11 +8,44 @@
 
 ## Teaching
 
-Token checking is new here, so guess; the next activity explains.
+A JWT is three parts separated by dots:
 
-A client sends a request with a JWT whose payload was edited after signing, changing `"roles":["USER"]` to `"roles":["ADMIN"]`. The signature was left the same.
+| Part | What it holds |
+| --- | --- |
+| Header | The signing algorithm and the token type. |
+| Payload | The claims: named facts about the user and the token. |
+| Signature | A signature over the header and payload, made with the server's key. |
 
-After checking a login, sign a token with `JwtEncoder`. Set the subject, times and any claims you need:
+Some claims have standard names, and you can add your own:
+
+| Claim | Meaning |
+| --- | --- |
+| `sub` | The subject: who the token is for. |
+| `iat` | When the token was issued. |
+| `exp` | When the token expires. |
+| `roles` | A claim you add yourself, such as the user's roles. |
+
+A JWT is signed, not encrypted: anyone holding it can read it. Never put secrets in claims, and keep lifetimes short.
+
+A resource server is an API that accepts tokens instead of handling logins itself. Add `spring-boot-starter-security-oauth2-resource-server`, then switch on JWT handling in Spring Security's request checks (the next topic shows the full filter chain):
+
+```
+oauth2ResourceServer(o -> o.jwt(withDefaults()))
+```
+
+A `JwtDecoder` validates the signature and the expiry on each request. For a shared secret, read the key from the environment (the `APP_JWT_SECRETKEY` variable from Secrets from the environment):
+
+```
+@Bean
+JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
+  var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
+  return NimbusJwtDecoder.withSecretKey(secret).build();
+}
+```
+
+A missing, expired or tampered token leads to 401. A valid token that lacks a required role gets 403. (The next topic maps the `roles` claim to Spring roles.)
+
+After checking a login, sign a token with a `JwtEncoder`. Set the subject, the times and any claims you need:
 
 ```
 var at = Instant.now();
@@ -25,89 +58,48 @@ var claims = JwtClaimsSet.builder()
 return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 ```
 
-A JWT has three dot-separated parts: a header, a payload of claims (named facts such as subject and roles) and a signature over both. A JWT is signed, not encrypted: anyone can read it. Never put secrets in claims. Keep lifetimes short.
-
-Add `spring-boot-starter-security-oauth2-resource-server`, then enable JWT handling in Spring Security's request checks (the next topic shows the full filter chain) with `oauth2ResourceServer(o -> o.jwt(withDefaults()))`. A resource server is an API that accepts tokens instead of handling logins itself.
-
-A `JwtDecoder` validates the signature and the expiry on each request. For a shared-secret setup, read the key from the environment (the APP_JWT_SECRETKEY variable from Secrets from the environment):
-
-```
-@Bean
-JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
-  var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
-  return NimbusJwtDecoder.withSecretKey(secret).build();
-}
-```
-
-A missing, expired or tampered token leads to 401. A valid token that lacks a required role gets 403. (The next topic maps the roles claim to Spring roles.)
-
-A teammate adds the user's date of birth and national id to the JWT claims, so that services do not need to look them up.
+The encoder signs the header and claims, and `getTokenValue()` returns the finished token as a string.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- A JWT is signed, not encrypted: anyone holding it can read the claims, so keep them minimal.
+- A resource server validates the signature and expiry on each request, with a key read from the environment.
+- A missing, expired, tampered or wrongly signed token gets 401; a valid token without the required role gets 403.
+- `JwtEncoder` signs the claims you set: subject, issued-at, expiry and a roles claim.
 
-- `JwtEncoder` signs claims such as subject, issued-at, expiry and roles.
-- A resource server validates signature and expiry on each request, using a key from the environment.
-- Missing, expired or tampered tokens give 401; claims are readable, so keep them minimal.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Add one builder call per requirement.
+A token travels with the client, and the payload is only encoded. What does the signature protect: who can read the claims, or whether anyone changed them?
 
-Next step: The teaching panel shows the builder methods. Which two relate to time?
+Decide whether authentication succeeds first. Signature and expiry are checked before any role rule applies.
 
-Printed alternative: Add subject, issuedAt, expiresAt and a roles claim to the claims builder. Starter file: `TokenService.java`.
+Each TODO is one call on the claims builder. The reading's example shows the builder methods. Which ones relate to time, and what does the extra claim need besides its value?
 
-Where to act: Decide whether authentication succeeds first.
-
-Next step: Signature and expiry are checked before any role rule applies.
-
-- Starter: `spring-boot-starter-security-oauth2-resource-server`.
-- `oauth2ResourceServer(o -> o.jwt(withDefaults()))`
-- HS256 keys must be at least 256 bits.
+Quick reference Close Cheat sheet Resource server setup and token responses from this topic Command or syntaxWhat it doesExample `spring-boot-starter-security-oauth2-resource-server`The starter that adds JWT checking to an APIA Maven or Gradle dependency `oauth2ResourceServer(o -> o.jwt(withDefaults()))`Turns on JWT checking in the security rulesInside the `SecurityFilterChain` bean `NimbusJwtDecoder.withSecretKey(key).build()`A decoder for tokens signed with a shared secretKey read from `app.jwt.secret-key` HS256 key sizeA shared-secret key must be at least 256 bits32 bytes or more 401Missing, expired, edited or wrongly signed token`Authorization` header absent 403A valid token that lacks a role the endpoint requiresAuthenticated, but not allowed The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/web/spring-security.html
-- https://docs.spring.io/spring-security/reference/servlet/architecture.html
-- https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html
-- https://www.rfc-editor.org/rfc/rfc7519.html
-- https://www.rfc-editor.org/rfc/rfc6750.html
-- https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
+- Spring Boot reference: Spring Security
+- Spring Security reference: Servlet architecture
+- Spring Security reference: OAuth 2.0 resource server JWT
+- RFC 7519: JSON Web Token
+- RFC 6750: Bearer token usage
+- OWASP JSON Web Token Cheat Sheet
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Readable does not mean trusted. The signature proves integrity.
-- **B. Not this one:** The token is invalid before roles matter. Authentication failure gives 401.
-- **C. Correct answer:** Right. The signature covers the header and payload, so any edit makes verification fail.
-- **D. Not this one:** An invalid token is a normal, handled authentication failure.
-
-### terminal
-
-**Printed alternative:** Add subject, issuedAt, expiresAt and a roles claim to the claims builder. Starter file: `TokenService.java`.
-
-### drag
-
-**Answer and reason for each row**
-
-- **No `Authorization` header on a protected endpoint: 401.** The caller is not authenticated.
-- **A token that expired 5 minutes ago: 401.** Expiry validation fails.
-- **A token whose payload was edited: 401.** The signature no longer verifies.
-- **A valid token, for an endpoint this caller has the role for: 200.** Authentication and authorization both pass.
-- **A valid token without the role that endpoint requires: 403.** The caller is authenticated, but not allowed.
+Question: a client edits its token's payload, changing roles USER to ADMIN, and leaves the signature as it was. What response does it get? Options: 200 with admin access, because anyone can read and change a JWT; 403, because the role is wrong; 401, because the signature no longer matches the content; 500, because the JSON changed. Answer: 401. The signature covers the header and payload, so any edit makes verification fail, and a failed authentication is a normal 401.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a teammate adds each user's date of birth and national id to the token's claims, so other services do not need to look them up. What is the problem? Options: signed tokens cannot hold strings; anyone holding the token can read its payload, so keep personal data out; it makes the signature invalid; nothing, because Spring Security encrypts every token's payload by default. Answer: anyone holding the token can read its payload. Signing proves integrity, not secrecy, so keep claims minimal.
 
-- **A. Not this one:** They can hold strings. The issue is exposure.
-- **B. Correct answer:** Right. Signing proves integrity, not secrecy. Keep claims minimal.
-- **C. Not this one:** A correctly issued token is still valid.
-- **D. Not this one:** A standard signed JWT is not encrypted.
+### explore
+
+Practice editor. Starter, TokenService.java: a comment that AppUser has email() and roles() and the encoder and header are given; an issue method that sets now to Instant.now(), starts building JwtClaimsSet with three TODOs (the subject is the user's email; issued now, expiring in 15 minutes; a roles claim holding the user's roles), builds the claims and returns the encoded token value. Run checks the code against the three checklist items; it does not compile or run it.
