@@ -45,7 +45,8 @@ code:{
   d:'Coverage counts executed code, and both branches of both <code>if</code>s run here.'}}},
  /* Main's checker intent: largeOrderShipsFree and expressOrderAddsTen each pass and each fails when its branch is broken
     on purpose (free shipping dropped; express adding nothing); every branch is taken and every statement line runs;
-    every test passes and runs at least one assertion. Grouped by the starter's two TODOs. */
+    every test passes and runs at least one assertion. Grouped by the starter's two TODOs. Widened after review r1
+    (TE-COV-07): a test is judged by the branch it catches, not by its name, so the two tests may be renamed. */
  3:{file:'ShippingTest.java',cls:'ShippingTest',goals:['free','express'],
   render:function(x){var o=document.getElementById('out-3');if(o&&o.querySelector('.pep-editor__empty')){COV.view(null);}},
   check:function(x){var C=x.C,g=x.g;
@@ -55,17 +56,17 @@ code:{
    prod=x.prelude[0].code,
    brk=function(a,b){return x.rerun({prelude:[{file:x.prelude[0].file,code:prod.replace(a,b)}]});},
    green=x.allPass(),asserted=x.tests.length>0&&x.tests.every(function(t){return t.assertions>0;}),
-   free=passes(null,'largeOrderShipsFree'),exp=passes(null,'expressOrderAddsTen'),freeRed=false,expRed=false;
-  if(free){var nf=brk('cost = 0;','cost = 5;');freeRed=nf.compiled&&!passes(nf,'largeOrderShipsFree');}
-  if(exp){var ne=brk('cost = cost + 10;','cost = cost + 0;');expRed=ne.compiled&&!passes(ne,'expressOrderAddsTen');}
+   mine=x.tests.filter(function(t){return t.cls==='ShippingTest'&&t.status==='pass';}),
+   catcher=function(rr){return rr.compiled?mine.filter(function(t){return !passes(rr,t.name);})[0]||null:null;},
+   nf=brk('cost = 0;','cost = 5;'),ne=brk('cost = cost + 10;','cost = cost + 0;'),
+   fc=catcher(nf),ec=catcher(ne),freeRed=!!fc,expRed=!!ec,
+   tn=function(n,alt){return x.test('ShippingTest',n)?C(n):alt;};
   var full=!!cv&&cv.ran&&cv.lines===cv.total&&cv.bHit===cv.bTotal,ok=green&&asserted;
-  g.free=free&&freeRed?1:0;g.express=exp&&expRed&&ok&&full?1:0;
+  g.free=freeRed?1:0;g.express=expRed&&ok&&full?1:0;
   var none=function(n){var t=x.test('ShippingTest',n);return !!t&&!t.assertions;};
-  var named=['largeOrderShipsFree','expressOrderAddsTen'].filter(function(n){return !x.test('ShippingTest',n);});
-  if(named.length){return 'Keep the test method '+C(named[0])+' with its '+C('@Test')+' line: the check looks for it by name.';}
   if(!green){return 'A test is red: Output shows which one, the value it expected and the value '+C('cost')+' returned. Work the cost out by hand from the rules: start at 5, 0 for orders of 50 or more, then add 10 for express.';}
-  if(!freeRed){return none('largeOrderShipsFree')?C('largeOrderShipsFree')+' runs no assertion, so it passes whatever '+C('cost')+' returns, even if free shipping were dropped. Choose a total that takes the true side of the first '+C('if')+', and assert the cost you expect.':C('largeOrderShipsFree')+' would still pass if free shipping were dropped. Choose a total that takes the true side of the first '+C('if')+', and assert the cost you expect.';}
-  if(!expRed){return none('expressOrderAddsTen')?C('largeOrderShipsFree')+' is done. '+C('expressOrderAddsTen')+' runs no assertion yet, so it would pass even if express added nothing. Pass '+C('true')+' for '+C('express')+', and assert the cost you expect.':C('expressOrderAddsTen')+' would still pass if express added nothing. Pass '+C('true')+' for '+C('express')+', and assert the cost you expect.';}
+  if(!freeRed){return none('largeOrderShipsFree')?C('largeOrderShipsFree')+' runs no assertion, so it passes whatever '+C('cost')+' returns, even if free shipping were dropped. Choose a total that takes the true side of the first '+C('if')+', and assert the cost you expect.':tn('largeOrderShipsFree','Every test')+' would still pass if free shipping were dropped. Choose a total that takes the true side of the first '+C('if')+', and assert the cost you expect.';}
+  if(!expRed){return none('expressOrderAddsTen')?'Free shipping is caught. '+C('expressOrderAddsTen')+' runs no assertion yet, so it would pass even if express added nothing. Pass '+C('true')+' for '+C('express')+', and assert the cost you expect.':tn('expressOrderAddsTen','Every test')+' would still pass if express added nothing. Pass '+C('true')+' for '+C('express')+', and assert the cost you expect.';}
   if(!asserted){return 'Both new tests catch a broken branch, but another test runs no assertion, so it could not catch a wrong cost. Give every test an '+C('assertEquals')+' of the cost you expect.';}
   if(!full){return 'Both new tests catch a broken branch, but the coverage view still shows a line or branch that no test reaches. Read it and send that decision the other way.';}
   return 'Every line runs and both '+C('if')+' lines show 2 of 2 branches, and each new test fails when the branch it covers is broken on purpose.';}}}

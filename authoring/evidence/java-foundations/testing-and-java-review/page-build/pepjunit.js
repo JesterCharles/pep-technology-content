@@ -8,7 +8,11 @@
    Executed call and new nodes are marked (node.ran) so page checks can require evidence that code ran, and each test
    result counts the JUnit assertions it executed (test.assertions), helpers included.
    Problem kinds: 'error' (javac certainly rejects it), 'limit' (outside this subset) and 'junit' (legal Java that the
-   JUnit Platform would not run as a test). */
+   JUnit Platform would not run as a test).
+   jt-engine changes (testing-and-java-review review r1, 2026-12-02; main's runner otherwise): the class imports
+   org.junit.jupiter.api.Assertions and org.mockito.Mockito, so Assertions.assertEquals(..) and Mockito.mock(..) run as
+   their static imports do; an unqualified call to a static method of the enclosing class from a static method or a
+   lambda runs instead of stopping. */
 var PepTest = (function () {
   'use strict';
   var KW = ['class', 'interface', 'implements', 'extends', 'public', 'private', 'protected', 'static', 'final', 'abstract', 'void', 'int', 'long', 'double', 'boolean', 'char', 'new', 'return', 'if', 'else', 'throw', 'true', 'false', 'null', 'this', 'import', 'package', 'for', 'while', 'do', 'switch', 'case', 'default', 'try', 'catch', 'finally', 'break', 'continue', 'super', 'enum', 'synchronized', 'instanceof', 'throws', 'byte', 'short', 'float', 'assert', 'transient', 'volatile', 'native', 'strictfp', 'goto', 'const'];
@@ -399,6 +403,9 @@ var PepTest = (function () {
           else bad('this practice editor knows only static imports from org.junit.jupiter.api.Assertions and org.mockito.Mockito.');
         } else {
           if (im.name === 'org.junit.jupiter.api.Test' || im.name === 'org.junit.jupiter.api.BeforeEach') imp.test = true;
+          /* jt-engine (review r1 TS-COV-02): the class imports behind Assertions.assertEquals(..) and Mockito.mock(..). */
+          else if (im.name === 'org.junit.jupiter.api.Assertions') imp.assertions = true;
+          else if (im.name === 'org.mockito.Mockito') imp.mockito = true;
           else if (im.name === 'org.junit.jupiter.api' && im.star) { imp.test = true; imp.junitStar = true; }
           else if (im.name === 'java.util' && im.star) imp.utilStar = true;
           else if (/^java\.util\.(List|ArrayList|Map|HashMap|Comparator)$/.test(im.name)) imp.util[im.name.split('.').pop()] = true;
@@ -621,15 +628,21 @@ var PepTest = (function () {
           return { name: e.ty.name, args: e.ty.args };
         }
         case 'call': {
+          /* jt-engine: Assertions.x(..) / Mockito.x(..) through a class import run as the static-imported method (e.q). */
+          if (e.recv && e.recv.k === 'name' && ((e.recv.name === 'Assertions' && u.imp.assertions) || (e.recv.name === 'Mockito' && u.imp.mockito))) {
+            var qn = e.recv.name, ql = qn === 'Assertions' ? ASSERTS : MOCKITO;
+            if (ql.indexOf(e.name) < 0) { e.args.forEach(function (a) { walkExpr(a, sc, u, t); }); report(e, qn + '.' + e.name + ' is outside this practice editor; it knows these ' + (qn === 'Assertions' ? 'assertions' : 'Mockito methods') + ': ' + ql.join(', ') + '.', 'limit'); return null; }
+            e.recv = null; e.q = qn === 'Assertions' ? 'junit' : 'mockito';
+          }
           var ats = e.args.map(function (a) { return walkExpr(a, sc, u, t); });
           if (!e.recv) {
-            if (statics[e.name] === 'junit' && !methodsNamed(t, e.name).length) {
+            if ((statics[e.name] === 'junit' || e.q === 'junit') && (e.q || !methodsNamed(t, e.name).length)) {
               var numT = function (x) { return !!x && /^(int|long|double|char)$/.test(x.name); };
               if ((e.name === 'assertEquals' || e.name === 'assertNotEquals') && (e.args.length > 3 || (e.args.length === 3 && numT(ats[2])))) report(e, e.name + ' with a third number (a delta for comparing decimals) is outside this practice editor; compare whole numbers, or give the message as a "string".', 'limit');
               if (e.name === 'assertSame' && (numT(ats[0]) || numT(ats[1]) || (ats[0] && ats[0].name === 'String') || (ats[1] && ats[1].name === 'String'))) report(e, 'assertSame on numbers or strings tests object identity, which is outside this practice editor; use assertEquals.', 'limit');
             }
-            if (methodsNamed(t, e.name).length) { var mm = methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; })[0]; if (!mm) report(e, 'method ' + e.name + ' in class ' + t.name + ' cannot be applied to given types'); else nullArgs(methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; }), e.args); return mm ? mm.type : null; }
-            if (statics[e.name]) return builtinStaticType(e.name);
+            if (!e.q && methodsNamed(t, e.name).length) { var mm = methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; })[0]; if (!mm) report(e, 'method ' + e.name + ' in class ' + t.name + ' cannot be applied to given types'); else nullArgs(methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; }), e.args); return mm ? mm.type : null; }
+            if (statics[e.name] || e.q) return builtinStaticType(e.name);
             if (starImports.junit && JUNIT_MORE.indexOf(e.name) >= 0) { report(e, e.name + ' is outside this practice editor; it knows these assertions: ' + ASSERTS.join(', ') + '.', 'limit'); return null; }
             if (starImports.mockito && MOCKITO_MORE.indexOf(e.name) >= 0) { report(e, e.name + ' is outside this practice editor; it knows these Mockito methods: ' + MOCKITO.join(', ') + '.', 'limit'); return null; }
             if (ASSERTS.indexOf(e.name) >= 0) { report(e, 'cannot find symbol\n  symbol: method ' + e.name + ' (add import static org.junit.jupiter.api.Assertions.*;)'); return null; }
@@ -896,8 +909,18 @@ var PepTest = (function () {
     function call(e, sc) {
       var name = e.name;
       if (!e.recv) {
+        if (e.q === 'junit') return assertion(name, e, sc);
+        if (e.q === 'mockito') return mockito(name, e, sc);
         var self = selfOf(sc);
         if (self) { var own = findMethod(self.cls, name, e.args.length); if (own) { var a0 = e.args.map(function (x) { return evalE(x, sc); }); return invoke(self.self, own, a0); } }
+        /* jt-engine (review r1 TS-ROJC-03): an unqualified call to a static method of the enclosing class, from a static
+           method or a lambda, runs it as ClassName.method(..) would. */
+        for (var hs = sc; hs; hs = hs.parent) {
+          if (hs.cls && hs.cls.methods && classes[hs.cls.name] === hs.cls) {
+            if (hs.cls.methods.some(function (x) { return x.name === name && x.mods.static && x.body && x.params.length === e.args.length; })) return staticCall(hs.cls.name, name, e.args.map(function (x) { return evalE(x, sc); }), e);
+            break;
+          }
+        }
         if (statics[name] === 'junit') return assertion(name, e, sc);
         if (statics[name] === 'mockito') return mockito(name, e, sc);
         throw new Stop('an unqualified call to ' + name + '() from a static method or a lambda is outside this practice editor; write ClassName.' + name + '() instead');
@@ -1051,7 +1074,7 @@ var PepTest = (function () {
     var baseCall = call;
     call = function (e, sc) {
       if (e.recv) {
-        var r0 = null, isVerify = e.recv.k === 'call' && !e.recv.recv && e.recv.name === 'verify' && statics.verify === 'mockito';
+        var r0 = null, isVerify = e.recv.k === 'call' && !e.recv.recv && e.recv.name === 'verify' && (statics.verify === 'mockito' || e.recv.q === 'mockito');
         if (isVerify) {
           r0 = evalE(e.recv, sc);
           var args = e.args.map(function (x) { return evalE(x, sc); });

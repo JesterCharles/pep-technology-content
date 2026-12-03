@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Assembles each testing-and-java-review artifact.html in the context-first flow (contract §4) from the shared engine and the
 // topic's own sources in src/. Shared, embedded between jt-engine@1 markers: base.css (page styles and tokens),
-// editor.css (editor, terminal and quick-reference styles), pepjunit.js (PepTest, main's practice JUnit runner, byte for byte),
+// editor.css (editor, terminal and quick-reference styles), pepjunit.js (PepTest, main's practice JUnit runner plus the review-r1 changes its header lists),
 // pepjunit-shell.js ("Run tests" over it), engine.js (the page engine; its jt-engine change note says what differs). code-highlight@1 is embedded from components/ at its declared version. Per topic:
 //   src/<topic>.body.html     the main element: topic bar, path, activities, quick reference
 //   src/<topic>.topic.js      TOPIC: the guess key and explanations, each code activity's goals and check

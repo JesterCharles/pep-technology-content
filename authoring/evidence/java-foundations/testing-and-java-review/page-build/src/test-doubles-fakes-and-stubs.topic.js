@@ -12,30 +12,45 @@ plain:function(msg){
  return '';},
 code:{
  /* Main's checker intent: a class implementing Clock whose hour() is a single return of 0..11; the test builds a
-    GreetingService with it and passes; it fails when greet() is emptied and when GreetingService always says afternoon. */
+    GreetingService with it and passes; it fails when greet() is emptied and when GreetingService always says afternoon.
+    Widened after review r1 (TDS-STUB-01, TE-TDF-02/03, TDS-NAME-01): the stub is judged by what it answers, so a named
+    class (a literal, a constant field, a constructor value or a local), an anonymous class or a lambda all count when the
+    test's GreetingService always reads the same morning hour (a GreetingService that checks this is run beside it); the
+    service may be built in a helper, a field or a @BeforeEach method, and the test method may be renamed. */
  2:{file:'GreetingServiceTest.java',cls:'GreetingServiceTest',goals:['stub','test'],check:function(x){var C=x.C,g=x.g;
   if(x.stage!=='ran'){return null;}
-  var impls=x.types().filter(function(t){return t.kind==='class'&&t.impl.some(function(i){return i.name==='Clock';});}),stubs=[],lits=[];
+  var types=x.types(),impls=types.filter(function(t){return t.kind==='class'&&t.impl.some(function(i){return i.name==='Clock';});}),lits=[],seen=[],anon=false,lam=false;
   impls.forEach(function(t){var h=t.methods.filter(function(m){return m.name==='hour';})[0];
    if(!h||!h.body||h.body.body.length!==1){return;}var r=h.body.body[0];
-   if(r.k==='return'&&r.e&&r.e.k==='lit'&&r.e.v&&r.e.v.k==='int'){lits.push(r.e.v.v);if(r.e.v.v>=0&&r.e.v.v<=11){stubs.push(t.name);}}});
-  var mine=function(k){return k.cls==='GreetingServiceTest'&&k.name==='greetsInTheMorning';},
-   m=x.testMethods().filter(mine)[0],
-   usesStub=!!m&&m.stmts.some(function(s){return s.calls.some(function(c){return c.isNew&&stubs.indexOf(c.cls)>=0&&c.node&&c.node.ran;});}),
-   t=x.test('GreetingServiceTest','greetsInTheMorning'),ok=usesStub&&!!t&&t.status==='pass',red=false;
-  if(ok){var fails=function(r){var k=x.test('GreetingServiceTest','greetsInTheMorning',r);return r.compiled&&!!k&&k.status!=='pass';},
+   if(r.k==='return'&&r.e&&r.e.k==='lit'&&r.e.v&&r.e.v.k==='int'){lits.push({cls:t.name,v:r.e.v.v});}});
+  (function walk(n){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(walk);return;}
+   if(n.k==='new'&&n.body&&n.ty&&n.ty.name==='Clock'){anon=true;}if(n.k==='lambda'){lam=true;}
+   Object.keys(n).forEach(function(k){if(k!=='ran'&&n[k]&&typeof n[k]==='object'){walk(n[k]);}});})(types);
+  var prod=x.prelude[0].code,
+   fixed=x.rerun({prelude:[{file:x.prelude[0].file,code:prod.replace('    String greet() {\n','    String greet() {\n        int h = clock.hour();\n        if (h < 0 || h > 11 || clock.hour() != h) {\n            throw new IllegalStateException("not a fixed morning hour: " + h);\n        }\n')}]}),
    blank=x.rerun({blank:{'GreetingService.greet':1}}),
-   late=x.rerun({prelude:[{file:x.prelude[0].file,code:x.prelude[0].code.replace('clock.hour() < 12','clock.hour() < 0')}]});
-   red=fails(blank)&&fails(late);}
-  g.stub=stubs.length?1:0;g.test=ok&&red?1:0;
-  if(!impls.length){return 'Write the stub first: a class of your own, above the test class, that '+C('implements Clock')+'.';}
-  if(!stubs.length){var hour=lits.filter(function(v){return v>11||v<0;})[0];
-   return hour!==undefined?'Your stub’s '+C('hour()')+' returns '+C(String(hour))+', which is not a morning hour: '+C('GreetingService')+' says '+C('"Good morning"')+' only below 12.':'A stub has no real logic: its '+C('hour()')+' is a single '+C('return')+' of a fixed whole number from 0 to 11.';}
-  if(!m){return 'Keep the test method '+C('greetsInTheMorning')+' with its '+C('@Test')+' line: the check looks for it by name.';}
-  if(!usesStub){return C('greetsInTheMorning')+' does not use your stub yet: pass a new '+C(stubs[0])+' to the '+C('GreetingService')+' constructor.';}
-  if(!ok){return C('greetsInTheMorning')+' is red: Output shows why.';}
-  if(!red){return 'The test passes, but it would also pass if '+C('greet()')+' were broken. Assert that '+C('greet()')+' returns '+C('"Good morning"')+'.';}
-  return 'Your stub answers hour '+C(String(lits.filter(function(v){return v>=0&&v<=11;})[0]))+' every time, so the test gives the same result at any time of day, and it fails if '+C('greet()')+' is broken.';}},
+   late=x.rerun({prelude:[{file:x.prelude[0].file,code:prod.replace('clock.hour() < 12','clock.hour() < 0')}]}),
+   st=function(r,n){var k=x.test('GreetingServiceTest',n,r);return (!r||r.compiled)&&k?k.status:'none';},
+   tms=x.testMethods('GreetingServiceTest'),
+   info=tms.map(function(k){var es=x.flow('GreetingServiceTest',k.name);
+    return {k:k,svc:es.some(function(s){return s.calls.some(function(c){return c.k==='new'&&c.ty&&c.ty.name==='GreetingService'&&c.ran;});}),
+     pass:st(null,k.name)==='pass',fixed:st(fixed,k.name)==='pass',red:st(blank,k.name)!=='pass'&&st(late,k.name)!=='pass'};}),
+   good=info.filter(function(i){return i.svc&&i.pass&&i.fixed&&i.red;}),
+   pick=good[0]||info.filter(function(i){return i.k.name==='greetsInTheMorning';})[0]||info.filter(function(i){return i.svc;})[0]||info[0],
+   morning=lits.filter(function(l){return l.v>=0&&l.v<=11;});
+  /* PepTest does not check that an argument is a Clock (javac would), so without a Clock of the learner nothing counts. */
+  if(!impls.length&&!anon&&!lam){g.stub=0;g.test=0;return 'Write the stub first: a class of your own, above the test class, that '+C('implements Clock')+'.';}
+  g.stub=good.length||(pick&&pick.svc&&pick.pass&&pick.fixed)||(!(pick&&pick.svc)&&morning.length)?1:0;g.test=good.length&&x.allPass()?1:0;
+  var nm=pick?C(pick.k.name):C('greetsInTheMorning');
+  if(g.test){var hv=morning[0];return 'Your stub answers '+(hv?'hour '+C(String(hv.v)):'the same morning hour')+' every time, so the test gives the same result at any time of day, and it fails if '+C('greet()')+' is broken.';}
+  var late1=lits.filter(function(l){return l.v>11||l.v<0;})[0];
+  if(!morning.length&&late1&&!(pick&&pick.pass)){return 'Your stub’s '+C('hour()')+' returns '+C(String(late1.v))+', which is not a morning hour: '+C('GreetingService')+' says '+C('"Good morning"')+' only below 12.';}
+  if(!pick){return 'There is no '+C('@Test')+' method in '+C('GreetingServiceTest')+': keep '+C('greetsInTheMorning')+' with its '+C('@Test')+' line.';}
+  if(!pick.svc){return nm+' does not use your stub yet: pass '+(impls[0]?'a new '+C(impls[0].name):'your stub')+' to the '+C('GreetingService')+' constructor.';}
+  if(!pick.pass){return nm+' is red: Output shows why.';}
+  if(!pick.fixed){return 'A stub has no real logic: its '+C('hour()')+' answers one fixed morning hour, from 0 to 11, every time it is asked.';}
+  if(!pick.red){return 'The test passes, but it would also pass if '+C('greet()')+' were broken. Assert that '+C('greet()')+' returns '+C('"Good morning"')+'.';}
+  return 'Another test in '+C('GreetingServiceTest')+' is red: Output shows which one and why.';}},
  /* Main's Activity 4 question, restored before the final editor in the engine's one multiple-choice widget; explanations
     are main's without their Correct / Not quite lead. */
  3:{mcq:{name:'a-3',key:'a',why:{
@@ -48,15 +63,19 @@ code:{
   if(x.stage!=='ran'){return null;}
   var green=x.allPass(),o=x.own('class FakeRemembersCheck {\n    @Test\n    void namesAreRemembered() {\n        SignupService service = new SignupService(new InMemoryUserStore());\n        assertEquals("welcome", service.signup("ada"));\n        assertEquals("welcome", service.signup("bo"));\n        assertEquals("taken", service.signup("ada"));\n        assertEquals("taken", service.signup("bo"));\n    }\n}'),
    t2=x.test('FakeRemembersCheck','namesAreRemembered',o),p2=!!t2&&t2.status==='pass';
-  /* save: its body adds to the names list, and that call ran during the checker's own test. */
+  /* save: its body adds to the names list, and that call ran during the checker's own test. Widened after review r1
+     (TE-TDF-03): the add may sit in a helper method of the fake that save calls. */
   var fake=x.types(o).filter(function(t){return t.name==='InMemoryUserStore';})[0],save=fake&&fake.methods.filter(function(k){return k.name==='save';})[0],adds=false,empty=!!save&&!!save.body&&!save.body.body.length;
   function onNames(r){return !!r&&((r.k==='name'&&r.name==='names')||(r.k==='field'&&r.name==='names'&&r.recv&&r.recv.k==='this'));}
-  var seen=[];
+  var seen=[],written=false;
   function walk(n){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(walk);return;}
-   if(n.k==='call'&&/^add/.test(n.name)&&onNames(n.recv)&&n.ran){adds=true;}
+   if(n.k==='call'&&/^add/.test(n.name)&&onNames(n.recv)){written=true;if(n.ran){adds=true;}}
+   if(n.k==='call'&&(!n.recv||n.recv.k==='this')){var hm=fake.methods.filter(function(k){return k.name===n.name&&k.body&&k.name!=='exists';})[0];if(hm){walk(hm.body);}}
    Object.keys(n).forEach(function(k){if(k!=='ran'&&n[k]&&typeof n[k]==='object'){walk(n[k]);}});}
   if(save&&save.body){walk(save.body);}
   g.save=adds?1:0;g.exists=green&&p2?1:0;
+  /* Review r1 TDS-MSG-01: save is written but never ran, because exists already says the name is taken. */
+  if(!adds&&written){return C('save')+' keeps the name, but it never ran: '+C('exists')+' says every name is already taken, so '+C('signup')+' never calls '+C('save')+'. '+C('exists')+' must answer from the names saved so far.';}
   if(!adds){return empty?C('save')+' does nothing yet: keep the name it is given in the '+C('names')+' list.':C('save')+' does not put the name into the '+C('names')+' list. Keep each name it is given there.';}
   if(!green){var t=x.test('SignupServiceTest','secondSignupWithSameNameIsTaken');
    return t&&/but was: <welcome>/.test(t.message||'')?C('save')+' keeps the names, but '+C('exists')+' does not answer from them yet, so the second signup of '+C('"ada"')+' is welcome again. Answer from the list.':'A test is red: Output shows which one and why.';}

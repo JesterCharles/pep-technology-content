@@ -11,9 +11,9 @@
 <meta name="pep:source" content="authoring/evidence/java-foundations/testing-and-java-review/java-review/sources.json">
 <meta name="jt-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jt-engine" content="editor.css sha256:67e74e9edf8527e7562bec724d90ea624fd876527e5404e01d1bd8814f19e17a">
-<meta name="jt-engine" content="pepjunit.js sha256:b795745d186b623bb22d7e8ec4f14996ea74dcdb82afc4462a478a05c8fee9d9">
-<meta name="jt-engine" content="pepjunit-shell.js sha256:d1654694a1b4974298c0eceaf49934cbda2b60e52abcaa481c9082c6ba10399a">
-<meta name="jt-engine" content="engine.js sha256:dca0e59c230bb3f48c3443d37b2fd4ddb829a376b6fbaa8dae4ef4144a4d7d4e">
+<meta name="jt-engine" content="pepjunit.js sha256:90e57f18403a1b270c5ec7f5c6a31c144917074edc9f2cfad6340dce76ea7c0c">
+<meta name="jt-engine" content="pepjunit-shell.js sha256:4484e681962588c79a37bccd68d2fde2e96f0d6ef761633a6500f2d943c4a1d8">
+<meta name="jt-engine" content="engine.js sha256:fd07ddf4aac9d76fb81168347de5f79fb8da3d3765f3641bcd966a90764cbb63">
 <title>Java review: core language, HTTP with Javalin, testing · Testing and Java Review</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -771,7 +771,11 @@ assertTrue(
    Executed call and new nodes are marked (node.ran) so page checks can require evidence that code ran, and each test
    result counts the JUnit assertions it executed (test.assertions), helpers included.
    Problem kinds: 'error' (javac certainly rejects it), 'limit' (outside this subset) and 'junit' (legal Java that the
-   JUnit Platform would not run as a test). */
+   JUnit Platform would not run as a test).
+   jt-engine changes (testing-and-java-review review r1, 2026-12-02; main's runner otherwise): the class imports
+   org.junit.jupiter.api.Assertions and org.mockito.Mockito, so Assertions.assertEquals(..) and Mockito.mock(..) run as
+   their static imports do; an unqualified call to a static method of the enclosing class from a static method or a
+   lambda runs instead of stopping. */
 var PepTest = (function () {
   'use strict';
   var KW = ['class', 'interface', 'implements', 'extends', 'public', 'private', 'protected', 'static', 'final', 'abstract', 'void', 'int', 'long', 'double', 'boolean', 'char', 'new', 'return', 'if', 'else', 'throw', 'true', 'false', 'null', 'this', 'import', 'package', 'for', 'while', 'do', 'switch', 'case', 'default', 'try', 'catch', 'finally', 'break', 'continue', 'super', 'enum', 'synchronized', 'instanceof', 'throws', 'byte', 'short', 'float', 'assert', 'transient', 'volatile', 'native', 'strictfp', 'goto', 'const'];
@@ -1162,6 +1166,9 @@ var PepTest = (function () {
           else bad('this practice editor knows only static imports from org.junit.jupiter.api.Assertions and org.mockito.Mockito.');
         } else {
           if (im.name === 'org.junit.jupiter.api.Test' || im.name === 'org.junit.jupiter.api.BeforeEach') imp.test = true;
+          /* jt-engine (review r1 TS-COV-02): the class imports behind Assertions.assertEquals(..) and Mockito.mock(..). */
+          else if (im.name === 'org.junit.jupiter.api.Assertions') imp.assertions = true;
+          else if (im.name === 'org.mockito.Mockito') imp.mockito = true;
           else if (im.name === 'org.junit.jupiter.api' && im.star) { imp.test = true; imp.junitStar = true; }
           else if (im.name === 'java.util' && im.star) imp.utilStar = true;
           else if (/^java\.util\.(List|ArrayList|Map|HashMap|Comparator)$/.test(im.name)) imp.util[im.name.split('.').pop()] = true;
@@ -1384,15 +1391,21 @@ var PepTest = (function () {
           return { name: e.ty.name, args: e.ty.args };
         }
         case 'call': {
+          /* jt-engine: Assertions.x(..) / Mockito.x(..) through a class import run as the static-imported method (e.q). */
+          if (e.recv && e.recv.k === 'name' && ((e.recv.name === 'Assertions' && u.imp.assertions) || (e.recv.name === 'Mockito' && u.imp.mockito))) {
+            var qn = e.recv.name, ql = qn === 'Assertions' ? ASSERTS : MOCKITO;
+            if (ql.indexOf(e.name) < 0) { e.args.forEach(function (a) { walkExpr(a, sc, u, t); }); report(e, qn + '.' + e.name + ' is outside this practice editor; it knows these ' + (qn === 'Assertions' ? 'assertions' : 'Mockito methods') + ': ' + ql.join(', ') + '.', 'limit'); return null; }
+            e.recv = null; e.q = qn === 'Assertions' ? 'junit' : 'mockito';
+          }
           var ats = e.args.map(function (a) { return walkExpr(a, sc, u, t); });
           if (!e.recv) {
-            if (statics[e.name] === 'junit' && !methodsNamed(t, e.name).length) {
+            if ((statics[e.name] === 'junit' || e.q === 'junit') && (e.q || !methodsNamed(t, e.name).length)) {
               var numT = function (x) { return !!x && /^(int|long|double|char)$/.test(x.name); };
               if ((e.name === 'assertEquals' || e.name === 'assertNotEquals') && (e.args.length > 3 || (e.args.length === 3 && numT(ats[2])))) report(e, e.name + ' with a third number (a delta for comparing decimals) is outside this practice editor; compare whole numbers, or give the message as a "string".', 'limit');
               if (e.name === 'assertSame' && (numT(ats[0]) || numT(ats[1]) || (ats[0] && ats[0].name === 'String') || (ats[1] && ats[1].name === 'String'))) report(e, 'assertSame on numbers or strings tests object identity, which is outside this practice editor; use assertEquals.', 'limit');
             }
-            if (methodsNamed(t, e.name).length) { var mm = methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; })[0]; if (!mm) report(e, 'method ' + e.name + ' in class ' + t.name + ' cannot be applied to given types'); else nullArgs(methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; }), e.args); return mm ? mm.type : null; }
-            if (statics[e.name]) return builtinStaticType(e.name);
+            if (!e.q && methodsNamed(t, e.name).length) { var mm = methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; })[0]; if (!mm) report(e, 'method ' + e.name + ' in class ' + t.name + ' cannot be applied to given types'); else nullArgs(methodsNamed(t, e.name).filter(function (x) { return x.params.length === e.args.length; }), e.args); return mm ? mm.type : null; }
+            if (statics[e.name] || e.q) return builtinStaticType(e.name);
             if (starImports.junit && JUNIT_MORE.indexOf(e.name) >= 0) { report(e, e.name + ' is outside this practice editor; it knows these assertions: ' + ASSERTS.join(', ') + '.', 'limit'); return null; }
             if (starImports.mockito && MOCKITO_MORE.indexOf(e.name) >= 0) { report(e, e.name + ' is outside this practice editor; it knows these Mockito methods: ' + MOCKITO.join(', ') + '.', 'limit'); return null; }
             if (ASSERTS.indexOf(e.name) >= 0) { report(e, 'cannot find symbol\n  symbol: method ' + e.name + ' (add import static org.junit.jupiter.api.Assertions.*;)'); return null; }
@@ -1659,8 +1672,18 @@ var PepTest = (function () {
     function call(e, sc) {
       var name = e.name;
       if (!e.recv) {
+        if (e.q === 'junit') return assertion(name, e, sc);
+        if (e.q === 'mockito') return mockito(name, e, sc);
         var self = selfOf(sc);
         if (self) { var own = findMethod(self.cls, name, e.args.length); if (own) { var a0 = e.args.map(function (x) { return evalE(x, sc); }); return invoke(self.self, own, a0); } }
+        /* jt-engine (review r1 TS-ROJC-03): an unqualified call to a static method of the enclosing class, from a static
+           method or a lambda, runs it as ClassName.method(..) would. */
+        for (var hs = sc; hs; hs = hs.parent) {
+          if (hs.cls && hs.cls.methods && classes[hs.cls.name] === hs.cls) {
+            if (hs.cls.methods.some(function (x) { return x.name === name && x.mods.static && x.body && x.params.length === e.args.length; })) return staticCall(hs.cls.name, name, e.args.map(function (x) { return evalE(x, sc); }), e);
+            break;
+          }
+        }
         if (statics[name] === 'junit') return assertion(name, e, sc);
         if (statics[name] === 'mockito') return mockito(name, e, sc);
         throw new Stop('an unqualified call to ' + name + '() from a static method or a lambda is outside this practice editor; write ClassName.' + name + '() instead');
@@ -1814,7 +1837,7 @@ var PepTest = (function () {
     var baseCall = call;
     call = function (e, sc) {
       if (e.recv) {
-        var r0 = null, isVerify = e.recv.k === 'call' && !e.recv.recv && e.recv.name === 'verify' && statics.verify === 'mockito';
+        var r0 = null, isVerify = e.recv.k === 'call' && !e.recv.recv && e.recv.name === 'verify' && (statics.verify === 'mockito' || e.recv.q === 'mockito');
         if (isVerify) {
           r0 = evalE(e.recv, sc);
           var args = e.args.map(function (x) { return evalE(x, sc); });
@@ -1881,7 +1904,7 @@ var PepTest = (function () {
 })();
 /* /jt-engine pepjunit.js */
 /* jt-engine@1 pepjunit-shell.js */
-/* jt-shell: "Run tests" over the module's PepTest practice JUnit runner (pepjunit.js, main's runner byte for byte), in the
+/* jt-shell: "Run tests" over the module's PepTest practice JUnit runner (pepjunit.js, main's runner with the review-r1 changes in its header), in the
    shape the module's engine reads (MJ.test, MJ.lineCol). It is not javac and not the JUnit Platform: it compiles the
    editor file together with the activity's read-only production files, runs every @Test method in source order and
    reports each one green (PASS) or red (FAIL, ERROR). Problem kinds come from PepTest: 'error' only where javac
@@ -1894,12 +1917,34 @@ var MJ = (function () {
   function posOfLine(src, line) { var ls = String(src).split('\n'), p = 0; for (var i = 0; i < Math.min(line - 1, ls.length); i++) { p += ls[i].length + 1; } var lead = (ls[line - 1] || '').match(/^\s*/)[0].length; return p + lead; }
   /* 'error' if any problem is a compile error; else 'junit' if JUnit would skip a test method; else 'limit' (main's rule). */
   function kindOf(problems) { return problems.some(function (p) { return p.kind === 'error'; }) ? 'error' : problems.some(function (p) { return p.kind === 'junit'; }) ? 'junit' : 'limit'; }
+  /* A fully qualified name outside an import line (org.junit.jupiter.api.Assertions.assertEquals(..), java.util.List<String>
+     xs) is valid Java that PepTest cannot resolve: a limit, not "cannot find symbol" (contract §5; review r1 TE-COV-01 and
+     its duplicates; the methods-and-recursion pj-shell.js rule). Comments, strings and import/package lines are ignored. */
+  function blankOut(s) { return s.replace(/[^\n]/g, ' '); }
+  function qualified(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, blankOut).replace(/^[ \t]*(?:import|package)\b[^\n]*$/gm, blankOut);
+    var re = /(?<![\w$.])(java|javax|org)\s*\.\s*([a-z_]\w*)((?:\s*\.\s*[a-z_]\w*)*)(?:\s*\.\s*([A-Z][\w$]*))?/g, x;
+    while ((x = re.exec(code))) {
+      if (!x[3] && !x[4]) continue;
+      return { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as ' + x[0].replace(/\s+/g, '') + ' is not supported in this practice editor; import it and use its simple name' };
+    }
+    return null;
+  }
   /* test(file, src, opts): opts.prelude = [{file, code}] read-only files compiled with it; opts.blank = {'Cls.method': 1}
-     runs those production methods with an empty body (red check); opts.extra = a checker-owned class appended to the file. */
+     runs those production methods with an empty body (red check); opts.extra = a checker-owned class compiled beside it as its own file. */
   function test(file, src, opts) {
     opts = opts || {};
-    var code = String(src) + (opts.extra ? '\n' + opts.extra : '');
+    var fq = qualified(src);
+    if (fq) {
+      return { compiled: false, kind: 'limit', problems: [{ file: file, own: true, line: fq.line, col: 1, pos: posOfLine(src, fq.line), msg: fq.msg, kind: 'limit' }],
+        tests: [], res: { compiled: false, problems: [] }, stopped: null, passed: 0, failed: 0,
+        lines: [['w', 'Not run: this code uses something outside the practice runner’s Java subset. See Problems.']] };
+    }
+    /* A checker-owned class is its own read-only file with the course's standard imports, so it compiles whichever legal
+       import form the learner chose (review r1 TS-COV-02: import org.junit.jupiter.api.Assertions;). */
+    var code = String(src);
     var sources = (opts.prelude || []).map(function (p) { return { file: p.file, code: p.code, editable: false }; }).concat([{ file: file, code: code, editable: true }]);
+    if (opts.extra) sources.push({ file: 'PepCheck.java', code: 'import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nimport java.util.*;\n\n' + opts.extra, editable: false });
     var res = PepTest.run(sources, { blank: opts.blank || null, cover: opts.cover || null, maxSteps: opts.maxSteps });
     var lines = [], out = { compiled: !!res.compiled, kind: null, problems: [], tests: res.tests || [], res: res, lines: lines, stopped: res.stopped || null, passed: 0, failed: 0 };
     if (!res.compiled) {
@@ -1977,7 +2022,7 @@ code:{
    production files (<pre data-pep-prelude="n" data-file="X.java">) and runs every @Test method. Output lists each test
    green (PASS) or red (FAIL, ERROR); Problems lists compile errors, JUnit-rule problems and practice-runner limits.
    Changed from the methods copy: runEditor(), problems() for PepTest problems, api() (x.probe/x.pj replaced by the
-   JUnit helpers x.res, x.tests, x.test, x.allPass, x.rerun, x.own, x.types, x.testMethods), the editor reset line.
+   JUnit helpers x.res, x.tests, x.test, x.allPass, x.rerun, x.own, x.types, x.testMethods, x.flow), the editor reset line.
    Terminals and the guess are unchanged.
    Multiple-choice questions (2026-12-02): one widget for the whole module. A topic declares code[n] = {mcq: {name, key,
    why}} with a Check button #apply-<n>. A wrong first pick is marked and leaves one more try on the other options; a
@@ -2200,6 +2245,24 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
   x.types=function(r){var p=(r?r.res:res)&&(r?r.res:res).program;if(!p){return [];}var out=[];p.units.forEach(function(u){if(u.editable){u.types.forEach(function(t){out.push(t);});}});return out;};
   /* PepTest's summary of each @Test method: {cls, name, stmts:[{calls:[{name, isNew, cls, node}]}]}. */
   x.testMethods=function(cls){return res&&res.analysis?res.analysis.methods.filter(function(m){return !cls||m.cls===cls;}):[];};
+  /* jt-engine (review r1, 2026-12-02): a test method's steps in the order JUnit runs them, so a check accepts arranging in
+     a field, a @BeforeEach method or a helper. x.flow(cls, name) gives [{node, calls, names, decl}]: one step per field
+     initialiser, then each @BeforeEach statement, then each statement of the test; calls are the call and new nodes in
+     the step (node.ran marks executed ones), names the simple names it reads, decl the locals it declares. A call to a
+     method of the same class (no receiver, or this.) is expanded into the step that makes it. */
+  x.flow=function(cls,name,r){var t=x.types(r).filter(function(k){return k.name===cls;})[0];if(!t){return [];}
+    function own(v){if(v.k!=='call'||(v.recv&&v.recv.k!=='this')){return null;}return t.methods.filter(function(m){return m.name===v.name&&m.body&&m.params.length===v.args.length;})[0]||null;}
+    function step(n,inM,decl){var st={node:n,calls:[],names:[],decl:decl||[]},seen=[],ms=inM.slice();
+      (function walk(v){if(!v||typeof v!=='object'||seen.indexOf(v)>=0){return;}seen.push(v);if(Array.isArray(v)){v.forEach(walk);return;}
+        if(v.k==='call'||v.k==='new'){st.calls.push(v);}if(v.k==='name'){st.names.push(v.name);}
+        var h=own(v);if(h&&ms.indexOf(h)<0){ms.push(h);walk(h.body);}
+        Object.keys(v).forEach(function(k){if(k!=='ran'&&k!=='ty'&&v[k]&&typeof v[k]==='object'){walk(v[k]);}});})(n);
+      if(n&&n.k==='decl'&&n.decls){st.decl=n.decls.map(function(d){return d.name;});}return st;}
+    var out=[];
+    t.fields.forEach(function(f){if(f.init){out.push(step(f.init,[],[f.name]));}});
+    t.methods.filter(function(m){return m.body&&m.annos.some(function(a){return a.name==='BeforeEach';});}).forEach(function(m){m.body.body.forEach(function(s){out.push(step(s,[m]));});});
+    var tm=t.methods.filter(function(m){return m.name===name&&m.body;})[0];if(tm){tm.body.body.forEach(function(s){out.push(step(s,[tm]));});}
+    return out;};
   return x;}
 
 /* PepTest problems: compile errors (javac's wording), JUnit-rule problems and practice-runner limits, each a button that

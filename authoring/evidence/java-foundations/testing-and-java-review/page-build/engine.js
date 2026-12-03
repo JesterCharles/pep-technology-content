@@ -3,7 +3,7 @@
    production files (<pre data-pep-prelude="n" data-file="X.java">) and runs every @Test method. Output lists each test
    green (PASS) or red (FAIL, ERROR); Problems lists compile errors, JUnit-rule problems and practice-runner limits.
    Changed from the methods copy: runEditor(), problems() for PepTest problems, api() (x.probe/x.pj replaced by the
-   JUnit helpers x.res, x.tests, x.test, x.allPass, x.rerun, x.own, x.types, x.testMethods), the editor reset line.
+   JUnit helpers x.res, x.tests, x.test, x.allPass, x.rerun, x.own, x.types, x.testMethods, x.flow), the editor reset line.
    Terminals and the guess are unchanged.
    Multiple-choice questions (2026-12-02): one widget for the whole module. A topic declares code[n] = {mcq: {name, key,
    why}} with a Check button #apply-<n>. A wrong first pick is marked and leaves one more try on the other options; a
@@ -226,6 +226,24 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
   x.types=function(r){var p=(r?r.res:res)&&(r?r.res:res).program;if(!p){return [];}var out=[];p.units.forEach(function(u){if(u.editable){u.types.forEach(function(t){out.push(t);});}});return out;};
   /* PepTest's summary of each @Test method: {cls, name, stmts:[{calls:[{name, isNew, cls, node}]}]}. */
   x.testMethods=function(cls){return res&&res.analysis?res.analysis.methods.filter(function(m){return !cls||m.cls===cls;}):[];};
+  /* jt-engine (review r1, 2026-12-02): a test method's steps in the order JUnit runs them, so a check accepts arranging in
+     a field, a @BeforeEach method or a helper. x.flow(cls, name) gives [{node, calls, names, decl}]: one step per field
+     initialiser, then each @BeforeEach statement, then each statement of the test; calls are the call and new nodes in
+     the step (node.ran marks executed ones), names the simple names it reads, decl the locals it declares. A call to a
+     method of the same class (no receiver, or this.) is expanded into the step that makes it. */
+  x.flow=function(cls,name,r){var t=x.types(r).filter(function(k){return k.name===cls;})[0];if(!t){return [];}
+    function own(v){if(v.k!=='call'||(v.recv&&v.recv.k!=='this')){return null;}return t.methods.filter(function(m){return m.name===v.name&&m.body&&m.params.length===v.args.length;})[0]||null;}
+    function step(n,inM,decl){var st={node:n,calls:[],names:[],decl:decl||[]},seen=[],ms=inM.slice();
+      (function walk(v){if(!v||typeof v!=='object'||seen.indexOf(v)>=0){return;}seen.push(v);if(Array.isArray(v)){v.forEach(walk);return;}
+        if(v.k==='call'||v.k==='new'){st.calls.push(v);}if(v.k==='name'){st.names.push(v.name);}
+        var h=own(v);if(h&&ms.indexOf(h)<0){ms.push(h);walk(h.body);}
+        Object.keys(v).forEach(function(k){if(k!=='ran'&&k!=='ty'&&v[k]&&typeof v[k]==='object'){walk(v[k]);}});})(n);
+      if(n&&n.k==='decl'&&n.decls){st.decl=n.decls.map(function(d){return d.name;});}return st;}
+    var out=[];
+    t.fields.forEach(function(f){if(f.init){out.push(step(f.init,[],[f.name]));}});
+    t.methods.filter(function(m){return m.body&&m.annos.some(function(a){return a.name==='BeforeEach';});}).forEach(function(m){m.body.body.forEach(function(s){out.push(step(s,[m]));});});
+    var tm=t.methods.filter(function(m){return m.name===name&&m.body;})[0];if(tm){tm.body.body.forEach(function(s){out.push(step(s,[tm]));});}
+    return out;};
   return x;}
 
 /* PepTest problems: compile errors (javac's wording), JUnit-rule problems and practice-runner limits, each a button that

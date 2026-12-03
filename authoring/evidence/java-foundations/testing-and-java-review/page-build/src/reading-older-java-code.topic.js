@@ -14,14 +14,19 @@ code:{
   c:'Array initializers are still ordinary Java; the problem is the import.',
   d:'The JDK never fetches libraries; a build tool such as Maven does that once you declare a dependency.'}}},
  /* Main's checker intent: byLength() is a single return of a lambda; the provided test passes; NamesTest is unchanged
-    apart from comments and spacing; the checker's own comparisons of other names hold. */
+    apart from comments and spacing; the checker's own comparisons of other names hold. Widened after review r1
+    (TE-ROJ-01, TS-ROJC-01): byLength() may also keep the lambda in a local and return that local. */
  3:{file:'NamesTest.java',cls:'NamesTest',goals:['lambda','same'],check:function(x){var C=x.C,g=x.g;
   if(x.stage!=='ran'){return null;}
   var names=x.types().filter(function(t){return t.name==='Names';})[0],
    f=names&&names.methods.filter(function(m){return m.name==='byLength';})[0],
-   r=f&&f.body&&f.body.body.length===1?f.body.body[0]:null,
+   body=f&&f.body?f.body.body:[],last=body.length?body[body.length-1]:null,
+   r=body.length===1?body[0]:null,
    isNull=!!r&&r.k==='return'&&!!r.e&&r.e.k==='lit'&&r.e.v===null,
-   isLambda=!!r&&r.k==='return'&&!!r.e&&r.e.k==='lambda';
+   held=function(n){var d=null;body.forEach(function(s){if(s.k==='decl'){s.decls.forEach(function(k){if(k.name===n){d=k;}});}});
+    var again=body.some(function(s){return s.k==='expr'&&s.e&&s.e.k==='assign'&&s.e.target&&s.e.target.k==='name'&&s.e.target.name===n;});
+    return !!d&&!!d.init&&d.init.k==='lambda'&&!again;},
+   isLambda=!!last&&last.k==='return'&&!!last.e&&(last.e.k==='lambda'||(last.e.k==='name'&&held(last.e.name)));
   function tail(src){var k=PepTest.lex(src);for(var i=0;i+1<k.length;i++){if(k[i].t==='kw'&&k[i].v==='class'&&k[i+1].t==='id'&&k[i+1].v==='NamesTest'){return k.slice(i).map(function(y){return y.t+' '+y.v;}).join('\n');}}return null;}
   var kept=false;try{var mine=tail(x.src);kept=mine!==null&&mine===tail(x.E.starter);}catch(e){kept=false;}
   var t=x.test('NamesTest','shorterNameComesFirst'),pass=!!t&&t.status==='pass',own=false;
