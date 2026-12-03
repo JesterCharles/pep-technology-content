@@ -8,21 +8,20 @@
 
 ## Teaching
 
-Components become useful when a parent can configure them. The values a parent hands to a component are called props. Props are new here, so guess what this code puts on screen; Activity 2 explains.
-
-Props are how a parent passes data to a child. The parent writes them like attributes, and the child receives one object. Destructuring pulls out the names it needs, and `=` sets a default for a missing prop, as in the Destructuring and spread topic.
+The parent writes props like attributes, and the child receives them as one object. Destructuring pulls out the names it needs, and `=` sets a default for a prop the parent leaves out, as in the Destructuring and spread topic.
 
 ```
-function Badge({ name, level = 'learner' }) {
-  return <p>{name} ({level})</p>;
+function Avatar({ alt, size = 'small' }) {
+  return <img alt={alt} className={size} />;
 }
 
-<Badge name="Ada" level="mentor" />
+<Avatar alt="Profile photo" size="large" />
+<Avatar alt="Team logo" />
 ```
 
-String values use quotes, and anything else uses braces, such as `count={3}`.
+The second `Avatar` leaves `size` out, so it gets the default, `small`. Text values go in quotes; any other value, such as a number or a variable, goes in braces.
 
-JSX you nest inside a tag arrives in a special prop called children. That lets you build wrappers that do not need to know what they contain.
+JSX you nest inside a tag arrives in a special prop called `children`, so a wrapper can frame content it knows nothing about. It decides where that content goes by placing `{children}` in its own JSX.
 
 ```
 function Box({ children }) {
@@ -32,78 +31,65 @@ function Box({ children }) {
 <Box><p>Anything here</p></Box>
 ```
 
-The wrapper decides where the nested content appears by placing `{children}` in its own JSX. A default works as in the Badge example: `level = 'learner'` inside the braces.
+Props are read-only to the component that receives them: it should give the same output for the same props. In development React freezes the props object, so in a module, which always runs in strict mode, a line such as `props.points = 15` throws a `TypeError`.
 
-Props are read-only to the component receiving them. A component should give the same output for the same props, and changing a prop object breaks that promise.
-
-When a value must change, the parent changes it and renders the child again with a new value. The child sees a fresh set of props on its next render. The useState topic shows how a parent keeps a changing value.
+To show a value worked out from props, compute it in a new constant, such as `const area = width * height;`, and leave the props as they arrived. When a value really must change, the parent changes it and renders the child again; the useState topic shows how.
 
 ## Recap
 
-A parent passes props like attributes, and a child reads them by destructuring its one parameter, with `=` supplying a default for a missing prop. JSX nested in a tag arrives as `children`, so wrappers can frame anything. Props are read-only to the child: when a value must change, the parent changes it and renders the child with the new value.
+- Pass props like attributes, and read them by destructuring the one parameter, with `=` for a default.
+- Frame any nested JSX in a wrapper by placing `{children}` in its JSX.
+- Leave props unchanged: compute new values in constants, and let the parent change a value and render again.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: Tag reads text and tone, with tone defaulting to info. App renders Tag with only text set to New. Decide what the span shows, then check your reasoning against Activity 2.
+Work in the `Badge` tag in `App.jsx`; `Badge.jsx` above it shows what the badge reads.
 
-A form letter has blanks for a name and a title. The printer fills in what you hand over, and when no title is given the template says "friend" instead.
+Ask which part of the output the badge's default can already supply, and which part only the parent can.
 
-Props fill the blanks a component leaves open, and defaults cover missing ones.
+function Badge({ name, level = 'learner' }) { return <p className="badge">{name} ({level})</p>; }
 
-Where to act: The name field and the "Pass the level prop" checkbox.
+// TODO: Pass the name Grace. // TODO: Let the badge supply its own level. <Badge name="Ada" level="mentor" />
 
-Next step: Ask which part of the output the default can already supply, and which part only the parent can supply.
+Start at the parameter list of `Panel`.
 
-Without JavaScript the playground cannot run. It lets you edit a Badge tag's name prop and turn its level prop on or off. On paper: write the Badge tag that would output Grace (learner), given level defaults to learner.
+List `title` and `children` inside destructuring braces, give `title` a default with `=`, then put each in braces in the JSX.
 
-Where to act: The parameter list of `Panel`.
+// TODO: Show Note when a panel has no title. function Panel() { return ( <section className="panel"> <h3>Title goes here</h3> {/* TODO: Show each panel's paragraph here, under its heading. */} </section> ); } function App() { return ( <main> {/* TODO: Make this panel's heading read Tip. */} <Panel><p>Save often</p></Panel> <Panel><p>Back up your work</p></Panel> </main> ); }
 
-Next step: List the two prop names you need inside destructuring braces, and give one of them a default with an equals sign.
+Start with the first line inside `Score`, then the parameter list of `Board`.
 
-Another hint Hint 2 of 2 for Activity 3
+Destructure `Score`'s props with a default for `bonus`, and keep the sum in a new constant.
 
-Where to act: The `h3` and the space below it inside the section.
+// TODO: Count a missing bonus as 0. function Score(props) { // TODO: Show points plus bonus without changing its props. props.points = props.points + props.bonus; return <li className="score">{props.name}: {props.points}</li>; } // TODO: Show Board's title and the scores nested in it. function Board() { return ( <section className="board"> <h3>Title goes here</h3> <ul>{/* nested scores go here */}</ul> </section> ); } function App() { return ( <Board title="Week 1"> <Score name="Ada" points={10} bonus={5} /> <Score name="Grace" points={8} /> </Board> ); }
 
-Next step: Both spots need a value from JavaScript, so both need braces around the prop name.
-
-Without JavaScript the editor cannot run. Task: App renders two Panels, each with only a paragraph. On paper, pass the title Tip to the first one and write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
-
-Static version: a Score child receives points and, on click, assigns points + 1 to its own parameter. Decide what is wrong and who should change the value. Check your reasoning against the recap.
-
-```
-// A default for a missing prop
-function Price({ amount, currency = 'USD' }) {
-  return <span>{amount} {currency}</span>;
-}
-
-// Nested JSX arrives as children
-function Frame({ children }) {
-  return <div className="frame">{children}</div>;
-}
-
-<Frame><Price amount={5} /></Frame>
-```
+Quick reference Close Cheat sheet Props syntax from this topic, with generic examples Command or syntaxWhat it doesExample `<`Comp prop`="`text`" />`Passes a string prop`<Avatar size="small" />` prop`={`expr`}`Passes any other value: a number, object or function`<Avatar width={48} />` `function` Comp`({`a`,`b`})`Reads props by destructuring the one parameter`function Greeting({ user })` `{`prop`=`value`}`Sets a default for a missing prop`{ theme = 'light' }` `{children}`Places the JSX nested inside the tag`<div className="frame">{children}</div>` `const` name `=` expr`;`Holds a value worked out from props, leaving the props unchanged``const label = `${qty} ${unit}`;``
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 30 November and 2 December 2026.
 
-- react.dev/learn/passing-props-to-a-component: Passing props to a component; Specifying a default value for a prop; Passing JSX as children; How props change over time
+- react.dev: Passing props to a component (specifying a default value, passing JSX as children, how props change over time)
+- react.dev: createElement (caveats: in development React freezes the element and its props)
+- MDN: Object.freeze() (changing a frozen object throws a TypeError in strict mode)
+- MDN: JavaScript modules (modules run in strict mode automatically)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: Tag reads text and tone, with tone defaulting to info. App renders Tag with only text set to New. Decide what the span shows, then check your reasoning against Activity 2.
-
-### explore
-
-Without JavaScript the playground cannot run. It lets you edit a Badge tag's name prop and turn its level prop on or off. On paper: write the Badge tag that would output Grace (learner), given level defaults to learner.
+Question: App renders Tag with text New and no tone; Tag reads text and tone, with tone defaulting to info. What does the span show? Options: New: undefined; New: with tone blank; New: info; an error, because every declared prop must be passed. Answer: New: info. text arrives from the parent; tone was not passed, so its default applies.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Task: App renders two Panels, each with only a paragraph. On paper, pass the title Tip to the first one and write Panel so that it reads title and children, defaults title to Note, and places both in its section. Compare the result with the Box example.
+Editor activity: App.jsx renders one Badge tag that passes the name Ada and the level mentor. Badge.jsx, shown read-only, reads name and level, with level defaulting to learner. The task is to edit only the parent's Badge tag so the badge reads Grace (learner): pass the name Grace, and let the badge supply its own level.
 
-### mcq
+### terminal
 
-Static version: a Score child receives points and, on click, assigns points + 1 to its own parameter. Decide what is wrong and who should change the value. Check your reasoning against the recap.
+Editor activity: Panel.jsx has a Panel wrapper that shows the fixed heading Title goes here and nothing nested inside it, and App renders two Panels, each with one paragraph. The task is to make the first panel's heading read Tip, show Note on a panel with no title, and show each panel's own paragraph under its heading.
+
+### terminal
+
+Editor activity: Board.jsx has a Score component that adds the bonus by assigning to its own props, which throws, and a Board that shows a fixed heading and no nested scores. App renders a Board titled Week 1 with Ada (10 points, 5 bonus) and Grace (8 points, no bonus). The task is to make Score show points plus bonus without changing its props, count a missing bonus as 0, and make Board show its title and the scores nested inside it.

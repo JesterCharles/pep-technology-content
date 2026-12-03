@@ -1,0 +1,266 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading an OpenAPI spec and exploring it in Swagger UI</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read an OpenAPI document to find an operation's path, parameters, request body schema and response codes</li>
+        <li>Add the <code>springdoc-openapi</code> library to a Boot project and open the generated OpenAPI document and Swagger UI locally</li>
+        <li>Send a request from Swagger UI and compare its documented and actual responses</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What an OpenAPI document is for</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find answers in an OpenAPI document</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Publish docs with springdoc</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Check the docs against the running API</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What an OpenAPI document is for</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Before you call someone else's API, you need to know what it accepts and what it sends back. An OpenAPI document writes that down in YAML or JSON, in a form both people and tools read, so front-end developers and testers rarely need to read your controller code. In Spring Boot, the <code>springdoc</code> library generates it from your code and serves Swagger UI, a page that sends real requests. Here you read a document, publish one from a running app, and compare what it promises with what the server does.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an OpenAPI document contains a fragment for GET /workshops/{id}, with a required path parameter id of type integer and responses 200 (found) and 404 (missing). What does the fragment tell a client developer? Options: the Java method body that handles the request; a database table named workshops; a guarantee that the server will always behave as this fragment says; GET /workshops/{id} needs a path id and may answer 200 or 404. Answer: the last one. An OpenAPI document describes operations, parameters and responses. It describes the HTTP contract, not the implementation or storage, and a document can drift from behaviour, which is why you compare it with actual responses.">
+          <legend class="pep-task-lead" id="guess-q">What does this fragment tell a client developer?</legend>
+          <pre class="ex" aria-label="An OpenAPI fragment"><code>paths:
+  /workshops/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: found }
+        "404": { description: missing }</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="impl"><span class="ot">The Java method body that handles the request</span></label><label class="opt"><input type="radio" name="predict" value="db"><span class="ot">A database table named workshops</span></label><label class="opt"><input type="radio" name="predict" value="always"><span class="ot">A guarantee that the server will always behave as this fragment says</span></label><label class="opt"><input type="radio" name="predict" value="contract"><span class="ot"><code>GET /workshops/{id}</code> needs a path <code>id</code> and may answer 200 or 404</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Find answers in an OpenAPI document</h2>
+      <div data-pep-teaching>
+        <p>An OpenAPI document is organised by path, then by HTTP method, and each operation is described by a few parts.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of an OpenAPI operation and what each holds</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it holds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>paths</code></th><td>Each path, then each HTTP method under it, such as <code>/rooms/{id}</code> then <code>get</code></td></tr>
+            <tr><th scope="row"><code>parameters</code></th><td>Values sent in the URL: <code>in: path</code> for a path segment, <code>in: query</code> for a query value, with <code>required</code></td></tr>
+            <tr><th scope="row"><code>requestBody</code></th><td>The body the operation takes: its content type and schema</td></tr>
+            <tr><th scope="row"><code>responses</code></th><td>What the operation can answer, keyed by status code, with its headers</td></tr>
+            <tr><th scope="row"><code>components/schemas</code></th><td>Named JSON shapes, reached from anywhere in the document with <code>$ref</code></td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">An operation names its body schema with a <code>$ref</code>:</p>
+        <pre class="ex"><code>requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/NewRoom"</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Which part of the document answers each of these front-end questions?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Every question points to the right section</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the teaching panel to find each section name.</span> <span data-pep-hint-step>Decide whether the question is about a value in the URL, the request body, the possible status codes or the fields of a named type.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" data-static-alt="Rows and answers: Is min a required query value?: parameters; Which body does a create call take?: requestBody; Can this call answer 404?: responses; Which fields does NewWorkshop have?: components/schemas.">
+          <legend class="vh">Every question points to the right section</legend>
+          <fieldset class="pep-group"><legend>Is <code>min</code> a required query value?</legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="parameters"><span class="ot"><code>parameters</code></span></label><label class="opt"><input type="radio" name="row0" value="requestBody"><span class="ot"><code>requestBody</code></span></label><label class="opt"><input type="radio" name="row0" value="responses"><span class="ot"><code>responses</code></span></label><label class="opt"><input type="radio" name="row0" value="schemas"><span class="ot"><code>components/schemas</code></span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Which body does a create call take?</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="parameters"><span class="ot"><code>parameters</code></span></label><label class="opt"><input type="radio" name="row1" value="requestBody"><span class="ot"><code>requestBody</code></span></label><label class="opt"><input type="radio" name="row1" value="responses"><span class="ot"><code>responses</code></span></label><label class="opt"><input type="radio" name="row1" value="schemas"><span class="ot"><code>components/schemas</code></span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Can this call answer 404?</legend><div class="opts"><label class="opt"><input type="radio" name="row2" value="parameters"><span class="ot"><code>parameters</code></span></label><label class="opt"><input type="radio" name="row2" value="requestBody"><span class="ot"><code>requestBody</code></span></label><label class="opt"><input type="radio" name="row2" value="responses"><span class="ot"><code>responses</code></span></label><label class="opt"><input type="radio" name="row2" value="schemas"><span class="ot"><code>components/schemas</code></span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Which fields does <code>NewWorkshop</code> have?</legend><div class="opts"><label class="opt"><input type="radio" name="row3" value="parameters"><span class="ot"><code>parameters</code></span></label><label class="opt"><input type="radio" name="row3" value="requestBody"><span class="ot"><code>requestBody</code></span></label><label class="opt"><input type="radio" name="row3" value="responses"><span class="ot"><code>responses</code></span></label><label class="opt"><input type="radio" name="row3" value="schemas"><span class="ot"><code>components/schemas</code></span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-2">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the section that answers each question: Is min a required query value; Which body does a create call take; Can this call answer 404; Which fields does NewWorkshop have.</p><p><strong>Answers:</strong> parameters; requestBody; responses; components/schemas.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Publish docs with springdoc</h2>
+      <div data-pep-teaching>
+        <p>The third-party <code>springdoc-openapi</code> library generates the document from your controllers and serves Swagger UI; pick the starter for your kind of app.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The springdoc starters and what each serves</caption>
+          <thead><tr><th scope="col">Starter</th><th scope="col">What it serves</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>-webmvc-ui</code></th><td>The document and Swagger UI, for a Spring MVC app</td></tr>
+            <tr><th scope="row"><code>-webmvc-api</code></th><td>Only the document, for a Spring MVC app</td></tr>
+            <tr><th scope="row"><code>-webflux-ui</code></th><td>The document and Swagger UI, for a WebFlux app</td></tr>
+          </tbody>
+        </table></div>
+        <p>Pin the version that springdoc's compatibility table lists for your Boot line:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The springdoc line to use for each Spring Boot line</caption>
+          <thead><tr><th scope="col">Spring Boot</th><th scope="col">springdoc line</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">4.0</th><td><code>3.0.x</code></td></tr>
+            <tr><th scope="row">4.1</th><td><code>3.1.x</code> to <code>3.2.x</code></td></tr>
+            <tr><th scope="row">4.2</th><td><code>3.2.x</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A Spring MVC app on Boot 4.0 adds <code>org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0</code> (group:artifact:version). The document is then at <code>/v3/api-docs</code> and Swagger UI at <code>/swagger-ui.html</code>. A controller that declares its 404 with an <code>@ApiResponse</code> annotation gets that response listed in the generated document.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Your ticket: publish interactive docs for the service, then check a missing-id request. The app runs Boot 4.1 with Spring MVC. With the right dependency, <code>/swagger-ui.html</code> lists <code>GET /workshops/{id}</code> under 200 and 404. Try it out with the missing id 999 and the server answers 404 with an empty body.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Your rows match both responses</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start with the dependency, then read the documented and actual responses described above.</span> <span data-pep-hint-step>Match the starter to the web stack the app runs on, and the version to the Boot line in the compatibility table.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" data-static-alt="Rows and answers: Dependency in pom.xml: org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0; Documented responses: 200 and 404; Actual response for the missing id: 404 with an empty body; What the comparison shows: the actual response is documented.">
+          <legend class="vh">Your rows match both responses</legend>
+          <fieldset class="pep-group"><legend>Dependency in <code>pom.xml</code></legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="api"><span class="ot"><code>org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0</code></span></label><label class="opt"><input type="radio" name="row0" value="ui300"><span class="ot"><code>org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0</code></span></label><label class="opt"><input type="radio" name="row0" value="flux"><span class="ot"><code>org.springdoc:springdoc-openapi-starter-webflux-ui:3.2.0</code></span></label><label class="opt"><input type="radio" name="row0" value="ui320"><span class="ot"><code>org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0</code></span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Documented responses</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="200"><span class="ot">200 only</span></label><label class="opt"><input type="radio" name="row1" value="200-404"><span class="ot">200 and 404</span></label><label class="opt"><input type="radio" name="row1" value="404"><span class="ot">404 only</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Actual response for the missing id</legend><div class="opts"><label class="opt"><input type="radio" name="row2" value="200"><span class="ot">200 with a workshop</span></label><label class="opt"><input type="radio" name="row2" value="500"><span class="ot">500 server error</span></label><label class="opt"><input type="radio" name="row2" value="404"><span class="ot">404 with an empty body</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>What the comparison shows</legend><div class="opts"><label class="opt"><input type="radio" name="row3" value="broken"><span class="ot">The server broke its contract</span></label><label class="opt"><input type="radio" name="row3" value="match"><span class="ot">The actual response is documented</span></label><label class="opt"><input type="radio" name="row3" value="ui"><span class="ot">Swagger UI changed the request</span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-3">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the dependency for a Boot 4.1 Spring MVC app, the documented responses, the actual response for a missing id, and what the comparison shows.</p><p><strong>Answers:</strong> springdoc-openapi-starter-webmvc-ui:3.2.0; 200 and 404; 404 with an empty body; the actual response is documented.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Check the docs against the running API</h2>
+      <div data-pep-teaching>
+        <p>Swagger UI's Try it out panel sends a real request and shows the real response next to the documented ones.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of Swagger UI's Try it out panel</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it shows or does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Try it out, then Execute</th><td>Unlocks the parameter fields, then sends a real request to the running app</td></tr>
+            <tr><th scope="row">The curl it prints</th><td>The exact request Swagger UI sent, ready to paste into a terminal</td></tr>
+            <tr><th scope="row">Server response</th><td>The real status code and body the app answered with</td></tr>
+            <tr><th scope="row">Responses</th><td>The statuses the document lists for the operation</td></tr>
+          </tbody>
+        </table></div>
+        <p>Swagger UI can check a value against the schema before it sends, but other clients send whatever they like.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Generate the spec from code, or write it first?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Your controllers are the source of truth, and clients need current docs.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Teams must agree the contract before code exists; write the document first.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A tester reports that Swagger UI still lists a parameter your endpoint dropped.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you keep API docs accurate?”; Activity 4 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Read an operation by path, then method, then parameters, body and responses.</li>
+        <li>Named shapes live in <code>components/schemas</code> and are reached by <code>$ref</code>.</li>
+        <li>The springdoc <code>-webmvc-ui</code> starter, at the line for your Boot version, serves <code>/v3/api-docs</code> and <code>/swagger-ui.html</code>.</li>
+        <li>Try it out sends a real request; compare its response with the documented ones.</li>
+        <li>A response the document does not list is a gap to fix in the docs or the code.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A tester says the workshops API answers in ways its document never mentions; send requests until you find one.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="doc"><span>A request gets a response the document lists</span><span class="st"></span></li><li data-goal="gap"><span>A request gets a status the document does not list</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The document above lists two responses for this operation.</span> <span data-pep-hint-step>The fragment says what type <code>id</code> is. What could a client send that is not that type?</span></div></details>
+      </div>
+      <pre class="ex" aria-label="The documented operation"><code>paths:
+  /workshops/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: found }
+        "404": { description: missing }</code></pre>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="terminal" data-steps="2" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice terminal for the workshops API on localhost:8080, with canned responses and the same fragment as Activity 1 above it. curl localhost:8080/workshops/2 prints {&quot;id&quot;:2,&quot;name&quot;:&quot;Spring intro&quot;,&quot;seats&quot;:12}. An id of 1 to 3 gives a workshop; a whole number outside 1 to 3, such as 99, gives 404 with an empty body. An id that is not a whole number, such as two or 2.5, gives 400 Bad Request with an error body. Both of those first two outcomes are listed in the document; the 400 is not. A request to /workshop/2, with the path misspelled, gives 404 with an error body.">
+          <legend class="vh">Workshops API practice terminal</legend>
+          <div class="term">
+            <p class="term-top"><span>Terminal (simulated)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history</span></p>
+            <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+            <div class="cmdline" data-term="4">
+              <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
+              <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+              <button type="button" class="ghost runbtn">Run</button>
+            </div>
+          </div>
+          <p class="simnote">Answers <code>curl</code> GET requests to <code>localhost:8080/workshops/{id}</code> with canned responses; nothing else runs.</p>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice terminal, reading version.</strong> JavaScript is off, so nothing runs here.</p><p><strong>Task:</strong> with the workshops API running on <code>localhost:8080</code>, send <code>curl</code> requests to <code>/workshops/{id}</code> until one gets a response the document lists and one gets a status it does not list.</p><p><strong>How to compare:</strong> an id of 1 to 3 answers 200 with a workshop, and any other whole number answers 404 with an empty body; both are listed. An id that is not a whole number answers 400, which the fragment does not list.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read an OpenAPI document, chose the springdoc starter and compared a document with the running API.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">OpenAPI and springdoc syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>paths:</code> then <code><var>/path</var>:</code> then <code><var>method</var>:</code></th><td>One operation</td><td><code>/rooms/{id}: get:</code></td></tr>
+        <tr><th scope="row"><code>in: path</code> or <code>in: query</code></th><td>Where a parameter is sent</td><td><code>- name: size, in: query</code></td></tr>
+        <tr><th scope="row"><code>requestBody</code></th><td>The body an operation takes</td><td><code>$ref: "#/components/schemas/NewTeam"</code></td></tr>
+        <tr><th scope="row"><code>responses</code></th><td>The statuses an operation can answer, with headers</td><td><code>"201": …</code></td></tr>
+        <tr><th scope="row"><code>org.springdoc:springdoc-openapi-starter-webmvc-ui</code></th><td>The document and Swagger UI for Spring MVC</td><td>Version from springdoc's table</td></tr>
+        <tr><th scope="row"><code>/v3/api-docs</code> and <code>/swagger-ui.html</code></th><td>The document and Swagger UI</td><td><code>localhost:8080/swagger-ui.html</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice terminal answers with canned responses; the multiple-choice questions check what you picked.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

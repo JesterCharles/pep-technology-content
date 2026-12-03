@@ -8,97 +8,132 @@
 
 ## Teaching
 
-You ask an AI assistant: “Add a line to start.sh that prints the port the app uses.” You did not share `start.sh` or any project rules.
+| Input | What it is | Example |
+| --- | --- | --- |
+| Standing instructions | A project file of lasting rules, read with every request | “Indent with 4 spaces” |
+| Shared context | The files or text the assistant can see this time | The file you are changing and its test (code that runs your code and checks the result) |
+| Your prompt | What you ask for now, in your words | “Show prices with two decimals” |
 
-Every prompt, file and answer here is a synthetic example written for this lesson. Nothing calls a real AI model.
+Setups vary: each tool reads its own file name from its own place, and many add inputs you do not set, such as conversation history. This topic's example name is `AI-RULES.md`. Keep one-off requests out, or they follow every later request. Keep keys out too: the file is usually committed, and keys belong in environment variables.
 
-In this lesson you control three inputs: standing instructions (a project rules file it reads with every request; the file name and support vary by tool), shared context (the files or snippets it can see) and your prompt.
+A standing instructions file for another project:
 
-Tools may also add layers you do not set here, such as conversation history, system or organization instructions, memory and tool results. Depending on the tool, an assistant may also pick context itself or use permitted tools to read files in the workspace you opened, so workspace scope and exclusions are part of what you share. A missing input gets filled with something plausible. Whatever comes back is a proposal until you check it.
+```
+# AI rules: weather-app
+- Run the tests with: npm test
+- Indent with 2 spaces
+- Write dates as YYYY-MM-DD
+```
 
-Setup comes down to three choices: use a tool your program or employer approves, with the account they provide; open the workspace at the project folder for your task; keep a standing instructions file in that project.
+| Missing input | Likely effect on the proposal |
+| --- | --- |
+| Standing instructions | Ignores your team's rules, such as the test command |
+| Shared context | Guesses names, paths and values it cannot see |
+| Detail in the prompt | Solves a different or wider problem than yours |
 
-Opening the project folder helps the assistant pick up the right project context. It is not a guaranteed boundary: what the assistant may read, and which files are excluded, depends on the tool and its settings. The model here is an illustrative view: too wide, and private or unrelated files come into view; too narrow, and it loses files your change depends on.
+A useful prompt says where, what happens now and what should happen. Every answer is still a proposal until you check it.
 
-A teammate, Jo, has a proposal that looks finished. Use the three inputs to decide the next step.
+A vague prompt, then one with context:
+
+```
+Fix the temperature bug.
+
+In src/units.js, toFahrenheit(100)
+returns 180; it should return 212.
+Keep tests/units.test.js passing.
+```
+
+Many assistants treat the folder you open, or start them from, as their workspace: they can read files in it and its subfolders without you naming each one. What else they may read depends on the tool and its settings, so the folder is a starting scope, not a wall. A project's root folder is its top folder, the one that holds everything in the project; it is not the computer's root, `/`.
+
+| Scope | Example | What comes into view |
+| --- | --- | --- |
+| Too wide | Your home folder, `~` | Private notes and every other project |
+| Right size | The project's root folder | Its rules file, source code and tests |
+| Too narrow | One subfolder, such as `src` | The source only: tests drop out, and some tools also miss the rules file |
+
+Ben's change touches `src/` and `tests/` in `weather-app`, so he moves to its root:
+
+```
+$ cd ~/projects/weather-app
+$ pwd
+/home/ben/projects/weather-app
+```
+
+A project's root usually holds the rules file, `src/` and `tests/`. A new task often finds you deeper, in the folder you were editing, or higher, among several projects.
 
 ## Model
 
-What the assistant receives
+Ana's home folder (simulated)
 
-- **Standing instructions not shared**: `AI-RULES.md`
-- **Shared context not shared**:
+- /home/ana/
+    - ├── code/
+          - │ ├── parcel-tracker/
+                  - │ │ ├── AI-RULES.md
+                  - │ │ ├── src/
+                            - │ │ │ └── labels.py
+                  - │ │ └── tests/
+                            - │ │ └── test_labels.py
+          - │ └── recipes-web/
+                  - │ ├── AI-RULES.md
+                  - │ ├── src/
+                            - │ │ └── search.js
+                  - │ └── tests/
+                            - │ └── search.test.js
+    - └── notes/
+          - └── personal.md
 
-  ```
-  start.sh
-  ```
-- **Your prompt sent**: Add a line to start.sh that prints the port the app uses.
-
-Proposal, not verified (synthetic)
-
-```
-?
-```
-
-Hidden until you make your prediction.
+highlighted you are here · in view inside the current folder
 
 ## Recap
 
-- You control three inputs: standing instructions, shared context and your prompt. Tools may add others, such as conversation history and memory.
-- When an input is missing, it fills the gap with a plausible guess.
-- Set up with an approved tool, a workspace at the project folder and a rules file in the project.
-- Every answer is a proposal until you check it.
-
-Next topic: Rules of use: what to share and what you own
+- Three inputs you control shape every proposal: standing instructions, shared context and your prompt.
+- A missing input gets a plausible guess: say where, what happens now and what should happen, then check the proposal.
+- Open the workspace at the project's root folder: its rules, source and tests in view, and nothing beyond it.
 
 ## Cheat sheet
 
-Where to act: the two switches under Inputs to send with the prompt, then the proposal box in the model.
+For each line, ask: will this still be true next month, for every request? Delete whole lines that fail it.
 
-Next step: for each proposal, ask which input it could not see and how that gap shows up in the line it wrote.
+Pick out the ticket's facts that the assistant cannot see for itself. Exact values beat descriptions, such as the dates as they print.
 
-Where to act: the four folder choices, then the list of files in view in the model.
+Find the one folder that holds the rules file, `src/` and `tests/` together. If your notes or the other project are in view, you are too high; if `tests/` is not in view, too low.
 
-Next step: compare that list with what a change to start.sh depends on, and look for private or unrelated files.
+Which folder holds both `src/` and `tests/` of this project? If the in-view marks reach `parcel-tracker`, you went one level too far.
 
-|  |  |
-| --- | --- |
-| Standing instructions | project rules the tool reads with every request (file name varies by tool) |
-| Shared context | the files or snippets the assistant can see |
-| Prompt | your request, in your words |
-| Workspace | open it at the project folder for the task |
+Quick reference Close Cheat sheet Setup terms and commands from this topic, with generic examples Command or syntaxWhat it doesExample Standing instructions fileLasting project rules the tool reads with every request; name and place vary by tool`- Use tabs for indentation` Shared contextFiles or text the assistant can see for this requestThe file you are changing and its test Prompt with contextSays where, what happens now and what should happen`In src/cart.js, total() drops the cents; keep them.` `cd` folderMoves to a folder, such as the one to open as the workspace`cd ~/projects/shop` `pwd`Prints the folder you are in`pwd` `ls`Lists what is in the current folder`ls`
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 6 October 2026 (UTC). Links open outside this lesson.
+Partly checked against these live sources on 2026-12-02. Terminal commands and messages follow GNU/Linux (bash and coreutils).
 
-- Adding repository custom instructions for GitHub Copilot: .github/copilot-instructions.md is added to requests automatically. One tool's instructions file; names and support differ by tool.
-- How Claude remembers your project (Claude Code Docs): CLAUDE.md files. A second tool, a different file name.
-- How Claude Code works (Claude Code Docs): Tools; What Claude can access. An agentic assistant can search and read files in the opened project directory without you naming each file. Checked 12 October 2026.
-- Excluding content from GitHub Copilot: content exclusion settings. Which files a tool may read depends on the tool and its settings; an opened folder is not a guaranteed boundary.
-- Best practices for using GitHub Copilot: Check Copilot's work. It can make mistakes; validate what it suggests.
-- Shell Command Language: Parameter Expansion, Use Default Values. Explains ${PORT:-8080} in the sh fixture. POSIX.1-2024 (IEEE Std 1003.1-2024), the standard behind sh; GNU Bash and coreutils manuals could not be reached on 6 October 2026, so Bash- or GNU-specific details are not separately verified.
+- GitHub Docs: repository custom instructions (one tool's instructions file)
+- Claude Code Docs: project instructions files (another tool, another file name)
+- Claude Code Docs: what the assistant can access
+- GitHub Docs: excluding content from an assistant
+- GitHub Docs: best practices (be specific; check suggested code)
+- GNU Bash 5.3 Reference Manual: cd and pwd
+- GNU Coreutils manual: ls invocation
 
-Not tied to one source: the general picture of an assistant filling missing context with plausible guesses is teaching guidance, consistent with the validation advice above, not a documented guarantee for every tool.
+Not tied to one source: that an assistant fills a missing input with a plausible guess is teaching guidance, consistent with the advice to check its work; the too wide, right size and too narrow scopes are this topic's model; `AI-RULES.md` is an example name, not a file every tool reads; some tools also read rules files from folders above the workspace. The terminal's error wording was checked against real bash, not these sources.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). You ask an assistant to add a line to start.sh that prints the app's port, but share neither start.sh nor any project rules. Options: a line with a made-up port such as 3000; the exact port your project uses; a question asking for start.sh; no answer. In this example it returns a line with a made-up port (echo "Using port 3000"): with the file missing, it fills the gap with a plausible value. The exact port would be luck, not knowledge; some assistants do ask for the file, but you cannot count on that; and it did return a proposal.
+Question: you ask an assistant to add a check that uploads stay under your size limit and share no files; the project sets the limit in its settings. The check comes back using 10 MB. Where did 10 MB most likely come from? Options: your project's settings file; a common value it filled in; a limit your team agreed on; a size limit every project must use. Answer: a common value it filled in. With no settings to read, it filled the gap with a limit that looks reasonable, so you check it before you use it. It could not read settings you did not share, cannot know what your team agreed unless a file or your prompt tells it, and no limit is shared by every project.
 
-### explore
+### terminal
 
-Toggle: standing instructions (AI-RULES.md: read settings from environment variables; never hard-code ports or secrets). With instructions only, the proposal is echo "Using port $PORT": it follows the rule but cannot see start.sh, so it does not know PORT has a default or where the line goes.
+Editing activity: the parcel-tracker rules file reads: Run the tests with: make test; Fix the date format in labels.py today; Store all times in UTC; API key: FAKE-KEY-3391. A fixed file keeps the test command and the UTC rule, and removes the one-off request (it belongs in a prompt) and the key (it belongs in the environment).
 
-### explore
+### terminal
 
-Toggle: shared context (start.sh, which sets PORT="${PORT:-8080}"). With context only, the proposal hard-codes echo "Using port 8080", which prints the wrong port whenever PORT is set and breaks the rules file. With neither input it invents port 3000. With both, it proposes PORT="${PORT:-8080}" then echo "Using port $PORT": it fits the file and the rule, and it is still a proposal until someone runs it.
+Editing activity: rewrite the prompt 'Fix the date bug.' using ticket PT-41: shipping labels print dates like 03/12/2026 and should print 2026-12-03; the code is format_date() in src/labels.py. A prompt with context names src/labels.py (or format_date), says dates print as 03/12/2026 now, and says they should print as 2026-12-03.
 
-### explore
+### terminal
 
-Workspace scope for the pep project. /home/ana is too wide: notes, the shell profile and other files come into view. /home/ana/projects/pep is the right size: start.sh, AI-RULES.md and README.md are in view (so is .env, which the next topic covers). Only start.sh is too narrow: the rules file and any file start.sh depends on drop out. / (the whole computer) is far too wide: every readable folder comes into view.
+Terminal activity: starting in /home/ana, move to the parcel-tracker root with cd code/parcel-tracker (or cd ~/code/parcel-tracker), then run pwd, which prints /home/ana/code/parcel-tracker. From there AI-RULES.md, src/labels.py and tests/test_labels.py are in view, and the notes folder and recipes-web are not. /home/ana or /home/ana/code is too wide; src or tests is too narrow.
 
-### mcq
+### terminal
 
-Graded check with a confidence rating. Jo shares only a test error message, no test file and no rules file, and the proposal renames a function three other files call. The right next step is to share the test file and the callers, keep the rules file, then review again. Accepting because the summary says the test passes is wrong: a description is not evidence. Resending the same prompt keeps the same missing inputs. Opening the whole home folder overshares and does not clarify the task. Retry in the model: the fix is in the context (add the test file and the callers), not a longer prompt, not removing the instructions, and not treating the proposal as already verified.
+Terminal activity: starting in /home/ana/code/recipes-web/src, move up one level with cd .. (or cd ~/code/recipes-web), then run ls, which prints AI-RULES.md  src  tests. Going up two levels, to /home/ana/code, is too wide: parcel-tracker comes into view.

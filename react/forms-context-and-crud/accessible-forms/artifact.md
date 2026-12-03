@@ -8,15 +8,13 @@
 
 ## Teaching
 
-A form works only if everyone, including people using a screen reader (software that reads the page aloud), can tell what each field is for. Labels in React forms are new here, so make a guess; Activity 2 explains.
-
 Every control needs a visible label that is programmatically associated with it. Then screen readers announce it, and clicking the label focuses the field. There are two ways:
 
 ```
-<label htmlFor="email">Email</label>
-<input id="email" />
+<label htmlFor="city">City</label>
+<input id="city" />
 
-<label>Email <input /></label>
+<label>City <input /></label>
 ```
 
 `htmlFor` must match the input's `id` exactly. It is the `for` attribute from the html-css-js course's Forms and HTML5 validation page; in JSX it is spelled `htmlFor`.
@@ -24,7 +22,7 @@ Every control needs a visible label that is programmatically associated with it.
 Show required fields in the visible label text, and add the `required` attribute. When a field has an error, connect the message to its field:
 
 - `aria-invalid="true"` marks the field as being in error.
-- `aria-describedby` points at the id of the message, so it is announced with the field.
+- `aria-describedby` points at the `id` of the message, so it is announced with the field.
 
 Add both only when there is an error, because `aria-describedby` must point at an element that exists.
 
@@ -43,84 +41,66 @@ After submitting, a screen reader user must learn the outcome. Text that silentl
 - Live region: keep an element with `role="status"` (or `role="alert"` for urgent problems) on the page, and put the message in it. It gets announced without moving focus.
 - Move focus: send keyboard focus to an error summary. In React you reach that element through a ref, a handle made with the `useRef` Hook, call its `focus()` method, and give it `tabIndex={-1}` so it can take focus.
 
-Use one, and make sure the message itself is clear.
-
-Three connections make a form accessible: label to field, error to field, and result to the user. Check each one whenever you build or review a form, and test with the keyboard as well.
+Three connections make a form accessible: label to field, error to field, and result to the user. Check each one whenever you build or review a form.
 
 ## Recap
 
-Every control needs a visible label, associated through `htmlFor` and `id` or by wrapping. Placeholders are hints, not labels. Mark required fields in the visible text and with `required`, and connect each error to its field with `aria-invalid` and `aria-describedby`, added only when an error exists. For a form-level result, use a live region or move focus to a summary, so people using screen readers hear it.
+- Give every control a visible label, tied with `htmlFor` and `id` or by wrapping; a placeholder is a hint, not a label.
+- Mark required fields in the visible text and with `required`, and connect each error with `aria-invalid` and `aria-describedby`, only while an error exists.
+- Announce a form-level result with a live region, or move focus to a summary.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: an email input has a placeholder and no label. Think about what remains visible after typing and what a screen reader announces. Compare with Activity 2.
+Work on the `label` and `input` lines in `Field`.
 
-Where to act: The Markup list and the "Associated label" line.
+Two ways work: a matching pair of attributes, or nesting.
 
-Next step: Try each option and read the line. Look at what the id and htmlFor say in the mismatched one.
+function Field() { return ( <div> {/* TODO: Tie this label to the input. */} <label>Email</label> <input type="email" /> </div> ); }
 
-Without JavaScript the inspector cannot run. On paper, for a placeholder only, a label whose htmlFor does not match the input id, a matching pair, and a wrapping label, say whether the field has an associated label.
+Work on the label text, the input's attributes, and the error paragraph.
 
-Where to act: The `label` and the `input`.
+Give the paragraph an id, and make each attribute depend on `error`.
 
-Next step: Give the input an id and point the label at it, using the JSX attribute name. Add the required attribute too.
+function Field({ error }) { return ( <div> {/* TODO: Show that Email is required. */} <label htmlFor="email">Email</label> {/* TODO: Mark the input invalid and link it to the message while there is an error. */} <input type="email" id="email" /> {/* TODO: Show the message, with an id, only while there is an error. */} <p>{error}</p> </div> ); }
 
-Another hint Hint 2 of 2 for Activity 3
+Work on the label, the input and the message paragraph in `PasswordForm`.
 
-Where to act: The attributes of the input, and the error paragraph.
+Reuse the patterns above, one per TODO. Keep the live region on the page and change what it holds.
 
-Next step: Give the paragraph an id. Each aria attribute needs a value only when error has text, so a conditional expression fits, and undefined leaves the attribute out.
+function PasswordForm() { const [pw, setPw] = useState(''); const [error, setError] = useState(''); function change(e) { setPw(e.target.value); } function handleSubmit(event) { event.preventDefault(); setError( pw.length < 8 ? 'Use at least 8 characters' : '' ); } return ( <form onSubmit={handleSubmit}> {/* TODO: Tie this label to the input. */} <label>Password</label> {/* TODO: Mark the input invalid and link it to the message while there is an error. */} <input type="password" value={pw} onChange={change} /> {/* TODO: Make this message a live region that is on the page before the error arrives. */} <p>{error}</p> <button>Save</button> </form> ); }
 
-Without JavaScript the editor cannot run. Starter: a label with no association, an input, and an always-present error paragraph. On paper, add htmlFor and id, required, and error wiring that appears only when error has text. Check against the list in the teaching text.
-
-Where to act: The Pattern list and the Screen reader hears panel.
-
-Next step: Submit once with each. A pattern passes when the panel reports the words of the error rather than silence.
-
-Without JavaScript the lab cannot run. On paper, say what a screen reader user hears after a failed submit when you add a paragraph, when you update an existing live region, and when you move focus to an error summary.
-
-Static version: compare four password fields: a full set of label, invalid and description links; an unassociated label; a placeholder instead of a label; and a description link with a mismatched id. Choose using the three connections.
-
-```
-<label htmlFor="size">Size (required)</label>
-<select id="size" required
-  aria-invalid={problem ? 'true' : undefined}
-  aria-describedby={problem ? 'size-help' : undefined}>
-  <option value="">Choose a size</option>
-  <option>M</option>
-</select>
-{problem && <p id="size-help">{problem}</p>}
-<div role="status">{message}</div>
-```
+Quick reference Close Cheat sheet Accessible form syntax from this topic, with generic examples Command or syntaxWhat it doesExample `htmlFor` + `id`Ties a visible label to its field`<label htmlFor="city">City</label> <input id="city" />` `<label>` wrapping the inputTies the label without ids`<label>City <input /></label>` `required` and a visible cueMarks a field as needed, in the markup and in the label text`<label htmlFor="phone">Phone (required)</label> <input id="phone" required />` `aria-invalid` and `aria-describedby`Marks a field in error and points to its message, only while the error exists`<input id="phone" aria-invalid="true" aria-describedby="phone-help" />` `role="status"`Announces text placed in an element that is already on the page`<div role="status">{note}</div>`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 30 November 2026.
 
-- html.spec.whatwg.org/multipage/forms.html: The label element
-- www.w3.org/TR/WCAG22/: 1.3.1 Info and Relationships; 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 4.1.3 Status Messages
-- www.w3.org/WAI/tutorials/forms/labels/: Associating labels explicitly; Associating labels implicitly
-- www.w3.org/WAI/tutorials/forms/notifications/: Overall feedback; In-line feedback
-- www.w3.org/WAI/tutorials/forms/validation/: Validating required input
+- HTML Standard: The label element (label association)
+- WCAG 2.2 (1.3.1 Info and Relationships; 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 4.1.3 Status Messages)
+- W3C WAI: Form labels (associating labels explicitly and implicitly)
+- W3C WAI: User notifications (overall feedback; in-line feedback)
+- W3C WAI: Form validation (validating required input)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: an email input has a placeholder and no label. Think about what remains visible after typing and what a screen reader announces. Compare with Activity 2.
-
-### explore
-
-Without JavaScript the inspector cannot run. On paper, for a placeholder only, a label whose htmlFor does not match the input id, a matching pair, and a wrapping label, say whether the field has an associated label.
+Question: an email input has a placeholder reading Email and no label. What is the main problem? Options: nothing, a placeholder works as the label for everyone; React refuses to render it; it has no label and the placeholder vanishes once you type; email inputs cannot have placeholders. Think about what a person hears or sees once they start typing, then compare with Activity 2.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: a label with no association, an input, and an always-present error paragraph. On paper, add htmlFor and id, required, and error wiring that appears only when error has text. Check against the list in the teaching text.
+Editor activity: Field.jsx renders a label reading Email and an email input, with nothing tying them together. The task is to give the email field a visible label that the browser ties to it, so a screen reader announces Email.
 
-### explore
+### terminal
 
-Without JavaScript the lab cannot run. On paper, say what a screen reader user hears after a failed submit when you add a paragraph, when you update an existing live region, and when you move focus to an error summary.
+Editor activity: Field.jsx takes an error prop and renders a label tied to an email input, then a paragraph that shows the error. The task is to mark the field as required in the label text and the markup, to mark the input invalid and link it to the message only while there is an error, and to show the message, with an id, only while there is an error.
 
 ### mcq
 
-Static version: compare four password fields: a full set of label, invalid and description links; an unassociated label; a placeholder instead of a label; and a description link with a mismatched id. Choose using the three connections.
+Question: a failed sign-up adds a message in an ordinary paragraph and screen reader users hear nothing. Which change gets it announced without moving focus? Options: give the paragraph a red colour; keep an element with a status role on the page and put the message in it; add aria-invalid to the Submit button; show the message as the placeholder. Work it out from the two patterns in the reading.
+
+### terminal
+
+Editor activity: PasswordForm.jsx has a controlled password field, a Save button and a submit handler that sets the error Use at least 8 characters for short passwords. Its label is not tied to the input, the input has no invalid state or link to the message, and the message is an ordinary paragraph. The task is to tie the label to the input, mark the input invalid and link it to the message while there is an error, and make the message a live region that is on the page before the error arrives.

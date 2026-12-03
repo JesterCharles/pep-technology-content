@@ -8,40 +8,37 @@
 
 ## Teaching
 
-This is not taught yet, so guess. A team pushes an image as `ghcr.io/acme/shop-api:1.4.2`; the part after the colon is its tag, a name for one version.
-
 A declarative Jenkinsfile describes a pipeline for Jenkins, a CI server, like a workflow:
 
 ```
-pipeline {
-  agent any
-  stages {
-    stage('Test') { steps { sh './mvnw test' } }
-    stage('Build') { steps { sh 'docker build -t shop-api .' } }
-  }
-}
+pipeline {  agent any  stages {    stage('Test') { steps { sh './mvnw test' } }    stage('Build') { steps { sh 'docker build -t shop-api .' } }  }}
 ```
 
 `agent any` runs on any available machine. The difference: these stages run in order, while GitHub jobs run in parallel unless you add `needs`.
 
-A container registry stores images in repositories. A reference reads as registry, repository and tag:
+Kubernetes runs containers across a cluster of machines, in units called Pods.
 
-```
-ghcr.io/acme/shop-api:1.4.2
-registry/repository  :tag
-```
-
-Leave out the registry and Docker assumes Docker Hub (`docker.io`). Leave out the tag and it assumes `latest`, a name, not a promise of newest.
-
-Kubernetes runs containers across a cluster of machines, in units called Pods. A Deployment declares a desired state, such as three copies of an image, and Kubernetes changes the actual state to match at a controlled rate. A Service gives those changing Pods one stable address.
+| Piece | Its job |
+| --- | --- |
+| Registry | Stores pushed images |
+| Deployment | Keeps a set number of copies of a Pod running and rolls out a new version at a controlled rate |
+| Service | Gives changing Pods one stable address |
 
 Continuous delivery means every change is built, tested and ready to release, with a manual approval for production. Continuous deployment removes that approval.
 
 A team’s pipeline: tests pass, the image is pushed, staging updates automatically, and production updates when a lead presses Approve.
 
-## Recap
+A container registry stores images in repositories. A reference reads as registry, repository and tag.
 
-You finished 0 of 5 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
+| Part | Example | If you leave it out |
+| --- | --- | --- |
+| Registry | `quay.io` | Docker assumes Docker Hub (`docker.io`) |
+| Repository | `shop/reports` | Nothing: it is required |
+| Tag | `1.3.0` | It assumes `latest`, a name, not a promise of newest |
+
+Together: `quay.io/shop/reports:1.3.0`
+
+## Recap
 
 - Jenkinsfile stages run in order; workflow jobs run in parallel by default.
 - A reference reads as registry, repository and tag.
@@ -49,60 +46,53 @@ You finished 0 of 5 activities and got 0 right. Any activity that did not pass s
 
 ## Cheat sheet
 
-Reading without JavaScript: decide first, then read on.
+Where to act: Start with the row you are surest of.
 
-Reading without JavaScript: decide first, then read on.
-
-Where to act: Start from the example reference in the field.
-
-Next step: Change one part at a time, and watch which line of the parser output changes.
-
-Printed alternative: nginx reads as registry docker.io, repository library/nginx and tag latest, all assumed. ghcr.io/acme/shop-api:1.4.2 reads as registry ghcr.io, repository acme/shop-api and tag 1.4.2.
+Next step: For each line, ask whether it says where the work runs, groups steps, or runs one command.
 
 Where to act: Try the push-only action first.
 
 Next step: Then ask what must change in the cluster, and which process includes a human decision.
 
-Printed alternative: Pushing an image stores it and changes nothing in the cluster. Updating the Deployment rolls out new Pods at a controlled rate while the Service stays the same. A crashed Pod is replaced to restore the desired state. Continuous delivery has a manual approval before production; continuous deployment does not.
+Where to act: Start at the first TODO, then the second.
 
-Reading without JavaScript: decide first, then read on.
+Next step: Change one line at a time and read the output after each run.
 
-- `latest` is only a default name.
-- Pull by digest when you need the exact same image.
+### Quick reference
 
-## Sources
+Close
 
-Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
+### Cheat sheet
 
-- Jenkins Pipeline: declarative pipeline, stages and steps
-- Using a Jenkinsfile
-- Workflow syntax: jobs run in parallel by default
-- Working with the Container registry: ghcr.io, pull by digest
-- docker image tag: reference format, default registry and tag
-- OCI Distribution Specification: repositories, tags, manifests
-- Kubernetes overview
-- Kubernetes Deployments: desired state, rollout
-- Kubernetes Service: selector, stable access
-- Continuous delivery vs continuous deployment: manual approval is the difference
+| Term | What it is | Example |
+| --- | --- | --- |
+| Registry | Stores pushed images in repositories | `quay.io` |
+| Tag | A name for one version of an image; a push can move it | `1.3.0` |
+| `latest` | Only a default tag name | `shop/reports` with no tag |
+| Digest | A fingerprint of one exact image; pull by it for the same image every time | `shop/reports@sha256:<digest>` |
+| Deployment | Keeps a set number of copies of a Pod running and rolls out new versions | `replicas: 2` |
+| Service | Gives changing Pods one stable address | A Service named `shop-api` |
+
+The editor checks a YAML subset; no cluster is contacted.
 
 ## Static interaction alternatives
 
 ### predict
 
-What does a new pull of 1.4.2 get? Each option is explained after the question in this reading.
-
-### drag
-
-Closest GitHub Actions counterpart Each row and its explanation follow in this reading.
+Question: a team pushes an image as ghcr.io/acme/shop-api:1.4.2; the part after the colon is its tag, a name for one version. A different image is then pushed under the same tag. What does a new pull of 1.4.2 get? Options: the original image, because tags are permanent; both images merged into one; an error, because the tag exists twice; the new image, because the tag now points at it. Answer: the new image.
 
 ### explore
 
-nginx reads as registry docker.io, repository library/nginx and tag latest, all assumed. ghcr.io/acme/shop-api:1.4.2 reads as registry ghcr.io, repository acme/shop-api and tag 1.4.2.
+Rows: match each Jenkinsfile line to its closest GitHub Actions counterpart, choosing runs-on, a job or a run step. Rows: agent any; stage('Test'); sh './mvnw test'.
 
 ### explore
 
-Pushing an image stores it and changes nothing in the cluster. Updating the Deployment rolls out new Pods at a controlled rate while the Service stays the same. A crashed Pod is replaced to restore the desired state. Continuous delivery has a manual approval before production; continuous deployment does not.
+State finder: choose an Action (push a new image tag, update the Deployment to the new tag, or a Pod crashes) and a Process (continuous delivery or continuous deployment). An outcome box says what happens in the cluster. Pushing an image stores it and changes nothing in the cluster; updating the Deployment rolls out new Pods at a controlled rate while the Service stays the same; a crashed Pod is replaced to restore the desired state.
 
 ### mcq
 
-What is this pipeline? Each option is explained after the question in this reading.
+Question: a pipeline passes its tests, pushes the image, updates staging automatically, and updates production when a lead presses Approve. What is this pipeline? Options: continuous deployment, because staging updates automatically; not CI/CD at all, because a person is involved; continuous delivery, because production waits for an approval; a Kubernetes Service, because it updates production. Answer: continuous delivery.
+
+### terminal
+
+Editor activity: edit a Kubernetes Deployment. Given: a spec with replicas 1, a template whose spec has one container named orders, and image acme/orders:1.9.0. Two TODO comments mark the replicas line and the image line. Change them to roll out tag 2.0.0 of acme/orders on ghcr.io as 3 copies.

@@ -1,0 +1,224 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Fixing N+1 with JOIN FETCH</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Rewrite a repository query with <code>JOIN FETCH</code> or an <code>@EntityGraph</code> so that a listing loads parents and children in one query</li>
+        <li>Verify the fix by counting queries in the SQL log before and after</li>
+        <li>Explain when a collection <code>JOIN FETCH</code> pages in the database with Hibernate 7.4 and when it falls back to paging in memory, and choose a portable alternative such as a separate batch query</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why a listing needs a fix for N+1</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Count the statements and pick a paging fix</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Read a paging warning</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Write the fetch query</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why a listing needs a fix for N+1</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A listing that loads each workshop and then its sessions runs one select for the workshops plus one more for every workshop. That is the N+1 pattern from the SQL log, and a slow list page is usually where it shows up. The fix is to load the children together with their parents, in one query or in batches. Here you choose a fix for a paged listing, read a paging warning, and write the query yourself.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a repository method is rewritten as @Query(&quot;select w from Workshop w join fetch w.sessions&quot;) List&lt;Workshop&gt; findAllWithSessions(), and the listing maps each workshop's sessions to a DTO, with 3 workshops in the table. How many selects run? Options: 4, because the lazy mapping still loads each collection; 2, because join fetch always needs a second query; 0, because the data comes from a cache; 1, because join fetch loads workshops and sessions together. Answer: 1. The association is initialized by the same query, so no lazy load follows; the other options assume a second query or no query at all.">
+          <legend class="pep-task-lead" id="guess-q">A teammate rewrites the listing query with <code>join fetch</code>. How many selects run for 3 workshops?</legend>
+          <pre class="ex" aria-label="The rewritten repository method"><code>@Query("select w from Workshop w join fetch w.sessions")
+List&lt;Workshop&gt; findAllWithSessions();
+// The listing maps each workshop's sessions to a DTO.</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="four"><span class="ot">4, because the lazy mapping still loads each collection</span></label><label class="opt"><input type="radio" name="predict" value="two"><span class="ot">2, because <code>join fetch</code> always needs a second query</span></label><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot">0, because the data comes from a cache</span></label><label class="opt"><input type="radio" name="predict" value="one"><span class="ot">1: <code>join fetch</code> loads workshops and sessions together</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Count the statements and pick a paging fix</h2>
+      <div data-pep-teaching>
+        <p>Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows. The same listing of 10 workshops, before and after a <code>join fetch</code> (simulated logs):</p>
+        <pre class="ex"><code>before: select ... from workshops
+before: select ... from sessions where workshop_id=?   (10 times, one per workshop)
+after:  select ... from workshops left join sessions ...</code></pre>
+        <p><code>join fetch</code> in JPQL tells Hibernate to load an association in the same query. An <code>@EntityGraph</code> says the same on a method without writing the join:</p>
+        <pre class="ex"><code>@EntityGraph(attributePaths = "sessions")
+List&lt;Workshop&gt; findByOpenTrue();</code></pre>
+        <p>Both give the one use case what it needs while the mapping stays <code>LAZY</code> (loaded only when first read) for everyone else.</p>
+        <p>Paging needs care. A collection fetch join multiplies rows, so a plain database <code>LIMIT</code> would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, it warns and applies the limit in memory.</p>
+        <p>The portable choice for paged lists, which pages in the database on any database, is to page the parents, then load the children with a second query, or set <code>spring.jpa.properties.hibernate.default_batch_fetch_size</code> so lazy loads run in batches. For a page of 20 workshops:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each fix does for a paged listing of 20 workshops</caption>
+          <thead><tr><th scope="col">Fix</th><th scope="col">Statements</th><th scope="col">Where paging happens</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">No fix</th><td>1 + 20</td><td>In the database</td></tr>
+            <tr><th scope="row"><code>join fetch</code> on the sessions</th><td>1</td><td>In the database where limits in subqueries are supported; in memory, with a warning, where they are not</td></tr>
+            <tr><th scope="row"><code>default_batch_fetch_size=50</code></th><td>1 for the page + 1 for the batch</td><td>In the database, on any database</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Count the statements the listing runs before the fix and after the join fetch, then pick the fix for a paged listing.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="counts"><span>Your before and after counts are right.</span><span class="st"></span></li><li data-goal="paging"><span>You picked the fix that pages in the database on any database.</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Count the lines in the log before the fix: one select, then one per workshop.</span> <span data-pep-hint-step>After the join fetch, does the count depend on how many workshops the table holds? For the paging row, ask where the limit is applied when the children come from the same query as the parents.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four rows. Three count rows, each with three options. Statements before any fix for 10 workshops (10, 11 or 1); statements after the join fetch (1, 2 or 11); statements after the join fetch for 100 workshops (101, 100 or 1). A fourth row asks which fix lets a paged listing of workshops page in the database on any database with few queries (none, join fetch on sessions, or default_batch_fetch_size=50). Check says which rows are right. Answer: before 11, one select for the workshops plus one per workshop; after 1, the join fetch loads parents and children together; 100 workshops after 1, so the count no longer grows with the rows, which proves the fix. Paging fix: default_batch_fetch_size=50; batching pages the workshops in the database on any database, while a join fetch with paging may page in memory.">
+          <legend class="vh">Count the statements the listing runs before the fix and after the join fetch, then pick a paging fix.</legend>
+          <p class="ex-cap">Statements before any fix</p>
+          <div class="opts"><label class="opt"><input type="radio" name="e0" value="10"><span class="ot">10</span></label><label class="opt"><input type="radio" name="e0" value="11"><span class="ot">11</span></label><label class="opt"><input type="radio" name="e0" value="1"><span class="ot">1</span></label></div>
+          <p class="ex-cap">Statements after the join fetch</p>
+          <div class="opts"><label class="opt"><input type="radio" name="e1" value="1"><span class="ot">1</span></label><label class="opt"><input type="radio" name="e1" value="2"><span class="ot">2</span></label><label class="opt"><input type="radio" name="e1" value="11"><span class="ot">11</span></label></div>
+          <p class="ex-cap">After the join fetch, statements for 100 workshops</p>
+          <div class="opts"><label class="opt"><input type="radio" name="e2" value="101"><span class="ot">101</span></label><label class="opt"><input type="radio" name="e2" value="100"><span class="ot">100</span></label><label class="opt"><input type="radio" name="e2" value="1"><span class="ot">1</span></label></div>
+          <p class="ex-cap">For a paged listing of workshops, which fix pages in the database on any database with few queries?</p>
+          <div class="opts"><label class="opt"><input type="radio" name="e3" value="none"><span class="ot">No fix</span></label><label class="opt"><input type="radio" name="e3" value="join"><span class="ot">join fetch on sessions</span></label><label class="opt"><input type="radio" name="e3" value="batch"><span class="ot">default_batch_fetch_size=50</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> count the statements for the 10-workshop listing before any fix, after the join fetch, and after the join fetch for 100 workshops. Then choose the fix for a paged listing that pages in the database on any database: none, join fetch on sessions, or default_batch_fetch_size=50.</p><p><strong>How to compare:</strong> N + 1 means one select for the parents plus one per parent; a join fetch loads parents and children together. For the paging choice, ask where the limit is applied.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Read a paging warning</h2>
+      <div data-pep-teaching>
+        <p>A paged query can also log a warning. Read it, because it says where Hibernate applied the limit.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read the warning that staging, the shared test server, logs after a change, and say what it means.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the end of the warning line.</span> <span data-pep-hint-step>Where does Hibernate say it applies the limit, and what does that cost with real data?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: your application runs on a database that does not support limits in subqueries. After adding join fetch w.sessions and Pageable to the same query, staging logs: firstResult/maxResults specified with collection fetch; applying in memory. What does the warning mean? Options: Hibernate loads every matching row and pages in memory, the cost you meant to avoid; nothing important, the warning can be ignored; the database cannot run this SQL; pagination is switched off for this table from now on, for every query that reads it. Answer: Hibernate loads every matching row and pages in memory. With real data that loads the whole result into memory, so use a separate query or batching for paged lists. The SQL runs, and the warning concerns only this query.">
+          <legend class="pep-task-lead">What does the paging warning mean?</legend>
+          <pre class="ex" aria-label="The warning in the staging log"><code>// The database does not support limits in subqueries.
+// After adding join fetch w.sessions and Pageable to one query:
+firstResult/maxResults specified with collection fetch; applying in memory</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="memory"><span class="ot">Hibernate loads every matching row and pages in memory: the cost you meant to avoid</span></label><label class="opt"><input type="radio" name="choice-3" value="ignore"><span class="ot">Nothing important; the warning can be ignored</span></label><label class="opt"><input type="radio" name="choice-3" value="sql"><span class="ot">The database cannot run this SQL</span></label><label class="opt"><input type="radio" name="choice-3" value="off"><span class="ot">Pagination is switched off for this table from now on, for every query that reads it</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Write the fetch query</h2>
+      <div data-pep-teaching>
+        <p>A plain <code>join</code> only filters the parents. <code>fetch</code> is what fills the collection, and <code>left</code> keeps parents that have no children, as <code>LEFT JOIN</code> does in the SQL course (Inner and left joins). Three forms, for a <code>Team</code> with <code>members</code>:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three JPQL join forms and what each returns</caption>
+          <thead><tr><th scope="col">Query</th><th scope="col">Teams returned</th><th scope="col">Members loaded</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>from Team t join t.members</code></th><td>Only teams that have members</td><td>No: the join only filters</td></tr>
+            <tr><th scope="row"><code>from Team t join fetch t.members</code></th><td>Only teams that have members</td><td>Yes, in the same statement</td></tr>
+            <tr><th scope="row"><code>from Team t left join fetch t.members</code></th><td>Every team</td><td>Yes, in the same statement</td></tr>
+          </tbody>
+        </table></div>
+        <p>You no longer need <code>distinct</code> for this: Hibernate 6 and later return each parent once.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should this listing load its children with <code>JOIN FETCH</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> An unpaged list or a single parent, where the use case reads the children.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The use case never reads the children; leave the join out, return a DTO without them, and the mapping stays lazy.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers ask for the statement count before and after a performance fix, not just that it feels faster.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you fix an N+1 query?”; Activity 4 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Load an association in one statement with <code>join fetch</code> or an <code>@EntityGraph</code>, and use <code>left join fetch</code> to keep parents with no children.</li>
+        <li>Prove the fix by counting statements before and after: the count must stop growing with the rows.</li>
+        <li>Hibernate 7.4 pages a collection fetch join in the database only where limits in subqueries are supported; batching or a two-step query is the portable choice.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: load workshops with their sessions in one statement, keeping workshops that have no sessions.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="load"><span>The query loads each workshop's sessions in the same statement</span><span class="st"></span></li><li data-goal="keep"><span>Workshops that have no sessions are still returned</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The two TODOs sit above the query that holds the <code>___</code>.</span> <span data-pep-hint-step>The query has two jobs: fill each workshop's sessions, and keep every workshop. Which word in the join does each job?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="findAllWithSessions" data-static-alt="Practice editor. Starter, WorkshopRepository.java: an interface that extends JpaRepository&lt;Workshop, Long&gt;. Two TODOs sit above an @Query whose text is ___, on the method List&lt;Workshop&gt; findAllWithSessions(): one to fill each workshop's sessions in the same query, one to keep workshops that have no sessions. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Write the query in WorkshopRepository.java</legend>
+          {{EDITOR:4:WorkshopRepository}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace the <code>___</code> with a JPQL query that loads each workshop's sessions in the same statement and keeps workshops that have no sessions.</p><p><strong>Starter, WorkshopRepository.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table of join forms: one word fills the sessions, another keeps the workshops without any.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You chose a fix for a paged listing, read a paging warning and wrote a query that loads parents and children together.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Fetch joins, entity graphs and batch fetching from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>join fetch <var>t</var>.<var>children</var></code></th><td>Loads the association in the same query</td><td><code>select t from Team t join fetch t.members</code></td></tr>
+        <tr><th scope="row"><code>left join fetch <var>t</var>.<var>children</var></code></th><td>Same, and keeps parents that have no children</td><td><code>from Team t left join fetch t.members</code></td></tr>
+        <tr><th scope="row"><code>@EntityGraph(attributePaths = "<var>name</var>")</code></th><td>Fetches the named association for one repository method, without writing the join</td><td><code>@EntityGraph(attributePaths = "members")</code></td></tr>
+        <tr><th scope="row"><code>spring.jpa.properties.hibernate.default_batch_fetch_size</code></th><td>Lazy loads run in batches of that size</td><td><code>=50</code></td></tr>
+        <tr><th scope="row"><code>hibernate.query.fail_on_pagination_over_collection_fetch=true</code></th><td>Fails the query instead of falling back when a collection fetch is paged</td><td><code>=true</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it, and JPQL is not executed.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

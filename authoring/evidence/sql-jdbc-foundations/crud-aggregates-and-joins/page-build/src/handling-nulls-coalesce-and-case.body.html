@@ -1,61 +1,99 @@
-<noscript><div class="nojs"><p>JavaScript is off. Every activity below is still readable in order, with its task, sample data, static exercise and recap; checks and SQL editors do not run.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-complete="false" data-pep-route-settled="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
-<!--pep:topicbar n="4"-->
-<!--pep:path titles="Guess who city = NULL finds|Show readable text for a missing value|Label rows with CASE|Keep only values that are present"-->
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its SQL practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Handling NULLs: COALESCE and CASE</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Predict the result of comparing a value with <code>NULL</code>, and filter missing values with <code>IS NULL</code> and <code>IS NOT NULL</code></li>
+        <li>Replace <code>NULL</code> with a fallback value using <code>COALESCE</code></li>
+        <li>Derive a labelled column from conditions with a <code>CASE</code> expression</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What NULL handling is for</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Show readable text for a missing value</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Label rows with CASE</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Build the city report</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
 
-<section class="pep-activity" id="activity-1" data-kind="predict" data-pep-activity aria-labelledby="a1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false"><div class="pep-regions">
-<div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-lane"><div class="teach" data-pep-instructions>
-<h2 id="a1-h" tabindex="-1">Guess who city = NULL finds</h2>
-<div data-pep-teaching>
-<p>This is a guess before the NULL rules. NULL means “no value recorded”. Chen and Femi have no city recorded. Which rows does this query return?</p>
-<figure class="model" data-pep-model aria-labelledby="a1-model"><figcaption id="a1-model">The query</figcaption><pre class="code">SELECT name FROM students WHERE city = NULL;</pre></figure>
-<figure class="datafig" aria-labelledby="a1-ts"><figcaption id="a1-ts"><code>students</code> (email not shown)</figcaption><table class="mtable data"><thead><tr><th scope="col">student_id</th><th scope="col">name</th><th scope="col">city</th></tr></thead><tbody><tr><td>1</td><td>Ana</td><td>Leeds</td></tr><tr><td>2</td><td>Ben</td><td>York</td></tr><tr><td>3</td><td>Chen</td><td class="null">NULL</td></tr><tr><td>4</td><td>Dina</td><td>Leeds</td></tr><tr><td>5</td><td>Eli</td><td>Bristol</td></tr><tr><td>6</td><td>Femi</td><td class="null">NULL</td></tr></tbody></table></figure>
-</div>
-<section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a1-checks"><h3 id="a1-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You made a guess, chose a confidence and read why each option is right or wrong.</p></section>
-</div></div></div>
-<div class="pep-region pep-region--workspace" data-pep-workspace="activity">
-<div id="task-1" class="teach" data-pep-task><h2>Your task</h2><p class="pep-task__lead">Guess: which names does <code>WHERE city = NULL</code> return?</p><ol class="steps" aria-label="Steps"><li>Read the query and the table in the reading column.</li><li>Under <em>Prediction</em>, choose one answer.</li><li>Choose your confidence, then press <em>Check my prediction</em>.</li></ol></div>
-<div class="pep-js-only" data-restore="a1"><fieldset data-interaction="predict" data-confidence data-pep-predict id="predict-fs" aria-describedby="task-1" data-static-alt="Prediction (practice, not scored): Chen and Femi have a NULL city. Which names does SELECT name FROM students WHERE city = NULL; return? Options: Chen only; Chen and Femi, because both cities are NULL; No rows; An ERROR, because NULL cannot appear in WHERE. Answer: no rows, because comparing anything with NULL using = gives unknown, and WHERE keeps only rows where the condition is true."><legend>Prediction</legend><div class="opts"><label class="opt"><input type="radio" name="predict" value="a"> <span>Chen only</span></label><label class="opt"><input type="radio" name="predict" value="b"> <span>Chen and Femi, because both cities are NULL</span></label><label class="opt"><input type="radio" name="predict" value="c"> <span>No rows</span></label><label class="opt"><input type="radio" name="predict" value="d"> <span>An ERROR, because NULL cannot appear in WHERE</span></label></div></fieldset><!--pep:predict-confidence--></div>
-<noscript data-section-skip><div class="nojs-static"><h3>Prediction, with its result</h3><p>Options: Chen only; Chen and Femi, because both cities are NULL; no rows; an ERROR, because NULL cannot appear in WHERE.</p><p>Result: no rows. Comparing anything with NULL using <code>=</code> gives unknown, not true, and WHERE keeps only rows where its condition is true.</p></div></noscript>
-<div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
-<!--pep:navslot-->
-</div>
-<!--pep:after-->
-</div></section>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What NULL handling is for</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Real tables have gaps: a student who never gave a city, or a course whose fee is not set yet. SQL stores each gap as <code>NULL</code>, which means the value is not known; it is not zero and not empty text. Reports and screens still need readable text in place of those blanks, and the Java code you write later reads these values too. In this topic you find missing values with <code>IS NULL</code>, fill them in the result with <code>COALESCE</code> and label rows with <code>CASE</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: in the students table, Chen and Femi have no city recorded, so their city is NULL. Which names does SELECT name FROM students WHERE city = NULL; return? Options: Chen only; Chen and Femi, because both cities are NULL; no rows; an ERROR, because NULL cannot appear in WHERE. Answer: no rows. Comparing anything with NULL using = gives unknown, not true, and WHERE keeps only rows where its condition is true.">
+          <legend class="pep-task-lead" id="guess-q">In <code>students</code>, Chen and Femi have no city recorded, so their <code>city</code> is NULL. Which names does <code>SELECT name FROM students WHERE city = NULL;</code> return?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Chen only</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Chen and Femi, because both cities are NULL</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">No rows</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">An ERROR: NULL cannot appear in <code>WHERE</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
 
-<section class="pep-activity" id="activity-2" data-kind="sql" data-pep-activity aria-labelledby="a2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="student_cities"><div class="pep-regions">
-<div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-lane"><div class="teach" data-pep-instructions>
-<h2 id="a2-h" tabindex="-1">Show readable text for a missing value</h2>
-<div data-pep-teaching>
-<p>Any ordinary comparison with NULL, such as <code>= NULL</code> or <code>&lt;&gt; NULL</code>, gives <em>unknown</em> rather than true or false, and WHERE keeps only true rows. To test for a missing value, write <code>IS NULL</code>; for a present one, <code>IS NOT NULL</code>.</p>
-<p><code>COALESCE(a, b, ...)</code> returns the first of its values that is not NULL. Put a column first and a fallback after it, and every row gets something readable:</p>
-<pre class="code">SELECT COALESCE(NULL, 'backup', 'last') AS first_known;</pre>
-<figure class="datafig" aria-labelledby="a2-res"><figcaption id="a2-res">Its result</figcaption><table class="mtable data"><thead><tr><th scope="col">first_known</th></tr></thead><tbody><tr><td>backup</td></tr></tbody></table></figure>
-<p>COALESCE changes only the query's result. The stored value stays NULL, so the database still records that nothing is known.</p>
-<figure class="datafig" aria-labelledby="a2-data"><figcaption id="a2-data">Starting rows of <code>students</code></figcaption><table class="mtable data"><thead><tr><th scope="col">student_id</th><th scope="col">name</th><th scope="col">email</th><th scope="col">city</th></tr></thead><tbody><tr><td>1</td><td>Ana</td><td>ana@<wbr>example.com</td><td>Leeds</td></tr><tr><td>2</td><td>Ben</td><td>ben@<wbr>example.com</td><td>York</td></tr><tr><td>3</td><td>Chen</td><td>chen@<wbr>example.com</td><td class="null">NULL</td></tr><tr><td>4</td><td>Dina</td><td>dina@<wbr>example.com</td><td>Leeds</td></tr><tr><td>5</td><td>Eli</td><td>eli@<wbr>example.com</td><td>Bristol</td></tr><tr><td>6</td><td>Femi</td><td>femi@<wbr>example.com</td><td class="null">NULL</td></tr></tbody></table></figure>
-</div>
-<section data-pep-where-fits aria-labelledby="a2-fits"><h2 id="a2-fits">On the job</h2><p data-pep-fit-decision><strong>Decision:</strong> Show a fallback in the query, or store a real value instead of NULL?</p><p data-pep-fit-good><strong>Use it when:</strong> The value really is unknown and a report or screen needs readable text; keep NULL in the table and use COALESCE in the query.</p><p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The value must always exist, such as a customer's email; make the column NOT NULL when you create the table, as in the CREATE TABLE topic, so a missing value is rejected instead of hidden.</p><p data-pep-fit-work><strong>At work:</strong> Exports, dashboards and the data your program sends to a web page often need readable text where data is missing; COALESCE in the query does that without changing what is stored.</p><p data-pep-fit-interview><strong>In interviews:</strong> You may be asked why <code>WHERE column = NULL</code> returns no rows, or what COALESCE returns; Activities 1 and 2 practise both.</p></section>
-<details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>A coat-check ticket with no number is not ticket number zero; the number is simply unknown. A clerk may write “not recorded” on a display list without inventing a number.</p><p data-pep-anecdote-map>NULL is the unknown ticket number; COALESCE supplies display text without changing what is stored.</p></div></details>
-<section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a2-checks"><h3 id="a2-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><ul class="checks"><li data-goal="rows"><span>All six students appear with student_id, name and <code>city_label</code>, in student_id order</span></li><li data-goal="coalesce"><span>The fallback text comes from COALESCE, not from a filter that removes rows</span></li></ul></section>
-</div></div></div>
-<div class="pep-region pep-region--workspace" data-pep-workspace="code">
-<div id="task-2" class="teach" data-pep-task data-pep-may-stall><h2>Your task</h2><p class="pep-task__lead">Ticket: the mailing-list export needs every student's city, showing <code>Not recorded</code> where the city is missing.</p><ol class="steps" aria-label="Steps"><li>In <em>student-cities.sql</em>, write one SELECT showing student_id, name and a column named <code>city_label</code>.</li><li>Make <code>city_label</code> the stored city, or <code>Not recorded</code> when the city is NULL.</li><li>Sort by student_id and press <em>Run</em>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The SELECT list of your query.</p><p data-pep-hint-step><strong>Next step:</strong> COALESCE returns the first of its values that is not NULL. Decide which should come first, the stored city or the fallback text, so that a recorded city always wins.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Right after your COALESCE, and at the end of the query.</p><p data-pep-hint-step><strong>Next step:</strong> Name the COALESCE result with AS, as in the example, then add ORDER BY student_id.</p></div></details></div></details></div>
-<!--pep:editor n="2" file="student-cities.sql" legend="Write the query" alt="Typed COALESCE activity. student-cities.sql starts with a comment line. Write one SELECT that shows student_id, name and city_label, where city_label is the city or Not recorded when the city is NULL, sorted by student_id. A correct run shows all six students, with Not recorded for Chen and Femi."-->
-<noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. Below the comment in this starter, write one SELECT that shows student_id, name and a city_label column that is the city, or Not recorded when the city is NULL, sorted by student_id:</p><pre class="code">-- Show every student; replace a missing city only in the result.
-</pre><p>The in-page editor supports the SELECT subset listed under the editor, including COALESCE. To compare, run your query in psql against a copy of the sample rows: all six students appear, with Not recorded for Chen and Femi. The starter does not contain a completed query.</p></section></noscript>
-<div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
-<!--pep:navslot-->
-<p class="pep-back"><a href="#activity-1" data-pep-back-link>Back to activity 1</a></p>
-</div>
-<!--pep:after-->
-</div></section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="student_cities">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Show readable text for a missing value</h2>
+      <div data-pep-teaching>
+        <p>Any ordinary comparison with <code>NULL</code>, such as <code>= NULL</code> or <code>&lt;&gt; NULL</code>, gives <em>unknown</em> rather than true or false, and <code>WHERE</code> keeps only true rows. SQL has its own tools for missing values.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Four tools for missing values, each with an example</caption>
+          <thead><tr><th scope="col">Write</th><th scope="col">What it gives</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>IS NULL</code></th><td>True when the value is missing, false otherwise</td><td><code>fee IS NULL</code></td></tr>
+            <tr><th scope="row"><code>IS NOT NULL</code></th><td>True when the value is present, false otherwise</td><td><code>fee IS NOT NULL</code></td></tr>
+            <tr><th scope="row"><code>COALESCE</code></th><td>The first of its values that is not NULL</td><td><code>COALESCE(NULL, 'backup', 'last')</code> gives <code>backup</code></td></tr>
+            <tr><th scope="row"><code>CASE</code></th><td>One value per row, from the first <code>WHEN</code> that is true; <code>ELSE</code> covers the rest and <code>END</code> closes it</td><td><code>CASE WHEN credits &gt;= 4 THEN 'Long' ELSE 'Short' END</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Put a column first in <code>COALESCE</code> and a fallback after it, and every row gets something readable: a recorded value wins, and the fallback fills only the gaps. <code>COALESCE</code> changes only the query's result. The stored value stays NULL, so the database still records that nothing is known.</p>
+        <figure class="datafig" aria-labelledby="a2-data"><figcaption id="a2-data">Starting rows of <code>students</code></figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a2-data"><table class="mtable data"><thead><tr><th scope="col">student_id</th><th scope="col">name</th><th scope="col">email</th><th scope="col">city</th></tr></thead><tbody><tr><td>1</td><td>Ana</td><td>ana@<wbr>example.com</td><td>Leeds</td></tr><tr><td>2</td><td>Ben</td><td>ben@<wbr>example.com</td><td>York</td></tr><tr><td>3</td><td>Chen</td><td>chen@<wbr>example.com</td><td class="null">NULL</td></tr><tr><td>4</td><td>Dina</td><td>dina@<wbr>example.com</td><td>Leeds</td></tr><tr><td>5</td><td>Eli</td><td>eli@<wbr>example.com</td><td>Bristol</td></tr><tr><td>6</td><td>Femi</td><td>femi@<wbr>example.com</td><td class="null">NULL</td></tr></tbody></table></div></figure>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Show a fallback in the query, or store a real value instead of NULL?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The value really is unknown and a report or screen needs readable text; keep NULL in the table and use <code>COALESCE</code> in the query.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The value must always exist, such as a customer's email; make the column <code>NOT NULL</code> when you create the table, as in the CREATE TABLE topic, so a missing value is rejected instead of hidden.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Exports, dashboards and the data your program sends to a web page often need readable text where data is missing; <code>COALESCE</code> in the query does that without changing what is stored.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked why <code>WHERE column = NULL</code> returns no rows, or what <code>COALESCE</code> returns; Activities 1 and 2 practise both.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The mailing-list export needs every student's city, showing Not recorded where the city is missing, without changing the table.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Every student appears, with <code>student_id</code>, <code>name</code> and <code>city_label</code></span><span class="st"></span></li><li data-goal="coalesce"><span>A missing city reads Not recorded, from <code>COALESCE</code>, and the table is unchanged</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Start one <code>SELECT</code> over <code>students</code> with <code>student_id</code> and <code>name</code>. Every student should appear, so it needs no <code>WHERE</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO, the third item of your select list.</p><p data-pep-hint-step><strong>Next step:</strong> <code>COALESCE</code> returns the first of its values that is not NULL. Put the stored city first so a recorded city always wins, the fallback text second, then name the result with <code>AS</code>.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="2" file="student-cities.sql" alt="Typed COALESCE activity. student-cities.sql starts with two TODO comments. Write one SELECT over students that shows student_id, name and a city_label column for every student, where city_label is the stored city, or Not recorded when the city is NULL, without changing the table. A correct run shows all six students, with Not recorded for Chen and Femi." task="Under the TODO comments in this starter, write one SELECT that shows student_id, name and a city_label column for every student, where city_label is the city, or Not recorded when the city is NULL:" expect="all six students appear, with Not recorded for Chen and Femi and the other cities unchanged."-->
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
 
-<section class="pep-activity" id="activity-3" data-kind="sql" data-pep-activity aria-labelledby="a3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="course_fees"><div class="pep-regions">
-<div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-lane"><div class="teach" data-pep-instructions>
-<h2 id="a3-h" tabindex="-1">Label rows with CASE</h2>
-<div data-pep-teaching>
-<p>A <code>CASE</code> expression builds a new column from conditions. It checks its <code>WHEN</code> conditions from top to bottom and returns the result of the first one that is true; <code>ELSE</code> covers every row left over. <code>END</code> closes it, and AS names the new column.</p>
-<pre class="code">SELECT course_id,
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="course_fees">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Label rows with CASE</h2>
+      <div data-pep-teaching>
+        <p>A <code>CASE</code> expression builds a new column from conditions. It checks its <code>WHEN</code> conditions from top to bottom and returns the result of the first one that is true; <code>ELSE</code> covers every row left over. <code>END</code> closes it, and <code>AS</code> names the new column.</p>
+        <pre class="code">SELECT course_id,
   CASE
     WHEN grade IS NULL THEN 'Awaiting grade'
     WHEN grade &gt;= 70 THEN 'Pass'
@@ -64,41 +102,95 @@
 FROM enrollments
 WHERE student_id = 1
 ORDER BY course_id;</pre>
-<figure class="datafig" aria-labelledby="a3-res"><figcaption id="a3-res">Its result: student 1 has grade 82 in course 101 and no grade yet in 102</figcaption><table class="mtable data"><thead><tr><th scope="col">course_id</th><th scope="col">status</th></tr></thead><tbody><tr><td>101</td><td>Pass</td></tr><tr><td>102</td><td>Awaiting grade</td></tr></tbody></table></figure>
-<p>No comparison with NULL is true, so without its own <code>IS NULL</code> branch the missing grade would skip <code>grade &gt;= 70</code> and land in ELSE as Review. CASE changes only the result, never the stored row.</p>
-<figure class="datafig" aria-labelledby="a3-data"><figcaption id="a3-data">Starting rows of <code>courses</code> (other columns not shown)</figcaption><table class="mtable data"><thead><tr><th scope="col">course_id</th><th scope="col">title</th><th scope="col">fee</th></tr></thead><tbody><tr><td>101</td><td>SQL Basics</td><td>120.00</td></tr><tr><td>102</td><td>Java Foundations</td><td>150.00</td></tr><tr><td>103</td><td>Data Modeling</td><td class="null">NULL</td></tr><tr><td>104</td><td>Web Basics</td><td>80.00</td></tr><tr><td>105</td><td>Intro to Testing</td><td>90.00</td></tr></tbody></table></figure>
-</div>
-<section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a3-checks"><h3 id="a3-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><ul class="checks"><li data-goal="labels"><span>Every course gets the label its fee calls for, in columns course_id, title and <code>fee_band</code></span></li><li data-goal="case"><span>CASE gives the NULL fee its own branch instead of letting it fall into ELSE</span></li></ul></section>
-</div></div></div>
-<div class="pep-region pep-region--workspace" data-pep-workspace="code">
-<div id="task-3" class="teach" data-pep-task data-pep-may-stall><h2>Your task</h2><p class="pep-task__lead">Ticket: the pricing page needs a fee band for each course: Not priced, Premium or Standard.</p><ol class="steps" aria-label="Steps"><li>In <em>course-fees.sql</em>, write one SELECT showing course_id, title and a CASE column named <code>fee_band</code>.</li><li><code>fee_band</code> is <code>Not priced</code> when fee is NULL, <code>Premium</code> when fee is at least 100, and <code>Standard</code> otherwise.</li><li>Sort by course_id and press <em>Run</em>.</li></ol><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The first WHEN line of your CASE.</p><p data-pep-hint-step><strong>Next step:</strong> A NULL fee never passes a comparison such as “at least 100”, so it would fall through to ELSE and read Standard. It needs a branch of its own that tests for NULL, placed first.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The lines after that first branch.</p><p data-pep-hint-step><strong>Next step:</strong> One more WHEN tests “at least 100”, ELSE covers the remaining fees, and END AS fee_band closes the column.</p></div></details></div></details></div>
-<!--pep:editor n="3" file="course-fees.sql" legend="Write the query" alt="Typed CASE activity. course-fees.sql starts with a comment line. Write one SELECT that shows course_id, title and fee_band, where fee_band is Not priced when fee is NULL, Premium when fee is at least 100 and Standard otherwise, sorted by course_id."-->
-<noscript data-pep-no-js data-section-skip><section class="nojs-static nojs-editor"><h3>Static editor exercise</h3><p>JavaScript is off, so Run is unavailable. Below the comment in this starter, write one SELECT that shows course_id, title and a CASE column fee_band (Not priced when fee is NULL, Premium when fee is at least 100, otherwise Standard), sorted by course_id:</p><pre class="code">-- Derive fee_band with CASE; do not update the table.
-</pre><p>The in-page editor supports the SELECT subset listed under the editor, including CASE. To compare, run your query in psql against a copy of the sample rows: 101 and 102 are Premium, 103 is Not priced, and 104 and 105 are Standard. The starter does not contain a completed query.</p></section></noscript>
-<div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
-<!--pep:navslot-->
-<p class="pep-back"><a href="#activity-2" data-pep-back-link>Back to activity 2</a></p>
-</div>
-<!--pep:after-->
-</div></section>
+        <figure class="datafig" aria-labelledby="a3-res"><figcaption id="a3-res">Its result: student 1 has grade 82 in course 101 and no grade yet in 102</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-res"><table class="mtable data"><thead><tr><th scope="col">course_id</th><th scope="col">status</th></tr></thead><tbody><tr><td>101</td><td>Pass</td></tr><tr><td>102</td><td>Awaiting grade</td></tr></tbody></table></div></figure>
+        <p>No ordinary comparison with NULL is true, so without its own <code>IS NULL</code> branch the missing grade would skip <code>grade &gt;= 70</code> and land in <code>ELSE</code> as Review. <code>CASE</code> changes only the result, never the stored row.</p>
+        <figure class="datafig" aria-labelledby="a3-data"><figcaption id="a3-data">Starting rows of <code>courses</code> (other columns not shown)</figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-data"><table class="mtable data"><thead><tr><th scope="col">course_id</th><th scope="col">title</th><th scope="col">fee</th></tr></thead><tbody><tr><td>101</td><td>SQL Basics</td><td>120.00</td></tr><tr><td>102</td><td>Java Foundations</td><td>150.00</td></tr><tr><td>103</td><td>Data Modeling</td><td class="null">NULL</td></tr><tr><td>104</td><td>Web Basics</td><td>80.00</td></tr><tr><td>105</td><td>Intro to Testing</td><td>90.00</td></tr></tbody></table></div></figure>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The pricing page needs a fee band for each course: Not priced, Premium or Standard.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="labels"><span>Every course appears, with <code>course_id</code>, <code>title</code> and <code>fee_band</code>, sorted by <code>course_id</code></span><span class="st"></span></li><li data-goal="case"><span>A <code>CASE</code> fills <code>fee_band</code>: Not priced for the NULL fee in a branch of its own, Premium at 100 or more, otherwise Standard</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO, the first <code>WHEN</code> of your <code>CASE</code>.</p><p data-pep-hint-step><strong>Next step:</strong> A NULL fee never passes a comparison such as “at least 100”, so it would fall through to <code>ELSE</code> and read Standard. It needs a branch of its own that tests for NULL.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The lines after that first branch, under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> One more <code>WHEN</code> tests “at least 100”, <code>ELSE</code> covers the remaining fees, and <code>END AS fee_band</code> closes the column. The sort from the first TODO goes at the very end.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="3" file="course-fees.sql" alt="Typed CASE activity. course-fees.sql starts with two TODO comments. Write one SELECT that shows course_id, title and fee_band, sorted by course_id, where a CASE makes fee_band Not priced when fee is NULL, Premium when fee is at least 100 and Standard otherwise. A correct run shows 101 and 102 as Premium, 103 as Not priced, and 104 and 105 as Standard." task="Under the TODO comments in this starter, write one SELECT that shows course_id, title and a CASE column fee_band (Not priced when fee is NULL, Premium when fee is at least 100, otherwise Standard), sorted by course_id:" expect="101 and 102 are Premium, 103 is Not priced, and 104 and 105 are Standard."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
 
-<section class="pep-activity" id="activity-4" data-kind="apply" data-pep-activity aria-labelledby="a4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false"><div class="pep-regions">
-<div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-lane"><div class="teach" data-pep-instructions>
-<h2 id="a4-h" tabindex="-1">Keep only values that are present</h2>
-<div data-pep-teaching>
-<p><code>IS NULL</code> is true when a value is missing; <code>IS NOT NULL</code> is true when it is present. Any ordinary comparison with NULL, including <code>&lt;&gt; NULL</code>, is unknown, so WHERE drops that row, and <code>NOT</code> of unknown is still unknown. Chen and Femi are the two students with no city.</p>
-</div>
-<section class="pep-activity-checks teach" data-pep-activity-checks aria-labelledby="a4-checks"><h3 id="a4-checks">Activity checks</h3><span class="pep-checks__status" data-pep-checks-status></span><p>You chose the condition that keeps exactly the rows with a recorded value and read why the others do not.</p></section>
-</div></div></div>
-<div class="pep-region pep-region--workspace" data-pep-workspace="activity">
-<div id="task-4" class="teach" data-pep-task><h2>Your task</h2><p class="pep-task__lead" id="task-apply">A city report should include only students whose city is recorded. Which condition does that?</p><p class="pep-task__lead" id="task-apply-b" tabindex="-1" data-retry hidden>Same idea, new form: which WHERE condition keeps exactly the priced courses 101, 102, 104 and 105?</p><ol class="steps" aria-label="Steps"><li>Under <em>Choose the condition</em>, pick one option.</li><li>Choose your confidence, then press <em>Check answer</em>.</li><li>If your first answer misses, a second question appears: answer it and press <em>Check second try</em>.</li></ol></div>
-<div class="pep-js-only" data-restore="a4"><div data-first><fieldset id="apply-a" data-interaction="mcq" data-confidence data-pep-apply aria-describedby="task-apply" data-static-alt="Apply question: Which condition keeps only the students whose city is recorded? Options: city &lt;&gt; NULL (unknown for every row, so no students); city IS NOT NULL (the answer: true for the four students with a city, false for Chen and Femi); city IS NULL (keeps the opposite rows, Chen and Femi); NOT (city = NULL) (still unknown, so no students). Retry: which WHERE condition keeps exactly the priced courses 101, 102, 104 and 105? The answer is fee IS NOT NULL."><legend>Choose the condition</legend><div class="opts one"><label class="opt"><input type="radio" name="apply-a" value="b"> <span>city IS NOT NULL</span></label><label class="opt"><input type="radio" name="apply-a" value="a"> <span>city &lt;&gt; NULL</span></label><label class="opt"><input type="radio" name="apply-a" value="c"> <span>city IS NULL</span></label><label class="opt"><input type="radio" name="apply-a" value="d"> <span>NOT (city = NULL)</span></label></div></fieldset><!--pep:apply-confidence--></div><div data-retry hidden><fieldset id="apply-b" aria-describedby="task-apply-b"><legend>Choose again</legend><div class="opts one"><label class="opt"><input type="radio" name="apply-b" value="a"> <span>fee &lt;&gt; NULL</span></label><label class="opt"><input type="radio" name="apply-b" value="c"> <span>fee IS NULL</span></label><label class="opt"><input type="radio" name="apply-b" value="d"> <span>fee IS NULL OR fee IS NOT NULL</span></label><label class="opt"><input type="radio" name="apply-b" value="b"> <span>fee IS NOT NULL</span></label></div></fieldset><div class="row"><button type="button" class="primary" id="apply-check-b" data-pep-apply-check-retry disabled aria-describedby="task-apply-b">Check second try</button></div></div></div>
-<noscript data-section-skip><div class="nojs-static"><h3>Question, with its answer</h3><p>Which condition keeps only the students whose city is recorded?</p><p>Answer: <code>city IS NOT NULL</code>. It is true for the four students with a city and false for Chen and Femi. <code>city &lt;&gt; NULL</code> and <code>NOT (city = NULL)</code> are unknown for every row, so they keep nobody; <code>city IS NULL</code> keeps the opposite rows.</p></div></noscript>
-<div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
-<!--pep:navslot-->
-<p class="pep-back"><a href="#activity-3" data-pep-back-link>Back to activity 3</a></p>
-</div>
-<!--pep:after-->
-</div></section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="city_report">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Build the city report</h2>
+      <div data-pep-teaching>
+        <p>A report that lists only recorded values needs a test that is true for them. <code>= NULL</code> and <code>&lt;&gt; NULL</code> are never true: each gives unknown for every row, so a <code>WHERE</code> built on either keeps nothing. <code>NOT</code> in front does not help, because <code>NOT</code> of unknown is still unknown.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three ways to compare fee with NULL in a WHERE on the courses table, and what each keeps</caption>
+          <thead><tr><th scope="col">In the WHERE</th><th scope="col">Gives, row by row</th><th scope="col">Keeps</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>fee = NULL</code></th><td>Unknown for every row</td><td>No courses</td></tr>
+            <tr><th scope="row"><code>fee &lt;&gt; NULL</code></th><td>Unknown for every row</td><td>No courses</td></tr>
+            <tr><th scope="row"><code>fee IS NOT NULL</code></th><td>True for a recorded fee, false for NULL</td><td>101, 102, 104 and 105</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="datafig" aria-labelledby="a4-data"><figcaption id="a4-data">Starting rows of <code>students</code></figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a4-data"><table class="mtable data"><thead><tr><th scope="col">student_id</th><th scope="col">name</th><th scope="col">email</th><th scope="col">city</th></tr></thead><tbody><tr><td>1</td><td>Ana</td><td>ana@<wbr>example.com</td><td>Leeds</td></tr><tr><td>2</td><td>Ben</td><td>ben@<wbr>example.com</td><td>York</td></tr><tr><td>3</td><td>Chen</td><td>chen@<wbr>example.com</td><td class="null">NULL</td></tr><tr><td>4</td><td>Dina</td><td>dina@<wbr>example.com</td><td>Leeds</td></tr><tr><td>5</td><td>Eli</td><td>eli@<wbr>example.com</td><td>Bristol</td></tr><tr><td>6</td><td>Femi</td><td>femi@<wbr>example.com</td><td class="null">NULL</td></tr></tbody></table></div></figure>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Test for a missing value with <code>IS NULL</code> and a present one with <code>IS NOT NULL</code>; <code>= NULL</code> and <code>&lt;&gt; NULL</code> are unknown, so <code>WHERE</code> drops every row.</li>
+        <li><code>COALESCE</code> returns its first value that is not NULL, which gives a readable fallback in the result without changing the table.</li>
+        <li><code>CASE</code> checks its <code>WHEN</code> conditions in order and returns one value per row; give NULL a branch of its own.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">The regional report lists only students with a recorded city, each with a <code>city_group</code>: Yorkshire for Leeds and York, otherwise Elsewhere.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Only the students with a recorded city, with <code>student_id</code>, <code>name</code> and <code>city_group</code>, sorted by <code>student_id</code></span><span class="st"></span></li><li data-goal="group"><span><code>city_group</code> reads Yorkshire for Leeds and York, Elsewhere for the rest</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>WHERE</code> line of your query.</p><p data-pep-hint-step><strong>Next step:</strong> Chen and Femi must drop out. Pick the row from the reading column's table whose test is true for a recorded value, and use it on <code>city</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The third item of your select list, under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Build <code>city_group</code> with a <code>CASE</code> as in Activity 3: one <code>WHEN</code> that is true for both Leeds and York, and <code>ELSE</code> for the rest. Name it with <code>AS</code>, and sort at the end.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="city-report.sql" alt="Typed final activity. city-report.sql starts with two TODO comments. Write one SELECT over students that shows student_id, name and a city_group column for the students with a recorded city only, sorted by student_id, where city_group reads Yorkshire for Leeds and York and Elsewhere for any other city. A correct run shows four rows: Ana, Ben and Dina in Yorkshire, then Eli in Elsewhere." task="Under the TODO comments in this starter, write one SELECT over students that shows student_id, name and city_group for the students with a recorded city, sorted by student_id, where city_group reads Yorkshire for Leeds and York and Elsewhere for the rest:" expect="four rows appear: Ana, Ben and Dina with Yorkshire, then Eli with Elsewhere; Chen and Femi do not appear."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You kept missing values out of a report with the right NULL test, filled gaps with <code>COALESCE</code> and labelled rows with <code>CASE</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
 <!--pep:nav-->
-<section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h"><h2 id="recap-h" tabindex="-1">Recap</h2><p id="complete-msg" class="complete"></p><ul><li>Test for missing values with IS NULL and IS NOT NULL; ordinary comparisons with NULL are unknown, and WHERE drops unknown rows.</li><li>COALESCE returns its first value that is not NULL, which gives a readable fallback in the result.</li><li>CASE checks its WHEN conditions in order and returns one new value per row; give NULL its own branch.</li></ul><details data-section-skip><summary>Cheat sheet</summary><table><tr><td><code>value IS NULL</code></td><td>value is missing</td></tr><tr><td><code>value IS NOT NULL</code></td><td>value is present</td></tr><tr><td><code>COALESCE(value, 'Unknown')</code></td><td>readable fallback</td></tr><tr><td><code>CASE WHEN condition THEN 'A' ELSE 'B' END</code></td><td>build a label</td></tr></table></details><details data-section-skip class="sources"><summary>Sources and review date</summary><p>Checked against current official PostgreSQL documentation on 2026-11-25. The practice editor runs only the subset listed under it. Anything else is marked as not available in this practice editor, and so is a statement it cannot read: a typo or a missing comma there is a mistake to fix.</p><ul><li><a href="https://www.postgresql.org/docs/current/functions-comparison.html" rel="noopener">Comparison predicates</a></li><li><a href="https://www.postgresql.org/docs/current/functions-logical.html" rel="noopener">Logical operators</a></li><li><a href="https://www.postgresql.org/docs/current/functions-conditional.html" rel="noopener">CASE and COALESCE</a></li></ul></details><p class="next-topic">Next topic: <a href="../aggregate-functions/artifact.html" rel="noopener">Aggregate functions</a></p></section></main>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">NULL tests, COALESCE and CASE syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><var>value</var> <code>IS NULL</code></th><td>True when the value is missing</td><td><code>WHERE phone IS NULL</code></td></tr>
+        <tr><th scope="row"><var>value</var> <code>IS NOT NULL</code></th><td>True when the value is present</td><td><code>WHERE phone IS NOT NULL</code></td></tr>
+        <tr><th scope="row"><code>= NULL</code>, <code>&lt;&gt; NULL</code></th><td>Unknown for every row, never true; use the <code>IS</code> forms instead</td><td><code>WHERE phone = NULL</code> keeps no rows</td></tr>
+        <tr><th scope="row"><code>COALESCE(</code><var>a</var>, <var>b</var>, …<code>)</code></th><td>Returns the first value that is not NULL, in the result only</td><td><code>COALESCE(nickname, 'none')</code></td></tr>
+        <tr><th scope="row"><code>CASE WHEN</code> … <code>THEN</code> … <code>ELSE</code> … <code>END</code></th><td>One value per row, from the first true <code>WHEN</code>; <code>ELSE</code> covers the rest</td><td><code>CASE WHEN qty &gt; 10 THEN 'bulk' ELSE 'single' END AS size</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against current official PostgreSQL documentation on 2026-12-02. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/functions-comparison.html" rel="noopener">PostgreSQL: Comparison predicates (IS NULL and IS NOT NULL)</a></li><li><a href="https://www.postgresql.org/docs/current/functions-logical.html" rel="noopener">PostgreSQL: Logical operators</a></li><li><a href="https://www.postgresql.org/docs/current/functions-conditional.html" rel="noopener">PostgreSQL: CASE and COALESCE</a></li></ul>
+  </section>
+</dialog>
+</main>

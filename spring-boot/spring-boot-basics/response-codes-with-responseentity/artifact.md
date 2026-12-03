@@ -8,27 +8,16 @@
 
 ## Teaching
 
-Status control is new here, so guess; the next activity explains.
+A handler that returns `ResponseEntity<T>` chooses its status, headers and body itself, and the builder you call sets the status.
 
-This handler creates a workshop:
+| Builder | Status | What it sends |
+| --- | --- | --- |
+| `ResponseEntity.ok(body)` | 200 | The body |
+| `ResponseEntity.created(uri).body(b)` | 201 | A `Location` header set to the URI, and the body |
+| `ResponseEntity.noContent().build()` | 204 | No body |
+| `ResponseEntity.notFound().build()` | 404 | No body |
 
-```
-@PostMapping("/workshops")
-Workshop create(@RequestBody NewWorkshop body) {
-  return service.create(body);
-}
-```
-
-`ResponseEntity` lets a handler control status, headers and body together.
-
-```
-ResponseEntity.ok(body)            // 200
-ResponseEntity.created(uri).body(b) // 201 + Location
-ResponseEntity.noContent().build()  // 204
-ResponseEntity.notFound().build()   // 404
-```
-
-A `Location` header on 201 tells the client where the new resource lives. Build it from the new id, for example `URI.create("/workshops/" + saved.id())`.
+The `Location` header tells the client where the new resource lives. Build it from the new id, for example `URI.create("/invoices/" + inv.id())`.
 
 Pick the status by what happened:
 
@@ -42,76 +31,54 @@ Pick the status by what happened:
 
 A 200 whose body says `error` hides failure from clients, proxies and monitoring. Let the status carry the outcome.
 
-A handler runs: `return ResponseEntity.status(HttpStatus.ACCEPTED).header("X-Queue", "bulk").body("queued");`
+Choose the status by what happened, and let it say so: a 200 whose body says error hides the failure from clients, proxies and monitoring.
 
-`HttpStatus.ACCEPTED` is 202: the request was accepted to finish later.
+| Outcome | Status | Builder |
+| --- | --- | --- |
+| Found and returned | 200 | `ok(body)` |
+| Created | 201 with a `Location` | `created(uri).body(b)` |
+| Done, nothing to send | 204 | `noContent().build()` |
+| The client sent invalid input | 400 | `badRequest().build()` |
+| The resource does not exist | 404 | `notFound().build()` |
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- A plain return answers 200; `ResponseEntity` lets you choose.
+- 201 pairs with a `Location` header; 204 and 404 finish with `.build()` and no body.
+- Each builder call sets one part: the status, a header, then the body or `build()`.
+- Choose the status by what happened: 400 when the client must fix the input, 404 when the thing does not exist.
+- Never hide a failure in a 200.
 
-- A plain return defaults to 200; use `ResponseEntity` to vary status and headers.
-- 201 pairs with `Location`; 204 and 404 usually use `.build()` with no body.
-- Let the status code carry the outcome.
+The Quick reference keeps these builders handy.
 
 ## Cheat sheet
 
-Where to act: Start at the `___` in `create`.
+Work through the TODOs from the top, with the builder table beside you. Each TODO needs one row of the table. Which builder carries the location you built, and which one sends no body?
 
-Next step: Which `ResponseEntity` method takes a URI? It still needs a body after that.
+Compare each row with the table in the teaching panel. Ask who needs to act next: a success, a client mistake or a missing resource.
 
-Another hint Hint 2 of 2 for Activity 2
+Each TODO names an outcome; the outcome table lists its status and builder. Match each TODO to a row of the outcome table, then use that row's builder.
 
-Where to act: Move on to `remove`.
-
-Next step: Both branches return no body, so each one needs a call that finishes the response.
-
-Printed alternative: Replace each placeholder with a `ResponseEntity` expression: 404 when nothing was found and 200 with the found workshop, 201 with the location and body, 204 for a delete that succeeded, and 404 for one that found nothing. Starter file: `WorkshopController.java`.
-
-Where to act: Compare each row with the table in the teaching panel.
-
-Next step: Ask who needs to act next: a success, a client mistake or a missing resource.
-
-- `created(uri).body(x)`, `ok(x)`, `noContent().build()`, `notFound().build()`, `status(s).body(x)`.
+Quick reference Close Cheat sheet ResponseEntity builders and statuses from this topic, with generic examples Command or syntaxWhat it doesExample `ResponseEntity.ok(x)`200 with a body`ok(invoice)` `created(uri).body(x)`201 with a `Location` header and a body`created(where).body(inv)` `noContent().build()`204 with no bodyAfter a delete `badRequest().build()`400 with no bodyA booking whose end date is before its start date `notFound().build()`404 with no body`GET /files/report.pdf` when no such file exists `status(s).header(n, v).body(x)`Any status, with extra headers`status(HttpStatus.ACCEPTED)` The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
-- https://www.rfc-editor.org/rfc/rfc9110.html
+- Spring Framework reference: Mapping requests
+- Spring Framework reference: ResponseEntity
+- RFC 9110: HTTP Semantics
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: a POST handler, @PostMapping("/orders") Order create(@RequestBody NewOrder request), returns service.place(request) as a plain Order. A client calls it successfully. Which status does it get? Options: 201, because the handler created something; 200, because nothing here says otherwise; 204, because it is a POST; 202, because writes are accepted later. Answer: 200. Spring cannot tell that the method created something, so a plain return answers 200; to send 201 with a Location header the handler has to say so.
 
-- **A. Not this one:** Spring cannot tell that the method created something. A plain return defaults to 200.
-- **B. Correct answer:** Right. To return 201 and a `Location` header, you must say so.
-- **C. Not this one:** 204 means no content. This method returns a body, and POST has no special default.
-- **D. Not this one:** Nothing in this code makes the work asynchronous.
+### explore
 
-### terminal
+Practice editor. Starter, OrderController.java: a create method that places the order and builds its location, with a TODO above a placeholder return for the 201 response; a remove method that cancels the order, with a TODO above a placeholder return for the success case and another above the placeholder return for the no-such-order case. Run checks the code against the three checklist items; it does not compile or run it.
 
-**Printed alternative:** Replace each placeholder with a `ResponseEntity` expression: 404 when nothing was found and 200 with the found workshop, 201 with the location and body, 204 for a delete that succeeded, and 404 for one that found nothing. Starter file: `WorkshopController.java`.
+### explore
 
-### drag
-
-**Answer and reason for each row**
-
-- **A listing returns workshops: 200.** The request succeeded and the body holds the result.
-- **A new booking was stored: 201.** Something was created.
-- **A delete succeeded: 204.** It succeeded and there is nothing to send back.
-- **The body has a negative capacity: 400.** The client sent invalid input.
-- **No workshop has that id: 404.** The resource does not exist.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** The status was set explicitly first, and `.body` does not reset it.
-- **B. Not this one:** A builder can chain headers and then a body.
-- **C. Correct answer:** Right. Each builder call sets one part of the response.
-- **D. Not this one:** Custom headers are sent to the client.
+Practice editor. Starter, OrderController.java: an update method for PUT /orders/{id}/quantity that takes an id and a QtyChange. A TODO above a placeholder return in the negative-quantity branch, another above the placeholder return in the branch where the service finds no order, and a third above the placeholder return for the successful change. Run checks the code against the three checklist items; it does not compile or run it.

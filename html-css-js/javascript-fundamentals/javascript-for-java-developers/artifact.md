@@ -2,19 +2,11 @@
 
 ## Objectives
 
-- Contrast JavaScript's dynamic typing and its Number and BigInt numeric primitives with Java's static numeric types
+- Contrast JavaScript's dynamic typing and its number and BigInt numeric primitives with Java's static numeric types
 - Predict the result of typeof for primitive values, objects, arrays and null
 - Run a JavaScript file with Node.js and read its console output
 
 ## Teaching
-
-This has not been explained yet, so guess from your Java instinct. `let` declares a variable (covered next), and `typeof` gives a value's type as a string.
-
-```
-let score = 10;
-score = "ten";
-console.log(typeof score);
-```
 
 In Java a variable has a declared type that the compiler checks. In JavaScript each value carries its type, and nothing is checked until the code runs.
 
@@ -66,36 +58,38 @@ console.log(id);
 // prints 9007199254740992
 ```
 
+`Number.MAX_SAFE_INTEGER` is `9007199254740991`. Above it, not every whole number fits in a `number`, so the nearest one is stored instead.
+
+Text converts to either type: `Number("9007199254740995")` gives `9007199254740996`, while `BigInt("9007199254740995")` gives `9007199254740995n`, every digit kept.
+
 ## Recap
 
-Values carry types and nothing checks them before the code runs. Ordinary numbers share one 64-bit float type, with BigInt for exact large integers. `typeof` reports a value's type, with `null` and arrays both reporting `object`. `node file.js` runs a file; read errors from the top for the file, line and message.
+- A value carries its type and nothing checks it before the code runs, so one variable can hold a number and later a string.
+- Ordinary numbers share one 64-bit float type, `number`; a BigInt, written with a trailing `n`, keeps whole numbers exact above `Number.MAX_SAFE_INTEGER`, and the two never mix in arithmetic.
+- `typeof` reports a value's type as a string, with `null` and arrays both reporting `object`.
+- `node file.js` runs a file; read an error report from the top for the file, line and message.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What happens when this code runs?
+The blank line under the second TODO in `numbers.js`.
 
-- It prints `number`: not correct. That would mean the variable kept its first type. In JavaScript the type belongs to the value, not the variable.
-- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
-- It fails before running because the types do not match: not correct. That is the Java compiler instinct. JavaScript has no declared variable types for a compiler to compare.
-- It stops at line 2 with a TypeError: not correct. Reassigning a `let` variable to any type is allowed, so no error is raised.
-
-Where to act: Line 5 of `numbers.js`, under the comment for step 2.
-
-Next step: Do not declare a new variable. Assign to the name that already exists, then copy the logging line.
+Do not declare a new variable. Assign to the name that already exists, then copy the logging line.
 
 Another hint Hint 2 of 2 for Activity 2
 
-Where to act: The `big` line.
+The `big` line.
 
-Next step: Both sides of `**` must be BigInt values, so each literal needs the same suffix used in the example on this page.
+Every number on that line has to be a BigInt before any arithmetic runs, so each literal needs the suffix from the example on this page.
 
-// Step 1: give value a number. let value = ___; console.log(typeof value); // Step 2: reassign value to a string, then log typeof value. // Step 3: make big hold 2 to the power 64, exactly. const big = ___; console.log(big);
+// TODO: Give value a number. let value = ___; console.log(typeof value); // TODO: Reassign value to a string, // then log typeof value again. // TODO: Make big exactly 2 to the // power 64, plus 1. const big = ___; console.log(big);
 
-Assign a number to value and log typeof value, reassign a string and log again, then store 2 to the power 64 using BigInt literals. The expected output is number, string, then 18446744073709551616n.
+Assign a number to value and log typeof value, reassign a string and log again, then store 2 to the power 64, plus 1, as a BigInt. The output is number, string, then a 20-digit integer ending in 617n.
 
-Where to act: The rows with brackets or the word `null`.
+The rows with brackets or the word `null`.
 
-Next step: Ask whether the value is one of the two traps named on this page, then answer with what `typeof` reports rather than what the value is.
+Ask whether the value is one of the two traps named on this page, then answer with what `typeof` reports rather than what the value is.
 
 - `typeof 3.14`: number. Every ordinary number is the one `Number` type, whole or fractional.
 - `typeof 42n`: bigint. The trailing `n` makes a BigInt, a separate primitive.
@@ -104,59 +98,42 @@ Next step: Ask whether the value is one of the two traps named on this page, the
 - `typeof (() => 1)`: function. Functions are objects with their own `typeof` result.
 - `typeof undefined`: undefined. The value `undefined` has its own type of the same name.
 
-Where to act: The terminal input below the log.
+The terminal input below the log.
 
-Next step: The command is the runtime name, a space, then the file name. Use `ls` to see the two file names available.
+The command is the runtime name, a space, then the file name. Use `ls` to see the two file names available.
 
 node hello.js prints one line per console.log call. node broken.js prints the file and line /home/you/broken.js:2, then TypeError: Cannot read properties of undefined (reading 'toFixed'), then a stack, and stops.
 
-Why did the printed value change by one?
+The two lines under the TODOs inside `nextId`.
 
-- It overflowed like a Java `int`: not correct. There is no 32-bit `int` here, and overflow would change the value far more than by one. This is float rounding.
-- `console.log` rounds long numbers when printing: not correct. The stored value has already changed before printing. `console.log` displays what is stored.
-- `const` numbers lose precision, and `let` would keep every digit: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
-- A `Number` that large cannot be exact, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.
+Use the conversion from the reading that keeps every digit; then the number you add has to be the same type as `id`.
 
-| Expression | Result |
-| --- | --- |
-| `typeof 1` | `"number"` |
-| `typeof 1n` | `"bigint"` |
-| `typeof null` | `"object"` |
-| `typeof []` | `"object"` |
-| `Array.isArray([])` | `true` |
-| `Number.MAX_SAFE_INTEGER` | `9007199254740991` |
+// text: an order ID from a Java log function nextId(text) { // TODO: Keep every digit of text. const id = Number(text); // TODO: Add one without mixing types. return id + 1; } const logged = "12345678901234567"; console.log(nextId(logged));
+
+nextId must turn the text into a value that keeps every digit, then add one in that same type, so nextId("12345678901234567") returns 12345678901234568n.
+
+Quick reference Close Cheat sheet JavaScript type and runtime syntax from this topic, with generic examples SyntaxWhat it doesExample `typeof` xReturns the name of a value's type, as a string`typeof price` `Array.isArray(`v`)`Tests whether a value is an array`Array.isArray(list)` `Number.MAX_SAFE_INTEGER`The largest whole number a `number` stores exactly`id > Number.MAX_SAFE_INTEGER` digits`n`A BigInt literal: an exact whole number of any size`500n` `node` file`.js`Runs a JavaScript file with Node.js`node report.js`
 
 ## Sources
 
-- MDN: JavaScript data types and data structures, retrieved 2026-11-04
-- MDN: Introduction to JavaScript, retrieved 2026-11-04
-- ECMAScript language specification, retrieved 2026-11-04
-- Node.js API: Errors, retrieved 2026-11-30
+Checked against these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: JavaScript data types and data structures
+- MDN: Introduction to JavaScript
+- ECMAScript language specification
+- Node.js API: Errors
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What happens when this code runs?
-
-- It prints `number`: not correct. That would mean the variable kept its first type. In JavaScript the type belongs to the value, not the variable.
-- It prints `string`: correct. The variable has no declared type. It now holds a string value, and `typeof` reports the type of the value it holds right now.
-- It fails before running because the types do not match: not correct. That is the Java compiler instinct. JavaScript has no declared variable types for a compiler to compare.
-- It stops at line 2 with a TypeError: not correct. Reassigning a `let` variable to any type is allowed, so no error is raised.
+Question: this variable holds a number, then a string; what does it print? let score = 10; score = "ten"; console.log(typeof score); Options: it prints number; it prints string; it fails before running because the types do not match; it stops at line 2 with a TypeError. Answer: it prints string. The variable has no declared type; typeof reports the type of the value it holds right now.
 
 ### terminal
 
-### Static alternative
-
-Assign a number to value and log typeof value, reassign a string and log again, then store 2 to the power 64 using BigInt literals. The expected output is number, string, then 18446744073709551616n.
+Assign a number to value and log typeof value, reassign a string and log again, then store 2 to the power 64, plus 1, as a BigInt. The output is number, string, then a 20-digit integer ending in 617n.
 
 ### explore
-
-### Static alternative
 
 - `typeof 3.14`: number. Every ordinary number is the one `Number` type, whole or fractional.
 - `typeof 42n`: bigint. The trailing `n` makes a BigInt, a separate primitive.
@@ -167,17 +144,8 @@ Assign a number to value and log typeof value, reassign a string and log again, 
 
 ### terminal
 
-### Static alternative
-
 node hello.js prints one line per console.log call. node broken.js prints the file and line /home/you/broken.js:2, then TypeError: Cannot read properties of undefined (reading 'toFixed'), then a stack, and stops.
 
-### mcq
+### terminal
 
-### Static alternative
-
-Why did the printed value change by one?
-
-- It overflowed like a Java `int`: not correct. There is no 32-bit `int` here, and overflow would change the value far more than by one. This is float rounding.
-- `console.log` rounds long numbers when printing: not correct. The stored value has already changed before printing. `console.log` displays what is stored.
-- `const` numbers lose precision, and `let` would keep every digit: not correct. The keyword only controls reassignment. The value is the same `Number` either way.
-- A `Number` that large cannot be exact, so it rounds: correct. `Number.MAX_SAFE_INTEGER` is 9007199254740991. Above it, not every integer can be represented, so the nearest one is stored. A BigInt literal keeps it exact.
+nextId must turn the text into a value that keeps every digit, then add one in that same type, so nextId("12345678901234567") returns 12345678901234568n.

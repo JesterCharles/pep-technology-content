@@ -25,7 +25,7 @@ step(/<rect width="100%" height="100%" fill="url\(#grid\)" \/>/, '');
 step(/<svg [^>]*>/, '<svg class="msd" viewBox="70 20 300 644" role="img" aria-labelledby="msd-title msd-desc">');
 step(/<title id="archify-diagram-title">[^<]*<\/title>/, '<title id="msd-title">Multi-stage back-end build: what ships</title>');
 step(/<desc id="archify-diagram-description">[^<]*<\/desc>/,
-  '<desc id="msd-desc">One column, top to bottom: the project folder is copied into the build stage, which packages a jar; only that jar is copied with COPY --from=build into the final stage, the image. The caption below describes every part.</desc>');
+  '<desc id="msd-desc">What ships from a multi-stage back-end build; the caption below describes it.</desc>');
 
 // 3. Node groups become plain groups: no focus stops, button roles or per-node tooltips.
 step(/<g id="node-(\w+)"[^>]*>/g, (_, id) => `<g class="msd-n msd-${id}">`);

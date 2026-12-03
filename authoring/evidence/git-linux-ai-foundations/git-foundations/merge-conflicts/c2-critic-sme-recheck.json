@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of merge-conflicts",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+  "reviewedSha256": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae",
+  "artifactHashes": {
+    "artifact.html": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae",
+    "artifact.gift": "8c437bbdf14c974bcba3784dfcbd2edd1e78814776778f54b9b68ac3782ae9c3",
+    "video-artifact.md": "b9135f69b6efb57f4f919d844ee7cec9b56a28e2b87338a7c4962c897f216cca"
+  },
+  "findings": [
+    {
+      "id": "C2S-MC-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-2 table \"How Git merges each kind of change\", row \"Both changed different lines\"; #activity-5 recap item \"Git stops a merge only where both branches changed the same lines.\"; artifact.md lines 16 and 95"
+      },
+      "claim": "Untrue statement: the page says edits to different lines combine and that Git stops \"only where both branches changed the same lines\". Git also stops when the branches change different but neighbouring lines: in Git 2.56, main changing line 3 and the branch changing line 2 of a four-line file gives \"CONFLICT (content)\" with both lines in one block, while edits with an unchanged line between them merge cleanly. The page's own Activity 4 conflict (each branch inserted a different new line at the same spot) is not \"the same lines changed differently\" either, so a learner applying the table would predict that merge succeeds. Pro Git says \"the same part of the same file\", and the topic's GIFT feedback says \"the same area\". Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+          "section": "Basic Merge Conflicts: \"If you changed the same part of the same file differently in the two branches you're merging, Git won't be able to merge them cleanly.\" (page sha256 2dbc829a5fd1e4ab848c8d3b0313bf1c7da9119ab300c547c219707286360b1c)",
+          "retrievedAt": "2026-12-02T09:20:59Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-merge",
+          "section": "HOW CONFLICTS ARE PRESENTED: lines cleanly resolved \"because only one side changed\" (page sha256 0d08c60b0775000cb2db50c2cf1c7e9dc17a04311c8aab22ef56a7e2c67e28cb)",
+          "retrievedAt": "2026-12-02T09:20:58Z"
+        }
+      ],
+      "recommendation": "Reword the rows to \"Both changed different parts, with unchanged lines between → Combines both\" and \"Both changed the same or neighbouring lines, or added lines at the same spot → Stops with a conflict\", and the recap to \"Git stops a merge only where both branches changed the same part of a file.\" Update artifact.md to match.",
+      "reviewedSha256": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae"
+    },
+    {
+      "id": "C2S-MC-02",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "<style>: @media (max-width: 480px) { .pep-editor__code { max-height: 320px; } .pep-editor__input { font-size: 14px; line-height: 20px; } }"
+      },
+      "claim": "Editor behaviour (contract §5, coding workspaces; DESIGN.md editor phone rule): below 480 px the page sets the editor textarea to 14 px (measured 14px at 390 px, while the terminal input is 16px) and the code area to max-height 320 px. Contract §5 requires text entry of at least 16 px on phone layouts, so iOS Safari zooms the page when a learner taps into the editor, and bounds the code area to 240 px on phones (DESIGN.md sets .pep-editor__code, .pep-editor__input { max-height: 240px; } there). The rule is page-specific (from specs/merge-conflicts.cjs), not shared kit CSS.",
+      "evidence": [],
+      "recommendation": "Drop the 14 px override (keep 16 px under 480 px) and set the phone max-height to 240 px as DESIGN.md does; then recheck that the code-highlight overlay still lines up, since it copies the textarea's computed font.",
+      "reviewedSha256": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae"
+    },
+    {
+      "id": "C2S-MC-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-3, #activity-4, #activity-5 .term: git commit -a during a merge"
+      },
+      "claim": "Known checker limit, reported honestly: after the resolved file is saved, git commit -am \"...\" (or -a -m) prints \"git commit -a while files are unmerged is not available in this practice terminal.\" Real Git 2.56 stages the resolved file and records the merge commit, and the page's own simulated git status in Activity 5 prints the hint (use \"git add\" and/or \"git commit -a\"), so the terminal suggests a form it then refuses. Not a failure verdict; the page teaches git add, then git commit. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "-a / --all: automatically stage files that have been modified and deleted (page sha256 23b079af0ee6e09fff6785207ff87b831884e60c8722bccfd9938d2743d1d6f5)",
+          "retrievedAt": "2026-12-02T09:20:59Z"
+        }
+      ],
+      "recommendation": "Either support commit -a during a merge (stage every tracked file, unmerged ones included, then run the same leftover-marker check before ticking), or keep it unsupported and say in the feedback: \"Here, stage the file with git add first.\"",
+      "reviewedSha256": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae"
+    },
+    {
+      "id": "C2S-MC-04",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-2, #activity-3, #activity-5 .log"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): the practice terminal drops the blank lines real Git prints between the sections of git status during a merge (between the abort hint, \"Changes to be committed\" and \"Unmerged paths\"). Git 2.56 separates \"Changes to be committed\", \"Changes not staged\", \"Untracked files\"/\"Unmerged paths\" and the closing line with an empty line; the kit renders empty output lines as zero-height divs, so the sections run together, while the page's static examples keep the blank lines. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; Linux Git 2.43 in WSL Ubuntu where noted.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-status",
+          "section": "OUTPUT: long format sections (page sha256 a3aad0ab8a64f3fdec62b4d95020225fda57680eb7c8bd5cb8c769de663fb22b)",
+          "retrievedAt": "2026-12-02T09:20:33Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js (or its log CSS) give an empty output line a visible height (render a non-breaking space, or min-height: 1lh on an empty .log line), so status, stash pop and merge output keep Git's blank separators. One kit fix covers every git page.",
+      "reviewedSha256": "b7222a4944a716498551bff4bc052da14f57618534e3e5061538078c69f21fae"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "A6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "B5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "C6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D4": "pass: the editor note names VS Code, and Accept Current Change / Accept Incoming Change / Accept Both Changes match the CodeLens actions in the VS Code docs",
+    "D5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "D13": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "E1": "pass: errors translate into next steps (\"Fix the file, save it and stage it again\", \"Stage the fixed file with git add, then commit\", \"finish it by fixing contact.html\")",
+    "E2": "n/a: Pending captain decision (recorded, not failed)",
+    "E3": "pass: markers left after Save get \"Delete every line that starts with <<<<<<<, ======= or >>>>>>>\"; unsaved editor + git add gets \"press Save, then stage the file again\"",
+    "E4": "n/a: Pending captain decision; terminals have no attempt limit and editor checks allow one retry, as the brief records",
+    "E5": "pass: marker and wrong-side feedback names the file and the exact marker lines to delete; each conflict block is a few lines long",
+    "E6": "n/a: retired 2026-12-01",
+    "E7": "pass: see e7; at least three correct variants pass per task and the core misconceptions (wrong side kept, markers staged and committed, one side kept when both are needed) fail with true reasons; git commit -a is honestly unsupported (C2S-MC-03)",
+    "E8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F5": "pass: \"not available\" lines (combined diff, git ls-files, git reset, git checkout/restore --theirs, commit -a) never pair with an invented Git rejection; git add of a file with markers is accepted, as in real Git",
+    "F6": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "F7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G1": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G2": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G3": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G4": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G5": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G6": "n/a: Pending captain decision",
+    "G7": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G8": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G9": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G10": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G11": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5",
+    "G12": "n/a: outside the SME role (the education critic applies it); the SME role applies D4, E1, E3, E5, E7 and F5"
+  },
+  "e7": "Driven headless (scratch-sme/sme3-drive.mjs with editor fill + Save through the page controls; cases scratch-sme/sme3/mc-runs.json, output mc-out.json; editor probe sme3-editor.mjs; widths sme3-narrow.mjs) and compared with Git 2.56. code-highlight@1: the css and js fragments between the pep:component markers are byte-identical to components/code-highlight/component.css and component.js on main (2061 and 34722 bytes), and topic.json declares code-highlight \"1\". The overlay is an aria-hidden pre whose text equals the textarea value; marker lines render as plain text while tags, attributes and strings are coloured; typing keeps the overlay in sync and shows \"Not saved\"; Tab leaves the textarea (no capture); Ctrl+S does not save (Save button only); the Activity 5 editor reloads with the conflict block after git merge new-phone; no console errors. Activity 2 (merge/status/abort): merge output, git status (minus blank lines), git status -s (\"UU index.html\", \"M  styles.css\") and abort match Git. PASS merge + status + --abort; merge + status -s + --abort; merge + cat + status + --abort. HONEST UNSUPPORTED: git reset --merge and git reset --hard (valid back-outs), git merge --quit, git ls-files -u, git diff (combined diff). Activity 3 (keep/add/commit): PASS Sam's line saved + git add index.html + commit -m; add . + bare git commit (editor note; message \"Merge branch 'sale-banner'\" matches Git); add -A + commit --no-edit. CORE MISCONCEPTIONS: HEAD's line kept fails; markers saved, staged and committed: git add accepted as in Git, feedback says Git does not check, commit flagged. HONEST UNSUPPORTED: checkout --theirs, restore --theirs, commit -am (C2S-MC-03). Activity 4 (menu/finish): PASS both links + add + commit; other order; different indentation; MISCONCEPTION one side only fails; commit -a -m unsupported (C2S-MC-03). Activity 5 (merge/line/commit): PASS merge + save combined line + add + commit -m; merge + save + add -A + commit --no-edit; merge --no-edit + same finish. MISCONCEPTIONS keep the HEAD line / keep the incoming line fail; a second merge during the merge prints Git's \"Merging is not possible because you have unmerged files\" text. The Git oracle also confirmed that neighbouring-line edits conflict (C2S-MC-01) and that Git stages and commits leftover markers without a warning (the page's one not-confirmed claim).",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-conflicts/critic-sme.json",
+    "items": []
+  }
+}

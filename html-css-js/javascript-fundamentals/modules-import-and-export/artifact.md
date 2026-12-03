@@ -8,17 +8,6 @@
 
 ## Teaching
 
-A module is a file that shares values on purpose: `export` offers a value and `import` asks for it. The details have not been explained yet, so guess what happens when they do not match.
-
-```
-// cart.js
-export default function total(items) { return items.length; }
-
-// main.js
-import { total } from "./cart.js";
-console.log(total([1, 2]));
-```
-
 In a module, names declared at the top of the file are private to that file unless exported. Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.
 
 ```
@@ -45,128 +34,105 @@ In a browser, the path needs its `./` and usually its `.js` extension. Build too
 A browser treats a plain `<script>` tag as a classic script, where `import` is a syntax error. Add `type="module"` to load the file as a module:
 
 ```
-<script type="module" src="./main.js"></script>
+<script type="module" src="./app.js"></script>
 ```
 
 Module scripts are deferred (they run after the HTML is read), use strict mode (stricter rules that turn some silent mistakes into errors) and keep names private to each file.
 
 Browsers fetch module scripts under CORS rules, which decide what a page may load. A page opened straight from `file://` has the origin `null` instead of a web address, so most browsers block it. Use a local server, such as the Vite dev server you will set up later.
 
-Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`; without either, it guesses from the code. A blank page with a CORS error after your first `import` is a classic first-week question.
+Node.js has its own switch: a `.mjs` file, or `"type": "module"` in `package.json`; without either, it guesses from the code. A module page that loads blank usually has a loading problem, not a code bug.
 
-A teammate publishes this module, and you need both of its values in `app.js`. Interviewers ask this same question about named and default exports.
+A teammate publishes this module, and you need both of its values in `shop.js`. Interviewers ask this same question about named and default exports.
 
 ```
 // limits.js
-export const MAX = 10;
-export default function clamp(n) { return Math.min(n, MAX); }
+export const MAX = 12;
+export default function clamp(n) {
+  return Math.min(n, MAX);
+}
 ```
 
 ## Recap
 
-Modules keep names private unless exported. Named exports are imported in braces with their exact name, or renamed with `as`; a default is imported without braces under any name. Browsers need `type="module"` and a real origin. In Node.js, mark modules with `.mjs` or `"type": "module"`.
+- Names in a module stay private unless you export them.
+- A named export is imported in braces with its exact name, or renamed with `as`; a default is imported without braces under any name.
+- A browser loads a module only through `<script type="module">` and a real origin; in Node.js, mark modules with `.mjs` or `"type": "module"`.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What happens when main.js loads?
+The line above each declaration in `tax.js`.
 
-- It prints `2`: not correct. That needs an import without braces, because the export is a default one.
-- A SyntaxError: no export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. Imports are checked before any code runs, so nothing in `main.js` runs.
-- It prints `undefined`: not correct. A missing named import stops the module from loading; it never becomes `undefined`.
-- It throws a TypeError when `total` is called: not correct. It fails earlier than that. Imports are checked before any code in the module runs.
+Compare how `app.js` imports each name: names in braces need one form of export, and the name outside braces needs the other.
 
-Where to act: The start of each declaration in `prices.js`.
+// TODO: Share RATE as a named export. const RATE = 0.2; // TODO: Share withTax as a named export. function withTax(amount) { return amount * (1 + RATE); } // TODO: Make money the default export. function money(amount) { return "$" + amount.toFixed(2); }
 
-Next step: Compare how `main.js` imports each name: names in braces need one form of export, and the name outside braces needs the other.
+import money from "./tax.js"; import { RATE, withTax } from "./tax.js"; console.log(RATE); console.log(money(withTax(10)));
 
-const TAX_RATE = 0.2; function addTax(amount) { return amount * (1 + TAX_RATE); } function formatPrice(amount) { return "$" + amount.toFixed(2); }
+In tax.js, export RATE and withTax as named exports and money as the default export, so the imports in app.js find them. The output is 0.2 then $12.00.
 
-import formatPrice, { TAX_RATE, addTax } from "./prices.js"; console.log(TAX_RATE); console.log(formatPrice(addTax(10)));
+The first import line.
 
-Add the named export keyword before TAX_RATE and addTax, and add both export and default before formatPrice. main.js then prints 0.2 and $12.00.
-
-Where to act: The first import line.
-
-Next step: The name after `import` can be anything for a default export, but it must not have braces.
+The name after `import` can be anything for a default export, but it must not have braces.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: The second import line.
+The second import line.
 
-Next step: Name the real export first, then use `as` to give it the local name used on line 4.
+Name the real export first, then use `as` to give it the local name the last line uses.
 
-import { slugify } from "./text.js"; import { MAX } from "./text.js"; console.log(slugify("Hello World")); console.log(LIMIT);
+// TODO: Import the default export of text.js as slugify. import { slugify } from "./text.js"; // TODO: Import MAX_LENGTH under the local name LIMIT. import { MAX } from "./text.js"; console.log(slugify("Hi Ada")); console.log(LIMIT);
 
-export const MAX_LENGTH = 40; export default function makeSlug(text) { return text.toLowerCase().replace(" ", "-"); }
+export const MAX_LENGTH = 40; export default function makeSlug(text) { return text .toLowerCase() .replace(" ", "-"); }
 
-A default import has no braces and takes any local name. A renamed import names the real export, then as, then the local name. The output is hello-world then 40.
+In app.js, import the default export of text.js without braces under the name slugify, and import the named export MAX_LENGTH with as so its local name is LIMIT. Leave text.js unchanged. The output is hi-ada then 40.
 
-Where to act: The Script tag and How the page is opened groups at the top of the loader.
+The Script tag and How the page is opened groups at the top of the loader.
 
-Next step: Change one group at a time, so you can tell which setting caused the change.
+Change one group at a time, so you can tell which setting caused the change.
 
-A classic script fails on import with a syntax error whether from file or a server. A module script from file is blocked by CORS. A module script from a local server loads and runs.
+A classic script fails on import with a syntax error whether it comes from a file or a server. A module script from a file is blocked by CORS. A module script from a local server loads and runs.
 
-Which line imports both values correctly?
+The two TODO lines in `shop.js`.
 
-- `import clamp, { MAX } from "./limits.js";`: correct. The default comes first with no braces, and named exports go in braces.
-- `import { clamp, MAX } from "./limits.js";`: not correct. There is no named export called `clamp`; it is the default.
-- `import clamp, MAX from "./limits.js";`: not correct. A named export needs braces. This is a syntax error.
-- `const { clamp, MAX } = import "./limits.js";`: not correct. That is not valid syntax. Static imports use the `import ... from` form.
+One of the two values is the default export, which takes no braces; the other is a named export, which does. One line can hold both.
 
-```
-export const A = 1;
-export default function main() {}
-import main, { A as Alpha } from "./file.js";
-import * as all from "./file.js";
-```
+// TODO: Import clamp from limits.js. // TODO: Import MAX from limits.js. console.log(clamp(5), MAX);
+
+export const MAX = 12; export default function clamp(n) { return Math.min(n, MAX); }
+
+In shop.js, import clamp, the default export, and MAX, a named export, from ./limits.js, then leave limits.js unchanged. The output is 5 12.
+
+Quick reference Close Cheat sheet JavaScript module syntax from this topic, with generic examples SyntaxWhat it doesExample `export const` nameA named export, imported by its exact name`export const TAX = 0.2;` `export default` valueThe one default export of a file`export default function show() {}` `import` x `from` pathImports the default export under any name`import show from "./view.js";` `import { a as b }`Imports a named export under another local name`import { TAX as RATE } from "./view.js";` `import * as` nsImports every export as one namespace object`import * as view from "./view.js";` `type="module"`Makes a browser script a module`<script type="module" src="./app.js">`
 
 ## Sources
 
-- MDN: JavaScript modules, retrieved 2026-11-04
-- MDN: import, retrieved 2026-11-04
-- Node.js: ECMAScript modules, retrieved 2026-11-04
+Checked against these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: JavaScript modules
+- MDN: import
+- Node.js: ECMAScript modules
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What happens when main.js loads?
-
-- It prints `2`: not correct. That needs an import without braces, because the export is a default one.
-- A SyntaxError: no export named `total`: correct. Braces ask for a named export, and `cart.js` only has a default one. Imports are checked before any code runs, so nothing in `main.js` runs.
-- It prints `undefined`: not correct. A missing named import stops the module from loading; it never becomes `undefined`.
-- It throws a TypeError when `total` is called: not correct. It fails earlier than that. Imports are checked before any code in the module runs.
+Question: what happens when app.js loads? order.js has export default function size(list) and app.js has import { size } from "./order.js"; then logs size([1, 2]). Options: it prints 2; a SyntaxError, no export named size; it prints undefined; it throws a TypeError when size is called. Answer: a SyntaxError. Braces ask for a named export and order.js only has a default one; imports are checked before any code runs.
 
 ### terminal
 
-### Static alternative
-
-Add the named export keyword before TAX_RATE and addTax, and add both export and default before formatPrice. main.js then prints 0.2 and $12.00.
+In tax.js, export RATE and withTax as named exports and money as the default export, so the imports in app.js find them. The output is 0.2 then $12.00.
 
 ### terminal
 
-### Static alternative
-
-A default import has no braces and takes any local name. A renamed import names the real export, then as, then the local name. The output is hello-world then 40.
+In app.js, import the default export of text.js without braces under the name slugify, and import the named export MAX_LENGTH with as so its local name is LIMIT. Leave text.js unchanged. The output is hi-ada then 40.
 
 ### explore
 
-### Static alternative
+A classic script fails on import with a syntax error whether it comes from a file or a server. A module script from a file is blocked by CORS. A module script from a local server loads and runs.
 
-A classic script fails on import with a syntax error whether from file or a server. A module script from file is blocked by CORS. A module script from a local server loads and runs.
+### terminal
 
-### mcq
-
-### Static alternative
-
-Which line imports both values correctly?
-
-- `import clamp, { MAX } from "./limits.js";`: correct. The default comes first with no braces, and named exports go in braces.
-- `import { clamp, MAX } from "./limits.js";`: not correct. There is no named export called `clamp`; it is the default.
-- `import clamp, MAX from "./limits.js";`: not correct. A named export needs braces. This is a syntax error.
-- `const { clamp, MAX } = import "./limits.js";`: not correct. That is not valid syntax. Static imports use the `import ... from` form.
+In shop.js, import clamp, the default export, and MAX, a named export, from ./limits.js, then leave limits.js unchanged. The output is 5 12.
