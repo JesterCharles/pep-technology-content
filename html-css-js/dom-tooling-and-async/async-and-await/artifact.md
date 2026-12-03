@@ -8,15 +8,6 @@
 
 ## Teaching
 
-This has not been taught yet, so make your best guess. The `async` keyword marks a function that can wait for promises. This one returns a plain number.
-
-```
-async function f() {
-  return 1;
-}
-console.log(f());
-```
-
 `await` pauses the surrounding `async` function until a promise settles, then gives you the fulfilment value. Other code keeps running in the meantime; only this function waits.
 
 ```
@@ -51,116 +42,82 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);
 
 When the two do not depend on each other, start them together with `Promise.all` and await the combined promise.
 
-`postData` returns a promise that rejects. A teammate says the `catch` block never runs and the console shows an unhandled rejection.
-
-```
-async function save() {
-  try {
-    postData();
-  } catch (err) {
-    console.log("caught", err.message);
-  }
-}
-```
+A `try` block only catches what throws while it is running. A call that returns a promise without `await` comes back at once, the `try` finishes, and the rejection arrives later with nobody to catch it. The symptom is an error that escapes even though a `catch` is there.
 
 ## Recap
 
-An `async` function always returns a promise. `await` pauses only that function and unwraps the value, and a rejection throws at the `await`, so use `try` and `catch` around it. Consecutive awaits run one after another, while `Promise.all` starts them together.
+- An `async` function always returns a promise: a returned value fulfils it, and a thrown error rejects it.
+- `await` pauses only its own function until the promise settles, then gives you the value; a rejection throws at that line.
+- Wrap the `await` in `try`, with a `catch` that handles the failure. Returning a promise without `await` lets its rejection slip past the `try`.
+- Two awaits in a row run one after another; `Promise.all` starts independent calls together, so the total is the slowest one.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does line 4 log?
+The first line of `showName`.
 
-- `1`: not correct. That would need `await f()`, or a `then` callback, to get the value out.
-- `undefined`: not correct. The function does return something, wrapped in a promise.
-- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
-- A SyntaxError, because there is no `await`: not correct. `await` is optional in an `async` function.
+Add the keyword that makes it return a promise, then put the user in a variable with `await`.
 
-Where to act: The first line of `showName`.
+// TODO: Mark showName as async. function showName(id) { // TODO: Pause for the user here, then // return the upper-case name. return getUser(id) .then((user) => user.name) .then((name) => name.toUpperCase()); } showName(1).then((v) => console.log(v));
 
-Next step: Add the keyword that makes it return a promise, then put the user in a variable with `await`.
+Mark showName async. Inside it, put await in front of getUser(id), then return the upper-case name, with no .then in the function. The last line stays as it is and logs ADA.
 
-function showName(id) { return getUser(id) .then((user) => user.name) .then((name) => name.toUpperCase()); } showName(1).then((v) => console.log(v));
+Inside `loadName`.
 
-Mark the function async, await getUser to get the user, then return the upper-cased name. The last line still uses then, because an async function returns a promise. The output is ADA.
+Write a `try` block containing the `await` and a return of the name. The `catch` block returns the fallback.
 
-Where to act: Inside `loadName`.
+async function loadName(id) { // TODO: Add a try block that returns the // name of the awaited user. // TODO: Add a catch block that returns // "Unknown". } loadName(1).then((v) => { console.log(v); return loadName(99); }).then((v) => console.log(v));
 
-Next step: Write a `try` block containing the `await` and a return of the name. The `catch` block returns the fallback.
+Inside loadName, put the await inside a try block and return the user name from it. The catch block returns Unknown. Output then shows Ada, then Unknown.
 
-async function loadName(id) { ___ } loadName(1).then((v) => { console.log(v); return loadName(99); }).then((v) => console.log(v));
+The readout after each run.
 
-Put the await and the return of the name in a try block, and return Unknown from the catch block. The output is Ada, then Unknown.
-
-Where to act: The readout after each run.
-
-Next step: Add up the two delays and compare that with the measured time for each button.
+Add up the two delays and compare that with the measured time for each button.
 
 Two awaits in sequence take about 500 ms, the sum of the delays. Promise.all takes about 300 ms, the longest delay, because both started together.
 
-Why does the catch block not run?
+The line under the first TODO.
 
-- `postData()` is not awaited: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
-- `try` and `catch` do not work in `async` functions: not correct. They work well there, but only for promises you await.
-- The `catch` needs to be a `.catch` on `save()`: not correct. That handles rejections from `save` itself, and `save` does not reject here.
-- `err` needs a type, as in Java: not correct. JavaScript `catch` parameters take no type.
+Returning the promise hands it to the caller before the `try` can see it fail. What would make the failure happen where the `catch` can see it?
 
-```
-async function load() {
-  try {
-    const [a, b] = await Promise.all([one(), two()]);
-    return a + b;
-  } catch (err) {
-    return 0;
-  }
-}
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The line under the second TODO.
+
+The `catch` block runs when the awaited call rejects. What should it hand back?
+
+async function sendNote(text) { try { // TODO: Make a failed post reach the // catch below. Return its // result when it works. return postData(text); } catch (err) { // TODO: Return null from here. } } sendNote("hi").then((r) => console.log(r));
+
+Make a failed post reach the catch, and return null from the catch. Returning the promise as it is lets the rejection escape the try.
+
+Quick reference Close Cheat sheet async and await syntax from this topic, with generic examples SyntaxWhat it doesExample `async function` name`() {}`A function that always returns a promise`async function getTotal() {}` `await` promisePauses this function, then gives the fulfilment value`const order = await fetchOrder()` `try { await ... } catch (err) {}`Handles a rejection thrown at the await`catch (err) { return []; }` `Promise.all([`a, b`])`Starts independent calls together; results in input order`await Promise.all([one(), two()])`
 
 ## Sources
 
-- MDN: await, retrieved 2026-11-04
-- MDN: async function, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: await
+- MDN: async function
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does line 4 log?
-
-- `1`: not correct. That would need `await f()`, or a `then` callback, to get the value out.
-- `undefined`: not correct. The function does return something, wrapped in a promise.
-- A promise, already fulfilled with 1: correct. An `async` function always returns a promise. A returned value becomes its fulfilment value, and a thrown error becomes its rejection.
-- A SyntaxError, because there is no `await`: not correct. `await` is optional in an `async` function.
+Question: an async function returns the number 1, and the next line logs the call f(). What does it log? Options: 1; undefined; a promise already fulfilled with 1; a SyntaxError. Answer: a promise already fulfilled with 1. An async function always returns a promise.
 
 ### terminal
 
-### Static alternative
-
-Mark the function async, await getUser to get the user, then return the upper-cased name. The last line still uses then, because an async function returns a promise. The output is ADA.
+Mark showName async. Inside it, put await in front of getUser(id), then return the upper-case name, with no .then in the function. The last line stays as it is and logs ADA.
 
 ### terminal
 
-### Static alternative
-
-Put the await and the return of the name in a try block, and return Unknown from the catch block. The output is Ada, then Unknown.
+Inside loadName, put the await inside a try block and return the user name from it. The catch block returns Unknown. Output then shows Ada, then Unknown.
 
 ### explore
 
-### Static alternative
-
 Two awaits in sequence take about 500 ms, the sum of the delays. Promise.all takes about 300 ms, the longest delay, because both started together.
 
-### mcq
+### terminal
 
-### Static alternative
-
-Why does the catch block not run?
-
-- `postData()` is not awaited: correct. Without `await`, the call returns a promise at once and nothing throws. Add `await` and the rejection throws inside the `try`.
-- `try` and `catch` do not work in `async` functions: not correct. They work well there, but only for promises you await.
-- The `catch` needs to be a `.catch` on `save()`: not correct. That handles rejections from `save` itself, and `save` does not reject here.
-- `err` needs a type, as in Java: not correct. JavaScript `catch` parameters take no type.
+Make a failed post reach the catch, and return null from the catch. Returning the promise as it is lets the rejection escape the try.

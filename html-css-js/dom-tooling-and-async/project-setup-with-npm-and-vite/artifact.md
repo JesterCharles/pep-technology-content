@@ -8,14 +8,6 @@
 
 ## Teaching
 
-This has not been taught yet, so make your best guess. npm is the package manager that comes with Node.js: it downloads packages (code other people published) for a project. Vite is one such package, a tool for running and building web pages.
-
-You clone a teammate's Vite project. Its repository holds `package.json`, the file that lists the project's packages and scripts, and `package-lock.json`, but no `node_modules` folder. You immediately run this.
-
-```
-npm run dev
-```
-
 Vite is a development server (a local web server that reloads the page when you save) and a build tool. It needs Node.js 20.19+ or 22.12+. `npm create vite@latest` scaffolds a project: it writes a ready-made starter folder, much as Spring Initializr generated your Spring Boot project. The extra `--` passes options through npm to the scaffolder.
 
 ```
@@ -39,103 +31,83 @@ A production install can skip the second group with `--omit=dev`. Vite itself is
 
 A reviewer comment such as “this is a build tool, so move it to `devDependencies`” is common on front-end pull requests.
 
-Two commands install packages, and they behave differently when the files disagree.
-
-- `npm install` installs from `package.json` and may update `package-lock.json` to fix a mismatch. Use it to add or change packages.
-- `npm ci` (clean install) deletes `node_modules`, installs exactly what the lockfile lists and never changes the lockfile. If the lockfile and `package.json` disagree, it stops with an error.
-
-Your team's CI server (continuous integration: a machine that builds and tests every push) checks out the repository for each build. Builds must be repeatable, and the job must fail if `package.json` and the lockfile disagree.
+A build server starts from a clean checkout. It has the project files and a lockfile, but no downloaded packages. Its install must be repeatable: it should produce exactly what the lockfile records, and it should stop with an error if `package.json` and the lockfile disagree, rather than quietly changing anything. After that, the build runs through the project scripts.
 
 ## Recap
 
-Scaffold, enter the folder, install, then run. `package.json` holds scripts and ranges, `package-lock.json` pins exact versions and is committed, and `node_modules` is reproducible and ignored. Runtime needs go in `dependencies`, tooling in `devDependencies`. Use `npm install` to change packages and `npm ci` for exact repeatable installs.
+- Scaffold, enter the folder, install, then run: a fresh clone has no `node_modules`, so `npm run dev` fails until you install.
+- `package.json` holds scripts and version ranges, `package-lock.json` pins exact versions and is committed, and `node_modules` is reproducible and ignored.
+- Packages your running app needs go in `dependencies`; tools that only develop, build or test go in `devDependencies`.
+- Use `npm install` to add or change packages, and `npm ci` for an exact, repeatable install that stops when the lockfile and `package.json` disagree.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What happens on the fresh clone?
+The terminal input, for the first command.
 
-- npm downloads everything automatically, then starts the server: not correct. `npm run` only runs a script. It does not install anything.
-- It starts, because `package.json` contains the code of its dependencies: not correct. `package.json` only lists names and version ranges.
-- It fails, because `vite` is not installed yet: correct. The `dev` script calls `vite`, which lives in `node_modules`. That folder is not committed, so you must install first.
-- It starts, because Vite is built into Node.js: not correct. Vite is an ordinary package, so each project installs it.
-
-Where to act: The terminal input, for the first command.
-
-Next step: Copy the first line shown on this page. Watch for the double dash before the template option.
+Copy the first line shown on this page. Watch for the double dash before the template option.
 
 Another hint Hint 2 of 2 for Activity 2
 
-Where to act: The terminal input, after scaffolding.
+The terminal input, after scaffolding.
 
-Next step: If `npm run dev` says vite is not found, ask which step puts packages on disk.
+If `npm run dev` says vite is not found, ask which step puts packages on disk.
 
 Run npm create vite@latest my-app -- --template vanilla, then cd my-app, then npm install, then npm run dev. Install adds node_modules and package-lock.json. The dev server prints a local address such as http://localhost:5173/.
 
-Where to act: The row about teammates.
+The row about teammates.
 
-Next step: Ask which file records exact versions rather than ranges.
+Ask which file records exact versions rather than ranges.
 
 - You add a `dev` script here: package.json. Scripts live in `package.json`, and `npm run` reads them there.
 - Keeps teammates on identical versions of every package: package-lock.json. The lockfile records the exact resolved tree.
 - Deleted safely, because an install recreates it: node_modules. It is derived from the two files, so it is not committed.
 - Declares a range such as `^7.0.0`: package.json. Ranges live in `package.json`. The lockfile pins what a range resolved to.
 
-Where to act: Each row's description.
+Each row's description.
 
-Next step: Ask whether the deployed application still needs this package when a user opens the page.
+Ask whether the deployed application still needs this package when a user opens the page.
 
 - `vite`: the dev server and build tool: devDependencies. It produces the output, and is not part of what runs in the browser.
 - `vitest`: runs your tests: devDependencies. Tests run during development and CI only.
 - `date-fns`: your app imports it to format dates for users: dependencies. Your running code calls it.
 - `eslint`: checks code style before you commit: devDependencies. It works on source during development.
 
-Which install command fits this CI job?
+The terminal input, for the first command.
 
-- `npm install`: not correct. It may update the lockfile to resolve a mismatch, so the build would not fail as required.
-- `npm ci`: correct. It installs exactly what the lockfile lists, removes any existing `node_modules` first, and exits with an error if the lockfile and `package.json` disagree.
-- `npm run dev`: not correct. That starts the dev server and installs nothing.
-- Commit `node_modules` and skip installing: not correct. The folder is large, platform-specific and reproducible, so it stays out of the repository.
+Use the command from the reading above that installs exactly what the lockfile lists and stops if the files disagree.
 
-```
-npm create vite@latest my-app -- --template vanilla
-cd my-app
-npm install
-npm run dev
-npm install --save-dev vitest
-npm ci
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The terminal input, after installing.
+
+A script runs with `npm run` and its name. `cat package.json` lists the scripts.
+
+Run npm ci, which installs exactly what the lockfile lists and stops if the lockfile and package.json disagree, then run npm run build. npm install is not the right command here: it may update the lockfile instead of failing.
+
+Quick reference Close Cheat sheet npm commands from this topic, with generic examples SyntaxWhat it doesExample `npm create vite@latest` name `-- --template vanilla`Scaffolds a new Vite project folder`npm create vite@latest my-app -- --template vanilla` `npm install`Installs from `package.json`; may update the lockfile`npm install` `npm install --save-dev` nameAdds a build or test tool to `devDependencies``npm install --save-dev vitest` `npm ci`Clean install of exactly what the lockfile lists; errors if the files disagree`npm ci` `npm run` scriptRuns a script from `package.json``npm run dev`
 
 ## Sources
 
-- npm docs: npm ci, retrieved 2026-11-04
-- npm docs: npm install, retrieved 2026-11-04
-- npm docs: package.json, retrieved 2026-11-04
-- Vite: Getting started, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- npm docs: npm ci
+- npm docs: npm install
+- npm docs: package.json
+- Vite: Getting started
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What happens on the fresh clone?
-
-- npm downloads everything automatically, then starts the server: not correct. `npm run` only runs a script. It does not install anything.
-- It starts, because `package.json` contains the code of its dependencies: not correct. `package.json` only lists names and version ranges.
-- It fails, because `vite` is not installed yet: correct. The `dev` script calls `vite`, which lives in `node_modules`. That folder is not committed, so you must install first.
-- It starts, because Vite is built into Node.js: not correct. Vite is an ordinary package, so each project installs it.
+Question: you clone a Vite project that has package.json and package-lock.json but no node_modules folder, and run npm run dev straight away. What happens? Options: npm downloads everything automatically, then starts the server; it starts, because package.json contains the code of its dependencies; it fails, because vite is not installed yet; it starts, because Vite is built into Node.js. Answer: it fails, because vite is not installed yet. The dev script calls vite, which lives in node_modules, and that folder is not committed.
 
 ### terminal
-
-### Static alternative
 
 Run npm create vite@latest my-app -- --template vanilla, then cd my-app, then npm install, then npm run dev. Install adds node_modules and package-lock.json. The dev server prints a local address such as http://localhost:5173/.
 
 ### explore
-
-### Static alternative
 
 - You add a `dev` script here: package.json. Scripts live in `package.json`, and `npm run` reads them there.
 - Keeps teammates on identical versions of every package: package-lock.json. The lockfile records the exact resolved tree.
@@ -144,20 +116,11 @@ Run npm create vite@latest my-app -- --template vanilla, then cd my-app, then np
 
 ### explore
 
-### Static alternative
-
 - `vite`: the dev server and build tool: devDependencies. It produces the output, and is not part of what runs in the browser.
 - `vitest`: runs your tests: devDependencies. Tests run during development and CI only.
 - `date-fns`: your app imports it to format dates for users: dependencies. Your running code calls it.
 - `eslint`: checks code style before you commit: devDependencies. It works on source during development.
 
-### mcq
+### terminal
 
-### Static alternative
-
-Which install command fits this CI job?
-
-- `npm install`: not correct. It may update the lockfile to resolve a mismatch, so the build would not fail as required.
-- `npm ci`: correct. It installs exactly what the lockfile lists, removes any existing `node_modules` first, and exits with an error if the lockfile and `package.json` disagree.
-- `npm run dev`: not correct. That starts the dev server and installs nothing.
-- Commit `node_modules` and skip installing: not correct. The folder is large, platform-specific and reproducible, so it stays out of the repository.
+Run npm ci, which installs exactly what the lockfile lists and stops if the lockfile and package.json disagree, then run npm run build. npm install is not the right command here: it may update the lockfile instead of failing.

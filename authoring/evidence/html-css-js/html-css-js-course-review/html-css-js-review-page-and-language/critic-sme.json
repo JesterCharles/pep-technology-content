@@ -1,40 +1,61 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "independent web SME critic subagent (claude-opus-5-5), did not author",
+  "author": "Claude Sonnet conformance checker (subagent, fresh context, read-only; new-flow conformance round 1)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHead": "0d78d6bb44491a6c592c1c8b7b2290ed53cc3429",
   "reviewedPath": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html",
-  "reviewedSha256": "5f88ef8914666d7c8101c51d197487d248f40dc551ce474b34a431d08efd9b94",
+  "reviewedSha256": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6",
+  "artifactHashes": {
+    "artifact.html": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6"
+  },
+  "scope": "Conformance of the page to the context-first flow contract (hc-engine@2) and technical correctness of keys, explanations and the GIFT clash check. The checker re-derived the MCQ keys by hand and compared them with the probe keys. This is a conformance review, not a full re-run of the original topic critics.",
+  "verdict": "conforms-with-fixes",
+  "sourceNote": "Summarises conformance-sme-r1.md (round 1 found 1 HIGH (S1); the HIGH items were fixed before landing). Original ids S1, S4, S5, S6. The checker read artifact.html sha256 18385bdb439d31ec5ac61a9015c71f97b4a6520a7f48035b51d4e3f1035f9976; a554c7ed changed only the Quick ref (cheat sheet) rows and f24bb79a and 5568c331 changed only the guess-less context step markup, confirmed by the landing probe run (9/9) and smoke (2/2) on 2026-12-02, and the hashes here are the post-fix bytes. Findings not marked fixed are recorded as open, not claimed resolved. No artifact.gift or video exists for this review topic.",
   "findings": [
     {
-      "id": "sme-p1-01",
+      "id": "C3-S1-pl",
       "severity": "high",
       "location": {
-        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html",
-        "line": 501
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html"
       },
-      "claim": "Activity 2 option D explanation says that after changing the query to max-width: 768px \"the base style already gives one column on a phone, and the card would still be 396 px wide inside it\". That is false: (max-width: 768px) matches a 390 px viewport, so the repeat(3, 1fr) rule applies on the phone. Executed in Chromium (Playwright, 390 px viewport, body margin 16px, the page's stylesheet): with min-width the track is 358px and each card 396px (scrollWidth 412); with max-width the tracks become 108.66px x3 and each card is 146.67px (still 38 px wider than its column, scrollWidth still 412). The verdict (D does not fix the scroll) holds, but the stated reason and predicted width are wrong, and it hides the real consequence: the change flips the layout so phones get three columns and wide screens get one.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using",
-          "section": "Media feature expressions (range features, min-/max- prefixes)",
-          "retrievedAt": "2026-11-09T22:24:12Z",
-          "textSha256": "5797b6f4e42d37baf8136a49c06cd215bdcdfe626710e769039bd61405d0bb8d"
-        }
-      ],
-      "recommendation": "Rewrite the D explanation, e.g.: \"Not quite. max-width: 768px matches the phone, so phones would get the three-column rule and wide screens one column, the reverse of what you want. Each card would still be 38 px wider than its now narrow column, so the page still scrolls. Keep the mobile-first min-width query and fix the box size.\"",
-      "reviewedSha256": "5f88ef8914666d7c8101c51d197487d248f40dc551ce474b34a431d08efd9b94"
+      "claim": "Cheat sheet leaks the final (activity 3, \"Predict what a copied array shares\"). Row `==` and `===` gives `5 == \"5\"` is true; `5 === \"5\"` is false, which is exactly the second printed line (`true false`) and eliminates both `false false` options. Row `list.map((item) => ({ ...item }))` says \"Copies each object one level deep; nested values stay shared\", which settles the other half (copies 2, tags length 2). Together the quick ref decides the answer. Status after review: fixed in a554c7ed (fix loop 1), which rewrote the Quick ref rows as syntax references; the rows no longer state any review answer.",
+      "evidence": [],
+      "recommendation": "Make the rows syntax-only: `==`/`===` row \"`==` converts types before comparing; `===` does not\" with example `a === b` (no true/false outcome); map row \"Builds a new array from each item\" with example `list.map((x) => ({ ...x }))`, and drop the one-level/shared sentence. Keep the nested-sharing lesson in the recap, which is shown after the final.",
+      "reviewedSha256": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6"
     },
     {
-      "id": "sme-p1-02",
+      "id": "C3-S4-pl",
       "severity": "low",
       "location": {
-        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html",
-        "line": 619
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html"
       },
-      "claim": "Cheat sheet line `@media (min-width: 768px) { <span class=\"tok-com\">/* wider screens only */ }</span>` puts the closing brace inside the comment-token span, so the rule's closing } is rendered in comment colour as if it were part of the comment.",
+      "claim": "`min` and `max` row says \"number, date and time inputs\": true but incomplete (range, month, week, datetime-local also). Also gives the A1 age-field distinction.",
       "evidence": [],
-      "recommendation": "Close the span before the brace: `<span class=\"tok-com\">/* wider screens only */</span> }`.",
-      "reviewedSha256": "5f88ef8914666d7c8101c51d197487d248f40dc551ce474b34a431d08efd9b94"
+      "recommendation": "\"Work on number and date-like inputs, not on text\" is fine; consider dropping \"not on text\".",
+      "reviewedSha256": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6"
+    },
+    {
+      "id": "C3-S5-pl",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html"
+      },
+      "claim": "Row `reduce(fn, start)` \"Starts from the last argument\" is vague.",
+      "evidence": [],
+      "recommendation": "\"`start` is the first running total\".",
+      "reviewedSha256": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6"
+    },
+    {
+      "id": "C3-S6-pl",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/html-css-js-course-review/html-css-js-review-page-and-language/artifact.html"
+      },
+      "claim": "Inert guess code remains in the page script (verdict text \"Not quite, and that is fine\") though the context step has no guess.",
+      "evidence": [],
+      "recommendation": "None needed unless the guess engine is ever enabled.",
+      "reviewedSha256": "a43528f1c646e64b44d648c289348b7896523b1cc91241ff485fc5d7ebaea7f6"
     }
   ]
 }
