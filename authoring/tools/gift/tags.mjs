@@ -50,7 +50,11 @@ export function questionTagLines(text) {
   return out;
 }
 
-export const tagsOf = (comment) => [...(comment ?? "").matchAll(TAG_TOKEN)].map((match) => match[1]);
+// A tag-only comment line directly above a question title: the one comment
+// line inside the question area that GIFT import is meant to drop.
+export const isQuestionTagLine = (line, next) => TAG_ONLY_LINE.test(line) && (next ?? "").startsWith("::");
+
+export const tagsOf =(comment) => [...(comment ?? "").matchAll(TAG_TOKEN)].map((match) => match[1]);
 
 export const hasTags = (text) => text.includes("[tag:");
 

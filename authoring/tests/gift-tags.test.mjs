@@ -12,6 +12,7 @@ import {
   catalogIndex,
   courseBanks,
   courseEnforced,
+  isQuestionTagLine,
   REQUIRE_TAGS,
   stripTagLines,
   tagLine,
@@ -68,6 +69,13 @@ test("tag format failures name the question and the rule", () => {
 test("a blank line between the tag comment and the question does not count as directly above", () => {
   const text = bank(`${goodPractice}\n\n::o1 a::Which value?{\n=a#Correct. Yes.\n~b#Not quite. No.\n}`);
   assert.ok(tagProblems(text, practice).some((problem) => /directly above/.test(problem)));
+});
+
+test("only a tag-only line directly above a title counts as a question tag line", () => {
+  assert.equal(isQuestionTagLine(goodPractice, "::o1 a::Stem{"), true);
+  assert.equal(isQuestionTagLine(goodPractice, ""), false);
+  assert.equal(isQuestionTagLine("// reviewer note", "::o1 a::Stem{"), false);
+  assert.equal(isQuestionTagLine(`${goodPractice} note`, "::o1 a::Stem{"), false);
 });
 
 test("a [tag:] outside a question's tag comment fails", () => {
