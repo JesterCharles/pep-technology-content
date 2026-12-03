@@ -1,0 +1,225 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>One-to-many and many-to-one relationships</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Map a bidirectional one-to-many and many-to-one relationship with <code>@OneToMany(mappedBy)</code> and <code>@ManyToOne</code></li>
+        <li>Identify the owning side as the side that holds the foreign key, and predict which change Hibernate saves when only the inverse side is updated</li>
+        <li>Keep both sides of a bidirectional relationship in sync with helper methods</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why a relationship has an owning side</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Map both sides of a relationship</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Keep both sides in sync</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a teammate's mapping</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why a relationship has an owning side</h2>
+      <div class="pep-context" data-pep-context>
+        <p>In the database, a workshop has many sessions through one thing: a <code>workshop_id</code> foreign key on the sessions table. In Java you model that link from both ends, a <code>Session</code> that points at its workshop and a <code>Workshop</code> that holds a list of sessions. Hibernate writes the column from only one of those ends, so setting the wrong one saves a row with no link and no error. Here you map both ends, keep them in sync, and repair a teammate's mapping.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a Workshop has many Sessions, mapped on both sides, and the sessions table holds a workshop_id foreign key. Inside a transaction, code loads workshop 1, creates a Session, calls w.getSessions().add(s) only, and saves the session. What lands in workshop_id? Options: 1; NULL; the insert fails; Hibernate sets both sides at commit. Answer: NULL. Hibernate writes the foreign key from the owning side, the Session.workshop field, which was never set.">
+          <legend class="pep-task-lead" id="guess-q">A teammate adds a session from the workshop side only. What lands in <code>workshop_id</code>?</legend>
+          <pre class="ex" aria-label="Adding a session"><code>Workshop w = workshops.findById(1L).orElseThrow();
+Session s = new Session("Day 1");
+w.getSessions().add(s);   // only this side is set
+sessions.save(s);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="one"><span class="ot"><code>1</code>, because the session was added to the workshop collection</span></label><label class="opt"><input type="radio" name="predict" value="null"><span class="ot"><code>NULL</code>, because <code>session.workshop</code> was never set</span></label><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">The insert fails, because collections cannot change</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Hibernate sets both sides for you at commit</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Map both sides of a relationship</h2>
+      <div data-pep-teaching>
+        <p>A relationship is one foreign key, mapped from two Java sides. The side that holds the foreign key is the <strong>owning side</strong>, and Hibernate writes the column from it alone. The other side is the <strong>inverse</strong> side.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each relationship annotation does</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@ManyToOne</code></th><td>Marks the many side, which holds the foreign key. This is the owning side.</td></tr>
+            <tr><th scope="row"><code>@JoinColumn(name = "<var>column</var>")</code></th><td>Names the foreign key column the owning side writes.</td></tr>
+            <tr><th scope="row"><code>@OneToMany(mappedBy = "<var>field</var>")</code></th><td>Marks the inverse side. <code>mappedBy</code> names the field on the other class that owns the link.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">An order and its lines:</p>
+        <pre class="ex"><code>// in OrderLine
+@ManyToOne
+@JoinColumn(name = "order_id")
+private Order order;
+
+// in Order
+@OneToMany(mappedBy = "order")
+private List&lt;OrderLine&gt; lines = new ArrayList&lt;&gt;();</code></pre>
+        <p>A <code>@OneToMany</code> on its own, with no <code>mappedBy</code>, is mapped through a separate join table.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Map workshops and their sessions on both sides, using one foreign key.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="own"><span><code>Session.workshop</code> is the owning side, stored in a <code>workshop_id</code> column</span><span class="st"></span></li><li data-goal="inv"><span><code>Workshop.sessions</code> is the inverse side that points at it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the order and its lines beside you.</span> <span data-pep-hint-step>Which class holds the foreign key, and what does the other class need to name so Hibernate knows they are one relationship?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="ManyToOne JoinColumn OneToMany" data-static-alt="Practice editor. Starter, Session.java and Workshop.java shown together: an @Entity class Session with a generated id, a TODO above the workshop field, and the field private Workshop workshop; then an @Entity class Workshop with a generated id, a TODO above the sessions field, and the field private List sessions initialised to a new ArrayList. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Map Session.java and Workshop.java</legend>
+          {{EDITOR:2:Entities}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> map the owning side on <code>Session.workshop</code> and the inverse side on <code>Workshop.sessions</code>, as the two TODOs describe.</p><p><strong>Starter, Entities.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the annotation table and the order example.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Keep both sides in sync</h2>
+      <div data-pep-teaching>
+        <p>Java objects do not update each other. After <code>w.getSessions().add(s)</code>, <code>s.getWorkshop()</code> is still <code>null</code>, and code that reads either side in the same transaction can see stale data. What each call changes:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each call changes in the database and in Java</caption>
+          <thead><tr><th scope="col">The code calls</th><th scope="col">Saved in <code>workshop_id</code></th><th scope="col">The Java sides</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Only <code>w.getSessions().add(s)</code></th><td><code>NULL</code></td><td>The collection has <code>s</code>; <code>s.getWorkshop()</code> is <code>null</code>.</td></tr>
+            <tr><th scope="row">Only <code>s.setWorkshop(w)</code></th><td><code>1</code></td><td><code>s.getWorkshop()</code> is <code>w</code>; a collection already loaded on <code>w</code> is stale.</td></tr>
+            <tr><th scope="row">Both calls</th><td><code>1</code></td><td>Both sides agree.</td></tr>
+          </tbody>
+        </table></div>
+        <p>A helper on the parent keeps both sides right in one place, as on <code>Order</code>:</p>
+        <pre class="ex"><code>void addLine(OrderLine line) { lines.add(line); line.setOrder(this); }</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Write the helper that keeps both sides of the relationship in sync.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="coll"><span><code>addSession</code> adds the session to the workshop's collection</span><span class="st"></span></li><li data-goal="back"><span><code>addSession</code> points the session back at this workshop</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one of the two calls in the table.</span> <span data-pep-hint-step>Which call writes the foreign key, and which keeps the Java collection right?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="addSession" data-static-alt="Practice editor. Starter, Workshop.java: a class Workshop with a sessions list, a comment that Session has setWorkshop(Workshop), and an empty method void addSession(Session s) with two TODOs inside it: one to add the session to the workshop&#x27;s sessions, one to point the session back at this workshop. Check runs the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Write the addSession helper in Workshop.java</legend>
+          {{EDITOR:3:Workshop}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> complete <code>addSession</code> so the workshop's collection and the session's workshop both change.</p><p><strong>Starter, Workshop.java:</strong></p><pre><code>{{STARTER:3}}</code></pre><p><strong>How to compare:</strong> check each TODO against the two calls in the table.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a teammate's mapping</h2>
+      <div data-pep-teaching>
+        <p>A <code>@OneToMany</code> with no <code>mappedBy</code> is not the other end of the <code>@ManyToOne</code> on the other class. Hibernate maps them as two separate relationships:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">How Hibernate reads a one-to-many collection</caption>
+          <thead><tr><th scope="col">The collection is mapped</th><th scope="col">What Hibernate creates</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">With <code>mappedBy</code></th><td>One relationship and one foreign key, on the many side.</td></tr>
+            <tr><th scope="row">Without <code>mappedBy</code></th><td>A second relationship, saved through its own join table.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The code still compiles and may start, which is why the mistake is easy to miss in review.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Do you need a bidirectional mapping, or only <code>@ManyToOne</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Code really navigates from the parent to its children.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You only read children through a query; a one-way <code>@ManyToOne</code> is simpler.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers flag code that sets only one side of a relationship.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the owning side of a relationship?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>The owning side holds the foreign key, and it is the side Hibernate writes.</li>
+        <li><code>mappedBy</code> marks the inverse side and names the owning field; without it, the collection gets a join table of its own.</li>
+        <li>A helper method on the parent keeps both Java sides in sync, so no caller can forget one.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Review a teammate's <code>Team</code> and <code>Member</code> mapping, whose two sides are not linked, and finish it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="inv"><span><code>Team.members</code> is the inverse side of <code>Member.team</code></span><span class="st"></span></li><li data-goal="sync"><span><code>addMember</code> keeps both sides in sync</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare the two classes with the mapping from Activity 2.</span> <span data-pep-hint-step>What does the collection need to name so Hibernate reads it as the other end of <code>Member.team</code>, and which two calls does the helper make?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, Member.java and Team.java shown together: an @Entity class Member with a generated id, a @ManyToOne @JoinColumn(name = &quot;team_id&quot;) field private Team team, and a setTeam method; then an @Entity class Team with a generated id, a TODO above a bare @OneToMany on private List members, and a TODO to write an addMember(Member m) helper. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Fix Team.java and Member.java</legend>
+          {{EDITOR:4:Entities}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> link the collection to the owning side and add the <code>addMember</code> helper, as the two TODOs describe.</p><p><strong>Starter, Entities.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the collection must name the owning field on Member, and addMember must change both sides; check each TODO against the tables above.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Topic complete</h3>
+        <p>You mapped both sides of a relationship, kept them in sync and repaired an unlinked mapping.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Relationship annotations and the sync helper from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@ManyToOne</code></th><td>Marks the owning side, which holds the foreign key</td><td>On <code>OrderLine.order</code></td></tr>
+        <tr><th scope="row"><code>@JoinColumn(name = "<var>column</var>")</code></th><td>Names the foreign key column the owning side writes</td><td><code>@JoinColumn(name = "order_id")</code></td></tr>
+        <tr><th scope="row"><code>@OneToMany(mappedBy = "<var>field</var>")</code></th><td>Marks the inverse side and names the owning field</td><td><code>@OneToMany(mappedBy = "order")</code></td></tr>
+        <tr><th scope="row">Owning side</th><td>The side Hibernate writes the foreign key from</td><td>The <code>@ManyToOne</code> field</td></tr>
+        <tr><th scope="row">Sync helper</th><td>A method on the parent that changes both Java sides in one place</td><td>An <code>addLine</code> method on <code>Order</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

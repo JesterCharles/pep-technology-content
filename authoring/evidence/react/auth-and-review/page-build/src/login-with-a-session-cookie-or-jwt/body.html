@@ -1,0 +1,190 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="@@MINUTES@@">
+<header class="pep-topicbar">
+  <h1>Login with a session cookie or JWT</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about @@MINUTES@@ min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">@@ICON_OBJ@@Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Compare a session cookie and a JWT for a single-page app: where the credential is kept, how it is sent, and the cross-site scripting and cross-site request forgery trade-offs</li>
+        <li>Submit a login form, handle success and failure, and keep the signed-in user in application state</li>
+        <li>Send the credential on later requests: <code>credentials: 'include'</code> for a cookie, or an <code>Authorization: Bearer</code> header for a JWT</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>@@ICON_QR@@Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What an injected script can read</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Compare a session cookie with a JWT</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Sign in and send the credential</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep the user, not the password</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What an injected script can read</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Once someone signs in, the browser has to hold some proof of it, called a <strong>credential</strong>, and where it lives decides what an attacker can reach. Teams usually choose between a session cookie the server sets and a JWT your own code keeps and sends. You met the storage risks in the HTML, CSS &amp; JS course and the server side in Spring Boot. Here you compare the two, then write the login and the requests that follow it. First, a guess about one risk.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an app stores its JWT with localStorage.setItem('token', jwt), and a script injected through a cross-site scripting flaw runs localStorage.getItem('token'). What does the injected script get? Options: nothing, because localStorage is encrypted; the token, which it can send anywhere; nothing, because a JWT is signed; an error, because only your own code may read it. Decide from what you know about browser storage.">
+          <legend class="pep-task-lead" id="guess-q">An attacker runs script on your page through a cross-site scripting (XSS) flaw. The app stores its JWT as shown. What does the injected script get?</legend>
+          <pre class="pep-code" aria-label="Code for the question"><code>localStorage.setItem('token', jwt);
+// later, the attacker's injected script runs:
+const stolen = localStorage.getItem('token');</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="encrypted"><span class="ot">Nothing, because <code>localStorage</code> is encrypted</span></label><label class="opt"><input type="radio" name="predict" value="token"><span class="ot">The token, which it can send anywhere</span></label><label class="opt"><input type="radio" name="predict" value="signed"><span class="ot">Nothing, because a JWT is signed</span></label><label class="opt"><input type="radio" name="predict" value="error"><span class="ot">An error, because only your own code may read it</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Compare a session cookie with a JWT</h2>
+      <div data-pep-teaching>
+        <p>You compared these from the server side in the Spring Boot course, and their browser storage on the HTML, CSS &amp; JS page <em>Cookies vs localStorage, where tokens should live</em>; here they are side by side.</p>
+        <p><strong>Session cookie:</strong> the server sets it, the browser keeps it and sends it automatically. With <code>HttpOnly</code>, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. <code>SameSite</code> and CSRF tokens reduce that; Spring Security expects a CSRF token on POST, PUT, PATCH and DELETE requests by default. The practice code leaves the token out to keep the exercise small; a real cookie-session app would send it.</p>
+        <p><strong>JWT in JavaScript:</strong> your code keeps it and adds it to each request. It is not sent automatically, so classic CSRF does not apply, but XSS can steal it if it is kept in <code>localStorage</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Session cookie or JWT for this single-page app?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The app and its API are served from the same site, so the browser can keep and send an <code>HttpOnly</code> session cookie for you.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The API also serves clients without browser cookies, such as a mobile app; a JWT in an <code>Authorization: Bearer</code> header is common there. Either way, follow your back-end team's contract.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A sign-in ticket names the credential the back end issues, and you match the login and every later request to it, as in Activity 3.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> A common interview question is “Where would you keep a JWT in the browser, and what could go wrong?”; Activities 1 and 2 practise it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Before you build the login screen, match each kind of credential to the attack it is more exposed to.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="match"><span>You match each credential with the risk it is more exposed to.</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a2-mcq" aria-describedby="a2-q" data-static-alt="Question: which match is right? Options: a cookie is more exposed to theft by XSS and a JWT in localStorage to CSRF; a cookie is more exposed to CSRF and a JWT in localStorage to theft by XSS; the reverse of that second option; neither has any exposure. Decide using the reading.">
+          <legend id="a2-q">Which match is right?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a2-pick" value="cookie-xss"><span class="ot">Cookie: more exposed to theft by XSS. JWT in <code>localStorage</code>: more exposed to CSRF.</span></label><label class="opt"><input type="radio" name="a2-pick" value="swap"><span class="ot">Cookie: more exposed to CSRF. JWT in <code>localStorage</code>: more exposed to theft by XSS.</span></label><label class="opt"><input type="radio" name="a2-pick" value="none"><span class="ot">Neither has any exposure.</span></label><label class="opt"><input type="radio" name="a2-pick" value="both-csrf"><span class="ot">Both are exposed to CSRF in the same way, because both are sent by the browser.</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a2-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above gives what you need to decide.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Sign in and send the credential</h2>
+      <div data-pep-teaching>
+        <p>A login form POSTs the credentials. On success, keep the signed-in user in application state, such as a context. On failure, show a message. The same shape, for notes:</p>
+        <pre class="pep-code"><code>async function saveNote(fetch, text) {
+  const res = await fetch('/api/notes', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  return res.ok ? { note: await res.json() } : { error: 'Could not save the note.' };
+}</code></pre>
+        <p>Later requests must carry the credential:</p>
+        <pre class="pep-code"><code>fetch(url, { credentials: 'include' }); // cookie
+fetch(url, { headers: { Authorization: 'Bearer ' + token } }); // JWT</code></pre>
+        <p>Same-origin requests send cookies by default; <code>credentials: 'include'</code> also sends and stores them across origins, such as the Vite dev server calling <code>localhost:8080</code>, which the server's CORS setup must also allow.</p>
+      </div>
+      
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="loginWithCookie getOrders getOrdersWithJwt">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Ticket: finish the sign-in helper, then make the two order requests send the credential, one for a cookie session and one for a JWT.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="login"><span>Login sends POST with a JSON body and a <code>Content-Type: application/json</code> header, and includes credentials.</span><span class="st"></span></li><li data-goal="result"><span>A successful login returns the user from the response; a 401 returns a non-empty <code>error</code>.</span><span class="st"></span></li><li data-goal="cookie"><span><code>getOrders</code> sends the cookie.</span><span class="st"></span></li><li data-goal="jwt"><span><code>getOrdersWithJwt</code> sends the token in a Bearer header.</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: the options of the login <code>fetch</code>, then <code>getOrders</code> and <code>getOrdersWithJwt</code>.</p><p data-pep-hint-step>Start from the note example's request, change the address and body, and add the option that allows cookies. One order request needs an option from the teaching text, and the other a header holding the word Bearer, a space and the token.</p></div></details>
+      </div>
+      <p class="rt-note">Check runs your functions against a fake <code>fetch</code> that records each request instead of calling a server.</p>
+      @@EDITOR:3@@
+      <div class="pep-feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep the user, not the password</h2>
+      <div data-pep-teaching>
+        <p>The credential proves who you are and is sent with requests. The user in app state is only a copy that decides what the screen shows, so after a refresh you fetch the user again instead of keeping anything secret in the browser.</p>
+        <p>A JWT can be decoded by anyone holding it, so never put secrets in it. Sensitive data in <code>localStorage</code> is readable by any script on the page. A password must never be stored just so a refresh keeps people signed in: keep the session credential, and ask the server who the user is when the app loads.</p>
+      </div>
+      
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A session cookie is kept and sent by the browser, and <code>HttpOnly</code> hides it from scripts, so CSRF is its main risk.</li>
+        <li>A JWT handled by your code is sent in an <code>Authorization: Bearer</code> header; it is not sent automatically, but XSS can steal it if it is kept in <code>localStorage</code>.</li>
+        <li>Submit the login form, handle both outcomes, keep only the user in application state, and send the credential on later requests: <code>credentials: 'include'</code> for a cookie, or the Bearer header for a JWT.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="signIn restoreOnLoad state">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Finish the helpers so the app signs in, keeps only the user, and gets the user back on load.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="post"><span><code>signIn</code> POSTs the email and password as JSON with credentials included.</span><span class="st"></span></li><li data-goal="keep"><span>After a successful sign-in only the user is kept, never the password, and a 401 keeps nobody.</span><span class="st"></span></li><li data-goal="restore"><span><code>restoreOnLoad</code> asks <code>GET /api/me</code> with the cookie sent and keeps the user it returns.</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: the two TODO lines in <code>signIn</code>, then the one in <code>restoreOnLoad</code>.</p><p data-pep-hint-step>Reuse the request shape from Activity 3. Check <code>res.ok</code> before keeping anything, and keep the user from the response body, not the values you sent.</p></div></details>
+      </div>
+      <p class="rt-note">Check signs in and restores against a fake <code>fetch</code>, and watches what the code writes to browser storage.</p>
+      @@EDITOR:4@@
+      <div class="pep-feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      @@DONE_PANEL@@
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Browser requests that carry a credential, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>fetch(url, { method: 'POST', headers, body })</code></th><td>Sends a request with a body</td><td><code>body: JSON.stringify({ text })</code></td></tr>
+        <tr><th scope="row"><code>'Content-Type': 'application/json'</code></th><td>Tells the server the body is JSON</td><td><code>headers: { 'Content-Type': 'application/json' }</code></td></tr>
+        <tr><th scope="row"><code>credentials: 'include'</code></th><td>Sends and stores cookies, also across origins</td><td><code>fetch('/api/notes', { credentials: 'include' })</code></td></tr>
+        <tr><th scope="row"><code>Authorization: 'Bearer ' + </code><var>token</var></th><td>Sends a token in a header</td><td><code>headers: { Authorization: 'Bearer ' + key }</code></td></tr>
+        <tr><th scope="row"><code>res.ok</code></th><td>True for a 2xx response</td><td><code>if (!res.ok) return { error: 'Failed' }</code></td></tr>
+        <tr><th scope="row"><code>HttpOnly</code> cookie flag</th><td>Hides the cookie from scripts</td><td><code>Set-Cookie: id=abc; HttpOnly</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Official sources checked on 2 December 2026.</p><ul><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html" rel="noopener">OWASP: HTML5 Security Cheat Sheet</a> (local storage and script access)</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/RequestInit" rel="noopener">MDN: RequestInit</a> (<code>credentials</code>)</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" rel="noopener">MDN: Using HTTP cookies</a> (cookies, <code>HttpOnly</code>, <code>SameSite</code>)</li><li><a href="https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html" rel="noopener">Spring Security: CSRF</a> (CSRF token on state-changing requests)</li><li><a href="https://www.rfc-editor.org/rfc/rfc6265.html" rel="noopener">RFC 6265: HTTP State Management</a> (cookies)</li><li><a href="https://www.rfc-editor.org/rfc/rfc7519.html" rel="noopener">RFC 7519: JSON Web Token</a> (claims are readable)</li><li><a href="https://www.rfc-editor.org/rfc/rfc8725.html" rel="noopener">RFC 8725: JWT Best Current Practices</a> (handling tokens)</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110: HTTP Semantics</a> (status codes and headers)</li></ul>
+  </section>
+</dialog>
+</main>

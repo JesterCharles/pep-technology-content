@@ -8,114 +8,102 @@
 
 ## Teaching
 
-Spring controllers are new here, so make a guess. The next activity explains the answer.
+Four annotations turn a class into an HTTP API:
 
-Your Javalin app has `app.get("/workshops", ctx -> ctx.json(service.all()))`. You write this Spring class instead:
+| Annotation | What it does |
+| --- | --- |
+| `@RestController` on the class | Every method's return value becomes the response body, written as JSON. |
+| `@GetMapping("/path")` | Sends GET requests for that path to the method. |
+| `@PostMapping("/path")` | Sends POST requests for that path to the method. |
+| `@RequestBody` on a parameter | Reads the JSON request body into that parameter's type. |
+
+A record gives the JSON its shape: each component becomes a field. The workshops controller:
 
 ```
-@RestController
-class WorkshopController {
-  private final WorkshopService service;
-  WorkshopController(WorkshopService service) { this.service = service; }
+record Workshop(String code, int seats) {}
 
-  @GetMapping("/workshops")
-  List<Workshop> all() { return service.all(); }
+@GetMapping("/workshops")
+List<Workshop> all() {
+  return service.all();
+}
+
+@PostMapping("/workshops")
+Workshop add(@RequestBody Workshop w) {
+  return service.add(w);
 }
 ```
 
-`@RestController` means every handler writes its return value to the response body. `@GetMapping` and `@PostMapping` map a path and an HTTP method to a Java method.
+A GET and a POST can share a path: Spring picks the method by HTTP method and path together.
 
-A Java record makes a concise response shape, and Spring serializes its components to JSON fields.
+From a terminal, `curl` sends a request and prints the response body.
 
-The workshop controller's record and methods:
+| Part | What it does |
+| --- | --- |
+| `curl url` | Sends a GET to the URL. |
+| `-d 'json'` | Sends that text as the request body. With a body, curl sends a POST. |
+| `-H "Content-Type: application/json"` | Says the body is JSON. Without it, Spring does not read the body and answers 415. |
+| `-X POST` | Names the method outright; optional once `-d` is there. |
 
-```
-record Workshop(long id, String title) {}
-
-@GetMapping("/workshops")
-List<Workshop> all() { return service.all(); }
-@PostMapping("/workshops")
-Workshop add(@RequestBody Workshop workshop) { return service.add(workshop); }
-```
-
-Compared with the Javalin routes from Java Foundations: the route path moves into an annotation, the handler becomes a method, and `ctx.json(value)` becomes `return value`. `@RequestBody` on a parameter reads the JSON request body into that type, like Javalin's `ctx.bodyAsClass`.
-
-A request reaches a handler by method plus path. The same path can have a GET and a POST with different methods.
+Against a rooms API, a GET and then a POST:
 
 ```
-curl localhost:8080/workshops
-curl -X POST localhost:8080/workshops -H "Content-Type: application/json" -d '{"id":2,"title":"Advanced"}'
+curl localhost:8080/rooms
+curl localhost:8080/rooms -H "Content-Type: application/json" -d '{"name":"Lab 2","seats":16}'
 ```
 
-A plain URL sends GET. Adding `-d` (`--data`) sends POST unless you choose another method, so `-X POST` is optional here. Without the JSON content type, the body is not treated as JSON.
+Porting a Javalin route is a fixed set of swaps:
 
-You port `app.post("/items", ctx -> ctx.json(service.add(ctx.bodyAsClass(Item.class))))` from Javalin to Spring.
+| Javalin | Spring |
+| --- | --- |
+| `config.routes.post("/items", ctx -> …)` | `@PostMapping("/items")` on a method |
+| The lambda body | The method body |
+| `ctx.bodyAsClass(Item.class)` | A parameter marked `@RequestBody`, of type `Item` |
+| `ctx.json(value)` | `return value;`, with the value's type as the return type |
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- Mark a class `@RestController`, so each method's return value becomes the JSON response body.
+- Map methods with `@GetMapping` and `@PostMapping`; Spring picks one by HTTP method and path together.
+- Shape JSON with a record, and read a JSON request body with `@RequestBody`.
+- Call an API with `curl`: a plain URL sends GET, and a body with the JSON content type sends a POST.
+- Port a Javalin route: the path moves into an annotation, `ctx.bodyAsClass` becomes `@RequestBody`, and `ctx.json(value)` becomes `return value;`.
 
-- `@RestController` plus mapping annotations connect requests to methods.
-- Return values become JSON; records are a concise response shape.
-- A path and an HTTP method together select the handler.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start above the class, then fill the two TODO comments in order.
+Work through the TODOs from the top, with the workshops example beside you. Each TODO needs one row of the table. Which annotation turns the class into a REST controller, and which one lets the POST method read the booking?
 
-Next step: Name the annotation that makes return values become the response body.
+The rooms example shows both requests. The GET needs only the URL. The POST needs a body and the header that says the body is JSON.
 
-Another hint Hint 2 of 2 for Activity 2
+Each TODO is one row of the swap table. Once nothing reads `ctx`, the method no longer needs it: what should it take, and what should it return?
 
-Where to act: Inside the class, write the GET method first.
-
-Next step: The POST parameter needs an annotation that says it is read from the JSON body.
-
-Printed alternative: Declare the Booking record with its two components, add the class annotation, a GET mapping that returns the list and a POST mapping that reads a Booking from the request body. Starter file: `BookingController.java`.
-
-Where to act: Use the command box under the log.
-
-Next step: Your first command needs no method flag; the second needs a content-type header and a body.
-
-Printed alternative: Run the GET and see the JSON list, then run the POST with its content type and JSON body and see the created workshop.
-
-- `ctx.pathParam` maps to `@PathVariable`; `ctx.queryParam` to `@RequestParam`; `ctx.bodyAsClass` to `@RequestBody`.
-- A normal return defaults to 200.
+Quick reference Close Cheat sheet Controller annotations and curl options from this topic, with generic examples Command or syntaxWhat it doesExample `@RestController`Return values become the response body, as JSONOn `class TeamController` `@GetMapping("/path")`Sends GET requests for the path to a method`@GetMapping("/teams")` `@PostMapping("/path")`Sends POST requests for the path to a method`@PostMapping("/teams")` `@RequestMapping("/path")` on the classA path every method in the class starts from`@RequestMapping("/teams")` `@RequestBody Type name`Reads the JSON request body into the parameter`@RequestBody Team team` `record Name(components) {}`A JSON shape: each component is a field`record Team(String name, int size) {}` `curl url`Sends a GET and prints the response body`curl localhost:8080/teams` `-H "Content-Type: application/json" -d 'json'`Sends a JSON body; with a body, curl sends a POST`-d '{"name":"Ops","size":4}'` `-i`Prints the status line and headers before the body`curl -i localhost:8080/teams` `415 Unsupported Media Type`The body was sent without a content type the method readsA POST with `-d` but no JSON header The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://spring.io/guides/gs/rest-service/
-- https://docs.spring.io/spring-boot/reference/web/servlet.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
-- https://javalin.io/documentation
-- https://docs.spring.io/spring-boot/reference/features/json.html
+- Spring guide: Building a RESTful Web Service
+- Spring Boot reference: Servlet web applications
+- Spring Framework reference: Mapping requests
+- Javalin documentation
+- Spring Boot reference: JSON
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: a client sends GET /workshops to a @RestController whose @GetMapping("/workshops") method returns service.all() as a List of Workshop. What does the client get back? Options: a view template named after the method; an empty body, because nothing calls ctx.json; JSON for the list, with status 200; a 404, because no route was registered in main. Answer: JSON for the list, with status 200. A @RestController writes the return value to the response body as JSON, and a normal return answers 200. Choosing a view is what a plain @Controller does; Spring writes the returned value itself; and annotated handler methods are found when the application starts.
 
-- **A. Not this one:** A `@RestController` writes the return value to the response body. It does not choose a view.
-- **B. Not this one:** Spring writes the returned value for you. There is no context object to call.
-- **C. Correct answer:** Right. The return value is serialized to JSON, and a normal return defaults to 200.
-- **D. Not this one:** Spring registers annotated handler methods during startup.
+### explore
 
-### terminal
-
-**Printed alternative:** Declare the Booking record with its two components, add the class annotation, a GET mapping that returns the list and a POST mapping that reads a Booking from the request body. Starter file: `BookingController.java`.
+Practice editor. Starter, BookingController.java: a TODO to declare the Booking record with a long id and a String email; a TODO above the class to mark it as a REST controller; the class with a BookingService field set by its constructor, and a comment that BookingService has all() and save(Booking); a TODO for GET /bookings returning every booking; and a TODO for POST /bookings saving the posted booking and returning it. Run checks the code against the four checklist items; it does not compile or run it.
 
 ### terminal
 
-**Printed alternative:** Run the GET and see the JSON list, then run the POST with its content type and JSON body and see the created workshop.
+Practice terminal for the workshops API on localhost:8080, with canned responses. curl localhost:8080/workshops prints [{"code":"SB-101","seats":12},{"code":"SB-102","seats":20}]. A POST to localhost:8080/workshops with -H "Content-Type: application/json" and a JSON body such as -d '{"code":"SB-201","seats":8}' prints the saved workshop, {"code":"SB-201","seats":8}. The same POST without the content type header prints a 415 Unsupported Media Type error; a POST with no body, or a body that is not JSON, prints a 400 Bad Request error.
 
-### mcq
+### explore
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** The HTTP method must stay POST, and no annotation here reads the JSON body.
-- **B. Correct answer:** Right. The annotation maps the route, `@RequestBody` replaces `bodyAsClass` and `return` replaces `ctx.json`.
-- **C. Not this one:** `Context` is a Javalin type, so this method is not the Spring approach.
-- **D. Not this one:** These two annotations have swapped roles.
+Practice editor. Starter, RoomController.java: a @RestController with a RoomService field set by its constructor (a comment notes that RoomService.add(Room) returns the saved room), the original Javalin route in a comment, and a method void add(Context ctx) whose body calls ctx.json on service.add(ctx.bodyAsClass(Room.class)). Three TODOs mark where the POST /rooms mapping goes, the parameter line to change so the Room comes from the JSON body, and the body line to change so the method returns what the service adds. Run checks the code against the three checklist items; it does not compile or run it.

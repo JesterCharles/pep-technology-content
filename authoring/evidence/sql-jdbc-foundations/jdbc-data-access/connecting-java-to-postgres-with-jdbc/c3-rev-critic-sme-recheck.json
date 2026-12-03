@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME conformance critic subagent (fresh context, read-only), review round b1",
+  "reviewedPath": "sql-jdbc-foundations/jdbc-data-access/connecting-java-to-postgres-with-jdbc/artifact.html",
+  "reviewedSha256": "e6a964ff709f0d3589675a376ff9ae07c351a33470e8983884bf39b00f26d336",
+  "artifactHashes": {
+    "artifact.html": "e6a964ff709f0d3589675a376ff9ae07c351a33470e8983884bf39b00f26d336",
+    "artifact.gift": "8fa09fbe86a4c4a3d426a571479bb2f4bebacf6c2cdd6cddb4e51207c1228d55",
+    "video-artifact.md": "4056866ca64f5701aaa7e18d2a4193b34ff841fe98b2182aa15c2b86e3e0b3cd"
+  },
+  "findings": [
+    {
+      "id": "JS5-1",
+      "severity": "high",
+      "location": {
+        "file": "sql-jdbc-foundations/jdbc-data-access/connecting-java-to-postgres-with-jdbc/artifact.html",
+        "selector": "A4 editor (Db.java connect()); JDBCHK.read defs/lastDef, jdbcchk.js"
+      },
+      "claim": "The reader keeps only the first '=' definition it sees per local and ignores '+=' and a later guarded reassignment, so correct code is graded MISS with a false trace. Run by me: 'String port = System.getenv(\"PGPORT\"); if (port == null) { port = \"5432\"; }' gives MISS with 'the URL says 5432' for the test job, but PGPORT is set there (6432), so the real run connects. 'String url = \"jdbc:postgresql://\"; url += host + \":\" + port; url += \"/\" + db;' gives MISS with a false 'URL reads jdbc:postgresql://' shape note. The reading itself teaches that getenv returns null when unset, which invites the default form. Variants saved in scratch-sme/v-connecting.cjs and my-connecting.txt.",
+      "evidence": [
+        {
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2",
+          "section": "15.26.2 Compound Assignment Operators",
+          "retrievedAt": "2026-12-02",
+          "textSha256": "54f13076ef5f1ea458e04f0d952506ba1a2425cded5cadc2dd16cb1c7c354aba"
+        }
+      ],
+      "recommendation": "Treat any later plain reassignment of a local, or any compound assignment (+=), in connect() as a limit (Not run) naming that line, instead of folding the first or last '='. Add E7 cases for the if-null default and for +=.",
+      "reviewedSha256": "e6a964ff709f0d3589675a376ff9ae07c351a33470e8983884bf39b00f26d336"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/jdbc-data-access/connecting-java-to-postgres-with-jdbc/critic-sme.json",
+    "items": []
+  }
+}

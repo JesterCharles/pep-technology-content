@@ -6,319 +6,682 @@
     "equals": "true"
   },
   "progress": {
-    "selector": "#pep-progress",
-    "text": "^4 of 4 activities"
+    "selector": "#prog-text",
+    "text": "· 4 of 4 done ·"
   },
   "routes": {
     "success": [
       {
         "do": "check",
-        "selector": "#a1-c"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a3-bind-all"
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
       },
       {
         "do": "check",
-        "selector": "#a3-who-api"
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
       },
       {
         "do": "click",
-        "selector": "#a3-check"
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a4-b"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-conf-1"
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi run app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 4 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 4 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongFirst": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
         "do": "expectText",
-        "selector": "#a1-feedback",
-        "text": "Try again"
+        "selector": "#fb-1",
+        "text": "Correct answer"
       },
       {
-        "do": "check",
-        "selector": "#a1-c"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
-      },
-      {
-        "do": "click",
-        "selector": "#a2-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-bind-loop"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-who-api"
-      },
-      {
-        "do": "click",
-        "selector": "#a3-check"
+        "selector": "#ed-2-run"
       },
       {
         "do": "expectText",
-        "selector": "#a3-feedback",
-        "text": "Try again"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-bind-all"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-who-api"
-      },
-      {
-        "do": "click",
-        "selector": "#a3-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-a"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-conf-1"
-      },
-      {
-        "do": "click",
-        "selector": "#a4-check"
+        "selector": "#ed-2-problems",
+        "text": "own database"
       },
       {
         "do": "expectText",
-        "selector": "#a4-feedback",
-        "text": "Try again"
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
       },
       {
-        "do": "check",
-        "selector": "#a4-b"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-conf-1"
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-bind\"][value=\"loop\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "does not show a call from api succeeding"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi run app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 4 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 4 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongTwice": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-problems",
+        "text": "own database"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-continue",
+        "equals": "false"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - pgdata:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-problems",
+        "text": "must not share"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-continue",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-credit",
+        "equals": "0"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-2",
+        "text": "come back to this task later"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-completed",
+        "equals": "true"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a3-bind-loop"
+        "selector": "input[name=\"a3-bind\"][value=\"loop\"]"
       },
       {
         "do": "check",
-        "selector": "#a3-who-api"
+        "selector": "input[name=\"a3-who\"][value=\"laptop\"]"
       },
       {
         "do": "click",
-        "selector": "#a3-check"
+        "selector": "#x3-check"
       },
       {
-        "do": "click",
-        "selector": "#a3-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Not yet"
       },
       {
         "do": "check",
-        "selector": "#a4-a"
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
       },
       {
         "do": "check",
-        "selector": "#a4-conf-1"
+        "selector": "input[name=\"a3-who\"][value=\"inside\"]"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
+        "selector": "#x3-check"
       },
       {
-        "do": "check",
-        "selector": "#a4-c"
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "api service as the caller"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "input[name=\"a3-bind\"][value=\"loop\"]"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi run app/main.py\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "own database"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-credit",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi run app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 4 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 4 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ]
   },
   "simulatorEdges": [
     {
-      "name": "empty first check stays incomplete and uses no attempt",
+      "name": "an unchanged start state is incomplete and uses no attempt",
       "actions": [
         {
+          "do": "check",
+          "selector": "input[name=\"predict\"][value=\"b\"]"
+        },
+        {
           "do": "click",
-          "selector": "#a1-check"
+          "selector": "#next-activity"
         },
         {
           "do": "expectText",
-          "selector": "#a1-feedback",
-          "text": "Not checked yet"
+          "selector": "#fb-1",
+          "text": "Correct answer"
+        },
+        {
+          "do": "expectText",
+          "selector": "#prog-text",
+          "text": "· 1 of 4 done"
+        },
+        {
+          "do": "expectEnabled",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "fill",
+          "selector": "#ed-2-input",
+          "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
+        },
+        {
+          "do": "click",
+          "selector": "#ed-2-run"
+        },
+        {
+          "do": "expectText",
+          "selector": "#ed-2-status",
+          "text": "All checks pass"
+        },
+        {
+          "do": "expectText",
+          "selector": "#prog-text",
+          "text": "· 2 of 4 done"
+        },
+        {
+          "do": "expectEnabled",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#x3-check"
+        },
+        {
+          "do": "expectText",
+          "selector": "#fb-3",
+          "text": "Make a change first"
         },
         {
           "do": "expectAttribute",
-          "selector": "#activity-1",
+          "selector": "#activity-3",
           "attribute": "data-pep-attempts",
           "equals": "0"
         },
         {
-          "do": "expectAttribute",
-          "selector": "#lesson",
-          "attribute": "data-pep-complete",
-          "equals": "false"
-        }
-      ]
-    },
-    {
-      "name": "unchanged starter uses no attempt",
-      "actions": [
-        {
-          "do": "check",
-          "selector": "#a1-a"
-        },
-        {
-          "do": "click",
-          "selector": "#a1-check"
-        },
-        {
-          "do": "check",
-          "selector": "#a1-b"
-        },
-        {
-          "do": "click",
-          "selector": "#a1-check"
-        },
-        {
-          "do": "click",
-          "selector": "[data-pep-next]"
-        },
-        {
-          "do": "click",
-          "selector": "#a2-check"
-        },
-        {
           "do": "expectText",
-          "selector": "#a2-feedback",
-          "text": "Not checked yet"
-        },
-        {
-          "do": "expectAttribute",
-          "selector": "#activity-2",
-          "attribute": "data-pep-attempts",
-          "equals": "0"
+          "selector": "#prog-text",
+          "text": "· 2 of 4 done"
         }
       ]
     }
@@ -327,226 +690,598 @@
     "actions": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a1-b"
-      },
-      {
-        "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-reset]"
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
       },
       {
         "do": "check",
-        "selector": "#a1-c"
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
       }
     ],
     "credit": {
-      "selector": "#pep-progress",
-      "text": "^1 of 4 activities"
+      "selector": "#prog-text",
+      "text": "· 3 of 4 done ·"
     }
   },
   "keyboard": [
     {
       "do": "check",
-      "selector": "#a1-c"
+      "selector": "input[name=\"predict\"][value=\"b\"]"
     },
     {
       "do": "click",
-      "selector": "#a1-check"
+      "selector": "#next-activity"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-1",
+      "text": "Correct answer"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 1 of 4 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#next-activity"
     },
     {
       "do": "fill",
-      "selector": "#a2-code",
-      "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+      "selector": "#ed-2-input",
+      "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
     },
     {
       "do": "click",
-      "selector": "#a2-check"
+      "selector": "#ed-2-run"
+    },
+    {
+      "do": "expectText",
+      "selector": "#ed-2-status",
+      "text": "All checks pass"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 2 of 4 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "#a2-check"
-    },
-    {
-      "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#next-activity"
     },
     {
       "do": "check",
-      "selector": "#a3-bind-all"
+      "selector": "input[name=\"a3-bind\"][value=\"all\"]"
     },
     {
       "do": "check",
-      "selector": "#a3-who-api"
+      "selector": "input[name=\"a3-who\"][value=\"api\"]"
     },
     {
       "do": "click",
-      "selector": "#a3-check"
+      "selector": "#x3-check"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-3",
+      "text": "Correct"
+    },
+    {
+      "do": "expectAttribute",
+      "selector": "#activity-3",
+      "attribute": "data-pep-grade",
+      "equals": "1"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 3 of 4 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#next-activity"
     },
     {
-      "do": "check",
-      "selector": "#a4-b"
-    },
-    {
-      "do": "check",
-      "selector": "#a4-conf-1"
+      "do": "fill",
+      "selector": "#ed-4-input",
+      "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi run app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
     },
     {
       "do": "click",
-      "selector": "#a4-check"
+      "selector": "#ed-4-run"
+    },
+    {
+      "do": "expectText",
+      "selector": "#ed-4-status",
+      "text": "All checks pass"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 4 of 4 done"
+    },
+    {
+      "do": "expectText",
+      "selector": "#complete-msg",
+      "text": "^All 4 activities finished"
+    },
+    {
+      "do": "expectVisible",
+      "selector": "#done-panel"
     }
   ],
   "guidance": {
     "activityNavigation": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
       }
     ],
     "activityNavigationKeyboard": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
       }
     ],
     "activityNavigationTouch": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"b\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\nvolumes:\n  pgdata:"
+        "selector": "#ed-2-input",
+        "value": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    volumes:\n      - reports-data:/var/lib/postgresql\n    environment:\n      # TODO: database and user reports, password from .env\n      POSTGRES_DB: reports\n      POSTGRES_USER: reports\n      POSTGRES_PASSWORD: ${REPORTS_DB_PASSWORD}\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n  reports-data:\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-bind\"][value=\"all\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-who\"][value=\"api\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-4-input",
+        "value": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    ports:\n      - \"0.0.0.0:8000:8000\"\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@reports-db:5432/reports\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-4-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-4-problems",
+        "text": "publishing a port does not change that"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 4 done"
       }
     ],
     "objectives": [
       {
         "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectVisible",
-        "selector": "#pep-objectives-body"
-      },
-      {
-        "do": "press",
-        "selector": "[data-pep-objectives] > summary",
-        "key": "Escape"
-      },
-      {
-        "do": "expectHidden",
-        "selector": "#pep-objectives-body"
+        "selector": "details[data-pep-objectives] > summary"
       }
     ],
     "objectivesTouch": [
       {
         "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectVisible",
-        "selector": "#pep-objectives-body"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectHidden",
-        "selector": "#pep-objectives-body"
+        "selector": "details[data-pep-objectives] > summary"
       }
     ],
     "hints": true

@@ -1,0 +1,202 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="8">
+<header class="pep-topicbar">
+  <h1>Monolith vs microservices: a database per service and the trade-offs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 8 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Compare a monolith and microservices on deployment, scaling and failure isolation for a described system</li>
+        <li>Explain the database-per-service pattern and why one service must not read another service's tables directly</li>
+        <li>Name a cost that microservices add for a given design, such as network failures, consistency across services or operational overhead</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a report crash does</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Compare a monolith and services</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Spot a shared database in review</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Review a proposal to split</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess what a report crash does</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Right now the shop is one Spring Boot app that ships as a whole. That keeps building and debugging simple. As systems grow, teams ask whether some parts should be their own services. Splitting has real costs, and shared data is where it usually goes wrong.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: the shop is one Spring Boot process that handles checkout and generates reports. A memory bug in the report code uses up the heap and the JVM process exits. What happens to checkout? Options: it keeps working because only report code had the bug; it stops too because both run in the same process; the JVM restarts the report code; nothing happens until the next deployment. Answer: checkout stops too, because one process fails as a whole.">
+          <legend class="pep-task-lead" id="guess-q">A memory bug in the report code uses up the heap, and the JVM process exits. What happens to checkout?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Checkout keeps working, because only report code had the bug</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Checkout stops too, because both run in the same process</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">The JVM restarts the report code and leaves checkout running</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Nothing happens until the next deployment</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Compare a monolith and services</h2>
+      <div data-pep-teaching>
+        <p>A <strong>monolith</strong> is one deployable unit running in one process. <strong>Microservices</strong> are separate processes that talk over the network and deploy alone.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three questions</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">What it asks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deploy</th><td>What ships for one change</td></tr>
+            <tr><th scope="row">Scale</th><td>What can run more copies alone</td></tr>
+            <tr><th scope="row">Fail</th><td>What stops together</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="pep-figure"><svg viewBox="0 0 360 150" role="img" aria-label="One process versus two services" aria-describedby="f-shapes-c"><rect class="node" x="4" y="24" width="150" height="112" rx="8"/><text class="label" x="79" y="50" text-anchor="middle">one process</text><text class="label" x="79" y="84" text-anchor="middle">checkout</text><text class="label" x="79" y="112" text-anchor="middle">reports</text><rect class="node" x="188" y="24" width="168" height="48" rx="8"/><text class="label" x="272" y="54" text-anchor="middle">api</text><path class="edge" d="M272 72 V88"/><rect class="node is-focus" x="188" y="88" width="168" height="48" rx="8"/><text class="label" x="272" y="118" text-anchor="middle">reports</text></svg><figcaption id="f-shapes-c">Left: one process. Right: two services joined by a network call.</figcaption></figure>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body"><p data-pep-anecdote-story>One restaurant kitchen serves every dish. If the fryer catches fire, the whole restaurant closes. A food court has separate stalls, so one closure leaves the others open, but customers now walk between stalls and each stall runs its own till.</p><p data-pep-anecdote-map>Separate stalls contain a failure, and they add walking and coordination.</p></div></details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Find the shape and event where a report crash leaves checkout running.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="shapes"><span>Try both shapes</span><span class="st"></span></li><li data-goal="state"><span>The right state, checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Open the Shape control first.</p><p data-pep-hint-step><strong>Next step:</strong> Ask which shape gives report code a process of its own.</p></div></details>
+      </div>
+      <div class="control" data-restore="2"><div data-interaction="explore" data-pep-explore id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="State finder: choose a Shape (one monolith or two services) and an Event (ship a report fix, report traffic spikes or report code crashes). An outcome box says what is deployed, scaled or stopped for each pair and what that costs. Find the pair where a report crash leaves checkout running.">
+        <fieldset><legend>Shape</legend><div class="opts"><label class="opt"><input type="radio" name="a2-shape" value="monolith" checked><span class="ot">One monolith</span></label><label class="opt"><input type="radio" name="a2-shape" value="services"><span class="ot">Two services</span></label></div></fieldset>
+        <fieldset><legend>Event</legend><div class="opts"><label class="opt"><input type="radio" name="a2-event" value="deploy" checked><span class="ot">Ship a report fix</span></label><label class="opt"><input type="radio" name="a2-event" value="spike"><span class="ot">Report traffic spikes</span></label><label class="opt"><input type="radio" name="a2-event" value="crash"><span class="ot">Report code crashes</span></label></div></fieldset>
+        <div class="model pep-js-only" id="model-2" data-pep-model role="status" aria-live="polite" aria-label="Outcome" tabindex="0"></div>
+        <div class="row"><button type="button" class="primary" id="x2-check" data-pep-check="choice">Check this state</button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Spot a shared database in review</h2>
+      <div data-pep-teaching>
+        <p>In the <strong>database-per-service</strong> pattern, each service keeps its data private, in its own tables, schema or server. Others reach it only through its API.</p>
+        <p>Why? A reader of <code>reports</code> tables makes them a contract <code>reports</code> can no longer change alone.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Mark each design as fitting or breaking database per service.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>A verdict in every row</span><span class="st"></span></li><li data-goal="right"><span>Every row right</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the row that mentions SQL.</p><p data-pep-hint-step><strong>Next step:</strong> For each row, ask who reads the data and whether they own it.</p></div></details>
+      </div>
+      <div class="control" data-restore="3"><div data-interaction="explore" id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="Review rows: mark each of four designs Fits or Breaks for database per service. 1: api runs a SQL query against the reports-db tables to show a total. 2: api calls GET /reports/42, and reports reads its own database. 3: the reports team renames a column in its own table and changes no API. 4: both services use one shared shop schema, to avoid writing an API.">
+        <fieldset><legend><code>api</code> runs SQL against the <code>reports-db</code> tables to show a total.</legend><div class="opts"><label class="opt"><input type="radio" name="a3-r1" value="fits"><span class="ot">Fits</span></label><label class="opt"><input type="radio" name="a3-r1" value="breaks"><span class="ot">Breaks</span></label></div></fieldset>
+        <fieldset><legend><code>api</code> calls <code>GET /reports/42</code>; <code>reports</code> reads its own database.</legend><div class="opts"><label class="opt"><input type="radio" name="a3-r2" value="fits"><span class="ot">Fits</span></label><label class="opt"><input type="radio" name="a3-r2" value="breaks"><span class="ot">Breaks</span></label></div></fieldset>
+        <fieldset><legend><code>reports</code> renames a column in its own table; no API changes.</legend><div class="opts"><label class="opt"><input type="radio" name="a3-r3" value="fits"><span class="ot">Fits</span></label><label class="opt"><input type="radio" name="a3-r3" value="breaks"><span class="ot">Breaks</span></label></div></fieldset>
+        <fieldset><legend>Both services share one <code>shop</code> schema, to avoid writing an API.</legend><div class="opts"><label class="opt"><input type="radio" name="a3-r4" value="fits"><span class="ot">Fits</span></label><label class="opt"><input type="radio" name="a3-r4" value="breaks"><span class="ot">Breaks</span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check rows</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Review a proposal to split</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Costs of splitting</caption>
+          <thead><tr><th scope="col">Cost of splitting</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Network failures</th><td>An in-process call can now time out</td></tr>
+            <tr><th scope="row">Consistency</th><td>Each database commits alone, so services can briefly disagree</td></tr>
+            <tr><th scope="row">Operational overhead</th><td>More images, deployments and logs to run</td></tr>
+          </tbody>
+        </table></div>
+        <p>The team: three developers ship together weekly; load is even.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Split into services at all?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Parts change, scale or fail on different schedules.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Splitting costs more than it saves.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Design reviews and ticket refinement.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “Monolith or microservices?” for a given system.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A monolith deploys, scales and fails as one; services can do each alone.</li>
+        <li>Each service's data stays private behind its API.</li>
+        <li>Splitting adds failing calls, consistency work and operations.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate proposes splitting the shop into nine services.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One comment chosen and checked</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control" data-restore="4"><fieldset data-interaction="mcq" id="x4" aria-describedby="task-4-lead" data-static-alt="Question: three developers ship the shop together once a week, and load is even across its modules. A proposal splits it into nine services. Which review comment fits? Options: split now, because microservices always scale better; split, but let all nine share one database; keep the monolith, because a monolith cannot have outages; don't split, because nine services add costs nothing here needs.">
+        <legend>Which review comment fits this team?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a4-choice" value="a"><span class="ot">Split now: microservices always scale better than a monolith.</span></label><label class="opt"><input type="radio" name="a4-choice" value="b"><span class="ot">Split, but let all nine share one database to keep things simple.</span></label><label class="opt"><input type="radio" name="a4-choice" value="d"><span class="ot">Keep the monolith, because a monolith cannot have outages.</span></label><label class="opt"><input type="radio" name="a4-choice" value="c"><span class="ot">Don’t split: nine services add costs nothing here needs.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x4-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body"><p data-pep-optional-time><strong>Optional time:</strong> about 3 minutes</p><p data-pep-success-criteria><strong>Success criteria:</strong> For a system you know, name one part that would gain from being its own service, the deployment, scaling or failure reason why, and one new cost that split adds.</p></div></details>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You compared a monolith with services, spotted shared databases in review and weighed a proposal to split.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Terms from this topic</caption>
+      <thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Monolith</th><td>One deployable unit: modules built, released and scaled together in one process</td></tr>
+        <tr><th scope="row">Microservices</th><td>Separate processes that talk over the network and are deployed on their own</td></tr>
+        <tr><th scope="row">Database per service</th><td>Each service's tables are private; other services use its API</td></tr>
+        <tr><th scope="row">Costs to weigh</th><td>Network failures, consistency across services, operational overhead</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Fetched on 4 November 2026 and re-checked against these live official sources on 1 December 2026.</p><ul><li><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices" rel="noopener">Microservices architecture style: independent deployment, fault isolation, challenges</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/microservices/design/data-considerations" rel="noopener">Data considerations for microservices: two services should not share a data store, eventual consistency</a></li><li><a href="https://microservices.io/patterns/data/database-per-service.html" rel="noopener">Pattern: Database per service: data private to a service and reached through its API</a></li><li><a href="https://martinfowler.com/articles/microservices.html" rel="noopener">Microservices (Lewis and Fowler): decentralized data management</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

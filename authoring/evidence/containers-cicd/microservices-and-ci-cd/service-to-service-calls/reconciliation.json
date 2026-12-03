@@ -52,6 +52,66 @@
       "decision": "accept",
       "rationale": "[C2 loop 1, 7b819b06] Reproduced on the 7b819b06 bytes with SC/variants-micro.mjs. AsyncClient(timeout=None) followed by a per-request timeout object is correct HTTPX (a per-request timeout overrides the client's, per the HTTPX timeouts docs), yet the core rule fails it with “Try again … remove any timeout=None”. Reconciled severity: high, not low. workflow.md §2.3 and html-artifact-contract.md §5 rule 1 put correct code given a failure verdict at high or above, and standing rule 2 says never reject correct code. Implausibility lowers the urgency but not the class; this is the same reasoning I used in round 1 for C2-SME-secrets-01. A check-only fix exists, so it is fixed in this loop rather than recorded as a known limit. Fix (exact, PEP_CONFIG activity 2 check, no learner words change): replace `var none = /timeout\\s*=\\s*None/.test(c);` with `var none = /timeout\\s*=\\s*None(?![\\s\\S]*timeout\\s*=\\s*(?!\\s|None))/.test(c);`. This counts timeout=None as the misconception unless a later non-None timeout= follows it; the inner (?!\\s|None) stops `timeout = None` with spaces from counting as an override. Variant set: 56 cases in C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/c1f0cc16-2eb3-4124-8ce5-fa128b31a233/scratchpad/plover-micro/s2s-L1-cases.json, which is round 1's 36 plus the SME's 13 recheck cases plus 7 new ones; runs are in C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/c1f0cc16-2eb3-4124-8ce5-fa128b31a233/scratchpad/plover-micro/s2s-L1-before.txt and C:/Users/Charles/AppData/Local/Temp/claude/23cb2aae4695fe56/c1f0cc16-2eb3-4124-8ce5-fa128b31a233/scratchpad/plover-micro/s2s-L1-after.txt, and every case behaves as expected after the fix. Must pass (all four were Try again before): the SME's override case; client timeout=None + call timeout=httpx.Timeout(5.0, connect=2.0, read=3.0); client `timeout = None` + a limits variable passed per request; client timeout=None + a multi-line call with Timeout(3.0, connect=2.0). Must still fail on the core rule (Try again): no timeout; timeout=None kept with no override; client timeout=None with no override; a Timeout object built but timeout=None passed; client Timeout object + call timeout=None, which disables it; the same with `timeout = None` spaced; timeout=None on both client and call. Every round-1 pass case still passes. The frozen qa-paths.json route value keeps its verdict.",
       "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html"
+    },
+    {
+      "findingId": "nf-edu-s2s-EB1",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-education-a.md; fixed before landing: The A4 example is now a 404 pass-through (if resp.status_code == 404: raise HTTPException(404, \"no such report\")), which matches no A4 row and is technically correct. E7 act 4 cases (504/502/503 passes; timeout as 502 fails; two wrong checks reveal) and smoke 37/37 ok; qa-paths wrongFirst and wrongTwice routes reach Topic complete."
+    },
+    {
+      "findingId": "nf-edu-s2s-EB2",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-education-a.md; fixed before landing: The RemoteProtocolError example was removed by the EB1 fix, so the false claim is gone. Smoke 37/37 ok."
+    },
+    {
+      "findingId": "nf-edu-s2s-EB11",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-education-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-edu-s2s-EB12",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-education-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB1",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md and left open on purpose: Medium, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB2",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB3",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB4",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md; fixed before landing: Removed together with education EB1: the A4 example is now a 404 pass-through. Smoke 37/37 ok."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB9",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
+    },
+    {
+      "findingId": "nf-sme-s2s-SB10",
+      "decision": "accept",
+      "file": "containers-cicd/microservices-and-ci-cd/service-to-service-calls/artifact.html",
+      "rationale": "[Nf decision by containers-cicd course coordinator (Claude Opus 5.5; not the page author and not a conformance critic), reviewed each decision against the conformance reports and conformance-fixes.md at landing, 2026-12-02 (non-author reconciler) on 2026-12-02 for author independent education and SME conformance critics (sonnet), containers-cicd review phase.] [Landing prep, containers-cicd review phase] Finding valid as reported in conformance-sme-a.md and left open on purpose: Low, it does not make a page claim false or block a learner on the common path, and the page sources are frozen in this phase. Recorded for a later pass; it is not a High or Critical finding."
     }
   ]
 }

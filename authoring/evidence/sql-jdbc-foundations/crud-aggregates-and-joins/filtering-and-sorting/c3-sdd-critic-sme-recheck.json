@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), SDD review round c1",
+  "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+  "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1",
+  "artifactHashes": {
+    "artifact.html": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1",
+    "artifact.gift": "51f1f5ac52f670d47648710a421485664e80cb27dad55afc030bcd501ff1385e",
+    "video-artifact.md": "6c1cc20ec7f19479c0f6cfa8b4ef8c169452ebf6142e04b268d06cc6b9dadcf4"
+  },
+  "findings": [
+    {
+      "id": "CRS3-1",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "selector": "#ed4 (TOPIC.sql[4].check, sort goal)"
+      },
+      "claim": "Activity 4's goal asks only for 'equal fees in a repeatable order' and its hint says only 'then the tie-breaker', but the check accepts only a tie-breaker that yields course_id ascending. A valid repeatable tie-breaker (the unique primary key course_id sorted high to low) gets MISS with the note 'now put the priciest course first: add DESC after fee', which is false: the learner's fee key already has DESC and NULLS LAST and the priciest course is already first. Probe scratch-sme/filt.cjs and reorder.cjs, case 'a4 tiebreak course_id DESC' -> MISS done={rows:true}, note 'The unpriced courses are last; now put the priciest course first: add DESC after fee.' The same note appears with title as the last key. Medium, not high: course_id ascending is the form most learners write (it is Activity 3's named tie-breaker and Hint 2 points to it), so the rejected forms are less common, and a later passing run still completes the task; the harm is a false note on the final.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/sql-select.html",
+          "section": "SELECT, ORDER BY Clause",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "d2505225729ef26965a53d20e0b76cca89750d000b6e8735e70c3ff5d126937c"
+        }
+      ],
+      "recommendation": "Either accept any last sort key that is a unique column (course_id in either direction) when fee DESC NULLS LAST is first, or keep the course_id-ascending rule but name it in the goal ('course_id as the tie-breaker', as Activity 3 does) and give a true note when the fee key is already right but the tie-breaker differs (e.g. 'sort the tie-breaker course_id from low to high').",
+      "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1"
+    },
+    {
+      "id": "CRS3-2",
+      "severity": "medium",
+      "location": {
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "selector": "#ed2, #ed3, #ed4 (TOPIC.sql[2..4].check, rows/filter goals)"
+      },
+      "claim": "All three checks compare whole rows positionally, so a correct query that lists the same columns in another order never completes, and the notes misdescribe it. A4 (the final) with the four columns reordered gets 'the result has extra columns. In your SELECT line, list only course_id, title, credits and fee' although there are no extra columns; A2 reordered gets the generic 'Compare Output with the task' note; A3 reordered gets 'Expect exactly the three courses ... filtered on credits in WHERE' although the filter is right. Probes: filt.cjs 'col order differs' MISS done={}; reorder.cjs 'filt a3 reorder' MISS done={}, 'filt a4 reorder' MISS with the extra-columns note. Other pages in this module (nulls A2, IUD A3 RETURNING) already pick columns by name. Medium, not high: each goal and TODO lists the columns in one order and most learners copy it, so a reordered list is a less common correct form; the miss costs a try but a later pass completes it. The false 'extra columns' note on the final is the main harm.",
+      "evidence": [
+        {
+          "url": "https://www.postgresql.org/docs/18/queries-select-lists.html",
+          "section": "7.3 Select Lists",
+          "retrievedAt": "2026-12-02T16:06:16Z",
+          "textSha256": "42ed923a5458221159c87836ad2aabb826e3db2cf4a55ba69ce6fd3b288ee280"
+        }
+      ],
+      "recommendation": "Compare H.pick(o.res,[named columns]) when the result has exactly those columns, as handling-nulls does; or, if column order is a lesson rule, add an explicit 'in that order' to the goal and a true note ('list the columns in the order the task names them') instead of 'extra columns'.",
+      "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FILT-01",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1",
+        "note": "No longer applies: the Activity 4 multiple-choice apply item was replaced by a hands-on editor (basics-shelf.sql). The built page has no radio input outside Activity 1 and no 'Question, with its answer' static block. The new check requires NULLS LAST: a descending fee sort without it is MISS with the note 'with DESC, NULL sorts first' (probe 'a4 no nulls last'), matching the documented default."
+      },
+      {
+        "findingId": "C2S-FILT-02",
+        "status": "resolved",
+        "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
+        "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1",
+        "note": "Defect absent: the page's SORTKEYS maps an output-column number and an output alias to the select item. Probes (scratch-sme/filt.cjs): A2 sorted by output-column numbers PASS; A2 sorted by output aliases PASS; A3 with the tie-breaker written as an output-column number PASS. (A separate false note remains for a non-course_id tie-breaker in A4: new finding CRS3-1.)"
+      }
+    ]
+  }
+}

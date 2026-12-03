@@ -8,23 +8,6 @@
 
 ## Teaching
 
-This has not been explained yet, so guess. In Java, a lambda may only use local variables that never change. Here `makeCounter` has already returned when `a` is called: is its `count` still around?
-
-```
-function makeCounter() {
-  let count = 0;
-  return () => {
-    count += 1;
-    return count;
-  };
-}
-const a = makeCounter();
-const b = makeCounter();
-a();
-a();
-console.log(a(), b());
-```
-
 Scope decides which names a line can read. `let` and `const` are block-scoped: visible only inside their `{ }`. Parameters and function-level names are visible throughout that function. Module top-level names are visible everywhere in the file. Lookups go outward, never inward.
 
 ```
@@ -46,50 +29,39 @@ A closure is a function plus access to the variables around where it was created
 
 That gives you private state with no class: code outside cannot read the variable, only call the function that uses it. Each call to the outer function creates new variables, so results are independent.
 
-Activity 1's counter, now counting by a chosen step:
+The ticker from the opening question, now adding a chosen amount:
 
 ```
-function makeCounter(step) {
+function makeStepper(by) {
   let count = 0; // one private count per makeCounter call
   return () => {
-    count += step;
+    count += by;
     return count;
   };
 }
-const byTwo = makeCounter(2);
+const byTwo = makeStepper(2);
 byTwo(); // 2
 byTwo(); // 4
 ```
 
 Loops create callbacks that run later, so which `i` do they remember? With `let`, each pass of a `for` loop gets a new binding (a fresh variable) of `i`, and each callback closes over its own. With `var`, there is one function-wide `i`, so all the callbacks share it and see its final value.
 
-A teammate attaches a click handler to each button in a loop, a very common use of closures. `document.querySelectorAll("button")` finds every button on the page, and `addEventListener` runs the arrow function on each click.
-
-```
-const buttons = document.querySelectorAll("button");
-for (let i = 0; i < buttons.length; i += 1) {
-  buttons[i].addEventListener("click", () => {
-    console.log("clicked", i);
-  });
-}
-```
+A typical ticket: two score widgets, `home` and `away`, share one total and overwrite each other. Where the total is declared decides whether they share it: a variable at the top of the file is one variable for every function that reads it, while a variable declared inside a function is created fresh on each call and lives on in any function that uses it.
 
 ## Recap
 
-Name lookups go outward from a line through its blocks, its function and the module, never inward. A closure is a function that keeps access to the variables around where it was created, which gives you private state. A `for` loop with `let` makes a fresh binding each pass, so callbacks remember their own value.
+- Name lookups go outward from a line through its blocks, its function and the module, never inward; a name no line can see throws `ReferenceError`.
+- A closure is a function that keeps access to the variables around where it was created, which gives you private state with no class.
+- Each call to an outer function creates new variables, so every closure it returns has its own.
+- A `for` loop with `let` makes a fresh binding each pass, so callbacks remember their own value.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does the last line print?
+The row naming `note`.
 
-- `1 1`: not correct. That would mean `count` resets on every call to the returned function. It is created once per `makeCounter` call.
-- `3 4`: not correct. That would mean `a` and `b` share one `count`. Each `makeCounter` call makes a new one.
-- It throws, because `count` no longer exists: not correct. In Java terms you might expect the local to be gone. Here the function keeps it alive.
-- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
-
-Where to act: The row naming `note`.
-
-Next step: Find the braces that directly enclose its declaration, then ask whether the line in question is inside them.
+Find the braces that directly enclose its declaration, then ask whether the line in question is inside them.
 
 - `tax` at line A: Can read it. Lookups go outward, and module scope encloses everything in the file.
 - `base` at line A: Can read it. The `if` block sits inside the function that owns the parameter.
@@ -97,67 +69,56 @@ Next step: Find the braces that directly enclose its declaration, then ask wheth
 - `total` at line B: Can read it. It is declared in the function block, and line B is in that block.
 - `total` at line C: ReferenceError. Line C is outside the function, and lookups never go inward.
 
-A coat-check attendant hands you a numbered ticket. You cannot walk behind the counter, but presenting the ticket gets your own coat back, and every other guest has a separate ticket and a separate coat.
+Inside `makeTally`, before anything is returned.
 
-You reach private things only through what you were handed, and each person has their own.
-
-Where to act: Inside `makeTally`, before anything is returned.
-
-Next step: Declare a variable for the running total here, so each `makeTally` call gets its own.
+Declare a variable for the running total here, so each `makeTally` call gets its own.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: After that variable, still inside `makeTally`.
+After that variable, still inside `makeTally`.
 
-Next step: Return an arrow function with one parameter. Its body updates the outer variable and then returns it.
+Return an arrow function with one parameter. Its body updates the outer variable and then returns it.
 
-function makeTally(start) { ___ } const t = makeTally(10); console.log(t(5)); console.log(t(1)); const other = makeTally(0); console.log(other(2));
+function makeTally(start) { // TODO: Keep a running total that begins at start. ___ // TODO: Return a function that adds // its argument to the total. ___ } const t = makeTally(10); console.log(t(5)); console.log(t(1)); const other = makeTally(0); console.log(other(2));
 
-Inside makeTally, keep a local running total and return a function that updates and returns it. Each makeTally call has its own total, so the output is 15, 16, 2.
+Declare the running total inside makeTally so each call has its own, then return an arrow function that adds its argument to that total and returns it. The output is 15, 16 then 2, and two tallies stay independent.
 
-Where to act: The Your prediction for the output group.
+The Your prediction for the output group.
 
-Next step: Ask how many separate copies of the loop variable exist with the selected keyword, then what value each copy holds when the callbacks run.
+Ask how many separate copies of the loop variable exist with the selected keyword, then what value each copy holds when the callbacks run.
 
 With let, each pass has its own i, so the callbacks print 0 1 2. With var, there is one shared i, which is 3 by the time the callbacks run, so they print 3 3 3.
 
-What is logged when the second button is clicked?
+The `let score` line at the top of the file.
 
-- `clicked 3`: not correct. That is the shared-variable result you get from `var`, not `let`.
-- `clicked 2`: not correct. Indexes start at 0, so the second button is index 1.
-- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
-- A ReferenceError, because the loop has ended: not correct. The closure keeps its binding alive after the loop ends.
+A variable declared here is one variable for every scorer. Decide where it has to be declared for each call of `makeScorer` to get its own.
 
-```
-function makeThing() {
-  let hidden = 0;            // private, one per call
-  return () => (hidden += 1); // the closure
-}
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The returned arrow function.
+
+The total must survive between calls of the arrow, so it cannot be declared inside the arrow itself.
+
+// TODO: Give each scorer its own score. let score = 0; function makeScorer() { // TODO: Keep each total between // calls. return (points) => { score += points; return score; }; } const home = makeScorer(); const away = makeScorer(); // TODO: Run it: Output shows 3 2. console.log(home(3), away(2));
+
+Each makeScorer call needs its own score variable, declared inside makeScorer but outside the returned arrow function, so the total lives on between calls without being shared. The output is 3 2.
+
+Quick reference Close Cheat sheet JavaScript scope and closure syntax from this topic, with generic examples SyntaxWhat it doesExample Block scope`let` and `const` are visible only inside their `{ }``if (ok) { const note = 1; }` Outward lookupA line reads names from its blocks, its function, then the module, never from inside another block`function f(a) { return a + outer; }` `ReferenceError`Thrown when a line reads a name it cannot see`console.log(note);` `for (let i = 0; ...)`A fresh `i` each pass, so callbacks keep their own value`for (let i = 0; i < 3; i += 1) { ... }`
 
 ## Sources
 
-- MDN: Scope, retrieved 2026-11-04
-- MDN: Closures, retrieved 2026-11-04
+Checked against these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Scope
+- MDN: Closures
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does the last line print?
-
-- `1 1`: not correct. That would mean `count` resets on every call to the returned function. It is created once per `makeCounter` call.
-- `3 4`: not correct. That would mean `a` and `b` share one `count`. Each `makeCounter` call makes a new one.
-- It throws, because `count` no longer exists: not correct. In Java terms you might expect the local to be gone. Here the function keeps it alive.
-- `3 1`: correct. Each call to `makeCounter` creates its own `count`. The returned function keeps access to it, so `a` reaches 3 while `b` starts its own count at 1.
+Question: what does the last line print? makeTicker declares let ticks = 0 and returns an arrow that does ticks += 1; tick = makeTicker(); tick() is called once, then console.log(tick()). Options: 2; 1; undefined; it throws because ticks no longer exists. Answer: 2. The arrow keeps ticks alive in a closure, so the second call raises it to 2, and an assignment expression gives back the new value.
 
 ### explore
-
-### Static alternative
 
 - `tax` at line A: Can read it. Lookups go outward, and module scope encloses everything in the file.
 - `base` at line A: Can read it. The `if` block sits inside the function that owns the parameter.
@@ -167,23 +128,12 @@ What does the last line print?
 
 ### terminal
 
-### Static alternative
-
-Inside makeTally, keep a local running total and return a function that updates and returns it. Each makeTally call has its own total, so the output is 15, 16, 2.
+Declare the running total inside makeTally so each call has its own, then return an arrow function that adds its argument to that total and returns it. The output is 15, 16 then 2, and two tallies stay independent.
 
 ### explore
 
-### Static alternative
-
 With let, each pass has its own i, so the callbacks print 0 1 2. With var, there is one shared i, which is 3 by the time the callbacks run, so they print 3 3 3.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What is logged when the second button is clicked?
-
-- `clicked 3`: not correct. That is the shared-variable result you get from `var`, not `let`.
-- `clicked 2`: not correct. Indexes start at 0, so the second button is index 1.
-- `clicked 1`: correct. With `let`, each pass has its own `i`. The second button's listener closed over the binding holding 1.
-- A ReferenceError, because the loop has ended: not correct. The closure keeps its binding alive after the loop ends.
+Each makeScorer call needs its own score variable, declared inside makeScorer but outside the returned arrow function, so the total lives on between calls without being shared. The output is 3 2.

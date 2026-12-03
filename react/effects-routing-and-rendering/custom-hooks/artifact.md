@@ -8,100 +8,71 @@
 
 ## Teaching
 
-When two components need the same logic that uses state (stateful logic), you can pull it into a function of your own. React calls its built-in functions that start with `use`, such as `useState`, Hooks. Custom Hooks are new here, so guess; Activity 2 explains.
-
-A custom Hook is your own function whose name starts with `use` followed by a capital letter, such as `useOnlineStatus` below, and which calls other Hooks. It lets you reuse stateful logic instead of repeating it.
+A custom Hook is your own function whose name starts with `use` and a capital letter, and which calls other Hooks. React's tools, such as its linter, then apply the Rules of Hooks to it: call Hooks only at the top level of a component or another Hook. An example adapted from react.dev:
 
 ```
 function useOnlineStatus() {
   const [online, setOnline] = useState(true);
-  // ...logic...
+  // …logic…
   return online;
 }
 ```
 
-The `use` prefix tells React's tools, such as the linter that checks your code as you type, that the Rules of Hooks apply: call Hooks only at the top level of a component or another Hook, never inside a condition or loop. Each component that calls the Hook gets its own independent state.
+Each component that calls it gets its own state.
 
-To extract a Hook, move the repeated Hook calls and logic into a `use` function, and return what callers need. The shape of the return value is up to you: an array or an object.
+Make it a Hook only if it calls Hooks. A helper that just turns its inputs into a result stays a plain function: it can be called anywhere, even in a condition or a loop, and needs no `use` prefix.
 
-```
-function useCounter(start) {
-  const [n, setN] = useState(start);
-  function add() { setN(x => x + 1); }
-  return [n, add];
-}
-```
-
-Each caller passes its own starting value and destructures what comes back:
-
-```
-const [likes, addLike] = useCounter(10);
-```
-
-Only make a Hook if it calls Hooks. A helper that just transforms its inputs should be a plain function: it can be called anywhere, including in conditions and loops, and needs no `use` prefix.
+A Hook can hold an Effect too. Whatever differs between callers, here the url, becomes a parameter, and the Effect lists it in its array so a new url loads again.
 
 ## Recap
 
-A custom Hook is a function whose name starts with `use` followed by a capital letter and which calls other Hooks, letting components reuse stateful logic. Each component that calls it gets its own independent state, so a Hook shares logic and not values. If a helper calls no Hooks, keep it a plain function.
+- Write a `use` function that calls Hooks.
+- Know that callers of a Hook share its logic, not its state.
+- Keep a helper that calls no Hooks a plain function.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: components A and B each call useCounter, which holds its own useState. A is clicked twice. Decide what B shows, then compare with Activity 2.
+Flip both buttons in the preview first.
 
-A franchise hands every branch the same operations manual. Each branch still keeps its own till and stock count, so a sale in one does not touch another.
+The only difference between Bulb and Fan is the starting value, so that becomes the Hook's parameter.
 
-A custom Hook shares the procedure; each component keeps its own values.
+function App() { return ( <main> <Bulb /> <Fan /> </main> ); }
 
-Where to act: The two counters and the "What is shared" list.
+import { useState } from 'react'; // TODO: Write useToggle(initial) here. function Bulb() { // TODO: Use useToggle here, and the same way in Fan. const [on, setOn] = useState(false); function flip() { setOn(!on); } return ( <button onClick={flip}> Bulb: {on ? 'on' : 'off'} </button> ); } function Fan() { const [on, setOn] = useState(true); function flip() { setOn(!on); } return ( <button onClick={flip}> Fan: {on ? 'on' : 'off'} </button> ); }
 
-Next step: Compare the numbers after clicking. If the value were shared, could they ever differ?
+Everything the two components repeat moves into the Hook.
 
-Without JavaScript the lab cannot run. On paper: A and B both call useCounter. A is clicked twice, B once. Write what each shows, and say what the two components share.
+The url, which differs, becomes its parameter.
 
-Where to act: Above `function Bulb()`.
+function App() { return ( <main> <Weather /> <News /> </main> ); }
 
-Next step: The only difference between the two components is the starting value, so that becomes the Hook's parameter. Everything else they repeat moves inside.
+import { useState, useEffect } from 'react'; // TODO: Write useJson(url): load url, return its data. function Weather() { // TODO: Load the weather through useJson instead. const [info, setInfo] = useState(null); useEffect(() => { fetch('/api/weather') .then(res => res.json()) .then(setInfo); }, []); if (!info) { return <p>Loading…</p>; } return <p>{info.temp} °C</p>; } function News() { // TODO: Load the news through useJson instead. const [info, setInfo] = useState(null); useEffect(() => { fetch('/api/news') .then(res => res.json()) .then(setInfo); }, []); if (!info) { return <p>Loading…</p>; } return <p>{info.headline}</p>; }
 
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: The first line of each component.
-
-Next step: Replace the repeated state with a call to your Hook, passing the right starting value, and destructure what it returns.
-
-Without JavaScript the editor cannot run. Starter: Bulb and Fan each repeat a useState and a toggle. On paper, write useToggle(initial) to hold that logic and rewrite both components to call it. Compare with the useCounter example.
-
-Static version: compare a helper that loads a user's orders when the page opens, one that keeps the window width up to date, one that formats a price as a currency string, and one that remembers whether a menu is open. Decide which one needs no state and no Effect, so calls no Hooks.
-
-```
-function useStepper(start = 1) {
-  const [step, setStep] = useState(start);
-  const next = () => setStep(s => s + 1);
-  return { step, next };
-}
-
-const { step, next } = useStepper();
-```
+Quick reference Close Cheat sheet Custom Hook syntax from this topic, with generic examples Command or syntaxWhat it doesExample `function use`Name`(…) { … }`A custom Hook: its name starts with `use` and a capital, and it calls other Hooks`function useOnlineStatus() { … }` `const x = use`Name`(`arg`);`Calls the Hook; each caller gets its own state`const online = useOnlineStatus();` `return [a, b];` / `return { a, b };`A Hook returns whatever its callers need`return { step, next };` plain functionFor a helper that calls no Hooks`function initials(name) { … }`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- react.dev/learn/reusing-logic-with-custom-hooks: Custom Hooks: Sharing logic between components; When to use custom Hooks
+- react.dev: Reusing logic with custom Hooks (Hook names always start with use; custom Hooks let you share stateful logic, not state itself; should all functions called during rendering start with the use prefix?; the useData fetching example)
+- react.dev: Rules of Hooks (only call Hooks at the top level)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: components A and B each call useCounter, which holds its own useState. A is clicked twice. Decide what B shows, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper: A and B both call useCounter. A is clicked twice, B once. Write what each shows, and say what the two components share.
+Question: useTaps keeps taps in state starting at 0 and returns it with a tap function that adds 1. Red calls useTaps() and shows taps on a button; Red was tapped twice. Then Blue, which also calls useTaps(), appears on screen. What does Blue start at? Options: 2, because it picks up Red's taps; 0; 1; an error, because one Hook serves one component. Answer: 0. Blue's call runs useState(0) afresh, so Blue starts from the initial value, whatever Red has done.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: Bulb and Fan each repeat a useState and a toggle. On paper, write useToggle(initial) to hold that logic and rewrite both components to call it. Compare with the useCounter example.
+Editor activity: useToggle.jsx has two components that repeat the same toggle code. Bulb keeps an on value in state that starts false, Fan keeps one that starts true, and each has a flip function that sets the opposite value and a button that reads its name and on or off. App.jsx, shown read-only, renders Bulb and Fan. The task is to write useToggle(initial), which keeps the value in state and returns it with a way to flip it, and to make Bulb and Fan both call it, so Bulb starts off, Fan starts on, and each button flips only itself.
 
 ### mcq
 
-Static version: compare a helper that loads a user's orders when the page opens, one that keeps the window width up to date, one that formats a price as a currency string, and one that remembers whether a menu is open. Decide which one needs no state and no Effect, so calls no Hooks.
+Question: a teammate wants to turn every shared helper into a custom Hook. Which one should stay a plain function? Options: loads a user's orders when the page opens; keeps the window width, updated on resize; adds tax to a price and returns the total; remembers whether a panel is open. Work it out from whether each helper calls Hooks.
+
+### terminal
+
+Editor activity: Feeds.jsx has two components that repeat the same loading code. Weather keeps info in state that starts as null, fetches /api/weather in an Effect with an empty dependency array, stores the parsed JSON, and shows Loading… until it arrives, then the temperature. News does the same with /api/news and shows the headline. App.jsx, shown read-only, renders Weather and News. The task is to write useJson(url), which loads url and returns its data, null until it arrives, and to make Weather and News each get their data from it.

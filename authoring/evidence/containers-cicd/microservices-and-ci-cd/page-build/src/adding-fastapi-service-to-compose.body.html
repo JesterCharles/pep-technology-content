@@ -1,0 +1,188 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>Adding the FastAPI service and its database to Compose</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Add a FastAPI service built from its own Dockerfile and its own database service to the existing <code>compose.yaml</code></li>
+        <li>Configure the FastAPI service’s database URL with environment variables that name its own database service</li>
+        <li>Explain why the server inside the container must listen on <code>0.0.0.0</code> rather than <code>127.0.0.1</code> for a published or service-to-service port to work</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a published port reaches</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Add a service and its database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Make the server listen on 0.0.0.0</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a teammate’s reports service</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess what a published port reaches</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Your team’s Spring Boot <code>api</code> and its PostgreSQL <code>db</code> already run from one <code>compose.yaml</code>. Now a second service joins: <code>reports</code>, written in Python with FastAPI. It gets its own Dockerfile, its own database and its own volume, so neither service can touch the other’s data. Two things trip people up here: which host name a container uses to find its database, and which address the server inside listens on. You’ll add the service, then fix a teammate’s copy that can’t connect.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a server in a container listens on 127.0.0.1:8000 and the Compose file publishes it with ports 127.0.0.1:8000:8000. You run curl http://127.0.0.1:8000 on your laptop. What does it get? Answer: it fails, because the server accepts only callers inside its container. A response only with sudo, a normal response because both sides say 127.0.0.1, and a response from whichever service is listed first are all wrong.">
+          <legend class="pep-task-lead" id="guess-q">A server in a container listens on <code>127.0.0.1:8000</code>, and the Compose file publishes it with <code>ports: ["127.0.0.1:8000:8000"]</code>. What does <code>curl http://127.0.0.1:8000</code> on your laptop get?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">A normal response: both sides say <code>127.0.0.1</code></span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It fails: the server accepts only callers in its container</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">A response, but only with <code>sudo</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">A response from whichever service is listed first</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Add a service and its database</h2>
+      <div data-pep-teaching>
+        <p>Each service is built from its own Dockerfile, and its database is a second Compose service. A complete example for a different service, <code>notifier</code>:</p>
+        {{ex notifier}}
+        <p>The URL host is its own database’s service name. <code>${...}</code> reads a disposable local value from an untracked <code>.env</code>; that is wiring, not secret protection.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this service get its own database service?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It owns its data, as database per service asks: own database service, volume and URL.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> It only needs another service’s data; call that service’s API instead of its database.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Adding a service to <code>compose.yaml</code>; reviewers check the URL host, the volume, and that no password is committed.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked how one container finds its database in Compose; A2 and A4 practise it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Add <code>reports</code> and its own database to <code>compose.yaml</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="url"><span><code>reports</code> reaches its own database</span><span class="st"></span></li><li data-goal="vol"><span><code>reports-db</code> keeps its data in its own named volume</span><span class="st"></span></li><li data-goal="dbenv"><span><code>reports-db</code> creates database and user <code>reports</code> with the password from <code>.env</code></span><span class="st"></span></li><li data-goal="decl"><span>That volume is declared at the top level</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start under the first TODO, indented like the other keys in that service.</p><p data-pep-hint-step><strong>Next step:</strong> Copy the shape of the notifier example, then change every name that belongs to that other service.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Look at the host part of <code>DATABASE_URL</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Inside a container, ask which name reaches the other container that holds this service’s data.</p></div></details></div></details>
+      </div>
+      {{editor 2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Make the server listen on 0.0.0.0</h2>
+      <div data-pep-teaching>
+        <p><code>127.0.0.1</code> accepts connections only from inside the same container. <code>0.0.0.0</code> accepts them on every network address.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Start commands and the address each listens on</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">Listens on</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>fastapi dev</code></th><td><code>127.0.0.1</code></td></tr>
+            <tr><th scope="row"><code>fastapi run</code></th><td><code>0.0.0.0</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A FastAPI image starts with <code>fastapi run</code>:</p>
+        <pre class="ex"><code><span class="ln">CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</span></code></pre>
+        <p>Do not confuse this with <code>127.0.0.1:8000:8000</code> under <code>ports</code>. That limits which laptop addresses are published. The bind address inside the container is a separate setting.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find the setting where <code>api</code> can reach <code>reports</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="tried"><span>Try each address and caller</span><span class="st"></span></li><li data-goal="state"><span>Check the state where <code>api</code> gets an answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Set the Caller to the <code>api</code> service first.</p><p data-pep-hint-step><strong>Next step:</strong> That call arrives from another container, so ask which listening address accepts it.</p></div></details>
+      </div>
+      <div class="control" data-restore="3"><div data-interaction="explore" data-pep-explore id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="State finder: choose what the server listens on (127.0.0.1 or 0.0.0.0) and who calls (a shell inside reports, curl on your laptop, or the api service). A result box says whether the call connects. Find the setting where the api service gets an answer.">
+        <fieldset><legend>Server listens on</legend><div class="opts"><label class="opt"><input type="radio" name="a3-bind" value="loop" checked><span class="ot"><code>127.0.0.1</code></span></label><label class="opt"><input type="radio" name="a3-bind" value="all"><span class="ot"><code>0.0.0.0</code></span></label></div></fieldset>
+        <fieldset><legend>Caller</legend><div class="opts"><label class="opt"><input type="radio" name="a3-who" value="inside" checked><span class="ot">A shell inside <code>reports</code></span></label><label class="opt"><input type="radio" name="a3-who" value="laptop"><span class="ot"><code>curl</code> on your laptop</span></label><label class="opt"><input type="radio" name="a3-who" value="api"><span class="ot">The <code>api</code> service</span></label></div></fieldset>
+        <div class="model pep-js-only" id="model-3" data-pep-model role="status" aria-live="polite" aria-label="Outcome" tabindex="0"></div>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check this state</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a teammate’s reports service</h2>
+      <div data-pep-teaching>
+        <p>A teammate changed how <code>reports</code> starts, and now its logs show:</p>
+        <p><code>connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused</code></p>
+        <p><code>api</code>’s calls to <code>http://reports:8000</code> are refused too. A teammate added a <code>command:</code> line to <code>reports</code>.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A new service gets its own <code>build</code>, its own database service and its own named volume.</li>
+        <li>Its database URL names its own database service, with passwords from <code>${...}</code>.</li>
+        <li>A server in a container must listen on <code>0.0.0.0</code> for other containers or a published port to reach it.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Get <code>reports</code> talking to its database and reachable from <code>api</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="listen"><span><code>api</code> can reach <code>reports</code></span><span class="st"></span></li><li data-goal="dburl"><span><code>reports</code> reaches its own database</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Read each TODO and the line under it.</p><p data-pep-hint-step><strong>Next step:</strong> One line changes how the server starts; the other changes which host the URL names.</p></div></details>
+      </div>
+      {{editor 4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body"><p data-pep-optional-time><strong>Optional time:</strong> about 4 minutes</p><p data-pep-success-criteria><strong>Success criteria:</strong> Add a health check to <code>reports-db</code>, and make <code>reports</code> wait for it with <code>depends_on</code> and <code>condition: service_healthy</code>, using what you learned in the health-check topic.</p></div></details>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You added a service and its own database to Compose, found where a server must listen, and fixed a teammate’s service that could not connect.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Compose settings from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Means</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>build:</code> <var>folder</var></th><td>Builds the service from the Dockerfile in that folder</td><td><code>build: ./web</code></td></tr>
+            <tr><th scope="row">Host in a database URL</th><td>The database’s service name in the same file</td><td><code>@orders-db:5432/orders</code></td></tr>
+            <tr><th scope="row"><code>${</code><var>NAME</var><code>}</code></th><td>Filled from <code>.env</code> when Compose reads the file</td><td><code>API_KEY: ${API_KEY}</code></td></tr>
+            <tr><th scope="row"><code>volumes:</code> <code>- </code><var>name</var><code>:</code><var>path</var></th><td>Mounts a named volume at a path in the container</td><td><code>- cache:/data</code></td></tr>
+            <tr><th scope="row">Top-level <code>volumes:</code></th><td>Declares each named volume once</td><td><code>cache:</code></td></tr>
+            <tr><th scope="row"><code>ports:</code> <code>- "127.0.0.1:</code><var>host</var><code>:</code><var>container</var><code>"</code></th><td>Publishes a container port on that laptop address</td><td><code>- "127.0.0.1:3000:3000"</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">Indent with spaces, never tabs. PostgreSQL 18 images keep their data under <code>/var/lib/postgresql</code>. Versions shown: Docker Compose 5.6, PostgreSQL 18, FastAPI CLI.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Sources fetched on 2026-11-04 and re-checked on 1 December 2026.</p><ul><li><a href="https://docs.docker.com/reference/compose-file/services/" rel="noopener">Compose services: build, environment, ports, volumes</a></li><li><a href="https://docs.docker.com/reference/compose-file/volumes/" rel="noopener">Compose top-level volumes</a></li><li><a href="https://hub.docker.com/_/postgres" rel="noopener">postgres official image: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD</a></li><li><a href="https://docs.docker.com/compose/how-tos/networking/" rel="noopener">Networking in Compose: reaching a service by its name</a></li><li><a href="https://fastapi.tiangolo.com/deployment/docker/" rel="noopener">FastAPI in Containers: Dockerfile and CMD with fastapi run</a></li><li><a href="https://fastapi.tiangolo.com/fastapi-cli/" rel="noopener">FastAPI CLI: fastapi run listens on 0.0.0.0, fastapi dev on 127.0.0.1</a></li><li><a href="https://fastapi.tiangolo.com/advanced/settings/" rel="noopener">FastAPI Settings and Environment Variables</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

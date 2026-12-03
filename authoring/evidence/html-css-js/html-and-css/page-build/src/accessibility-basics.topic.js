@@ -11,27 +11,44 @@ var WALK=[{id:'home',n:'Home link',f:true},{id:'menu',n:'Menu (div with a click 
 var FAILS=['menu','volume'];
 function dlog(api,msg){var l=api.$('dlog');var li=el('li',null,msg);l.appendChild(li);while(l.children.length>4){l.removeChild(l.firstChild);}}
 return {
-steps:6,acts:['predict','audit','native','walk','apply'],
+acts:['context','audit','native','walk','apply'],
 init:function(){return {ai:0,sorted:[],aKey:false,bKey:false,pos:-1,trapped:false,seen:{},stuckTries:0};},
 predict:{correct:'a',why:{
- a:'a div is not focusable, so Tab skips it; role="button" only tells assistive technology what it is and adds no keyboard behavior.',
- b:'ARIA roles change what assistive technology is told, not how the browser behaves; nothing makes the div focusable or respond to keys.',
- c:'that is what happens if you also add tabindex="0": then Tab reaches it, but Enter still fires nothing. Without tabindex, Tab never reaches it.',
- d:'nothing is wired to keys at all, so Enter cannot save even once.'}},
-apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>A native link is focusable, opens with Enter and is announced as a link, with no extra script.</p>',
-  why:{a:'native link: focus, Enter and the link role for free.',b:'announced as a link, but a span is still not focusable, so Tab skips it.',c:'Tab reaches it, but Enter does nothing until you write a key handler, and you rebuild a link by hand.',d:'gives a name, which the text already gave, and no behavior.'},
-  miss:{b:'<code>role="link"</code> changes the announcement only. The span is still skipped by Tab.',c:'Now Tab reaches it, but Enter does nothing until you write a key handler yourself: that is rebuilding a link by hand.',d:'<code>aria-label</code> only names; the text Pricing already did that. Focus and keys are still missing.'},
+ a:'A <code>div</code> is not focusable, so Tab skips it; <code>role="button"</code> only tells assistive technology what it is and adds no keyboard behavior.',
+ b:'ARIA roles change what assistive technology is told, not how the browser behaves; nothing makes the <code>div</code> focusable or respond to keys.',
+ c:'That is what happens if you also add <code>tabindex="0"</code>: then Tab reaches it, but Enter still fires nothing. Without <code>tabindex</code>, Tab never reaches it.',
+ d:'Nothing is wired to keys at all, so Enter cannot save even once.'}},
+mcq:{act:'apply',
+ A:{name:'apply-a',button:'apply-check',correct:'a',
+  why:{a:'A native link is focusable, opens with Enter and is announced as a link, with no extra script.',
+   b:'<code>role="link"</code> changes the announcement only. A <code>span</code> is still not focusable, so Tab skips it.',
+   c:'Tab reaches it, but Enter does nothing until you write a key handler yourself, and you rebuild a link by hand.',
+   d:'<code>aria-label</code> only gives a name, which the text Pricing already gave. Focus and keys are still missing.'},
   hint:'Ask what each change adds: a name, a role, focus, or key behavior. Which one adds all of them?'},
- B:{fs:'apply-b',correct:'a',reveal:'Use <code>&lt;a href="/pricing"&gt;Pricing&lt;/a&gt;</code>: it is reached by Tab, opened by Enter and announced as a link.',
-  why:{a:'that is the native link.',b:'that is role="link" alone.',c:'that is tabindex plus role, still without key behavior.',d:'that is aria-label alone.'}}},
+ B:{name:'apply-b',button:'apply-check-b',task:'task-apply-b',correct:'a',
+  reveal:'Use <code>&lt;a href="/pricing"&gt;Pricing&lt;/a&gt;</code>: it is reached by Tab, opened by Enter and announced as a link.',
+  why:{a:'Reached by Tab, opened by Enter and announced as a link, with no extra script: that is the native link.',
+   b:'That is <code>role="link"</code> alone: the announcement changes, but the span is still skipped by Tab.',
+   c:'That is <code>tabindex</code> plus <code>role</code>: Tab reaches it, but Enter does nothing without a key handler you write.',
+   d:'That is <code>aria-label</code> alone: it adds a name, and focus and keys are unchanged.'}}},
 render:function(S,api){var t=S.t,st=S.step;
- api.$('live-model').hidden=(st===1&&!S.done.predict);api.$('who').hidden=(st===3||st===4);
  api.$('demo').hidden=(st!==3);
  var w=api.$('walk');w.hidden=(st!==4);
+ var cap=api.$('model-cap');if(cap){cap.textContent=st===3?'Two real Save controls in this page.':'A fictional page, walked with a simulated keyboard.';}
  if(st===4){w.innerHTML='';WALK.forEach(function(c,i){var li=el('li','wk'+(t.pos===i?' at':'')+(t.seen[c.id]?' seen':''));li.appendChild(el('span',null,c.n));li.appendChild(el('span','wst',t.pos===i?' ← focus is here':(t.seen[c.id]?' reached':'')));w.appendChild(li);});}
  var an=api.$('aud-name');if(an){var it=AUD[t.ai];an.textContent=it?it.c:'all six sorted';api.$('aud-desc').textContent=it?it.d:'';api.$('aud-count').textContent=t.sorted.length+' of 6 sorted';}
+ var ks=t.sorted.map(function(i){return AUD[i].k;});
+ api.goals(2,{alt:ks.indexOf('alt')>=0,label:ks.indexOf('label')>=0,trap:ks.indexOf('trap')>=0,ok:ks.filter(function(k){return k==='ok';}).length===3});
+ api.goals(3,{a:t.aKey,b:t.bKey,fix:!!S.done.native});
+ api.goals(4,{walk:t.trapped,found:!!S.done.walk});
+ api.goals(5,{choose:!!S.done.apply||!!api.qa('input[name="apply-a"]:checked,input[name="apply-b"]:checked').length,read:!!S.done.apply});
 },
+change:function(el,S,api){if(/^apply-/.test(el.name)){this.render(S,api);}},
+freeActs:/^(key:|demoA$|bkey$|sim$)/,
 act:function(a,b,S,api){var t=S.t,p=a.split(':');
+ if(a==='demoA'){var kb=!!TOPIC._kb;if(kb){t.aKey=true;}dlog(api,'A: click fired'+(kb?' from the keyboard':'')+'. Saved.');this.render(S,api);return;}
+ if(a==='bkey'){t.bKey=true;this.render(S,api);return;}
+ if(a==='sim'){t.aKey=true;t.bKey=true;dlog(api,'A: click fired from the keyboard. Saved.');dlog(api,'B: Enter pressed, no click fired. Not saved.');this.render(S,api);return;}
  if(p[0]==='aud'){if(t.ai>=AUD.length){return;}var it=AUD[t.ai];
   if(p[1]===it.k){t.sorted.push(t.ai);t.ai++;var msg='<p class="verdict ok">'+LANEN[it.k]+'.</p><p>Yes: '+it.ok+'</p>';
    if(t.ai>=AUD.length){msg+='<p>Audit done: one missing alt, one missing label, one keyboard trap, three fine.</p>';api.qa('#aud-btns button').forEach(function(x){x.disabled=true;});if(!S.done.audit){api.complete('audit');}}
@@ -61,11 +78,8 @@ act:function(a,b,S,api){var t=S.t,p=a.split(':');
    extra.filter(function(x){return x!=='send';}).forEach(function(x){L.push(WALK.filter(function(w){return w.id===x;})[0].n+' was reached and works.');});
    api.say('<p class="verdict no">Not yet.</p><ul>'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>');}}
 },
-prep:function(api){var A=api.$('demo-a'),B=api.$('demo-b');if(A.getAttribute('data-wired')){return;}A.setAttribute('data-wired','1');
- A.addEventListener('click',function(e){var S=api.S;var kb=e.detail===0;if(kb){S.t.aKey=true;}dlog(api,'A: click fired'+(kb?' from the keyboard':'')+'. Saved.');});
+prep:function(api){var A=api.$('demo-a'),B=api.$('demo-b');if(!A||A.getAttribute('data-wired')){return;}A.setAttribute('data-wired','1');
+ A.addEventListener('click',function(e){TOPIC._kb=(e.detail===0);},true);
  B.addEventListener('click',function(){dlog(api,'B: click fired from the mouse. Saved.');});
- B.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var S=api.S;S.t.bKey=true;if(e.key===' '){e.preventDefault();}dlog(api,'B: '+(e.key===' '?'Space':'Enter')+' pressed, no click fired. Not saved.');}});
- /* Touch path: no physical keyboard, so press Enter on both for the learner. A native button turns Enter into a click
-    (detail 0, logged as from the keyboard); the div only gets the keydown, so no click fires. */
- api.$('demo-sim').addEventListener('click',function(){A.click();B.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));});}
+ B.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){if(e.key===' '){e.preventDefault();}dlog(api,'B: '+(e.key===' '?'Space':'Enter')+' pressed, no click fired. Not saved.');api.$('demo-bk').click();}});}
 };})();
