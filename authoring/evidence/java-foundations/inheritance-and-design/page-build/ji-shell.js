@@ -129,6 +129,8 @@ var MJ = (function () {
     return -1;
   }
   var QUAL = { 'super': 1, 'this': 1, 'class': 1, 'new': 1 };
+  /* Keywords the lexer gives kind id that an expression can follow (return .5;), so they are not an operand before '.'. */
+  var EXPRKW = { 'return': 1, 'case': 1, 'else': 1, 'yield': 1, 'throw': 1, 'assert': 1 };
   function unread(src, tk, P) {
     if (/^"""[ \t\f]*\r?\n/.test(String(src).slice(P - 2))) { return { msg: 'a text block ("""), a string written over several lines', pos: P - 2 }; }
     if (!tk) { return null; }
@@ -144,7 +146,7 @@ var MJ = (function () {
       if (x.v === '>' && open < 2 && (next('>') || next('>='))) { return { msg: 'the shift operator ' + (tk[j + 2] && tk[j + 2].v.charAt(0) === '>' && tk[j + 2].p === x.p + 2 ? '>>>' : '>>'), pos: x.p }; }
       if (x.v === '>') { open--; continue; }
       if (x.k === 'op' && ['&', '|', '^', '~'].indexOf(x.v) >= 0) { return { msg: 'the bitwise operator ' + x.v + (next('=') ? '=' : ''), pos: x.p }; }
-      if (x.v === '.' && b && b.k === 'num' && b.p === x.p + 1 && !(a && (a.k === 'id' || a.k === 'num' || a.v === ')' || a.v === ']'))) { return { msg: 'a number that starts with a point, such as .' + b.v + '. Write 0.' + b.v, pos: x.p }; }
+      if (x.v === '.' && b && b.k === 'num' && b.p === x.p + 1 && !(a && ((a.k === 'id' && !EXPRKW[a.v]) || a.k === 'num' || a.v === ')' || a.v === ']'))) { return { msg: 'a number that starts with a point, such as .' + b.v + '. Write 0.' + b.v, pos: x.p }; }
     }
     return null;
   }

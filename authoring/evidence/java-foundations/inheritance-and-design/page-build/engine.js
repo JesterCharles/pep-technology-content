@@ -5,7 +5,10 @@
    3. Checks get x.ji(): main's page rules for the code that just compiled (MJ.rules). x.probe/x.pj (PepJava) are gone.
    4. Hand-built tasks that settle (cfg.settles: a multiple-choice question with one retry, a lane sort) may call
       x.settle(): the activity completes without credit and locks. Buttons with data-pep-act="n" call that task's
-      apply(x) like #apply-n does, with x.btn. Such tasks skip the 2-failed-checks Continue unlock. */
+      apply(x) like #apply-n does, with x.btn. Such tasks skip the 2-failed-checks Continue unlock.
+   5. Final-activity Continue (FINAL-CONTINUE): the last activity shows no Continue, and after 2 failed checks of the final
+      editor finish() shows the last-activity line instead of a dead button (self-settling tasks excluded, as in 4); the
+      line, and a pass of the final, name any earlier activity still open (FINAL-CONTINUE-WORDING). */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -41,9 +44,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* The final step has no Continue; once the topic is complete it ends with the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -154,11 +157,19 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* Earlier activities that are not completed (a settled task counts as completed), named as "Activity 2" or "Activities 2 and 3". */
+function openBefore(n){var o=[];for(var i=0;i<n-1;i++){if(!A[i].completed){o.push(i+1);}}return o;}
+function actNames(o){return o.length>1?'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]:'Activity '+o[0];}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!E.cfg.settles&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){/* ji: self-settling tasks keep their own rule */s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on. An earlier activity that is
+     still open (Restart reopened it) is named, because the topic completes only when it is done too; so is it on a pass. */
+  var op=openBefore(N),opn=op.length?actNames(op)+(op.length>1?' are':' is')+' done too':'';
+  if(!done&&!E.cfg.settles&&!s.completed&&s.attempts>=2&&E.n===N){freed='<p>'+(op.length?'This is the last activity. Read the feedback, change your code and check again, or use Restart activity to start from the starter code. The topic is complete when this task passes and '+opn+'.':'This is the last activity, so the topic is complete when this task passes. Read the feedback, change your code and check again, or use Restart activity to start from the starter code.')+'</p>';}
+  if(done&&E.n===N&&op.length){freed='<p>This task passes. The topic is complete when '+opn+': go back to '+(op.length>1?'them':'it')+' with the Activities list.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
