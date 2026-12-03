@@ -39,7 +39,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
     h.body.forEach(function(st){if(st.k==='local')X.local(st,env);else if(st.k==='print')X.runPrint(st,env,out);else if(out){out.push(fq(c.ex)+': '+c.msg);out.push('\t... stack frames (not shown by this practice editor)');}});
     var r=X.ev(h.ret,env);if(!X.assignable(r.t,'String',env))F('error','error: incompatible types: '+X.show(r.t)+' cannot be converted to String',h.rl);
     return r.v===null?'null':r.v;}
-  function ratio(){
+  function tcfMethod(){
     var lim='not supported in this practice editor: keep static String ratio(String input) { try {';
     i+=2;eat('(');if(pk()==='final')i++;if(pk()!=='String')F('limit',lim);i++;var pv=ident();eat(')');
     if(pk()==='throws')F('limit','not supported in this practice editor: a throws clause on ratio');
@@ -68,7 +68,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
     var rm=null;
     while(i<Tk.length){var hl=ln(),mods=X.modifiers(P);
       if(pk()==='String'&&pk(1)==='ratio'&&pk(2)==='('){if(rm)F('error','error: method ratio(String) is already defined in class Ratio',hl);
-        if(!mods['static'])F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',hl);rm=ratio();continue;}
+        if(!mods['static'])F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',hl);rm=tcfMethod();continue;}
       if(pk()==='class'||pk()==='interface'||pk()==='record'||pk()==='enum'||(!Object.keys(mods).length&&pk()!=='String'&&pk()!=='int'))F('limit','not supported in this practice editor: write only the ratio method',hl);
       var hp=X.helper(P,mods,env0);methods[hp.name]=hp;}
     if(!rm)F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',1);

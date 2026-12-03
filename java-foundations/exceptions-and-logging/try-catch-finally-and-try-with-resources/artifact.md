@@ -56,7 +56,7 @@ The whole `catch` block for the more specific type, from `catch` to its closing 
 
 A hotel asks every guest to hand back the key card at the front desk on the way out. Whether you leave after a calm stay, after the staff sorted out a broken shower, or in a hurry because your plans changed, you pass the desk and return the card. Only when the whole building is evacuated does nobody stop at the desk.
 
-The desk stop is the `finally` block: it happens on every way out, unless the whole program stops.
+The desk stop is the finally block: it happens on every way out, unless the whole program stops.
 
 Each situation below, one at a time. First ask whether the JVM keeps running. If it does, `finally` runs; then ask whether the statement ended in a handled, normal way or by leaving the method with a `return` or an exception.
 
