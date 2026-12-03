@@ -63,9 +63,12 @@ code:{
    var R=x.ji();if(!R){return null;}
    var dec=R.holds({all:[{mod:['Sized.size()','abstract']},{has:'Sized.tag()'},{mod:['Sized.tag()','default']}]});
    g.decl=dec?1:0;
-   g.box=(dec&&R.holds({impl:['Box','Sized']})&&!R.holds({has:'Box.tag'})&&x.got[0]==='30 cm')?1:0;
-   g.tube=(dec&&R.holds({impl:['Tube','Sized']})&&!R.holds({has:'Tube.tag'})&&x.got[1]==='50 cm'&&R.pass)?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('You declared `Sized` and two classes that keep its promise. Both fit in the `Sized[]` array, and both inherit the default `tag()`, which calls each object\'s own `size()`.');}
+   /* a class keeps Sized's promise when it implements Sized directly or through a superclass (abstract class Base
+      implements Sized; class Box extends Base), and inherits the default tag(): neither it nor a superclass replaces it */
+   var keeps=function(c){return R.isa(c,'Sized')&&R.chain(c).every(function(k){return !R.holds({has:k+'.tag'});});};
+   g.box=(dec&&keeps('Box')&&x.got[0]==='30 cm')?1:0;
+   g.tube=(dec&&keeps('Tube')&&x.got[1]==='50 cm'&&R.pass)?1:0;
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('You declared `Sized` and two classes that keep its promise. Both fit in the `Sized[]` array, and both inherit the default `tag()`, which calls each object\'s own `size()`.');}
    if(R.note){return R.note;}
    return 'It ran, but the loop prints '+x.C(x.got.join(' / ')||'nothing')+'. It should print '+x.C('30 cm')+', then '+x.C('50 cm')+'.';}}}
 };

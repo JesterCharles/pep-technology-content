@@ -46,15 +46,20 @@ code:{
   if(x.stage==='error'||x.stage==='limit'){return null;}
   var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='countWords';})[0];
   if(!m||x.J.tyName(m.ret)!=='Map<String, Integer>'||m.params.length!==1||x.J.tyName(m.params[0].type)!=='String[]'){g.repeat=0;g.many=0;g.empty=0;return 'Keep the first line from the starter: '+C('static Map<String, Integer> countWords(String[] words)')+'.';}
-  var cases=[['repeat',['red','blue','red'],'{red=2, blue=1}'],['many',['to','be','or','not','to','be'],'{not=1, be=2, or=1, to=2}'],['empty',[],'{}']],fb=[],npe=false;
+  /* ALS-HMP-02: after the page's three examples the check also counts word arrays the page never shows (expected maps
+     printed by a JDK 25.0.5 HashMap), so a method that stores fixed answers per array length does not pass. */
+  var cases=[['repeat',['red','blue','red'],'{red=2, blue=1}'],['many',['to','be','or','not','to','be'],'{not=1, be=2, or=1, to=2}'],['empty',[],'{}'],
+   ['repeat',['cat','dog','cat'],'{cat=2, dog=1}',1],['repeat',['a','a','a'],'{a=3}',1],['many',['a','b','a','c','b','a'],'{a=3, b=2, c=1}',1],['many',['x','y'],'{x=1, y=1}',1]],fb=[],npe=false,res={repeat:1,many:1,empty:1},pageOk=true,extraBad=false;
   cases.forEach(function(k){var label=C('countWords({'+k[1].map(function(w){return '"'+w+'"';}).join(', ')+'})'),arr=x.J.newArray({base:'String'},0),p,ok=false;
    arr.a=k[1].slice();p=x.probe('countWords',[arr]);
    if(!p){fb.push(label+' could not be run.');}
    else if(p.status==='exception'){if(p.err.type==='NullPointerException'){npe=true;}else{fb.push(label+' threw '+C(p.err.type)+'.');}}
    else if(p.status==='stopped'||p.status==='problem'){fb.push('The run on '+label+' stopped: '+x.esc(p.err&&p.err.msg||'a loop may never end')+'.');}
    else{ok=p.value===k[2];if(!ok){fb.push(label+' returned '+C(String(p.value))+', not '+C(k[2])+'.'+(/^\{\w+=1(, \w+=1)*\}$/.test(p.value)?' Every word got 1: add one to the count already stored instead.':''));}}
-   g[k[0]]=ok?1:0;});
+   if(!ok){res[k[0]]=0;if(k[3]){extraBad=true;}else{pageOk=false;}}});
+  g.repeat=res.repeat;g.many=res.many;g.empty=res.empty;
   if(npe){return 'The run threw '+C('NullPointerException')+': the first time a word appears, '+C('get')+' returns '+C('null')+', and adding 1 to it unboxes that '+C('null')+'. Treat a word that is not stored yet as a count of 0.';}
   if(g.repeat&&g.many&&g.empty){return 'Every word is counted, including the first time it appears, and the empty array gives an empty map.';}
+  if(pageOk&&extraBad&&fb.length){return 'The three examples on the page are counted, but the check also counts word arrays the page does not show: '+fb[0]+' Count whatever words come in, not answers for these examples.';}
   return fb.slice(0,2).join(' ');}}}
 };

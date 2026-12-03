@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit e5acf60ca61cd2da7173ae868b12b1e718680df2",
+  "reviewedPath": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+  "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612",
+  "artifactHashes": {
+    "artifact.html": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612",
+    "artifact.gift": "9538bd78d2ec04b4f6b3fe8da7ca4f2da52ee16b88a7d13d1972b33a94256961",
+    "video-artifact.md": "b71c895c393b5fd0877fb85a7ed8402537adad1ef534d1cf334d857fa5c89923"
+  },
+  "findings": [
+    {
+      "id": "FUE-ABS-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#activity-4 editor (ji-shell.js norm() String.format / Integer.toString / concat rewrite)"
+      },
+      "claim": "The rewrites erase type and format-spec errors, so code that javac or the JVM rejects passes with 'It matches': %d given a String (IllegalFormatConversionException at run time), Integer.toString(String) and concat(int) (javac incompatible types), and Double.toString(int) (prints 3.0 in Java, 3 after rewrite). Not the topic's core misconception, so medium. Evidence: probe: return String.format(\"%d costs %s\", name, price()); -> 'It matches' 3/3 goals; javac+java: IllegalFormatConversionException; probe: return name.concat(\" costs \").concat(price()); -> 'It matches'; javac: incompatible types: int cannot be converted to String; probe: return name + \" costs \" + Double.toString(price()); -> 'It matches'; real Java prints tea costs 3.0 (Double.toString(3) is 3.0); controls: String.format(\"%s costs %d\", price(), name), swapped valueOf order, hard-coded String.valueOf(3), format literal all correctly fail",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612"
+    },
+    {
+      "id": "FUE-ABS-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#activity-4 editor, any int cast of a long name (shell norm() cast rewrite)"
+      },
+      "claim": "The shell drops (int) casts whose operand is a name declared long, so valid code that narrows a long gets a false compile error: 'incompatible types: possible lossy conversion from long to int'. javac accepts (int) on a long. Before the change the runner gave an honest 'casts' limit; now the note is false. Evidence: probe (abstract-classes receipt body): long p = price(); int q = (int) p; return name + \" costs \" + q; -> 'It did not compile. Line 9: incompatible types: possible lossy conversion from long to int.'; same result in inheritance (long a = 7; return (int) a; in a helper) and polymorphism (long n = 3; int m = (int) n; in sound()); javac 25 in WSL compiles long b=7; int i=(int) b; and prints 7; cause: norm() intName() treats int and long names alike, so the cast is dropped before the runner's type check; only (long) on an int is a true no-op",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612"
+    },
+    {
+      "id": "FUE-ABS-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#activity-4 editor, receipt() body"
+      },
+      "claim": "Other valid receipt() forms are still rejected with an honest limit note: \"%s costs %d\".formatted(name, price()), String.join(...), Integer.valueOf(price()), String.format(...).toString(), (int) price(). Notes are honest ('the name formatted', 'casts', 'limit of the practice compiler, not a mistake'); none is needed for the task, so low. Evidence: probe each: 'Not supported here, line 8: the name formatted / join / Integer / toString' and 'casts'; goals 0/3",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612"
+    },
+    {
+      "id": "FUE-ABS-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#fb-4 after Activity 2 is completed last"
+      },
+      "claim": "Stale last-activity line: after the final passes with Activity 2 reopened and Activity 2 is then solved, the Topic complete panel shows on Activity 4 but #fb-4 still says 'The topic is complete when Activity 2 is done too: go back to it with the Activities list'. Focus does not move to the done panel either (it falls to BODY after the lane buttons disable, and the panel is hidden while Activity 2 is open). Evidence: driven headless: pass Activities 1-3, Restart Activity 2, link to Activity 4, fail twice, pass, link to Activity 2, sort all lanes, link to Activity 4 -> prog 'Topic complete', done panel visible, fb-4 still the 'done too' line; Activity 4 'It matches' line plus 'This task passes. The topic is complete when Activity 2 is done too' kept as-is after the topic completes",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/abstract-classes/critic-education.json",
+    "items": [
+      {
+        "findingId": "IE-ABS-02",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612",
+        "note": "Ran probes on head bytes: String r=...; return r;, var r, int p=price(), String.format(\"%s costs %d\", name, price()), Integer.toString(price()), helper label(), extra field sep, java.lang.String local all pass with 'It matches' and 3 goals ticked. Wrong forms (valueOf(3), swapped order, hard-coded text) still fail with the Coffee probe or 'output differs'."
+      },
+      {
+        "findingId": "FUE-ABS-01",
+        "status": "open",
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "reviewedSha256": "ba9f7bf976471f2fa9d50507d148fef324afda908264344ad1bbac4d22dbd612",
+        "note": "String.format, Integer.toString, String.valueOf, name.concat(..) chains now pass (checked, goals 3/3). StringBuilder (sb.append(name).append(\" costs \").append(price()); return sb.toString();) is still rejected: 'Not supported here, line 8: the name StringBuilder ... limit of the practice compiler, not a mistake.' Honest note, so only the StringBuilder part of the claim remains."
+      }
+    ]
+  }
+}

@@ -32,7 +32,7 @@ code:{
    var R=x.ji();if(!R){return null;}
    g.sig=R.holds({has:'Money.ofDollars(long)'})?1:0;
    g.cents=R.pass?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html("`main` now asks for `Money.ofDollars(3)` and never sees how `Money` stores its amount; the private constructor stays hidden.");}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html("`main` now asks for `Money.ofDollars(3)` and never sees how `Money` stores its amount; the private constructor stays hidden.");}
    if(R.note){return R.note;}
    return 'It ran, but the output differs from the expected line. Compare Output with it.';}}}
 };

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 10 of the context-first re-authoring, reviewed commit 4b2f18fcec6cdc623177035d6855df5b99806be3",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+  "artifactHashes": {
+    "artifact.html": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "video-artifact.md": "8c6b881286626d29032fe6111ae5cbd9aa4eb18317efec42be06f790aba77f25"
+  },
+  "findings": [
+    {
+      "id": "FUE-SME-STR-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#activity-4 editor, goal builder/append (brace-less for body)"
+      },
+      "claim": "A correct brace-less loop is rejected with a wrong, blaming message about a string reassignment that does not exist. Evidence: Code: class Report { static String numbers(int n) { StringBuilder sb = new StringBuilder(); for (int i = 1; i <= n; i++) sb.append(i).append(\",\"); return sb.toString(); } } (javac 25 prints 1,2,3, for n=3, correct for n 0..10). Page: goals builder and ret tick, append stays open, feedback \"Remove the string reassignment from the loop.\" Brace-less for is a common beginner form. Not checked whether it predates this diff.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c"
+    },
+    {
+      "id": "FUE-SME-STR-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#activity-4 editor, append goal"
+      },
+      "claim": "Correct String.format appends are rejected with the generic comma message instead of being checked. Evidence: Body sb.append(String.format(\"%d,\", i)); (also \"%s,\") compiles and returns \"1,2,3,\" under javac 25; the page leaves append open with \"Each pass must add the number and then a comma, as the old line did\", which blames the learner. The evaluator supports String.format, but the shape check before it requires a literal \",\" piece.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c"
+    },
+    {
+      "id": "FUE-SME-STR-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#activity-4 editor, strRun samples n = 0..5"
+      },
+      "claim": "Text that is wrong only for n >= 6 passes cleanly, because the samples stop at 5. Evidence: Body-in-loop `if (i > 5) { sb.append(\"X\"); }` before the append, or `sb.append(i > 5 ? 9 : i).append(\",\")`, or `if (n > 5) sb.append(\"!\")` after the loop: all goals tick, no limit note; javac 25 gives \"1,2,3,4,5,X6,\" for n=6. Also sb.append((char) (i + 48)) fails only from n=10. Contrived: no realistic learner slip hides here.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "Ran the four repros on the page headless: (a) append(i) only, (b) sb = new StringBuilder() in loop, (c) second builder, (d) loop from 0. All fail, none ticks append/ret together (e.g. a: \"Each pass must add the number and then a comma...\"). Wrong-text probes (60+ variants, javac 25 cross-checked) never passed cleanly for n=0..5."
+      },
+      {
+        "findingId": "C2-SME-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "Missing ; on the append only, on all three statements, and on return alone: each shows \"It does not compile. Line 5/3/7: ';' expected. Add a semicolon (;) at the end of this line.\" with the right line and no goals ticked."
+      },
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "Passed all four, Topic complete shown; clicked Restart activity on A4: progress back to \"3 of 4 done\", done panel hidden; failed twice after restart: still 3 of 4, done hidden, no complete claim."
+      },
+      {
+        "findingId": "COS-R5-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "H9 recursion (no loop) and M7 build(n + 0) with a String overload, each with a String-concat loop/recursion: both now fail with \"Create a builder with new StringBuilder(): nothing in the class creates one...\", no accepted-unchecked note, Continue stays shut."
+      },
+      {
+        "findingId": "FUS-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "Integer.valueOf, Math.abs, (int) Math.pow, sb.charAt, sb.substring, sb.length, \"\"+x, Integer.toString/String.valueOf with wrong text all fail (e.g. \",1,2,3\" gives \"numbers(3) now returns \\\",1,2,3\\\"\"); an unevaluable multi-statement helper fmt(i) fails with \"cannot run fmt(i) here ... That is its limit, not your mistake\". Nothing wrong ticks all goals."
+      },
+      {
+        "findingId": "FUS-STR-02",
+        "status": "open",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "2d1ef3d4a56bb6a9cf1f0c2bf4dce27ca5d8360cbdfd2cec556c7c938f197a8c",
+        "note": "Headless: A2 left open (two wrong cards, Continue freed), A3 passed, final failed twice (Continue hidden, honest line), final passed: fb-4 says \"The topic is complete when Activity 2 is done too\". Restart A2 and pass: progress \"Topic complete\", done panel hidden on step 2, activeElement BODY; on step 4 the same stale line sits beside the done panel. Unchanged by this diff (shared engine)."
+      }
+    ]
+  }
+}

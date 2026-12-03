@@ -40,7 +40,7 @@ code:{
    var code=x.src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
    g.field=R.holds({field:['Greeter','Clock']})&&!/\bSystemClock\b/.test(code)?1:0;
    g.ctor=R.pass?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('`Greeter` now depends only on the `Clock` interface. `main` decides which clock to pass, so a fixed 9 o\'clock and 3 o\'clock clock give a predictable greeting each.')+(R.note?' '+R.note:'');}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('`Greeter` now depends only on the `Clock` interface. `main` decides which clock to pass, so a fixed 9 o\'clock and 3 o\'clock clock give a predictable greeting each.')+(R.note?' '+R.note:'');}
    if(R.note){return R.note;}
    return 'It ran, but the output differs from the expected lines. Compare Output with them.';}}}
 };
