@@ -75,6 +75,6 @@ Script reads a localStorage token, and can send it anywhere. HttpOnly hides a co
 - Limits sending when a request starts from another site: SameSite. This is the main browser-side defense against cross-site request forgery.
 - Reduces what stolen-token XSS can get, but does not stop XSS itself: HttpOnly. Injected script can still act through your page, though it cannot copy the cookie.
 
-### choice
+### mcq
 
 A session cookie with HttpOnly, Secure and SameSite, plus CSRF and XSS defenses, is the best fit: script cannot copy the session and the attributes reduce cross-site use. XSS can still act as the user while it runs, so preventing it remains essential.
