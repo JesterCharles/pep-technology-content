@@ -72,6 +72,21 @@ test("the permutation proof rejects anything but whole-label moves", () => {
   assert.equal(isHtmlAnswerOrderPermutation(body, crossGroup), false, "labels never move between groups");
 });
 
+test("a checkbox multi-select opts block is skipped, and its bytes stay fixed", () => {
+  const box = (value, text) =>
+    `<label class="opt is-box"><input type="checkbox" name="m-3" value="${value}"><span class="ot">${text}</span></label>`;
+  const multi = `<div class="opts">${box("b1", "Crate 1")}${box("b2", "Crate 2")}</div>`;
+  const withMulti = `${body}\n${multi}`;
+  const keys = answerKeys(topic);
+  assert.deepEqual(optionBlocks(withMulti).map((block) => block.group), ["predict", "apply-a", "conf", "apply-b"]);
+  const output = reorderPage(withMulti, keys, "DBC");
+  assert.ok(output.endsWith(multi), "the checkbox block is not reordered");
+  assert.ok(isHtmlAnswerOrderPermutation(withMulti, output));
+  const swapped = output.replace(multi, `<div class="opts">${box("b2", "Crate 2")}${box("b1", "Crate 1")}</div>`);
+  assert.equal(isHtmlAnswerOrderPermutation(withMulti, swapped), false, "checkbox options never move");
+  assert.throws(() => optionBlocks(`<div class="opts">${box("b1", "x")}<input type="radio" name="r" value="a"></div>`), /option labels/);
+});
+
 test("keyboard focus steps follow the new option order and still reach the expected option", () => {
   const keys = answerKeys(topic);
   const reordered = reorderPage(body, keys, "CAB");
