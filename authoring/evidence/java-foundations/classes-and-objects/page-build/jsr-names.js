@@ -7,12 +7,14 @@ var MJN = (function () {
      constant, a helper method or a renamed parameter. A topic lists in cfg.norm the members its checks read, as
      {type, method: name} or {type, ctor: parameter count}, with reads: the indexes of the checks that read that member's body, optional
      arith: true (arithmetic left on a number makes the member unresolved), optional
-     params: the task's parameter names, and optional locals: false (the member's own locals stay as written). For each
+     params: the task's parameter names, optional locals: false (the member's own locals stay as written), and optional
+     keep: the fields that are the object's own state, never read as constants. For each
      listed member, norm() gives the checks a copy in which:
        - a parameter renamed from the task's name is mapped back by position (an unqualified field of that name is
          qualified with this. first, so the meaning is unchanged; a local of that name leaves the parameter as written);
-       - a constant is replaced by its value: a final field, or a static field the class never assigns again, whose
-         initializer works out to one literal (other constants and integer or String arithmetic of literals included);
+       - a constant is replaced by its value: a final field, a static field the file never assigns again, or (F3d) an
+         instance field not in keep that only its initializer or its constructors set, whose value works out to one
+         literal (other constants and integer or String arithmetic of literals included);
        - integer and String arithmetic of literals is worked out (+ - * / %), where Java's precedence allows it;
        - a call to a method of the same type whose body is one `return` is replaced by that expression, and a call
          statement of a void method with no `return` by its statements, with the arguments in place of its parameters
@@ -74,15 +76,38 @@ var MJN = (function () {
     }
     return b;
   }
-  /* a field assigned anywhere in the file other than its own initializer: in its class, or as Type.NAME from any class */
-  var CUR = null;
-  function nassigned(t, w) {
-    var ts = CUR ? CUR.types : [t], ms = [];
-    ts.forEach(function (u) { ms = ms.concat(u.methods, u.ctors, u.fields.map(function (f) { return { body: f.init }; })); });
-    return ms.some(function (x) { var b = x.body || [], own = ts.length === 1 || t.methods.indexOf(x) >= 0 || t.ctors.indexOf(x) >= 0; return b.some(function (o, k) {
-      if (o.v !== w) { return false; } var pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '';
-      if (pv === '.' ? !(k >= 2 && (b[k - 2].v === t.name || (own && b[k - 2].v === 'this'))) : !own) { return false; }
-      return ASSIGN.test(nx) || pv === '++' || pv === '--' || (k >= 2 && pv === '.' && (b[k - 3] || {}).v === '++') ; }); });
+  /* where the file assigns field w of type t: through any qualifier (a.w, this.w, Type.w), or by the bare name inside t (F3d) */
+  var CUR = null, KEEP = [];
+  function nsets(t, w) {
+    var out = [];
+    (CUR ? CUR.types : [t]).forEach(function (u) { u.methods.concat(u.ctors).forEach(function (x) { var b = x.body || [];
+      b.forEach(function (o, k) { if (o.v !== w) { return; } var pv = k ? b[k - 1].v : '', nx = b[k + 1] ? b[k + 1].v : '';
+        if (pv !== '.' && u !== t) { return; }
+        var pre = pv === '.' ? (b[k - 3] || {}).v : pv;
+        if (ASSIGN.test(nx) || pre === '++' || pre === '--') { out.push({ x: x, ctor: u === t && t.ctors.indexOf(x) >= 0, b: b, k: k }); } }); }); });
+    return out;
+  }
+  /* the value a non-final field always holds, as tokens, or null (F3d): its initializer, or the default 0 or false of a
+     number or boolean field without one, when the file never assigns it; for an instance field, also one literal-free
+     statement `this.w = E;` (or `w = E;`) at the top of every constructor that does not hand over with this(...), all with
+     the same E, and nothing else assigning it. A field that is assigned anywhere else is left as written. */
+  function nfixed(t, f) {
+    var sets = nsets(t, f.name), dv = /^(int|long|short|byte)$/.test(f.type) ? '0' : f.type === 'boolean' ? 'false' : null;
+    if (!sets.length) { return f.init && f.init.length ? f.init : (dv ? [{ v: dv, p: f.pos }] : null); }
+    if (f.mods.indexOf('static') >= 0) { return null; }
+    var vals = [];
+    for (var s = 0; s < sets.length; s++) {
+      var o = sets[s], b = o.b, k = o.k, q = b[k - 1] && b[k - 1].v === '.' ? k - 2 : k;
+      if (!o.ctor || (q < k && b[q].v !== 'this') || !nstart(b, q) || !b[k + 1] || b[k + 1].v !== '=') { return null; }
+      if (q === k && o.x.params.some(function (p) { return p.name === f.name; })) { return null; }
+      var d = 0; for (var z = 0; z < q; z++) { if (nopen(b[z].v)) { d++; } else if (nshut(b[z].v)) { d--; } } if (d !== 0) { return null; }
+      var e = k + 2; d = 0; for (; e < b.length; e++) { if (nopen(b[e].v)) { d++; } else if (nshut(b[e].v)) { d--; } else if (d === 0 && b[e].v === ';') { break; } }
+      vals.push(b.slice(k + 2, e));
+    }
+    var own = t.ctors.filter(function (c) { return !(c.body && c.body[0] && c.body[0].v === 'this' && c.body[1] && c.body[1].v === '('); });
+    if (own.some(function (c) { return sets.filter(function (o) { return o.x === c; }).length !== 1; })) { return null; }
+    var j0 = vals[0].map(function (o) { return o.v; }).join(' ');
+    return vals.every(function (v) { return v.length && v.map(function (o) { return o.v; }).join(' ') === j0; }) ? vals[0] : null;
   }
   /* constants: replace NAME, this.NAME and Type.NAME by a literal value (shadowed names are left alone) */
   function nconstsIn(b, cs, t, shadow) {
@@ -92,11 +117,16 @@ var MJN = (function () {
       out.push(o); }
     return out;
   }
-  /* a final field, or a static field the class never assigns, whose initializer works out to one literal; a constant made
-     from other constants is followed until it settles (F3c); a static context (a static member, the arguments of this(...))
-     reads only static constants, since an instance field cannot be named there (JLS 8.1.3, 8.8.7.1) */
+  /* a final field with an initializer, or a field that always holds one value (nfixed: a static field the file never
+     assigns, F3c; an instance field set only by its initializer or by its constructors, F3d), that works out to one
+     literal; a constant made from other constants is followed until it settles (F3c); a static context (a static member,
+     the arguments of this(...)) reads only static constants, since an instance field cannot be named there (JLS 8.1.3,
+     8.8.7.1). A field the topic lists in keep (the object's own state, such as `pages`) is never a constant. */
   function nconsts(t, staticOnly) {
-    var cs = {}, cand = t.fields.filter(function (f) { var st = f.mods.indexOf('static') >= 0; return f.init && f.init.length && (!staticOnly || st) && (f.mods.indexOf('final') >= 0 || (st && !nassigned(t, f.name))); });
+    var cs = {}, cand = [];
+    t.fields.forEach(function (f) { var st = f.mods.indexOf('static') >= 0, v = null; if (staticOnly && !st) { return; }
+      if (f.mods.indexOf('final') >= 0) { v = f.init && f.init.length ? f.init : null; } else if (KEEP.indexOf(f.name) < 0) { v = nfixed(t, f); }
+      if (v) { cand.push({ name: f.name, init: v }); } });
     for (var guard = 0; guard < 20; guard++) {
       var more = false;
       cand.forEach(function (f) { if (cs.hasOwnProperty(f.name)) { return; } var v = nfold(nconstsIn(f.init, cs, t, null)); if (v.length === 1 && nlit(v[0].v)) { cs[f.name] = v[0]; more = true; } });
@@ -239,7 +269,7 @@ var MJN = (function () {
       c.methods = t.methods.slice(); c.ctors = t.ctors.slice();
       list.forEach(function (it) {
         if (it.type !== t.name) { return; }
-        function one(x) { var c1 = nmember(t, x, it.params, 0, it.locals === false, it.arith); c1.err = nstaticCall(t, x) || nloop(t, x); return c1; }
+        function one(x) { KEEP = it.keep || []; var c1 = nmember(t, x, it.params, 0, it.locals === false, it.arith); KEEP = []; c1.err = nstaticCall(t, x) || nloop(t, x); return c1; }
         if (it.method) { c.methods = c.methods.map(function (x) { return x.name === it.method ? one(x) : x; }); }
         else { c.ctors = c.ctors.map(function (x) { return x.params.length === it.ctor ? one(x) : x; }); }
       });
@@ -334,17 +364,104 @@ var MJN = (function () {
     for (var k = 0; k < cases.length; k++) { var o = run(toks, cases[k][0]); if (!o) { return null; } if (!cases[k][1](o)) { all = false; } }
     return all;
   }
-  /* Fail open (F3c ruling): what the checker cannot follow never blocks the learner. A check that answers with a limit
-     ticks its goal, and so does any other failing check of that goal or any failing check that reads a member norm() left
-     unresolved; the feedback then says the form was accepted unchecked. Only wrong logic a check detects positively still
-     fails: such a check returns J.sure(reason), which keeps its reason in every case, and a member that cannot compile
-     or never returns (see nstaticCall, nloop) fails the checks that read it. */
+  /* ---- Whole-class scans (F3d). A misconception the checks can see in the declarations, or anywhere in the class, is
+     detected there whatever else the checker could not follow, so a check fails it positively (J.sure). */
+  function nmembers(t) { return t ? t.methods.concat(t.ctors) : []; }
+  /* x and every method of its type that it calls by its simple name, this.name or Type.name, followed transitively */
+  function nreach(t, x) {
+    var out = [x], k = 0;
+    while (k < out.length) { var b = out[k++].body || [];
+      b.forEach(function (o, q) { if (!nname(o.v) || !b[q + 1] || b[q + 1].v !== '(') { return; } var pv = q ? b[q - 1].v : '';
+        if (pv === 'new' || (pv === '.' && !(q >= 2 && (b[q - 2].v === 'this' || b[q - 2].v === t.name) && (q < 3 || b[q - 3].v !== '.')))) { return; }
+        t.methods.forEach(function (h) { if (h.name === o.v && out.indexOf(h) < 0) { out.push(h); } }); }); }
+    return out;
+  }
+  /* the token sequence seq anywhere in the file: a member body, a field initializer or an enum constant's arguments */
+  function nanywhere(m, seq) {
+    return m.types.some(function (t) { return nmembers(t).some(function (x) { return J.has(x.body || [], seq) >= 0; }) || t.fields.some(function (f) { return J.has(f.init || [], seq) >= 0; }) || (t.constants || []).some(function (c) { return J.has(c.args || [], seq) >= 0; }); });
+  }
+  /* the declared type of name w in member x of type t: a parameter, a local declared in the body (a `var` local from a
+     String literal counts as String), or a field */
+  function ntypeOf(t, x, w) {
+    var p = (x.params || []).filter(function (q) { return q.name === w; })[0]; if (p) { return p.type; }
+    var b = x.body || [];
+    for (var k = 1; k < b.length; k++) { if (b[k].v !== w || !b[k + 1] || ['=', ';', ',', ':', ')'].indexOf(b[k + 1].v) < 0) { continue; } var pv = b[k - 1].v;
+      if (pv === 'var') { return b[k + 1].v === '=' && b[k + 2] && /^"/.test(b[k + 2].v) ? 'String' : null; }
+      if (pv === ']' || pv === '>') { return null; } if (PRIM.indexOf(pv) >= 0 || (nname(pv) && pv !== 'return')) { return pv; } }
+    var f = J.field(t, w); return f ? f.type : null;
+  }
+  var SMETH = ['trim', 'strip', 'stripLeading', 'stripTrailing', 'toLowerCase', 'toUpperCase', 'substring', 'concat', 'replace', 'replaceAll', 'replaceFirst', 'intern', 'repeat', 'formatted'];
+  /* String comparisons with == or != anywhere in type t (COS-R5-EQ-01, COE-R5-DEQ-01): an operand that is a String literal,
+     a String parameter, local or field, or a call that returns a String (a method of t declared String, a String method
+     such as trim(), String.valueOf/join/format, or toString()). A comparison with null tests the reference on purpose and
+     is left out. Each result names the member and, when one side is a literal or a String constant, its text. */
+  function nstrEq(t) {
+    var out = [], KS = KEEP; KEEP = []; var cs = nconsts(t, false); KEEP = KS;
+    nmembers(t).forEach(function (x) {
+      var b = x.body || [];
+      function lhs(k) { var j = k - 1; for (;;) { if (j < 0) { return null; } if (nshut(b[j].v)) { var d = 0; for (; j >= 0; j--) { if (nshut(b[j].v)) { d++; } else if (nopen(b[j].v)) { d--; if (d === 0) { break; } } } if (j < 0) { return null; } if (j > 0 && nname(b[j - 1].v)) { j--; } } if (j > 0 && b[j - 1].v === '.') { j -= 2; continue; } return b.slice(j, k); } }
+      function rhs(k) { var j = k + 1; if (!b[j] || b[j].v === 'new') { return null; }
+        for (;;) { if (nopen(b[j].v)) { j = nclose(b, j); if (j < 0) { return null; } } else if (nname(b[j].v) && b[j + 1] && b[j + 1].v === '(') { j = nclose(b, j + 1); if (j < 0) { return null; } }
+          if (b[j + 1] && b[j + 1].v === '.' && b[j + 2]) { j += 2; continue; } return b.slice(k + 1, j + 1); } }
+      function kind(ts) {
+        if (!ts || !ts.length) { return null; } var v = ts.map(function (o) { return o.v; }), n = v.length;
+        if (n === 1 && v[0] === 'null') { return 'null'; }
+        if (n === 1 && /^"/.test(v[0])) { return { s: v[0].slice(1, -1) }; }
+        if (v[0] === '(' && v[n - 1] === ')' && nclose(ts, 0) === n - 1) { return kind(ts.slice(1, -1)); }
+        var nm = n === 1 ? v[0] : (n === 3 && (v[0] === 'this' || v[0] === t.name) && v[1] === '.' ? v[2] : null);
+        if (nm && nname(nm)) { if (n === 1 && ntypeOf(t, x, nm) !== 'String') { return null; } if (n === 3 && (J.field(t, nm) || {}).type !== 'String') { return null; } return cs.hasOwnProperty(nm) && nstr(cs[nm].v) ? { s: cs[nm].v.slice(1, -1) } : { s: null }; }
+        if (v[n - 1] !== ')') { return null; }
+        var o = n - 1, d = 0; for (; o >= 0; o--) { if (nshut(v[o])) { d++; } else if (nopen(v[o])) { d--; if (d === 0) { break; } } }
+        var meth = v[o - 1], qual = o >= 2 && v[o - 2] === '.' ? v.slice(0, o - 2) : null;
+        if (!qual || (qual.length === 1 && (qual[0] === 'this' || qual[0] === t.name))) { return t.methods.some(function (h) { return h.name === meth && h.type === 'String'; }) ? { s: null } : null; }
+        if (SMETH.indexOf(meth) >= 0 || meth === 'toString' || (qual.join('') === 'String' && ['valueOf', 'join', 'format', 'copyValueOf'].indexOf(meth) >= 0)) { return { s: null }; }
+        return null;
+      }
+      b.forEach(function (o, k) { if (o.v !== '==' && o.v !== '!=') { return; } var l = kind(lhs(k)), r = kind(rhs(k));
+        if (l === 'null' || r === 'null' || !(l || r)) { return; }
+        var s = l && l.s != null ? l.s : r && r.s != null ? r.s : null;
+        out.push({ op: o.v, member: x.name || t.name, text: s, p: o.p }); });
+    });
+    return out;
+  }
+  /* a throw inside a try whose catch catches it (IllegalArgumentException or a supertype) and does not throw again: the
+     method then refuses nothing (COE-R5-ENC-01) */
+  var CATCHALL = ['IllegalArgumentException', 'RuntimeException', 'Exception', 'Throwable'];
+  function nswallow(b) {
+    for (var k = 0; k < b.length; k++) {
+      if (b[k].v !== 'try' || !b[k + 1] || b[k + 1].v !== '{') { continue; } var e = nclose(b, k + 1); if (e < 0) { continue; }
+      if (J.has(b.slice(k + 2, e), ['throw']) < 0) { continue; }
+      for (var q = e + 1; b[q] && b[q].v === 'catch' && b[q + 1] && b[q + 1].v === '(';) { var pe = nclose(b, q + 1); if (pe < 0 || !b[pe + 1] || b[pe + 1].v !== '{') { break; } var ce = nclose(b, pe + 1); if (ce < 0) { break; }
+        var tys = J.vals(b.slice(q + 2, pe)); if (tys.some(function (w) { return CATCHALL.indexOf(w) >= 0; }) && J.has(b.slice(pe + 2, ce), ['throw']) < 0) { return true; } q = ce + 1; }
+    }
+    return false;
+  }
+  /* a `default` label in a switch over enum type t (switch (this), or on a parameter or local of type t), anywhere in t;
+     a switch nested inside it is skipped (COE-R5-ENUMS-01) */
+  function nenumDefault(t) {
+    return nmembers(t).some(function (x) { var b = x.body || [];
+      for (var k = 0; k + 1 < b.length; k++) {
+        if (b[k].v !== 'switch' || b[k + 1].v !== '(') { continue; } var e = nclose(b, k + 1); if (e < 0 || !b[e + 1] || b[e + 1].v !== '{') { continue; }
+        var sel = J.vals(b.slice(k + 2, e)); if (!(sel.length === 1 && (sel[0] === 'this' || ntypeOf(t, x, sel[0]) === t.name))) { continue; }
+        var ce = nclose(b, e + 1);
+        for (var q = e + 2; q < ce; q++) { if (b[q].v === 'switch' && b[q + 1] && b[q + 1].v === '(') { var e2 = nclose(b, q + 1); q = e2 >= 0 && b[e2 + 1] && b[e2 + 1].v === '{' ? nclose(b, e2 + 1) : q; continue; }
+          if (b[q].v === 'default' && b[q + 1] && (b[q + 1].v === '->' || b[q + 1].v === ':')) { return true; } }
+      } return false; });
+  }
+  /* Fail open (F3c ruling, narrowed per goal by F3d): what the checker cannot follow never blocks the learner. A check
+     that answers with a limit ticks its goal. A failing check that reads a member body (it is listed in a norm item's
+     reads) also ticks when that member is unresolved, or when another check of its goal answered with a limit; the
+     feedback then says the form was accepted unchecked. A check that reads no member body (a declaration, a modifier,
+     or a whole-class scan) is independent: its result always stands, whatever else is unresolved. Wrong logic a check
+     detects positively always fails: such a check returns J.sure(reason), which keeps its reason in every case, and a
+     member that cannot compile or never returns (see nstaticCall, nloop) fails the checks that read it. */
   var NOTE = 'This practice editor cannot fully check this form, so it is accepted unchecked. That is its limit, not your mistake.';
   var SURE = null;
   if (typeof J === 'object' && J) {
     J.sure = function (s) { SURE = s; return s; };
     J.wasSure = function (r) { return typeof r === 'string' && r === SURE; };
     J.run = run; J.decide = decide;
+    J.reach = nreach; J.anywhere = nanywhere; J.strEq = nstrEq; J.swallow = nswallow; J.enumDefault = nenumDefault; J.typeOf = ntypeOf;
     /* a check's result, settled by the evaluator: a form worked out right everywhere passes, one worked out wrong fails
        positively (keeping the check's own reason when it gave one), and a failing one it cannot work out is not
        disproved, so it fails open */
@@ -355,8 +472,8 @@ var MJN = (function () {
     var m0 = x.m, ck0 = x.cfg && x.cfg.checks, open = false;
     if (x.cfg && x.cfg.norm && x.m && ck0) {
       try {
-        var mm = norm(m0, x.cfg.norm), bad = {}, err = {};
-        x.cfg.norm.forEach(function (it) { var mem = nfind(mm, it); if (!mem) { return; } (it.reads || []).forEach(function (i) { if (mem.err) { err[i] = err[i] || mem.err; } else if (mem.unresolved) { bad[i] = 1; } }); });
+        var mm = norm(m0, x.cfg.norm), bad = {}, err = {}, rd = {};
+        x.cfg.norm.forEach(function (it) { var mem = nfind(mm, it); (it.reads || []).forEach(function (i) { rd[i] = 1; }); if (!mem) { return; } (it.reads || []).forEach(function (i) { if (mem.err) { err[i] = err[i] || mem.err; } else if (mem.unresolved) { bad[i] = 1; } }); });
         x.m = mm;
         var res = ck0.map(function (c, i) {
           if (err[i]) { return { r: err[i], sure: true }; }
@@ -366,7 +483,8 @@ var MJN = (function () {
         var limGoal = {}; res.forEach(function (o, i) { if (o.r instanceof Problem) { limGoal[ck0[i].goal] = 1; } });
         x.cfg.checks = ck0.map(function (c, i) {
           var o = res[i], r = o.r;
-          if (r !== true && (r instanceof Problem || (!o.sure && (bad[i] || limGoal[c.goal])))) { open = true; r = true; }
+          /* per goal (F3d): only a check that reads a member body can fail open; an independent check always stands */
+          if (r !== true && (r instanceof Problem || (!o.sure && rd[i] && (bad[i] || limGoal[c.goal])))) { open = true; r = true; }
           return { goal: c.goal, label: c.label, fail: c.fail, test: function () { return r; } };
         });
       } catch (e) { x.m = m0; x.cfg.checks = ck0; }

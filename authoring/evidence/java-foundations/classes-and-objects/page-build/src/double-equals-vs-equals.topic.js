@@ -30,10 +30,10 @@ code:{
   checks:[
   {goal:'count',label:'`static String choose(String command, int count)` is still declared.',fail:'Keep the signature.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return 'Keep the method `choose` in class `Menu`.';if(x.params.length!==2||x.params[0].type!=='String'||x.params[1].type!=='int')return 'Keep the parameters `String command, int count`.';return true;}},
   {goal:'stop',label:'`command` is compared with `"stop"` using `equals`.',fail:'Use `equals` for the stop test.',test:function(m,J){return eqTest(m,J,'stop');}},
-  {goal:'stop',label:'`"stop"` is not compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,function(l,r,p){return l==='"stop"'||r==='"stop"';});}},
+  {goal:'stop',label:'`"stop"` is not compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,true);}},
   {goal:'count',label:'`count` is still compared with `==`.',fail:'Keep `count == 0`.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var c=x.params[1].name;if(J.has(x.body,[c,'.','equals'])>=0)return J.sure('`'+c+'` is an `int`, a primitive, so it has no `equals` method; keep `==`.');return J.has(x.body,[c,'==','0'])>=0||J.has(x.body,['0','==',c])>=0||'Keep the comparison `'+c+' == 0`.';}},
   {goal:'help',label:'`command` is compared with `"help"` using `equals`.',fail:'Use `equals` for the help test.',test:function(m,J){return eqTest(m,J,'help');}},
-  {goal:'help',label:'No string is compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,function(l,r,p){return l!=='"stop"'&&r!=='"stop"'&&(l===p||r===p||/^"/.test(l)||/^"/.test(r));});}}]}}
+  {goal:'help',label:'No string is compared with `==` or `!=`.',fail:'Replace `==` on strings.',test:function(m,J){return noEq(m,J,false);}}]}}
 };
 /* main's test for one word: the equals call may be the test of any if, else if or ternary; a negated call tests the opposite,
    and plain Objects needs its import */
@@ -47,6 +47,9 @@ function eqTest(m,J,w){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.b
   /* a helper the reader cannot follow (more than one statement) is not a try */
   if(x.opaque)return J.limit('a helper method with more than one statement. Call `equals` in `choose`, or in a helper that is one `return` statement.',x.body[0].p);
   return 'Compare the text of `'+p+'` with `"'+w+'"` by calling `equals`.';}
-/* main's "no string compared with ==" check, limited to the operands pick() accepts; a null check compares the reference on purpose */
-function noEq(m,J,pick){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var v=J.vals(x.body),p=x.params[0].name;
-  for(var k=0;k<v.length;k++){if(v[k]==='=='||v[k]==='!='){var l=v[k-1]||'',r=v[k+1]||'';if(l==='null'||r==='null')continue;if(pick(l,r,p))return J.sure('A `String` is still compared with `'+v[k]+'`; that tests identity, not text.');}}return true;}
+/* main's "no string compared with ==" check, over every method of the class (F3d, COS-R5-EQ-01, COE-R5-DEQ-01): a String
+   operand is a literal, a String parameter, local or field, or a String-returning call (J.strEq). The stop goal takes a
+   comparison with "stop" (also through a constant), the help goal any other; a null check compares the reference on purpose */
+function noEq(m,J,stop){var t=J.type(m,'Menu'),x=J.methods(t,'choose')[0];if(!x||!x.body)return false;
+  var hit=J.strEq(t).filter(function(c){return stop?c.text==='stop':c.text!=='stop';})[0];
+  return hit?J.sure('A `String` is still compared with `'+hit.op+'`'+(hit.member!=='choose'?' in `'+hit.member+'`':'')+'; that tests identity, not text.'):true;}
