@@ -1,6 +1,6 @@
 /* exc-runner: the exceptions-and-logging practice-editor runner, extracted byte-for-byte from main's pages (the
-   shared "Java practice editor shell" in every topic of the module, identical in all five; sha256 of the extracted
-   text c42e3bba0918256a9ee368de21d2fe4a3821297b0fd74fe6b4be85632c5dbfd7). It tokenizes Java and maps positions to lines; each topic's bounded checker reads those tokens.
+   shared "Java practice editor shell" in every topic of the module, identical in all five; hash recorded in the module STATUS).
+   It tokenizes Java and maps positions to lines; each topic's bounded checker reads those tokens.
    Nothing here compiles or runs real Java. */
 var ExcRunner = (function () {
 'use strict';

@@ -89,7 +89,7 @@ Claims on this page were checked against these live official pages on 16 October
 
 ### predict
 
-Question: Files.readString(Path) is declared throws IOException. What happens when javac compiles a firstLine(Path file) method that calls it with no try/catch and no throws clause? Options: it compiles and a missing file returns an empty string; javac stops with unreported exception IOException, must be caught or declared to be thrown; it compiles, then crashes with NoSuchFileException when the file is missing; it compiles with a warning. Answer: javac stops, because IOException is checked and the method neither catches nor declares it.
+Question: Files.readString(Path) is declared throws IOException. What happens when javac compiles a firstNote(Path file) method that calls it with no try/catch and no throws clause? Options: it compiles and a missing file returns an empty string; javac stops with unreported exception IOException, must be caught or declared to be thrown; it compiles, then crashes with NoSuchFileException when the file is missing; it compiles with a warning. Answer: javac stops, because IOException is checked and the method neither catches nor declares it.
 
 ### drag
 
