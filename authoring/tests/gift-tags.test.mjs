@@ -134,6 +134,30 @@ test("T25 keeps a reviewed topic quiz current when only tag lines changed, and n
   assert.equal(await readFile(path.join(dir, file), "ascii"), tagged.replace(goodPractice, "// reviewer note"));
 });
 
+test("T25 keeps a reviewed graded bank current for tag-only changes but never for an answer-order permutation", async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "pep-gift-tags-final-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { cwd: dir });
+  git("init", "-q");
+  const file = "c/assessments/final/final-mcq.gift";
+  const reviewed = bank(question("q01", null), question("q02", null));
+  await mkdir(path.join(dir, "c/assessments/final"), { recursive: true });
+  await writeFile(path.join(dir, file), reviewed, "ascii");
+  git("add", ".");
+  git("commit", "-q", "-m", "reviewed");
+  const sha256 = createHash("sha256").update(reviewed).digest("hex");
+  const binding = { artifactPath: file, sha256, current: false, historical: false };
+  const accept = async (text) => {
+    await writeFile(path.join(dir, file), text, "ascii");
+    return (await acceptAnswerOrderPermutations(dir, [binding]))[0];
+  };
+  const graded = "// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:joins]";
+  assert.equal((await accept(writeTags(reviewed, () => graded))).tagLinesOnly, true);
+  const swapped = reviewed.replace("=a#Correct. Yes.\n~b#Not quite. No.", "~b#Not quite. No.\n=a#Correct. Yes.");
+  assert.notEqual(swapped, reviewed);
+  assert.notEqual((await accept(swapped)).current, true, "graded banks get no answer-order exception");
+});
+
 test("every bank of a tagged course follows the tag format", async () => {
   const catalog = catalogIndex(repo);
   for (const course of catalog.courses) {
