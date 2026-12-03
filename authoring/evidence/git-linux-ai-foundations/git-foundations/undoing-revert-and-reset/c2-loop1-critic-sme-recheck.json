@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of undoing-revert-and-reset",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+  "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+  "artifactHashes": {
+    "artifact.html": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+    "artifact.gift": "abbeb22a19e45525151a6dfacf65203460e906dd31dbbcf34aaa1c98548360df",
+    "video-artifact.md": "2591732e1072cb28b7828012d7888cf3799368b2ef6f2a1b866a0f64ad538de9"
+  },
+  "findings": [
+    {
+      "id": "C2S-UR-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "GITSIM topic() T.run failed-command fallback (kind 'conflict'); #activity-2, #activity-4"
+      },
+      "claim": "E1 and F5. When a revert cannot apply cleanly, the terminal prints \"…that case is not available in this practice terminal.\" The new shared fallback then says \"Git refused that command, so nothing changed. Read the error above, fix the command and run it again.\" (cases ur2-f, v2-d, ur4-mis3). The line above is not a Git error, and the command is not malformed. In Git 2.56 the root-commit revert stops with a real CONFLICT, and the already-undone revert stops with 'no changes added to commit'. The two messages disagree, and 'fix the command' gives no usable next step.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-revert",
+          "section": "DESCRIPTION: reverting may result in conflicts that must be resolved; --abort/--skip",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "Add `conflict` to the kinds the fallback treats as unavailable, or give G.revert's !ok branch its own `ev.msg`: \"That revert cannot be applied cleanly here. Pick the commit the task names; git log --oneline lists them.\"",
+      "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735"
+    },
+    {
+      "id": "C2S-UR-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "selector": "#activity-3; TOPIC.check no-space reply (ev.failed condition)"
+      },
+      "claim": "E1 polish, the remaining part of C2S-UR-06. `git reset HEAD~ 1` (mixed, the default mode) is not refused. Both Git 2.56 and the simulator read `1` as a path, and since no such file exists they silently do nothing. The page says \"Command run.\", and `main` has not moved (case v3-a). The new no-space reply fires only when the reset fails, so it never reaches the default-mode form.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-reset",
+          "section": "git reset [<tree-ish>] [--] <pathspec>...: resets the index entries for the given paths; HEAD is not moved",
+          "retrievedAt": "2026-12-02T10:13:52Z"
+        }
+      ],
+      "recommendation": "Drop the `ev.failed` requirement from the no-space check: whenever `git reset` has a `~`/`^` word followed by a word of digits, reply \"Write the number with no space: HEAD~1. Git read 1 as a file name, so main did not move.\"",
+      "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-UR-01",
+        "status": "open",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "The status reply is now built from state and is true for the listed cases: `git status` at start, after `reset --hard HEAD~1` (ur4-i), and after `restore cart.html` (fbdiff). It is still untrue in three reachable states. (1) After `git revert --no-edit HEAD` (the activity's misconception), `git status` says \"ahead of 'origin/main' by 3 commits\", but the reply says \"No experiment commit sits above origin/main\" (case v4-f). The ternary maps every count other than 1 or 2 to 'No'. (2) `git restore cart.html`, then `git reset --soft HEAD~1`, then `git status` (v4-a): Git lists `modified: style.css` under Changes to be committed, yet the reply says \"your files are clean\". (3) The same after `git reset HEAD~1` (v4-b), with `style.css` unstaged. The dirty test looks only at `cart.html`. Fix: count n with no cap and say \"\"+n+\" commits sit above origin/main\" for n>2. Take 'clean' from every path, using `R.status().length===0` or a comparison of `R.work` and `R.index` with `R.tree(head)` for all files, and name the changed files."
+      },
+      {
+        "findingId": "C2S-UR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "After a revert, full `git log` (ur2-b, v2-b) and `git log -n 1` (v2-a) print the subject, a four-space line and `This reverts commit <full id>.`, line for line as Git 2.56 does. `--oneline` is unchanged."
+      },
+      {
+        "findingId": "C2S-UR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "#task-5-lead now states the criterion the checker applies: \"…keeping your local-only mistake out of the history the team gets.\" The refusal of a revert of `Log every request` matches it. The success line (\"off main and out of your files, so the team never gets it\") is true for the reset routes (ur5-a to ur5-g, v5-a, v5-c)."
+      },
+      {
+        "findingId": "C2S-UR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "The worked example now has ` Date: Tue Dec 1 09:20:00 2026 +0000` as its second line, matching Git 2.56's revert summary and the terminal beside it."
+      },
+      {
+        "findingId": "C2S-UR-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "The kit line now reads \"Git cannot apply this revert cleanly here; that case is not available in this practice terminal.\" That is true both for the root-commit modify/delete conflict (ur2-f, v2-d) and for the already-undone revert (ur4-mis3). The feedback panel under that line has a new problem, reported as C2S-UR-08."
+      },
+      {
+        "findingId": "C2S-UR-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "The note lists `ls`, `cat`, `echo`, `pwd` and `cd`. `git reset --hard HEAD~ 1`, `--soft HEAD~ 1` and `--hard HEAD^ 1` print Git 2.56's exact `fatal: Cannot do … reset with paths.` and the reply \"Write the number with no space: HEAD~1.\" (v3-a, v3-b). The mixed form is reported as C2S-UR-09."
+      },
+      {
+        "findingId": "C2S-UR-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/undoing-revert-and-reset/artifact.html",
+        "reviewedSha256": "d3538d2468955435e324d41e16b7d1c58d18b5f99c99e2fa11ce2cf8ef0cb735",
+        "note": "artifact.md's Model now shows the activity 2 repository: README.md, contact.html and price.js, plus three commits with HEAD -> main and origin/main. git-log and git-status are in Sources and sources.json. Checked live 2026-12-02: --oneline is shorthand for --pretty=oneline --abbrev-commit; -n/--max-count limits output; --decorate defaults to auto (short on a terminal); and git-status --ahead-behind defaults to true."
+      }
+    ]
+  }
+}

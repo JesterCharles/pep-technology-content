@@ -1,0 +1,226 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its lifecycle runner and Java practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Testing a repository against a provided test database</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain why repository tests run against a separate, freshly created test database rather than the development database</li>
+        <li>Read a failing repository test's expected and actual values to locate the bug in the SQL or the row mapping</li>
+        <li>Order the test database lifecycle: create the database, apply the schema and seed data, run the tests, close connections and drop the database</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why tests get their own database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Set up and tear down the test database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Let the failing tests point to the bug</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Write the delete test</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why tests get their own database</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A repository test is only useful if it gives the same answer on every machine and every run. Your development database holds whatever rows you last left there, and a test can change or delete them. So the project's tests create a fresh database, fill it with known rows, and drop it at the end. Here you run that lifecycle, follow two failing tests back to the code, then write a test of your own.</p>
+        <pre class="code">repo.save(new Customer(0, "Dee", "Hull"));
+assertEquals(1, repo.findAll().size());</pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a JUnit test for the JDBC repository points at your everyday database, shop, which already holds three customers. It saves Dee from Hull, then asserts that findAll returns 1 customer. What does it report? Options: it passes, because one customer was saved; it fails with expected 1 but was 4; it fails because JUnit cannot connect to a database; it passes, and JUnit deletes the new row afterwards. Answer: it fails with expected 1 but was 4: the 3 existing rows plus the saved one make 4.">
+          <legend class="pep-task-lead" id="guess-q">This JUnit test for the JDBC repository points at your everyday database, <code>shop</code>, which already holds three customers. What does it report?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It passes: one customer was saved</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It fails: <code>expected: &lt;1&gt; but was: &lt;4&gt;</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It fails: JUnit cannot connect to a database</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It passes, and JUnit deletes the new row afterwards</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Set up and tear down the test database</h2>
+      <div data-pep-teaching>
+        <p>Tests that share your development database depend on whatever rows happen to be there, and can change or delete them. A test-database helper, like the one the project provides, avoids both: it creates a uniquely named database, applies <code>schema.sql</code> and the seed rows, runs the tests against it, then drops it.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where repository tests can run, and what follows</caption>
+          <thead><tr><th scope="col">Where the tests run</th><th scope="col">What follows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Your shared development database</th><td>Results depend on whatever rows are there that day, and the tests can change or delete your data</td></tr>
+            <tr><th scope="row">One test database with a fixed name</th><td>Two runs at once, or the leftovers of a crashed run, collide</td></tr>
+            <tr><th scope="row">A fresh, uniquely named database per run</th><td>Every run starts from the same known rows, and your own data is never touched</td></tr>
+          </tbody>
+        </table></div>
+        <p>Order matters. A table cannot be created in a database that does not exist yet, and PostgreSQL refuses to drop a database while connections to it are still open.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Run repository tests against the development database, or against a fresh test database?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A test reads or writes real SQL: a fresh database gives it the same known rows on every machine.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The test checks only service logic; an in-memory repository is faster and needs no server.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Build servers run every test suite from scratch, so a test that depends on someone's local rows fails there first.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “How do you test code that talks to a database?” and “Why do your tests not share data?” are common questions.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Run the lifecycle steps in the order the helper must run them; a step run too early shows the error you would get.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="setup"><span>The tests run against the schema and the seed rows</span><span class="st"></span></li><li data-goal="teardown"><span>The test database is dropped at the end</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The step buttons under the test database card.</p><p data-pep-hint-step><strong>Next step:</strong> Which step does every other step need to exist first?</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The two clean-up steps, once the tests have run.</p><p data-pep-hint-step><strong>Next step:</strong> The reading says when PostgreSQL refuses to drop a database.</p></div></details></div></details>
+      </div>
+      <div class="control runner" data-restore="2" data-interaction="explore" data-static-alt="Lifecycle runner: six steps for the test database shop_test_7f3a, offered in a mixed order: insert the seed rows, DROP DATABASE, CREATE DATABASE, run the tests, apply schema.sql and close connections. A step run too early shows the error PostgreSQL or the tests would give: a missing database, a missing table, tests failing on empty tables, or a database still being accessed by other users. The order that works: create the database, apply the schema, insert the seed rows, run the tests, close connections, then drop the database.">
+        <figure class="model" aria-labelledby="model-2-cap"><figcaption id="model-2-cap">The test database so far</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-2-cap"></div></figure>
+        <div class="stmts" role="group" aria-label="Lifecycle steps to run">
+          <button type="button" class="ghost" data-stmt="seed">Insert the seed rows</button>
+          <button type="button" class="ghost" data-stmt="drop">DROP DATABASE shop_test_7f3a</button>
+          <button type="button" class="ghost" data-stmt="create">CREATE DATABASE shop_test_7f3a</button>
+          <button type="button" class="ghost" data-stmt="tests">Run the tests</button>
+          <button type="button" class="ghost" data-stmt="schema">Apply schema.sql</button>
+          <button type="button" class="ghost" data-stmt="close">Close connections</button>
+        </div>
+        <div class="out" data-log role="log" tabindex="0" aria-label="Log of each step, scrollable"></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Let the failing tests point to the bug</h2>
+      <div data-pep-teaching>
+        <p>A failed <code>assertEquals(expected, actual)</code> prints <code>expected: &lt;x&gt; but was: &lt;y&gt;</code>. The expected value is what the test wanted; the actual value is what your repository returned. Ask where that actual value came from, then follow it back to the SQL, the setter or the mapping line.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What a failure looks like, and where to look</caption>
+          <thead><tr><th scope="col">What fails</th><th scope="col">Where to look</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rows are missing or extra</th><td>The SQL text and the values bound to it</td></tr>
+            <tr><th scope="row">The right rows, with a wrong field</th><td>The mapping from columns to the object</td></tr>
+            <tr><th scope="row">An exception</th><td>Its message, then the line it names</td></tr>
+          </tbody>
+        </table></div>
+        <p>The seed rows are 1 Amara Leeds, 2 Bo York and 3 Chidi Leeds. A failure names its expected and actual values; read both, and the stored data, before choosing where to look.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead" data-mcq-first><code>findById_readsCity</code>: <code>expected: &lt;Leeds&gt; but was: &lt;Amara&gt;</code>. psql shows the stored row as <code>1 | Amara | Leeds</code>. Where is the bug?</p>
+        <p class="pep-task-lead" id="task-3-lead-b" tabindex="-1" data-mcq-retry hidden>Same idea, new form: <code>findByCity_findsBoth</code>: <code>expected: &lt;2&gt; but was: &lt;0&gt;</code>. The seed has two Leeds rows. The code binds <code>ps.setString(1, "city");</code>. Where is the bug?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Locate the bug from the expected and actual values, and see why each other location is wrong</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The actual value in the failure line, and the stored row.</p><p data-pep-hint-step><strong>Next step:</strong> Compare the actual value with the stored data: stored right but read wrong points at the mapping; no rows at all points at the WHERE value.</p></div></details>
+      </div>
+      <div class="pep-js-only control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="mcq-3a" aria-labelledby="task-3-lead" data-mcq-first data-static-alt="Activity: locate two bugs. Test 1: assertEquals(&quot;Leeds&quot;, found.city()) fails with expected: &lt;Leeds&gt; but was: &lt;Amara&gt;, while psql shows the row stored as name Amara, city Leeds; the data is stored correctly, so the row mapping reads name into city. Retry form, test 2: findByCity(&quot;Leeds&quot;) expects 2 and gets 0, while the seed has two Leeds rows; the setter binds the literal text &quot;city&quot; instead of the city variable.">
+          <legend class="vh">Where is the bug in findById_readsCity?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3a" value="a"><span class="ot">The <code>INSERT</code> stored the values in the wrong columns</span></label><label class="opt"><input type="radio" name="mcq-3a" value="b"><span class="ot">The test's expected value</span></label><label class="opt"><input type="radio" name="mcq-3a" value="c"><span class="ot">The row mapping in <code>findById</code> reads the name into the city</span></label></div>
+        </fieldset>
+        <fieldset data-interaction="mcq" id="mcq-3b" aria-labelledby="task-3-lead-b" data-mcq-retry data-static-alt="Retry question, shown only after one wrong answer: a second form of the same question, with its own options and an explanation for each option." hidden>
+          <legend class="vh">Where is the bug in findByCity_findsBoth?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3b" value="a"><span class="ot">The setter binds the text "city", not the variable</span></label><label class="opt"><input type="radio" name="mcq-3b" value="b"><span class="ot">The seed rows were not inserted</span></label><label class="opt"><input type="radio" name="mcq-3b" value="c"><span class="ot">The <code>ResultSet</code> mapping reads the wrong column</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, with its answer.</strong> Test 1 fails with expected Leeds but was Amara while psql shows the row stored as Amara, Leeds: the data is stored correctly, so the row mapping reads the name into the city. Retry form, test 2: findByCity("Leeds") expects 2 and gets 0 while the seed has two Leeds rows: the setter binds the literal text "city" instead of the city variable.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Write the delete test</h2>
+      <div data-pep-teaching>
+        <p>A test arranges known data, acts on it, then asserts the result. Here the seed is the arrangement: customers 1, 2 and 3. <code>repo</code> is the JDBC repository, connected to the fresh test database, and <code>findById</code> returns an <code>Optional</code>. <code>assertTrue(condition)</code> fails when the condition is false; <code>assertEquals</code> takes the expected value first.</p>
+        <p>A test is useful only if it would fail when the code is broken. Judge an assertion by both outcomes:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What an assertion's results say about it</caption>
+          <thead><tr><th scope="col">With a working delete</th><th scope="col">With a broken delete</th><th scope="col">The assertion</th></tr></thead>
+          <tbody>
+            <tr><td>Passes</td><td>Fails</td><td>Useful: it catches the bug</td></tr>
+            <tr><td>Passes</td><td>Passes</td><td>Proves nothing</td></tr>
+            <tr><td>Fails</td><td>Fails or passes</td><td>Has a wrong expectation</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Run repository tests against a fresh, uniquely named test database, never your development data.</li>
+        <li>Use the expected and actual values, plus the stored data, to decide whether the bug is in the SQL, a setter or the mapping.</li>
+        <li>Create the database, apply the schema and seed, run the tests, close connections, then drop it.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Prove that <code>deleteById</code> really removes a customer.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="act"><span>The test deletes seed customer 2</span><span class="st"></span></li><li data-goal="assert"><span>The assertion passes with the working repository and fails with one whose delete removes nothing</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> One call on <code>repo</code>, with the id the comment names.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> What does <code>findById</code> return for a missing id? Assert on that, or on how many customers remain.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="CustomerRepositoryTest.java" alt="Typed final activity. CustomerRepositoryTest.java holds the test method deleteById_removesTheCustomer, whose comment says the seed holds customers 1, 2 and 3. One TODO sits above an empty line for the delete, and one above an empty line for the assertion. Delete customer 2 through repo, then assert that customer 2 can no longer be found. Run runs the test twice: once with a working deleteById and once with one that deletes nothing." task="Delete customer 2 through repo, then assert something that is true only once customer 2 is gone:" expect="the test should pass with your working repository, and fail if deleteById is changed to delete nothing."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You set up a fresh test database, read failures back to the code, and wrote a test that catches a broken delete.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Test syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@BeforeAll</code> / <code>@AfterAll</code></th><td>Marks a static method that runs once before, or once after, all the tests in the class</td><td><code>@BeforeAll static void startServer() { … }</code></td></tr>
+        <tr><th scope="row"><code>assertEquals(</code><var>expected</var><code>, </code><var>actual</var><code>)</code></th><td>Fails with <code>expected: &lt;x&gt; but was: &lt;y&gt;</code> when the two differ</td><td><code>assertEquals(5, cart.items().size());</code></td></tr>
+        <tr><th scope="row"><code>assertTrue(</code><var>condition</var><code>)</code> / <code>assertFalse</code></th><td>Fails when the condition is false (or, for <code>assertFalse</code>, true)</td><td><code>assertTrue(order.isPaid());</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Common test-database messages and what they usually mean</caption>
+      <thead><tr><th scope="col">Message</th><th scope="col">Usually means</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>FATAL: database ... does not exist</code></th><td>The test database was not created yet</td></tr>
+        <tr><th scope="row"><code>relation "customers" does not exist</code></th><td>The schema was not applied</td></tr>
+        <tr><th scope="row"><code>expected: &lt;3&gt; but was: &lt;0&gt;</code></th><td>The seed rows were not inserted, or a filter matches nothing</td></tr>
+        <tr><th scope="row"><code>is being accessed by other users</code></th><td>A connection is still open; close it before dropping</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live official sources on 2026-11-09 for PostgreSQL 18 and JUnit Jupiter. This page never runs Java, JUnit, JDBC or a database: the lifecycle, messages and test runs are simulated and shortened, and the editors read your code's text rather than compiling it.</p><ul><li><a href="https://www.postgresql.org/docs/current/sql-createdatabase.html" rel="noopener">PostgreSQL: CREATE DATABASE</a></li><li><a href="https://www.postgresql.org/docs/current/sql-dropdatabase.html" rel="noopener">PostgreSQL: DROP DATABASE (not while connected)</a></li><li><a href="https://docs.junit.org/current/user-guide/" rel="noopener">JUnit User Guide: assertions and test lifecycle</a></li></ul>
+    <p>Next: the F23 JDBC data access project, where you build and test the real JDBC repository with these steps.</p>
+  </section>
+</dialog>
+</main>

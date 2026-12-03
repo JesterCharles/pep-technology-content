@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 1 recheck of merge-conflicts",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+  "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+  "artifactHashes": {
+    "artifact.html": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+    "artifact.gift": "8c437bbdf14c974bcba3784dfcbd2edd1e78814776778f54b9b68ac3782ae9c3",
+    "video-artifact.md": "b9135f69b6efb57f4f919d844ee7cec9b56a28e2b87338a7c4962c897f216cca"
+  },
+  "findings": [
+    {
+      "id": "C2E-MC-06",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-2 [data-pep-teaching] .pep-table-wrap"
+      },
+      "claim": "This regression comes from the C2S-MC-01 rewording (G7, C1). The row headers of the activity 2 table are now long: 'Both changed different parts, with unchanged lines between' and 'Both changed the same or neighbouring lines, or added lines at the same spot'. Row headers use white-space: nowrap, so the table no longer fits even on desktop. The wrap's scrollWidth is 607 against a clientWidth of 450 at 1280 px, 502 at 570 px and 338 at 390 px. At all three widths the 'What Git does' column, which holds 'Combines both' and 'Stops with a conflict', is off-screen, and the last row label is cut mid-word ('at the s'). The learner sees the conditions but not what Git does, unless they notice that the table scrolls sideways.",
+      "evidence": [
+        {
+          "section": "Playwright, scratch-education/b4/tbl.mjs and mc-tbl-1280.png: {sw:607, cw:450, ws:'nowrap', ox:'auto'} at 1280; {sw:583, cw:338} at 390"
+        }
+      ],
+      "recommendation": "Keep the row headers short and move the detail into one sentence under the table. For example, use the rows 'Only one branch changed a file', 'Both changed different parts' and 'Both changed the same or neighbouring lines'. Then add: 'Git needs unchanged lines between two changes to combine them; lines added at the same spot also conflict.' Check that the table has no sideways scroll at 1280 and 570 px.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2E-MC-07",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#fb-3, #fb-4 (save after git merge --abort)"
+      },
+      "claim": "This is a NEW line in fbdiff-loop1 and fails E1 (★): the next step is untrue. In activities 3 and 4, running 'git merge --abort' and then saving the file replies 'Saved, but no merge is in progress, so this edit would block one. Press Restart activity, then start with the merge.' Both activities start mid-merge, so Restart puts the conflict back on its own. A learner who then 'starts with the merge' as told gets Git's 'error: Merging is not possible because you have unmerged files.' and the reply 'The merge is already in progress; finish it by fixing <code>index.html</code>.' (<code>menu.html</code> in activity 4). I reproduced this in the browser for both activities.",
+      "evidence": [
+        {
+          "section": "Playwright, scratch-education/b4/mcx.mjs and gen.mjs: a3 'git merge --abort', save, Restart activity, 'git merge sale-banner' gives the unmerged-files error; the same in a4 with sale-link"
+        }
+      ],
+      "recommendation": "In steps 3 and 4, reply 'Saved, but no merge is in progress, so this edit would block one. Press Restart activity to bring the conflict back.' Keep 'then start with the merge' only for step 5, where the merge is the learner's first step.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2E-MC-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#fb-5 (merge commit holding one side)"
+      },
+      "claim": "This is a NEW line in fbdiff-loop1, and its next step is in the wrong order (E1). The C2E-MC-03 sentence was added to MC.say, which the merge-commit branch also uses. After a learner commits the HEAD-only or new-phone-only line, the reply is '…That is the HEAD line: the new hours, but the old number 555-0100. Write one line with the new hours and the new number, then save. Press Restart activity to try again.' Followed in order, the learner writes and saves the right line. The reply is then 'Saved. The merge is already committed, so this edit is a new change in your working copy.' Committing that gives 'Command run.', and the commit item never ticks. Only Restart, which comes last in the reply, recovers the activity.",
+      "evidence": [
+        {
+          "section": "Playwright, scratch-education/b4/mcx.mjs: 'a5 wrong commit' then 'a5 then save fixed' then 'a5 then commit fix' (done stays ['merge'])"
+        }
+      ],
+      "recommendation": "In the merge-commit branch, do not append the save sentence. Use, for example, 'The merge commit holds the wrong text. That is the HEAD line: the new hours, but the old number 555-0100. Press Restart activity, merge again, and write one line with both updates before you stage it.' Keep the 'then save' sentence for the save replies only.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2E-MC-09",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#fb-5 (save or commit with wrong hours)"
+      },
+      "claim": "This is a NEW line in fbdiff-loop1 (the 'wrong hours' case). The reply does not name the problem and points at the wrong thing (E1). The learner saves '<h2>Contact</h2>' plus '<p>Open 18-8, call 555-0199</p>' (also '08-18' or '8 - 18'). The reply is 'Keep the <code>&lt;h2&gt;</code> line, plus one <code>&lt;p&gt;</code> line that holds both updates.' The learner has kept the h2 line and exactly one p line. The real problem, that the hours are not HEAD's new hours 8-18, is never said. The learner is sent to check the structure, which is already right.",
+      "evidence": [
+        {
+          "section": "Playwright, scratch-education/b4/mcx.mjs: saves with 'Open 18-8', 'Open 08-18' and 'Open 8 - 18' all give the h2/p structure reply; done stays ['merge']"
+        }
+      ],
+      "recommendation": "In MC.judge or MC.say, handle one p line that has the new number but not the new hours. Reply 'That line has the new number, but not the new hours <code>8-18</code> from <code>HEAD</code>. Copy the hours exactly, then save.' Use the mirror reply for new hours with a wrong number. Consider also accepting '8 - 18' as the new hours.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-conflicts/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-MC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "The context now says 'Sometimes Git cannot finish a merge on its own.' and no longer states that Git stops and shows both. It is 5 sentences and 70 words. In the browser all four guess options run Continue, Check, Continue, and every option is explained after the check."
+      },
+      {
+        "findingId": "C2E-MC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "Activity 2 now has '<code>git merge</code> <var>branch</var> brings that branch into the branch you are on, so run it from the branch that receives the work.' before the example. The caption reads 'On <code>main</code>, merging a <code>docs</code> branch:'. The teach step is 91 words."
+      },
+      {
+        "findingId": "C2E-MC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "In the browser, 'git merge --abort' with no merge replies 'There is no merge to back out of yet: start it with <code>git merge sale-banner</code>.' in activity 2 and names <code>git merge new-phone</code> in activity 5. In activity 5, saving only the HEAD line or only the new-phone line ends with 'Write one line with the new hours and the new number, then save.' After a commit, the same sentence comes back in the wrong order; that is new finding C2E-MC-08."
+      },
+      {
+        "findingId": "C2E-MC-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "At 390 px the textarea in each of activities 3, 4 and 5 has scrollWidth equal to clientWidth (294), at 16 px. A screenshot of the activity 3 editor shows every conflict line in full. The highlight overlay pre reports scrollWidth 343, but it is overflow-hidden and lines up with the textarea in the screenshot."
+      },
+      {
+        "findingId": "C2E-MC-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "'git rebase main' and 'git switch sale-banner' in activity 2 now print 'git rebase is not available in this practice terminal.' The feedback reads 'That is real Git, but this practice terminal runs only <code>git merge</code>, … and <code>git branch</code> here.' A typo such as an unknown subcommand still gets Git's real 'not a git command' path, so the 'real Git' claim is never made for a typo."
+      }
+    ]
+  }
+}

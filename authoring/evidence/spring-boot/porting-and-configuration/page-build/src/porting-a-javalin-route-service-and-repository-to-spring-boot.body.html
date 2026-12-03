@@ -1,0 +1,241 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Applying Spring MVC: Controllers and Error Handling</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Port the Java Foundations Javalin route, service and in-memory repository to a Spring Boot controller, <code>@Service</code> and <code>@Repository</code> with the same JSON responses</li>
+        <li>Replace Javalin exception mapping with a Spring handler that returns the same 400 and 404 responses</li>
+        <li>Verify the port by running the same requests against both versions and comparing status codes and bodies</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a port to Spring is and why clients care</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Port the layers and the route</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Compare both versions with curl</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Port the error mapping</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a port to Spring is and why clients care</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Porting means moving a working app to a new framework without its clients noticing. A Javalin app like your Java Foundations project has a route, a service and an in-memory repository. In Spring, annotations replace the wiring in <code>main</code>, a controller method replaces the route lambda, and exception handlers replace <code>config.routes.exception</code>. A port is done only when every response, errors included, matches the old one. Here you port a tool-library app, compare both versions with <code>curl</code>, and fix the errors that differ.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: your Spring port of the tool library answers GET /tools/{id}, and its service throws ToolNotFound for an id it does not know, but nothing handles that exception yet. What does a client get for GET /tools/57? Options: a 404 with Javalin's error body; a 500 with Spring Boot's default error body; a 200 with an empty body; the app fails to start because ToolNotFound has no handler. Answer: a 500 with Spring Boot's default error body. An exception nothing handles reaches Spring Boot's error handling, which answers 500 with its own JSON. Spring reads no meaning from an exception's name, a thrown exception never becomes a normal 200, and handlers are optional, so the app starts.">
+          <legend class="pep-task-lead" id="guess-q">Your Spring port of the tool library answers <code>GET /tools/{id}</code>, and its service throws <code>ToolNotFound</code> for an id it does not know. Nothing handles that exception yet. What does a client get for <code>GET /tools/57</code>?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a404"><span class="ot">A 404 with Javalin's error body</span></label><label class="opt"><input type="radio" name="predict" value="a500"><span class="ot">A 500 with Spring Boot's default error body</span></label><label class="opt"><input type="radio" name="predict" value="a200"><span class="ot">A 200 with an empty body</span></label><label class="opt"><input type="radio" name="predict" value="nostart"><span class="ot">None: the app fails to start, because <code>ToolNotFound</code> has no handler</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Port the layers and the route</h2>
+      <div data-pep-teaching>
+        <p>The old app wired its layers by hand in <code>main</code> and registered the route on a Javalin instance:</p>
+        <pre class="ex" aria-label="The Javalin tool app"><code>var repo = new InMemoryToolRepository();
+var service = new ToolService(repo);
+Javalin.create(config -&gt; {
+  config.routes.get("/tools/{id}", ctx -&gt;
+    ctx.json(service.get(Long.parseLong(
+      ctx.pathParam("id")))));
+}).start(7070);</code></pre>
+        <p>In Spring, each of those lines becomes an annotation or a parameter:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">Each Javalin piece and its Spring counterpart</caption>
+  <thead><tr><th scope="col">Javalin</th><th scope="col">Spring</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>new InMemoryToolRepository()</code> in <code>main</code></th><td><code>@Repository</code> on the class</td></tr>
+    <tr><th scope="row"><code>new ToolService(repo)</code></th><td><code>@Service</code> on the class, with the repository as a constructor parameter</td></tr>
+    <tr><th scope="row"><code>config.routes.get(path, ctx -&gt; …)</code></th><td><code>@GetMapping(path)</code> on a method of a <code>@RestController</code></td></tr>
+    <tr><th scope="row"><code>ctx.pathParam("id")</code> and <code>Long.parseLong</code></th><td>A <code>@PathVariable long id</code> parameter</td></tr>
+    <tr><th scope="row"><code>ctx.json(value)</code></th><td><code>return value;</code></td></tr>
+  </tbody>
+</table></div>
+        <p>The service and repository method bodies never touched Javalin, so they stay as they are.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Move the tool library's repository, service and GET route into Spring.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="repo"><span>The in-memory repository is marked with Spring's data-access stereotype</span><span class="st"></span></li><li data-goal="svc"><span><code>ToolService</code> is a service bean</span><span class="st"></span></li><li data-goal="inject"><span><code>ToolService</code> receives its <code>ToolRepository</code> through its constructor</span><span class="st"></span></li><li data-goal="get"><span><code>GET /tools/{id}</code> returns the tool whose id is in the path</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one row of the table; the controller's field and constructor are already done.</span> <span data-pep-hint-step>Which type should the service's constructor ask for: the interface the field holds, or the in-memory class?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="one" data-static-alt="Practice editor. Starter, Tools.java: a TODO above InMemoryToolRepository to mark it with the data-access stereotype; a TODO above ToolService to make it a service bean; ToolService with a final ToolRepository field and a constructor with no parameters that builds an InMemoryToolRepository, with a TODO to take the repository as a constructor parameter; and a finished @RestController ToolController with a ToolService field and constructor, plus a TODO for GET /tools/{id} returning that tool. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Port Tools.java to Spring</legend>
+          {{EDITOR:2:Tools}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> mark the repository and the service as Spring beans, pass the repository to the service through its constructor, and add the GET route for <code>/tools/{id}</code> that the TODOs describe.</p><p><strong>Starter, Tools.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table, and make sure the service no longer builds its own repository.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Compare both versions with curl</h2>
+      <div data-pep-teaching>
+        <p>The Javalin version still runs on port 7070 and your port on 8080, so the same request can go to both.</p>
+        <p><code>curl -i</code> prints the status line and headers before the body; plain <code>curl</code> prints only the body, which hides the status.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Port everything at once, or one route at a time?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Clients still call the old version, so each route must answer exactly as before.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The old app is retiring with no clients; port everything at once as a clean rewrite.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Migration tickets often say “port this without changing responses”, and reviewers compare old and new.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you check a rewrite didn't break clients?”; Activity 3 practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Send the same two error requests to both versions and compare what comes back.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="missing"><span>A missing tool is requested from both versions, status included</span><span class="st"></span></li><li data-goal="bad"><span>A non-numeric id is requested from both versions, status included</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Only the port changes between the two commands.</span> <span data-pep-hint-step>What makes curl show the status line, and which ids does the service not know?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="terminal" data-steps="4" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice terminal for the Javalin app on localhost:7070 and the Spring port on localhost:8080, with canned responses. With curl -i, a missing tool such as /tools/57 prints 404 and {&quot;error&quot;:&quot;tool 57 not found&quot;} from Javalin but 500 and Spring Boot's default error body from the port; a non-numeric id such as /tools/hammer prints 400 from both, with {&quot;error&quot;:&quot;id must be a number&quot;} from Javalin and Spring Boot's default error body from the port. Without -i only the body prints.">
+          <legend class="vh">Tool library practice terminal</legend>
+          <div class="term">
+            <p class="term-top"><span>Terminal (simulated)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history</span></p>
+            <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+            <div class="cmdline" data-term="3">
+              <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+              <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+              <button type="button" class="ghost runbtn">Run</button>
+            </div>
+          </div>
+          <p class="simnote">Answers <code>curl</code> requests to <code>localhost:7070</code> and <code>localhost:8080</code> with canned responses; nothing else runs.</p>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice terminal, reading version.</strong> JavaScript is off, so nothing runs here.</p><p><strong>Task:</strong> send a request for a missing tool, then one for a non-numeric id, to both <code>localhost:7070</code> (Javalin) and <code>localhost:8080</code> (the Spring port), with <code>curl -i</code>.</p><p><strong>How to compare:</strong> Javalin answers a missing tool with 404 and its own JSON error body, and a non-numeric id with 400. Before its error handlers exist, the port answers a missing tool with 500 and Spring Boot's default error body, and a non-numeric id with 400 and the same default body.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Port the error mapping</h2>
+      <div data-pep-teaching>
+        <p>The old app mapped its two exceptions inside the <code>Javalin.create</code> block:</p>
+        <pre class="ex" aria-label="The Javalin error mapping"><code>config.routes.exception(ToolNotFound.class,
+  (e, ctx) -&gt; ctx.status(404)
+    .json(new Err(e.getMessage())));
+config.routes.exception(
+  NumberFormatException.class,
+  (e, ctx) -&gt; ctx.status(400)
+    .json(new Err("id must be a number")));</code></pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">Each part of a Javalin exception mapping and its Spring counterpart</caption>
+  <thead><tr><th scope="col">Javalin</th><th scope="col">Spring</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>config.routes.exception(X.class, …)</code></th><td><code>@ExceptionHandler(X.class)</code> on a controller method</td></tr>
+    <tr><th scope="row"><code>ctx.status(n)</code></th><td><code>@ResponseStatus(HttpStatus.…)</code> on that method, or a <code>ResponseEntity</code> return</td></tr>
+    <tr><th scope="row"><code>ctx.json(body)</code></th><td><code>return body;</code></td></tr>
+  </tbody>
+</table></div>
+        <p>Here is one on a different case, in the <code>ResponseEntity</code> shape:</p>
+        <pre class="ex" aria-label="A handler that returns a ResponseEntity"><code>@ExceptionHandler(ToolOnLoan.class)
+ResponseEntity&lt;Err&gt; onLoan(ToolOnLoan e) {
+  return ResponseEntity
+    .status(HttpStatus.CONFLICT)
+    .body(new Err(e.getMessage()));
+}</code></pre>
+        <p>A non-numeric id now fails while Spring converts the path variable, which throws <code>MethodArgumentTypeMismatchException</code>, with the <code>NumberFormatException</code> further down its cause chain. A handler matches an exception or any of its causes, so either type works. Handlers in a controller cover only that controller.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>The service and repository keep their method bodies; <code>@Repository</code> and <code>@Service</code> plus a constructor parameter replace the wiring in <code>main</code>.</li>
+        <li><code>@GetMapping</code> with a <code>@PathVariable</code> replaces the route lambda, and the return value replaces <code>ctx.json</code>.</li>
+        <li>An exception nothing handles answers 500 with Spring Boot's default error body.</li>
+        <li><code>@ExceptionHandler</code> with <code>@ResponseStatus</code> (or a <code>ResponseEntity</code>) replaces <code>config.routes.exception</code>.</li>
+        <li>A port is finished when both versions give the same status and body; <code>curl -i</code> shows both.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make the Spring port answer a missing tool and a non-numeric id exactly as the Javalin version did.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="nf"><span>A missing tool gets 404 and the exception's message, as in Javalin</span><span class="st"></span></li><li data-goal="bad"><span>A non-numeric id gets 400 and Javalin's error message</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Port each <code>config.routes.exception</code> line with the table; the Quick ref lists the <code>HttpStatus</code> names.</span> <span data-pep-hint-step>Which status does each Javalin line set, and what does it put in the body?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="notFound badId" data-static-alt="Practice editor. Starter, ToolController.java: a @RestController ToolController, a comment that its field, constructor and GET route are as ported in Activity 2, a TODO to port the ToolNotFound mapping (404), and a TODO to port the bad-id mapping (400). Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Port the error mapping in ToolController.java</legend>
+          {{EDITOR:4:ToolController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> add the two exception handlers to the controller: a missing tool answers 404 with the exception's message, and a non-numeric id answers 400 with <code>id must be a number</code>, both as an <code>Err</code>.</p><p><strong>Starter, ToolController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> each handler names its exception, sets its status, and returns an <code>Err</code>; no Javalin <code>ctx</code> is left.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You ported a Javalin app's layers, route and error mapping to Spring, and compared both versions with <code>curl</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+  <caption class="vh">Spring port annotations and curl options from this topic, with generic examples</caption>
+  <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>@Repository</code></th><td>Marks a data-access class as a Spring bean</td><td>On <code>class InMemoryLampRepository</code></td></tr>
+    <tr><th scope="row"><code>@Service</code></th><td>Marks a service class as a Spring bean</td><td>On <code>class LampService</code></td></tr>
+    <tr><th scope="row">A constructor parameter</th><td>Spring passes the bean in when it builds the class</td><td><code>LampService(LampRepository repo)</code></td></tr>
+    <tr><th scope="row"><code>@GetMapping("<var>/path/{id}</var>")</code> with <code>@PathVariable</code></th><td>Sends GET requests to a method and binds the path part to a parameter</td><td><code>@GetMapping("/lamps/{id}")</code> and <code>@PathVariable long id</code></td></tr>
+    <tr><th scope="row"><code>@ExceptionHandler(<var>X</var>.class)</code></th><td>Runs a method when <code>X</code> is thrown in this controller</td><td><code>@ExceptionHandler(LampBroken.class)</code></td></tr>
+    <tr><th scope="row"><code>@ResponseStatus(HttpStatus.<var>NAME</var>)</code></th><td>Sets the status a handler answers with</td><td><code>@ResponseStatus(HttpStatus.CONFLICT)</code></td></tr>
+    <tr><th scope="row"><code>HttpStatus</code> names</th><td>The constant for a status code</td><td><code>BAD_REQUEST</code> is 400, <code>NOT_FOUND</code> is 404, <code>CONFLICT</code> is 409</td></tr>
+    <tr><th scope="row"><code>curl -i <var>url</var></code></th><td>Prints the status line and headers before the body</td><td><code>curl -i localhost:8080/lamps/1</code></td></tr>
+  </tbody>
+</table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

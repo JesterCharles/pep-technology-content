@@ -8,8 +8,6 @@
 
 ## Teaching
 
-During front-end work, the back end ran with a dev profile that keeps endpoints open, as you set up in the Spring Boot course. That course warned what happens if it reaches production; answer from memory, and Activity 2 explains.
-
 The back end's dev profile keeps endpoints open so you can build the front end before login exists. It must never be active outside local development.
 
 ```
@@ -17,7 +15,9 @@ SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run   # open
 mvn spring-boot:run                              # protected
 ```
 
-Remove `dev` from wherever it was set: the environment, a run command, or `spring.profiles.active` in a config file. Then check the startup log for active profiles.
+Remove `dev` from wherever it was set: the environment, a run command, or `spring.profiles.active` in a config file. An environment variable such as `SPRING_PROFILES_ACTIVE` or a command-line value overrides what `application.properties` says, so clearing the file alone may not be enough. Then check the startup log for active profiles.
+
+Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration; a back end that serves its own HTML sign-in page may instead redirect there), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
 
 As on the HTML, CSS & JS page Environment settings for the API address, the front end should not hard-code the back end's address. Vite reads environment files such as `.env.local`, and exposes variables that start with `VITE_` on `import.meta.env`:
 
@@ -26,71 +26,61 @@ VITE_SEARCH_URL=http://localhost:9200
 const searchUrl = import.meta.env.VITE_SEARCH_URL;
 ```
 
-Only `VITE_` variables reach the browser. Everything with that prefix ends up in the public bundle, so never put secrets there.
-
-Trust evidence, not intentions. After turning off the profile, verify in two places: an unauthenticated request is refused (401 or 403, depending on the back end's security configuration; a back end that serves its own HTML sign-in page may instead redirect there), and the front end handles that refusal, with the sign-in redirect or a not-allowed message, rather than a blank screen.
+Only `VITE_`-prefixed variables are exposed to your client code, so they end up in the bundle the browser downloads, so never put secrets there.
 
 ## Recap
 
-The dev profile keeps endpoints open for local front-end work, so it must never be active outside local development, where anyone could call the API with no credentials. Start the back end without it by changing its active Spring profiles, and point the front end at it with a `VITE_` environment variable. Then verify that an unauthenticated request is refused (401 or 403, depending on configuration), and that the front end handles the refusal.
+- The dev profile keeps endpoints open for local front-end work, so it must never be active outside local development, where anyone could call the API with no credentials.
+- Start the back end without it by changing its active Spring profiles, and point the front end at the address with a `VITE_` environment variable.
+- Verify that an unauthenticated request is refused (401 or 403, depending on configuration), and that the front end handles the refusal.
+
+The Quick reference keeps these forms handy.
 
 ## Cheat sheet
 
-Static version: a dev profile that permits all requests is active on a shared server. Decide what someone with no account can do, then compare with Activity 2.
+The line that sets the active Spring profiles.
 
-Where to act: The command field.
+Which value on that line turns the open profile on? Leave it out, or remove the line.
 
-Next step: Which part of the first start command turns the dev profile on? Leave exactly that part out the second time, and read the startup line to see which profile is active.
+server.port=8080 # TODO: Start without the dev profile. spring.profiles.active=dev logging.level.root=INFO
 
-Without JavaScript the terminal cannot run. On paper, write the commands to start with the dev profile, send a request, stop, start without the profile, and send it again. Say what you expect each request to return.
+The line under `.env.local`.
 
-Where to act: The line under `.env.local`.
+The variable needs the prefix that makes Vite expose it, then an equals sign, then the address.
 
-Next step: The variable needs the prefix that makes Vite expose it, then an equals sign, then the address.
+Another hint Hint 2 of 2 for Activity 4
 
-Another hint Hint 2 of 2 for Activity 3
+The `base` line in `src/api.js`.
 
-Where to act: The `base` line in `src/api.js`.
+Read the variable the way the reading shows, instead of the quoted address.
 
-Next step: Replace the string with the object Vite provides, followed by your variable name.
+// --- .env.local --- # TODO: Set the orders address, named so Vite exposes it. ORDERS_URL= // --- src/api.js --- // TODO: Read the address from the environment, not a literal. const base = 'http://prod.example.com'; export function getOrders() { return fetch(base + '/api/orders', { credentials: 'include' }); }
 
-Without JavaScript the editor cannot run. Starter: an env file with an unprefixed API_URL, and api.js with a hard-coded address. On paper, add the right variable and read it. Check against the teaching snippet.
-
-Static version: after removing the dev profile, things still work in a signed-in browser. Compare testing with no credentials on both sides, doing nothing, searching the code, and insisting on exactly 401. Choose using the teaching text.
-
-```
-SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run   # open, local only
-mvn spring-boot:run                              # protected
-
-# .env.local: only the VITE_ prefix reaches the browser
-VITE_SEARCH_URL=http://localhost:9200
-const searchUrl = import.meta.env.VITE_SEARCH_URL;
-
-curl -i http://localhost:8080/api/orders         # expect 401 or 403
-```
+Quick reference Close Cheat sheet Profile and Vite environment syntax from this topic, with generic examples Command or syntaxWhat it doesExample `SPRING_PROFILES_ACTIVE=`list `mvn spring-boot:run`Sets the active profiles for one run`SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run` `spring.profiles.active=`listSets the active profiles in a config file`spring.profiles.active=test` `VITE_`NAME`=`valueExposes a variable to browser code, from an env file`VITE_SEARCH_URL=http://localhost:9200` `import.meta.env.VITE_`NAMEReads that variable in front-end code`const url = import.meta.env.VITE_SEARCH_URL;` `curl -i` urlSends a request and shows the status line`curl -i http://localhost:8080/api/items`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- docs.spring.io/spring-boot/reference/features/profiles.html: Adding Active Profiles; Profile-specific Configuration Files
-- docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html: Authorizing an Endpoint
-- vite.dev/guide/env-and-mode: Env Variables; Modes
+- docs.spring.io: Externalized Configuration (property sources and their order)
+- docs.spring.io: Profiles (Adding Active Profiles; Profile-specific Configuration Files)
+- docs.spring.io: Authorize HTTP Requests (Authorizing an Endpoint)
+- vite.dev: Env Variables and Modes (Env Variables; Modes)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: a dev profile that permits all requests is active on a shared server. Decide what someone with no account can do, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the terminal cannot run. On paper, write the commands to start with the dev profile, send a request, stop, start without the profile, and send it again. Say what you expect each request to return.
+Question: a startup log on a shared server reads: The following 1 profile is active: "dev". The dev profile permits all requests. What can someone without an account do? Options: call the API endpoints with no credentials at all; only read public pages; nothing, because a dev profile only works on localhost; nothing, because the login page still exists. Commit to one, then read Activity 2.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: an env file with an unprefixed API_URL, and api.js with a hard-coded address. On paper, add the right variable and read it. Check against the teaching snippet.
+Practice editor holding the back end's application.properties file with four lines: server.port=8080, a TODO comment, a spring.profiles.active line that names the dev profile, and logging.level.root=INFO. Task: change the file so the shared server starts without the dev profile, and leave the other settings as they are.
 
 ### mcq
 
-Static version: after removing the dev profile, things still work in a signed-in browser. Compare testing with no credentials on both sides, doing nothing, searching the code, and insisting on exactly 401. Choose using the teaching text.
+Question: after removing the dev profile, things still work in a signed-in browser. What should you do? Options: nothing, since it works; check that the response is exactly 401 and treat any 403 as a failed switch; send a request with no credentials, confirm the refusal, then check the app handles it; look in the code for the word dev. Work it out from the reading.
+
+### terminal
+
+Practice editor holding two files. .env.local has an ORDERS_URL line with no value. src/api.js has a const base set to a hard-coded production address, and getOrders, which fetches base plus /api/orders with credentials included. Task: give the environment variable the local back end address http://localhost:8080 under a name Vite exposes to the browser, and make base read it from import.meta.env instead of the literal address. Keep sending credentials.

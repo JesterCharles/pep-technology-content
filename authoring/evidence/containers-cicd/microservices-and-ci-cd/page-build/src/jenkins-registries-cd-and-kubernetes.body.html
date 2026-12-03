@@ -1,0 +1,224 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
+<header class="pep-topicbar">
+  <h1>Reading (optional): Jenkins, registries, CD and Kubernetes</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 11 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Compare a declarative Jenkinsfile pipeline with a GitHub Actions workflow: stages and steps versus jobs and steps</li>
+        <li>Explain what a container registry stores and read an image reference as registry, repository and tag</li>
+        <li>Describe what a Kubernetes Deployment and Service do with a pushed image, and how continuous delivery differs from continuous deployment</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Guess what a reused tag pulls</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Read a Jenkinsfile as a workflow</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Roll a pushed image out</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Name a team’s release process</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Roll out the approved release</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Guess what a reused tag pulls</h2>
+      <div class="pep-context" data-pep-context>
+        <p>So far your pipeline runs on GitHub Actions, but many teams run Jenkins instead, and its Jenkinsfile reads like a workflow once you know the mapping. Whichever tool runs it, a delivery pipeline usually ends by pushing an image to a registry under a name and a tag. Getting that image into production is its own step, often a Kubernetes Deployment, and teams decide whether a person approves it. Here you’ll follow one image from pipeline to production.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a team pushes an image as ghcr.io/acme/shop-api:1.4.2; the part after the colon is its tag, a name for one version. A different image is then pushed under the same tag. What does a new pull of 1.4.2 get? Options: the original image, because tags are permanent; both images merged into one; an error, because the tag exists twice; the new image, because the tag now points at it. Answer: the new image.">
+          <legend class="pep-task-lead" id="guess-q">A team pushes an image as <code>ghcr.io/acme/shop-api:1.4.2</code>; the part after the colon is its <strong>tag</strong>, a name for one version. A different image is pushed under the same tag. What does a new pull of <code>1.4.2</code> get?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">The original image, because tags are permanent</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Both images merged into one</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">An error, because the tag exists twice</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">The new image: the tag now points at it</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Read a Jenkinsfile as a workflow</h2>
+      <div data-pep-teaching>
+        <p>A declarative Jenkinsfile describes a pipeline for Jenkins, a CI server, like a workflow:</p>
+        {{ex jf}}
+        <p><code>agent any</code> runs on any available machine. The difference: these stages run in order, while GitHub jobs run in parallel unless you add <code>needs</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should a new project use Jenkins or GitHub Actions?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Code lives on GitHub and nobody wants CI servers: pick GitHub Actions.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The team already runs Jenkins, or the code is not on GitHub; use Jenkins.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Your new team’s pipeline is a Jenkinsfile, and you read its stages like a workflow.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “which CI tools have you used, and how do they compare?”</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Match each Jenkinsfile line to its closest workflow counterpart.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>A counterpart in every row</span><span class="st"></span></li><li data-goal="right"><span>Every row right</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start with the row you are surest of.</p><p data-pep-hint-step><strong>Next step:</strong> For each line, ask whether it says where the work runs, groups steps, or runs one command.</p></div></details>
+      </div>
+      <div class="control" data-restore="2"><div data-interaction="explore" id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="Rows: match each Jenkinsfile line to its closest GitHub Actions counterpart, choosing runs-on, a job or a run step. Rows: agent any; stage('Test'); sh './mvnw test'.">
+        <fieldset><legend><code>agent any</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r1" value="runs"><span class="ot"><code>runs-on</code></span></label><label class="opt"><input type="radio" name="a2-r1" value="job"><span class="ot">A job</span></label><label class="opt"><input type="radio" name="a2-r1" value="run"><span class="ot">A <code>run</code> step</span></label></div></fieldset>
+        <fieldset><legend><code>stage('Test')</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r2" value="runs"><span class="ot"><code>runs-on</code></span></label><label class="opt"><input type="radio" name="a2-r2" value="job"><span class="ot">A job</span></label><label class="opt"><input type="radio" name="a2-r2" value="run"><span class="ot">A <code>run</code> step</span></label></div></fieldset>
+        <fieldset><legend><code>sh './mvnw test'</code></legend><div class="opts"><label class="opt"><input type="radio" name="a2-r3" value="runs"><span class="ot"><code>runs-on</code></span></label><label class="opt"><input type="radio" name="a2-r3" value="job"><span class="ot">A job</span></label><label class="opt"><input type="radio" name="a2-r3" value="run"><span class="ot">A <code>run</code> step</span></label></div></fieldset>
+        <div class="row"><button type="button" class="primary" id="x2-check" data-pep-check="choice">Check rows</button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Roll a pushed image out</h2>
+      <div data-pep-teaching>
+        <p>Kubernetes runs containers across a cluster of machines, in units called Pods.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Pieces of the path to production</caption>
+          <thead><tr><th scope="col">Piece</th><th scope="col">Its job</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Registry</th><td>Stores pushed images</td></tr>
+            <tr><th scope="row">Deployment</th><td>Keeps a set number of copies of a Pod running and rolls out a new version at a controlled rate</td></tr>
+            <tr><th scope="row">Service</th><td>Gives changing Pods one stable address</td></tr>
+          </tbody>
+        </table></div>
+        <p>Continuous delivery means every change is built, tested and ready to release, with a manual approval for production. Continuous deployment removes that approval.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find how a new image reaches production after a person approves it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="push"><span>Try a push alone</span><span class="st"></span></li><li data-goal="state"><span>Check the approved rollout</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Try the push-only action first.</p><p data-pep-hint-step><strong>Next step:</strong> Then ask what must change in the cluster, and which process includes a human decision.</p></div></details>
+      </div>
+      <div class="control" data-restore="3"><div data-interaction="explore" data-pep-explore id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="State finder: choose an Action (push a new image tag, update the Deployment to the new tag, or a Pod crashes) and a Process (continuous delivery or continuous deployment). An outcome box says what happens in the cluster. Pushing an image stores it and changes nothing in the cluster; updating the Deployment rolls out new Pods at a controlled rate while the Service stays the same; a crashed Pod is replaced to restore the desired state.">
+        <fieldset><legend>Action</legend><div class="opts"><label class="opt"><input type="radio" name="a3-act" value="push" checked><span class="ot">Push a new image tag</span></label><label class="opt"><input type="radio" name="a3-act" value="update"><span class="ot">Update the Deployment to the new tag</span></label><label class="opt"><input type="radio" name="a3-act" value="crash"><span class="ot">A Pod crashes</span></label></div></fieldset>
+        <fieldset><legend>Process</legend><div class="opts"><label class="opt"><input type="radio" name="a3-proc" value="cdel" checked><span class="ot">Continuous delivery</span></label><label class="opt"><input type="radio" name="a3-proc" value="cdep"><span class="ot">Continuous deployment</span></label></div></fieldset>
+        <div class="model pep-js-only" id="model-3" data-pep-model role="status" aria-live="polite" aria-label="Outcome" tabindex="0"></div>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check this state</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Name a team’s release process</h2>
+      <div data-pep-teaching>
+        <p>A team’s pipeline: tests pass, the image is pushed, staging updates automatically, and production updates when a lead presses Approve.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A teammate asks what to call this release process. What do you say?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One answer chosen and checked</span><span class="st"></span></li></ul></section>
+        
+      </div>
+      <div class="control" data-restore="4"><fieldset data-interaction="mcq" id="x4" aria-describedby="task-4-lead" data-static-alt="Question: a pipeline passes its tests, pushes the image, updates staging automatically, and updates production when a lead presses Approve. What is this pipeline? Options: continuous deployment, because staging updates automatically; not CI/CD at all, because a person is involved; continuous delivery, because production waits for an approval; a Kubernetes Service, because it updates production. Answer: continuous delivery.">
+        <legend>What is this pipeline?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a4-choice" value="a"><span class="ot">Continuous deployment, because staging updates automatically.</span></label><label class="opt"><input type="radio" name="a4-choice" value="b"><span class="ot">Not CI/CD at all, because a person is involved.</span></label><label class="opt"><input type="radio" name="a4-choice" value="c"><span class="ot">Continuous delivery: production waits for an approval.</span></label><label class="opt"><input type="radio" name="a4-choice" value="d"><span class="ot">A Kubernetes Service, because it updates production.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x4-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Roll out the approved release</h2>
+      <div data-pep-teaching>
+        <p>A container registry stores images in repositories. A reference reads as registry, repository and tag.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Parts of an image reference</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">Example</th><th scope="col">If you leave it out</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Registry</th><td><code>quay.io</code></td><td>Docker assumes Docker Hub (<code>docker.io</code>)</td></tr>
+            <tr><th scope="row">Repository</th><td><code>shop/reports</code></td><td>Nothing: it is required</td></tr>
+            <tr><th scope="row">Tag</th><td><code>1.3.0</code></td><td>It assumes <code>latest</code>, a name, not a promise of newest</td></tr>
+          </tbody>
+        </table></div>
+        <p>Together: <code>quay.io/shop/reports:1.3.0</code></p>
+      </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Jenkinsfile stages run in order; workflow jobs run in parallel by default.</li>
+        <li>A reference reads as registry, repository and tag.</li>
+        <li>A Deployment rolls out an image, a Service gives stable access, and an approval marks continuous delivery.</li>
+      </ul>
+    </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Roll out the approved release to <code>orders</code>: tag <code>2.0.0</code> of <code>acme/orders</code> on <code>ghcr.io</code>, as 3 copies.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="replicas"><span>The Deployment keeps the requested number of copies</span><span class="st"></span></li><li data-goal="image"><span>The Deployment runs the approved image</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> Start at the first TODO, then the second.</p><p data-pep-hint-step><strong>Next step:</strong> Change one line at a time and read the output after each run.</p></div></details>
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You followed an image from a Jenkinsfile pipeline to a Deployment and rolled out an approved release.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Registry and Kubernetes terms from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Term</th><th scope="col">What it is</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Registry</th><td>Stores pushed images in repositories</td><td><code>quay.io</code></td></tr>
+        <tr><th scope="row">Tag</th><td>A name for one version of an image; a push can move it</td><td><code>1.3.0</code></td></tr>
+        <tr><th scope="row"><code>latest</code></th><td>Only a default tag name</td><td><code>shop/reports</code> with no tag</td></tr>
+        <tr><th scope="row">Digest</th><td>A fingerprint of one exact image; pull by it for the same image every time</td><td><code>shop/reports@sha256:&lt;digest&gt;</code></td></tr>
+        <tr><th scope="row">Deployment</th><td>Keeps a set number of copies of a Pod running and rolls out new versions</td><td><code>replicas: 2</code></td></tr>
+        <tr><th scope="row">Service</th><td>Gives changing Pods one stable address</td><td>A Service named <code>shop-api</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The editor checks a YAML subset; no cluster is contacted.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Sources fetched on 2026-11-04 and re-checked on 1 December 2026.</p><ul><li><a href="https://www.jenkins.io/doc/book/pipeline/" rel="noopener">Jenkins Pipeline: declarative pipeline, stages and steps</a></li><li><a href="https://www.jenkins.io/doc/book/pipeline/jenkinsfile/" rel="noopener">Using a Jenkinsfile</a></li><li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax" rel="noopener">Workflow syntax: jobs run in parallel by default</a></li><li><a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry" rel="noopener">Working with the Container registry: ghcr.io, pull by digest</a></li><li><a href="https://docs.docker.com/reference/cli/docker/image/tag/" rel="noopener">docker image tag: reference format, default registry and tag</a></li><li><a href="https://github.com/opencontainers/distribution-spec/blob/main/spec.md" rel="noopener">OCI Distribution Specification: repositories, tags, manifests</a></li><li><a href="https://kubernetes.io/docs/concepts/overview/" rel="noopener">Kubernetes overview</a></li><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" rel="noopener">Kubernetes Deployments: desired state, rollout</a></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/service/" rel="noopener">Kubernetes Service: selector, stable access</a></li><li><a href="https://aws.amazon.com/devops/continuous-delivery/" rel="noopener">Continuous delivery vs continuous deployment: manual approval is the difference</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

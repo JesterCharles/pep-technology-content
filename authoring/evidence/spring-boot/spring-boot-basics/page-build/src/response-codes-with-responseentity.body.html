@@ -1,0 +1,218 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Response codes with ResponseEntity</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Return 200, 201 with a <code>Location</code> header, 204 and 404 from handler methods with <code>ResponseEntity</code></li>
+        <li>Choose the status code for a described outcome (created, found, not found, no content, invalid input) by its HTTP meaning</li>
+        <li>Predict the status, headers and body a client receives from a given <code>ResponseEntity</code> expression</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a status code tells a client</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Answer create and remove with the right status</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Choose a status by what happened</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Answer an order update by outcome</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a status code tells a client</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every HTTP response starts with a status code, and clients read it before they look at the body. A mobile app checks for 201 to know an order was placed, and for 404 to show a not-found screen instead of crashing on an empty body. So far your handlers returned plain objects, and Spring chose the status for you. <code>ResponseEntity</code> lets a handler choose the status, headers and body itself. Here you pick the status for each outcome and read what a custom response sends.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a POST handler, @PostMapping(&quot;/orders&quot;) Order create(@RequestBody NewOrder request), returns service.place(request) as a plain Order. A client calls it successfully. Which status does it get? Options: 201, because the handler created something; 200, because nothing here says otherwise; 204, because it is a POST; 202, because writes are accepted later. Answer: 200. Spring cannot tell that the method created something, so a plain return answers 200; to send 201 with a Location header the handler has to say so.">
+          <legend class="pep-task-lead" id="guess-q">A client calls this handler successfully. Which status does it get?</legend>
+          <pre class="ex" aria-label="OrderController create handler"><code>@PostMapping("/orders")
+Order create(@RequestBody NewOrder request) {
+  return service.place(request);
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="201"><span class="ot">201, because the handler created something</span></label><label class="opt"><input type="radio" name="predict" value="200"><span class="ot">200, because nothing here says otherwise</span></label><label class="opt"><input type="radio" name="predict" value="204"><span class="ot">204, because it is a POST</span></label><label class="opt"><input type="radio" name="predict" value="202"><span class="ot">202, because writes are accepted later</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Answer create and remove with the right status</h2>
+      <div data-pep-teaching>
+        <p>A handler that returns <code>ResponseEntity&lt;T&gt;</code> chooses its status, headers and body itself, and the builder you call sets the status.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each ResponseEntity builder sends</caption>
+          <thead><tr><th scope="col">Builder</th><th scope="col">Status</th><th scope="col">What it sends</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ResponseEntity.ok(<var>body</var>)</code></th><td>200</td><td>The body</td></tr>
+            <tr><th scope="row"><code>ResponseEntity.created(<var>uri</var>).body(<var>b</var>)</code></th><td>201</td><td>A <code>Location</code> header set to the URI, and the body</td></tr>
+            <tr><th scope="row"><code>ResponseEntity.noContent().build()</code></th><td>204</td><td>No body</td></tr>
+            <tr><th scope="row"><code>ResponseEntity.notFound().build()</code></th><td>404</td><td>No body</td></tr>
+          </tbody>
+        </table></div>
+        <p>The <code>Location</code> header tells the client where the new resource lives. Build it from the new id, for example <code>URI.create("/invoices/" + inv.id())</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Make <code>create</code> and <code>remove</code> on the orders API answer with the statuses clients expect.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="created"><span><code>create</code> answers 201 with the new order's <code>Location</code> and the order as its body</span><span class="st"></span></li><li data-goal="done"><span>A successful <code>remove</code> answers 204 with no body</span><span class="st"></span></li><li data-goal="missing"><span>A <code>remove</code> that finds no order answers 404</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the builder table beside you.</span> <span data-pep-hint-step>Each TODO needs one row of the table. Which builder carries the location you built, and which one sends no body?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="created noContent notFound" data-static-alt="Practice editor. Starter, OrderController.java: a create method that places the order and builds its location, with a TODO above a placeholder return for the 201 response; a remove method that cancels the order, with a TODO above a placeholder return for the success case and another above the placeholder return for the no-such-order case. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write OrderController.java</legend>
+          {{EDITOR:2:OrderController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> in <code>create</code>, answer 201 with the location and the new order as the body; in <code>remove</code>, answer 204 with no body when the cancel succeeds and 404 when it finds no order.</p><p><strong>Starter, OrderController.java:</strong></p><pre><code>{{STARTER:2}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Choose a status by what happened</h2>
+      <div data-pep-teaching>
+        <p>Pick the status by what happened:</p>
+        <div class="pep-table-wrap"><table class="pep-table"><thead><tr><th scope="col">Outcome</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Found and returned</td><td>200</td></tr><tr><td>Created</td><td>201 with <code>Location</code></td></tr><tr><td>Succeeded, nothing to return</td><td>204</td></tr><tr><td>Client sent invalid input</td><td>400</td></tr><tr><td>Resource does not exist</td><td>404</td></tr></tbody></table></div>
+        <p>A 200 whose body says <code>error</code> hides failure from clients, proxies and monitoring. Let the status carry the outcome.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose the status code that says what happened in each outcome.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Every outcome has the status that means what happened</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare each row with the table in the teaching panel.</span> <span data-pep-hint-step>Ask who needs to act next: a success, a client mistake or a missing resource.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" data-static-alt="Rows and answers: A listing returns workshops: 200; A new booking was stored: 201; A delete succeeded: 204; The body has a negative capacity: 400; No workshop has that id: 404.">
+          <legend class="vh">Status for each outcome</legend>
+          <fieldset class="pep-group"><legend>A listing returns workshops</legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="row0" value="201"><span class="ot">201</span></label><label class="opt"><input type="radio" name="row0" value="204"><span class="ot">204</span></label><label class="opt"><input type="radio" name="row0" value="400"><span class="ot">400</span></label><label class="opt"><input type="radio" name="row0" value="404"><span class="ot">404</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>A new booking was stored</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="row1" value="201"><span class="ot">201</span></label><label class="opt"><input type="radio" name="row1" value="204"><span class="ot">204</span></label><label class="opt"><input type="radio" name="row1" value="400"><span class="ot">400</span></label><label class="opt"><input type="radio" name="row1" value="404"><span class="ot">404</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>A delete succeeded</legend><div class="opts"><label class="opt"><input type="radio" name="row2" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="row2" value="201"><span class="ot">201</span></label><label class="opt"><input type="radio" name="row2" value="204"><span class="ot">204</span></label><label class="opt"><input type="radio" name="row2" value="400"><span class="ot">400</span></label><label class="opt"><input type="radio" name="row2" value="404"><span class="ot">404</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>The body has a negative capacity</legend><div class="opts"><label class="opt"><input type="radio" name="row3" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="row3" value="201"><span class="ot">201</span></label><label class="opt"><input type="radio" name="row3" value="204"><span class="ot">204</span></label><label class="opt"><input type="radio" name="row3" value="400"><span class="ot">400</span></label><label class="opt"><input type="radio" name="row3" value="404"><span class="ot">404</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>No workshop has that id</legend><div class="opts"><label class="opt"><input type="radio" name="row4" value="200"><span class="ot">200</span></label><label class="opt"><input type="radio" name="row4" value="201"><span class="ot">201</span></label><label class="opt"><input type="radio" name="row4" value="204"><span class="ot">204</span></label><label class="opt"><input type="radio" name="row4" value="400"><span class="ot">400</span></label><label class="opt"><input type="radio" name="row4" value="404"><span class="ot">404</span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-3">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the status for each outcome: A listing returns workshops; A new booking was stored; A delete succeeded; The body has a negative capacity; No workshop has that id.</p><p><strong>Answers:</strong> A listing returns workshops: 200; A new booking was stored: 201; A delete succeeded: 204; The body has a negative capacity: 400; No workshop has that id: 404.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Answer an order update by outcome</h2>
+      <div data-pep-teaching>
+        <p>Choose the status by what happened, and let it say so: a 200 whose body says error hides the failure from clients, proxies and monitoring.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Each outcome, its status and the builder that sends it</caption>
+          <thead><tr><th scope="col">Outcome</th><th scope="col">Status</th><th scope="col">Builder</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Found and returned</th><td>200</td><td><code>ok(<var>body</var>)</code></td></tr>
+            <tr><th scope="row">Created</th><td>201 with a <code>Location</code></td><td><code>created(<var>uri</var>).body(<var>b</var>)</code></td></tr>
+            <tr><th scope="row">Done, nothing to send</th><td>204</td><td><code>noContent().build()</code></td></tr>
+            <tr><th scope="row">The client sent invalid input</th><td>400</td><td><code>badRequest().build()</code></td></tr>
+            <tr><th scope="row">The resource does not exist</th><td>404</td><td><code>notFound().build()</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> <code>ResponseEntity</code> or a plain return?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The outcome varies at runtime, or the response needs headers such as <code>Location</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The outcome is always 200 with a body; return the object directly.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Front-end and mobile developers code against your status codes, so reviewers flag a 200 that hides an error.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “which status should creating a resource return, and what goes with it?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A plain return answers 200; <code>ResponseEntity</code> lets you choose.</li>
+        <li>201 pairs with a <code>Location</code> header; 204 and 404 finish with <code>.build()</code> and no body.</li>
+        <li>Each builder call sets one part: the status, a header, then the body or <code>build()</code>.</li>
+        <li>Choose the status by what happened: 400 when the client must fix the input, 404 when the thing does not exist.</li>
+        <li>Never hide a failure in a 200.</li>
+      </ul>
+      <p>The Quick reference keeps these builders handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make the order-quantity update answer each outcome with the status that means what happened.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="bad"><span>A negative quantity gets the status for input the client must fix</span><span class="st"></span></li><li data-goal="none"><span>An id with no order gets the status for a missing resource</span><span class="st"></span></li><li data-goal="ok"><span>A successful change returns 200 with the updated order</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO names an outcome; the outcome table lists its status and builder.</span> <span data-pep-hint-step>Match each TODO to a row of the outcome table, then use that row's builder.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="badRequest notFound ok" data-static-alt="Practice editor. Starter, OrderController.java: an update method for PUT /orders/{id}/quantity that takes an id and a QtyChange. A TODO above a placeholder return in the negative-quantity branch, another above the placeholder return in the branch where the service finds no order, and a third above the placeholder return for the successful change. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write OrderController.java</legend>
+          {{EDITOR:4:OrderController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> in <code>update</code>, answer a negative quantity, an id with no order and a successful change each with the status that means what happened, using the outcome table.</p><p><strong>Starter, OrderController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You returned the right status for create, remove and an order update, and read what a custom response sends.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">ResponseEntity builders and statuses from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>ResponseEntity.ok(<var>x</var>)</code></th><td>200 with a body</td><td><code>ok(invoice)</code></td></tr>
+        <tr><th scope="row"><code>created(<var>uri</var>).body(<var>x</var>)</code></th><td>201 with a <code>Location</code> header and a body</td><td><code>created(where).body(inv)</code></td></tr>
+        <tr><th scope="row"><code>noContent().build()</code></th><td>204 with no body</td><td>After a delete</td></tr>
+        <tr><th scope="row"><code>badRequest().build()</code></th><td>400 with no body</td><td>A booking whose end date is before its start date</td></tr>
+        <tr><th scope="row"><code>notFound().build()</code></th><td>404 with no body</td><td><code>GET /files/report.pdf</code> when no such file exists</td></tr>
+        <tr><th scope="row"><code>status(<var>s</var>).header(<var>n</var>, <var>v</var>).body(<var>x</var>)</code></th><td>Any status, with extra headers</td><td><code>status(HttpStatus.ACCEPTED)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

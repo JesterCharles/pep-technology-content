@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent sme conformance critic (sonnet), containers-cicd review phase, report notes/new-flow-sweep/containers-cicd/containers-and-compose/conformance-sme-a.md",
+  "reviewedPath": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+  "reviewedSha256": "6797a11ccc4974f641abacd7e49b46e4c95b182994356d71d328eb16b2847d08",
+  "artifactHashes": {
+    "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html": "6797a11ccc4974f641abacd7e49b46e4c95b182994356d71d328eb16b2847d08",
+    "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.md": "47eaab3727454881f36338ec2a179757aaee7a7d137ab4be713c93dac7b9571f",
+    "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.gift": "ee790ca30bc3cac7207b505a774e94981c5cc5c4bb2f82395cad31f724b84dd9",
+    "containers-cicd/containers-and-compose/image-layers-and-build-caching/video-artifact.md": "b436bb4bdadc9932c2a021e171e269bde54eedb2e0db53cdb00636a4162032ba"
+  },
+  "findings": [
+    {
+      "id": "nf-sme-layers-09",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "selector": "checks.js t2Check3 srcs()"
+      },
+      "claim": "The common idiom `COPY package.json package-lock.json* ./` is rejected because `package-lock.json*` is not normalised (SA9). Deleting `COPY . .` and copying the source in parts after npm ci gives only a limit message.",
+      "evidence": [],
+      "recommendation": "Strip a trailing * in srcs() and treat package-lock.json* as the lock file.",
+      "reviewedSha256": "6797a11ccc4974f641abacd7e49b46e4c95b182994356d71d328eb16b2847d08"
+    },
+    {
+      "id": "nf-sme-layers-10",
+      "severity": "low",
+      "location": {
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "selector": "A2 table and A4 reading"
+      },
+      "claim": "ENV and CMD add metadata-only layers and a changed ENV invalidates later steps, so 'Adds a layer? No' is imprecise; `.dockerignore` patterns match from the context root, unlike .gitignore (SA10).",
+      "evidence": [],
+      "recommendation": "A2 column: 'Adds files? Yes/No'. A4: 'one pattern per line, matched from the folder root'.",
+      "reviewedSha256": "6797a11ccc4974f641abacd7e49b46e4c95b182994356d71d328eb16b2847d08"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/containers-cicd/containers-and-compose/image-layers-and-build-caching/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-layers-01",
+        "status": "resolved",
+        "file": "containers-cicd/containers-and-compose/image-layers-and-build-caching/artifact.html",
+        "reviewedSha256": "6797a11ccc4974f641abacd7e49b46e4c95b182994356d71d328eb16b2847d08",
+        "note": "Fixed before this recheck in checks.js t2Check3 and re-run on the new-flow page: package.json and package-lock.json each copied by some COPY/ADD before `RUN npm ci` is accepted, rather than requiring both names in one instruction. E7 case (image-layers-and-build-caching, 34/34 as expected): act 3 'two separate COPY lines' passes, and 'ADD instead of COPY' and 'package*.json glob' pass; 'only package.json copied' still fails with the lock-file message."
+      }
+    ]
+  }
+}

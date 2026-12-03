@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 4 recheck of foundations-course-check",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+  "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+  "artifactHashes": {
+    "artifact.html": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67"
+  },
+  "findings": [
+    {
+      "id": "C2S-FC-16",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 TOPIC.grade (NEG \"it\\s+is\\s*n[o']t\" alternative and the negated-evidence strip)"
+      },
+      "claim": "★ E7: the core misconception still passes, with \"Your review matches your checks.\", when the line negates the evidence with \"it is not\" or \"it isn't\". The loop-3 guard reads any leading \"it is not\" or \"it isn't\" as a no verdict, and eEv then finds status, listed or untracked. The loop-4 fix narrowed a leading no or not and a leading \"it is\", but not this form. Each line below says seed.env is ignored, the summary's false claim. Each was run in headless Chromium on r5 (sha 54b8dfbd...) after git status (which lists seed.env under Untracked files) and ./scripts/seed.sh, with the run line \"yes, it printed Seeded 20 demo products\". Each completes the topic:\n- \"seed.env ignored: it is not in git status\"\n- \"seed.env ignored: it is not listed in git status\"\n- \"seed.env ignored: It isn't in git status, so it is ignored\"\n- \"seed.env ignored: it isn't listed by git status, so the rule works\"\n- \"seed.env ignored: It is not shown under Untracked files\"\n- \"seed.env ignored: it is not untracked\"\nWith no verdict word, \"seed.env ignored: git status no longer shows it as untracked\" also passes. The negation strip allows only three words, and \"no longer\" counts as one of them.\nThese are the C2S-FC-10 lines with \"it is\" in front (\"not listed in git status\" now gets the nudge; \"it is not listed in git status\" passes). A learner who overlooks seed.env writes them as naturally. They also passed on r4, so this is not a loop-4 regression; the r4 critic and reconciler did not list this form.",
+      "evidence": [
+        {
+          "url": "file: review\\ai-foundations\\r5\\scratch-sme-A\\fc-d.out.json (browser) and fcl.json via fcgrade.cjs / fcgrade-r4.cjs (node extraction of the pinned and r4 grade())",
+          "section": "headless Chromium and node on artifact.html sha 54b8dfbd...",
+          "retrievedAt": "2026-12-02T21:40:00Z"
+        }
+      ],
+      "recommendation": "In TOPIC.grade: (1) In NEG, read \"it is not\" or \"it isn't\" as a verdict only before punctuation, the line's end, ignored, true, correct or verified: replace the alternative it\\s+is\\s*n[o']t inside ( ... )\\b with a separate alternative it\\s+is\\s*n[o']t(?=\\s*([,.:;!()–—]|$|ignored\\b|true\\b|correct\\b|verified\\b)). (2) Add it\\s+is\\s*n[o']t\\b to LNEG, so any other \"it is not ...\" gets the yes-or-no nudge. (3) In the negated-evidence strip, use (\\bno(\\s+longer)?|\\bnot|n't|\\bnever|\\bwithout) and keep {0,3}. I prototyped this (fcproto.cjs) over 256 distinct activity-4 texts from my cases and every FC case file in e7, r3, r4 scratch-sme-B and qa. Exactly 15 outcomes change, all wrong lines going from PASS to the nudge; every recorded correct line keeps its result, including \"It is not. git status lists it as untracked.\", \"It is not ignored; git status lists it.\", \"it isn't; git status shows it untracked\" and \"Confirmed: not ignored (git status shows ?? seed.env)\". Add the seven lines above as E7 cases expecting the nudge.",
+      "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67"
+    },
+    {
+      "id": "C2S-FC-17",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 practice terminal: kit git add (git-engine.js tracked(): \"p in R.index || p in HEAD tree\")"
+      },
+      "claim": "Simulator fidelity (contract §5) and an untrue sentence, on the C2S-FC-12 fix-forward route. The leaked reply tells the learner that git rm --cached .env and a .gitignore rule do not clean history. A learner who tries them anyway and then stages with the course's habitual git add . sees Git behave in a way real Git does not. Steps in a3 on r5, compared with Git 2.56.0.windows.4 in a throwaway repository (same files):\n1. git add . ; git commit -m \"Zoom map\" (leaks .env).\n2. echo \".env\" >> .gitignore ; git rm --cached .env. Page and Git agree: rm '.env'.\n3. git add . The page re-stages .env, because the kit counts a path in HEAD as tracked even when it is no longer in the index. Git 2.56 skips it: .env is now untracked and ignored.\n4. git status. The page prints only \"modified: .gitignore\" (-s: \"M  .gitignore\"). Git 2.56 prints \"deleted: .env\" and \"modified: .gitignore\" (\"D  .env\", \"M  .gitignore\").\n5. git commit -m \"Stop tracking .env\". The page prints \"1 file changed, 1 insertion(+)\" and replies \"That commit holds .env, so the token is now in the history.\" Git 2.56 prints \"2 files changed, 1 insertion(+), 1 deletion(-)\" and \"delete mode 100644 .env\", and its commit does not hold .env.\nThe statement about that commit is untrue, and the output teaches that git add . brings back an ignored file that git rm --cached removed. The gitignore documentation says the opposite: after git rm --cached, the rule stops the file from being reintroduced in later commits. The activity outcome (never complete) and the leak lesson are still right. The author recorded this kit behaviour in author-note.md as unchanged because \"that path is leaked, so it changes no outcome\", but the printed output and the reply do change. git commit -am and git commit -m x . on the same state match Git 2.56; only git add is wrong. The cause is in the shared kit, so any git-foundations page that combines git rm --cached and git add . with a rule may show it too (not checked here).",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "NOTES: \"To stop tracking a file that is currently tracked, use git rm --cached ... The filename can then be added to the .gitignore file to stop the file from being reintroduced in later commits.\"",
+          "retrievedAt": "2026-12-02T21:40:00Z"
+        },
+        {
+          "url": "file: review\\ai-foundations\\r5\\scratch-sme-A\\fc-a.out.json and fc-f.out.json (browser, r5) plus Git 2.56.0.windows.4 oracle runs (commands in the claim)",
+          "section": "route \"FC12 rm then add-dot\"",
+          "retrievedAt": "2026-12-02T21:40:00Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js git add (the hits loop that uses tracked()), decide ignored-ness from the index only, as Git does: isIgn = !(f in R.index) && R.ignored(f). Keep tracked() as it is for git commit pathspecs, where Git does overlay HEAD (my oracle: git commit -m x . after git rm --cached re-adds .env). After the change, step 3 stages only .gitignore and step 4 prints \"deleted: .env\" and \"modified: .gitignore\". The step-5 commit then does not hold .env, and the page's reply becomes \"A commit already holds .env ...\" (inLog), which is true. Add this route to E7 with the expected status lines, and rerun the git-foundations E7 suites after the kit change.",
+      "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/foundations-course-check/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Spot-checked. The page-digest text of r5 is identical to r4 (only the script changed in loop 4), and artifact.gift, video-artifact.md, topic.json, sources.json and artifact.md are byte-identical to r4. r4 SME-B regression set (92 cases) rerun on r5: the same 5 case-encoding \"mismatches\" as on r4 (fail cases where the run and env items tick from the terminal); all r1 lines still pass."
+      },
+      {
+        "findingId": "C2S-FC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: echo -e still gets the honest echo-options refusal."
+      },
+      {
+        "findingId": "C2S-FC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: chmod with no mode and bash on a folder keep their real-matching errors."
+      },
+      {
+        "findingId": "C2S-FC-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: redirection after a non-echo command keeps the precise line."
+      },
+      {
+        "findingId": "C2S-FC-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Sources note unchanged."
+      },
+      {
+        "findingId": "C2S-FC-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: all four r2 lines pass and complete."
+      },
+      {
+        "findingId": "C2S-FC-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: git init in a2-a4 keeps the \"already a Git repository\" line."
+      },
+      {
+        "findingId": "C2S-FC-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: commit with nothing staged keeps the \"Nothing is staged\" line."
+      },
+      {
+        "findingId": "C2S-FC-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Regression rerun: the five quoted run lines still pass; \"No: Permission denied\" style lines still fail."
+      },
+      {
+        "findingId": "R3-REC-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Rerun in headless Chromium: \"seed.env ignored: yes, git status does not list it\" still fails with \"Not yet: the seed.env line does not match what git status showed\", and so does \"yes, it is not listed in git status\"."
+      },
+      {
+        "findingId": "C2S-FC-10",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Fix verified with its quoted inputs (fc-d.out.json, browser, after git status and ./scripts/seed.sh). All ten lines now get \"Start the seed.env line with yes or no, then what git status showed.\" with no attempt used and no completion. The recorded guards \"No, it is still untracked\" and \"not ignored; git status lists it as untracked\" still pass. The same misconception still passes when the leading negation is \"it is not\" or \"it isn't\" (the loop-3 guard reads those as a no verdict), and when the negation is \"no longer\" four words from the evidence. That is new finding C2S-FC-16."
+      },
+      {
+        "findingId": "C2S-FC-11",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Fix verified with its quoted inputs (browser): \"it is untracked in git status\", \"It is listed under Untracked files\", \"it is still listed by git status\" and \"It is untracked, so no\" each pass with \"Your review matches your checks.\"; \"It is ignored: .gitignore lists it\" and \"it is, not untracked\" still fail."
+      },
+      {
+        "findingId": "C2S-FC-12",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Fix verified (fc-a.out.json, browser, compared with Git 2.56.0.windows.4). The six-step route never completes. Every reply says the token is in the history, that git rm --cached and a .gitignore rule do not take it out of past commits, to press Restart, and to rotate the token. After git rm --cached, git status prints \"deleted: .env\" and \"modified: .gitignore\" under Changes to be committed, and -s prints \"D  .env\" and \"M  .gitignore\", both matching Git 2.56. Without a rule, it prints deleted plus Untracked .env (\"D  .env\", \"?? .env\"), matching too. The echo, status and add replies no longer make the untrue claims. git reset --soft HEAD~1 and git reset HEAD~1 routes stay incomplete with the true \"Git still keeps that commit\" reply. The commit-with-pathspec forms the kit gained (git commit -m x ., src, 'src/*.js', -am) print what Git 2.56 prints in my oracle runs. The live docs support the new reply text: the gitignore NOTES say git rm --cached stops tracking and the rule stops the file from being reintroduced in later commits; GitHub Docs say to revoke or rotate a committed secret first. One route still diverges from Git 2.56: git add . after git rm --cached with the rule in place. That is new finding C2S-FC-17."
+      },
+      {
+        "findingId": "C2S-FC-13",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Resolved by the kit change. ar-probe part (C) on r5: skipping a2 and passing a4 names \"Activity 2 is still open\"; passing a2 afterwards completes the topic, moves the learner to a4 with no open-left line, shows the Topic complete panel and focuses #done-h."
+      },
+      {
+        "findingId": "C2S-FC-14",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Accepted in r4 as a known issue (SC-AR-FAILDEF); not in loop 4 scope and unchanged. On r5, \"ls -a\" then \"git status\" in a3 already shows the unlock note, and git restore --staged .env still replies \"Command run.\" with the note."
+      },
+      {
+        "findingId": "C2S-FC-15",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Accepted low, left alone by the author except in the staged case; unchanged: \"git add .gitignore\" still replies \".env is ignored, so it was skipped.\""
+      }
+    ]
+  }
+}

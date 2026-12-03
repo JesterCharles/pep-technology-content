@@ -1,0 +1,197 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its Java practice editors. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Swapping the in-memory repository for a JDBC one</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Map between a table row and a Java object in both directions: bind fields to parameters when saving and read columns into a new object when finding</li>
+        <li>Close the <code>Connection</code>, <code>PreparedStatement</code> and <code>ResultSet</code> with try-with-resources and state the order they close in</li>
+        <li>Replace an in-memory repository with a JDBC implementation of the same interface so that only the line that constructs it changes</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Swapping where the data lives</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Map a customer both ways</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Stop the leak</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">List every customer from PostgreSQL</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Swapping where the data lives</h2>
+      <div class="pep-context" data-pep-context>
+        <p>In the Java course, a service used a repository only through its interface, backed by a <code>HashMap</code>. Now the data moves into PostgreSQL. A JDBC class that implements the same interface can take the in-memory one's place without the service noticing. Here you write that class's <code>save</code>, make <code>findById</code> close what it opens, then add <code>findAll</code>.</p>
+        <pre class="code">interface CustomerRepository {
+    Optional&lt;Customer&gt; findById(long id);
+    Customer save(Customer c);
+}
+// Main
+var service = new CustomerService(new InMemoryCustomerRepository());</pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: you have written JdbcCustomerRepository. What else must change for the service to use it? Options: every CustomerService method, to add the SQL; the interface, so each method declares throws SQLException; the service constructor's parameter type; only the line in Main that constructs the repository. Answer: only the line in Main that constructs the repository. The service depends on the interface, so only the object you pass in changes.">
+          <legend class="pep-task-lead" id="guess-q">You have written <code>JdbcCustomerRepository</code>. What else must change for the service to use it?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Every <code>CustomerService</code> method, to add the SQL</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">The interface: each method must declare <code>throws SQLException</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">The service constructor's parameter type</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Only the line in <code>Main</code> that constructs the repository</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Map a customer both ways</h2>
+      <div data-pep-teaching>
+        <p><code>JdbcCustomerRepository</code> implements <code>CustomerRepository</code>. Callers see no difference, so only the line that constructs the repository changes.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The in-memory and JDBC repositories compared</caption>
+          <thead><tr><th scope="col"></th><th scope="col"><code>InMemoryCustomerRepository</code></th><th scope="col"><code>JdbcCustomerRepository</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Storage</th><td>A <code>HashMap</code> inside the running program</td><td>The <code>customers</code> table in PostgreSQL</td></tr>
+            <tr><th scope="row">What <code>save</code> does</th><td>Keeps the customer in the map</td><td>Inserts a row; PostgreSQL generates its id</td></tr>
+            <tr><th scope="row">The line in <code>Main</code></th><td><code>new CustomerService(new InMemoryCustomerRepository())</code></td><td><code>new CustomerService(new JdbcCustomerRepository())</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>JDBC methods throw the checked <code>SQLException</code>, which the interface does not declare, and a class that implements an interface cannot add a checked exception to its methods. So catch it inside the JDBC class and rethrow an unchecked exception of your own, such as <code>RepositoryException</code>.</p>
+        <p>Mapping runs both ways. <code>save</code> binds fields to the <code>?</code> parameters in placeholder order, counted from 1; <code>findById</code> reads columns into a new object. Here <code>INSERT</code> is <code>"INSERT INTO customers (name, city) VALUES (?, ?)"</code>. Preparing it with <code>Statement.RETURN_GENERATED_KEYS</code> lets <code>ps.getGeneratedKeys()</code> return the generated key after <code>executeUpdate()</code>: move to its row with <code>next()</code>, then read the id PostgreSQL gave the new row.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Keep the repository in memory, or back it with a database through JDBC?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The data must outlive the program or be shared by several users: customers, orders, accounts.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A test checks only the service's own logic; the in-memory repository is faster there and needs no server.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Code written against an interface lets a team change the storage behind it without touching the callers.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “What does a repository interface buy you?” and “How do you get the id of a row you just inserted?” are common questions.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead"><code>save</code> must store the customer and return it with the id the database gave it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="bind"><span>c's name and city are bound to their placeholders</span><span class="st"></span></li><li data-goal="map"><span><code>save</code> returns a <code>Customer</code> with the generated id and c's name and city</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The placeholders follow the column list <code>(name, city)</code>, counted from 1.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The record's constructor takes id, name and city; the id comes from <code>keys</code>.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="2" file="JdbcCustomerRepository.java" alt="Typed editor activity. JdbcCustomerRepository.java holds save(Customer c), which prepares INSERT with RETURN_GENERATED_KEYS, runs executeUpdate and opens the generated keys. One TODO sits above an empty line before executeUpdate, and one above an empty line after keys.next(). Bind the customer's name and city to the two placeholders, then return a Customer with the generated id and the customer's name and city. Run simulates save(new Customer(0, &quot;Dee&quot;, &quot;Hull&quot;)) against the three sample customers." task="Bind the customer's name and city to the two placeholders before executeUpdate, then return a Customer with the generated id and the customer's fields:" expect="saving Dee from Hull should store the row 4 | Dee | Hull and return a Customer with id 4."-->
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Stop the leak</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each JDBC resource holds until it is closed</caption>
+          <thead><tr><th scope="col">Resource</th><th scope="col">Holds until it is closed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Connection</code></th><td>A session on the PostgreSQL server</td></tr>
+            <tr><th scope="row"><code>PreparedStatement</code></th><td>Driver memory, and server resources only in some cases, such as server-prepared statements</td></tr>
+            <tr><th scope="row"><code>ResultSet</code></th><td>Driver memory (by default pgJDBC reads the whole result into memory on the Java side), and server resources only when fetching through a cursor</td></tr>
+          </tbody>
+        </table></div>
+        <p>Declare them in try-with-resources headers and Java closes them when the block ends, even when an exception is thrown, in the reverse order they were opened.</p>
+        <pre class="code">try (Connection conn = Db.connect();
+     PreparedStatement ps = conn.prepareStatement(sql)) {
+    ps.setLong(1, id);
+    try (ResultSet rs = ps.executeQuery()) {
+        // read the row
+    }
+}</pre>
+        <p>Closing a statement also closes its current <code>ResultSet</code>, if one exists. A connection opened without try-with-resources leaks on every call, until PostgreSQL refuses new connections.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Every call to <code>findById</code> must leave nothing open.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="close"><span>The connection and statement close when <code>findById</code> ends, even on an exception</span><span class="st"></span></li><li data-goal="rs"><span>The result set opens after the id is bound and closes too</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>try {</code> line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Move the two declarations into the parentheses after <code>try</code>, separated by a semicolon.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>ResultSet</code> line under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Wrap it in its own <code>try ( … ) { }</code> around the code that reads it.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="3" file="JdbcCustomerRepository.java" alt="Typed editor activity. JdbcCustomerRepository.java holds findById(long id). The connection and statement are plain local variables inside a try with no resources, and the result set is a plain local opened after setLong. One TODO sits directly above the try line and one directly above the ResultSet line. Open the connection and statement in a try-with-resources header and the result set in its own try-with-resources after setLong, keeping the catch. Run simulates findById(2) and prints what opened and closed." task="Open the connection and statement in a try-with-resources header and the result set in its own try-with-resources after setLong, keeping the catch:" expect="findById(2) should return customer 2, then close the result set, the statement and the connection, in that order, leaving no session open."-->
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">List every customer from PostgreSQL</h2>
+      <div data-pep-teaching>
+        <p>The interface also declares <code>List&lt;Customer&gt; findAll();</code>, with no <code>throws</code> clause. Once the JDBC class implements it, <code>Main</code> builds the service with <code>new CustomerService(new JdbcCustomerRepository())</code> and nothing else changes.</p>
+        <p>A query that returns many rows needs all three resources: the connection, the statement and the result set. Each <code>rs.next()</code> moves to the next row and returns false after the last one. When the block ends they close in reverse: the result set, then the statement, then the connection.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Bind object fields to <code>?</code> parameters in placeholder order to save; read columns by label into a new object to find.</li>
+        <li>Open the connection, statement and result set in try-with-resources; they close in reverse order, even on an exception.</li>
+        <li>Implement the same interface and catch <code>SQLException</code> inside, so only the line that constructs the repository changes.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Implement <code>findAll</code> so the service can list customers from the table, with nothing left open.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="close"><span>The connection, statement and result set are all closed by try-with-resources</span><span class="st"></span></li><li data-goal="map"><span>Each row becomes a <code>Customer</code> in <code>all</code></span><span class="st"></span></li><li data-goal="iface"><span><code>SQLException</code> is caught and rethrown unchecked, so the signature matches the interface</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Use the header shape from the activity before, with the query's <code>ResultSet</code> opened in a header too.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The empty line under the last TODO.</p><p data-pep-hint-step><strong>Next step:</strong> The <code>catch</code> at the end of <code>save</code> shows how to keep the interface unchanged.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="JdbcCustomerRepository.java" alt="Typed final activity. JdbcCustomerRepository.java holds findAll(), which creates the list all and the SQL text, then returns all. One TODO sits above an empty line for the resources, one above an empty line for the rows, and one above an empty line for the catch. Open the connection, statement and result set so all three close, add a Customer to all for each row, and catch SQLException so the signature matches the interface. Run simulates Main building the service with the JDBC repository and listing the three sample customers." task="Open the connection, statement and result set so that all three close, add a Customer to all for each row, and catch SQLException so findAll keeps the interface's signature:" expect="listing should return the three sample customers in id order, then close the result set, the statement and the connection."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>The service now reads from PostgreSQL, and only one line in <code>Main</code> changed.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Repository syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>try (A a = …; B b = …) { … }</code></th><td>Closes <code>b</code>, then <code>a</code>, when the block ends, even on an exception</td><td><code>try (var in = Files.newBufferedReader(src); var out = Files.newBufferedWriter(dst)) { … }</code> closes <code>out</code>, then <code>in</code></td></tr>
+        <tr><th scope="row"><code>ps.setString(</code><var>i</var><code>, </code><var>value</var><code>)</code></th><td>Binds placeholder <var>i</var>, counted from 1 in the order of the column list</td><td><code>INSERT INTO products (title, price) VALUES (?, ?)</code>: the title is placeholder 1</td></tr>
+        <tr><th scope="row"><code>rs.getString("</code><var>label</var><code>")</code></th><td>Reads a column of the current row by its label</td><td><code>new Product(rs.getLong("id"), rs.getString("title"))</code></td></tr>
+        <tr><th scope="row"><code>ps.getGeneratedKeys()</code></th><td>After <code>executeUpdate()</code>, returns the generated key when the statement was prepared with <code>Statement.RETURN_GENERATED_KEYS</code>; call <code>next()</code> before reading it</td><td><code>try (ResultSet keys = ps.getGeneratedKeys()) { … }</code></td></tr>
+        <tr><th scope="row"><code>catch (SQLException e) { throw new </code><var>X</var><code>(…, e); }</code></th><td>Keeps the checked exception out of a signature the interface fixes, and keeps the cause</td><td><code>throw new IllegalStateException("load failed", e);</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live official sources on 2026-11-09 for Java SE 25. This page never runs Java, JDBC or a database: the editors read your method's text rather than compiling it, and the open and close log is simulated.</p><ul><li><a href="https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html" rel="noopener">The Java Tutorials: The try-with-resources Statement (reverse close order)</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html" rel="noopener">Java SE 25 API: Statement.close also closes its current ResultSet</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html" rel="noopener">Java SE 25 API: PreparedStatement setters</a></li><li><a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/processingsqlstatements.html" rel="noopener">The Java Tutorials: Processing SQL Statements with JDBC</a></li></ul>
+  </section>
+</dialog>
+</main>

@@ -1,0 +1,253 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Dependency injection replacing manual wiring</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Replace the manual <code>new</code>-based wiring of a controller, service and repository with Spring-managed components that receive their dependencies through constructors</li>
+        <li>Predict the startup outcome when a required bean is missing or when two beans match one injection point, and resolve the ambiguity with <code>@Primary</code> or <code>@Qualifier</code></li>
+        <li>Explain why constructor injection keeps a class testable with plain <code>new</code> in a unit test</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What dependency injection is and why Spring does it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Wire a controller through its constructor</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Fix wiring that stops startup</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Test the controller without Spring</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What dependency injection is and why Spring does it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Until now you wired objects by hand: build the repository, pass it to the service, pass that to the controller. That works until the graph grows and every test repeats it. Spring's container takes over that job: each class asks for what it needs in its constructor, and the container builds the objects in the right order and passes them in. Here you hand a controller's wiring to Spring, fix a startup that finds two candidates, and test the controller without Spring.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: three Spring-managed classes, an in-memory room repository with no constructor parameters, a RoomService whose constructor takes a RoomRepository, and a RoomController whose constructor takes a RoomService. Whose constructor can finish first? Options: the repository's; the controller's, because it handles requests; whichever class comes first in the source file; none, because Spring creates every object first and fills the fields afterwards. Answer: the repository's. A constructor can finish only once every parameter exists, so Spring builds what a class asks for before the class itself.">
+          <legend class="pep-task-lead" id="guess-q">Spring now builds all three classes. Whose constructor can finish first?</legend>
+          <pre class="ex" aria-label="Three Spring-managed room classes"><code>@Repository
+class InMemoryRoomRepository
+    implements RoomRepository {}
+
+@Service
+class RoomService {
+  RoomService(RoomRepository r) {}
+}
+
+@RestController
+class RoomController {
+  RoomController(RoomService s) {}
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="repo"><span class="ot">The repository's</span></label><label class="opt"><input type="radio" name="predict" value="ctrl"><span class="ot">The controller's, because it handles requests</span></label><label class="opt"><input type="radio" name="predict" value="src"><span class="ot">Whichever class comes first in the source file</span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">None: Spring creates every object first and fills the fields afterwards</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Wire a controller through its constructor</h2>
+      <div data-pep-teaching>
+        <p>Spring finds classes marked with a stereotype annotation and makes each one a bean in its container.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The stereotype annotations used in this topic and the role each names</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">Role it names</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@RestController</code></th><td>Answers HTTP requests</td></tr>
+            <tr><th scope="row"><code>@Service</code></th><td>Holds business logic</td></tr>
+            <tr><th scope="row"><code>@Repository</code></th><td>Stores and loads data</td></tr>
+          </tbody>
+        </table></div>
+        <p>A class states its dependencies as constructor parameters and keeps them in final fields. With a single constructor, no <code>@Autowired</code> is needed.</p>
+        <pre class="ex"><code>@Service
+class WorkshopService {
+  private final WorkshopRepository repo;
+  WorkshopService(WorkshopRepository repo) {
+    this.repo = repo;
+  }
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Let Spring supply <code>WorkshopController</code>'s service instead of building it with <code>new</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rest"><span>The class is a Spring-managed REST controller</span><span class="st"></span></li><li data-goal="field"><span>The service sits in a <code>private final</code> field that nothing here builds</span><span class="st"></span></li><li data-goal="ctor"><span>A constructor receives the service and stores it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the <code>WorkshopService</code> example beside you.</span> <span data-pep-hint-step>Each TODO is one change to the class. Which annotation makes it a REST controller, and what must the constructor do with the service it receives?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="WorkshopController" data-static-alt="Practice editor. Starter, WorkshopController.java: a TODO above the class to make Spring manage it as a REST controller; a private WorkshopService field built with new WorkshopService(new InMemoryWorkshopRepository()) under a TODO to keep it in a final field and stop building it; and a TODO for a constructor that receives the service. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write WorkshopController.java</legend>
+          {{EDITOR:2:WorkshopController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> make <code>WorkshopController</code> a Spring-managed REST controller whose <code>WorkshopService</code> arrives through a constructor and sits in a final field, with no <code>new</code>.</p><p><strong>Starter, WorkshopController.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> no <code>new WorkshopService</code> should be left; check each TODO against the example.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Fix wiring that stops startup</h2>
+      <div data-pep-teaching>
+        <p>The container matches each constructor parameter to a bean by type at startup, so a wiring problem stops the app before it serves a request.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What startup does for each number of matching beans</caption>
+          <thead><tr><th scope="col">Beans that match the parameter</th><th scope="col">Startup</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">None</th><td>Fails: <code>Parameter 0 of constructor in com.acme.workshops.WorkshopService required a bean of type 'com.acme.workshops.WorkshopRepository' that could not be found.</code></td></tr>
+            <tr><th scope="row">One</th><td>Succeeds: that bean is injected.</td></tr>
+            <tr><th scope="row">Two</th><td>Fails: <code>Parameter 0 of constructor in com.acme.workshops.WorkshopService required a single bean, but 2 were found:</code> followed by both bean names, unless the parameter is named after one of the beans (Spring 6.1+ falls back to the parameter name).</td></tr>
+          </tbody>
+        </table></div>
+        <p>A scanned class's bean name is its class name starting lowercase. Two ways to settle a tie:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The two ways to settle a tie between two matching beans</caption>
+          <thead><tr><th scope="col">Fix</th><th scope="col">Where it goes</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Primary</code></th><td>On one bean's class</td><td>That bean is the default for every consumer.</td></tr>
+            <tr><th scope="row"><code>@Qualifier("beanName")</code></th><td>At one injection point</td><td>Only that consumer gets the named bean.</td></tr>
+          </tbody>
+        </table></div>
+        <pre class="ex"><code>@Primary
+@Service
+class SmtpMailer implements Mailer {}
+
+InvoiceService(
+    @Qualifier("smsSender") Mailer m) {}</code></pre>
+        <p>JPA is taught in a later module; here it is just a second repository.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> A default bean, or a specific one?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> <code>@Primary</code> marks a default; <code>@Qualifier</code> names the bean one class needs.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The choice depends on the environment; use a profile, settings switched on per environment, so one bean exists.</p>
+        <p data-pep-fit-work><strong>At work:</strong> After a teammate adds a second implementation, startup can fail with an ambiguous-bean error that you are asked to fix.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “why prefer constructor injection over field injection?”; Activity 4 practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A second repository stopped startup. Make the app start with the JPA one.</p>
+        <p>Set both rows, then press <strong>Check rows</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>The startup succeeds and the service receives the JPA repository</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Change the Beans present row first.</span> <span data-pep-hint-step>Decide how many repository beans exist; with two, you must also pick a resolution.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" data-static-alt="Rows and answers: Beans present: only JpaWorkshopRepository, or both repositories; Resolution: with both present, @Primary on JpaWorkshopRepository or a @Qualifier naming the JPA bean. None present fails with no qualifying bean; both present with nothing added fails with two beans found; @Primary on InMemoryWorkshopRepository starts but injects the wrong one.">
+          <legend class="vh">Beans present and resolution</legend>
+          <fieldset class="pep-group"><legend>Beans present</legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="none"><span class="ot">No repository beans</span></label><label class="opt"><input type="radio" name="row0" value="mem"><span class="ot">Only InMemoryWorkshopRepository</span></label><label class="opt"><input type="radio" name="row0" value="jpa"><span class="ot">Only JpaWorkshopRepository</span></label><label class="opt"><input type="radio" name="row0" value="both" checked><span class="ot">Both repositories</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Resolution</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="nothing" checked><span class="ot">Nothing added</span></label><label class="opt"><input type="radio" name="row1" value="primary"><span class="ot">@Primary on JpaWorkshopRepository</span></label><label class="opt"><input type="radio" name="row1" value="qualifier"><span class="ot">@Qualifier naming the JPA bean</span></label><label class="opt"><input type="radio" name="row1" value="primarymem"><span class="ot">@Primary on InMemoryWorkshopRepository</span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-3">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the beans present and the resolution so that the app starts and the service receives the JPA repository.</p><p><strong>Answers:</strong> only the JPA bean present, or both present with <code>@Primary</code> on the JPA bean or a <code>@Qualifier</code> naming it.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Test the controller without Spring</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What field injection and constructor injection give a plain unit test</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Field injection</th><th scope="col">Constructor injection</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">How the dependency arrives</th><td>Spring sets the field after the object exists</td><td>The constructor receives it as a parameter</td></tr>
+            <tr><th scope="row">What <code>new</code> gives a plain test</th><td>An object with a null field, so <code>list()</code> throws <code>NullPointerException</code></td><td>An object holding whatever you passed in</td></tr>
+            <tr><th scope="row">Can the field be <code>final</code>?</th><td>No</td><td>Yes</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>FakeWorkshopService</code> is a <code>WorkshopService</code> that returns one fixed workshop.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Stereotype annotations register beans; constructors declare what each bean needs.</li>
+        <li>Missing or ambiguous beans stop startup with a message naming the problem.</li>
+        <li><code>@Primary</code> marks a default bean; <code>@Qualifier</code> names the bean one injection point needs.</li>
+        <li>Constructor injection lets a unit test call <code>new</code> with a fake.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Write a plain unit test for <code>WorkshopController</code>: no Spring context, just the class and a fake service.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="plain"><span>The test builds the controller with <code>new</code> and a fake service, with no Spring</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The constructor you wrote in Activity 2 is how the fake gets in.</span> <span data-pep-hint-step>A plain test builds the object itself. What does the controller's constructor need, and which class here can stand in for it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="WorkshopControllerTest" data-static-alt="Practice editor. Starter, WorkshopControllerTest.java: a test class with one @Test method, listsWorkshopsWithoutSpring, that has a TODO above a line declaring a WorkshopController named controller with a ___ placeholder, then asserts that controller.list().size() is 1. Run checks the code against the checklist item; it does not compile or run it.">
+          <legend class="vh">Write WorkshopControllerTest.java</legend>
+          {{EDITOR:4:WorkshopControllerTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace the <code>___</code> so the test builds a <code>WorkshopController</code> with <code>new</code> and a <code>FakeWorkshopService</code>.</p><p><strong>Starter, WorkshopControllerTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> no Spring annotation, context or reflection should be in the test.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wired a controller through its constructor, fixed wiring that stops startup and tested the controller without Spring.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Dependency injection syntax and startup failures from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@Service</code>, <code>@Repository</code>, <code>@RestController</code></th><td>Register the class as a bean through scanning</td><td><code>@Service class TaxRules</code></td></tr>
+        <tr><th scope="row">Constructor parameter</th><td>Names what the bean needs; the container supplies it by type</td><td><code>InvoiceService(Mailer mailer)</code></td></tr>
+        <tr><th scope="row"><code>@Autowired</code></th><td>Needed only when a class has several constructors; mark the one to use</td><td><code>@Autowired InvoiceService(Mailer m)</code></td></tr>
+        <tr><th scope="row"><code>@Primary</code></th><td>Makes one bean the default when several match</td><td><code>@Primary @Service class SmtpMailer</code></td></tr>
+        <tr><th scope="row"><code>@Qualifier("<var>beanName</var>")</code></th><td>Names the bean one injection point needs</td><td><code>@Qualifier("smsSender") Mailer m</code></td></tr>
+        <tr><th scope="row">No matching bean</th><td>Startup fails naming the missing type</td><td><code>Parameter 0 of constructor in com.acme.billing.InvoiceService required a bean of type 'com.acme.billing.Mailer' that could not be found.</code></td></tr>
+        <tr><th scope="row">Two matching beans</th><td>Startup fails because the choice is ambiguous</td><td><code>Parameter 0 of constructor in com.acme.billing.InvoiceService required a single bean, but 2 were found:</code></td></tr>
+        <tr><th scope="row"><code>new</code> with a fake</th><td>A plain test builds the class itself</td><td><code>new InvoiceService(new FakeMailer())</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

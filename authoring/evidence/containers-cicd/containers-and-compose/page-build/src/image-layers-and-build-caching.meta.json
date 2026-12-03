@@ -1,0 +1,33 @@
+{
+  "id": "image-layers-and-build-caching",
+  "title": "Reading: image layers and build caching",
+  "minutes": 15,
+  "editors": {
+    "3": {
+      "lang": "dockerfile",
+      "file": "Dockerfile",
+      "steps": 2,
+      "starter": "FROM node:24-alpine\nWORKDIR /app\n# TODO: keep a source-only change from rerunning npm ci\nCOPY . .\nRUN npm ci\nRUN npm run build\n",
+      "alt": "Editor activity: fix the front-end Dockerfile so a change to one source file no longer reinstalls the packages. Given: FROM node:24-alpine, WORKDIR /app, COPY . ., RUN npm ci, RUN npm run build, with one TODO comment above COPY . . . Checklist: after a source-only change, npm ci stays CACHED.",
+      "noscript": "<p><strong>Task:</strong> change this Dockerfile so that a change to a source file keeps the <code>npm ci</code> step cached.</p><pre>FROM node:24-alpine\nWORKDIR /app\n# TODO: keep a source-only change from rerunning npm ci\nCOPY . .\nRUN npm ci\nRUN npm run build\n</pre><p><strong>Supported in the practice editor:</strong> <code>FROM</code>, <code>WORKDIR</code>, <code>COPY</code>, <code>RUN</code> and comments.</p><p><strong>How to compare:</strong> list the steps in order and mark the first one whose copied files include <code>src/App.jsx</code>; that step and every later one run again. Your order is right when <code>npm ci</code> comes before that step.</p>"
+    },
+    "4": {
+      "file": ".dockerignore",
+      "steps": 4,
+      "starter": "# TODO: one pattern per line: what the\n# build context must leave out\n",
+      "alt": "Editor activity: write .dockerignore for the front-end folder. The folder holds package.json, package-lock.json, src/, public/, index.html, vite.config.js, node_modules/, dist/, .git/ and .env. Given: an empty file with a TODO comment. Checklist: the context keeps what the build needs and nothing else.",
+      "noscript": "<p><strong>Task:</strong> write a <code>.dockerignore</code> for the front-end folder, one pattern per line.</p><p>The folder holds: <code>package.json</code>, <code>package-lock.json</code>, <code>src/</code>, <code>public/</code>, <code>index.html</code>, <code>vite.config.js</code>, <code>node_modules/</code>, <code>dist/</code>, <code>.git/</code> and <code>.env</code>.</p><p><strong>Supported:</strong> plain names, folder names and simple <code>*</code> patterns, one per line, and comments starting with <code>#</code>.</p><p><strong>How to compare:</strong> for each entry in the folder, ask whether the build needs it. Everything the build does not need, and every secret, belongs in the file.</p>"
+    },
+    "5": {
+      "lang": "dockerfile",
+      "file": "Dockerfile",
+      "steps": 2,
+      "starter": "FROM node:24-alpine\nWORKDIR /app\n# TODO: give npm ci every file it reads\nCOPY package.json ./\n# TODO: a change in src must not rerun npm ci\nCOPY src ./src\nRUN npm ci\nCOPY . .\nRUN npm run build\n",
+      "alt": "Editor activity: fix a teammate's front-end Dockerfile. Given: FROM node:24-alpine, WORKDIR /app, COPY package.json ./, COPY src ./src, RUN npm ci, COPY . ., RUN npm run build, with a TODO comment above each of the two copy lines. Checklist: npm ci gets every file it reads; a source-only change keeps npm ci CACHED.",
+      "noscript": "<p><strong>Task:</strong> fix this Dockerfile so <code>npm ci</code> runs in CI and stays cached after a source-only change.</p><pre>FROM node:24-alpine\nWORKDIR /app\n# TODO: give npm ci every file it reads\nCOPY package.json ./\n# TODO: a change in src must not rerun npm ci\nCOPY src ./src\nRUN npm ci\nCOPY . .\nRUN npm run build\n</pre><p><strong>Supported in the practice editor:</strong> <code>FROM</code>, <code>WORKDIR</code>, <code>COPY</code>, <code>RUN</code> and comments.</p><p><strong>How to compare:</strong> check which files <code>npm ci</code> reads, and mark the first step that copies <code>src</code>; that step and every later one run again.</p>"
+    }
+  },
+  "examples": {
+    "maven": "FROM eclipse-temurin:25-jdk\nWORKDIR /app\nCOPY mvnw pom.xml ./\nCOPY .mvn .mvn\nRUN ./mvnw -q dependency:go-offline\nCOPY src ./src\n"
+  }
+}

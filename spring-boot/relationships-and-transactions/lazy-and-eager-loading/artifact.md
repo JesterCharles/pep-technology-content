@@ -8,11 +8,7 @@
 
 ## Teaching
 
-Fetch types are new here, so guess both the log and the two defaults; each is explained right after.
-
-A `Workshop` has `@OneToMany(mappedBy = "workshop") List<Session> sessions`. You call `workshops.findById(1L)` with SQL logging on, and do not touch `sessions`.
-
-JPA has two fetch types. LAZY loads an association when it is first read; EAGER loads it before the owner is returned, by a join or an immediate second select.
+JPA has two fetch types. LAZY loads an association when it is first read; EAGER loads it before the owner is returned, by a join or an immediate second select. The defaults depend on the annotation:
 
 | Annotation | Default |
 | --- | --- |
@@ -21,87 +17,61 @@ JPA has two fetch types. LAZY loads an association when it is first read; EAGER 
 | `@OneToMany` | LAZY |
 | `@ManyToMany` | LAZY |
 
-A lazy read needs an open persistence context: the set of entities Hibernate tracks during a transaction, with its database connection. Hibernate's own name for it is the Session, not to be confused with the workshop sessions here. Many teams set `@ManyToOne(fetch = FetchType.LAZY)` too, so loading stays explicit and predictable.
+A lazy read needs an open persistence context: the set of entities Hibernate tracks during a transaction, with its database connection. Hibernate's own name for it is the `Session`, not to be confused with the workshop sessions here. Many teams set `@ManyToOne(fetch = FetchType.LAZY)` too, so loading stays explicit and predictable.
 
 If a lazy association is read after the persistence context has closed, Hibernate cannot query, so it throws:
 
 ```
-org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.Workshop.sessions' with key '1' (no session)
+org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role
+  'com.example.Workshop.sessions' with key '1' (no session)
 ```
 
 Boot enables Open EntityManager in View by default for web apps, which keeps the context open during rendering (while the JSON response is written) and hides many of these. With `spring.jpa.open-in-view=false`, the failure appears at the code that reads after the transaction.
 
-Fix: fetch what the use case needs inside the service, and map to a DTO before returning, as in DTOs and mapping. Switching to EAGER only moves the cost everywhere.
+The fix is to fetch what the use case needs inside the service, and map to a DTO before returning, as in DTOs and mapping. Switching to EAGER only moves the cost everywhere.
 
-An endpoint throws `LazyInitializationException` when reading `workshop.getSessions()` in a controller. A teammate suggests adding `fetch = FetchType.EAGER` on the mapping.
+An endpoint throws `LazyInitializationException` when it reads `workshop.getSessions()` in a controller. A teammate suggests adding `fetch = FetchType.EAGER` to the mapping to make the error go away.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
 - `@ManyToOne` defaults to EAGER, and `@OneToMany` to LAZY.
-- A lazy read after the session closes throws `LazyInitializationException`.
-- Prefer lazy mappings plus an explicit fetch for each use case.
+- A lazy read after the session closes throws `LazyInitializationException`, and Open EntityManager in View hides many of them.
+- Prefer lazy mappings plus an explicit fetch for each use case, instead of switching the mapping to EAGER.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Change one control at a time and watch when a second statement appears.
+Find the row of the table that matches the mapping. When does a lazy association run its own query?
 
-Next step: Under LAZY, what has to happen in the code before the sessions table is queried?
+Read the lines top to bottom, as they happened in time. A lazy read fails only after the persistence context has closed. Which line still needs it afterwards?
 
-Printed alternative: LAZY with no read: one select on workshops. LAZY with a read: a select on workshops, then a select on sessions when read. EAGER: session rows are loaded before findById returns, by a join or an immediate second select, whether or not the code reads them.
+Think about who pays for the data once the mapping is EAGER. Which fix keeps the data access where the use case can see it?
 
-Where to act: Read the lines top to bottom, as they happened in time.
-
-Next step: A lazy read fails only after the persistence context has closed. Which line closes it, and which later line still needs it?
-
-- `spring.jpa.open-in-view=false` makes late reads fail where they happen.
-- Map to a DTO inside the transaction.
+Quick reference Close Cheat sheet Fetch types and lazy-loading terms from this topic, with generic examples Command or syntaxWhat it doesExample `@ManyToOne`, `@OneToOne`Default fetch type is EAGER`@ManyToOne` on `OrderLine.order` `@OneToMany`, `@ManyToMany`Default fetch type is LAZY`@OneToMany` on `Order.lines` `fetch = FetchType.LAZY`Loads the association when it is first read`@ManyToOne(fetch = FetchType.LAZY)` `LazyInitializationException`A lazy association was read after the persistence context closedA controller reading a collection after the service returned `spring.jpa.open-in-view`Keeps the context open while the web response is written, hiding many late reads`spring.jpa.open-in-view=false` DTOA plain object built inside the transaction, so nothing lazy is read later`OrderDto` built in the service The questions on this page are graded: a wrong first pick gets one retry, then every option is explained.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://jakarta.ee/specifications/persistence/3.2/
-- https://docs.hibernate.org/orm/7.4/introduction/html_single/
-- https://docs.hibernate.org/orm/7.4/userguide/html_single/
+- Jakarta Persistence 3.2 specification
+- Hibernate ORM 7.4: Introduction to Hibernate
+- Hibernate ORM 7.4: User Guide
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** That would be eager behavior, which is not the default for a collection.
-- **B. Not this one:** A join happens only if you ask for one, in the query.
-- **C. Not this one:** The workshop itself must be loaded, because you asked for it.
-- **D. Correct answer:** Right. `@OneToMany` defaults to LAZY, so sessions load only when first read.
-
-### drag
-
-**The defaults**
-
-- **@ManyToOne: EAGER.** A single parent is loaded with the child unless you set `FetchType.LAZY`.
-- **@OneToMany: LAZY.** A collection loads only when it is first read.
-
-### explore
-
-**Printed alternative:** LAZY with no read: one select on workshops. LAZY with a read: a select on workshops, then a select on sessions when read. EAGER: session rows are loaded before findById returns, by a join or an immediate second select, whether or not the code reads them.
+Question: a Workshop has @OneToMany(mappedBy = "workshop") List sessions, and you call workshops.findById(1L) with SQL logging on without touching sessions. Which SQL runs? Options: a select on workshops and a select on sessions; one select with a join to sessions; no statement; a select on workshops only. Answer: a select on workshops only, because a @OneToMany collection defaults to LAZY and loads when first read.
 
 ### mcq
 
-**What each line shows**
-
-- **Line 1 (leave):** The transaction starts here, which is normal.
-- **Line 2 (mark):** The commit ends the persistence context, here with open-in-view off.
-- **Line 3 (mark):** The controller reads the lazy collection after the service has returned.
-- **Line 4 (leave):** A startup line, unrelated to this request.
+Question: with the default fetch type on Workshop.sessions, findById loads a workshop and the code then calls getSessions().size(). Which statements run? Options: a select on workshops, then a select on sessions when the code reads them; one select that joins workshops to sessions before the read; only a select on workshops; a select on sessions then workshops. Answer: a select on workshops, then a select on sessions when the code reads them. A lazy collection runs its own query on first read.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: with open-in-view off, a request logs four lines in order: 1 a transaction is created for WorkshopService.get; 2 the JPA transaction is committed; 3 the stack trace line at WorkshopController.one reading w.getSessions().size(); 4 Tomcat started on port 8080. Which line is the late read? Answer: line 3, the controller reads the lazy collection after the service has returned and the commit has closed the context.
 
-- **A. Correct answer:** Right. Only this use case pays for the data, and the mapping stays lazy for every other caller.
-- **B. Not this one:** Every workshop load now pays for sessions, including where they are unused.
-- **C. Not this one:** That reports false data to the client.
-- **D. Not this one:** It stretches a transaction across the web layer, and it hides where data access happens.
+### mcq
+
+Question: an endpoint throws LazyInitializationException when it reads workshop.getSessions() in a controller, and a teammate suggests fetch = FetchType.EAGER. Which fix do you suggest instead? Options: fetch the sessions for this use case inside the service and return a DTO; accept EAGER as always safe; catch the exception and return an empty list; add @Transactional to the controller class. Answer: fetch inside the service and return a DTO, so only this use case pays and the mapping stays lazy for every other caller.

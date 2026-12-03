@@ -1,0 +1,318 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>Multi-stage builds: back-end and front-end images</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a back-end Dockerfile that builds the jar in a JDK stage and ships only the jar on a JRE</li>
+        <li>Write a front-end Dockerfile that builds with Node and serves only the build output with nginx</li>
+        <li>Explain how <code>COPY --from</code> keeps compilers, caches and source out of the final image, and why that makes it smaller</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Building an image versus shipping it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Ship only a JRE and the jar</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Serve built files with nginx</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Check what reaches the image</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a teammate's leaky image</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Building an image versus shipping it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every service your team ships runs from a container image, built from a Dockerfile. Building and running need different tools: the back end needs the JDK and Maven to make its jar, but only a Java runtime to run it. Whatever the build leaves in the image ships to every server, and security scans flag it. Multi-stage builds leave the build tools behind. You'll write two, for the back end and the front end, then fix a teammate's leaky one.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a one-stage back-end image starts FROM eclipse-temurin:25-jdk, copies the project and runs the Maven wrapper to package the jar. What ends up in that image? Answer: the JDK, the Maven download cache, the source and the jar, because everything a single stage creates ships. Not only the jar; not just a runtime and the jar (that needs a second stage); not only the source.">
+          <legend class="pep-task-lead" id="guess-q">A one-stage image starts <code>FROM eclipse-temurin:25-jdk</code>, copies the project and packages the jar. What ends up in it?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Only the jar</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">A Java runtime and the jar, nothing else</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Only the source code</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">The JDK, Maven cache, source and jar</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Ship only a JRE and the jar</h2>
+      <div data-pep-teaching>
+        <p>Every <code>FROM</code> starts a new <strong>stage</strong>. The last stage becomes the image; earlier stages are left behind.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Dockerfile instructions in a multi-stage build</caption>
+          <thead><tr><th scope="col">Instruction</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>FROM</code> … <code>AS build</code></th><td>Starts a stage and names it <code>build</code></td></tr>
+            <tr><th scope="row"><code>COPY --from=build</code></th><td>Takes files out of that stage</td></tr>
+            <tr><th scope="row"><code>RUN</code></th><td>Runs during the build, never at container start</td></tr>
+            <tr><th scope="row"><code>ENTRYPOINT</code></th><td>Names the program a new container launches</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Worked example: a last stage copying from a stage named <code>builder</code>.</p>
+        {{ex report}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> One stage or two for this image?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The build needs tools the app never runs with, like a JDK.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> CI already built the jar; one JRE stage copying it in is enough.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A reviewer or security scan flags an image still carrying the JDK and source.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "What is a multi-stage build, and why use one?"</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Ship the back end with only a JRE and its jar: write the second stage under the TODOs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="stage"><span>A second stage on a JRE image</span><span class="st"></span></li><li data-goal="copy"><span>Only the jar copied in, from the build stage</span><span class="st"></span></li><li data-goal="start"><span>The container starts the jar you copied</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The build stage's <code>WORKDIR</code> and its <code>package</code> line (the Maven <code>package</code> step from the Spring Boot course), then the first Problem.</p><p data-pep-hint-step><strong>Next step:</strong> The jar lands in <code>target/</code> under that working directory. Copy it from there by stage name, and make the start command name the file you copied it to.</p></div></details>
+      </div>
+      {{editor 2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Serve built files with nginx</h2>
+      <div data-pep-teaching>
+        <p>The front end needs Node only to build: Vite (from the React course) writes plain HTML, CSS and JavaScript into <code>dist</code>.</p>
+        <p>The final stage starts <code>FROM nginx:alpine</code>, a web server that serves files from <code>/usr/share/nginx/html</code>.</p>
+        <p class="ex-cap">Worked example: a <code>docs</code> stage's site, served by nginx.</p>
+        {{ex docs}}
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Serve the built front-end site without Node: write the nginx stage under the TODOs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="stage"><span>A second stage on an nginx image</span><span class="st"></span></li><li data-goal="copy"><span>Only <code>dist</code> copied in, from the Node stage, where nginx serves files</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The <code>WORKDIR</code> of the Node stage and its <code>npm run build</code> line.</p><p data-pep-hint-step><strong>Next step:</strong> The build writes <code>dist</code> inside that folder. Copy just that folder, from the named stage, to where nginx looks for files.</p></div></details>
+      </div>
+      {{editor 3}}
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Check what reaches the image</h2>
+      <div data-pep-teaching>
+        <p>Only the last stage ships; its <code>FROM</code> and <code>COPY</code> lines decide its contents.</p>
+        <figure class="dgm" aria-describedby="msd-words">
+          <!-- Diagram generated with Archify v3.0.1 (MIT, tt-a1i/archify commit 2ab3cae7ac2c2a55d7386ca789d03c4fcd31816c), post-processed by diagram-postprocess.mjs and inlined; see authoring/evidence/containers-cicd/containers-and-compose/multi-stage-builds/diagram-multi-stage.json -->
+    <svg class="msd" viewBox="70 20 300 644" role="img" aria-labelledby="msd-title msd-desc">
+<title id="msd-title">Multi-stage back-end build: what ships</title>
+<desc id="msd-desc">What ships from a multi-stage back-end build; the caption below describes it.</desc>
+<defs>
+<marker id="msd-arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+</marker>
+<marker id="msd-arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+</marker>
+<marker id="msd-arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+</marker>
+<marker id="msd-arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+</marker>
+</defs>
+<rect x="80" y="150" width="280" height="234" rx="12" class="c-region" stroke-width="1"/>
+<rect x="80" y="440" width="280" height="214" rx="12" class="c-region" stroke-width="1"/>
+<g>
+<path d="M 220 94 L 220 180" fill="none" class="msd-halo" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 220 94 L 220 180" class="a-default" stroke-width="1.5" marker-end="url(#msd-arrowhead)"/>
+</g>
+<g>
+<path d="M 220 244 L 220 300" fill="none" class="msd-halo" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 220 244 L 220 300" class="a-default" stroke-width="1.5" marker-end="url(#msd-arrowhead)"/>
+</g>
+<g>
+<path d="M 220 364 L 220 470" fill="none" class="msd-halo" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 220 364 L 220 470" class="a-emphasis" stroke-width="1.8" marker-end="url(#msd-arrowhead-emphasis)"/>
+</g>
+<g class="msd-n msd-proj">
+<rect x="110" y="30" width="220" height="64" rx="6" class="c-mask"/>
+<rect x="110" y="30" width="220" height="64" rx="6" class="c-external" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-external" transform="translate(116 36) scale(0.6875)">
+<rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+<path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+</g>
+<text x="220" y="60" class="t-primary" font-size="15" font-weight="600" text-anchor="middle">Project folder</text>
+<text x="220" y="76" class="t-muted" font-size="13" text-anchor="middle">mvnw, pom.xml, src/</text>
+</g>
+<g class="msd-n msd-jdk">
+<rect x="110" y="180" width="220" height="64" rx="6" class="c-mask"/>
+<rect x="110" y="180" width="220" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(116 186) scale(0.6875)">
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="220" y="210" class="t-primary" font-size="15" font-weight="600" text-anchor="middle">JDK, Maven cache, source</text>
+<text x="220" y="226" class="t-muted" font-size="13" text-anchor="middle">left behind</text>
+</g>
+<g class="msd-n msd-jarb">
+<rect x="110" y="300" width="220" height="64" rx="6" class="c-mask"/>
+<rect x="110" y="300" width="220" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(116 306) scale(0.6875)">
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="220" y="330" class="t-primary" font-size="15" font-weight="600" text-anchor="middle">target/*.jar</text>
+<text x="220" y="346" class="t-muted" font-size="13" text-anchor="middle">packaged, then copied out</text>
+</g>
+<g class="msd-n msd-jarf">
+<rect x="110" y="470" width="220" height="64" rx="6" class="c-mask"/>
+<rect x="110" y="470" width="220" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(116 476) scale(0.6875)">
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="220" y="500" class="t-primary" font-size="15" font-weight="600" text-anchor="middle">app.jar</text>
+<text x="220" y="516" class="t-muted" font-size="13" text-anchor="middle">ships; ENTRYPOINT java -jar</text>
+</g>
+<g class="msd-n msd-jre">
+<rect x="110" y="570" width="220" height="64" rx="6" class="c-mask"/>
+<rect x="110" y="570" width="220" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(116 576) scale(0.6875)">
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="220" y="600" class="t-primary" font-size="15" font-weight="600" text-anchor="middle">Java runtime (JRE)</text>
+<text x="220" y="616" class="t-muted" font-size="13" text-anchor="middle">ships: the final base image</text>
+</g>
+<g>
+<rect x="184" y="130" width="30" height="14" rx="3" class="c-mask"/>
+<text x="228" y="140" class="t-edge-default" font-size="13" text-anchor="start">COPY</text>
+</g>
+<g>
+<rect x="170.39999999999998" y="265" width="43.6" height="14" rx="3" class="c-mask"/>
+<text x="228" y="275" class="t-edge-default" font-size="13" text-anchor="start">package</text>
+</g>
+<g>
+<rect x="122.39999999999999" y="410" width="91.6" height="14" rx="3" class="c-mask"/>
+<text x="228" y="420" class="t-edge-emphasis" font-size="13" text-anchor="start">COPY --from=build</text>
+</g>
+<g>
+<rect x="84" y="160" width="69.4" height="16" rx="3" class="c-mask"/>
+<text x="88" y="173" class="t-cloud" font-size="14" font-weight="600">Build stage</text>
+</g>
+<g>
+<rect x="84" y="450" width="69.4" height="16" rx="3" class="c-mask"/>
+<text x="88" y="463" class="t-cloud" font-size="14" font-weight="600">Final stage</text>
+</g>
+</svg>
+          <figcaption id="msd-words">In words: the project folder goes into the JDK build stage, which packages <code>target/*.jar</code>. Only that jar crosses, with <code>COPY --from=build</code>, into the JRE final stage as <code>app.jar</code>. Nothing else leaves the build stage.</figcaption>
+        </figure>
+        <p>So the image downloads faster and gives an attacker fewer tools.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Which of these end up in your final back-end image?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="inside"><span>Only what the final image holds is marked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The diagram in the reading column.</p><p data-pep-hint-step><strong>Next step:</strong> For each item, ask which stage created it and whether a <code>COPY --from</code> line moves it into the final stage.</p></div></details>
+      </div>
+      <div class="control" data-restore="4"><div data-interaction="explore" data-pep-explore id="x4" role="group" aria-labelledby="task-4-lead" data-static-alt="Activity: mark which of five items end up in the final back-end image: the JDK compiler and tools, the Maven download cache, the Java source in src/, the application jar and the Java runtime (JRE). The diagram and its caption show the two stages.">
+        <div class="picks"><button type="button" class="ghost" id="in-jdk" data-act="in" data-k="jdk" aria-pressed="false">JDK compiler and tools</button><button type="button" class="ghost" id="in-m2" data-act="in" data-k="m2" aria-pressed="false">Maven download cache</button><button type="button" class="ghost" id="in-src" data-act="in" data-k="src" aria-pressed="false">Java source in <code>src/</code></button><button type="button" class="ghost" id="in-jar" data-act="in" data-k="jar" aria-pressed="false">The application jar</button><button type="button" class="ghost" id="in-jre" data-act="in" data-k="jre" aria-pressed="false">Java runtime (JRE)</button></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="primary" id="in-check" data-pep-check="choice">Check contents</button></div>
+      </div></div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a teammate's leaky image</h2>
+      <div data-pep-teaching>
+        <p>A code review flagged a teammate's back-end image: it still holds the source and the Maven cache, though its last stage already starts from a JRE.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Each <code>FROM</code> starts a stage, <code>AS</code> names it, and the last stage is the image.</li>
+        <li>Back end: a JDK stage packages the jar; a JRE stage copies in only the jar and starts it.</li>
+        <li>Front end: Node builds <code>dist</code>; nginx copies in only <code>dist</code>. Tools and source stay out.</li>
+      </ul>
+      <p>Podman builds the same file with <code>podman build</code>.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Fix the last stage so the image ships only the JRE and the jar.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="copy"><span>The last stage copies in only the jar</span><span class="st"></span></li><li data-goal="start"><span>The container starts the jar you copied</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The <code>COPY --from</code> line in the last stage: what does it copy?</p><p data-pep-hint-step><strong>Next step:</strong> The jar is in <code>target/</code> under the build stage's <code>WORKDIR</code>. Copy just that file, then make <code>ENTRYPOINT</code> name where you put it.</p></div></details>
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote multi-stage Dockerfiles that ship only what runs, and fixed one that did not.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Dockerfile syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax or command</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>FROM</code> <var>image</var> <code>AS</code> <var>name</var></th><td>Starts a stage and names it</td><td><code>FROM node:24-alpine AS web</code></td></tr>
+        <tr><th scope="row"><code>FROM</code> <var>image</var></th><td>The last <code>FROM</code> starts the stage that becomes the image</td><td><code>FROM eclipse-temurin:25-jre</code></td></tr>
+        <tr><th scope="row"><code>WORKDIR</code> <var>path</var></th><td>Sets the folder that later lines work in</td><td><code>WORKDIR /srv</code></td></tr>
+        <tr><th scope="row"><code>COPY</code> <var>src</var> <var>dest</var></th><td>Copies local files in</td><td><code>COPY package.json ./</code></td></tr>
+        <tr><th scope="row"><code>COPY --from=</code><var>name</var> <var>src</var> <var>dest</var></th><td>Takes files from a named stage</td><td><code>COPY --from=web /site/out ./out</code></td></tr>
+        <tr><th scope="row"><code>RUN</code> <var>command</var></th><td>Runs a command during the build</td><td><code>RUN npm ci</code></td></tr>
+        <tr><th scope="row"><code>ENTRYPOINT ["</code><var>cmd</var><code>", "</code><var>arg</var><code>"]</code></th><td>Names the program a new container launches</td><td><code>ENTRYPOINT ["java", "-jar", "tool.jar"]</code></td></tr>
+        <tr><th scope="row"><code>/usr/share/nginx/html</code></th><td>The folder the nginx image serves files from</td><td><code>COPY index.html /usr/share/nginx/html/</code></td></tr>
+        <tr><th scope="row"><code>docker build -t</code> <var>name</var> <code>.</code></th><td>Builds an image from the Dockerfile in this folder</td><td><code>docker build -t shop-api .</code></td></tr>
+        <tr><th scope="row"><code>podman build -t</code> <var>name</var> <code>.</code></th><td>The same build with Podman</td><td><code>podman build -t shop-api .</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Versions shown: Docker Engine 29, eclipse-temurin 25, <code>node:24-alpine</code>, <code>nginx:alpine</code>, Spring Boot 4.1 with the Maven wrapper, Vite. The editor output compares image contents, not measured sizes.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026.</p><ul><li><a href="https://docs.docker.com/build/building/multi-stage/" rel="noopener">Docker Docs: Multi-stage builds (AS names, COPY --from)</a></li><li><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Docker Docs: Building best practices (use multi-stage builds)</a></li><li><a href="https://docs.docker.com/reference/dockerfile/" rel="noopener">Dockerfile reference: FROM ... AS, COPY --from, ENTRYPOINT</a></li><li><a href="https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html" rel="noopener">Spring Boot reference: Dockerfiles</a></li><li><a href="https://vite.dev/guide/build.html" rel="noopener">Vite guide: Building for production (output in dist)</a></li><li><a href="https://hub.docker.com/_/nginx" rel="noopener">Docker Hub: nginx official image (static content in /usr/share/nginx/html)</a></li><li><a href="https://hub.docker.com/_/eclipse-temurin" rel="noopener">Docker Hub: eclipse-temurin official image (25-jdk, 25-jre tags)</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-build.1.html" rel="noopener">Podman documentation: podman build</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

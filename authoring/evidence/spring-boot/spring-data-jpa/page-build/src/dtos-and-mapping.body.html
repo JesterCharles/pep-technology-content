@@ -1,0 +1,204 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>DTOs and mapping</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Define request and response DTOs as Java records that expose only the fields the API contract needs</li>
+        <li>Map between an entity and its DTOs in one place and keep entities out of controller signatures</li>
+        <li>Explain how returning entities directly can leak internal fields or trigger lazy loading during serialization</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why an API needs its own shapes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Shape the request and response records</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict what an extra JSON field does</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep the entity out of the controller</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why an API needs its own shapes</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every API has a contract: the exact JSON a client sends and receives. A JPA entity is shaped for the database, so returning it directly can expose fields you never meant to share. A DTO (data transfer object) is a small class made for the contract, and Java records fit it well. Here you shape a request and a response record, check the risks of using an entity, and map between them.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a controller returns the Attendee entity directly; the entity has an id, an email and a staffNotes field, each with a public getter. What JSON does the client get? Options: only id and email, because JPA hides internal fields; a generic error, because entities cannot be returned; only id, because it has @Id; id, email and staffNotes. Answer: id, email and staffNotes. Serialization writes the properties it can see, so an internal field leaks unless you shape the response. JPA does not know which fields are internal, returning entities works, and @Id only marks the primary key.">
+          <legend class="pep-task-lead" id="guess-q">This controller returns the <code>Attendee</code> entity directly. What JSON does the client get?</legend>
+          <pre class="ex" tabindex="0" aria-label="Attendee entity and handler"><code>@Entity
+class Attendee {
+  @Id private Long id;
+  private String email;
+  private String staffNotes;
+  // public getters for id, email and staffNotes
+}
+
+@GetMapping("/attendees/{id}")
+Attendee fetch(@PathVariable long id) { return repo.findById(id).orElseThrow(); }</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="hidden"><span class="ot">Only <code>id</code> and <code>email</code>, because JPA hides internal fields</span></label><label class="opt"><input type="radio" name="predict" value="error"><span class="ot">A generic error, because entities cannot be returned</span></label><label class="opt"><input type="radio" name="predict" value="id"><span class="ot">Only <code>id</code>, because it has <code>@Id</code></span></label><label class="opt"><input type="radio" name="predict" value="all"><span class="ot"><code>id</code>, <code>email</code> and <code>staffNotes</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Shape the request and response records</h2>
+      <div data-pep-teaching>
+        <p>A DTO is a class made for the API contract, and a record is the shortest way to write one. Each component becomes a JSON field:</p>
+        <pre class="ex"><code>record NewWorkshop(String title, int capacity) {}
+record WorkshopResponse(long id, String title) {}</code></pre>
+        <p>A request DTO holds only what a client may send, so a client cannot set a field by adding it to the JSON. A response DTO holds only what a client may see. Then the entity can change without changing the API.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Define the two records for creating and showing attendees.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="req"><span><code>NewAttendee</code> carries a <code>String name</code> and a <code>String email</code>, and nothing the server owns</span><span class="st"></span></li><li data-goal="resp"><span><code>AttendeeResponse</code> carries a <code>long id</code> and a <code>String email</code>, and nothing internal</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Replace each <code>___</code> with record components, using the workshop records as a pattern.</span> <span data-pep-hint-step>For each record, ask who fills it in: the client sending a request, or your server answering one.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="NewAttendee AttendeeResponse" data-static-alt="Practice editor. Starter, AttendeeDtos.java: a TODO above the request record NewAttendee with a ___ placeholder for its components, and a TODO above the response record AttendeeResponse with a ___ placeholder. The Attendee entity has an id, a name, an email, a vip flag and staffNotes; the request should carry a name and an email, and the response an id and an email. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Write AttendeeDtos.java</legend>
+          {{EDITOR:2:AttendeeDtos}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> declare <code>NewAttendee</code> with a name and an email, and <code>AttendeeResponse</code> with an id and an email, as the TODOs describe.</p><p><strong>Starter, AttendeeDtos.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> the request record carries only what a client may send, and the response record carries only what the contract promises.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict what an extra JSON field does</h2>
+      <div data-pep-teaching>
+        <p>JSON binding fills any field of the target type whose name matches a key in the request. Bound to an entity, that includes fields the client was never meant to set. Bound to a request DTO, only the DTO's components can be filled.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A client sends <code>{"email":"a@b.c","vip":true}</code> to an endpoint that binds straight to the <code>Attendee</code> entity, which has a <code>vip</code> field. What can happen?</p>
+      <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+      <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Think about how JSON binding treats every field the entity has.</span> <span data-pep-hint-step>If a client names a field the server owns, what stops it from being filled in?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a client sends {&quot;email&quot;:&quot;a@b.c&quot;,&quot;vip&quot;:true} to an endpoint that binds straight to the Attendee entity, which has a vip field. What can happen? Options: vip becomes true, because binding fills any matching field, and a DTO without vip stops it; nothing happens, because JSON binding always skips a field that a client should not change; the request always fails, because entities reject unknown fields; the database rejects it, because the column has a default. Answer: the first. This is mass assignment: only bind what the client may set.">
+          <legend class="vh">A client sends {"email":"a@b.c","vip":true} to an endpoint that binds straight to the Attendee entity, which has a vip field. What can happen?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot"><code>vip</code> becomes true: binding fills any matching field. A DTO without <code>vip</code> stops it.</span></label><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">Nothing happens, because JSON binding always skips any field that a client should not change.</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">The request always fails, because entities reject unknown fields.</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">The database rejects it, because the column has a default.</span></label></div>
+          <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> A client sends <code>{"email":"a@b.c","vip":true}</code> to an endpoint that binds straight to the <code>Attendee</code> entity, which has a <code>vip</code> field. What can happen?</p><ul><li><code>vip</code> becomes true: binding fills any matching field. A DTO without <code>vip</code> stops it.</li><li>Nothing happens, because JSON binding always skips any field that a client should not change.</li><li>The request always fails, because entities reject unknown fields.</li><li>The database rejects it, because the column has a default.</li></ul><p><strong>How to compare:</strong> the right answer names what binding does with a matching field, and what stops it.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep the entity out of the controller</h2>
+      <div data-pep-teaching>
+        <p>Map between entity and DTO in one place, so a change has one home. A static factory on the record is enough:</p>
+        <pre class="ex"><code>record WorkshopResponse(long id, String title) {
+  static WorkshopResponse from(Workshop w) {
+    return new WorkshopResponse(w.getId(), w.getTitle());
+  }
+}</code></pre>
+        <p>The controller then returns the record and never names the entity in its signature. Returning an entity also lets the JSON writer load related data you never asked for while the response is written.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Hand-written mapping or a mapping library?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Small models: hand-written factories are explicit and easy to debug.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Many large, similar DTOs; a compile-time mapper such as MapStruct, which generates the mapping code, can cut repetition.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When an API field is added or renamed, you update the DTO and its mapping, and reviewers check the contract still matches the docs.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “why use DTOs instead of returning entities?”; Activities 3 and 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>DTO records define the API contract in each direction: a request record for what a client may send, and a response record for what it may see.</li>
+        <li>Map between entity and DTO in one place, such as a static <code>from</code> factory.</li>
+        <li>Keep entities out of controller signatures: returning one can leak internal fields or load related data while the JSON is written.</li>
+        <li>Binding straight to an entity lets a client fill any matching field.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Change this handler so it returns the response record instead of the entity.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="type"><span>The handler returns <code>AttendeeResponse</code>, not the entity</span><span class="st"></span></li><li data-goal="conv"><span>It converts what <code>service.get</code> returns with <code>AttendeeResponse.from</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Start with the method's return type; the lesson's factory is already written for <code>AttendeeResponse</code>.</span> <span data-pep-hint-step>After changing the type, the return statement needs one more call around the entity.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="one" data-static-alt="Practice editor. Starter, AttendeeController.java: a @GetMapping(&quot;/attendees/{id}&quot;) handler named one that returns the Attendee entity from service.get(id), and a comment that AttendeeResponse.from(Attendee) is already written. A TODO above the method signature asks for the entity to be replaced in the return type, and a TODO above the return line asks for the conversion. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Change the attendee handler in AttendeeController.java</legend>
+          {{EDITOR:4:AttendeeController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change the handler's return type to <code>AttendeeResponse</code> and convert the entity with <code>AttendeeResponse.from</code>.</p><p><strong>Starter, AttendeeController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> the entity no longer appears in the controller's signature, and the return converts with the factory.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You shaped request and response records, judged the risks of an entity, and kept the entity out of a controller.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">DTO and mapping syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>record <var>NewX</var>(<var>components</var>) {}</code></th><td>A request DTO: only what a client may send</td><td><code>record NewTeam(String name) {}</code></td></tr>
+        <tr><th scope="row"><code>record <var>XResponse</var>(<var>components</var>) {}</code></th><td>A response DTO: only what a client may see</td><td><code>record TeamResponse(long id, String name) {}</code></td></tr>
+        <tr><th scope="row"><code>static <var>XResponse</var> from(<var>X</var> x)</code></th><td>One place that maps an entity to its response</td><td><code>static TeamResponse from(Team t)</code></td></tr>
+        <tr><th scope="row"><code>@RequestBody <var>NewX</var> body</code></th><td>Binds the JSON request body to the request DTO</td><td><code>@RequestBody NewTeam body</code></td></tr>
+        <tr><th scope="row">Handler return type</th><td>The response DTO, never the entity</td><td><code>TeamResponse</code>, not <code>Team</code></td></tr>
+        <tr><th scope="row">Naming by purpose</th><td>Names say which direction a DTO serves</td><td><code>NewTeam</code>, <code>TeamResponse</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

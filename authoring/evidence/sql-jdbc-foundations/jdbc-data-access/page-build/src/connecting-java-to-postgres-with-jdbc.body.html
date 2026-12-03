@@ -1,0 +1,224 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its simulated connection attempts, cursor stepper and Java practice editor. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Connecting Java to Postgres with JDBC</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Build a <code>jdbc:postgresql</code> URL from host, port and database, reading the settings from environment variables rather than hard-coding them</li>
+        <li>Diagnose a failed connection from its message: missing driver, refused host and port, unknown database or rejected password</li>
+        <li>Read query results by moving the <code>ResultSet</code> cursor with <code>next()</code> and mapping each row's columns into a Java object</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What JDBC is for</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Connect, then read the error first</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Step through the rows</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Make connect() work everywhere</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What JDBC is for</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Until now you ran SQL in <code>psql</code>. From here on, the project's Java code sends the same SQL itself. JDBC is the <code>java.sql</code> API it uses, and a driver called pgJDBC speaks PostgreSQL's protocol for it. A connection needs a URL naming the host, port and database, plus a user and password, and the project reads all of them from environment variables. Here you connect, read what a failed connection tells you, step through query rows and make <code>connect()</code> work on any machine.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a new Maven project has only JUnit in its pom.xml and runs DriverManager.getConnection(&quot;jdbc:postgresql://localhost:5432/shop&quot;, user, password). What happens? Options: it does not compile because DriverManager is unknown; it connects with the PostgreSQL driver built into the JDK; it compiles, then throws SQLException: No suitable driver found; it starts psql and sends the connection through it. Answer: it compiles, then throws No suitable driver found, because java.sql is part of the JDK but no PostgreSQL driver is on the classpath.">
+          <legend class="pep-task-lead" id="guess-q">A new Maven project has only JUnit in its <code>pom.xml</code>. It runs <code>DriverManager.getConnection("jdbc:postgresql://localhost:5432/shop", user, password)</code>. What happens?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">It does not compile: <code>DriverManager</code> is unknown</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">It connects with the PostgreSQL driver built into the JDK</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">It compiles, then throws <code>SQLException: No suitable driver found</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">It starts <code>psql</code> and sends the connection through it</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Connect, then read the error first</h2>
+      <div data-pep-teaching>
+        <p><strong>JDBC</strong> is the <code>java.sql</code> API: interfaces such as <code>Connection</code>, <code>PreparedStatement</code> and <code>ResultSet</code>. A <strong>driver</strong> implements them for one database. For PostgreSQL that is pgJDBC, the Maven dependency <code>org.postgresql:postgresql</code>. Without it, <code>DriverManager</code> finds no driver for the URL and throws an <code>SQLException</code>.</p>
+        <p>The URL names the host, port and database, in this shape:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of a pgJDBC URL and the environment variable each comes from</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">In <code>jdbc:postgresql://localhost:5432/shop</code></th><th scope="col">Environment variable</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Prefix</th><td><code>jdbc:postgresql://</code>, so pgJDBC accepts the URL</td><td>none: always the same</td></tr>
+            <tr><th scope="row">Host, then <code>:</code> and port</th><td><code>localhost:5432</code></td><td><code>PGHOST</code>, <code>PGPORT</code></td></tr>
+            <tr><th scope="row"><code>/</code> and database</th><td><code>/shop</code></td><td><code>PGDATABASE</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A connection fails at the first problem it meets, and each message names its cause. Read who reported it before you change anything:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Connection failure messages, who reports them and what to check</caption>
+          <thead><tr><th scope="col">Message starts with</th><th scope="col">Reported by</th><th scope="col">Look at</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>No suitable driver found</code></th><td>Java, before any network call</td><td>The pgJDBC dependency, or a typo in <code>jdbc:postgresql:</code></td></tr>
+            <tr><th scope="row"><code>Connection to ... refused</code></th><td>pgJDBC: nothing answered at that host and port</td><td><code>PGHOST</code>, <code>PGPORT</code>, and whether PostgreSQL is running</td></tr>
+            <tr><th scope="row"><code>FATAL: database ... does not exist</code></th><td>The PostgreSQL server</td><td><code>PGDATABASE</code> and the database name in the URL</td></tr>
+            <tr><th scope="row"><code>FATAL: password authentication failed</code></th><td>The PostgreSQL server</td><td><code>PGUSER</code> and <code>PGPASSWORD</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which setting do you change when a connection fails?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A program, a test run or a deployment cannot reach its database: read the first words of the message, then check only the settings that message names.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The connection works but a query fails: that ERROR comes from the SQL itself, as in <code>psql</code>.</p>
+        <p data-pep-fit-work><strong>At work:</strong> “It cannot connect” is a common ticket after a new machine, a new test job or a moved database, and the message usually says which of these changed.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked what a JDBC driver is, or what a <code>jdbc:postgresql</code> URL contains.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead"><code>App</code> connects with the settings on the card. Try it as it is, then with one setting broken at a time, and read who reported each failure.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ok"><span>Connect with the settings shown</span><span class="st"></span></li><li data-goal="early"><span>See a failure that happens before any server answers</span><span class="st"></span></li><li data-goal="server"><span>See a failure that only a running server can report</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The run buttons under the settings card.</p><p data-pep-hint-step><strong>Next step:</strong> Run <code>java App</code> first, then the broken settings one at a time, and read the first words of each reply.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The reading column's message table.</p><p data-pep-hint-step><strong>Next step:</strong> Its middle column says who reported each message. Compare that column for each failure you see.</p></div></details></div></details>
+      </div>
+      <div class="control runner" data-restore="2" data-interaction="explore" data-static-alt="Connection attempts with PGHOST=localhost, PGPORT=5432, PGDATABASE=shop and PGUSER=shop_app. The settings shown: connected to database shop at localhost:5432. PGPORT=5544: Connection to localhost:5544 refused, reported by pgJDBC because nothing accepts connections on that port. PGDATABASE=shop_dev: FATAL: database &quot;shop_dev&quot; does not exist, from the server. A wrong PGPASSWORD: FATAL: password authentication failed for user &quot;shop_app&quot;, from the server. pgJDBC removed from pom.xml: No suitable driver found for jdbc:postgresql://localhost:5432/shop, reported by Java before any network call.">
+        <figure class="model" aria-labelledby="model-2-cap"><figcaption id="model-2-cap">Settings card: the environment variables <code>App</code> reads</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-2-cap"></div></figure>
+        <div class="stmts" role="group" aria-label="Ways to run App">
+          <button type="button" class="ghost" data-stmt="ok">java App (the settings shown)</button>
+          <button type="button" class="ghost" data-stmt="port">PGPORT=5544</button>
+          <button type="button" class="ghost" data-stmt="db">PGDATABASE=shop_dev</button>
+          <button type="button" class="ghost" data-stmt="pw">A wrong PGPASSWORD</button>
+          <button type="button" class="ghost" data-stmt="drv">pgJDBC removed from pom.xml</button>
+        </div>
+        <div class="out" data-log role="log" tabindex="0" aria-label="What App prints, scrollable"></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Step through the rows</h2>
+      <div data-pep-teaching>
+        <p>Once connected, a query's rows come back through a cursor:</p>
+        <pre class="code">try (Connection conn = DriverManager.getConnection(url, user, password);
+     PreparedStatement ps = conn.prepareStatement(
+         "SELECT id, name, city FROM customers ORDER BY id");
+     ResultSet rs = ps.executeQuery()) {
+    while (rs.next()) {
+        customers.add(new Customer(
+            rs.getLong("id"), rs.getString("name"), rs.getString("city")));
+    }
+}</pre>
+        <p>A <code>ResultSet</code> is a cursor that starts <em>before</em> the first row. <code>next()</code> moves it one row on and returns <code>false</code> once no rows remain. Getters such as <code>getString("name")</code> read a column of the current row. Turning each row into a <code>Customer</code> is called <strong>mapping</strong>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">The query returned three rows. Play the loop body by hand: move the cursor, map each row into <code>customers</code>, and stop when <code>next()</code> says no rows remain.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="mapped"><span>All three rows mapped to <code>Customer</code> objects</span><span class="st"></span></li><li data-goal="end"><span>See <code>next()</code> return <code>false</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The cursor marker in the rows table.</p><p data-pep-hint-step><strong>Next step:</strong> The cursor starts before row 1, so there is no current row to read until <code>rs.next()</code> has moved it.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The two buttons, in turn.</p><p data-pep-hint-step><strong>Next step:</strong> Alternate them: move, then map, once per row. After row 3, one more <code>rs.next()</code> ends the loop.</p></div></details></div></details>
+      </div>
+      <div class="control runner" data-restore="3" data-interaction="explore" data-static-alt="Cursor activity: step through a ResultSet of three rows (1 Amara Leeds, 2 Bo York, 3 Chidi Leeds). The cursor starts before row 1, so reading first fails with: ResultSet not positioned properly, perhaps you need to call next. Each next() returns true and moves to rows 1, 2 and 3; each row is mapped with getLong(&quot;id&quot;), getString(&quot;name&quot;) and getString(&quot;city&quot;) into a Customer. The fourth next() returns false and the loop ends with three customers.">
+        <figure class="model" aria-labelledby="model-3-cap"><figcaption id="model-3-cap">The query's rows, the cursor, and the <code>customers</code> list</figcaption><div class="tables datascroll" data-tables tabindex="0" role="region" aria-labelledby="model-3-cap"></div></figure>
+        <div class="stmts" role="group" aria-label="Loop body steps">
+          <button type="button" class="ghost" data-stmt="next">rs.next()</button>
+          <button type="button" class="ghost" data-stmt="map">Map the current row</button>
+        </div>
+        <div class="out" data-log role="log" tabindex="0" aria-label="Loop steps and results, scrollable"></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Make connect() work everywhere</h2>
+      <div data-pep-teaching>
+        <p>The project reads every setting from an environment variable, so the same code reaches your database and the tests' throwaway database, and no password is written in the code or committed to Git. <code>System.getenv("PGHOST")</code> returns that variable's value, or <code>null</code> when it is not set; joined into a URL, a <code>null</code> becomes the text <code>null</code>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The two places where connect() runs and the settings each one sets</caption>
+          <thead><tr><th scope="col">Where it runs</th><th scope="col">Host and port</th><th scope="col">Database</th><th scope="col">User</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Your laptop</th><td><code>localhost</code>, <code>5432</code></td><td><code>shop</code></td><td><code>shop_app</code></td></tr>
+            <tr><th scope="row">The test job</th><td><code>db.test</code>, <code>6432</code></td><td><code>shop_test</code></td><td><code>shop_ci</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Each place exports these as <code>PGHOST</code>, <code>PGPORT</code>, <code>PGDATABASE</code>, <code>PGUSER</code> and <code>PGPASSWORD</code>, and each has its own password. Nothing listens on <code>localhost</code> in the test job.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>pgJDBC is the driver; without the dependency, <code>DriverManager</code> reports <code>No suitable driver found</code>.</li>
+        <li>The URL is <code>jdbc:postgresql://host:port/database</code>; build it from environment variables, never from hard-coded values or a committed password.</li>
+        <li>Read a failed connection's message first: refused means host and port, <code>FATAL</code> means the server answered and rejected the database or the login.</li>
+        <li>Call <code>next()</code> before reading a row; map each row's columns into a new Java object until <code>next()</code> returns <code>false</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead"><code>connect()</code> works on your laptop but not in the test job. Make it connect wherever it runs, using only the environment's settings.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="url"><span>The URL is built from <code>PGHOST</code>, <code>PGPORT</code> and <code>PGDATABASE</code></span><span class="st"></span></li><li data-goal="creds"><span>The user and password come from <code>PGUSER</code> and <code>PGPASSWORD</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>String url</code> line under the first TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Keep the fixed text of the URL, <code>jdbc:postgresql://</code>, the <code>:</code> and the <code>/</code>, and join a <code>System.getenv</code> value into each gap.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>getConnection</code> line under the second TODO.</p><p data-pep-hint-step><strong>Next step:</strong> Replace each quoted value with the environment variable that holds it, then run and compare both blocks of Output.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="Db.java" alt="Typed final activity. Db.java holds connect(), which builds jdbc:postgresql://localhost:5432/shop and logs in as shop_app with a literal password. Two TODO comments sit directly above the URL line and the getConnection line. Change them so the URL comes from PGHOST, PGPORT and PGDATABASE and the user and password from PGUSER and PGPASSWORD. Run simulates connect() on the laptop (localhost, 5432, shop) and in the test job (db.test, 6432, shop_test); a correct method connects in both." task="Change connect() so the URL comes from PGHOST, PGPORT and PGDATABASE and the user and password from PGUSER and PGPASSWORD, using System.getenv:" expect="with the laptop's settings it should connect to shop at localhost:5432, and with the test job's settings to shop_test at db.test:6432."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read connection errors, stepped through a <code>ResultSet</code> and built a connection from the environment.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">JDBC connection and cursor syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>jdbc:postgresql://</code><var>host</var><code>:</code><var>port</var><code>/</code><var>database</var></th><td>The pgJDBC URL shape</td><td><code>jdbc:postgresql://reports.example:5432/sales</code></td></tr>
+        <tr><th scope="row"><code>System.getenv("</code><var>NAME</var><code>")</code></th><td>Reads one environment variable; <code>null</code> when it is not set</td><td><code>System.getenv("APP_MODE")</code></td></tr>
+        <tr><th scope="row"><code>DriverManager.getConnection(</code><var>url, user, password</var><code>)</code></th><td>Opens a connection through the driver that accepts the URL</td><td><code>DriverManager.getConnection(url, user, pass)</code></td></tr>
+        <tr><th scope="row"><code>rs.next()</code></th><td>Moves the cursor one row on; <code>false</code> when no rows remain</td><td><code>while (rs.next()) { ... }</code></td></tr>
+        <tr><th scope="row"><code>rs.getLong</code>, <code>rs.getString</code></th><td>Read a column of the current row, by label or 1-based index</td><td><code>rs.getString("title")</code></td></tr>
+        <tr><th scope="row"><code>No suitable driver found</code></th><td>No driver accepts the URL</td><td>Check the pgJDBC dependency and the <code>jdbc:postgresql:</code> prefix</td></tr>
+        <tr><th scope="row"><code>Connection to ... refused</code></th><td>Nothing answered at that host and port</td><td>Check <code>PGHOST</code>, <code>PGPORT</code> and that PostgreSQL runs</td></tr>
+        <tr><th scope="row"><code>FATAL: database ... does not exist</code></th><td>The server has no database by that name</td><td>Check <code>PGDATABASE</code></td></tr>
+        <tr><th scope="row"><code>FATAL: password authentication failed</code></th><td>The server rejected the login</td><td>Check <code>PGUSER</code> and <code>PGPASSWORD</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live official sources on 2026-11-09 for Java SE 25 and the PostgreSQL JDBC driver (pgJDBC 42.7). This page never runs Java, JDBC or a database: connections, rows and messages are simulated, and message wording is shortened from the driver and server.</p><ul><li><a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/connecting.html" rel="noopener">The Java Tutorials: Establishing a Connection</a></li><li><a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/retrieving.html" rel="noopener">The Java Tutorials: Retrieving and Modifying Values from Result Sets</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/DriverManager.html" rel="noopener">Java SE 25 API: DriverManager</a></li><li><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/ResultSet.html" rel="noopener">Java SE 25 API: ResultSet (cursor before the first row, next())</a></li><li><a href="https://jdbc.postgresql.org/documentation/use/" rel="noopener">pgJDBC: Initializing the Driver (Maven coordinates, connection URL)</a></li></ul>
+  </section>
+</dialog>
+</main>

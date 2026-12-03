@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 2 recheck of stash",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+  "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+  "artifactHashes": {
+    "artifact.html": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+    "artifact.gift": "a5b3a34e0d03447879eaae9cbd294008180c03eb5b9545b0798dbb4847c00fdd",
+    "video-artifact.md": "413af7d4beb8f4132ebe5cef169be081ecc0792023982b5b7fa768d531a88921"
+  },
+  "findings": [
+    {
+      "id": "C2E-ST-07",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "check() step 4 (no reply for ev.kind 'nothing'); kit G.stash push 'No local changes to save' branch (ev.failed, kind 'nothing', no ev.msg) -> kit T.run fallback"
+      },
+      "claim": "E1. Git's 'No local changes to save' is not an error (Git 2.56 exits 0), but in activity 4 it falls through to the shared fallback: 'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.' Two activity 4 routes reach it. (1) After git stash -u and git switch main, a learner who stashes again on main gets this reply, although there is nothing wrong with the command and the next step is simply to fix the banner. (2) On the plain-stash route, the page has told the learner that reviews.js came along to main. A learner who then runs git stash on main gets the same reply. The real reason is that reviews.js is untracked, and the way out is Restart. 'Fix the command' points them at git stash -u on main, the very move ST-05 had to catch. Activities 2 and 3 reply to this event with a page message, so the gap is only in activity 4.",
+      "evidence": [
+        {
+          "section": "scratch-education/walk3.mjs st3b.json and rest3.json, activity 4: git stash -u; git switch main; git stash -> 'No local changes to save' + 'Git refused that command, so nothing changed. Read the error above, fix the command and run it again.'; git stash; git switch main; git stash -> same. Real Git 2.56: git stash with no changes prints 'No local changes to save', exit 0.",
+          "retrievedAt": "2026-12-02T18:00:00Z"
+        }
+      ],
+      "recommendation": "In check() step 4, add before the final return: if(ev.stashSub==='push'&&ev.kind==='nothing'){return R.stash.some(function(e){return 'reviews.js' in e.work;})?'Nothing to save here: your reviews work is already in the stash. Fix the banner on '+C('main')+'.':'Git found no changes to tracked files here, so it saved nothing: plain '+C('git stash')+' leaves the untracked '+C('reviews.js')+' behind. Press Restart activity, and set all of your reviews work aside on '+C('reviews')+' before you switch.';} Adjust the test to how the page reads stash entries. Or, in the kit, give the 'nothing' event an ev.msg that says Git found nothing to save, so the fallback never calls it a refusal.",
+      "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/stash/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-ST-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "Activity 3: git switch search; git stash pop ticks back and pop and says 'Your search work is back and the stash is empty, but you did not look at the stash first. Press Restart activity and run git stash list before you bring the work back.' A git stash list after it says 'The stash is empty because you already brought the work back. Press Restart activity and look with git stash list before you pop.'"
+      },
+      {
+        "findingId": "C2E-ST-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "Activity 3 teaching still glosses WIP ('short for work in progress, then names the branch and commit the work was saved on'). git stash pop and git stash apply on main print the plain kit line about combining two versions, and the page reply says to switch back to search first."
+      },
+      {
+        "findingId": "C2E-ST-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "The context still says 'git stash solves this, and later you bring your work back where you left off.' The keyed option is still 'It is set aside; the file matches its last commit'."
+      },
+      {
+        "findingId": "C2E-ST-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "#task-2-lead and #task-3-lead are still one sentence each."
+      },
+      {
+        "findingId": "C2E-ST-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "Activity 4: git stash; git switch main; git stash -u now replies 'That made a stash entry on main, apart from your work on reviews. Press Restart activity, and set all of your reviews work aside on reviews before you switch.' Going on (fix, switch reviews, two pops) ends with 'Your work is back, but reviews.js was not set aside with the rest of your work before you switched to main. Press Restart activity and set all of it aside.' The plain-stash route without the second stash gets the same true ending. The CHG line in the feedback diff is true."
+      },
+      {
+        "findingId": "C2E-ST-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "96c3eeda9a7ca6d15604e147ea3681342ac98314d8ee8260a346c79da43952bd",
+        "note": "The simulator note now says 'plus ls, cat, echo, pwd and cd', which matches the kit's unknown-command message. pwd runs, cd . stays, and cd .. and bare cd give the honest not-available line. artifact.md does not repeat the note, so it needs no change. No horizontal page scroll at 570 or 390 px."
+      }
+    ]
+  }
+}

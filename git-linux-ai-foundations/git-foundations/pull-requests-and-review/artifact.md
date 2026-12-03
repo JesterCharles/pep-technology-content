@@ -8,101 +8,122 @@
 
 ## Teaching
 
-### Start with a guess
+A pull request (PR) asks to merge one branch into another after review. It belongs to the hosting site, not to Git, so the site needs your branch first: you push it, then open the pull request on the site's web page.
 
-Teams rarely commit straight to `main`. Changes arrive as a pull request that teammates review first. The model shows your branch and its pull request.
+| Part | What it is |
+| --- | --- |
+| Base branch | The branch the change goes into, usually `main` |
+| Head branch | Your branch, with the commits to review |
+| Review | Teammates comment on lines, then approve or request changes |
+| Checks | Automated jobs, such as the tests, that run on your commits |
 
-### Open, answer, then merge
+Publishing a footer fix on its own branch:
 
-What a PR asks: A pull request (PR) asks to merge one branch (the head branch) into another (the base branch, usually `main`) after review. You push your branch, open the PR on GitHub, and teammates read its diff and comment.
+```
+$ git switch -c fix-footer
+Switched to a new branch 'fix-footer'
+$ git add footer.html
+$ git commit -m "Fix footer link"
+[fix-footer 5e6f7a8] Fix footer link
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -u origin fix-footer
+To github.com:ana-team/shop.git
+ * [new branch]      fix-footer -> fix-footer
+branch 'fix-footer' set up to track 'origin/fix-footer'.
+```
 
-Answering a review: To answer a review comment, commit the fix on the same branch and push: the PR updates itself.
+`-u` links the branch to its copy on `origin`, so a later plain `git push` knows where to go.
 
-When to merge: Merge only when reviewers approve, required checks pass and comments are resolved. Repository rules (protected branches) can make GitHub enforce these.
+The pull request is open, and Lee has requested a change. You answer on the same branch: commit the fix and push. The pull request follows its head branch as the hosting site has it, so your new commit shows there once it is pushed.
 
-AI-written changes need the same review and more. AI Foundations covers how: checking AI-made changes.
+Answering a comment on the footer pull request:
 
-### Apply it to another PR
+```
+$ git add footer.html
+$ git commit -m "Use https in footer link"
+[fix-footer 9b0c1d2] Use https in footer link
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To github.com:ana-team/shop.git
+   5e6f7a8..9b0c1d2  fix-footer -> fix-footer
+```
 
-Same rule: approval, passing checks and resolved comments, all three.
+On a team, a pull request is merged, usually with a button on the hosting site, only when three things are true.
+
+| Condition | What it means |
+| --- | --- |
+| Approval | A reviewer approves the change |
+| Required checks | Every required check, such as the tests, has finished and passed |
+| Resolved comments | Every review comment is answered and resolved |
+
+A protected branch, usually `main`, can have rules on the hosting site that enforce all three; without such rules, anyone with write access can press Merge, so the team's habit is what keeps them. A pull request an AI coding assistant opened needs all three, and a reviewer who reads it at least as carefully. The AI Foundations topic on checking AI-made changes covers how.
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository and its pull request (simulated)
 
-### Pull request #12 branch feature/cart-total
+On branch `main`
 
-Commits: your computer C5; GitHub C5
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `README.md` | same as commit | same as commit |
+| `checkout.js` | same as commit | same as commit |
 
-Pull request: base main ← head feature/cart-total
+Commits, newest first
 
-Review by Ana: "Please handle an empty cart." (changes requested)
+1. `b3bff86` HEAD -> main, origin/main Add checkout
 
-Checks and status: tests passing; open
+Pull request on the hosting site (read-only)
 
-Practice repository Simulation: no real Git runs
+No pull request yet
 
-### Pull request #12 branch feature/cart-total
-
-Commits: your computer C5; GitHub none
-
-Pull request: not opened
-
-Review by Ana: -
-
-Checks and status: -
-
-New situation: PR #20 Simulation: no real Git runs
-
-### Pull request #20 base main ← head feature/search
-
-Approvals: 1 approved
-
-Checks: tests failing (required)
-
-Comments: 1 unresolved
+The hosting site has no `discount-code` branch yet, so there is nothing to open a pull request from.
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- A pull request asks to merge a head branch into a base branch, usually `main`, after review.
-- Answer a review comment with a new commit pushed to the same branch; the PR updates itself.
-- Merge only with approval, passing required checks and resolved comments.
-- Review AI-made changes at least as carefully; see AI Foundations for how.
+- A pull request asks to merge a head branch into a base branch, usually `main`, after review. It lives on the hosting site, so you push the branch first.
+- You answer a review comment with a new commit on the same branch; the pull request shows it once you push.
+- Teams merge a pull request only with an approval, passing required checks and resolved comments, whoever or whatever wrote it.
 
 ## Cheat sheet
 
-Where to act: Start in the practice terminal; the GitHub actions sit beside it.
+Make the branch before you commit, so the commit lands on it and not on `main`. If `git push` says the branch has no upstream (no linked copy on `origin` yet), name the remote and the branch, as its message suggests.
 
-Next step: GitHub can open a pull request only for a branch it has, so publish your branch first, and answer the review on that same branch.
+The reviewer follows `discount-code`, and you are already on it. After you commit, compare your branch with `origin/discount-code` in the commits list: the pull request shows only what `origin` has.
 
-|  |  |
-| --- | --- |
-| `git push -u origin <branch>` | publish your branch to GitHub |
-| `base <- head` | merge the head branch into the base branch |
-| `new commit + git push` | answer a review comment |
-| `Merge pull request` | only after approval, checks and resolved comments |
+Check which branch you are on before you commit anything. Add the line with `>>` so the rest of `README.md` stays, then commit and push from the branch the pull request follows.
+
+Quick reference Close Cheat sheet Git commands from this topic, with generic examples Command or syntaxWhat it doesExample `git switch -c` branchCreates a branch and switches to it; uncommitted changes come along`git switch -c fix-footer` `git switch` branchSwitches to a branch that exists`git switch main` `git push -u origin` branchPublishes a branch and links it to its copy on `origin``git push -u origin fix-footer` `git push`Sends new commits on the current branch to its linked copy`git push` `git status`Says which branch you are on and whether it is ahead of `origin``git status` `git log --oneline`Lists commits with the branches that point at them`git log --oneline` Pull requests, reviews and merging happen on the hosting site; their buttons and labels differ between sites and change over time.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28), and GitHub Docs (the pages show no version or update date). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- GitHub: pull requests
-- GitHub: pull request reviews
-- GitHub: about protected branches
-- GitHub: merging a pull request
+- GitHub Docs: pull requests
+- GitHub Docs: creating a pull request
+- GitHub Docs: pull request reviews
+- GitHub Docs: about protected branches
+- GitHub Docs: merging a pull request
+- GitHub Docs: events that trigger workflows
+- Git reference: git-push
+- Git reference: git-switch
+
+Not confirmed by these sources: that a site can open a pull request only from a branch it has, and that AI-made changes need at least as careful a review, which is this course's rule.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). You opened a pull request from your branch into main. A reviewer asks for a change. Where should your fix go? Options: A new commit pushed to the same branch; A new pull request; Straight onto main; An edit to the reviewer's comment. Answer: A new commit pushed to the same branch. A new commit pushed to the same branch: The pull request tracks your branch, so a pushed commit appears in it automatically, next to the comment it answers. A new pull request: Attractive, but it splits the discussion: reviewers lose the comment history. Straight onto main: That skips the review the pull request exists for. An edit to the reviewer's comment: Comments describe changes; code changes must be committed.
+Question: Ana finished a change on a branch on her laptop, and her teammates will review it in a pull request. What has to happen first? Options: she merges the branch into main on her laptop; she pushes the branch to the hosting site; her teammates run git pull to get it from her laptop; nothing, the hosting site reads her laptop's branches. Answer: she pushes the branch. A pull request lives on the hosting site and compares branches the site has.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: Get your feature/cart-total work into main through review. Goals: Open a PR asking to merge your branch into main; Answer the review with a new commit on the same branch; Merge only after approval. One sequence that meets every goal: git push -u origin feature/cart-total, then Open PR: base main ← head feature/cart-total, then git commit -m "Handle empty cart", then git push -u origin feature/cart-total, then Merge pull request.
+Terminal activity: create and switch to the branch with git switch -c discount-code (the uncommitted checkout.js edit comes along), stage and commit it with git add checkout.js and git commit -m and a message, then publish it with git push -u origin discount-code. The pull request panel then says the hosting site has the branch with one new commit, so a pull request can be opened: base main, head discount-code.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). A PR from feature/search into main has one approval, but a required test check is failing and one review comment is unresolved. Is it ready to merge? Options: No: fix the failing check and resolve the comment first; Yes: one approval is enough; Yes: merge now and fix it on main; No: you must open a new PR. Answer: No: fix the failing check and resolve the comment first. No: fix the failing check and resolve the comment first: Right: approval is one of three conditions; the failing check and the open comment both still block. Yes: one approval is enough: Approval alone does not cover a failing check or an unanswered comment. Yes: merge now and fix it on main: That puts known-broken code on main, which review exists to prevent. No: you must open a new PR: The same PR is fine: push fixes to its branch. Retry question: The model shows PR #21. Which item still blocks merging? Options: The failing tests check; The approval; The branch name; Nothing; it is ready. Answer: The failing tests check. The failing tests check: Right: approval is in and comments are resolved, but the required check fails. The approval: PR #21 already has an approval. The branch name: Branch names never block a merge. Nothing; it is ready: A required check is failing, so it is not ready.
+Terminal activity: on discount-code, stage the edited checkout.js with git add checkout.js, commit it with git commit -m and a message such as "Round total to cents", then run git push. The pull request panel then lists the new commit and marks Lee's comment as answered. Committing on a new branch, or not pushing, leaves the pull request unchanged.
+
+### terminal
+
+Terminal activity: switch to the pull request's branch with git switch discount-code, add the line with echo "Discount codes work at checkout." >> README.md, stage and commit it with git add README.md and git commit -m and a message, then run git push. The pull request panel then marks Lee's comment as answered and shows the tests running on the new commit; merging still waits for the tests, Lee's approval and the resolved comment. Committing on main would leave the pull request unchanged.
