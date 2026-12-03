@@ -12,7 +12,7 @@
 <meta name="ji-engine" content="base.css sha256:cd8358864f35dd39b70f4223c41d3d84baa3a44496281c62a4f2495a6a623804">
 <meta name="ji-engine" content="editor.css sha256:2e1c18ae36984c4f6a585c2f0254bbb21038805f796e3833310d91147eb8d5ea">
 <meta name="ji-engine" content="ji-runner.js sha256:19c874318b73f6c21d1d1614df65450eeb9de87079052e4888ac75cb8c6f1052">
-<meta name="ji-engine" content="ji-shell.js sha256:bb70dac96c7c8ffe07f0337d03b62bc54af1229fcd0d0e50419624798af84503">
+<meta name="ji-engine" content="ji-shell.js sha256:89ac7715447fe032e0713707109304801a6b49ab6c3570d9fddd8c38c71390b1">
 <meta name="ji-engine" content="ji-tasks.js sha256:e710c910c3ddec30960224352c12042d42a51cd6ef094ddd3811614cc0f9d3ab">
 <meta name="ji-engine" content="engine.js sha256:99b137ff76b22aaf5e473bd1dcb84ab31c825eb25951892009ebffc56acc21c1">
 <title>Abstract classes · Inheritance, Interfaces and Design</title>
@@ -1553,11 +1553,71 @@ var MJ = (function () {
     var a = M.main.filter(function (s) { return s.u; })[0], b = st[0];
     if (a && b && a.k === 'local' && b.k === 'local' && a.t === 'var' && a.n === b.n && a.e && a.e.k === 'new' && a.e.t === b.t) { C.keep = []; }
   }
+  /* Valid Java the runner's parser cannot read (stage RC, IE-RC-IFM-01): its parse error there ("<identifier> expected",
+     "illegal start of expression", "unclosed string literal") would blame the learner for correct code. When the runner's
+     error lands on one of these forms, in the same statement, the adapter reports the limit instead:
+     qualified super/this/class/new (Sized.super.tag(), Outer.this.x, Box.class, outer.new Inner()), a text block,
+     the bitwise and shift operators (& | ^ ~ << >> >>> and their compound assignments) and a number such as .5.
+     A genuine syntax error (a missing ; or brace, or one earlier in the code) keeps javac's message. */
+  /* the index of the first token after position P, and the boundary token (; { }) before the statement holding it;
+     an array initializer's braces ({1, 2} after =, ] or ,) are part of the statement */
+  function after(tk, P) { var i = 0; while (i < tk.length && tk[i].p <= P) { i++; } return i; }
+  function initBrace(tk, k) { var a = tk[k - 1]; return !!a && (a.v === '=' || a.v === ']' || a.v === ','); }
+  function stmtStart(tk, i) {
+    for (var lo = i - 1; lo >= 0; lo--) {
+      var v = tk[lo].v;
+      if (v === ';') { return lo; }
+      if (v === '{') { if (initBrace(tk, lo)) { continue; } return lo; }
+      if (v === '}') { for (var d = 0, k = lo; k >= 0; k--) { if (tk[k].v === '}') { d++; } else if (tk[k].v === '{' && --d === 0) { break; } } if (k > 0 && initBrace(tk, k)) { lo = k; continue; } return lo; }
+    }
+    return -1;
+  }
+  var QUAL = { 'super': 1, 'this': 1, 'class': 1, 'new': 1 };
+  function unread(src, tk, P) {
+    if (/^"""[ \t\f]*\r?\n/.test(String(src).slice(P - 2))) { return { msg: 'a text block ("""), a string written over several lines', pos: P - 2 }; }
+    if (!tk) { return null; }
+    var i = after(tk, P), lo = stmtStart(tk, i);
+    var open = 0;
+    for (var j = lo + 1; j <= Math.min(i, tk.length - 1); j++) {
+      var x = tk[j], a = tk[j - 1], b = tk[j + 1], next = function (v) { return b && b.v === v && b.p === x.p + 1; };
+      if (QUAL[x.v] && a && a.v === '.' && tk[j - 2] && tk[j - 2].k === 'id') {
+        var name = tk[j - 2].v + '.' + x.v;
+        return { msg: x.v === 'class' ? 'a class literal such as ' + name : 'the qualified form ' + name + (x.v === 'super' && b && b.v === '.' && tk[j + 2] && tk[j + 2].k === 'id' ? '.' + tk[j + 2].v + '(...)' : ''), pos: tk[j - 2].p };
+      }
+      if (x.v === '<') { if (next('<') || next('<=')) { return { msg: 'the shift operator <<', pos: x.p }; } open++; continue; }
+      if (x.v === '>' && open < 2 && (next('>') || next('>='))) { return { msg: 'the shift operator ' + (tk[j + 2] && tk[j + 2].v.charAt(0) === '>' && tk[j + 2].p === x.p + 2 ? '>>>' : '>>'), pos: x.p }; }
+      if (x.v === '>') { open--; continue; }
+      if (x.k === 'op' && ['&', '|', '^', '~'].indexOf(x.v) >= 0) { return { msg: 'the bitwise operator ' + x.v + (next('=') ? '=' : ''), pos: x.p }; }
+      if (x.v === '.' && b && b.k === 'num' && b.p === x.p + 1 && !(a && (a.k === 'id' || a.k === 'num' || a.v === ')' || a.v === ']'))) { return { msg: 'a number that starts with a point, such as .' + b.v + '. Write 0.' + b.v, pos: x.p }; }
+    }
+    return null;
+  }
+  /* new int[]{1, 2} used directly (for (int v : new int[]{1, 2}), Object o = new int[]{1}): the runner types it as Object
+     and reports a false type error; it reads the array only as the initializer of a declared array variable. */
+  function arrayExpr(tk, P, msg) {
+    if (!tk || !/Object cannot be converted to|illegal initializer for Object/.test(msg)) { return null; }
+    var i = after(tk, P), lo = stmtStart(tk, i);
+    for (var j = lo + 1; j < tk.length && j < lo + 60 && tk[j].v !== ';'; j++) {
+      if (tk[j].v === 'new' && tk[j + 1] && tk[j + 1].k === 'id' && tk[j + 2] && tk[j + 2].v === '[' && tk[j + 3] && tk[j + 3].v === ']' && tk[j + 4] && tk[j + 4].v === '{') {
+        return { msg: 'an array created with new ' + tk[j + 1].v + '[]{...} and used directly. Declare an array variable first, such as ' + tk[j + 1].v + '[] items = {...};', pos: tk[j].p };
+      }
+    }
+    return null;
+  }
+  function readable(I, src, tk, f) {
+    try { return f(); } catch (x) {
+      if (x instanceof I.Problem && x.kind === 'error') { var u = unread(src, tk, x.pos) || arrayExpr(tk, x.pos, x.msg); if (u) { throw I.NS(u.msg, u.pos); } }
+      throw x;
+    }
+  }
   /* The compile half of the runner's analyse(): the same checks in the same order, without running main. */
   function compile(I, C, src) {
-    var tk = I.lex(src);
+    var tk = readable(I, src, null, function () { return I.lex(src); });
     if (!tk.length) { throw new I.Problem('error', 'error: the editor is empty. ' + C.emptyHint, 0); }
     I.balance(tk, src.length);
+    return readable(I, src, tk, function () { return compile2(I, C, src, tk); });
+  }
+  function compile2(I, C, src, tk) {
     var own = declared(tk);
     qualified(I, tk, own); suffixed(I, tk);
     C.vocab = (C.vocab || []).concat(MODELED, own);
