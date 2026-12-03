@@ -8,49 +8,37 @@
 
 ## Teaching
 
-This is not taught yet, so guess. The shop you ran with Compose is one Spring Boot application: it handles checkout and also generates reports.
+A monolith is one deployable unit running in one process. Microservices are separate processes that talk over the network and deploy alone.
 
-A memory bug in the report code uses up the heap, and the JVM process exits.
+| Question | What it asks |
+| --- | --- |
+| Deploy | What ships for one change |
+| Scale | What can run more copies alone |
+| Fail | What stops together |
 
-A monolith is one deployable unit: all modules are built, released and scaled together, and they call each other in the same process.
+one process checkout reports api reports
 
-Microservices split the system into services that run as separate processes and can each be deployed on their own. They talk over the network.
+Left: one process. Right: two services joined by a network call.
 
-Compare them on three questions: what must be deployed for a change, what can be scaled alone, and what fails together.
+In the database-per-service pattern, each service keeps its data private, in its own tables, schema or server. Others reach it only through its API.
 
-One process versus two servicesLeft: one box holds checkout and reports. Right: two separate boxes, api and reports, joined by a network call. one process checkout reports api reports
+Why? A reader of `reports` tables makes them a contract `reports` can no longer change alone.
 
-Left: a monolith. Right: two services joined by a network call.
+| Cost of splitting | Effect |
+| --- | --- |
+| Network failures | An in-process call can now time out |
+| Consistency | Each database commits alone, so services can briefly disagree |
+| Operational overhead | More images, deployments and logs to run |
 
-In the database-per-service pattern, each service keeps its data private. Other services reach that data only through the owner's API.
-
-Why so strict? If `api` reads the tables of `reports` directly, those tables have become a public contract. Renaming a column now breaks another team's code, and every schema change has to be coordinated.
-
-The privacy can be separate tables, a separate schema or a separate database server. What matters is that no other service reads them.
-
-“Don’t query another service’s tables; call its API” is a common code-review comment.
-
-Microservices add costs a monolith does not have:
-
-- Network failures: a call that was in-process can now time out.
-- Consistency across services: one database transaction cannot cover two private databases, so data may agree only eventually.
-- Operational overhead: more images, deployments and logs to run and trace.
-
-A design review weighs those costs against what the system needs.
-
-The team: three developers ship the shop together once a week, and load is even across its modules.
+The team: three developers ship together weekly; load is even.
 
 ## Recap
 
-You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
-
-- A monolith deploys, scales and fails as one unit; microservices can do each per service.
-- Database per service: data stays private and is reached only through the owner’s API.
-- Microservices add network failures, consistency work across services and operational overhead.
+- A monolith deploys, scales and fails as one; services can do each alone.
+- Each service's data stays private behind its API.
+- Splitting adds failing calls, consistency work and operations.
 
 ## Cheat sheet
-
-Reading without JavaScript: decide first, then read on.
 
 One restaurant kitchen serves every dish. If the fryer catches fire, the whole restaurant closes. A food court has separate stalls, so one closure leaves the others open, but customers now walk between stalls and each stall runs its own till.
 
@@ -60,46 +48,41 @@ Where to act: Open the Shape control first.
 
 Next step: Ask which shape gives report code a process of its own.
 
-Printed alternative: Monolith: a change redeploys everything, scaling copies everything, and a crash stops everything. Two services: a change redeploys one service, scaling copies one service, and a crash stops one service if callers handle the failed call; the cost is network calls that can fail.
-
 Where to act: Start with the row that mentions SQL.
 
 Next step: For each row, ask who reads the data and whether they own it.
-
-Reading without JavaScript: decide first, then read on.
-
-Reading without JavaScript: decide first, then read on.
 
 Optional time: about 3 minutes
 
 Success criteria: For a system you know, name one part that would gain from being its own service, the deployment, scaling or failure reason why, and one new cost that split adds.
 
-- Failure isolation needs callers that handle a failed call.
-- Reading another service’s tables turns its schema into a public contract.
+### Quick reference
 
-## Sources
+Close
 
-Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
+### Cheat sheet
 
-- Microservices architecture style: independent deployment, fault isolation, challenges
-- Data considerations for microservices: two services should not share a data store, eventual consistency
-- Pattern: Database per service: data private to a service and reached through its API
-- Microservices (Lewis and Fowler): decentralized data management
+| Term | Meaning |
+| --- | --- |
+| Monolith | One deployable unit: modules built, released and scaled together in one process |
+| Microservices | Separate processes that talk over the network and are deployed on their own |
+| Database per service | Each service's tables are private; other services use its API |
+| Costs to weigh | Network failures, consistency across services, operational overhead |
 
 ## Static interaction alternatives
 
 ### predict
 
-What happens to checkout? Each option is explained after the question in this reading.
+Question: the shop is one Spring Boot process that handles checkout and generates reports. A memory bug in the report code uses up the heap and the JVM process exits. What happens to checkout? Options: it keeps working because only report code had the bug; it stops too because both run in the same process; the JVM restarts the report code; nothing happens until the next deployment. Answer: checkout stops too, because one process fails as a whole.
 
 ### explore
 
-Monolith: a change redeploys everything, scaling copies everything, and a crash stops everything. Two services: a change redeploys one service, scaling copies one service, and a crash stops one service if callers handle the failed call; the cost is network calls that can fail.
+State finder: choose a Shape (one monolith or two services) and an Event (ship a report fix, report traffic spikes or report code crashes). An outcome box says what is deployed, scaled or stopped for each pair and what that costs. Find the pair where a report crash leaves checkout running.
 
-### drag
+### explore
 
-Does this design fit database per service? Each row and its explanation follow in this reading.
+Review rows: mark each of four designs Fits or Breaks for database per service. 1: api runs a SQL query against the reports-db tables to show a total. 2: api calls GET /reports/42, and reports reads its own database. 3: the reports team renames a column in its own table and changes no API. 4: both services use one shared shop schema, to avoid writing an API.
 
 ### mcq
 
-Three developers ship the shop together once a week, and load is even across its modules. A proposal splits this shop into nine services. Which comment fits? Each option is explained after the question in this reading.
+Question: three developers ship the shop together once a week, and load is even across its modules. A proposal splits it into nine services. Which review comment fits? Options: split now, because microservices always scale better; split, but let all nine share one database; keep the monolith, because a monolith cannot have outages; don't split, because nine services add costs nothing here needs.

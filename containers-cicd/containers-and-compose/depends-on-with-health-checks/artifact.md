@@ -8,94 +8,31 @@
 
 ## Teaching
 
-### Guess when Compose starts the API
+`depends_on: [db]` makes Compose create and start `db` before `api`. It waits only until the `db` container is running.
 
-This has not been taught yet, so guess. In `compose.yaml`, `depends_on` lists the services a service needs; here `api` lists `db`, PostgreSQL. No health check (a readiness test) is set.
+PostgreSQL then needs a few seconds to initialise before it accepts connections. An API that connects at start-up can hit a refused connection and exit. A `healthcheck` on `db` plus `condition: service_healthy` makes Compose wait instead.
 
-### Activity checks
+A `healthcheck` runs a test command inside the container, and `depends_on` with a `condition` makes Compose wait until the service it names is healthy. In the list form, `CMD` takes the program and each argument as separate items; `CMD-SHELL` takes one string that the container's shell splits. Write `$$` before a variable so the container, not Compose, expands it.
 
-In progress
-
-You commit to one guess and say how sure you are.
-
-### Compare two start-up timelines
-
-`depends_on: [db]` makes Compose create and start `db` before `api`. It waits only until the db container is running.
-
-PostgreSQL then needs a few seconds to initialise before it accepts connections. An API that connects at startup can hit a refused connection and exit. A `healthcheck` on `db` plus `condition: service_healthy` makes Compose wait instead.
-
-### Activity checks
-
-In progress
-
-- Plain `depends_on`: see the API fail
-- `service_healthy`: see the API wait and start
-
-### Write `healthcheck` and `depends_on`
-
-A `healthcheck` runs a test command inside the container. For PostgreSQL, `pg_isready` exits 0 once the server accepts connections.
-
-Then `depends_on` with `condition: service_healthy` makes Compose wait until `db` is healthy before starting `api`. Write `$$` in the test so the container, not Compose, expands the variable. `CMD-SHELL` runs the test through the container's shell, which fills in the variables.
-
-A complete example for another stack, where `worker` waits for the database service `store`:
+Worked example: `worker` waits for the database service `store`.
 
 ```
-services:
-  worker:
-    depends_on:
-      store:
-        condition: service_healthy
-  store:
-    image: postgres:18
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      retries: 5
+services:  worker:    depends_on:      store:        condition: service_healthy  store:    image: postgres:18    environment:      POSTGRES_USER: clerk      POSTGRES_DB: stock    healthcheck:      test: ["CMD-SHELL", "pg_isready -U clerk -d stock"]
 ```
 
-### On the job
+| STATUS shows | Meaning |
+| --- | --- |
+| `(health: starting)` | No check has passed yet |
+| `(healthy)` | The last check passed |
+| `(unhealthy)` | `retries` checks failed in a row; the container still runs |
 
-Decision: Is plain `depends_on` enough, or must this service wait for healthy?
+Only `(healthy)` satisfies `condition: service_healthy`.
 
-Use it when: It connects at start-up to a dependency that needs time to get ready, such as a database.
-
-→ Choose something else when: The dependency only has to exist first, or the app retries its connection; plain `depends_on: [db]` is enough.
-
-At work: A CI job that runs `docker compose up` fails now and then with `Connection refused` at API start-up.
-
-In interviews: You may be asked what `depends_on` guarantees about start order and what it does not.
-
-### Activity checks
-
-In progress
-
-- `compose.yaml` passes every check
-
-### Read health in `docker compose ps`
-
-With a healthcheck, `docker compose ps` adds a state to STATUS: `(health: starting)` until a check passes, `(healthy)` after one passes, `(unhealthy)` after `retries` failures in a row.
-
-### Activity checks
-
-In progress
-
-- All three states correct
-
-### Explain an unhealthy-dependency failure
-
-With this page's health check and `service_healthy`, `docker compose up -d` waited a minute, then stopped with:
-
-`dependency failed to start: container shop-db-1 is unhealthy`
-
-### Activity checks
-
-In progress
-
-You choose what the message means and say how sure you are.
+A teammate added a health check so the new import worker waits for the database, but CI still fails now and then. `docker compose ps` lists the database as unhealthy, though PostgreSQL itself is fine.
 
 ## Model
 
-Startup timeline after docker compose up (simulated)
+Start-up timeline after docker compose up (simulated)
 
 Not started yet.
 
@@ -109,70 +46,60 @@ Configuration: not chosen.
 
 ## Cheat sheet
 
-Where to look: the timeline lines for `db`: at which second is PostgreSQL ready to accept connections?
+Where to look: The timeline lines for `db`: at which second is PostgreSQL ready to accept connections?
 
 Next step: Compare that second with the second `api` starts in each run, and look at what `api` logs right after it starts.
 
-Where to look: the example's `test` line: it names the user and database through variables the database container already has.
+Where to look: The worked example's `test` line: it names the user and database the container already has.
 
-Next step: Your `db` sets the same two variables; keep the two dollar signs so the container, not Compose, fills them in.
+Next step: `db` sets the same two values; use them in your test, and name `db` in `depends_on` with a condition on its health.
 
-Another hint Hint 2 of 2 for Activity 3
-
-Where to look: the Problems tab; each Problem names the line to change.
-
-Next step: If it mentions the short form, write `depends_on` as a map: `db:` one level in, and `condition:` one level deeper.
-
-Where to look: the words in brackets after `Up` on each line.
+Where to look: The words in brackets after `Up` on each line.
 
 Next step: For each line, ask whether a check has passed yet, and whether checks kept failing after that.
 
-```
-services:
-  api:
-    build: ./backend
-    depends_on:
-      db:
-        condition: service_healthy
-  db:
-    image: postgres:18
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-```
+Where to look: The Problems tab, then the line under each `TODO`.
 
-## Sources
+Next step: Ask how Compose splits the test into arguments, and what the short `depends_on` form waits for.
 
-Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Timings and log lines are simulated and shortened.
+### Quick reference
 
-- Docker Docs: Control startup and shutdown order in Compose
-- Compose file reference: depends_on and healthcheck
-- Dockerfile reference: HEALTHCHECK (starting, healthy, unhealthy)
-- Docker CLI reference: docker compose ps
-- PostgreSQL documentation: pg_isready (exit status 0 when accepting connections)
-- Spring Boot reference: Actuator endpoints (health)
+Close
+
+### Cheat sheet
+
+| Syntax or command | What it does | Example |
+| --- | --- | --- |
+| `depends_on: [`svc`]` | Starts svc first; waits only until it is running | `depends_on: [cache]` |
+| `condition:` state | Under a `depends_on` entry: what Compose waits for. States: `service_started`, `service_healthy`, `service_completed_successfully` | `condition: service_completed_successfully` |
+| `test: ["CMD",`prog`,`arg`]` | Runs the program directly; each list item is one argument | `test: ["CMD", "redis-cli", "ping"]` |
+| `test: ["CMD-SHELL", "`cmd args`"]` | Runs one string through the container's shell | `test: ["CMD-SHELL", "redis-cli ping"]` |
+| `interval`, `retries`, `start_period` | Time between checks, failures in a row before unhealthy, and a grace period at start | `interval: 10s` |
+| `$$`VAR | Keeps Compose from filling the variable, so the container does | `echo $$HOSTNAME` |
+| `(health: starting)` | In `docker compose ps`: no check has passed yet | `web-1 Up 9 seconds (health: starting)` |
+| `(healthy)` | The last check passed | `web-1 Up 40 seconds (healthy)` |
+| `(unhealthy)` | `retries` checks failed in a row; the container still runs | `web-1 Up 2 minutes (unhealthy)` |
+
+Versions shown: Docker Compose 5.6, PostgreSQL 18, Spring Boot 4.1. Timings and log lines are simulated and shortened.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): api has depends_on: [db] and no healthcheck. Answer: Compose starts api as soon as the db container is running, not when PostgreSQL is ready. Without a healthcheck it has no way to know readiness; there is no fixed wait; and depends_on does order the start, so not in parallel.
+Question: api connects to PostgreSQL as it starts, and its only start rule is depends_on: [db]. What happens on a fresh docker compose up -d? Answer: api sometimes exits with Connection refused, because depends_on alone waits only until the db container is running, and PostgreSQL may still be initialising. Not always connecting; Compose does not require a health check; without one it cannot know when db is ready.
 
 ### explore
 
-Activity: compare startup timelines. Plain depends_on: db container starts at 0 s; api starts at 1 s while PostgreSQL is still initialising; the API logs Connection to db:5432 refused and exits with code 1. With a pg_isready healthcheck and condition: service_healthy: db starts at 0 s with health: starting; the check passes at about 6 s and db is healthy; only then api starts and connects.
+Activity: compare two start-ups. Choose depends_on: [db] or a health check with service_healthy, then run docker compose up -d. The timeline shows when db and api start and what api logs. Checklist: start with plain depends_on; start with a health check and service_healthy.
 
 ### terminal
 
-Editor activity: complete compose.yaml. db healthcheck test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"] with interval 10s, timeout 5s, retries 5, start_period 30s. api depends_on: db: condition: service_healthy. A single $ lets Compose fill the variable from your machine; service_started does not wait for healthy; the short form depends_on: [db] only waits for running.
+Editor activity: complete compose.yaml so the API does not start before PostgreSQL accepts connections. Given: service api with build ./backend and a TODO comment; service db with image postgres:18, POSTGRES_DB shop, POSTGRES_USER shop, POSTGRES_PASSWORD from DB_PASSWORD, and a TODO comment at its end. Checklist: db reports its health with pg_isready; api starts only once db is healthy.
 
 ### explore
 
-Activity: read docker compose ps STATUS. Up 4 seconds (health: starting): no check has passed yet. Up 41 seconds (healthy): a check passed. Up 3 minutes (unhealthy): the check failed retries times in a row; the container still runs.
+Activity: for each docker compose ps line of db, choose what Compose does with api, which waits for a healthy db. Lines: shop-db-1 Up 3 seconds (health: starting); shop-db-1 Up 25 seconds (healthy); shop-db-1 Up 70 seconds (unhealthy). Options for each: api starts now; api keeps waiting; up stops with an error.
 
-### mcq
+### terminal
 
-Apply question: docker compose up -d fails with dependency failed to start: container shop-db-1 is unhealthy. Answer: the db healthcheck kept failing, so Compose never started api, which waits for service_healthy. It is not a build failure, depends_on is present (that is why it waited), and the API never started. Retry: check docker compose ps for db health and then the db logs; removing the healthcheck hides the problem; ports do not affect the check.
+Editor activity: fix a teammate's compose.yaml. Given: service worker with build ./worker and depends_on: [db], with a TODO comment; service db with image postgres:18, POSTGRES_DB shop, POSTGRES_USER shop, POSTGRES_PASSWORD from DB_PASSWORD, and a healthcheck whose test is a CMD list with one item, with interval 10s, retries 5 and a TODO comment. docker compose ps lists db as unhealthy. Checklist: db's health test can pass; worker starts only once db is healthy.

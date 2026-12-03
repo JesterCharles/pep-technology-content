@@ -8,13 +8,7 @@
 
 ## Teaching
 
-React builds screens from components: JavaScript functions that return JSX, which looks like HTML inside JavaScript. A build tool compiles JSX into plain JavaScript before the page runs, and stops with an error when it cannot. React then renders the result: it draws it on the screen.
-
-JSX is new here, so make a guess; Activity 3 explains the rules.
-
-A component is a JavaScript function that returns JSX, the markup for one piece of the screen. Its name must start with a capital letter: React treats `<Welcome />` as your component and `<welcome />` as an unknown HTML tag.
-
-You use a component by writing it as a tag inside another component, and you can repeat that tag as often as you like.
+A component is a JavaScript function that returns JSX, the markup for one piece of the screen. Its name must start with a capital letter: React treats `<Welcome />` as your component and `<welcome />` as an HTML tag. You use a component by writing it as a tag inside another component, as often as you like.
 
 ```
 function Hello() {
@@ -26,22 +20,6 @@ function Page() {
 }
 ```
 
-JSX has three rules that plain HTML does not:
-
-- One root. A component returns one outer element, its root. Wrap side-by-side elements in a parent or in a fragment, `<>...</>`, which groups them without adding an element to the page.
-- Close every tag. Tags that never wrap content, such as `br` and `img`, end with a slash: `<br />`.
-- camelCase attribute names, with a capital for each later word; `aria-*` and `data-*` attributes keep their dashes. `class` and `for` already mean something in JavaScript, so they become `className` and `htmlFor` (the label-to-input link from the Forms and HTML5 validation topic); `onclick` becomes `onClick`.
-
-Two lines of HTML, then the same markup as JSX.
-
-```
-<h3 class="title">Hours</h3>
-<p>Mon to Fri<br>9 to 5</p>
-
-<><h3 className="title">Hours</h3>
-  <p>Mon to Fri<br />9 to 5</p></>
-```
-
 Curly braces open a window from JSX back into JavaScript. Anything inside them is an expression: it produces a value, and that value appears on screen.
 
 ```
@@ -49,96 +27,74 @@ const name = 'Ada';
 return <p>Hi {name.toUpperCase()}</p>;
 ```
 
-Braces hold expressions only, such as a variable, a calculation or a function call. Statements such as `if` or `for` do not fit inside them. Text outside braces is literal, so `<p>price</p>` shows the word price.
+Braces hold expressions only, such as a variable, a calculation or a function call; statements such as `if` or `for` do not fit inside them. Text outside braces is literal, so `<p>price</p>` shows the word price.
+
+JSX has three rules that plain HTML does not:
+
+| Rule | HTML | JSX |
+| --- | --- | --- |
+| One root | `<h3>…</h3><p>…</p>` | One parent element, or a fragment `<>…</>`, which adds no element |
+| Closed tags | `<br>` | `<br />` |
+| camelCase attribute names | `class`, `for`, `onclick` | `className`, `htmlFor`, `onClick` |
+
+`aria-*` and `data-*` attributes keep their dashes. `class` still renders, but React prints a console warning that suggests `className`; the check treats that warning as a miss.
 
 One idea ties this together: JSX is JavaScript that describes the screen.
 
 ## Recap
 
-A component is a capitalized function that returns JSX, and you use it as a tag inside another component. JSX differs from HTML: one root or fragment, every tag closed, and camelCase attributes such as `className` and `htmlFor`. Curly braces embed a JavaScript expression so what appears on screen follows your data.
+- A component is a capitalized function that returns JSX; use it as a tag.
+- JSX needs one root, closed tags and camelCase attribute names such as `className` and `htmlFor`.
+- Curly braces show the value of a JavaScript expression.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: the snippet returns a div with class="banner" next to an img tag with no closing slash. Decide whether it compiles, then compare your answer with the rules in Activity 3 and the recap.
+Write the component under the first TODO, then work inside `main`.
 
-A bakery writes one recipe card for its loaf, then bakes it for every shelf. The card does not change, and nobody rewrites it for each new shelf.
+Copy the shape of `Hello` and use it as a capitalized self-closing tag; then ask which part of the receipt is JavaScript.
 
-One definition can be used in many places on the screen.
+// TODO: Write Welcome: an h2 reading Welcome to PEP. function App() { const price = 12; const units = 4; return ( <main> {/* TODO: Show Welcome above the receipt. */} {/* TODO: Show the total worked out from price and units. */} <p>Total: price * units</p> </main> ); }
 
-Where to act: Above `function App()` in the editor.
+Start at the `return`, then work down to the last tag.
 
-Next step: Copy the shape of `Hello` from the teaching step, then change its name and what it returns.
+Problems shows one error at a time; fix it, then read the next.
 
-Another hint Hint 2 of 2 for Activity 2
+function Feedback() { // TODO: Make the return one root. return ( <h3>Send feedback</h3> <div> {/* TODO: Use JSX attribute names. */} <label class="hint" for="note"> Message </label> <textarea id="note"></textarea> {/* TODO: Fix how this tag ends. */} <hr> </div> ); }
 
-Where to act: Inside the `main` element of `App`, before the `p`.
+Each of the three TODOs sits directly above the line it is about.
 
-Next step: A component is used as a capitalized tag that closes itself with `/>`, so the tag has the same name as the function.
+Compare each of those lines with a rule from Activities 2 and 3.
 
-Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components and JSX.
+// TODO: Make the card a component App can render. function seatsCard() { const total = 30; const taken = 12; return ( <section> {/* TODO: Write this attribute the JSX way. */} <h3 class="title">Workshop</h3> {/* TODO: Show the number of open seats. */} <p>Open: total - taken</p> </section> ); } function App() { return ( <main> <seatsCard /> </main> ); }
 
-Where to act: The `return` statement, at the `h2` and the `div`.
-
-Next step: Two side-by-side elements cannot sit at the top of a return, so decide what single thing can hold them.
-
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: Inside the `div`.
-
-Next step: Go through each attribute and tag in turn and compare it with the three rules. One tag has no end, and two attribute names are HTML words.
-
-Without JavaScript the editor cannot run. Starter: a Signup component returning an h2 next to a div with class="form-row" that holds a label with for="email" and an unclosed input. Rewrite it on paper using the three rules: one root, closed tags, camelCase attributes. Then compare with the rules, not with a finished copy.
-
-Where to act: The paragraph inside the `return`.
-
-Next step: The text `price * qty` needs to stop being literal text. Think about what opens that window into JavaScript.
-
-Without JavaScript the editor cannot run. Starter: a Receipt component with price 12 and qty 3 returning a paragraph with the literal text price * qty. Rewrite the paragraph on paper so the value is computed, and predict what it shows.
-
-Static version: compare four Badge versions: a lowercase function with class; a capitalized function with className and braces around count; one with the word count and no braces; and one with an if statement inside braces. Decide which one follows every rule from Activities 2 to 4.
-
-```
-function Card() {            // Capitalized name
-  const total = 12 * 3;
-  return (
-    <>                       {/* one root: a fragment */}
-      <h2 className="t">Sum</h2>
-      <p>Total: {total}</p>  {/* expression in braces */}
-      <br />                 {/* closed tag */}
-    </>
-  );
-}
-```
+Quick reference Close Cheat sheet Component and JSX syntax from this topic, with generic examples Command or syntaxWhat it doesExample `function` Name`() { return …; }`Defines a component; the name starts with a capital letter`function Hello() { return <p>Hi</p>; }` `<`Name`/>`Renders a component inside another`<Hello />` `<>…</>`Groups siblings as one root and adds no element`<><h3>Hours</h3><p>Mon</p></>` `<`tag`/>`Closes a tag that wraps nothing`<img src="logo.png" alt="Logo" />` `className`, `htmlFor`, `onClick`JSX names for `class`, `for` and `onclick``<label htmlFor="city">` `{`expression`}`Shows the value of a JavaScript expression`<p>{name.toUpperCase()}</p>`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- react.dev/learn/javascript-in-jsx-with-curly-braces: Using curly braces: A window into the JavaScript world
-- react.dev/learn/writing-markup-with-jsx: Converting HTML to JSX; The Rules of JSX
-- react.dev/learn/your-first-component: Components: UI building blocks; Defining a component; Using a component
-- react.dev/versions: Latest version: 19.3
-- registry.npmjs.org/react-dom/latest: version 19.3.1 (npm registry metadata)
-- registry.npmjs.org/react/latest: version 19.3.1 (npm registry metadata)
+- react.dev: Your first component (defining a component, using a component, capitalized names)
+- react.dev: Writing markup with JSX (converting HTML to JSX, the rules of JSX)
+- react.dev: JavaScript in JSX with curly braces (a window into the JavaScript world)
+- react.dev: React versions (latest version 19.3)
+- npm registry: react and react-dom (version 19.3.1)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: the snippet returns a div with class="banner" next to an img tag with no closing slash. Decide whether it compiles, then compare your answer with the rules in Activity 3 and the recap.
+Question: a Promo component returns a div with class="promo" next to an img tag with no closing slash. What happens when the file is built? Options: it renders a div and an image, because JSX is the same as HTML; compiling fails: two outer elements and an unclosed img tag; it renders only the div and drops the image; it compiles, but the browser shows a blank page at run time. Answer: compiling fails. A component returns one outer element, and every JSX tag must be closed.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Task: in App.jsx, starting from a function App that returns a main element holding one paragraph, write a function component called Welcome that returns a level-two heading reading Welcome to PEP, and render it inside main above the paragraph. Compare your code with the Hello and Page example: same shape, your own names. Supported subset when scripted: function components and JSX.
+Practice editor for App.jsx. Starter: App defines price 12 and units 4 and returns a main element holding a paragraph with the literal text Total: price * units, with TODO comments for the work. Task: write a Welcome component that returns an h2 reading Welcome to PEP, show it above the receipt, and make the receipt show the total worked out from price and units. Use the Hello and Page example and the braces rule in the reading.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: a Signup component returning an h2 next to a div with class="form-row" that holds a label with for="email" and an unclosed input. Rewrite it on paper using the three rules: one root, closed tags, camelCase attributes. Then compare with the rules, not with a finished copy.
+Practice editor for Feedback.jsx. Starter: a Feedback component whose return holds an h3, Send feedback, next to a div with a label that uses class="hint" and for="note", a textarea with id note, and an hr tag with no closing slash. Task: make the markup valid JSX with one root, JSX attribute names and every tag closed, keeping its elements and text. Use the three rules in the table.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: a Receipt component with price 12 and qty 3 returning a paragraph with the literal text price * qty. Rewrite the paragraph on paper so the value is computed, and predict what it shows.
-
-### mcq
-
-Static version: compare four Badge versions: a lowercase function with class; a capitalized function with className and braces around count; one with the word count and no braces; and one with an if statement inside braces. Decide which one follows every rule from Activities 2 to 4.
+Practice editor for Seats.jsx. Starter: a lowercase function seatsCard with total 30 and taken 12 that returns a section with an h3 using class="title" and a paragraph with the literal text Open: total - taken; App renders it as a lowercase seatsCard tag. Task: make the card a component App can render, write the heading attribute the JSX way, and show the open seats worked out from total and taken.

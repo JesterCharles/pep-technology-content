@@ -1,39 +1,8 @@
 {
   "schemaVersion": 1,
-  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
-  "decidedBy": "c2-react-err-reconciler (independent non-author reconciliation subagent, read-only)",
+  "author": "react new-flow author (page author; did not decide)",
+  "decidedBy": "react new-flow non-author reconciler (independent subagent)",
   "reviewedPath": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-  "reviewedSha256": "1cbcf137ca67288809eafa54992e64fbd358bc1a890483aaae27506484ae6953",
-  "decisions": [
-    {
-      "findingId": "C2E-ERR-ldu-01",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-      "rationale": "Verified with rvariants.mjs: an otherwise correct Effect (fetch, setter, ignore-flag cleanup) with an empty dependency array gets three problems, and two of them ('Pass the parsed JSON to setUser', 'Return a cleanup that marks the old request as stale') blame code that is correct; they follow only because no request for user 2 was ever sent. Merged fix for C2E-ERR-ldu-01 and C2S-ERR-load-02. Fix in Activity 4's evaluate in PEP_ACTIVITIES: replace the line `if (!fetchFake.calls.some(c => /\\/api\\/users\\/2$/.test(c.url))) problems.push({ kind: 'error', msg: 'Changing userId did not send a new request. Check the dependency array.' });` with `if (!fetchFake.calls.some(c => /\\/api\\/users\\/2$/.test(c.url))) { if (callsAtMount && /\\/api\\/users\\/1$/.test(fetchFake.calls[0].url)) problems.push({ kind: 'error', msg: 'Changing userId did not send a new request. Check the dependency array.' }); return { ok: false, problems, output: `Requests: ${fetchFake.calls.map(c => c.url).join(', ') || 'none'}` }; }`. The guard also stops the dependency message appearing when the real fault is a missing fetch or a wrong first URL, which already have their own message. No page text changes. Results after the fix: 13 correct variants pass (ignore flag with a then chain, template-literal URL with an import line, inner async function, AbortController with and without a catch, setUser(null) reset, arrow component reading props.userId, export default, async inner arrow with try/catch); the core misconception (no cleanup) still fails with the stale-response message; the empty array now fails with only the dependency-array message; no array fails with '3 requests were sent where 2 were needed'; the unchanged starter fails with only 'No request was sent'. Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as loading-data-with-useeffect.cases.json (results after the fix in loading-data-with-useeffect.after.txt); the patched copy is not committed."
-    },
-    {
-      "findingId": "C2E-ERR-ldu-02",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-      "rationale": "Verified: 'pure' (Activity 2), 'unmount' (Activity 3) and Strict Mode (Activity 4, before Activity 5 defines it) are used before they are explained; no earlier topic in topicOrder or components-and-state defines them. Fix, three exact replacements: (1) Activity 2 teaching 'Rendering must stay pure, so fetching' becomes 'Rendering should only work out what to show, never change anything outside the component, so fetching'. (2) Activity 3 teaching 'React runs it before the next Effect run and on unmount.' becomes 'React runs it before the next Effect run and when the component leaves the screen (unmounts).' (3) Activity 4 teaching: delete the sentence ' It does not run Effects twice the way Strict Mode does (Activity 5).' (Activity 5 explains Strict Mode). Timing: with the fixes for this page applied the frozen estimator gives P50 10.08 minutes (1133 words); worst path 10.08 + 3.67 = 13.75, still under the 14-minute label. Update topic.json minutes (modeledP50, modeledWorstPath, basis) to the re-measured values."
-    },
-    {
-      "findingId": "C2S-ERR-load-01",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-      "rationale": "Verified with rvariants.mjs: an Effect whose function is async gets the raw runtime text 'hook.cleanup is not a function' as an incomplete run, which names a runtime internal and gives no next step; react.dev/reference/react/useEffect says setup may optionally return a cleanup function and shows the async work in an inner function. The same TypeError also comes from an arrow without braces that returns the fetch chain (also a promise), so the message must cover both. Fix in Activity 4's evaluate: replace the final `} catch (e) { return kit.compileError(e); }` (the one after the `Final text:` return) with `} catch (e) { if (e instanceof TypeError && /cleanup is not a function/.test(e.message)) return { ok: false, incomplete: true, problems: [{ kind: 'error', msg: 'The function passed to useEffect returned a promise instead of a cleanup function: it is async, or it is an arrow without braces that returns the fetch chain. Give it a plain body with braces, call any async work from inside it, and return the cleanup.' }] }; return kit.compileError(e); }`. The verdict stays 'not run (incomplete)' as today, so no attempt or credit rule changes (attempt budgets are a pending captain decision); only the message changes. Results after the fix: the async Effect function and the brace-less arrow returning the fetch chain both get the new message; all 13 correct variants still pass and the core misconception (no cleanup) still fails. Cases run with rvariants.mjs against the current bytes and against a copy with the fix applied are in the reconciliation folder as loading-data-with-useeffect.cases.json (results after the fix in loading-data-with-useeffect.after.txt); the patched copy is not committed."
-    },
-    {
-      "findingId": "C2S-ERR-load-02",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-      "rationale": "Same defect as C2E-ERR-ldu-01, verified the same way (three problems for an empty array, two of them false). Merged fix: see the C2E-ERR-ldu-01 decision in this file (report only the dependency-array problem and return when no request for user 2 was sent)."
-    },
-    {
-      "findingId": "C2S-ERR-load-fresh",
-      "decision": "accept",
-      "file": "react/effects-routing-and-rendering/loading-data-with-useeffect/artifact.html",
-      "rationale": "Verified on the current bytes: the Sources disclosure says \"Official sources checked on 30 November 2026\", but authoring/evidence/react/effects-routing-and-rendering/loading-data-with-useeffect/sources.json records checkedAt and every retrievedAt as 2026-11-08 and authoring/catalog/react/effects-routing-and-rendering/loading-data-with-useeffect/topic.json has freshness.status \"unverified\" and checkedAt null. The finding holds. Fix (the critic's first option, already planned for this PR): no page text change. Before the PR, re-fetch every URL in this topic's sources.json on 2026-11-30, record the new retrievedAt and textSha256 values and checkedAt 2026-11-30 bound to the final artifact.html bytes, and update topic.json freshness (checkedAt, status and the first unverifiedItems entry, which still says \"fetched live on 2026-11-04\") to the same date, so the page line, sources.json and topic.json agree. If the re-fetch does not happen on 30 November 2026, change the disclosure to the date sources.json records instead."
-    }
-  ]
+  "reviewedSha256": "d28c487bed0dc8d8ad490f02ee488718fcb70f58fb34db1df3c52ae2adb46fab",
+  "decisions": []
 }

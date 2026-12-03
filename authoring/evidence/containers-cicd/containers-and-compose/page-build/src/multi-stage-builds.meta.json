@@ -1,0 +1,35 @@
+{
+  "id": "multi-stage-builds",
+  "title": "Multi-stage builds: back-end and front-end images",
+  "minutes": 15,
+  "editors": {
+    "2": {
+      "lang": "dockerfile",
+      "file": "backend/Dockerfile",
+      "steps": 3,
+      "starter": "FROM eclipse-temurin:25-jdk AS build\nWORKDIR /app\nCOPY mvnw pom.xml ./\nCOPY .mvn .mvn\nRUN ./mvnw -q dependency:go-offline\nCOPY src ./src\nRUN ./mvnw -q package -DskipTests\n\n# TODO: start a second stage on a JRE image\n\n# TODO: copy in only the jar, from the build stage\n\n# TODO: start the jar you copied\n\n",
+      "alt": "Editor activity: complete the back-end Dockerfile. Stage 1 (given): FROM eclipse-temurin:25-jdk AS build, WORKDIR /app, copy mvnw, pom.xml and .mvn, RUN ./mvnw -q dependency:go-offline, COPY src ./src, RUN ./mvnw -q package -DskipTests. Under three TODO comments, write a second stage on a JRE image that copies in only the jar from the build stage and starts it.",
+      "noscript": "<p><strong>Task:</strong> add a Java 25 JRE stage that copies only the packaged jar from the <code>build</code> stage and starts it.</p><pre>FROM eclipse-temurin:25-jdk AS build\nWORKDIR /app\nCOPY mvnw pom.xml ./\nCOPY .mvn .mvn\nRUN ./mvnw -q dependency:go-offline\nCOPY src ./src\nRUN ./mvnw -q package -DskipTests\n</pre><p><strong>Supported in the practice editor:</strong> <code>FROM</code> (with <code>AS</code>), <code>WORKDIR</code>, <code>COPY</code> (with <code>--from</code>), <code>RUN</code>, <code>ENTRYPOINT</code>, <code>CMD</code> and comments.</p><p><strong>How to compare:</strong> the jar is in <code>target/</code> under the build stage's <code>WORKDIR</code>; <code>-jar</code> must name the file you copied.</p>"
+    },
+    "3": {
+      "lang": "dockerfile",
+      "file": "frontend/Dockerfile",
+      "steps": 2,
+      "starter": "FROM node:24-alpine AS ui\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\n# TODO: start a second stage on an nginx image\n\n# TODO: copy in only dist, from the Node stage,\n# to where nginx serves files\n\n",
+      "alt": "Editor activity: complete the front-end Dockerfile. Stage 1 (given): FROM node:24-alpine AS ui, WORKDIR /app, COPY package.json package-lock.json ./, RUN npm ci, COPY . ., RUN npm run build. Under two TODO comments, write a second stage on an nginx image that copies in only the built site from the Node stage, to where nginx serves files.",
+      "noscript": "<p><strong>Task:</strong> add an nginx stage to this front-end Dockerfile that serves only the built site.</p><pre>FROM node:24-alpine AS ui\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n</pre><p><strong>Supported in the practice editor:</strong> <code>FROM</code> (with <code>AS</code>), <code>WORKDIR</code>, <code>COPY</code> (with <code>--from</code>), <code>RUN</code> and comments.</p><p><strong>How to compare:</strong> <code>dist</code> is under the Node stage's <code>WORKDIR</code>; nginx serves <code>/usr/share/nginx/html</code>.</p>"
+    },
+    "5": {
+      "lang": "dockerfile",
+      "file": "backend/Dockerfile",
+      "steps": 2,
+      "starter": "FROM eclipse-temurin:25-jdk AS build\nWORKDIR /app\nCOPY mvnw pom.xml ./\nCOPY .mvn .mvn\nRUN ./mvnw -q dependency:go-offline\nCOPY src ./src\nRUN ./mvnw -q package -DskipTests\n\nFROM eclipse-temurin:25-jre\n# TODO: copy in only the jar, not the whole build folder\nCOPY --from=build /app /app\n# TODO: start the jar you copied\nENTRYPOINT [\"java\", \"-jar\", \"/app/target/app.jar\"]\n",
+      "alt": "Editor activity: fix a teammate's back-end Dockerfile whose image still holds the source and the Maven cache. Stage 1 is the same JDK stage named build. The last stage is FROM eclipse-temurin:25-jre, COPY --from=build /app /app, ENTRYPOINT [\"java\", \"-jar\", \"/app/target/app.jar\"], with a TODO comment above each of the last two lines.",
+      "noscript": "<p><strong>Task:</strong> fix the last stage so it copies in only the jar, and start that jar.</p><pre>FROM eclipse-temurin:25-jre\n# TODO: copy in only the jar, not the whole build folder\nCOPY --from=build /app /app\n# TODO: start the jar you copied\nENTRYPOINT [\"java\", \"-jar\", \"/app/target/app.jar\"]\n</pre><p><strong>How to compare:</strong> the jar is in <code>/app/target/</code> in the build stage; <code>-jar</code> must name the file you copied.</p>"
+    }
+  },
+  "examples": {
+    "report": "FROM eclipse-temurin:25-jre\nCOPY --from=builder /src/out/report.jar /report.jar\nENTRYPOINT [\"java\", \"-jar\", \"/report.jar\"]\n",
+    "docs": "COPY --from=docs /site/public /usr/share/nginx/html\n"
+  }
+}

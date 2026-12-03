@@ -650,8 +650,8 @@ Report written to out.txt</code></pre>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-4" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-4-lead">An assistant set up a demo-data script for Ana. Check both claims in its summary yourself, then write a short review.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="env"><span>Check whether Git ignores <code>seed.env</code></span><span class="st"></span></li><li data-goal="run"><span>Check whether <code>./scripts/seed.sh</code> runs</span><span class="st"></span></li><li data-goal="report"><span>Report each claim as true or not, with what your check showed</span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-4-lead">An assistant set up a demo-data script for Ana. Check both claims in its summary yourself, then write a short review, at least 40 characters after the labels, not counting spaces. Check shows a model answer to compare yours with.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="env"><span>Check whether Git ignores <code>seed.env</code></span><span class="st"></span></li><li data-goal="run"><span>Check whether <code>./scripts/seed.sh</code> runs</span><span class="st"></span></li><li data-goal="report"><span>Write your review and press Check</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Ask of each claim: which command would show it is false if it were?</span> <span data-pep-hint-step>A rule in <code>.gitignore</code> or an <code>x</code> in <code>ls -l</code> is still a claim about what will happen; the command that does the thing shows what happens.</span></div></details>
       </div>
       <div data-model-slot></div>
@@ -668,7 +668,7 @@ Report written to out.txt</code></pre>
         <p class="simnote">Each activity starts from its own copy of the project.</p>
       </div>
       <div class="control q" data-restore="4e">
-        <div class="pep-texteditor" data-interaction="terminal" data-steps="1" data-pep-live data-static-alt="Editing activity: write one review line per claim. seed.env ignored: no, git status lists it as untracked. ./scripts/seed.sh runs: yes, it printed Seeded 20 demo products.">
+        <div class="pep-texteditor" data-interaction="terminal" data-steps="1" data-pep-live data-static-alt="Editing activity: after each label, write whether the claim is true and what your check showed, at least 40 characters in all, not counting spaces; Check then shows a model answer to compare with. The model answer: seed.env ignored: no, git status lists it as untracked. ./scripts/seed.sh runs: yes, it printed Seeded 20 demo products.">
           <label class="ed-label" for="ed-4">Your review (edit it here)</label>
           <textarea id="ed-4" class="ed-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="task-4-lead">seed.env ignored:
 ./scripts/seed.sh runs:</textarea>
@@ -991,14 +991,15 @@ G.status=function(R,args,o,ev){var S=R.status(),short=opt(args,['-s','--short'])
  if(ev){var bo=args.filter(function(x){return isopt(x)&&['-s','--short','--long'].indexOf(x)<0;});
   if(bo.length){badopt(o,ev,'git status: only -s and --short are available in this practice terminal.',bo[0]);return;}
   if(nonopt(args).length){o('w','git status with file names is not available in this practice terminal.');ev.failed=true;ev.kind='badopt';return;}}
- /* Short format: tracked changes in path order, then untracked files. */
- if(short){S.forEach(function(s){if(!s.untracked){o('o',(s.u?'UU':s.x+s.y)+' '+s.p);}});S.forEach(function(s){if(s.untracked&&!s.ign){o('o','?? '+s.p);}});return;}
+ /* Short format: tracked changes in path order, then untracked files. A staged deletion (git rm --cached) whose file is
+    still on disk is listed under both, "D  .env" and then "?? .env" unless ignored, as Git 2.56 does (FC-12). */
+ if(short){S.forEach(function(s){if(!s.untracked||s.x!==' '){o('o',(s.u?'UU':s.x+s.y)+' '+s.p);}});S.forEach(function(s){if(s.untracked&&!s.ign){o('o','?? '+s.p);}});return;}
  o('o',R.head.branch?'On branch '+R.head.branch:'HEAD detached at '+R.head.id);
  var tk=R.head.branch?R.tracking(R.head.branch).lines:[];if(tk.length){tk.forEach(function(l){o('o',l);});o('o','');}
  if(R.merge){var un=S.filter(function(s){return s.u;});
   if(un.length){o('o','You have unmerged paths.');o('o','  (fix conflicts and run "git commit")');o('o','  (use "git merge --abort" to abort the merge)');}
   else{o('o','All conflicts fixed but you are still merging.');o('o','  (use "git commit" to conclude merge)');}o('o','');}
- var stg=S.filter(function(s){return !s.untracked&&!s.u&&s.x!==' ';}),un2=S.filter(function(s){return s.u;}),uns=S.filter(function(s){return !s.untracked&&!s.u&&s.y!==' ';}),ut=S.filter(function(s){return s.untracked&&!s.ign;});
+ var stg=S.filter(function(s){return !s.u&&s.x!==' ';}),un2=S.filter(function(s){return s.u;}),uns=S.filter(function(s){return !s.untracked&&!s.u&&s.y!==' ';}),ut=S.filter(function(s){return s.untracked&&!s.ign;});
  var W={M:'modified:   ',A:'new file:   ',D:'deleted:    '};
  /* During a merge Git leaves out the "to unstage" hint: the next commit is not made from HEAD alone. */
  if(stg.length){o('o','Changes to be committed:');if(!R.merge){o('o','  (use "git restore --staged <file>..." to unstage)');}stg.forEach(function(s){o('s','\t'+W[s.x]+s.p);});o('o','');}
@@ -1036,14 +1037,36 @@ G.commit=function(R,args,o,ev,cfg){var msg=null,all=false,noEdit=false,bad=null,
  var am=args.indexOf('-am')>=0,quote=function(C){return (am?C('-am')+' is '+C('-a')+' plus '+C('-m')+': Git took only the next word as the message and read the rest as file names, which it refuses together with '+C('-a')+'.':(all?'Git took only the word after '+C('-m')+' as the message and read the rest as file names, which it refuses together with '+C('-a')+'.':'Git took only the first word after '+C('-m')+' as the message and read the rest as file names.'))+' Put the whole message in quotes: '+C('git commit '+(am?'-am':(all?'-a -m':'-m'))+' "'+[msg].concat(paths).join(' ')+'"')+'.';};
  /* K1: advise quoting only when some extra word is not a tracked file; when every extra word is a tracked file the
     learner may have meant files, so the kind is 'pathcommit' and a page's own file-name reply takes over. */
- var H0=R.headId()?R.tree(R.headId()):{},tracked=paths.filter(function(p){var q=p.replace(/^\.\//,'');return q in R.index||q in H0;}),
+ /* Loop 4: '.', a folder or a quoted glob is a pathspec that names every path Git knows (index or HEAD) under it, as
+    Git 2.56 reads it ('*' also crosses '/'). Such a word is never a pathspec error and never gets the quote advice. */
+ var H0=R.headId()?R.tree(R.headId()):{},known=uniq(keys(R.index).concat(keys(H0))).sort(),
+  norm=function(p){return p.replace(/^(\.\/)+/,'').replace(/\/+$/,'');},
+  hit=function(p,f){var q=norm(p);if(q===''||q==='.'){return true;}if(f===q||f.indexOf(q+'/')===0){return true;}
+   /* An unusable bracket pattern matches nothing, so the word gets Git's pathspec error. */
+   try{return /[*?[]/.test(q)&&new RegExp('^'+q.replace(/[.+^${}()|\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$').test(f);}catch(e){return false;}},
+  pathish=function(p){var q=norm(p);return known.indexOf(q)<0&&known.some(function(f){return hit(p,f);});},
+  wide=paths.length>0&&paths.every(pathish),
+  tracked=paths.filter(function(p){var q=p.replace(/^\.\//,'');return q in R.index||q in H0||pathish(p);}),
   allTracked=paths.length>0&&tracked.length===paths.length,
-  refuse=function(){if(allTracked){ev.kind='pathcommit';if(msg!==null){ev.msg=function(C){var one=paths.length===1;return 'Git read '+paths.map(function(p){return C(p);}).join(' and ')+(one?' as a file name':' as file names')+', and with '+(all?C('-a'):'a merge in progress')+' it refuses file names, so nothing changed. If '+(one?'it was':'they were')+' meant as part of the message, put the whole message in quotes; if not, leave '+(one?'it':'them')+' out. '+C('git status')+' shows what the commit would hold.';};}}
+  shown=function(C){return paths.map(function(p){return C(p);}).join(' and ');},
+  refuse=function(){if(wide){ev.kind='pathcommit';ev.wide=true;if(msg!==null){ev.msg=function(C){return 'Git read '+shown(C)+' as a path that names files, and '+(all?'it refuses a path together with '+C('-a')+', so nothing changed. Use one or the other: '+C('git commit -m "'+msg+'" '+paths.join(' '))+' commits the changes to the tracked files there, and '+C('git commit -am "'+msg+'"')+' commits every tracked change.':'during a merge it refuses a partial commit, so nothing changed. Leave the path out: '+C('git status')+' shows what the merge commit would hold.');};}}
+   else if(allTracked){ev.kind='pathcommit';if(msg!==null){ev.msg=function(C){var one=paths.length===1;return 'Git read '+paths.map(function(p){return C(p);}).join(' and ')+(one?' as a file name':' as file names')+', and with '+(all?C('-a'):'a merge in progress')+' it refuses file names, so nothing changed. If '+(one?'it was':'they were')+' meant as part of the message, put the whole message in quotes; if not, leave '+(one?'it':'them')+' out. '+C('git status')+' shows what the commit would hold.';};}}
    else{ev.kind='pathspec';if(msg!==null){ev.msg=quote;}}};
  if(paths.length&&all){o('e',"fatal: paths '"+paths[0]+" ...' with -a does not make sense");ev.failed=true;refuse();return;}
  if(paths.length&&R.merge){o('e','fatal: cannot do a partial commit during a merge.');ev.failed=true;refuse();return;}
  var unk=paths.filter(function(p){return tracked.indexOf(p)<0;});
  if(unk.length&&msg!==null){unk.forEach(function(p){o('e',"error: pathspec '"+p+"' did not match any file(s) known to git");});ev.failed=true;ev.kind='pathspec';ev.msg=quote;return;}
+ /* A partial commit with '.', a folder or a glob (git commit --only): the commit is HEAD plus the working-tree state of
+    every known path the words name, whatever is staged; other staged paths stay staged. A path removed from the index
+    with git rm --cached but still on disk comes back with its working copy, as in Git 2.56. */
+ if(wide){var sel=known.filter(function(f){return paths.some(function(p){return hit(p,f);});}),T=clone(H0),ovl=function(X){sel.forEach(function(f){if(f in R.work){X[f]=R.work[f];}else{delete X[f];}});};ovl(T);
+  if(msg===null){o('w','A commit without -m would open your text editor for the message; that is not available in this practice terminal.');ev.failed=true;ev.kind='editor';ev.msg=function(C){return 'Give the message on the command line: '+C('git commit -m "Your message" '+paths.join(' '))+'.';};return;}
+  if(!changed(H0,T).length){var keep=R.index;R.index=T;G.status(R,[],o);R.index=keep;ev.failed=true;ev.kind='nothing';ev.wide=true;
+   var newf=R.status().some(function(s){return s.untracked&&!s.ign&&!(s.p in H0);});
+   ev.msg=function(C){return 'No tracked file that '+shown(C)+' names has changed since the last commit, so Git made no commit.'+(newf?' A new file needs '+C('git add')+' before Git tracks it.':'');};return;}
+  var pid=R.headId(),wid=R.mk(msg,T,pid?[pid]:[]);R.setHead(wid);ovl(R.index);
+  o('o','['+(R.head.branch||'detached HEAD')+(pid?'':' (root-commit)')+' '+wid+'] '+msg);summary(H0,T,o);
+  ev.commit=wid;ev.committedFiles=changed(H0,T);ev.wasMerge=false;ev.wide=true;return;}
  /* git commit -m "..." <file> commits that file's working copy and nothing else staged; not modelled here. */
  if(paths.length){o('w','git commit with file names is not available in this practice terminal.');ev.failed=true;ev.kind='pathcommit';
   ev.msg=function(C){return 'Committing named files is not available in this practice terminal, so nothing changed. If those words belong to the message, put the whole message in quotes; if you meant files, leave the names out: '+C('git commit -m "Your message"')+' commits what is staged, and '+C('git status')+' shows what that is.';};return;}
@@ -1051,7 +1074,7 @@ G.commit=function(R,args,o,ev,cfg){var msg=null,all=false,noEdit=false,bad=null,
   if(all){o('w','git commit -a while files are unmerged is not available in this practice terminal.');ev.failed=true;ev.kind='commitall';ev.msg=function(C){return 'Stage the fixed file with '+C('git add')+', then commit.';};return;}
   unmergedError(R,o);ev.failed=true;ev.kind='unmerged';return;}
  if(all){R.status().forEach(function(s){if(!s.untracked){R.stage(s.p);}});}
- var staged=R.status().filter(function(s){return !s.untracked&&s.x!==' ';});
+ var staged=R.status().filter(function(s){return s.x!==' ';});
  if(!staged.length&&!R.merge){G.status(R,[],o);ev.failed=true;ev.kind='nothing';
   var pend=R.status().some(function(s){return !s.ign;});
   ev.msg=function(C){return pend?'Nothing is staged, so Git made no commit. Stage your changes with '+C('git add')+' first, then commit.':'There is nothing to commit: no file has changed since the last commit, so Git made no commit.';};return;}
@@ -1337,8 +1360,12 @@ G.rebase=function(R,args,o,ev){var names=nonopt(args);if(args.some(function(x){r
  if(R.dirtyTracked().length){o('e','error: cannot rebase: You have unstaged changes.');o('e','error: Please commit or stash them.');ev.failed=true;return;}
  var M=R.tree(me);
  if(R.isAncestor(me,onto)&&me!==onto){R.setHead(onto);R.applyTree(M,R.tree(onto));o('o','Successfully rebased and updated refs/heads/'+R.head.branch+'.');ev.rebased=true;ev.ff=true;return;}
- if(R.isAncestor(onto,me)){o('o','Current branch '+R.head.branch+' is up to date.');ev.uptodate=true;return;}
- var mb=R.mergeBase(me,onto),mine=R.log([me]).filter(function(c){return !R.isAncestor(c.id,mb)&&c.id!==mb;}).reverse(),base=onto,cur=clone(R.tree(onto));
+ ev.upstream=names[0];
+ /* Loop 4 (MR-07): up to date only when HEAD already contains onto and onto..HEAD is linear. Otherwise Git replays the
+    branch's own non-merge commits of onto..HEAD, oldest first, onto onto and drops the merges (Git 2.56). */
+ var inOnto=R.ancestors(onto),own=R.log([me]).filter(function(c){return !inOnto[c.id];}).reverse();
+ if(R.isAncestor(onto,me)&&own.every(function(c){return c.parents.length===1;})){o('o','Current branch '+R.head.branch+' is up to date.');ev.uptodate=true;return;}
+ var mine=own.filter(function(c){return c.parents.length===1;}),base=onto,cur=clone(R.tree(onto));
  for(var k=0;k<mine.length;k++){var c=mine[k],P=R.tree(c.parents[0]);var clash=false;keys(P).concat(keys(c.tree)).filter(function(x,i,a){return a.indexOf(x)===i;}).forEach(function(p){if(P[p]===c.tree[p]){return;}if(cur[p]!==P[p]){var mm=mergeText(P[p],c.tree[p],cur[p],'x','y');if(mm.conflict){clash=true;}else{cur[p]=mm.text;}}else{if(p in c.tree){cur[p]=c.tree[p];}else{delete cur[p];}}});
   if(clash){o('w','This rebase would stop with a conflict; resolving a rebase conflict is not available in this practice terminal.');ev.failed=true;ev.kind='conflict';return;}
   base=R.mk(c.msg,cur,[base]);}
@@ -1492,21 +1519,35 @@ check:function(step,ev,R,g,C){
   if(ev.kind==='ls'&&ev.shown.indexOf('scripts/resize.sh')>=0&&ev.long){return C('resize.sh')+' is '+s+'.';}
   return '';}
  if(step===3){var T=R.tree(R.headId()),gi=R.work['.gitignore']||'',keeps=/node_modules\//.test(gi);
-  function shipped(){var t=R.tree(R.headId());return t['src/map.js']===FCC_MAP_NEW&&/node_modules\//.test(t['.gitignore']||'')&&!('.env' in t)&&R.ignored.call({work:{'.gitignore':t['.gitignore']||''}},'.env');}
+  /* Loop 4 (C2S-FC-12): once any commit made in this activity holds .env, the token is in the history. git rm --cached
+     and a .gitignore rule stop tracking it from now on but cannot take it out of that commit, so nothing ticks, the
+     activity never completes, and every reply says so. Replies also tell a staged .env apart from an untracked one: a
+     .gitignore rule never hides a tracked file. */
+  var leaked=Object.keys(R.objects).some(function(id){return '.env' in R.objects[id].tree;}),envIdx='.env' in R.index;
+  function shipped(){var t=R.tree(R.headId());return !leaked&&t['src/map.js']===FCC_MAP_NEW&&/node_modules\//.test(t['.gitignore']||'')&&!('.env' in t)&&R.ignored.call({work:{'.gitignore':t['.gitignore']||''}},'.env');}
+  if(leaked){g.ignore=0;g.commit=0;
+   var anc=R.ancestors(R.headId()),inLog=Object.keys(anc).some(function(id){return '.env' in R.objects[id].tree;});
+   var lk=(ev.sub==='commit'&&ev.commit&&'.env' in T?'That commit holds '+C('.env')+', so the token is now in the history.':inLog?'A commit already holds '+C('.env')+', so the token is in the history.':'A commit you made held '+C('.env')+'. Undoing it hides it from '+C('git log')+', but Git still keeps that commit, so the token is still recorded.')+' Removing the file later, with '+C('git rm --cached .env')+' and a '+C('.gitignore')+' rule, does not take it out of past commits. Press Restart activity to redo the commit without '+C('.env')+'. In real work, treat the token as leaked and rotate it.';
+   if(ev.kind==='write'&&ev.file==='.gitignore'&&keeps&&R.ignored('.env')&&envIdx){lk+=' The new rule matches '+C('.env')+', but '+C('.env')+' is still tracked, so the rule cannot hide it.';}
+   return lk;}
   if(ev.sub==='add'&&ev.ignoredRefused&&ev.ignoredRefused.indexOf('.env')>=0){return 'Git refused to stage '+C('.env')+' because it is ignored, which is what you want. Stage the other files.';}
   if(ev.kind==='write'&&ev.file==='.gitignore'){
    if(!keeps){g.ignore=0;return C('>')+' replaced the whole file, so the '+C('node_modules/')+' rule is gone. Add it back with '+C('>>')+', which adds a line instead.';}
-   if(R.ignored('.env')&&!('.env' in R.index)){g.ignore=1;return C('.env')+' now matches a pattern, so '+C('git status')+' stops listing it.';}
+   if(R.ignored('.env')&&envIdx){g.ignore=0;return 'The rule matches '+C('.env')+', but '+C('.env')+' is already staged, so the rule cannot keep it out. Take it back out with '+C('git restore --staged .env')+'.';}
+   if(R.ignored('.env')){g.ignore=1;return C('.env')+' now matches a pattern, so '+C('git status')+' stops listing it.';}
    return 'No pattern in '+C('.gitignore')+' matches '+C('.env')+' yet. '+C('cat .gitignore')+' shows the lines.';}
   if(ev.sub==='add'&&ev.added&&ev.added.indexOf('.env')>=0){g.ignore=0;return C('.env')+' is staged, so the token would go into the next commit. Take it back out with '+C('git restore --staged .env')+'.';}
   if(ev.sub==='commit'&&ev.commit){
-   if('.env' in T){return 'The commit holds '+C('.env')+', so the token is now in the history. Press Restart activity and keep it out before you commit.';}
    if(!keeps){return 'That commit drops the '+C('node_modules/')+' rule from '+C('.gitignore')+'. Press Restart activity to try again.';}
    if(shipped()){g.ignore=1;g.commit=1;return 'Committed: the map change and the rule are in the history, and '+C('.env')+' stayed out.';}
    if(T['src/map.js']===FCC_MAP_NEW){return 'The map change is committed. The rule that keeps '+C('.env')+' out is not committed yet.';}
    return 'That commit holds '+ev.committedFiles.map(function(x){return C(x);}).join(', ')+'. The map change in '+C('src/map.js')+' still waits.';}
-  if(ev.sub==='add'&&ev.ok&&R.ignored('.env')){var st=R.status().filter(function(x){return !x.untracked&&x.x!==' ';}).map(function(x){return C(x.p);});return 'Staged: '+(st.length?st.join(', '):'nothing new')+'. '+C('.env')+' is ignored, so it was skipped.';}
-  if(ev.sub==='status'&&ev.ok){if(R.ignored('.env')&&!('.env' in R.index)){g.ignore=1;return C('.env')+' no longer appears: ignored files are left out of the list.';}return C('.env')+' is listed as untracked, so '+C('git add .')+' would stage it.';}
+  if(ev.sub==='add'&&ev.ok&&R.ignored('.env')){var st=R.status().filter(function(x){return !x.untracked&&x.x!==' ';}).map(function(x){return C(x.p);});return 'Staged: '+(st.length?st.join(', '):'nothing new')+'.'+(envIdx?' '+C('.env')+' is staged, so the next commit would hold the token. Take it back out with '+C('git restore --staged .env')+'.':' '+C('.env')+' is ignored, so it was skipped.');}
+  if(ev.sub==='status'&&ev.ok){
+   if(envIdx){g.ignore=0;return C('.env')+' is staged as a new file, so the next commit would hold the token. Take it back out with '+C('git restore --staged .env')+'.';}
+   if(!('.env' in R.work)){return '';}
+   if(R.ignored('.env')){g.ignore=1;return C('.env')+' no longer appears: ignored files are left out of the list.';}
+   return C('.env')+' is listed as untracked, so '+C('git add .')+' would stage it.';}
   return '';}
  if(step===4){var gi4=R.work['.gitignore']||'';
   if(ev.kind==='write'&&ev.file==='.gitignore'){if(!g.env){R.fccTouched=1;return 'That changes '+C('.gitignore')+' before you checked what the assistant delivered. Press Restart activity to check its version first.';}
@@ -1526,6 +1567,15 @@ check:function(step,ev,R,g,C){
   return '';}
  return '';}
 };
+/* Loop 5 (C2S-FC-17): git add decides ignored-ness from the index only, as Git does. The kit counts a path in HEAD as
+   tracked even after git rm --cached took it out of the index, so git add . re-staged an ignored .env. Here the original
+   add runs with the HEAD tree hidden: an ignored path that is not in the index is skipped by git add . and git add -A,
+   and refused when named (Git 2.56 oracle, review/loop5-scratch-ai/o1.log). git commit pathspecs keep the kit's HEAD
+   overlay, which matches Git. */
+(function(){var add0=GITSIM.G.add;
+ GITSIM.G.add=function(R,args,o,ev,cfg){var own=Object.prototype.hasOwnProperty.call(R,'tree'),t0=R.tree;
+  R.tree=function(){return {};};
+  try{return add0(R,args,o,ev,cfg);}finally{if(own){R.tree=t0;}else{delete R.tree;}}};})();
 var FCC_BASE=GITSIM.topic(FCC_CFG);
 
 /* ---------- shell layer ---------- */
@@ -1677,47 +1727,21 @@ var TOPIC={acts:FCC_BASE.acts,predict:FCC_BASE.predict,prompt:FCC_BASE.prompt,in
 
 /* ---------- the review editor in activity 4 (kit/ext-check.cjs adapter) ---------- */
 TOPIC.text=function(){var e=document.getElementById('ed-4');return e?e.value:'';};
-TOPIC.grade=function(){var lines=this.text().split('\n'),env=null,run=null,both=false;
- lines.forEach(function(l){var a=/seed\.env/i.test(l),b=/seed\.sh/i.test(l);if(a&&b){both=true;}else if(a&&env===null){env=l;}else if(b&&run===null){run=l;}});
- var r={both:both,env:env,run:run,miss:[],unclear:false};
- /* Loop 3 (C2S-FC-09, C2E-FC-03, R3-REC-FC-01): outcome-first grading. Polarity is read only from the leading word after
-    a line's label; "denied" or "fail" words later in a line are never read as a verdict. */
- /* Three narrow guards on the reconciler's prototype (fc3-prototype.cjs), each for a correct line it would fail with a
-    false reason: "verified" or "confirmed" directly followed by no, false or not ignored ("Confirmed: not ignored") is not
-    a yes (a leading yes, true, correct, ignored or it is always is); "it is not" and "it isn't" are a no; and a hyphen
-    joined to the next word ("No-error run") is not the verdict's punctuation. */
- var POS=/^\W*(yes|true|correct|ignored|it\s+is(?!\s*n[o']t)|(verified|confirmed)(?!\W*(no|false|not\s+ignored)\b))\b/i,NEG=/^\W*(no|false|wrong|incorrect|unverified|not|it\s+is\s*n[o']t)\b/i,
-  NEG1=/^\W*(no|false|wrong|incorrect|not(\s+(true|verified|correct))?)\s*([,.:;!()–—]|-(?!\w)|$)/i;
- if(both){r.miss.push('one line names both files: keep one line for each claim');return r;}
- if(env===null){r.miss.push('there is no line for <code>seed.env</code>');}
- /* The label may end in a colon, ?, =, a dash, or (before a verdict word) a comma, period, semicolon or nothing; its own
-    word "ignored" is never the verdict. */
- else{var e=env.replace(/^\s*seed\.env\s+(is\s+)?(git[- ])?ignored(\s*[:?=–—-]|\s*[,.;]?(?=\s*(yes|no|true|false|not|wrong|incorrect|correct|verified|confirmed|unverified)\b))/i,'').replace(/seed\.env/ig,'');
-  var eEv=/status|untracked|listed|lists|shows?|appears?|seeds\.env|typo|spell|\?\?|staged|add/i.test(e);
-  /* seed.env is not ignored, so a leading yes fails; a leading no needs what git status showed; with no leading verdict
-     only unambiguous observed evidence passes, and anything else asks for a yes or no (no attempt used). */
-  if(POS.test(e)){r.miss.push('the <code>seed.env</code> line does not match what <code>git status</code> showed: compare them again');}
-  else if(NEG.test(e)){if(!eEv){r.miss.push('add what your <code>git status</code> run showed for <code>seed.env</code>');}}
-  else if(!/untracked|\?\?|seeds\.env|typo|spell/i.test(e)){r.unclear=true;}}
- if(run===null){r.miss.push('there is no line for <code>./scripts/seed.sh</code>');}
- else{var u=run.replace(/^\s*(\.\/)?(scripts\/)?seed\.sh\s+runs\s*:/i,'').replace(/(\.\/)?(scripts\/)?seed\.sh/ig,'');
-  /* The run line passes when it names what the run printed; only a standalone leading no/false/wrong/incorrect/not fails it. */
-  r.runPos=!NEG1.test(u);
-  if(NEG1.test(u)){r.miss.push('the script line does not match what your run printed: compare them again');}
-  else if(!/seeded|demo products|\b20\b/i.test(u)){r.miss.push('add what <code>./scripts/seed.sh</code> printed when you ran it');}}
- return r;};
-TOPIC.preview=function(n,S){if(n!==4){return;}var g=S.t.g;var r=this.grade();g.report=g.env&&g.run&&!r.miss.length&&!r.unclear?1:0;};
-TOPIC.check=function(n,S,api){var g=S.t.g,C=function(s){return '<code>'+api.esc(s)+'</code>';};
+/* Loop 5 (C2E-FC-05, C2S-FC-16): compare-to-model, no grading. Three rounds of phrase patterns kept rejecting correct
+   seed.env lines, so the review text is never graded. Once both terminal checks have run (terminal evidence, not text),
+   a review that adds at least MIN4 non-space characters to the two prefilled labels completes the activity and reveals
+   a model answer with the points a strong answer mentions; anything shorter is invalid (no attempt used) and gets a nudge. */
+TOPIC.MIN4=40;
+TOPIC.LABELS=['seed.env ignored:','./scripts/seed.sh runs:'];
+TOPIC.own=function(){var v=this.text();this.LABELS.forEach(function(l){var i=v.indexOf(l);if(i>=0){v=v.slice(0,i)+v.slice(i+l.length);}});return v.replace(/\s/g,'').length;};
+TOPIC.check=function(n,S,api){var g=S.t.g,C=function(s){return '<code>'+api.esc(s)+'</code>';},min=this.MIN4;
  if(n!==4){return {invalid:true,html:''};}
- if(!g.env||!g.run){return {invalid:true,html:'<p>Run '+(!g.env&&!g.run?'both checks':(!g.env?'the check for '+C('seed.env'):'the check for '+C('./scripts/seed.sh')))+' in the terminal first: your review reports what they showed.</p>'};}
- var r=this.grade();
- if(r.unclear&&!r.miss.length){return {invalid:true,html:'<p>Start the <code>seed.env</code> line with yes or no, then what <code>git status</code> showed.</p>'};}
- if(!r.miss.length){g.report=1;this.settle(n);
-  return {ok:true,html:'<p class="verdict ok">Your review matches your checks.</p>'+this.why()};}
- g.report=0;return {html:'<p class="verdict no">Not yet:</p><ul><li>'+r.miss.join('</li><li>')+'</li></ul>'};};
-TOPIC.why=function(){return '<ul><li><strong><code>seed.env</code>: not verified, the claim is false.</strong> <code>git status</code> lists it under Untracked files, because the line the assistant added to <code>.gitignore</code> reads <code>seeds.env</code>. The extra s is easy to miss when you read the line; <code>git status</code> shows what Git actually does.</li><li><strong><code>./scripts/seed.sh</code>: verified.</strong> Your run printed <code>Seeded 20 demo products</code>. Seeing <code>x</code> in <code>ls -l</code> only suggests it would run; the summary alone is only a claim.</li></ul>';};
+ if(!g.env||!g.run){return {invalid:true,html:'<p>Run '+(!g.env&&!g.run?'both checks':(!g.env?'the check for '+C('seed.env'):'the check for '+C('./scripts/seed.sh')))+' in the terminal first: your review reports what the checks showed.</p>'};}
+ var len=this.own();
+ if(len<min){return {invalid:true,html:'<p>'+(len?'Your review adds '+len+' characters to the two labels, not counting spaces. Write at least '+min+': for each claim, true or not, and what your check showed.':'Write your review first: after each label, whether the claim is true and what your check showed, at least '+min+' characters in all.')+'</p>'};}
+ g.report=1;this.settle(n);return {ok:true,html:this.why()};};
+TOPIC.why=function(){return '<p class="verdict ok">Review submitted. Compare it with this model answer.</p><pre class="ex"><code>seed.env ignored: no, git status lists it as untracked\n./scripts/seed.sh runs: yes, it printed Seeded 20 demo products</code></pre><p>A strong answer mentions:</p><ul><li><strong><code>seed.env</code> is not ignored, so that claim is false.</strong> <code>git status</code> lists it under Untracked files, and Git leaves an ignored file out of that list. The rule the assistant added reads <code>seeds.env</code>: the extra s is easy to miss when you read the line.</li><li><strong>What the script printed.</strong> <code>./scripts/seed.sh</code> ran directly and printed <code>Seeded 20 demo products</code>, so that claim is verified. An <code>x</code> in <code>ls -l</code> only suggests it would run.</li></ul><p>If your review misses one of these, note what you would add.</p>';};
 TOPIC.settle=function(n){var sec=document.getElementById('activity-'+n);Array.prototype.forEach.call(sec.querySelectorAll('.control input, .control textarea'),function(i){i.disabled=true;});var b=sec.querySelector('[data-pep-check]');if(b){b.disabled=true;}var rb=sec.querySelector('.runbtn');if(rb){rb.disabled=true;}};
-(function(){var base=TOPIC.render;TOPIC.render=function(S,api){if(S.step===4&&S.t.g){TOPIC.preview(4,S);}base(S,api);};})();
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1800,13 +1824,13 @@ function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
 addEventListener('popstate',historyChanged);
 addEventListener('hashchange',historyChanged);
-function complete(n,grade,missed,unsettled){var s=A[n-1];
+function complete(n,grade,missed,unsettled){var s=A[n-1],was0=pageDone;
   if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
   S.done[nameOf(n)]=true;
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
     $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' One activity did not come out right on either try: reread its explanation before you move on.':'');}
-  render();}
+  render();afterComplete(n,was0);}
 function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
 
 /* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
@@ -1850,7 +1874,7 @@ function checkCustom(){var n=S.step,s=A[n-1];if(s.completed||!TOPIC.check){retur
   if(CHK[n]>=2&&TOPIC.mcq&&TOPIC.mcq(n)){say(r.html+(TOPIC.reveal?TOPIC.reveal(n,S,api):''),n);complete(n,0,true);if(TOPIC.settle){TOPIC.settle(n,S,api);}openLeft(n);afterCheck(n);return;}
   /* Attempt rule: a failed check never settles or reveals; after 2 of them Continue unlocks and the task stays open. */
   say(r.html,n);if(!freeAfterTwo(n,CHK[n])){render();}focusVerdict(n);}
-function afterCheck(n){if(pageDone&&n===N){var dh=$('done-h');if(dh){dh.focus();return;}}focusVerdict(n);}
+function afterCheck(n){if(pageDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}focusVerdict(n);}
 var liveT=null;
 d.addEventListener('input',function(e){var t=e.target;if(!t.closest||!t.closest('[data-pep-live]')||!TOPIC.preview){return;}
   clearTimeout(liveT);liveT=setTimeout(function(){TOPIC.preview(S.step,S,api);render();},100);});
@@ -1861,12 +1885,16 @@ function goalsDone(n){return qa('.goals li.done',section(n)).length;}
 function freeAfterTwo(n,count){var s=A[n-1];
   if(count<2||s.completed||s.canContinue||n>=N){return false;}
   s.canContinue=true;unlocked=Math.max(unlocked,n+1);
-  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.</p>');}
+  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>');}
   render();return true;}
-/* The final activity passed while an earlier one is still open: name it, because the topic is not complete yet. */
-function openLeft(n){if(pageDone||n!==N){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
-  if(!open.length){return;}var f=fbFor(n);
+/* The final activity has passed while an earlier one is still open: its feedback names the open ones, because the topic
+   is not complete yet. Every completion rewrites that line, and it goes once nothing is open. */
+function openLeft(){qa('[data-pep-open-left]').forEach(function(x){x.parentNode.removeChild(x);});
+  if(pageDone||!A[N-1].completed){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
+  if(!open.length){return;}var f=fbFor(N);
   if(f){f.insertAdjacentHTML('beforeend','<p data-pep-open-left>'+(open.length===1?'Activity '+open[0]+' is':'Activities '+open.join(' and ')+' are')+' still open. Go back to '+(open.length===1?'it':'them')+' to finish the topic.</p>');}}
+/* The topic just completed on an activity before the last: show the Topic complete panel on the final activity. */
+function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){go(N,'push',false);var dh=$('done-h');if(dh){dh.focus();}}}
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}

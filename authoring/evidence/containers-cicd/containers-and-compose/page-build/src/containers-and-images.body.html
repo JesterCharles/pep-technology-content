@@ -1,0 +1,283 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>Containers and images (Docker and Podman)</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Tell an image (a read-only, layered template) from a container (a running or stopped instance created from an image) in a described scenario</li>
+        <li>Predict what a given <code>docker run</code> or <code>podman run</code> command does: which image it starts, the container name, and the effect of <code>-d</code> and <code>--rm</code></li>
+        <li>Explain that Podman runs the same OCI images, is daemonless on Linux but on macOS and Windows runs containers inside a Linux virtual machine started with <code>podman machine</code>, and accepts the same core <code>build</code>, <code>run</code>, <code>ps</code> and <code>images</code> commands used in this course</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Images and containers</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Start named containers from one image</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Keep or clean up containers that exit</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Run the same image with Podman on a Mac</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Tidy a shared test machine</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Images and containers</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every service you ship in this course runs as a container started from an image. The image is the read-only template, and the container is what runs from it, running or stopped. Mix the two up and a shared machine fills with forgotten containers, or someone deletes the wrong thing. Docker and Podman use the same images and the same core commands. You will start, list and clean up containers with Docker, then run the same image with Podman on a Mac.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: you run docker run -d nginx:alpine three times; what do you have afterwards? Options: three images and three containers; one image and one container; one image and three containers; one container started three times. Answer: one image and three containers, because each run creates a new container from the same read-only image.">
+          <legend class="pep-task-lead" id="guess-q">You run <code>docker run -d nginx:alpine</code> three times. What do you have afterwards?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Three images and three containers</span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">One image and three containers</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">One container, started three times</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">One image and one container</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Start named containers from one image</h2>
+      <div data-pep-teaching>
+        <p>An image is a read-only template: the app's files, settings and a start command, stored as stacked layers. A container is one instance of an image, with its own thin writable layer on top. Running or stopped, it exists until you remove it.</p>
+        <p><code>docker</code> is a shell command with options, like those in Linux foundations. These are the pieces you need now:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Docker run options and the listing command</caption>
+          <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker run IMAGE</code></th><td>Creates a new container every time</td></tr>
+            <tr><th scope="row"><code>-d</code></th><td>Runs it in the background (detached) and prints its ID</td></tr>
+            <tr><th scope="row"><code>--name NAME</code></th><td>Names it; names are unique, otherwise Docker invents one</td></tr>
+            <tr><th scope="row"><code>docker ps</code></th><td>Lists running containers</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Worked example (shortened):</p>
+        {{ex demo}}
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Run two named web servers from one image and confirm both are up.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="two"><span>Two running containers from <code>nginx:alpine</code>, each with its own name</span><span class="st"></span></li><li data-goal="ps"><span><code>docker ps</code> lists both</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The worked example's <code>docker run</code> line in the reading column, and any Conflict error in the terminal.</p><p data-pep-hint-step><strong>Next step:</strong> Use that shape twice, changing only the name, then ask Docker for the list of running containers.</p></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Your machine (simulated): images and the containers made from them</figcaption>
+  <div class="boxes">
+    <div class="box"><h3 id="m-img-h">Images: read-only templates</h3><ul id="m-images"><li><code>nginx:alpine</code></li><li><code>hello-world:latest</code></li></ul></div>
+    <div class="box"><h3 id="m-ctr-h">Containers: instances</h3><ul id="m-ctrs"><li>None yet.</li></ul></div>
+  </div>
+  <p class="mnote" id="m-note">Both images are already downloaded, so nothing is pulled in this practice.</p>
+</figure>
+      </div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity on a simulated machine with Docker, the images nginx:alpine and hello-world already downloaded, and no containers yet. The terminal runs docker run (-d, --name), docker ps and docker stop. Task: run two named web servers from one image and confirm both are up. Checklist: two running containers from nginx:alpine, each with its own name; docker ps lists both.">
+          <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run</code> with <code>-d</code>, <code>--rm</code> and <code>--name</code>, plus <code>docker ps</code>, <code>stop</code> and <code>rm</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Keep or clean up containers that exit</h2>
+      <div data-pep-teaching>
+        <p>When a container's main process exits, the container stays behind with status <code>Exited</code>.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Commands for stopped containers and what each does to the image</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">Effect</th><th scope="col">The image</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker ps -a</code></th><td>Lists stopped containers too; plain <code>docker ps</code> shows only running ones</td><td>Unchanged</td></tr>
+            <tr><th scope="row"><code>docker rm NAME</code></th><td>Removes a stopped container</td><td>Kept</td></tr>
+            <tr><th scope="row"><code>--rm</code> (on <code>run</code>)</th><td>Removes the container as soon as it exits</td><td>Kept</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Worked example: <code>hello-world</code> prints a greeting and exits.</p>
+        {{ex hello}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Should this container be removed when it exits, or kept?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It is a one-off job, such as a quick test, and you need nothing from it afterwards; add <code>--rm</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You may need to inspect it after a crash; leave out <code>--rm</code> and remove it later with <code>docker rm</code>.</p>
+        <p data-pep-fit-work><strong>At work:</strong> You clean up dozens of Exited containers left by test runs, and decide which commands in the team's scripts get <code>--rm</code>.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “How does an image differ from a container?”</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find out what a short-lived container leaves behind, with and without <code>--rm</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="left"><span>Without <code>--rm</code>: see the container left as <code>Exited</code></span><span class="st"></span></li><li data-goal="gone"><span>With <code>--rm</code>: see that no container is left</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The STATUS column of <code>docker ps -a</code> after each run.</p><p data-pep-hint-step><strong>Next step:</strong> Plain <code>docker ps</code> hides containers that have exited, so add <code>-a</code> after each run and compare whether a new hello-world row appears.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity on a simulated machine with Docker and the hello-world image downloaded, and no containers yet. The terminal runs docker run (-d, --rm, --name), docker ps, docker ps -a, docker stop and docker rm. Task: find out what a short-lived container leaves behind, with and without --rm. Checklist: without --rm, see the container left as Exited; with --rm, see that no container is left.">
+          <p class="term-top"><span>Practice terminal (simulated)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run</code> with <code>-d</code>, <code>--rm</code> and <code>--name</code>, plus <code>docker ps</code>, <code>ps -a</code>, <code>stop</code> and <code>rm</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Run the same image with Podman on a Mac</h2>
+      <div data-pep-teaching>
+        <p>Docker and Podman follow the open OCI (Open Container Initiative) standards, so they run the same images. On Linux, Podman is <strong>daemonless</strong>: it needs no background service. Containers rely on Linux, so on macOS and Windows Podman runs them inside a Linux virtual machine, a small simulated Linux computer.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Podman commands and what each does</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>podman machine init</code></th><td>Creates the Linux VM, once</td></tr>
+            <tr><th scope="row"><code>podman machine start</code></th><td>Starts the VM</td></tr>
+            <tr><th scope="row"><code>podman run</code>, <code>ps</code>, <code>images</code>, <code>build</code></th><td>Same as the Docker commands</td></tr>
+          </tbody>
+        </table></div>
+        <p>A full image name starts with its registry, the online store it comes from, as in <code>docker.io/library/nginx:alpine</code>, so Podman never asks which registry to search.</p>
+        <p class="ex-cap">Worked example, machine already running:</p>
+        {{ex sessions}}
+      </div>
+      <div class="pep-optional-area"><details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body"><p data-pep-anecdote-story>A traveller’s hair dryer only works on the electricity supply back home. In a country with a different supply, they plug a small converter box into the wall and plug the dryer into the converter. The dryer is unchanged; it simply runs on the supply the converter provides.</p><p data-pep-anecdote-map>Containers need a Linux kernel, so macOS and Windows provide one inside a small Linux virtual machine, and the same images run there unchanged.</p></div>
+      </details></div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Run the team's web server on a Mac with Podman, not Docker.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="vm"><span>The Podman machine is running</span><span class="st"></span></li><li data-goal="prun"><span><code>web</code> runs inside it in the background</span><span class="st"></span></li><li data-goal="pps"><span><code>podman ps</code> lists <code>web</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The error message after your first <code>podman run</code> or <code>podman ps</code>.</p><p data-pep-hint-step><strong>Next step:</strong> On a Mac the Linux virtual machine must exist and be running before <code>run</code> works, so deal with the machine first, one subcommand at a time.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity on a simulated Mac with Podman installed but no Linux VM yet. The terminal runs podman machine init and start, podman run (-d, --name) with a full image name, and podman ps. Task: run the team web server on a Mac with Podman, not Docker. Checklist: the Podman machine is running; web runs inside it in the background; podman ps lists web.">
+          <p class="term-top"><span>Practice terminal (simulated Mac)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">mac$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>podman machine init</code> and <code>start</code>, <code>podman run</code> with <code>-d</code>, <code>--rm</code> and <code>--name</code>, plus <code>podman ps</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Tidy a shared test machine</h2>
+      <div data-pep-teaching>
+        <p>The team's demo laptop runs <code>storefront</code>, an nginx container, and last night's smoke test left a container behind. The demo has to stay up while you tidy.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>An image is a read-only template; a container is a running or stopped instance of it. One image can make many containers.</li>
+        <li><code>--name</code> names a container, <code>-d</code> runs it in the background, and <code>--rm</code> deletes the container, never the image, when it exits.</li>
+        <li>Podman runs the same OCI images and core commands: daemonless on Linux, a <code>podman machine</code> VM on macOS and Windows.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Remove what the smoke test left behind without stopping the demo server.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="found"><span>Every container is listed, stopped ones too</span><span class="st"></span></li><li data-goal="removed"><span>The leftover container is removed</span><span class="st"></span></li><li data-goal="kept"><span>A last listing shows <code>storefront</code> still running and nothing stopped</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The STATUS and NAMES columns of a listing that includes stopped containers.</p><p data-pep-hint-step><strong>Next step:</strong> Remove only the row that says Exited, by its name or ID.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="5">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity on a shared demo laptop with Docker: a container named storefront from nginx:alpine is running, and an earlier smoke test left a stopped container behind. The terminal runs docker run, docker ps, docker ps -a, docker stop and docker rm. Task: remove what the smoke test left behind without stopping the demo server. Checklist: every container is listed, stopped ones too; the leftover container is removed; a last listing shows storefront still running and nothing stopped.">
+          <p class="term-top"><span>Practice terminal (simulated, demo laptop)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="5">
+            <label for="cmd-5"><span class="pr">$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-5" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-5-lead keys-5">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run</code>, <code>docker ps</code>, <code>ps -a</code>, <code>stop</code> and <code>rm</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You started, listed and cleaned up containers and ran the same image with Podman.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Container and Podman commands from this topic, with placeholders</caption>
+          <thead><tr><th scope="col">Command or option</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker run -d --name NAME IMAGE</code></th><td>Starts a new background container with that name</td></tr>
+            <tr><th scope="row"><code>docker run --rm IMAGE</code></th><td>Removes the container when it exits</td></tr>
+            <tr><th scope="row"><code>docker ps</code>, <code>docker ps -a</code></th><td>Lists running containers, or all of them</td></tr>
+            <tr><th scope="row"><code>docker stop NAME</code>, <code>docker rm NAME</code></th><td>Stops a container, or removes a stopped one</td></tr>
+            <tr><th scope="row"><code>podman machine init</code>, <code>podman machine start</code></th><td>Creates and starts the Linux VM (macOS, Windows)</td></tr>
+            <tr><th scope="row"><code>podman run</code>, <code>ps</code>, <code>images</code>, <code>build</code></th><td>Same core commands as Docker</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">Names are unique per machine. Removing a container never removes its image.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 and Podman 6 (the course compatibility baseline). Terminal output is simulated and shortened where marked; IDs, times and some message wording differ on a real machine.</p><ul><li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" rel="noopener">Docker Docs: What is a container?</a></li><li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/" rel="noopener">Docker Docs: What is an image?</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/run/" rel="noopener">Docker CLI reference: docker container run (-d, --rm, --name)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/ls/" rel="noopener">Docker CLI reference: docker container ls (docker ps, -a)</a></li><li><a href="https://docs.podman.io/en/latest/index.html" rel="noopener">Podman documentation: What is Podman?</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-machine.1.html" rel="noopener">Podman documentation: podman machine</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-machine-start.1.html" rel="noopener">Podman documentation: podman machine start</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-run.1.html" rel="noopener">Podman documentation: podman run</a></li><li><a href="https://github.com/opencontainers/image-spec/blob/main/spec.md" rel="noopener">OCI Image Format Specification</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
